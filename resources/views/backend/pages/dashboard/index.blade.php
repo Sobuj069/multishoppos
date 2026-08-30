@@ -93,7 +93,7 @@
         // Top Selling Products Query
         $top_selling_products = $top_selling_query->groupBy('product_id')
             ->orderBy('total_qty', 'desc')
-            ->limit(3)
+            ->limit(10)
             ->with('product')
             ->get();
     @endphp
@@ -492,7 +492,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 dark:divide-slate-700 text-slate-800 dark:text-slate-200">
-                            @foreach ($top_selling_products as $item)
+                            @forelse ($top_selling_products as $item)
                                 @php
                                     $product = $item->product;
                                     if ($product) {
@@ -538,7 +538,13 @@
                                         ৳{{ number_format($product?->selling_price ?? 0, 2) }}
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="py-4 text-center text-slate-400 font-semibold">
+                                        {{ __('No top selling products recorded yet.') }}
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
