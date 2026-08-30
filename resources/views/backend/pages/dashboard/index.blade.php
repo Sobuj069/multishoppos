@@ -28,8 +28,28 @@
         --dash-text-muted: #94a3b8;
     }
 
+    .pos-dash-wrapper,
+    .pos-dash-wrapper *,
+    .pos-dash-wrapper input,
+    .pos-dash-wrapper button,
+    .pos-dash-wrapper select,
+    .pos-dash-wrapper textarea,
+    .pos-dash-wrapper table,
+    .pos-dash-wrapper th,
+    .pos-dash-wrapper td,
+    .pos-dash-wrapper h1,
+    .pos-dash-wrapper h2,
+    .pos-dash-wrapper h3,
+    .pos-dash-wrapper h4,
+    .pos-dash-wrapper h5,
+    .pos-dash-wrapper h6,
+    .pos-dash-wrapper span,
+    .pos-dash-wrapper p,
+    .pos-dash-wrapper a {
+        font-family: "Times New Roman", Times, Georgia, serif !important;
+    }
+
     .pos-dash-wrapper {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         color: var(--dash-text-dark);
         padding-bottom: 2rem;
     }
@@ -959,6 +979,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.font.family = "'Times New Roman', Times, Georgia, serif";
+        }
         const monthlySalesData = @json($monthly_sales ?? array_fill(0, 12, 0));
         const monthlyPurchasesData = @json($monthly_purchases ?? array_fill(0, 12, 0));
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
