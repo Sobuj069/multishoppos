@@ -29,7 +29,6 @@
     }
 
     .pos-dash-wrapper,
-    .pos-dash-wrapper *,
     .pos-dash-wrapper input,
     .pos-dash-wrapper button,
     .pos-dash-wrapper select,
@@ -43,10 +42,33 @@
     .pos-dash-wrapper h4,
     .pos-dash-wrapper h5,
     .pos-dash-wrapper h6,
-    .pos-dash-wrapper span,
     .pos-dash-wrapper p,
-    .pos-dash-wrapper a {
+    .pos-dash-wrapper a,
+    .pos-dash-wrapper div {
         font-family: "Times New Roman", Times, Georgia, serif !important;
+    }
+
+    /* Enforce Font Awesome 6 & Feather Icons Font-Family */
+    .pos-dash-wrapper i,
+    .pos-dash-wrapper .fa,
+    .pos-dash-wrapper .fas,
+    .pos-dash-wrapper .far,
+    .pos-dash-wrapper .fab,
+    .pos-dash-wrapper .fa-solid,
+    .pos-dash-wrapper .fa-regular,
+    .pos-dash-wrapper .fa-brands,
+    .pos-dash-wrapper [class^="fa-"],
+    .pos-dash-wrapper [class*=" fa-"],
+    .pos-dash-wrapper [class^="feather-"],
+    .pos-dash-wrapper [class*=" feather-"],
+    .pos-dash-wrapper [class^="ti-"],
+    .pos-dash-wrapper [class*=" ti-"] {
+        font-family: "Font Awesome 6 Free", "FontAwesome", "feather", "themify", sans-serif !important;
+        font-style: normal !important;
+        font-variant: normal !important;
+        text-rendering: auto !important;
+        line-height: 1 !important;
+        display: inline-block !important;
     }
 
     .pos-dash-wrapper {
@@ -120,19 +142,40 @@
     }
     .kpi-hero-top {
         padding: 1rem 1.25rem;
-        color: #ffffff;
+        color: #ffffff !important;
     }
-    .kpi-hero-top.orange { background: var(--dash-primary-orange-gradient); }
-    .kpi-hero-top.navy { background: var(--dash-navy-gradient); }
-    .kpi-hero-top.teal { background: var(--dash-teal-gradient); }
-    .kpi-hero-top.blue { background: var(--dash-blue-gradient); }
+    .kpi-hero-top.orange { 
+        background: #FF6700 !important; 
+        background: -webkit-linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important; 
+        background: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important; 
+        color: #ffffff !important;
+    }
+    .kpi-hero-top.navy { 
+        background: #1E293B !important; 
+        background: -webkit-linear-gradient(135deg, #1E293B 0%, #334155 100%) !important; 
+        background: linear-gradient(135deg, #1E293B 0%, #334155 100%) !important; 
+        color: #ffffff !important;
+    }
+    .kpi-hero-top.teal { 
+        background: #0D9488 !important; 
+        background: -webkit-linear-gradient(135deg, #0D9488 0%, #10B981 100%) !important; 
+        background: linear-gradient(135deg, #0D9488 0%, #10B981 100%) !important; 
+        color: #ffffff !important;
+    }
+    .kpi-hero-top.blue { 
+        background: #2563EB !important; 
+        background: -webkit-linear-gradient(135deg, #2563EB 0%, #3B82F6 100%) !important; 
+        background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%) !important; 
+        color: #ffffff !important;
+    }
 
     .kpi-hero-top-label {
         font-size: 0.75rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        opacity: 0.9;
+        color: #ffffff !important;
+        opacity: 0.95;
     }
     .kpi-hero-top-val {
         font-size: 1.6rem;
@@ -140,6 +183,7 @@
         letter-spacing: -0.5px;
         margin-top: 0.25rem;
         line-height: 1.2;
+        color: #ffffff !important;
     }
     .kpi-hero-badge {
         font-size: 0.65rem;
