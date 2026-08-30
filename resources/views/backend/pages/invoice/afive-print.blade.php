@@ -332,6 +332,37 @@
                                 </div>
                             @endif
 
+                            @if(env('APP_ZATCA') === 'yes')
+                                {{-- ZATCA Phase-1 QR Code Section --}}
+                                @php
+                                    $sellerName = $branch->shop_name ?? (get_setting('com_name') ?: 'Fast IT');
+                                    $vatNumber  = $branch->vat_no ?? (get_setting('vat_no') ?: '300000000000003');
+                                    $zatcaQrBase64 = zatca_qr_code(
+                                        $sellerName,
+                                        $vatNumber,
+                                        $invoice->created_at ?? $invoice->date ?? now(),
+                                        $invoice->total_amount ?? 0,
+                                        $invoice->vat_amount ?? 0
+                                    );
+                                @endphp
+                                <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 10px; text-align: center;">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode($zatcaQrBase64) }}" 
+                                         alt="ZATCA QR Code" 
+                                         style="width: 85px; height: 85px; display: inline-block;" />
+                                    <div style="font-size: 10px; font-weight: bold; margin-top: 2px; font-family: monospace;">ZATCA E-Invoice QR</div>
+                                </div>
+                            @else
+                                @php
+                                    $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
+                                @endphp
+                                <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 10px; text-align: center;">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=85x85&data={{ urlencode($qrInvoiceData) }}" 
+                                         alt="Invoice QR Code" 
+                                         style="width: 75px; height: 75px; display: inline-block; border: 1px solid #000; padding: 2px; background: #fff;" />
+                                    <div style="font-size: 10px; font-weight: bold; margin-top: 2px; font-family: monospace;">{{ $qrInvoiceData }}</div>
+                                </div>
+                            @endif
+
                             <!-- ফুটার নোট -->
                             <div class="footer-note mt-3">
                                 <p class="note">

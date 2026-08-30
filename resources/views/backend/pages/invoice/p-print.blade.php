@@ -803,6 +803,16 @@
                                              style="width: 120px; height: 120px; display: inline-block;" />
                                         <div style="font-size: 10px; font-weight: bold; margin-top: 4px; font-family: monospace;">ZATCA E-Invoice QR</div>
                                     </div>
+                                @else
+                                    @php
+                                        $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
+                                    @endphp
+                                    <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 15px; text-align: center;">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode($qrInvoiceData) }}" 
+                                             alt="Invoice QR Code" 
+                                             style="width: 90px; height: 90px; display: inline-block;" />
+                                        <div style="font-size: 10px; font-weight: bold; margin-top: 4px; font-family: monospace;">{{ $qrInvoiceData }}</div>
+                                    </div>
                                 @endif
 
 

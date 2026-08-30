@@ -692,17 +692,61 @@
                         </div>
                     </div>
 
-                    {{-- ══ SIGNATURES ══ --}}
-                    <div class="inv-signatures-section">
-                        <div class="signature-block">
-                            <div class="signature-line"></div>
-                            <div class="signature-label">Customer Signature</div>
+                    {{-- ══ QR CODE & SIGNATURES ══ --}}
+                    @if(env('APP_ZATCA') === 'yes')
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px;">
+                            @php
+                                $sellerName = $shopName ?? (get_setting('com_name') ?: 'Fast IT');
+                                $vatNumber  = get_setting('vat_no') ?: (get_setting('com_vat') ?: '300000000000003');
+                                $zatcaQrBase64 = zatca_qr_code(
+                                    $sellerName,
+                                    $vatNumber,
+                                    $invoice->created_at ?? $invoice->date ?? now(),
+                                    $invoice->total_amount ?? 0,
+                                    $invoice->vat_amount ?? 0
+                                );
+                            @endphp
+                            <div style="text-align: center;">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode($zatcaQrBase64) }}" 
+                                     alt="ZATCA QR Code" 
+                                     style="width: 110px; height: 110px; border: 1px solid #ddd; padding: 3px;" />
+                                <div style="font-size: 10px; font-weight: bold; margin-top: 4px; font-family: monospace;">ZATCA E-Invoice QR</div>
+                            </div>
+
+                            <div class="inv-signatures-section" style="flex: 1; display: flex; justify-content: space-around; margin-top: 0;">
+                                <div class="signature-block">
+                                    <div class="signature-line"></div>
+                                    <div class="signature-label">Customer Signature</div>
+                                </div>
+                                <div class="signature-block">
+                                    <div class="signature-line"></div>
+                                    <div class="signature-label">Authorized Signature</div>
+                                </div>
+                            </div>
                         </div>
-                        <div class="signature-block">
-                            <div class="signature-line"></div>
-                            <div class="signature-label">Authorized Signature</div>
+                    @else
+                        @php
+                            $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
+                        @endphp
+                        <div class="inv-signatures-section" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; margin-bottom: 20px;">
+                            <div class="signature-block">
+                                <div class="signature-line"></div>
+                                <div class="signature-label">Customer Signature</div>
+                            </div>
+
+                            <div style="text-align: center; margin: 0 15px;">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=95x95&data={{ urlencode($qrInvoiceData) }}" 
+                                     alt="Invoice QR Code" 
+                                     style="width: 85px; height: 85px; border: 1px solid #000; padding: 2px; background: #fff;" />
+                                <div style="font-size: 10px; font-weight: 800; margin-top: 3px; font-family: monospace; letter-spacing: 0.5px;">{{ $qrInvoiceData }}</div>
+                            </div>
+
+                            <div class="signature-block">
+                                <div class="signature-line"></div>
+                                <div class="signature-label">Authorized Signature</div>
+                            </div>
                         </div>
-                    </div>
+                    @endif
 
                 </div>{{-- /invoice-wrapper --}}
 

@@ -792,7 +792,38 @@
                                 </div>
                             @endif
 
-<p class="text-center mt-4 text-black">
+                            @if(env('APP_ZATCA') === 'yes')
+                                {{-- ZATCA Phase-1 QR Code Section --}}
+                                @php
+                                    $sellerName = $branch->shop_name ?? (get_setting('com_name') ?: 'Fast IT');
+                                    $vatNumber  = $branch->vat_no ?? (get_setting('vat_no') ?: '300000000000003');
+                                    $zatcaQrBase64 = zatca_qr_code(
+                                        $sellerName,
+                                        $vatNumber,
+                                        $invoice->created_at ?? $invoice->date ?? now(),
+                                        $invoice->total_amount ?? 0,
+                                        $invoice->vat_amount ?? 0
+                                    );
+                                @endphp
+                                <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 15px; text-align: center;">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($zatcaQrBase64) }}" 
+                                         alt="ZATCA QR Code" 
+                                         style="width: 120px; height: 120px; display: inline-block;" />
+                                    <div style="font-size: 10px; font-weight: bold; margin-top: 4px; font-family: monospace;">ZATCA E-Invoice QR</div>
+                                </div>
+                            @else
+                                @php
+                                    $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
+                                @endphp
+                                <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 15px; text-align: center;">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode($qrInvoiceData) }}" 
+                                         alt="Invoice QR Code" 
+                                         style="width: 90px; height: 90px; display: inline-block;" />
+                                    <div style="font-size: 10px; font-weight: bold; margin-top: 4px; font-family: monospace;">{{ $qrInvoiceData }}</div>
+                                </div>
+                            @endif
+
+                            <p class="text-center mt-4 text-black">
                                 <strong> ***** The Product should be change within 7 days.Don't remove the tag can not be
                                     change ***** </strong>
                             </p>
