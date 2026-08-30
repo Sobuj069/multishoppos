@@ -1773,4 +1773,158 @@ class ReportController extends Controller
 
         return view('backend.pages.report.discount', $data);
     }
+
+    public function topSelling(Request $request)
+    {
+        $userBranchId = auth()->user()->branch_id;
+        $filterBranchId = session('branch_filter_id', null);
+        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
+
+        $sdate = $request->start_date ? Carbon::parse($request->start_date)->format('Y-m-d') : Carbon::now()->startOfMonth()->format('Y-m-d');
+        $edate = $request->end_date ? Carbon::parse($request->end_date)->format('Y-m-d') : Carbon::now()->format('Y-m-d');
+        $limit = $request->filled('limit') ? (int)$request->limit : 20;
+        $sortBy = $request->sort_by ?? 'qty'; // 'qty', 'amount', 'profit'
+        $categoryId = $request->category_id;
+        $subCategoryId = $request->sub_category_id;
+        $brandId = $request->brand_id;
+
+        // Query InvoiceItem within date range and branch
+        $invQuery = InvoiceItem::query()
+            ->whereBetween('date', [$sdate, $edate])
+            ->whereHas('product', function($q) use ($categoryId, $subCategoryId, $brandId) {
+                $q->where('is_service', 0);
+                if ($categoryId) $q->where('category_id', $categoryId);
+                if ($subCategoryId) $q->where('sub_category_id', $subCategoryId);
+                if ($brandId) $q->where('brand_id', $brandId);
+            });
+
+        if ($activeBranchId) {
+            $invQuery->where('branch_id', $activeBranchId);
+        }
+
+        $invoiceItems = $invQuery->with(['product.unit.related_unit', 'product.category', 'product.brand', 'product.subCategory'])->get();
+
+        // Query ReturnItem within date range and branch
+        $rtnQuery = ReturnItem::query()
+            ->whereBetween('date', [$sdate, $edate])
+            ->whereHas('product', function($q) use ($categoryId, $subCategoryId, $brandId) {
+                $q->where('is_service', 0);
+                if ($categoryId) $q->where('category_id', $categoryId);
+                if ($subCategoryId) $q->where('sub_category_id', $subCategoryId);
+                if ($brandId) $q->where('brand_id', $brandId);
+            });
+
+        if ($activeBranchId) {
+            $rtnQuery->where('branch_id', $activeBranchId);
+        }
+
+        $returnItems = $rtnQuery->get();
+
+        // Aggregate by Product
+        $productStats = [];
+
+        foreach ($invoiceItems as $item) {
+            if (!$item->product) continue;
+            $pId = $item->product_id;
+            if (!isset($productStats[$pId])) {
+                $productStats[$pId] = [
+                    'product'       => $item->product,
+                    'sold_qty'      => 0,
+                    'return_qty'    => 0,
+                    'sold_amount'   => 0,
+                    'return_amount' => 0,
+                    'pur_cost'      => 0,
+                ];
+            }
+            $productStats[$pId]['sold_qty']    += (float)$item->main_qty;
+            $productStats[$pId]['sold_amount'] += (float)$item->inv_subtotal;
+            $productStats[$pId]['pur_cost']    += (float)$item->pur_subtotal;
+        }
+
+        foreach ($returnItems as $rtn) {
+            $pId = $rtn->product_id;
+            if (isset($productStats[$pId])) {
+                $productStats[$pId]['return_qty']    += (float)$rtn->main_qty;
+                $productStats[$pId]['return_amount'] += (float)$rtn->subtotal;
+                $productStats[$pId]['pur_cost']      = max(0, $productStats[$pId]['pur_cost'] - (float)$rtn->pur_subtotal);
+            }
+        }
+
+        // Calculate Net and Profit
+        $reportList = collect();
+        $totalSoldQty = 0;
+        $totalSalesAmount = 0;
+        $totalPurchaseCost = 0;
+        $totalProfit = 0;
+
+        foreach ($productStats as $pId => $stats) {
+            $netQty = max(0, $stats['sold_qty'] - $stats['return_qty']);
+            $netAmount = max(0, $stats['sold_amount'] - $stats['return_amount']);
+            $netProfit = max(0, $netAmount - $stats['pur_cost']);
+            $margin = $netAmount > 0 ? ($netProfit / $netAmount) * 100 : 0;
+
+            $totalSoldQty += $netQty;
+            $totalSalesAmount += $netAmount;
+            $totalPurchaseCost += $stats['pur_cost'];
+            $totalProfit += $netProfit;
+
+            $reportList->push((object)[
+                'product'       => $stats['product'],
+                'sold_qty'      => $stats['sold_qty'],
+                'return_qty'    => $stats['return_qty'],
+                'net_qty'       => $netQty,
+                'sold_amount'   => $stats['sold_amount'],
+                'return_amount' => $stats['return_amount'],
+                'net_amount'    => $netAmount,
+                'pur_cost'      => $stats['pur_cost'],
+                'profit'        => $netProfit,
+                'margin'        => $margin,
+            ]);
+        }
+
+        // Sort based on sort_by
+        if ($sortBy === 'amount') {
+            $sortedList = $reportList->sortByDesc('net_amount')->values();
+        } elseif ($sortBy === 'profit') {
+            $sortedList = $reportList->sortByDesc('profit')->values();
+        } else {
+            $sortedList = $reportList->sortByDesc('net_qty')->values();
+        }
+
+        if ($limit > 0) {
+            $paginatedList = $sortedList->take($limit);
+        } else {
+            $paginatedList = $sortedList;
+        }
+
+        // Filter dropdowns
+        if ($userBranchId == 1 && !$filterBranchId) {
+            $categories = Category::orderBy('name', 'asc')->get();
+            $brands = Brand::orderBy('name', 'asc')->get();
+        } else {
+            $categoryIds = BranchCategory::where('branch_id', $activeBranchId)->pluck('category_id');
+            $brandIds = BranchBrand::where('branch_id', $activeBranchId)->pluck('brand_id');
+            $categories = Category::whereIn('id', $categoryIds)->orderBy('name', 'asc')->get();
+            $brands = Brand::whereIn('id', $brandIds)->orderBy('name', 'asc')->get();
+        }
+        $subCategories = $categoryId ? SubCategory::where('category_id', $categoryId)->orderBy('name', 'asc')->get() : SubCategory::orderBy('name', 'asc')->get();
+
+        return view('backend.pages.report.top_selling', compact(
+            'paginatedList',
+            'sdate',
+            'edate',
+            'limit',
+            'sortBy',
+            'categories',
+            'brands',
+            'subCategories',
+            'categoryId',
+            'subCategoryId',
+            'brandId',
+            'totalSoldQty',
+            'totalSalesAmount',
+            'totalPurchaseCost',
+            'totalProfit'
+        ));
+    }
 }

@@ -437,6 +437,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('/inventory/register', 'inventoryRegister')->name('inventory.register');
         Route::get('/vat', 'vat')->name('vat');
         Route::get('/discount', 'discount')->name('discount');
+        Route::get('/top-selling', 'topSelling')->name('top-selling');
     });
     //------------------------- pdf ------------------
     Route::controller(PDFController::class)->prefix('report')->name('report.')->group(function () {

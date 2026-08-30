@@ -1337,6 +1337,9 @@
                 @if (check_permission('report.discount'))
                     <a href="{{ route('report.discount') }}" class="{{ Route::is('report.discount') ? 'active-sub' : '' }}"><i class="feather icon-tag"></i> {{ __('Discount Report') }}</a>
                 @endif
+                @if (check_permission('report.top-selling') || check_permission('report.sale'))
+                    <a href="{{ route('report.top-selling') }}" class="{{ Route::is('report.top-selling') ? 'active-sub' : '' }}"><i class="feather icon-award"></i> {{ __('Top Selling Product') }}</a>
+                @endif
             </div>
         </div>
 
