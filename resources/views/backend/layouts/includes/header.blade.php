@@ -571,6 +571,57 @@
     .notif-footer a:hover {
         text-decoration: underline !important;
     }
+
+    /* POS Topbar Live Financial Summary Cards */
+    .topbar-pos-summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .topbar-pos-card {
+        padding: 4px 10px;
+        border-radius: 8px;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        white-space: nowrap;
+        cursor: default;
+    }
+    .topbar-pos-card:hover {
+        transform: translateY(-1px);
+    }
+    .topbar-pos-card.card-items {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+    }
+    .topbar-pos-card.card-gross {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+    .topbar-pos-card.card-disc {
+        background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%);
+        box-shadow: 0 2px 6px rgba(255, 107, 0, 0.25);
+    }
+    .topbar-pos-card.card-net {
+        background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+        box-shadow: 0 3px 8px rgba(124, 58, 237, 0.35);
+    }
+    .topbar-pos-card .card-label {
+        font-size: 8px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        opacity: 0.85;
+        line-height: 1;
+    }
+    .topbar-pos-card .card-val {
+        font-size: 13px;
+        font-weight: 900;
+        line-height: 1;
+    }
 </style>
 
 <header class="app-topbar">
@@ -608,54 +659,75 @@
             </div>
         </div>
 
-        {{-- Center: Auto-Sliding Live Notification Ticker Capsule (Alpine.js Powered) --}}
-        <div class="topbar-live-ticker d-none d-lg-flex"
-             x-data="{
-                 active: 0,
-                 items: @js($tickerItems),
-                 timer: null,
-                 start() {
-                     if (this.timer) clearInterval(this.timer);
-                     this.timer = setInterval(() => {
-                         this.active = (this.active + 1) % this.items.length;
-                     }, 3800);
-                 },
-                 pause() {
-                     if (this.timer) clearInterval(this.timer);
-                 },
-                 resume() {
-                     this.start();
-                 }
-             }"
-             x-init="start()"
-             @mouseenter="pause()"
-             @mouseleave="resume()">
-             
-            <div class="ticker-beacon-wrapper">
-                <span class="ticker-live-beacon"></span>
-                <span class="ticker-label">{{ __('LIVE') }}</span>
+        {{-- Center: POS Summary Cards (on POS screen) OR Auto-Sliding Ticker (on other screens) --}}
+        @if (request()->routeIs('invoice.create') || request()->routeIs('invoice.exchange') || request()->routeIs('inv.edit') || request()->is('*invoice/create*') || request()->is('*invoice/exchange*'))
+            <div class="topbar-pos-summary d-none d-md-flex">
+                <div class="topbar-pos-card card-items" title="{{ __('Total Items') }}">
+                    <span class="card-label">{{ __('ITEMS') }}</span>
+                    <span class="card-val"># <span class="total_item">0</span></span>
+                </div>
+                <div class="topbar-pos-card card-gross" title="{{ __('Sub Total') }}">
+                    <span class="card-label">{{ __('SUB TOTAL') }}</span>
+                    <span class="card-val"><span class="sub_total">0.00</span></span>
+                </div>
+                <div class="topbar-pos-card card-disc" title="{{ __('Discount') }}">
+                    <span class="card-label">{{ __('DISCOUNT') }}</span>
+                    <span class="card-val"><span class="discount_amount_display">0.00</span></span>
+                </div>
+                <div class="topbar-pos-card card-net" title="{{ __('Net Payable') }}">
+                    <span class="card-label">{{ __('NET PAYABLE') }}</span>
+                    <span class="card-val"><span class="payable_amount">0.00</span> <small style="font-size: 9.5px;">Tk</small></span>
+                </div>
             </div>
+        @else
+            <div class="topbar-live-ticker d-none d-lg-flex"
+                 x-data="{
+                     active: 0,
+                     items: @js($tickerItems),
+                     timer: null,
+                     start() {
+                         if (this.timer) clearInterval(this.timer);
+                         this.timer = setInterval(() => {
+                             this.active = (this.active + 1) % this.items.length;
+                         }, 3800);
+                     },
+                     pause() {
+                         if (this.timer) clearInterval(this.timer);
+                     },
+                     resume() {
+                         this.start();
+                     }
+                 }"
+                 x-init="start()"
+                 @mouseenter="pause()"
+                 @mouseleave="resume()">
+                 
+                <div class="ticker-beacon-wrapper">
+                    <span class="ticker-live-beacon"></span>
+                    <span class="ticker-label">{{ __('LIVE') }}</span>
+                </div>
 
-            <div class="ticker-content-slider">
-                <template x-for="(item, index) in items" :key="index">
-                    <a :href="item.url"
-                       x-show="active === index"
-                       x-transition:enter="transition ease-out duration-300 transform"
-                       x-transition:enter-start="-translate-y-4 opacity-0"
-                       x-transition:enter-end="translate-y-0 opacity-100"
-                       x-transition:leave="transition ease-in duration-200 transform absolute"
-                       x-transition:leave-start="translate-y-0 opacity-100"
-                       x-transition:leave-end="translate-y-4 opacity-0"
-                       class="ticker-item-link"
-                       :title="item.text">
-                        <span class="ticker-badge" :class="item.badgeClass" x-text="item.badge"></span>
-                        <i :class="item.icon + ' ' + item.iconColor"></i>
-                        <span class="ticker-text" x-text="item.text"></span>
-                        <i class="fas fa-arrow-right ticker-arrow ml-auto"></i>
-                    </a>
-                </template>
+                <div class="ticker-content-slider">
+                    <template x-for="(item, index) in items" :key="index">
+                        <a :href="item.url"
+                           x-show="active === index"
+                           x-transition:enter="transition ease-out duration-300 transform"
+                           x-transition:enter-start="-translate-y-4 opacity-0"
+                           x-transition:enter-end="translate-y-0 opacity-100"
+                           x-transition:leave="transition ease-in duration-200 transform absolute"
+                           x-transition:leave-start="translate-y-0 opacity-100"
+                           x-transition:leave-end="translate-y-4 opacity-0"
+                           class="ticker-item-link"
+                           :title="item.text">
+                            <span class="ticker-badge" :class="item.badgeClass" x-text="item.badge"></span>
+                            <i :class="item.icon + ' ' + item.iconColor"></i>
+                            <span class="ticker-text" x-text="item.text"></span>
+                            <i class="fas fa-arrow-right ticker-arrow ml-auto"></i>
+                        </a>
+                    </template>
+                </div>
             </div>
-        </div>
+        @endif
 
         {{-- Right: Notification Bar, Theme Switch, Language, Profile --}}
         <div class="d-flex align-items-center flex-shrink-0" style="gap: 7px;">

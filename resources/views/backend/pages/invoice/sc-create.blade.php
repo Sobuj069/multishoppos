@@ -4459,25 +4459,6 @@
                                         <input type="hidden" name="previous_due" id="previous_due">
                                         <input type="number" step="any" name="estimated_amount" value="0" class="estimated_amount" style="display:none;">
 
-                                        <!-- Bottom summary banner (Logo Harmonized Palette) -->
-                                        <div class="pos-summary-banner">
-                                            <div class="pos-summary-banner-item item-qty">
-                                                <span class="banner-label">{{ __('TOTAL ITEMS') }}</span>
-                                                <span class="banner-value"># <span class="total_item">0</span></span>
-                                            </div>
-                                            <div class="pos-summary-banner-item item-gross">
-                                                <span class="banner-label">{{ __('SUB TOTAL') }}</span>
-                                                <span class="banner-value"><span class="sub_total">0.00</span></span>
-                                            </div>
-                                            <div class="pos-summary-banner-item item-disc">
-                                                <span class="banner-label">{{ __('DISCOUNT') }}</span>
-                                                <span class="banner-value"><span class="discount_amount_display">0.00</span></span>
-                                            </div>
-                                            <div class="pos-summary-banner-item item-net">
-                                                <span class="banner-label">{{ __('NET PAYABLE') }}</span>
-                                                <span class="banner-value"><span class="payable_amount">0.00</span></span>
-                                            </div>
-                                        </div>
 
                                     </div>
 
@@ -5052,25 +5033,7 @@
                                         <input type="hidden" name="previous_due" id="previous_due">
                                         <input type="number" step="any" name="estimated_amount" value="0" class="estimated_amount" style="display:none;">
 
-                                        <!-- Bottom summary banner (Logo Harmonized Palette) -->
-                                        <div class="pos-summary-banner">
-                                            <div class="pos-summary-banner-item item-qty">
-                                                <span class="banner-label">{{ __('TOTAL ITEMS') }}</span>
-                                                <span class="banner-value"># <span class="total_item">0</span></span>
-                                            </div>
-                                            <div class="pos-summary-banner-item item-gross">
-                                                <span class="banner-label">{{ __('SUB TOTAL') }}</span>
-                                                <span class="banner-value"><span class="sub_total">0.00</span></span>
-                                            </div>
-                                            <div class="pos-summary-banner-item item-disc">
-                                                <span class="banner-label">{{ __('DISCOUNT') }}</span>
-                                                <span class="banner-value"><span class="discount_amount_display">0.00</span></span>
-                                            </div>
-                                            <div class="pos-summary-banner-item item-net">
-                                                <span class="banner-label">{{ __('NET PAYABLE') }}</span>
-                                                <span class="banner-value"><span class="payable_amount">0.00</span></span>
-                                            </div>
-                                        </div>
+
 
                                     </div>
 
