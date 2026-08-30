@@ -322,6 +322,18 @@
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
+
+                    {{-- APP_UNIT --}}
+                    <div class="flex items-center justify-between p-3 bg-slate-800/10 rounded-xl border border-slate-700/10 mt-3">
+                        <div>
+                            <span class="font-semibold text-sm d-block">{{ __('Unit System (APP_UNIT)') }}</span>
+                            <small class="text-slate-500">{{ __('Enable unit & sub-unit management in Sidebar, product creation, and edit pages.') }}</small>
+                        </div>
+                        <label class="custom-toggle">
+                            <input type="checkbox" name="APP_UNIT" value="yes" {{ is_unit_enabled() ? 'checked' : '' }}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
                 </div>
 
 

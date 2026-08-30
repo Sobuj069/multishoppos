@@ -2785,6 +2785,19 @@ if (!function_exists('is_rack_enabled')) {
     }
 }
 
+if (!function_exists('is_unit_enabled')) {
+    /**
+     * Check if Unit management is enabled.
+     * Defaults to true ('yes') unless explicitly set to 'no'.
+     *
+     * @return bool
+     */
+    function is_unit_enabled()
+    {
+        return strtolower(trim((string)env('APP_UNIT', 'yes'))) !== 'no';
+    }
+}
+
 if (!function_exists('isImeiRepurchased')) {
     /**
      * Check if a sold IMEI for a product has been repurchased.

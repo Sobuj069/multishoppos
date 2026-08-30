@@ -163,7 +163,7 @@ class ProductController extends Controller
                 'name' => 'required',
                 'barcode' => 'nullable|unique:products',
                 'category_id' => 'required',
-                'unit_id' => 'required',
+                'unit_id' => is_unit_enabled() ? 'required' : 'nullable',
                 'purchase_price' => 'required',
                 'selling_price' => 'required',
                 'status' => 'required',
@@ -186,7 +186,7 @@ class ProductController extends Controller
         $product->category_id = $request->category_id;
         $product->sub_category_id = $request->sub_category_id;
         $product->brand_id = $request->brand_id;
-        $product->unit_id = $request->unit_id;
+        $product->unit_id = $request->unit_id ?? (is_unit_enabled() ? null : \App\Models\Unit::first()?->id);
         $product->main_qty = $request->main_qty;
         $product->has_serial = $request->has_serial;
         $product->purchase_price = $request->purchase_price !== null ? (float) $request->purchase_price : 0;

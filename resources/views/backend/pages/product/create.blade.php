@@ -100,6 +100,7 @@
                             </div>
 
                             {{-- Unit --}}
+                            @if(is_unit_enabled())
                             <div class="mt-2 col-md-3 ">
                                 <label for="unit_id" class="form-label fw-bold">{{ __('Main Unit') }}</label>
                                 <select class="select2 main_unit" name="unit_id">
@@ -116,9 +117,10 @@
                                     <option value="">{{ __('No Related Unit Found') }}</option>
                                 </select>
                             </div>
+                            @endif
 
                             {{-- Unit --}}
-                            <div class="mt-2 col-md-6 ">
+                            <div class="mt-2 {{ is_unit_enabled() ? 'col-md-6' : 'col-md-12' }} ">
                                 <div class="form-group">
                                     <label for="">{{ __('Low Stock Quantity') }}</label>
                                     <div class="opening_stocks form-row" style="padding-left: 5px; padding-right:5px;">

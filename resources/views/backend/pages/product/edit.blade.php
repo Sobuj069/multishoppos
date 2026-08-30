@@ -90,7 +90,18 @@
                             @php
                                 $hasTransactions = $data->hasTransactions();
                             @endphp
-                            @if ($data->unit?->related_unit_id == null)
+                            @if (!is_unit_enabled())
+                                <input type="hidden" name="unit_id" value="{{ $data->unit_id }}">
+                                <div class="mt-2 col-md-12">
+                                    <div class="form-group">
+                                        <label for="">Low Stock Quantity</label>
+                                        <div class="opening_stocks form-row" style="padding-left: 5px; padding-right:5px;">
+                                            <input type="text" name="main_qty" value="{{ $data->main_qty }}"
+                                                class="form-control col" placeholder="Pices">
+                                        </div>
+                                    </div>
+                                </div>
+                            @elseif ($data->unit?->related_unit_id == null)
                                 {{-- Unit --}}
                                 <div class="mt-2 col-md-3">
                                     <label for="unit_id" class="form-label fw-bold">Main Unit</label>

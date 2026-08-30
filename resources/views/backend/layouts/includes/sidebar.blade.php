@@ -706,7 +706,7 @@
         </div>
 
         {{-- Unit --}}
-        @if(!in_array('unit', $hiddenModules))
+        @if(is_unit_enabled() && !in_array('unit', $hiddenModules))
         @if (check_permission('unit.index'))
             <a href="{{ route('unit.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 mb-0.5 {{ $currentRoute === 'unit.index' ? 'active' : 'text-slate-300 hover:bg-slate-700/60 hover:text-white' }}">
