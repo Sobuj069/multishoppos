@@ -321,10 +321,67 @@
         align-items: center;
         justify-content: space-between;
     }
-    .dark-theme .dash-alert-strip {
-        background: rgba(255, 103, 0, 0.1);
-        border-color: rgba(255, 103, 0, 0.2);
-        color: #fb923c;
+    /* Summary & Operations 10-Grid Cards */
+    .summary-op-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1.15rem;
+        background: #f8fafc;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 12px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+        height: 100%;
+    }
+    .dark-theme .summary-op-card { background: #0f172a; }
+    .summary-op-card:hover {
+        background: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        border-color: #cbd5e1;
+    }
+    .summary-op-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+    .summary-op-icon.red { background: #fee2e2; color: #ef4444; }
+    .summary-op-icon.rose { background: #ffe4e6; color: #f43f5e; }
+    .summary-op-icon.blue { background: #dbeafe; color: #2563eb; }
+    .summary-op-icon.green { background: #dcfce7; color: #16a34a; }
+    .summary-op-icon.purple { background: #f3e8ff; color: #9333ea; }
+    .summary-op-icon.indigo { background: #e0e7ff; color: #4f46e5; }
+    .summary-op-icon.amber { background: #fef3c7; color: #d97706; }
+    .summary-op-icon.fuchsia { background: #fae8ff; color: #c026d3; }
+    .summary-op-icon.cyan { background: #cffafe; color: #0891b2; }
+    .summary-op-icon.sky { background: #e0f2fe; color: #0284c7; }
+
+    .summary-op-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--dash-text-muted);
+    }
+    .summary-op-val {
+        font-size: 1.15rem;
+        font-weight: 900;
+        margin-top: 0.15rem;
+        line-height: 1.2;
+    }
+    .summary-op-arrow {
+        font-size: 0.85rem;
+        color: #94a3b8;
+        transition: transform 0.2s ease;
+    }
+    .summary-op-card:hover .summary-op-arrow {
+        transform: translateX(4px);
+        color: #2563eb;
     }
 </style>
 @endpush
@@ -611,6 +668,182 @@
                 <div class="px-3 py-2 border-top d-flex justify-content-between align-items-center" style="font-size: 0.75rem; border-color: var(--dash-card-border);">
                     <span class="text-muted font-weight-bold">{{ __('Stock Available (Sale Rate)') }}</span>
                     <span class="font-weight-bold text-success">{{ $currency }} {{ number_format($available_stock_sale_val ?? 0, 0) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ══ SUMMARY & OPERATIONS (ALL 10 FINANCIAL & INVENTORY METRIC CARDS WITH FULL AMOUNTS) ══ --}}
+    <div class="modern-card">
+        <div class="modern-card-header">
+            <div>
+                <h5 class="modern-card-title">
+                    <i class="fas fa-chart-pie text-primary"></i> {{ __('Summary & Operations') }}
+                </h5>
+                <p class="modern-card-subtitle">{{ __('Comprehensive overview of sales, procurement, dues, and inventory valuation') }}</p>
+            </div>
+            <span class="dash-pill dash-pill-blue"><i class="fas fa-sync-alt mr-1"></i> {{ __('Live Financials') }}</span>
+        </div>
+        <div class="modern-card-body">
+            <div class="row">
+                {{-- 1. Total Purchase Due --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('report.supplier-due') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon red">
+                                <i class="fas fa-history"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Total Purchase Due') }}</div>
+                                <div class="summary-op-val text-danger">{{ $currency }} {{ number_format($total_pur_due, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
+                </div>
+
+                {{-- 2. Total Sales Due --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('report.customer-due') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon rose">
+                                <i class="fas fa-hand-holding-usd"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Total Sales Due') }}</div>
+                                <div class="summary-op-val text-danger">{{ $currency }} {{ number_format($total_sale_due, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
+                </div>
+
+                {{-- 3. Total Purchase Amount --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('purchase.index') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon blue">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Total Purchase Amount') }}</div>
+                                <div class="summary-op-val text-primary">{{ $currency }} {{ number_format($total_pur_amount, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
+                </div>
+
+                {{-- 4. Total Sale Amount --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('invoice.index') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon green">
+                                <i class="fas fa-sack-dollar"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Total Sale Amount') }}</div>
+                                <div class="summary-op-val text-success">{{ $currency }} {{ number_format($total_sale, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
+                </div>
+
+                {{-- 5. Available Stock Amount (Purchase Rate) --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('report.stock') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon purple">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Available Stock Amount (Purchase Rate)') }}</div>
+                                <div class="summary-op-val" style="color: #9333ea;">{{ $currency }} {{ number_format($totalPrice, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
+                </div>
+
+                {{-- 6. Available Stock Amount (Sale Rate) --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('report.stock') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon indigo">
+                                <i class="fas fa-boxes"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Available Stock Amount (Sale Rate)') }}</div>
+                                <div class="summary-op-val" style="color: #4f46e5;">{{ $currency }} {{ number_format($available_stock_sale_val ?? 0, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
+                </div>
+
+                {{-- 7. Total Sales Return --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('return.sale') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon amber">
+                                <i class="fas fa-undo"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Total Sales Return') }}</div>
+                                <div class="summary-op-val text-warning">{{ $currency }} {{ number_format($total_return_amount, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
+                </div>
+
+                {{-- 8. Total Sale Qty / Invoices --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('invoice.index') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon fuchsia">
+                                <i class="fas fa-file-invoice"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Total Sale Invoices / Qty') }}</div>
+                                <div class="summary-op-val text-dark">{{ number_format($total_invoice_count, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
+                </div>
+
+                {{-- 9. Total Products --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('product.index') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon cyan">
+                                <i class="fas fa-box-open"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Total Products') }}</div>
+                                <div class="summary-op-val text-info">{{ number_format($total_product, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
+                </div>
+
+                {{-- 10. Total Active Customers --}}
+                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                    <a href="{{ route('customer.index') }}" class="summary-op-card">
+                        <div class="d-flex align-items-center">
+                            <div class="summary-op-icon sky">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div>
+                                <div class="summary-op-label">{{ __('Total Active Customers') }}</div>
+                                <div class="summary-op-val text-primary">{{ number_format($total_customer, 0) }}</div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                    </a>
                 </div>
             </div>
         </div>
