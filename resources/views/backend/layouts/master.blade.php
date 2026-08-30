@@ -20,7 +20,10 @@
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')))?url('uploads/logo/'.get_setting('system_icon')):url('backend/images/no_images.png') }}">
     
-
+    <!-- Google Font: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Start css -->
 
@@ -117,8 +120,8 @@
                 });
             }
 
-            // Auto-submit filter forms on change
-            $(document).on('change', 'form[method="GET"] select, form[method="GET"] input[type="date"], form[method="GET"] input[type="text"]', function() {
+            // Auto-submit filter forms on select or date change (instant filtering)
+            $(document).on('change', 'form.auto-submit select, form.auto-submit input[type="date"]', function() {
                 $(this).closest('form').submit();
             });
 
@@ -134,7 +137,7 @@
             $(this).blur();
         });
 
-        // Handle print events to disable dark mode temporarily during print
+        // Handle print events efficiently only when printing is triggered
         window.addEventListener('beforeprint', () => {
             if (document.documentElement.classList.contains('dark-theme')) {
                 document.documentElement.classList.remove('dark-theme');
@@ -144,6 +147,19 @@
                 document.body.classList.remove('dark-theme');
                 document.body.classList.add('was-dark-theme');
             }
+            
+            // Hide action columns during print only
+            $('table').each(function(tableIndex) {
+                let table = $(this);
+                table.find('thead th').each(function(index) {
+                    let text = $(this).text().trim().toLowerCase();
+                    if (text === 'action' || text === 'actions') {
+                        table.find('tr').each(function() {
+                            $(this).find('th:eq(' + index + '), td:eq(' + index + ')').addClass('d-print-none');
+                        });
+                    }
+                });
+            });
         });
 
         window.addEventListener('afterprint', () => {
@@ -155,41 +171,6 @@
                 document.body.classList.add('dark-theme');
                 document.body.classList.remove('was-dark-theme');
             }
-        });
-
-        $(document).ready(function() {
-            // Dynamically inject print CSS to hide Action columns for any table
-            $('table').each(function(tableIndex) {
-                let table = $(this);
-                // Assign a unique ID if missing so we can target it in CSS
-                if (!table.attr('id')) {
-                    table.attr('id', 'print-table-auto-' + tableIndex);
-                }
-                let tableId = table.attr('id');
-                let hiddenIndexes = [];
-                table.find('thead th').each(function(index) {
-                    let text = $(this).text().trim().toLowerCase();
-                    if (text === 'action' || text === 'actions') {
-                        hiddenIndexes.push(index + 1); // nth-child is 1-indexed
-                    }
-                    
-                    @if(request()->routeIs('invoice.index'))
-                    if (text === 'status') {
-                        hiddenIndexes.push(index + 1);
-                    }
-                    @endif
-                });
-                
-                if (hiddenIndexes.length > 0) {
-                    let cssRules = '';
-                    hiddenIndexes.forEach(function(colIndex) {
-                        cssRules += '#' + tableId + ' th:nth-child(' + colIndex + '), #' + tableId + ' td:nth-child(' + colIndex + ') { display: none !important; } ';
-                    });
-                    
-                    let style = '<style> @media print { ' + cssRules + '} </style>';
-                    $('head').append(style);
-                }
-            });
         });
     </script>
 

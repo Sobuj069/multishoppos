@@ -9,24 +9,30 @@
         $is_out_of_stock = ($product->is_service == 0 && $pure_stock <= 0);
     @endphp
     <!-- Start col -->
-    <div class="col-6 col-sm-4 col-md-4 col-lg-3 col-xl-3 mb-2">
+    <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 mb-2">
         <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}" data-value="{{ $product->id }}" style="position:relative; cursor:pointer;">
             @if ($is_out_of_stock)
-                <div class="stock-badge" style="position: absolute; top: 6px; right: 6px; z-index: 1;">
-                    <span class="badge badge-danger" style="font-size:9px;">{{ __('Out of Stock') }}</span>
+                <div class="stock-badge" style="position: absolute; top: 6px; right: 6px; z-index: 2;">
+                    <span class="badge badge-danger" style="font-size:9px; padding: 3px 6px;">{{ __('Out of Stock') }}</span>
                 </div>
             @endif
-            <div class="product-head">
+            <div class="product-head text-center" style="position: relative; overflow: hidden; border-radius: 8px;">
                 <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
                     class="img-fluid"
-                    style="height: 100px; width: 100%; object-fit: cover; border-radius: 12px;"
+                    style="height: 75px; width: 100%; object-fit: cover; border-radius: 8px;"
                     alt="{{ $product->name }}">
             </div>
-            <div class="product-body py-2" style="padding: 6px 4px;">
-                <div class="text-center">
-                    <h6 class="mt-1 mb-1" style="font-size: 12px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">{{ $product->name }}</h6>
-                    <small class="font-weight-bold d-block">{{ $product->selling_price }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</small>
-                    <small class="stock text-muted d-block" style="font-size: 10px;">{{ __('Stock') }}: {{ $stock_qty }}</small>
+            <div class="product-body pt-2 text-center">
+                <div class="product-name font-weight-bold" style="font-size: 11px; line-height: 1.25; height: 28px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">{{ $product->name }}</div>
+                <div class="product-price-badge my-1">
+                    {{ $product->selling_price }} {{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}
+                </div>
+                <div class="stock-status text-muted" style="font-size: 10px;">
+                    @if($product->is_service == 1)
+                        <span class="badge badge-info" style="font-size: 9px; padding: 2px 5px;">{{ __('Service') }}</span>
+                    @else
+                        <span class="{{ $pure_stock > 0 ? 'text-success' : 'text-danger' }} font-weight-bold">● {{ $stock_qty }}</span>
+                    @endif
                 </div>
             </div>
         </div>
@@ -42,3 +48,4 @@
 <div class="pagination justify-content-center mt-2">
     {{ $products->onEachSide(0)->links() }}
 </div>
+

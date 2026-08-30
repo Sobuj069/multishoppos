@@ -63,7 +63,7 @@
             <div class="space-y-1">
                 <label for="email" class="text-[12px] font-semibold text-gray-700 ml-4">{{ __('Admin Email') }}</label>
                 <div class="relative group">
-                    <span class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors">
+                    <span class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-purple-600 transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
                             <circle cx="12" cy="7" r="4"></circle>
@@ -77,7 +77,7 @@
                         placeholder="{{ __('Enter your email') }}"
                         required
                         autofocus
-                        class="w-full pl-12 pr-6 py-3 bg-gray-50 border border-gray-200 rounded-full text-gray-800 placeholder-gray-400 outline-none focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:ring-offset-0 transition-all duration-300 ease-in-out text-sm"
+                        class="w-full pl-12 pr-6 py-3 bg-gray-50 border border-gray-200 rounded-full text-gray-800 placeholder-gray-400 outline-none focus:outline-none focus:border-purple-600 focus:ring-4 focus:ring-purple-500/15 focus:ring-offset-0 transition-all duration-300 ease-in-out text-sm"
                     >
                 </div>
             </div>
@@ -86,7 +86,7 @@
             <div class="space-y-1">
                 <label for="passwordInput" class="text-[12px] font-semibold text-gray-700 ml-4">{{ __('Password') }}</label>
                 <div class="relative group">
-                    <span class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors">
+                    <span class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-purple-600 transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -99,11 +99,12 @@
                         value="{{ env('APP_MODE') == 'demo' ? '12345678' : '' }}"
                         placeholder="{{ __('Enter your password') }}"
                         required
-                        class="w-full pl-12 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-full text-gray-800 placeholder-gray-400 outline-none focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:ring-offset-0 transition-all duration-300 ease-in-out text-sm"
+                        class="w-full pl-12 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-full text-gray-800 placeholder-gray-400 outline-none focus:outline-none focus:border-purple-600 focus:ring-4 focus:ring-purple-500/15 focus:ring-offset-0 transition-all duration-300 ease-in-out text-sm"
                     >
                     <button
                         type="button"
                         id="togglePassword"
+                        onclick="togglePassword()"
                         class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
                     >
                         <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -121,9 +122,11 @@
             <!-- Submit Button -->
             <button
                 type="submit"
-                class="w-full py-3.5 px-6 text-white font-semibold rounded-full bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 hover:from-orange-600 hover:via-orange-700 hover:to-amber-600 focus:ring-4 focus:ring-orange-500/20 shadow-lg shadow-orange-500/25 active:scale-[0.98] transition-all duration-300 ease-in-out text-sm uppercase tracking-wider mt-4"
+                id="loginBtn"
+                class="w-full py-3.5 px-6 text-white font-bold rounded-full bg-gradient-to-r from-purple-600 via-purple-700 to-orange-500 hover:from-purple-700 hover:to-orange-600 focus:ring-4 focus:ring-purple-500/20 shadow-lg shadow-purple-500/25 active:scale-[0.98] transition-all duration-300 ease-in-out text-sm uppercase tracking-wider mt-4 cursor-pointer"
             >
-                {{ __('Sign In to Admin') }}
+                <span id="btnText">{{ __('Sign In to Admin') }}</span>
+                <span id="btnLoader" class="hidden ml-2"><i class="fas fa-spinner fa-spin"></i></span>
             </button>
         </form>
 
@@ -160,7 +163,7 @@
 
                 <!-- Website -->
                 <a href="#" target="_blank"
-                    class="px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center space-x-1 sm:space-x-2 font-semibold text-[11px] sm:text-[14px] hover:bg-[#FF5C00] hover:text-white transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-orange-500/30 whitespace-nowrap"
+                    class="px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center space-x-1 sm:space-x-2 font-semibold text-[11px] sm:text-[14px] hover:bg-indigo-600 hover:text-white transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-indigo-500/30 whitespace-nowrap"
                     title="{{ __('Visit Website') }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="12" r="10"/>

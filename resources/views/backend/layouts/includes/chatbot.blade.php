@@ -7,6 +7,22 @@
         z-index: 9999;
         font-family: 'Inter', sans-serif;
     }
+    @media (max-width: 768px) {
+        #ai-chatbot-container {
+            bottom: 75px !important;
+            right: 15px !important;
+        }
+        #chatbot-bubble {
+            width: 48px !important;
+            height: 48px !important;
+            font-size: 20px !important;
+        }
+        #chatbot-window {
+            width: calc(100vw - 30px) !important;
+            max-width: 350px !important;
+            height: 440px !important;
+        }
+    }
     #chatbot-bubble {
         width: 60px;
         height: 60px;

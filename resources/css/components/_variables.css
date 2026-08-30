@@ -1,35 +1,147 @@
-/* --- Global Variables --- */
+/* ==========================================================================
+   SMCLOUD IT ENTERPRISE DESIGN TOKENS & COLOR PALETTE (PURPLE & CLOUD ORANGE)
+   ========================================================================== */
 :root {
-    --sp-bg: #f1f5f9;
+    /* Background & Surfaces */
+    --sp-bg: #f8fafc;
     --sp-card-bg: #ffffff;
     --sp-card-border: #e2e8f0;
+    --sp-surface-subtle: #f5f3ff;
+    
+    /* Typography */
     --sp-text-primary: #0f172a;
-    --sp-text-secondary: #64748b;
+    --sp-text-secondary: #475569;
     --sp-text-muted: #94a3b8;
+    
+    /* Brand Primary (SMCloud Vibrant Purple / Violet) */
+    --sp-primary: #7c3aed;
+    --sp-primary-hover: #6d28d9;
+    --sp-primary-light: #f5f3ff;
+    --sp-primary-border: #ddd6fe;
+    
+    /* Brand Accent (SMCloud Orange) */
+    --sp-secondary: #ff6b00;
+    --sp-secondary-hover: #ea580c;
+    --sp-secondary-light: #fff7ed;
+    --sp-secondary-border: #fed7aa;
+    
+    --sp-accent-slate: #1e1b4b;
+    --sp-accent-slate-hover: #0f172a;
+    
+    --sp-success: #059669;
+    --sp-success-hover: #047857;
+    --sp-success-light: #ecfdf5;
+    --sp-success-border: #a7f3d0;
+    
+    --sp-danger: #dc2626;
+    --sp-danger-hover: #b91c1c;
+    --sp-danger-light: #fef2f2;
+    --sp-danger-border: #fecaca;
+    
+    --sp-warning: #ff6b00;
+    --sp-warning-hover: #ea580c;
+    --sp-warning-light: #fff7ed;
+    --sp-warning-border: #fed7aa;
+    
+    --sp-info: #0284c7;
+    --sp-info-hover: #0369a1;
+    --sp-info-light: #f0f9ff;
+    --sp-info-border: #bae6fd;
+
+    /* Form & Input Controls */
     --sp-input-bg: #ffffff;
     --sp-input-border: #cbd5e1;
-    --sp-input-focus: #3b82f6;
+    --sp-input-focus: #7c3aed;
+    --sp-input-focus-border: #8b5cf6;
+    --sp-input-focus-ring: rgba(124, 58, 237, 0.15);
     --sp-tab-bg: #f1f5f9;
     --sp-tab-active-bg: #ffffff;
-    --sp-btn-bg: #0f172a;
+    --sp-btn-bg: #7c3aed;
     --sp-btn-text: #ffffff;
-    --sp-divider: #f1f5f9;
+    --sp-divider: #e2e8f0;
+    
+    /* Tables */
+    --sp-table-border: #e2e8f0;
+    --sp-table-header-bg: #f8fafc;
+    --sp-table-header-text: #475569;
+    --sp-table-stripe-bg: #f8fafc;
+    --sp-table-hover-bg: #f5f3ff;
+    
+    /* Radii & Shadows */
+    --sp-radius-sm: 6px;
+    --sp-radius-md: 10px;
+    --sp-radius-lg: 14px;
+    --sp-shadow-subtle: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
+    --sp-shadow-md: 0 4px 12px -1px rgba(124, 58, 237, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
 }
 
 /* Dark Theme Overrides */
 .dark-theme, body.dark-theme {
-    --sp-bg: #0f172a;
-    --sp-card-bg: #1e293b;
-    --sp-card-border: #334155;
+    /* Background & Surfaces */
+    --sp-bg: #0c0a1f;
+    --sp-card-bg: #130f2e;
+    --sp-card-border: #231d4d;
+    --sp-surface-subtle: #171338;
+    
+    /* Typography */
     --sp-text-primary: #f8fafc;
     --sp-text-secondary: #94a3b8;
     --sp-text-muted: #64748b;
-    --sp-input-bg: #0f172a;
-    --sp-input-border: #334155;
-    --sp-input-focus: #3b82f6;
-    --sp-tab-bg: #0f172a;
-    --sp-tab-active-bg: #334155;
-    --sp-btn-bg: #3b82f6;
+    
+    /* Brand & Accent Palette */
+    --sp-primary: #8b5cf6;
+    --sp-primary-hover: #7c3aed;
+    --sp-primary-light: rgba(139, 92, 246, 0.15);
+    --sp-primary-border: rgba(139, 92, 246, 0.3);
+    
+    --sp-secondary: #fb923c;
+    --sp-secondary-hover: #f97316;
+    --sp-secondary-light: rgba(249, 115, 22, 0.15);
+    --sp-secondary-border: rgba(249, 115, 22, 0.3);
+    
+    --sp-accent-slate: #1e1b4b;
+    --sp-accent-slate-hover: #2e2870;
+    
+    --sp-success: #10b981;
+    --sp-success-hover: #059669;
+    --sp-success-light: rgba(16, 185, 129, 0.15);
+    --sp-success-border: rgba(16, 185, 129, 0.3);
+    
+    --sp-danger: #ef4444;
+    --sp-danger-hover: #dc2626;
+    --sp-danger-light: rgba(239, 68, 68, 0.15);
+    --sp-danger-border: rgba(239, 68, 68, 0.3);
+    
+    --sp-warning: #fb923c;
+    --sp-warning-hover: #f97316;
+    --sp-warning-light: rgba(249, 115, 22, 0.15);
+    --sp-warning-border: rgba(249, 115, 22, 0.3);
+    
+    --sp-info: #38bdf8;
+    --sp-info-hover: #0ea5e9;
+    --sp-info-light: rgba(56, 189, 248, 0.15);
+    --sp-info-border: rgba(56, 189, 248, 0.3);
+
+    /* Form & Input Controls */
+    --sp-input-bg: #0c0a1f;
+    --sp-input-border: #231d4d;
+    --sp-input-focus: #8b5cf6;
+    --sp-input-focus-border: #a78bfa;
+    --sp-input-focus-ring: rgba(139, 92, 246, 0.2);
+    --sp-tab-bg: #0c0a1f;
+    --sp-tab-active-bg: #130f2e;
+    --sp-btn-bg: #8b5cf6;
     --sp-btn-text: #ffffff;
-    --sp-divider: #334155;
+    --sp-divider: #231d4d;
+    
+    /* Tables */
+    --sp-table-border: #231d4d;
+    --sp-table-header-bg: #171338;
+    --sp-table-header-text: #cbd5e1;
+    --sp-table-stripe-bg: #0f0c26;
+    --sp-table-hover-bg: #1a1540;
+    
+    /* Radii & Shadows */
+    --sp-shadow-subtle: 0 1px 3px 0 rgba(0, 0, 0, 0.25);
+    --sp-shadow-md: 0 4px 15px -1px rgba(0, 0, 0, 0.35);
 }

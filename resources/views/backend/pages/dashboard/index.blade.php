@@ -4,17 +4,17 @@
 @push('css')
 <style>
     /* ==========================================================================
-       MODERN POS DASHBOARD (ORANGE / SLATE / EMERALD / GOLD - NO BLUE)
+       SMCLOUD IT ENTERPRISE DASHBOARD (PURPLE & CLOUD ORANGE)
        ========================================================================== */
     :root {
-        --dash-primary-orange: #FF6700;
-        --dash-primary-orange-gradient: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%);
-        --dash-navy: #1E293B;
-        --dash-navy-gradient: linear-gradient(135deg, #0F172A 0%, #334155 100%);
-        --dash-teal: #0D9488;
-        --dash-teal-gradient: linear-gradient(135deg, #0D9488 0%, #10B981 100%);
-        --dash-purple: #7C3AED;
-        --dash-purple-gradient: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
+        --dash-primary-purple: #7c3aed;
+        --dash-primary-gradient: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+        --dash-primary-orange: #ff6b00;
+        --dash-orange-gradient: linear-gradient(135deg, #ff6b00 0%, #f97316 100%);
+        --dash-navy: #0c0a1f;
+        --dash-navy-gradient: linear-gradient(135deg, #0c0a1f 0%, #1e1b4b 100%);
+        --dash-teal: #059669;
+        --dash-teal-gradient: linear-gradient(135deg, #059669 0%, #047857 100%);
         --dash-card-bg: #ffffff;
         --dash-card-border: #e2e8f0;
         --dash-text-dark: #0f172a;
@@ -22,53 +22,10 @@
     }
 
     .dark-theme {
-        --dash-card-bg: #1e293b;
-        --dash-card-border: #334155;
+        --dash-card-bg: #130f2e;
+        --dash-card-border: #231d4d;
         --dash-text-dark: #f8fafc;
         --dash-text-muted: #94a3b8;
-    }
-
-    .pos-dash-wrapper,
-    .pos-dash-wrapper input,
-    .pos-dash-wrapper button,
-    .pos-dash-wrapper select,
-    .pos-dash-wrapper textarea,
-    .pos-dash-wrapper table,
-    .pos-dash-wrapper th,
-    .pos-dash-wrapper td,
-    .pos-dash-wrapper h1,
-    .pos-dash-wrapper h2,
-    .pos-dash-wrapper h3,
-    .pos-dash-wrapper h4,
-    .pos-dash-wrapper h5,
-    .pos-dash-wrapper h6,
-    .pos-dash-wrapper p,
-    .pos-dash-wrapper a,
-    .pos-dash-wrapper div {
-        font-family: "Times New Roman", Times, Georgia, serif !important;
-    }
-
-    /* Enforce Font Awesome 6 & Feather Icons Font-Family */
-    .pos-dash-wrapper i,
-    .pos-dash-wrapper .fa,
-    .pos-dash-wrapper .fas,
-    .pos-dash-wrapper .far,
-    .pos-dash-wrapper .fab,
-    .pos-dash-wrapper .fa-solid,
-    .pos-dash-wrapper .fa-regular,
-    .pos-dash-wrapper .fa-brands,
-    .pos-dash-wrapper [class^="fa-"],
-    .pos-dash-wrapper [class*=" fa-"],
-    .pos-dash-wrapper [class^="feather-"],
-    .pos-dash-wrapper [class*=" feather-"],
-    .pos-dash-wrapper [class^="ti-"],
-    .pos-dash-wrapper [class*=" ti-"] {
-        font-family: "Font Awesome 6 Free", "FontAwesome", "feather", "themify", sans-serif !important;
-        font-style: normal !important;
-        font-variant: normal !important;
-        text-rendering: auto !important;
-        line-height: 1 !important;
-        display: inline-block !important;
     }
 
     .pos-dash-wrapper {
@@ -80,15 +37,15 @@
     .modern-card {
         background: var(--dash-card-bg);
         border: 1px solid var(--dash-card-border);
-        border-radius: 14px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        border-radius: 12px;
+        box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
         margin-bottom: 1.5rem;
         overflow: hidden;
     }
     .modern-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
     }
     .modern-card-header {
         padding: 1rem 1.25rem;
@@ -98,8 +55,8 @@
         justify-content: space-between;
     }
     .modern-card-title {
-        font-size: 0.95rem;
-        font-weight: 800;
+        font-size: 0.92rem;
+        font-weight: 700;
         color: var(--dash-text-dark);
         margin: 0;
         display: flex;
@@ -116,15 +73,15 @@
         padding: 1.25rem;
     }
 
-    /* Ultra-Modern Hero Command Header (HIGH-CONTRAST ORANGE ACCENT) */
+    /* Hero Command Header */
     .hero-dash-header {
         background: var(--dash-card-bg);
         border: 1px solid var(--dash-card-border);
-        border-radius: 16px;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+        border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(124, 58, 237, 0.04);
         margin-bottom: 1.5rem;
         overflow: hidden;
-        border-left: 5px solid #FF6700;
+        border-left: 4px solid #7c3aed;
     }
     .hero-dash-top {
         padding: 1.25rem 1.5rem;
@@ -145,41 +102,44 @@
         gap: 0.75rem;
     }
     .dark-theme .hero-dash-bottom {
-        background: #0f172a;
+        background: #0c0a1f;
     }
     
     .hero-user-badge {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        background: #fff7ed;
-        color: #FF6700;
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: #f5f3ff;
+        color: #7c3aed;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.35rem;
+        font-size: 1.25rem;
         margin-right: 14px;
         flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(255, 103, 0, 0.15);
+        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
     }
     .dark-theme .hero-user-badge {
-        background: rgba(255, 103, 0, 0.15);
-        color: #fb923c;
+        background: rgba(139, 92, 246, 0.15);
+        color: #a78bfa;
     }
 
     .hero-title {
-        font-size: 1.25rem;
-        font-weight: 900;
+        font-size: 1.2rem;
+        font-weight: 800;
         margin: 0;
         line-height: 1.2;
         color: var(--dash-text-dark);
     }
     .hero-title span {
-        color: #FF6700;
+        color: #7c3aed;
+    }
+    .dark-theme .hero-title span {
+        color: #a78bfa;
     }
     .hero-subtitle {
         font-size: 0.8rem;
-        font-weight: 600;
+        font-weight: 500;
         color: var(--dash-text-muted);
         margin-top: 3px;
         display: flex;
@@ -192,22 +152,22 @@
     .date-range-box {
         background: #ffffff;
         border: 1px solid #cbd5e1;
-        border-radius: 10px;
+        border-radius: 8px;
         padding: 3px 6px;
         display: flex;
         align-items: center;
         gap: 6px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
     .dark-theme .date-range-box {
-        background: #1e293b;
-        border-color: #475569;
+        background: #130f2e;
+        border-color: #231d4d;
     }
     .date-input-field {
         border: none !important;
         background: transparent !important;
         font-size: 0.78rem !important;
-        font-weight: 700 !important;
+        font-weight: 600 !important;
         color: var(--dash-text-dark) !important;
         padding: 4px 6px !important;
         outline: none !important;
@@ -215,10 +175,9 @@
     }
 
     .btn-summary-report {
-        background: #10B981 !important;
-        background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+        background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
         color: #ffffff !important;
-        font-weight: 800 !important;
+        font-weight: 700 !important;
         font-size: 0.78rem !important;
         padding: 0.4rem 0.85rem !important;
         border-radius: 8px !important;
@@ -227,59 +186,60 @@
         align-items: center;
         gap: 5px;
         white-space: nowrap;
-        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+        box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
         transition: all 0.2s ease;
     }
     .btn-summary-report:hover {
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
     }
 
-    /* Segmented Filter Pills (ORANGE THEME - NO BLUE) */
+    /* Segmented Filter Pills */
     .segmented-filter-nav {
         display: inline-flex;
-        background: #e2e8f0;
+        background: #f1f5f9;
         padding: 3px;
-        border-radius: 10px;
-        gap: 3px;
+        border-radius: 8px;
+        gap: 2px;
     }
     .dark-theme .segmented-filter-nav {
-        background: #1e293b;
+        background: #130f2e;
     }
     .segmented-filter-btn {
         font-size: 0.78rem;
-        font-weight: 800;
+        font-weight: 700;
         color: var(--dash-text-muted);
-        padding: 0.4rem 0.95rem;
-        border-radius: 8px;
+        padding: 0.35rem 0.85rem;
+        border-radius: 6px;
         text-decoration: none !important;
         transition: all 0.2s ease;
         white-space: nowrap;
         display: inline-block;
     }
     .segmented-filter-btn:hover {
-        color: #FF6700;
-        background: rgba(255, 255, 255, 0.5);
+        color: #7c3aed;
+        background: rgba(255, 255, 255, 0.8);
     }
     .segmented-filter-btn.active {
-        background: #FF6700 !important;
-        background: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important;
+        background: #7c3aed !important;
         color: #ffffff !important;
-        box-shadow: 0 3px 10px rgba(255, 103, 0, 0.35);
+        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+    }
+    .dark-theme .segmented-filter-btn.active {
+        background: #8b5cf6 !important;
+        color: #ffffff !important;
     }
 
     /* Quick Action Button */
     .btn-pos-quick {
-        background: #FF6700 !important;
-        background: -webkit-linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important;
-        background: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important;
+        background: linear-gradient(135deg, #7c3aed 0%, #ff6b00 100%) !important;
         color: #ffffff !important;
-        font-weight: 800;
+        font-weight: 700;
         font-size: 0.8rem;
         padding: 0.55rem 1.15rem;
-        border-radius: 10px;
+        border-radius: 8px;
         border: none;
-        box-shadow: 0 4px 12px rgba(255, 103, 0, 0.25);
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
@@ -288,49 +248,41 @@
     }
     .btn-pos-quick:hover {
         transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(255, 103, 0, 0.35);
+        box-shadow: 0 6px 16px rgba(255, 107, 0, 0.4);
     }
 
     /* Dual-tier Hero KPI Cards */
     .kpi-hero-card {
-        border-radius: 14px;
+        border-radius: 12px;
         overflow: hidden;
         border: 1px solid var(--dash-card-border);
         background: var(--dash-card-bg);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
         margin-bottom: 1.5rem;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .kpi-hero-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(124, 58, 237, 0.1);
     }
     .kpi-hero-top {
         padding: 1rem 1.25rem;
         color: #ffffff !important;
     }
     .kpi-hero-top.orange { 
-        background: #FF6700 !important; 
-        background: -webkit-linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important; 
-        background: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important; 
+        background: linear-gradient(135deg, #ff6b00 0%, #f97316 100%) !important; 
         color: #ffffff !important;
     }
     .kpi-hero-top.navy { 
-        background: #1E293B !important; 
-        background: -webkit-linear-gradient(135deg, #0F172A 0%, #334155 100%) !important; 
-        background: linear-gradient(135deg, #0F172A 0%, #334155 100%) !important; 
+        background: linear-gradient(135deg, #0c0a1f 0%, #1e1b4b 100%) !important; 
         color: #ffffff !important;
     }
     .kpi-hero-top.teal { 
-        background: #0D9488 !important; 
-        background: -webkit-linear-gradient(135deg, #0D9488 0%, #10B981 100%) !important; 
-        background: linear-gradient(135deg, #0D9488 0%, #10B981 100%) !important; 
+        background: linear-gradient(135deg, #059669 0%, #047857 100%) !important; 
         color: #ffffff !important;
     }
     .kpi-hero-top.purple { 
-        background: #7C3AED !important; 
-        background: -webkit-linear-gradient(135deg, #7C3AED 0%, #9333EA 100%) !important; 
-        background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%) !important; 
+        background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%) !important; 
         color: #ffffff !important;
     }
 
@@ -343,8 +295,8 @@
         opacity: 0.95;
     }
     .kpi-hero-top-val {
-        font-size: 1.6rem;
-        font-weight: 900;
+        font-size: 1.5rem;
+        font-weight: 800;
         letter-spacing: -0.5px;
         margin-top: 0.25rem;
         line-height: 1.2;
@@ -352,7 +304,7 @@
     }
     .kpi-hero-badge {
         font-size: 0.65rem;
-        font-weight: 800;
+        font-weight: 700;
         padding: 0.2rem 0.55rem;
         border-radius: 20px;
         background: rgba(255, 255, 255, 0.25);
@@ -361,7 +313,7 @@
     }
 
     .kpi-hero-bottom {
-        padding: 1rem 1.25rem;
+        padding: 0.9rem 1.25rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -374,29 +326,29 @@
         text-transform: uppercase;
     }
     .kpi-hero-bottom-val {
-        font-size: 1.35rem;
+        font-size: 1.25rem;
         font-weight: 800;
         color: var(--dash-text-dark);
         margin-top: 0.15rem;
     }
     .kpi-hero-link-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
         transition: all 0.2s ease;
         text-decoration: none !important;
     }
-    .kpi-hero-link-btn.orange { background: #fff5eb; color: var(--dash-primary-orange); }
-    .kpi-hero-link-btn.orange:hover { background: var(--dash-primary-orange); color: #fff; }
-    .kpi-hero-link-btn.navy { background: #f1f5f9; color: var(--dash-navy); }
-    .kpi-hero-link-btn.navy:hover { background: var(--dash-navy); color: #fff; }
-    .kpi-hero-link-btn.teal { background: #f0fdf4; color: var(--dash-teal); }
-    .kpi-hero-link-btn.teal:hover { background: var(--dash-teal); color: #fff; }
-    .kpi-hero-link-btn.purple { background: #faf5ff; color: var(--dash-purple); }
-    .kpi-hero-link-btn.purple:hover { background: var(--dash-purple); color: #fff; }
+    .kpi-hero-link-btn.orange { background: #fff7ed; color: #ff6b00; }
+    .kpi-hero-link-btn.orange:hover { background: #ff6b00; color: #fff; }
+    .kpi-hero-link-btn.navy { background: #f1f5f9; color: #1e1b4b; }
+    .kpi-hero-link-btn.navy:hover { background: #1e1b4b; color: #fff; }
+    .kpi-hero-link-btn.teal { background: #ecfdf5; color: #059669; }
+    .kpi-hero-link-btn.teal:hover { background: #059669; color: #fff; }
+    .kpi-hero-link-btn.purple { background: #f5f3ff; color: #7c3aed; }
+    .kpi-hero-link-btn.purple:hover { background: #7c3aed; color: #fff; }
 
     /* Mini Stats Box */
     .mini-stat-box {
@@ -406,7 +358,7 @@
         padding: 0.75rem;
         text-align: center;
     }
-    .dark-theme .mini-stat-box { background: #0f172a; }
+    .dark-theme .mini-stat-box { background: #0c0a1f; }
     .mini-stat-title {
         font-size: 0.68rem;
         font-weight: 700;
@@ -415,7 +367,7 @@
     }
     .mini-stat-val {
         font-size: 1.15rem;
-        font-weight: 900;
+        font-weight: 800;
         color: var(--dash-text-dark);
         margin-top: 0.2rem;
     }
@@ -432,9 +384,9 @@
         margin-bottom: 0.6rem;
         transition: background 0.15s ease;
     }
-    .dark-theme .dash-list-item { background: #0f172a; }
+    .dark-theme .dash-list-item { background: #0c0a1f; }
     .dash-list-item:hover {
-        background: #f1f5f9;
+        background: #f5f3ff;
     }
     .dash-thumb {
         width: 38px;
@@ -450,24 +402,24 @@
         flex-shrink: 0;
     }
 
-    /* Status Pills (NO BLUE) */
+    /* Status Pills */
     .dash-pill {
-        font-size: 0.65rem;
-        font-weight: 800;
+        font-size: 0.68rem;
+        font-weight: 700;
         padding: 0.2rem 0.6rem;
         border-radius: 6px;
         display: inline-block;
     }
-    .dash-pill-green { background: #dcfce7; color: #15803d; }
-    .dash-pill-amber { background: #fef3c7; color: #b45309; }
-    .dash-pill-rose { background: #ffe4e6; color: #be123c; }
-    .dash-pill-orange { background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
-    .dash-pill-purple { background: #f3e8ff; color: #7e22ce; }
+    .dash-pill-green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .dash-pill-amber { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .dash-pill-rose { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .dash-pill-orange { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .dash-pill-purple { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
 
     /* Alert Banner */
     .dash-alert-strip {
         background: #fff7ed;
-        border: 1px solid #ffedd5;
+        border: 1px solid #fed7aa;
         color: #c2410c;
         border-radius: 10px;
         padding: 0.6rem 1rem;
@@ -479,9 +431,9 @@
         justify-content: space-between;
     }
     .dark-theme .dash-alert-strip {
-        background: rgba(255, 103, 0, 0.1);
-        border-color: rgba(255, 103, 0, 0.2);
-        color: #fb923c;
+        background: rgba(255, 107, 0, 0.12);
+        border-color: rgba(255, 107, 0, 0.25);
+        color: #fdba74;
     }
 
     /* Summary & Operations 10-Grid Cards */
@@ -497,12 +449,12 @@
         transition: all 0.2s ease;
         height: 100%;
     }
-    .dark-theme .summary-op-card { background: #0f172a; }
+    .dark-theme .summary-op-card { background: #0c0a1f; }
     .summary-op-card:hover {
         background: #ffffff;
         transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.06);
-        border-color: #cbd5e1;
+        box-shadow: 0 6px 16px rgba(124, 58, 237, 0.08);
+        border-color: #ddd6fe;
     }
     .summary-op-icon {
         width: 44px;
@@ -515,25 +467,25 @@
         margin-right: 12px;
         flex-shrink: 0;
     }
-    .summary-op-icon.red { background: #fee2e2; color: #ef4444; }
-    .summary-op-icon.rose { background: #ffe4e6; color: #f43f5e; }
-    .summary-op-icon.orange { background: #fff7ed; color: #FF6700; }
-    .summary-op-icon.green { background: #dcfce7; color: #16a34a; }
-    .summary-op-icon.purple { background: #f3e8ff; color: #9333ea; }
-    .summary-op-icon.indigo { background: #e0e7ff; color: #4f46e5; }
-    .summary-op-icon.amber { background: #fef3c7; color: #d97706; }
+    .summary-op-icon.red { background: #fef2f2; color: #dc2626; }
+    .summary-op-icon.rose { background: #fef2f2; color: #e11d48; }
+    .summary-op-icon.orange { background: #fff7ed; color: #ff6b00; }
+    .summary-op-icon.green { background: #ecfdf5; color: #059669; }
+    .summary-op-icon.purple { background: #f5f3ff; color: #7c3aed; }
+    .summary-op-icon.indigo { background: #f5f3ff; color: #7c3aed; }
+    .summary-op-icon.amber { background: #fff7ed; color: #ff6b00; }
     .summary-op-icon.fuchsia { background: #fae8ff; color: #c026d3; }
-    .summary-op-icon.cyan { background: #cffafe; color: #0891b2; }
-    .summary-op-icon.slate { background: #f1f5f9; color: #334155; }
+    .summary-op-icon.cyan { background: #f0f9ff; color: #0284c7; }
+    .summary-op-icon.slate { background: #f1f5f9; color: #1e1b4b; }
 
     .summary-op-label {
         font-size: 0.78rem;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--dash-text-muted);
     }
     .summary-op-val {
         font-size: 1.15rem;
-        font-weight: 900;
+        font-weight: 800;
         margin-top: 0.15rem;
         line-height: 1.2;
     }
@@ -544,7 +496,325 @@
     }
     .summary-op-card:hover .summary-op-arrow {
         transform: translateX(4px);
-        color: #FF6700;
+        color: #7c3aed;
+    }
+
+    /* Top Categories Item */
+    .dash-cat-item {
+        padding: 0.75rem 0.85rem;
+        background: #f8fafc;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 10px;
+        transition: all 0.2s ease;
+    }
+    .dark-theme .dash-cat-item { background: #0c0a1f; }
+    .dash-cat-item:hover {
+        background: #ffffff;
+        border-color: #ddd6fe;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.06);
+    }
+    .dash-cat-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: #f5f3ff;
+        color: #7c3aed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+    }
+    .dark-theme .dash-cat-icon {
+        background: rgba(124, 58, 237, 0.2);
+        color: #a78bfa;
+    }
+
+    /* Quick Action Tiles */
+    .dash-quick-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem 0.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--dash-card-border);
+        text-decoration: none !important;
+        font-size: 0.76rem;
+        font-weight: 700;
+        transition: all 0.2s ease;
+        text-align: center;
+        height: 100%;
+    }
+    .dash-quick-tile.purple { background: #f5f3ff; border-color: #ddd6fe; color: #7c3aed; }
+    .dash-quick-tile.purple:hover { background: #7c3aed; color: #ffffff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25); }
+    
+    .dash-quick-tile.orange { background: #fff7ed; border-color: #fed7aa; color: #ff6b00; }
+    .dash-quick-tile.orange:hover { background: #ff6b00; color: #ffffff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(255, 107, 0, 0.25); }
+    
+    .dash-quick-tile.red { background: #fef2f2; border-color: #fecaca; color: #ef4444; }
+    .dash-quick-tile.red:hover { background: #ef4444; color: #ffffff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+    
+    .dash-quick-tile.green { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
+    .dash-quick-tile.green:hover { background: #059669; color: #ffffff; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
+
+    /* Online Order Stat Tiles */
+    .dash-order-stat-tile {
+        padding: 0.85rem 0.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--dash-card-border);
+        transition: all 0.2s ease;
+    }
+    .dash-order-stat-tile:hover {
+        transform: translateY(-2px);
+    }
+    .dash-order-stat-tile.purple { background: #f5f3ff; border-color: #ddd6fe; color: #7c3aed; }
+    .dash-order-stat-tile.orange { background: #fff7ed; border-color: #fed7aa; color: #ff6b00; }
+    .dash-order-stat-tile.blue   { background: #f0f9ff; border-color: #bae6fd; color: #0284c7; }
+    .dash-order-stat-tile.green  { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
+    .dash-order-stat-tile.slate  { background: #f8fafc; border-color: #e2e8f0; color: #475569; }
+    .dash-order-stat-tile.amber  { background: #fffbeb; border-color: #fde68a; color: #d97706; }
+    .dash-order-stat-tile.rose   { background: #fef2f2; border-color: #fecaca; color: #e11d48; }
+
+    .dash-order-label {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        opacity: 0.9;
+        margin-bottom: 0.25rem;
+    }
+    .dash-order-val {
+        font-size: 1.3rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    /* ==========================================================================
+       MOBILE RESPONSIVENESS & ADAPTIVE LAYOUT (< 992px, < 768px, < 576px)
+       ========================================================================== */
+    @media (max-width: 991px) {
+        .hero-dash-top {
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 1rem;
+            padding: 1.1rem 1.25rem;
+        }
+        .hero-dash-top > .d-flex:last-child {
+            width: 100%;
+            justify-content: space-between;
+        }
+        .date-range-box {
+            flex: 1;
+            min-width: 0;
+            justify-content: space-between;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .pos-dash-wrapper {
+            padding-bottom: 4.5rem;
+        }
+        .hero-dash-header {
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        .hero-dash-top {
+            padding: 0.9rem;
+            gap: 0.85rem;
+        }
+        .hero-user-badge {
+            width: 40px;
+            height: 40px;
+            font-size: 1.05rem;
+            margin-right: 10px;
+            border-radius: 10px;
+        }
+        .hero-title {
+            font-size: 1.05rem;
+        }
+        .hero-subtitle {
+            font-size: 0.72rem;
+            gap: 6px;
+        }
+        .hero-dash-top > .d-flex:last-child {
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+        .date-range-box {
+            width: 100%;
+            flex-wrap: wrap;
+            padding: 6px 8px;
+            gap: 4px;
+        }
+        .date-input-field {
+            width: calc(50% - 15px) !important;
+            min-width: 80px;
+            font-size: 0.74rem !important;
+            padding: 3px !important;
+        }
+        .btn-summary-report {
+            width: 100%;
+            justify-content: center;
+            margin-top: 4px;
+            padding: 0.45rem 0.75rem !important;
+            font-size: 0.75rem !important;
+        }
+        .btn-pos-quick {
+            width: 100%;
+            justify-content: center;
+            padding: 0.5rem 1rem !important;
+            font-size: 0.78rem !important;
+        }
+        .hero-dash-bottom {
+            padding: 0.65rem 0.85rem;
+            flex-direction: column;
+            align-items: stretch !important;
+            gap: 0.65rem;
+        }
+        .segmented-filter-nav {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding: 3px;
+            display: flex;
+            justify-content: flex-start;
+        }
+        .segmented-filter-nav::-webkit-scrollbar {
+            display: none;
+        }
+        .segmented-filter-btn {
+            flex-shrink: 0;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.72rem;
+        }
+        .modern-card {
+            margin-bottom: 1rem;
+            border-radius: 10px;
+        }
+        .modern-card-header {
+            padding: 0.75rem 0.9rem;
+        }
+        .modern-card-title {
+            font-size: 0.84rem;
+        }
+        .modern-card-subtitle {
+            font-size: 0.7rem;
+        }
+        .modern-card-body {
+            padding: 0.85rem;
+        }
+        .modern-card-body[style*="height: 310px"] {
+            height: 240px !important;
+        }
+        .modern-card-body[style*="height: 280px"] {
+            height: 220px !important;
+        }
+        .mini-stat-box {
+            padding: 0.5rem 0.25rem;
+        }
+        .mini-stat-title {
+            font-size: 0.6rem;
+        }
+        .mini-stat-val {
+            font-size: 0.95rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .kpi-hero-card {
+            margin-bottom: 0.75rem;
+            border-radius: 10px;
+        }
+        .kpi-hero-top {
+            padding: 0.75rem 0.85rem;
+        }
+        .kpi-hero-top-label {
+            font-size: 0.7rem;
+        }
+        .kpi-hero-top-val {
+            font-size: 1.25rem;
+            margin-top: 0.15rem;
+        }
+        .kpi-hero-bottom {
+            padding: 0.65rem 0.85rem;
+        }
+        .kpi-hero-bottom-label {
+            font-size: 0.68rem;
+        }
+        .kpi-hero-bottom-val {
+            font-size: 1.05rem;
+        }
+        .kpi-hero-link-btn {
+            width: 30px;
+            height: 30px;
+            font-size: 0.78rem;
+        }
+        .summary-op-card {
+            padding: 0.65rem 0.75rem;
+            border-radius: 10px;
+        }
+        .summary-op-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 0.95rem;
+            margin-right: 8px;
+            border-radius: 8px;
+        }
+        .summary-op-label {
+            font-size: 0.72rem;
+        }
+        .summary-op-val {
+            font-size: 0.98rem;
+        }
+        .summary-op-arrow {
+            font-size: 0.75rem;
+        }
+        .dash-list-item {
+            padding: 0.5rem 0.6rem;
+            margin-bottom: 0.45rem;
+            border-radius: 8px;
+        }
+        .dash-thumb {
+            width: 32px;
+            height: 32px;
+            font-size: 0.75rem;
+            margin-right: 6px !important;
+        }
+        .dash-pill {
+            font-size: 0.62rem;
+            padding: 0.15rem 0.45rem;
+        }
+        .dash-cat-item {
+            padding: 0.55rem 0.7rem;
+            margin-bottom: 0.45rem;
+        }
+        .dash-cat-icon {
+            width: 24px;
+            height: 24px;
+            font-size: 0.68rem;
+        }
+        .dash-quick-tile {
+            padding: 0.75rem 0.35rem;
+            font-size: 0.7rem;
+            border-radius: 8px;
+        }
+        .dash-quick-tile i {
+            font-size: 1.05rem;
+        }
+        .dash-order-stat-tile {
+            padding: 0.6rem 0.3rem;
+            border-radius: 8px;
+        }
+        .dash-order-label {
+            font-size: 0.58rem;
+        }
+        .dash-order-val {
+            font-size: 1rem;
+        }
     }
 </style>
 @endpush
@@ -798,7 +1068,7 @@
                         <p class="modern-card-subtitle">{{ __('Monthly revenue vs procurement cost overview') }}</p>
                     </div>
                     <div class="d-flex align-items-center" style="gap: 12px; font-size: 0.75rem; font-weight: 700;">
-                        <span style="color: #FF6700;"><i class="fas fa-square mr-1"></i> {{ __('Total Sales') }}</span>
+                        <span style="color: #4f46e5;"><i class="fas fa-square mr-1"></i> {{ __('Total Sales') }}</span>
                         <span style="color: #334155;"><i class="fas fa-square mr-1"></i> {{ __('Total Purchase') }}</span>
                     </div>
                 </div>
@@ -1224,9 +1494,9 @@
             <div class="modern-card h-100 mb-0">
                 <div class="modern-card-header">
                     <h5 class="modern-card-title">
-                        <i class="fas fa-crown text-warning"></i> {{ __('Top Customers') }}
+                        <i class="fas fa-crown" style="color: #ff6b00;"></i> {{ __('Top Customers') }}
                     </h5>
-                    <a href="{{ route('customer.index') }}" class="small font-weight-bold text-dark">{{ __('View All') }}</a>
+                    <a href="{{ route('customer.index') }}" class="small font-weight-bold" style="color: #7c3aed;">{{ __('View All') }} &rarr;</a>
                 </div>
                 <div class="modern-card-body">
                     @forelse($top_customers ?? [] as $custItem)
@@ -1238,16 +1508,16 @@
                         @endphp
                         <div class="dash-list-item">
                             <div class="d-flex align-items-center overflow-hidden mr-2">
-                                <div class="dash-thumb mr-2 text-warning" style="background: #fffbeb;">
+                                <div class="dash-thumb mr-2.5" style="background: #f5f3ff; color: #7c3aed; border-color: #ddd6fe;">
                                     <i class="fas fa-user"></i>
                                 </div>
                                 <div class="text-truncate">
-                                    <div class="font-weight-bold text-truncate" style="font-size: 0.8rem;">{{ $custName }}</div>
-                                    <span class="text-muted" style="font-size: 0.68rem;">{{ $custPhone }}</span>
+                                    <div class="font-weight-bold text-truncate" style="font-size: 0.82rem; color: var(--dash-text-dark);">{{ $custName }}</div>
+                                    <span class="text-muted" style="font-size: 0.7rem;"><i class="fas fa-phone-alt mr-1" style="font-size: 0.6rem; opacity: 0.6;"></i>{{ $custPhone }}</span>
                                 </div>
                             </div>
                             <div class="text-right flex-shrink-0">
-                                <span class="dash-pill dash-pill-orange">{{ $ordersCount }} Orders</span>
+                                <span class="dash-pill dash-pill-purple">{{ $ordersCount }} Orders</span>
                             </div>
                         </div>
                     @empty
@@ -1262,19 +1532,24 @@
             <div class="modern-card h-100 mb-0">
                 <div class="modern-card-header">
                     <h5 class="modern-card-title">
-                        <i class="fas fa-tags text-warning"></i> {{ __('Top Categories') }}
+                        <i class="fas fa-tags" style="color: #7c3aed;"></i> {{ __('Top Categories') }}
                     </h5>
-                    <a href="{{ route('category.index') }}" class="small font-weight-bold text-dark">{{ __('View All') }}</a>
+                    <a href="{{ route('category.index') }}" class="small font-weight-bold" style="color: #7c3aed;">{{ __('View All') }} &rarr;</a>
                 </div>
                 <div class="modern-card-body">
                     @forelse($top_categories ?? [] as $cat)
-                        <div class="p-2 mb-2 rounded bg-light border" style="border-color: var(--dash-card-border) !important;">
-                            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.78rem; font-weight: 700;">
-                                <span class="text-truncate mr-2">{{ $cat->name }}</span>
-                                <span class="text-warning font-weight-bold">{{ $cat->products_count }} items</span>
+                        <div class="dash-cat-item mb-2.5">
+                            <div class="d-flex justify-content-between align-items-center mb-1.5">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="dash-cat-icon mr-2">
+                                        <i class="fas fa-folder-open"></i>
+                                    </div>
+                                    <span class="font-weight-bold text-truncate" style="font-size: 0.82rem; color: var(--dash-text-dark);">{{ $cat->name }}</span>
+                                </div>
+                                <span class="dash-pill dash-pill-orange flex-shrink-0">{{ $cat->products_count }} items</span>
                             </div>
-                            <div class="progress" style="height: 5px; border-radius: 5px;">
-                                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ min(100, max(15, $cat->products_count * 4)) }}%"></div>
+                            <div class="progress" style="height: 6px; border-radius: 6px; background: #f1f5f9;">
+                                <div class="progress-bar" role="progressbar" style="width: {{ min(100, max(15, $cat->products_count * 4)) }}%; background: linear-gradient(90deg, #7c3aed 0%, #ff6b00 100%); border-radius: 6px;"></div>
                             </div>
                         </div>
                     @empty
@@ -1289,36 +1564,36 @@
             <div class="modern-card h-100 mb-0">
                 <div class="modern-card-header">
                     <h5 class="modern-card-title">
-                        <i class="fas fa-th-large text-success"></i> {{ __('Quick Operations') }}
+                        <i class="fas fa-bolt" style="color: #ff6b00;"></i> {{ __('Quick Operations') }}
                     </h5>
-                    <span class="badge badge-light font-weight-bold">{{ __('Shortcuts') }}</span>
+                    <span class="badge badge-pill badge-primary font-weight-bold" style="font-size: 0.65rem;">{{ __('Shortcuts') }}</span>
                 </div>
                 <div class="modern-card-body">
-                    <div class="row no-gutters" style="gap: 8px;">
+                    <div class="row no-gutters" style="gap: 10px;">
                         <div class="col">
-                            <a href="{{ route('report.stock') }}" class="btn btn-block p-3 text-center rounded border" style="background: #faf5ff; border-color: #f3e8ff; color: #7e22ce; text-decoration: none;">
-                                <i class="fas fa-layer-group fa-lg mb-1 d-block"></i>
-                                <span style="font-size: 0.72rem; font-weight: 800;">{{ __('Stock Report') }}</span>
+                            <a href="{{ route('report.stock') }}" class="dash-quick-tile purple">
+                                <i class="fas fa-layer-group fa-lg mb-1.5"></i>
+                                <span>{{ __('Stock Report') }}</span>
                             </a>
                         </div>
                         <div class="col">
-                            <a href="{{ route('report.customer-due') }}" class="btn btn-block p-3 text-center rounded border" style="background: #fff1f2; border-color: #ffe4e6; color: #be123c; text-decoration: none;">
-                                <i class="fas fa-hand-holding-usd fa-lg mb-1 d-block"></i>
-                                <span style="font-size: 0.72rem; font-weight: 800;">{{ __('Customer Due') }}</span>
+                            <a href="{{ route('report.customer-due') }}" class="dash-quick-tile orange">
+                                <i class="fas fa-hand-holding-dollar fa-lg mb-1.5"></i>
+                                <span>{{ __('Customer Due') }}</span>
                             </a>
                         </div>
                     </div>
-                    <div class="row no-gutters mt-2" style="gap: 8px;">
+                    <div class="row no-gutters mt-2.5" style="gap: 10px;">
                         <div class="col">
-                            <a href="{{ route('report.supplier-due') }}" class="btn btn-block p-3 text-center rounded border" style="background: #fffbeb; border-color: #fef3c7; color: #b45309; text-decoration: none;">
-                                <i class="fas fa-history fa-lg mb-1 d-block"></i>
-                                <span style="font-size: 0.72rem; font-weight: 800;">{{ __('Supplier Due') }}</span>
+                            <a href="{{ route('report.supplier-due') }}" class="dash-quick-tile red">
+                                <i class="fas fa-clock-rotate-left fa-lg mb-1.5"></i>
+                                <span>{{ __('Supplier Due') }}</span>
                             </a>
                         </div>
                         <div class="col">
-                            <a href="{{ route('return.sale') }}" class="btn btn-block p-3 text-center rounded border" style="background: #f8fafc; border-color: #e2e8f0; color: #334155; text-decoration: none;">
-                                <i class="fas fa-undo fa-lg mb-1 d-block"></i>
-                                <span style="font-size: 0.72rem; font-weight: 800;">{{ __('Sale Returns') }}</span>
+                            <a href="{{ route('return.sale') }}" class="dash-quick-tile green">
+                                <i class="fas fa-arrow-rotate-left fa-lg mb-1.5"></i>
+                                <span>{{ __('Sale Returns') }}</span>
                             </a>
                         </div>
                     </div>
@@ -1332,51 +1607,52 @@
     <div class="modern-card">
         <div class="modern-card-header">
             <h5 class="modern-card-title">
-                <i class="fas fa-globe text-warning"></i> {{ __('Online Order Summary') }}
+                <i class="fas fa-globe" style="color: #7c3aed;"></i> {{ __('Online Order Summary') }}
             </h5>
+            <span class="dash-pill dash-pill-purple"><i class="fas fa-signal mr-1"></i> {{ __('Live E-Commerce') }}</span>
         </div>
         <div class="modern-card-body">
             <div class="row text-center">
                 <div class="col-6 col-md-3 col-lg mb-2">
-                    <div class="p-2 rounded bg-light border">
-                        <div class="text-muted text-uppercase" style="font-size: 0.65rem; font-weight: 700;">{{ __('Total') }}</div>
-                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $total_orders_count }}</div>
+                    <div class="dash-order-stat-tile purple">
+                        <div class="dash-order-label">{{ __('Total Orders') }}</div>
+                        <div class="dash-order-val">{{ $total_orders_count }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3 col-lg mb-2">
-                    <div class="p-2 rounded border" style="background: #fffbeb; color: #b45309;">
-                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Pending') }}</div>
-                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $pending_orders_count }}</div>
+                    <div class="dash-order-stat-tile orange">
+                        <div class="dash-order-label">{{ __('Pending') }}</div>
+                        <div class="dash-order-val">{{ $pending_orders_count }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3 col-lg mb-2">
-                    <div class="p-2 rounded border" style="background: #f8fafc; color: #334155;">
-                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Shipped') }}</div>
-                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $shipped_orders_count }}</div>
+                    <div class="dash-order-stat-tile blue">
+                        <div class="dash-order-label">{{ __('Shipped') }}</div>
+                        <div class="dash-order-val">{{ $shipped_orders_count }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3 col-lg mb-2">
-                    <div class="p-2 rounded border" style="background: #f0fdf4; color: #15803d;">
-                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Delivered') }}</div>
-                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $completed_delivered_count }}</div>
+                    <div class="dash-order-stat-tile green">
+                        <div class="dash-order-label">{{ __('Delivered') }}</div>
+                        <div class="dash-order-val">{{ $completed_delivered_count }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3 col-lg mb-2">
-                    <div class="p-2 rounded border" style="background: #fff1f2; color: #be123c;">
-                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Cancelled') }}</div>
-                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $cancelled_orders_count }}</div>
+                    <div class="dash-order-stat-tile slate">
+                        <div class="dash-order-label">{{ __('Cancelled') }}</div>
+                        <div class="dash-order-val">{{ $cancelled_orders_count }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3 col-lg mb-2">
-                    <div class="p-2 rounded border" style="background: #fff7ed; color: #c2410c;">
-                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Courier Failed') }}</div>
-                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $courier_pending_count }}</div>
+                    <div class="dash-order-stat-tile amber">
+                        <div class="dash-order-label">{{ __('Courier Failed') }}</div>
+                        <div class="dash-order-val">{{ $courier_pending_count }}</div>
                     </div>
                 </div>
                 <div class="col-6 col-md-3 col-lg mb-2">
-                    <div class="p-2 rounded border" style="background: #fef2f2; color: #b91c1c;">
-                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Returned') }}</div>
-                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $returned_orders_count }}</div>
+                    <div class="dash-order-stat-tile rose">
+                        <div class="dash-order-label">{{ __('Returned') }}</div>
+                        <div class="dash-order-val">{{ $returned_orders_count }}</div>
                     </div>
                 </div>
             </div>
@@ -1409,7 +1685,7 @@
                         {
                             label: 'Sales Revenue',
                             data: monthlySalesData,
-                            backgroundColor: '#FF6700',
+                            backgroundColor: '#7c3aed',
                             borderRadius: 6,
                             barPercentage: 0.6,
                             categoryPercentage: 0.7
@@ -1417,7 +1693,7 @@
                         {
                             label: 'Purchase Cost',
                             data: monthlyPurchasesData,
-                            backgroundColor: '#334155',
+                            backgroundColor: '#ff6b00',
                             borderRadius: 6,
                             barPercentage: 0.6,
                             categoryPercentage: 0.7
@@ -1430,7 +1706,7 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0f172a',
+                            backgroundColor: '#0c0a1f',
                             padding: 12,
                             titleFont: { size: 13, weight: 'bold' },
                             bodyFont: { size: 12 },
@@ -1476,7 +1752,7 @@
                     labels: ['Completed Sales', 'Due / Pending', 'Returns'],
                     datasets: [{
                         data: [completedOrders, dueOrders, {{ $total_return_amount > 0 ? 1 : 0 }}],
-                        backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],
+                        backgroundColor: ['#7c3aed', '#ff6b00', '#ef4444'],
                         borderWidth: 0,
                         hoverOffset: 4
                     }]
@@ -1488,7 +1764,7 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: '#0f172a',
+                            backgroundColor: '#0c0a1f',
                             padding: 10,
                             cornerRadius: 8
                         }
@@ -1502,8 +1778,8 @@
         if (trendCanvas) {
             const ctx = trendCanvas.getContext('2d');
             const gradient = ctx.createLinearGradient(0, 0, 0, 250);
-            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
-            gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+            gradient.addColorStop(0, 'rgba(124, 58, 237, 0.25)');
+            gradient.addColorStop(1, 'rgba(124, 58, 237, 0.0)');
 
             new Chart(ctx, {
                 type: 'line',
@@ -1512,13 +1788,13 @@
                     datasets: [{
                         label: 'Sales Revenue',
                         data: monthlySalesData,
-                        borderColor: '#10B981',
+                        borderColor: '#7c3aed',
                         borderWidth: 3,
                         backgroundColor: gradient,
                         fill: true,
                         tension: 0.4,
                         pointBackgroundColor: '#ffffff',
-                        pointBorderColor: '#10B981',
+                        pointBorderColor: '#7c3aed',
                         pointBorderWidth: 2,
                         pointRadius: 4,
                         pointHoverRadius: 6
