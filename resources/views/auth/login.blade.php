@@ -73,7 +73,7 @@
                         type="email"
                         name="email"
                         id="email"
-                        value="{{ env('APP_MODE') == 'demo' ? 'admin@pos.com' : old('email') }}"
+                        value="{{ env('APP_MODE') == 'demo' ? 'johirulsobuj03@gmail.com' : old('email') }}"
                         placeholder="{{ __('Enter your email') }}"
                         required
                         autofocus
