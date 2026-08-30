@@ -1,6 +1,193 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Purchase'))
 @section('page-title', __('Add Purchase'))
+
+@push('css')
+<style>
+    .purchase-create-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    .purchase-modern-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+        margin-bottom: 22px;
+        overflow: hidden;
+        transition: all 0.2s ease;
+    }
+    .dark-theme .purchase-modern-card {
+        background: #130f2e;
+        border-color: #231d4d;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .purchase-card-header {
+        padding: 14px 20px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .dark-theme .purchase-card-header {
+        background: #171338;
+        border-bottom-color: #231d4d;
+    }
+    .purchase-card-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: #ffffff;
+    }
+    .purchase-card-header h5 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+    .dark-theme .purchase-card-header h5 {
+        color: #ffffff;
+    }
+    .purchase-card-body {
+        padding: 20px;
+    }
+    .purchase-field-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .dark-theme .purchase-field-label {
+        color: #cbd5e1;
+    }
+    .purchase-modern-card .form-control,
+    .purchase-modern-card .select2-container--default .select2-selection--single {
+        border-radius: 8px !important;
+        border: 1px solid #cbd5e1 !important;
+        font-size: 13.5px !important;
+        min-height: 38px !important;
+        transition: all 0.2s ease !important;
+    }
+    .purchase-modern-card .form-control:focus {
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+    }
+    .btn-supplier-add {
+        height: 38px;
+        width: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px !important;
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3) !important;
+        transition: all 0.2s ease !important;
+    }
+    .btn-supplier-add:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4) !important;
+        color: #ffffff !important;
+    }
+    .purchase-search-bar {
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 4px 12px;
+        display: flex;
+        align-items: center;
+        transition: all 0.2s ease;
+    }
+    .purchase-search-bar:focus-within {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        background: #ffffff;
+    }
+    .dark-theme .purchase-search-bar {
+        background: #171338;
+        border-color: #332b6b;
+    }
+    .purchase-table {
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        border-radius: 10px !important;
+        overflow: hidden !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    .purchase-table thead th {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 12px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+        padding: 10px 8px !important;
+        border: none !important;
+        vertical-align: middle !important;
+    }
+    .purchase-table tfoot td {
+        font-size: 13px !important;
+        padding: 8px 12px !important;
+        vertical-align: middle !important;
+        background: #f8fafc;
+    }
+    .dark-theme .purchase-table tfoot td {
+        background: #171338;
+        color: #e2e8f0;
+    }
+    .purchase-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+    .btn-purchase-submit {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 15px;
+        padding: 10px 32px;
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-purchase-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+        color: #ffffff;
+    }
+    .btn-purchase-reset {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 10px 24px;
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-purchase-reset:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(239, 68, 68, 0.4);
+        color: #ffffff;
+    }
+</style>
+@endpush
+
 @section('action-button')
     <a href="{{ route('purchase.index') }}" class="btn add_list_btn">
         <i class="mr-2 feather icon-list"></i>
@@ -11,216 +198,212 @@
 @section('content')
     @if (auth()->user()->branch_id == 1)
         @if ($filterBranchId != null)
-            <div class="row width-auto">
-                <div class="col-lg-12">
-                    <div class="card m-b-30 card_style">
-                        <div class="card-body">
-                            <form class="needs-validation" novalidate id="purchaseForm" action="{{ route('purchase.store') }}"
-                                method="POST" enctype="multipart/form-data">
-                                @csrf
-                                <div class="form-row">
-                                    @if (auth()->user()->branch_id == 1)
-                                        <input type="hidden" name="branch_id" id="branch_id" value="{{ $filterBranchId }}">
-                                    @else
-                                        <input type="hidden" name="branch_id" id="branch_id"
-                                            value="{{ auth()->user()->branch_id }}">
-                                    @endif
-                                    {{-- Purchase Date --}}
-                                    <div class="mb-3 col-md-6">
-                                        <label class="form-label font-weight-bold">
-                                            {{ __('Date *') }}
-                                        </label>
-                                        <input type="date" class="form-control" value="{{ date('Y-m-d') }}"
-                                            name="date" required>
-                                    </div>
-                                    {{-- Purchase No --}}
-                                    <div class="mb-3 col-md-6">
-                                        <label for="validationCustom02" class="form-label font-weight-bold">{{ __('Purchase No *') }}</label>
-                                        <input type="text" class="form-control purchase_no" name="purchase_no"
-                                            value="" readonly required>
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    {{-- Note --}}
-                                    <div class="mb-3 col-md-6">
-                                        <label class="form-label font-weight-bold">
-                                            {{ __('Note') }}</label>
-                                        <input type="text" class="form-control" placeholder="{{ __('Enter Note') }}" name="note">
-                                    </div>
-                                    {{-- Supplier --}}
-                                    <div class="mb-3 col-md-6">
-                                        <div class="row align-items-end">
-                                            <div class="col-md-11 col-10 pr-0">
-                                                <label class="form-label font-weight-bold mb-1">{{ __('Supplier *') }}</label>
-                                                <select class="select2" id="supplier" name="supplier_id" required>
-                                                    @foreach ($suppliers as $supplier)
-                                                        <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                            <div class="col-md-1 col-2 pl-2">
-                                                <a href="#" data-toggle="modal" data-target="#addModal"
-                                                    class="btn extra_btn shadow-sm">
-                                                    <i class="feather icon-plus"></i>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <hr>
-                                <div class="form-row">
-                                    {{-- Product --}}
-                                    <div class="mb-3 col-md-12 text-center">
-                                        <div class="input-group mb-3">
-                                            <div class="input-group-prepend">
-                                                <span class="input-group-text barcod_style" id="basic-addon1"><i
-                                                        class="fa fa-barcode"></i></span>
-                                            </div>
-                                            <input type="text" id="product_search" class="form-control"
-                                                placeholder="{{ __('Type & Barcode') }}" aria-label="{{ __('Type & Barcode') }}"
-                                                onkeydown="return event.keyCode !== 13" autocomplete="off">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-12 col-12 table-responsive">
-                                        <table class="table table-bordered text-center table-sm">
-                                             <thead>
-                                                 <tr class="header_bg container-fluid">
-                                                     <th class="header_style_left" width="4%">{{ __('#SL') }}</th>
-                                                     <th width="20%">{{ __('Product') }}</th>
-                                                     @if (env('APP_IMEI') == 'yes')
-                                                         <th width="12%">{{ __('IMEI') }}</th>
-                                                     @endif
-                                                     @if (env('APP_SC') == 'yes')
-                                                         <th width="15%">{{ __('Variation') }}</th>
-                                                     @else
-                                                         <th width="2%"></th>
-                                                     @endif
-                                                     @if (is_rack_enabled())
-                                                         <th width="15%">{{ __('Rack') }}</th>
-                                                     @endif
-                                                     <th width="12%">{{ __('Rate') }}</th>
-                                                     <th width="14%">{{ __('Qty') }}</th>
-                                                     @if (env('APP_WARRANTY') == 'yes')
-                                                     <th width="10%">{{ __('Warranty') }}</th>
-                                                     @endif
-                                                     <th width="8%">{{ __('Sub Total') }}</th>
-                                                     <th class="header_style_right" width="5%">
-                                                         <i class="fa fa-trash"></i>
-                                                     </th>
-                                                 </tr>
-                                             </thead>
-                                             <tbody id="table_body">
-                                             </tbody>
-                                             @php
-                                                 $footerColspan = 4 + (env('APP_IMEI') == 'yes' ? 1 : 0) + (env('APP_WARRANTY') == 'yes' ? 1 : 0) + (is_rack_enabled() ? 1 : 0);
-                                             @endphp
-                                             <tfoot>
-                                                 <tr>
-                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Grand Total') }}</td>
-                                                     <td colspan="1">
-                                                         <input type="number" step="any" style="min-width:100px"
-                                                             name="estimated_amount" value="0" class="form-control"
-                                                             readonly>
-                                                     </td>
-                                                     <td class="text-right"></td>
-                                                 </tr>
-                                                 {{-- Discount --}}
-                                                 <tr>
-                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Discount') }}</td>
-                                                     <td colspan="1">
-                                                         <input type="text" name="discount_input"
-                                                             class="form-control discount_input" placeholder="10 or 10%">
+            <div class="purchase-create-wrapper">
+                <form class="needs-validation" novalidate id="purchaseForm" action="{{ route('purchase.store') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @if (auth()->user()->branch_id == 1)
+                        <input type="hidden" name="branch_id" id="branch_id" value="{{ $filterBranchId }}">
+                    @else
+                        <input type="hidden" name="branch_id" id="branch_id" value="{{ auth()->user()->branch_id }}">
+                    @endif
 
-                                                         <input type="hidden" name="discount" class="discount_percent">
-                                                         <input type="hidden" name="discount_amount"
-                                                             class="discount_amount">
-                                                     </td>
-                                                     <td></td>
-                                                 </tr>
-                                                 {{-- VAT --}}
-                                                 @if (is_vat_enabled())
-                                                 <tr>
-                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('VAT') }}</td>
-                                                     <td colspan="1">
-                                                         <input type="text" name="vat_input"
-                                                             class="form-control vat_input" placeholder="5 or 5%">
+                    {{-- 1. PURCHASE INFORMATION CARD --}}
+                    <div class="purchase-modern-card">
+                        <div class="purchase-card-header">
+                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                                <i class="feather icon-shopping-bag"></i>
+                            </span>
+                            <h5>{{ __('Purchase Information') }}</h5>
+                        </div>
+                        <div class="purchase-card-body">
+                            <div class="row g-3">
+                                {{-- Purchase Date --}}
+                                <div class="col-md-3 mb-3">
+                                    <label class="purchase-field-label">{{ __('Purchase Date *') }}</label>
+                                    <input type="date" class="form-control" value="{{ date('Y-m-d') }}" name="date" required>
+                                </div>
 
-                                                         <input type="hidden" name="vat_percent" class="vat_percent">
-                                                         <input type="hidden" name="vat_amount" class="vat_amount">
-                                                     </td>
-                                                     <td></td>
-                                                 </tr>
-                                                 @else
-                                                 <input type="hidden" name="vat_input" class="vat_input" value="0">
-                                                 <input type="hidden" name="vat_percent" class="vat_percent" value="0">
-                                                 <input type="hidden" name="vat_amount" class="vat_amount" value="0">
-                                                 @endif
-                                                 {{-- Total Amount --}}
-                                                 <tr>
-                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Payable Amount') }}</td>
-                                                     <td colspan="1">
-                                                         <input type="number" step="any" name="total_amount"
-                                                             min="0" value="0"
-                                                             class="form-control total_amount" readonly>
-                                                     </td>
-                                                     <td class="text-right"></td>
-                                                 </tr>
-                                                 {{-- Payment Method --}}
-                                                 <tr>
-                                                     <td colspan="{{ $footerColspan - 1 }}" class="text-right fw-bold text-black">{{ __('Bank Account') }}
-                                                     </td>
-                                                     <td colspan="1">
-                                                         <select class="select2" name="bank_id" required>
-                                                             @foreach ($bank_accounts as $bank_account)
-                                                                 <option value="{{ $bank_account->id }}">
-                                                                     {{ $bank_account->bank_name }}</option>
-                                                             @endforeach
-                                                         </select>
-                                                     </td>
-                                                     <td class="text-right"></td>
-                                                 </tr>
-                                                 {{-- Paid Amount --}}
-                                                 <tr>
-                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-black">{{ __('Paid Amount') }}</td>
-                                                     <td colspan="1">
-                                                         <input type="number" step="any" name="paid_amount"
-                                                             min="0" value="0"
-                                                             class="form-control paid_amount" required>
-                                                     </td>
-                                                     <td class="text-right"></td>
-                                                 </tr>
-                                                 {{-- Due Amount in --}}
-                                                 <tr class="bg-light-danger due_amount">
-                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Due Amount') }}</td>
-                                                     <td colspan="1">
-                                                         <input type="number" step="any" name="due_amount"
-                                                             min="0" value="0" class="form-control due_amount"
-                                                             readonly>
-                                                     </td>
-                                                     <td class="text-right"></td>
-                                                 </tr>
-                                             </tfoot>
-                                        </table>
-                                        {{-- Submit & Reset Button --}}
-                                        <div class="row submitAndReset" style="display: none;">
-                                            <div class="text-center col-md-12">
-                                                <button type="reset" class="btn col-sm-4 reset_button"
-                                                    style="padding: 5px 20px; background: #f04438;color:white; border-radius:5px">{{ __('Reset') }}</button>
-                                                <button class="btn save_btn col-sm-6 submit_button"
-                                                    style="padding: 5px 20px; background: #12b76a;color:white; border-radius:5px;margin-right: 5px">{{ __('Submit') }}</button>
-                                            </div>
+                                {{-- Purchase No --}}
+                                <div class="col-md-3 mb-3">
+                                    <label class="purchase-field-label">{{ __('Purchase No *') }}</label>
+                                    <input type="text" class="form-control purchase_no bg-light font-weight-bold" name="purchase_no" value="" readonly required>
+                                </div>
+
+                                {{-- Supplier --}}
+                                <div class="col-md-3 mb-3">
+                                    <div class="row align-items-end">
+                                        <div class="col-10 pr-0">
+                                            <label class="purchase-field-label">{{ __('Supplier *') }}</label>
+                                            <select class="select2 form-control" id="supplier" name="supplier_id" required>
+                                                @foreach ($suppliers as $supplier)
+                                                    <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="col-2 pl-1">
+                                            <a href="#" data-toggle="modal" data-target="#addModal" class="btn btn-supplier-add" title="{{ __('Add New Supplier') }}">
+                                                <i class="feather icon-plus"></i>
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
-                            </form>
+
+                                {{-- Note --}}
+                                <div class="col-md-3 mb-3">
+                                    <label class="purchase-field-label">{{ __('Purchase Note') }}</label>
+                                    <input type="text" class="form-control" placeholder="{{ __('Optional purchase note...') }}" name="note">
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
+
+                    {{-- 2. PRODUCT SEARCH BAR CARD --}}
+                    <div class="purchase-modern-card">
+                        <div class="purchase-card-header">
+                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                                <i class="feather icon-search"></i>
+                            </span>
+                            <h5>{{ __('Quick Product Search & Barcode Scan') }}</h5>
+                        </div>
+                        <div class="purchase-card-body">
+                            <div class="purchase-search-bar">
+                                <span class="mr-2 text-primary font-weight-bold" style="font-size: 18px;"><i class="fa fa-barcode"></i></span>
+                                <input type="text" id="product_search" class="form-control border-0 shadow-none bg-transparent" placeholder="{{ __('Type Product Name or Scan Barcode with scanner...') }}" aria-label="{{ __('Type & Barcode') }}" onkeydown="return event.keyCode !== 13" autocomplete="off" style="font-size: 14px; font-weight: 500;">
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- 3. PURCHASE ITEMS TABLE CARD --}}
+                    <div class="purchase-modern-card">
+                        <div class="purchase-card-header">
+                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                                <i class="feather icon-list"></i>
+                            </span>
+                            <h5>{{ __('Purchase Items List & Financial Summary') }}</h5>
+                        </div>
+                        <div class="purchase-card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-bordered text-center purchase-table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th width="4%">{{ __('#SL') }}</th>
+                                            <th width="20%">{{ __('Product') }}</th>
+                                            @if (env('APP_IMEI') == 'yes')
+                                                <th width="12%">{{ __('IMEI') }}</th>
+                                            @endif
+                                            @if (env('APP_SC') == 'yes')
+                                                <th width="15%">{{ __('Variation') }}</th>
+                                            @else
+                                                <th width="2%"></th>
+                                            @endif
+                                            @if (is_rack_enabled())
+                                                <th width="15%">{{ __('Rack') }}</th>
+                                            @endif
+                                            <th width="12%">{{ __('Rate') }}</th>
+                                            <th width="14%">{{ __('Qty') }}</th>
+                                            @if (env('APP_WARRANTY') == 'yes')
+                                                <th width="10%">{{ __('Warranty') }}</th>
+                                            @endif
+                                            <th width="8%">{{ __('Sub Total') }}</th>
+                                            <th width="5%"><i class="fa fa-trash"></i></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="table_body">
+                                    </tbody>
+                                    @php
+                                        $footerColspan = 4 + (env('APP_IMEI') == 'yes' ? 1 : 0) + (env('APP_WARRANTY') == 'yes' ? 1 : 0) + (is_rack_enabled() ? 1 : 0);
+                                    @endphp
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Grand Total') }}</td>
+                                            <td colspan="1">
+                                                <input type="number" step="any" style="min-width:100px" name="estimated_amount" value="0" class="form-control font-weight-bold" readonly>
+                                            </td>
+                                            <td class="text-right"></td>
+                                        </tr>
+                                        {{-- Discount --}}
+                                        <tr>
+                                            <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Discount') }}</td>
+                                            <td colspan="1">
+                                                <input type="text" name="discount_input" class="form-control discount_input" placeholder="10 or 10%">
+                                                <input type="hidden" name="discount" class="discount_percent">
+                                                <input type="hidden" name="discount_amount" class="discount_amount">
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        {{-- VAT --}}
+                                        @if (is_vat_enabled())
+                                        <tr>
+                                            <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('VAT') }}</td>
+                                            <td colspan="1">
+                                                <input type="text" name="vat_input" class="form-control vat_input" placeholder="5 or 5%">
+                                                <input type="hidden" name="vat_percent" class="vat_percent">
+                                                <input type="hidden" name="vat_amount" class="vat_amount">
+                                            </td>
+                                            <td></td>
+                                        </tr>
+                                        @else
+                                        <input type="hidden" name="vat_input" class="vat_input" value="0">
+                                        <input type="hidden" name="vat_percent" class="vat_percent" value="0">
+                                        <input type="hidden" name="vat_amount" class="vat_amount" value="0">
+                                        @endif
+                                        {{-- Total Amount --}}
+                                        <tr>
+                                            <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Payable Amount') }}</td>
+                                            <td colspan="1">
+                                                <input type="number" step="any" name="total_amount" min="0" value="0" class="form-control total_amount font-weight-bold bg-light" readonly>
+                                            </td>
+                                            <td class="text-right"></td>
+                                        </tr>
+                                        {{-- Payment Method --}}
+                                        <tr>
+                                            <td colspan="{{ $footerColspan - 1 }}" class="text-right fw-bold text-dark">{{ __('Bank Account') }}</td>
+                                            <td colspan="1">
+                                                <select class="select2 form-control" name="bank_id" required>
+                                                    @foreach ($bank_accounts as $bank_account)
+                                                        <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </td>
+                                            <td class="text-right"></td>
+                                        </tr>
+                                        {{-- Paid Amount --}}
+                                        <tr>
+                                            <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Paid Amount') }}</td>
+                                            <td colspan="1">
+                                                <input type="number" step="any" name="paid_amount" min="0" value="0" class="form-control paid_amount font-weight-bold" required>
+                                            </td>
+                                            <td class="text-right"></td>
+                                        </tr>
+                                        {{-- Due Amount in --}}
+                                        <tr class="bg-light-danger due_amount">
+                                            <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-danger">{{ __('Due Amount') }}</td>
+                                            <td colspan="1">
+                                                <input type="number" step="any" name="due_amount" min="0" value="0" class="form-control due_amount font-weight-bold text-danger" readonly>
+                                            </td>
+                                            <td class="text-right"></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Submit & Reset Button --}}
+                    <div class="row submitAndReset my-4" style="display: none;">
+                        <div class="text-center col-md-12">
+                            <button type="reset" class="btn btn-purchase-reset mr-2 reset_button">
+                                <i class="feather icon-refresh-cw"></i> {{ __('Reset') }}
+                            </button>
+                            <button class="btn btn-purchase-submit submit_button">
+                                <i class="feather icon-check-circle"></i> {{ __('Submit Purchase') }}
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         @else
-            <div class=" width-auto">
+            <div class="width-auto">
                 <div class="row">
                     <div class="col-md-12 text-center mt-5">
                         <h2 class="text-danger text-center">{{ __('Please Select Branch') }}</h2>
@@ -229,216 +412,206 @@
             </div>
         @endif
     @else
-        <div class="row width-auto">
-            <div class="col-lg-12">
-                <div class="card m-b-30 card_style">
-                    <div class="card-body">
-                        <form class="needs-validation" novalidate id="purchaseForm"
-                            action="{{ route('purchase.store') }}" method="POST" enctype="multipart/form-data">
-                            @csrf
-                            <div class="form-row">
-                                @if (auth()->user()->branch_id == 1)
-                                    <input type="hidden" name="branch_id" id="branch_id"
-                                        value="{{ $filterBranchId }}">
-                                @else
-                                    <input type="hidden" name="branch_id" id="branch_id"
-                                        value="{{ auth()->user()->branch_id }}">
-                                @endif
-                                {{-- Purchase Date --}}
-                                <div class="mb-3 col-md-6">
-                                    <label class="form-label font-weight-bold">
-                                        {{ __('Date *') }}
-                                    </label>
-                                    <input type="date" class="form-control" value="{{ date('Y-m-d') }}"
-                                        name="date" required>
-                                </div>
-                                {{-- Purchase No --}}
-                                <div class="mb-3 col-md-6">
-                                    <label for="validationCustom02" class="form-label font-weight-bold">{{ __('Purchase No *') }}</label>
-                                    <input type="text" class="form-control purchase_no" id="purchase_no" name="purchase_no"
-                                        value="" readonly required>
-                                </div>
+        <div class="purchase-create-wrapper">
+            <form class="needs-validation" novalidate id="purchaseForm" action="{{ route('purchase.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                @if (auth()->user()->branch_id == 1)
+                    <input type="hidden" name="branch_id" id="branch_id" value="{{ $filterBranchId }}">
+                @else
+                    <input type="hidden" name="branch_id" id="branch_id" value="{{ auth()->user()->branch_id }}">
+                @endif
+
+                {{-- 1. PURCHASE INFORMATION CARD --}}
+                <div class="purchase-modern-card">
+                    <div class="purchase-card-header">
+                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                            <i class="feather icon-shopping-bag"></i>
+                        </span>
+                        <h5>{{ __('Purchase Information') }}</h5>
+                    </div>
+                    <div class="purchase-card-body">
+                        <div class="row g-3">
+                            {{-- Purchase Date --}}
+                            <div class="col-md-3 mb-3">
+                                <label class="purchase-field-label">{{ __('Purchase Date *') }}</label>
+                                <input type="date" class="form-control" value="{{ date('Y-m-d') }}" name="date" required>
                             </div>
-                            <div class="form-row">
-                                {{-- Note --}}
-                                <div class="mb-3 col-md-6">
-                                    <label class="form-label font-weight-bold">
-                                        {{ __('Note') }}</label>
-                                    <input type="text" class="form-control" placeholder="{{ __('Enter Note') }}" name="note">
-                                </div>
-                                {{-- Supplier --}}
-                                <div class="mb-3 col-md-6">
-                                    <div class="row">
-                                        <div class="col-md-11 col-10" style="margin-right: -7px">
-                                            <label class="form-label font-weight-bold">{{ __('Supplier *') }}</label>
-                                            <select class="select2" id="supplier" name="supplier_id" required>
-                                                @foreach ($suppliers as $supplier)
-                                                    <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="col-md-1 col-2 m-0 p-0">
-                                            <label class="form-label font-weight-bold"></label>
-                                            <div class="extra_btn_wrapper">
-                                                {{-- <button type="button" class="btn btn-primary"></button> --}}
-                                                <a href="#" data-toggle="modal" data-target="#addModal"
-                                                    class="btn extra_btn">
-                                                    <i class="feather icon-plus"></i>
-                                                </a>
-                                            </div>
-                                        </div>
+
+                            {{-- Purchase No --}}
+                            <div class="col-md-3 mb-3">
+                                <label class="purchase-field-label">{{ __('Purchase No *') }}</label>
+                                <input type="text" class="form-control purchase_no bg-light font-weight-bold" id="purchase_no" name="purchase_no" value="" readonly required>
+                            </div>
+
+                            {{-- Supplier --}}
+                            <div class="col-md-3 mb-3">
+                                <div class="row align-items-end">
+                                    <div class="col-10 pr-0">
+                                        <label class="purchase-field-label">{{ __('Supplier *') }}</label>
+                                        <select class="select2 form-control" id="supplier" name="supplier_id" required>
+                                            @foreach ($suppliers as $supplier)
+                                                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-2 pl-1">
+                                        <a href="#" data-toggle="modal" data-target="#addModal" class="btn btn-supplier-add" title="{{ __('Add New Supplier') }}">
+                                            <i class="feather icon-plus"></i>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
 
-                            <hr>
-
-                            <div class="form-row">
-                                {{-- Product --}}
-                                <div class="mb-3 col-md-12 text-center">
-                                    <div class="input-group mb-3">
-                                        <div class="input-group-prepend">
-                                            <span class="input-group-text barcod_style" id="basic-addon1"><i
-                                                    class="fa fa-barcode"></i></span>
-                                        </div>
-                                        <input type="text" id="product_search" class="form-control"
-                                            placeholder="{{ __('Type & Barcode') }}" aria-label="{{ __('Type & Barcode') }}"
-                                            onkeydown="return event.keyCode !== 13" autocomplete="off">
-                                    </div>
-                                </div>
+                            {{-- Note --}}
+                            <div class="col-md-3 mb-3">
+                                <label class="purchase-field-label">{{ __('Purchase Note') }}</label>
+                                <input type="text" class="form-control" placeholder="{{ __('Optional purchase note...') }}" name="note">
                             </div>
-                            <div class="row">
-                                <div class="col-md-12 col-12 table-responsive">
-                                    <table class="table table-bordered text-center table-sm">
-                                        <thead>
-                                            <tr class="header_bg container-fluid">
-                                                <th class="header_style_left" width="5%">{{ __('#SL') }}</th>
-                                                <th width="25%">{{ __('Product') }}</th>
-                                                @if (env('APP_IMEI') == 'yes')
-                                                    <th width="15%">{{ __('IMEI') }}</th>
-                                                @endif
-                                                @if (env('APP_SC') == 'yes')
-                                                    <th width="20%">{{ __('Variation') }}</th>
-                                                @else
-                                                    <th width="2%"></th>
-                                                @endif
-                                                @if (is_rack_enabled())
-                                                    <th width="15%">{{ __('Rack') }}</th>
-                                                @endif
-                                                <th width="20%">{{ __('Rate') }}</th>
-                                                <th width="15%">{{ __('Qty') }}</th>
-                                                @if (env('APP_WARRANTY') == 'yes')
-                                                <th width="15%">{{ __('Warranty') }}</th>
-                                                @endif
-                                                <th width="10%">{{ __('Sub Total') }}</th>
-                                                <th class="header_style_right" width="5%">
-                                                    <i class="fa fa-trash"></i>
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="table_body">
-
-                                        </tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Grand Total') }}</td>
-                                                <td colspan="1">
-                                                    <input type="number" step="any" style="min-width:100px"
-                                                        name="estimated_amount" value="0" class="form-control"
-                                                        readonly>
-                                                </td>
-                                                <td class="text-right"></td>
-                                            </tr>
-                                            {{-- Discount --}}
-                                            <tr>
-                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Discount') }}</td>
-                                                <td colspan="1">
-                                                    <input type="text" name="discount_input"
-                                                        class="form-control discount_input" placeholder="10 or 10%">
-
-                                                    <input type="hidden" name="discount" class="discount_percent">
-                                                    <input type="hidden" name="discount_amount" class="discount_amount">
-                                                </td>
-                                                <td></td>
-                                            </tr>
-                                            {{-- VAT --}}
-                                            @if (is_vat_enabled())
-                                            <tr>
-                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('VAT') }}</td>
-                                                <td colspan="1">
-                                                    <input type="text" name="vat_input"
-                                                        class="form-control vat_input" placeholder="5 or 5%">
-
-                                                    <input type="hidden" name="vat_percent" class="vat_percent">
-                                                    <input type="hidden" name="vat_amount" class="vat_amount">
-                                                </td>
-                                                <td></td>
-                                            </tr>
-                                            @else
-                                            <input type="hidden" name="vat_input" class="vat_input" value="0">
-                                            <input type="hidden" name="vat_percent" class="vat_percent" value="0">
-                                            <input type="hidden" name="vat_amount" class="vat_amount" value="0">
-                                            @endif
-                                            {{-- Total Amount --}}
-                                            <tr>
-                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Payable Amount') }}</td>
-                                                <td colspan="1">
-                                                    <input type="number" step="any" name="total_amount"
-                                                        min="0" value="0" class="form-control total_amount"
-                                                        readonly>
-                                                </td>
-                                                <td class="text-right"></td>
-                                            </tr>
-                                            {{-- Payment Method --}}
-                                            <tr>
-                                                <td colspan="{{ $footerColspan - 1 }}" class="text-right fw-bold text-black">{{ __('Bank Account') }}</td>
-                                                <td colspan="1">
-                                                    <select class="select2" name="bank_id" required>
-                                                        @foreach ($bank_accounts as $bank_account)
-                                                            <option value="{{ $bank_account->id }}">
-                                                                {{ $bank_account->bank_name }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </td>
-                                                <td class="text-right"></td>
-                                            </tr>
-                                            {{-- Paid Amount --}}
-                                            <tr>
-                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-black">{{ __('Paid Amount') }}</td>
-                                                <td colspan="1">
-                                                    <input type="number" step="any" name="paid_amount"
-                                                        min="0" value="0" class="form-control paid_amount"
-                                                        required>
-                                                </td>
-                                                <td class="text-right"></td>
-                                            </tr>
-                                            {{-- Due Amount in --}}
-                                            <tr class="bg-light-danger due_amount">
-                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Due Amount') }}</td>
-                                                <td colspan="1">
-                                                    <input type="number" step="any" name="due_amount"
-                                                        min="0" value="0" class="form-control due_amount"
-                                                        readonly>
-                                                </td>
-                                                <td class="text-right"></td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
-                                    {{-- Submit & Reset Button --}}
-                                    <div class="row submitAndReset" style="display: none;">
-                                        <div class="text-center col-md-12">
-                                            <button type="reset" class="btn col-sm-4 reset_button"
-                                                style="padding: 5px 20px; background: #f04438;color:white; border-radius:25px">{{ __('Reset') }}</button>
-                                            <button class="btn save_btn col-sm-6 submit_button"
-                                                style="padding: 5px 20px; background: #12b76a;color:white; border-radius:25px;margin-right: 5px">{{ __('Submit') }}</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
-            </div>
+
+                {{-- 2. PRODUCT SEARCH BAR CARD --}}
+                <div class="purchase-modern-card">
+                    <div class="purchase-card-header">
+                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                            <i class="feather icon-search"></i>
+                        </span>
+                        <h5>{{ __('Quick Product Search & Barcode Scan') }}</h5>
+                    </div>
+                    <div class="purchase-card-body">
+                        <div class="purchase-search-bar">
+                            <span class="mr-2 text-primary font-weight-bold" style="font-size: 18px;"><i class="fa fa-barcode"></i></span>
+                            <input type="text" id="product_search" class="form-control border-0 shadow-none bg-transparent" placeholder="{{ __('Type Product Name or Scan Barcode with scanner...') }}" aria-label="{{ __('Type & Barcode') }}" onkeydown="return event.keyCode !== 13" autocomplete="off" style="font-size: 14px; font-weight: 500;">
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 3. PURCHASE ITEMS TABLE CARD --}}
+                <div class="purchase-modern-card">
+                    <div class="purchase-card-header">
+                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                            <i class="feather icon-list"></i>
+                        </span>
+                        <h5>{{ __('Purchase Items List & Financial Summary') }}</h5>
+                    </div>
+                    <div class="purchase-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered text-center purchase-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th width="5%">{{ __('#SL') }}</th>
+                                        <th width="25%">{{ __('Product') }}</th>
+                                        @if (env('APP_IMEI') == 'yes')
+                                            <th width="15%">{{ __('IMEI') }}</th>
+                                        @endif
+                                        @if (env('APP_SC') == 'yes')
+                                            <th width="20%">{{ __('Variation') }}</th>
+                                        @else
+                                            <th width="2%"></th>
+                                        @endif
+                                        @if (is_rack_enabled())
+                                            <th width="15%">{{ __('Rack') }}</th>
+                                        @endif
+                                        <th width="20%">{{ __('Rate') }}</th>
+                                        <th width="15%">{{ __('Qty') }}</th>
+                                        @if (env('APP_WARRANTY') == 'yes')
+                                            <th width="15%">{{ __('Warranty') }}</th>
+                                        @endif
+                                        <th width="10%">{{ __('Sub Total') }}</th>
+                                        <th width="5%"><i class="fa fa-trash"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table_body">
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Grand Total') }}</td>
+                                        <td colspan="1">
+                                            <input type="number" step="any" style="min-width:100px" name="estimated_amount" value="0" class="form-control font-weight-bold" readonly>
+                                        </td>
+                                        <td class="text-right"></td>
+                                    </tr>
+                                    {{-- Discount --}}
+                                    <tr>
+                                        <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Discount') }}</td>
+                                        <td colspan="1">
+                                            <input type="text" name="discount_input" class="form-control discount_input" placeholder="10 or 10%">
+                                            <input type="hidden" name="discount" class="discount_percent">
+                                            <input type="hidden" name="discount_amount" class="discount_amount">
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                    {{-- VAT --}}
+                                    @if (is_vat_enabled())
+                                    <tr>
+                                        <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('VAT') }}</td>
+                                        <td colspan="1">
+                                            <input type="text" name="vat_input" class="form-control vat_input" placeholder="5 or 5%">
+                                            <input type="hidden" name="vat_percent" class="vat_percent">
+                                            <input type="hidden" name="vat_amount" class="vat_amount">
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                    @else
+                                    <input type="hidden" name="vat_input" class="vat_input" value="0">
+                                    <input type="hidden" name="vat_percent" class="vat_percent" value="0">
+                                    <input type="hidden" name="vat_amount" class="vat_amount" value="0">
+                                    @endif
+                                    {{-- Total Amount --}}
+                                    <tr>
+                                        <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Payable Amount') }}</td>
+                                        <td colspan="1">
+                                            <input type="number" step="any" name="total_amount" min="0" value="0" class="form-control total_amount font-weight-bold bg-light" readonly>
+                                        </td>
+                                        <td class="text-right"></td>
+                                    </tr>
+                                    {{-- Payment Method --}}
+                                    <tr>
+                                        <td colspan="{{ $footerColspan - 1 }}" class="text-right fw-bold text-dark">{{ __('Bank Account') }}</td>
+                                        <td colspan="1">
+                                            <select class="select2 form-control" name="bank_id" required>
+                                                @foreach ($bank_accounts as $bank_account)
+                                                    <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </td>
+                                        <td class="text-right"></td>
+                                    </tr>
+                                    {{-- Paid Amount --}}
+                                    <tr>
+                                        <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Paid Amount') }}</td>
+                                        <td colspan="1">
+                                            <input type="number" step="any" name="paid_amount" min="0" value="0" class="form-control paid_amount font-weight-bold" required>
+                                        </td>
+                                        <td class="text-right"></td>
+                                    </tr>
+                                    {{-- Due Amount in --}}
+                                    <tr class="bg-light-danger due_amount">
+                                        <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-danger">{{ __('Due Amount') }}</td>
+                                        <td colspan="1">
+                                            <input type="number" step="any" name="due_amount" min="0" value="0" class="form-control due_amount font-weight-bold text-danger" readonly>
+                                        </td>
+                                        <td class="text-right"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Submit & Reset Button --}}
+                <div class="row submitAndReset my-4" style="display: none;">
+                    <div class="text-center col-md-12">
+                        <button type="reset" class="btn btn-purchase-reset mr-2 reset_button">
+                            <i class="feather icon-refresh-cw"></i> {{ __('Reset') }}
+                        </button>
+                        <button class="btn btn-purchase-submit submit_button">
+                            <i class="feather icon-check-circle"></i> {{ __('Submit Purchase') }}
+                        </button>
+                    </div>
+                </div>
+            </form>
         </div>
     @endif
 
