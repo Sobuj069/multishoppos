@@ -233,51 +233,171 @@
     .kpi-hero-link-btn.blue { background: #eff6ff; color: var(--dash-blue); }
     .kpi-hero-link-btn.blue:hover { background: var(--dash-blue); color: #fff; }
 
-    /* Filter Nav Tabs */
-    .filter-tabs-container {
-        background: #f8fafc;
+    /* Ultra-Modern Hero Command Header */
+    .hero-dash-header {
+        background: var(--dash-card-bg);
         border: 1px solid var(--dash-card-border);
-        border-radius: 10px;
-        padding: 4px;
-        display: inline-flex;
-        gap: 4px;
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
     }
-    .dark-theme .filter-tabs-container {
+    .hero-dash-top {
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        border-bottom: 1px solid var(--dash-card-border);
+    }
+    .hero-dash-bottom {
+        padding: 0.75rem 1.5rem;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .dark-theme .hero-dash-bottom {
         background: #0f172a;
     }
-    .filter-tab-link {
+    
+    .hero-user-badge {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #fff7ed;
+        color: #FF6700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        margin-right: 14px;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(255, 103, 0, 0.15);
+    }
+    .dark-theme .hero-user-badge {
+        background: rgba(255, 103, 0, 0.15);
+        color: #fb923c;
+    }
+
+    .hero-title {
+        font-size: 1.25rem;
+        font-weight: 900;
+        margin: 0;
+        line-height: 1.2;
+        color: var(--dash-text-dark);
+    }
+    .hero-title span {
+        color: #FF6700;
+    }
+    .hero-subtitle {
         font-size: 0.8rem;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--dash-text-muted);
-        padding: 0.35rem 0.85rem;
+        margin-top: 3px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    /* Date Range Filter Box */
+    .date-range-box {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 3px 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .dark-theme .date-range-box {
+        background: #1e293b;
+        border-color: #475569;
+    }
+    .date-input-field {
+        border: none !important;
+        background: transparent !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        color: var(--dash-text-dark) !important;
+        padding: 4px 6px !important;
+        outline: none !important;
+        width: 115px;
+    }
+
+    .btn-summary-report {
+        background: #10B981 !important;
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+        color: #ffffff !important;
+        font-weight: 800 !important;
+        font-size: 0.78rem !important;
+        padding: 0.4rem 0.85rem !important;
+        border-radius: 8px !important;
+        border: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+        transition: all 0.2s ease;
+    }
+    .btn-summary-report:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Segmented Filter Pills */
+    .segmented-filter-nav {
+        display: inline-flex;
+        background: #e2e8f0;
+        padding: 3px;
+        border-radius: 10px;
+        gap: 3px;
+    }
+    .dark-theme .segmented-filter-nav {
+        background: #1e293b;
+    }
+    .segmented-filter-btn {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: var(--dash-text-muted);
+        padding: 0.4rem 0.95rem;
         border-radius: 8px;
         text-decoration: none !important;
         transition: all 0.2s ease;
         white-space: nowrap;
+        display: inline-block;
     }
-    .filter-tab-link:hover {
-        color: var(--dash-blue);
-        background: rgba(37, 99, 235, 0.08);
+    .segmented-filter-btn:hover {
+        color: #2563EB;
+        background: rgba(255, 255, 255, 0.5);
     }
-    .filter-tab-link.active {
-        background: var(--dash-blue);
+    .segmented-filter-btn.active {
+        background: #2563EB !important;
         color: #ffffff !important;
         box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
     }
 
     /* Quick Action Button */
     .btn-pos-quick {
-        background: var(--dash-primary-orange-gradient);
+        background: #FF6700 !important;
+        background: -webkit-linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important;
+        background: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important;
         color: #ffffff !important;
         font-weight: 800;
         font-size: 0.8rem;
-        padding: 0.5rem 1rem;
+        padding: 0.55rem 1.15rem;
         border-radius: 10px;
         border: none;
         box-shadow: 0 4px 12px rgba(255, 103, 0, 0.25);
         display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
+        gap: 0.5rem;
         text-decoration: none !important;
         transition: all 0.2s ease;
     }
@@ -480,62 +600,78 @@
 
 <div class="pos-dash-wrapper">
 
-    {{-- ══ TOP HEADER: GREETINGS & ACTION TOOLBAR ══ --}}
-    <div class="welcome-header-card">
-        <div class="row align-items-center">
-            <div class="col-xl-5 col-lg-5 col-md-12 mb-3 mb-lg-0">
-                @php
-                    $hour = date('H');
-                    $greeting = ($hour >= 5 && $hour < 12) ? 'Good Morning' : (($hour >= 12 && $hour < 17) ? 'Good Afternoon' : (($hour >= 17 && $hour < 21) ? 'Good Evening' : 'Welcome back'));
-                @endphp
-                <div class="d-flex align-items-center">
-                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #fff7ed; color: #FF6700; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-right: 12px; flex-shrink: 0;">
-                        <i class="fas fa-store"></i>
-                    </div>
-                    <div>
-                        <h4 style="font-size: 1.2rem; font-weight: 900; margin: 0; color: var(--dash-text-dark);">
-                            {{ __($greeting) }}, <span style="color: #FF6700;">{{ Auth::user()->name ?? __('Admin') }}</span>
-                        </h4>
-                        <div style="font-size: 0.78rem; font-weight: 600; color: var(--dash-text-muted); margin-top: 2px;">
-                            <i class="far fa-calendar-alt mr-1 text-primary"></i> {{ date('l, d F Y') }}
-                            @if(session('branch_name'))
-                                <span class="badge badge-pill badge-primary ml-2 px-2 py-1" style="font-size: 0.68rem;">
-                                    <i class="fas fa-code-branch mr-1"></i> {{ session('branch_name') }}
-                                </span>
-                            @endif
-                        </div>
+    {{-- ══ TOP HERO COMMAND HEADER ══ --}}
+    <div class="hero-dash-header">
+        {{-- Top Level: User Greeting & Quick Action Controls --}}
+        <div class="hero-dash-top">
+            <div class="d-flex align-items-center">
+                <div class="hero-user-badge">
+                    <i class="fas fa-store"></i>
+                </div>
+                <div>
+                    @php
+                        $hour = date('H');
+                        $greeting = ($hour >= 5 && $hour < 12) ? 'Good Morning' : (($hour >= 12 && $hour < 17) ? 'Good Afternoon' : (($hour >= 17 && $hour < 21) ? 'Good Evening' : 'Welcome back'));
+                    @endphp
+                    <h3 class="hero-title">
+                        {{ __($greeting) }}, <span>{{ Auth::user()->name ?? __('Admin') }}</span>
+                    </h3>
+                    <div class="hero-subtitle">
+                        <span><i class="far fa-calendar-alt text-primary mr-1"></i> {{ date('l, d F Y') }}</span>
+                        @if(session('branch_name'))
+                            <span class="badge badge-pill badge-primary px-2.5 py-1" style="font-size: 0.72rem; font-weight: 800;">
+                                <i class="fas fa-code-branch mr-1"></i> {{ session('branch_name') }}
+                            </span>
+                        @endif
                     </div>
                 </div>
             </div>
 
-            <div class="col-xl-7 col-lg-7 col-md-12">
-                <div class="d-flex flex-wrap align-items-center justify-content-lg-end" style="gap: 8px;">
-                    {{-- Quick POS Shortcut Button --}}
-                    <a href="{{ route('invoice.create') }}" class="btn-pos-quick">
-                        <i class="fas fa-cash-register"></i> {{ __('POS Screen') }}
-                    </a>
-
-                    {{-- Custom Date Range & Summary Report Button --}}
-                    <div class="d-flex align-items-center bg-light p-1 rounded" style="border: 1px solid var(--dash-card-border); gap: 4px;">
-                        <input type="date" id="dashStartDate" value="{{ date('Y-m-d') }}" 
-                            class="form-control form-control-sm border-0 font-weight-bold" style="font-size: 0.75rem; width: 110px; height: 30px; background: transparent;">
-                        <span class="text-muted font-weight-bold">-</span>
-                        <input type="date" id="dashEndDate" value="{{ date('Y-m-d') }}" 
-                            class="form-control form-control-sm border-0 font-weight-bold" style="font-size: 0.75rem; width: 110px; height: 30px; background: transparent;">
-                        <button type="button" id="btnGenCustomSummary" class="btn btn-sm btn-success font-weight-bold px-2 py-1" style="font-size: 0.75rem; height: 30px; border-radius: 6px; white-space: nowrap;">
-                            <i class="fas fa-file-invoice mr-1"></i> {{ __('Summary Report') }}
-                        </button>
-                    </div>
-
-                    {{-- Filter Nav Tabs --}}
-                    <div class="filter-tabs-container" id="filterNav">
-                        <a href="#" class="filter-tab-link active" data-filter="Today">{{ __('Today') }}</a>
-                        <a href="#" class="filter-tab-link" data-filter="Yesterday">{{ __('Yesterday') }}</a>
-                        <a href="#" class="filter-tab-link" data-filter="This-week">{{ __('This Week') }}</a>
-                        <a href="#" class="filter-tab-link" data-filter="This-month">{{ __('This Month') }}</a>
-                        <a href="#" class="filter-tab-link" data-filter="This-year">{{ __('This Year') }}</a>
-                    </div>
+            <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
+                {{-- Date Range & Summary Report Pill Box --}}
+                <div class="date-range-box">
+                    <i class="far fa-calendar text-muted ml-1" style="font-size: 0.85rem;"></i>
+                    <input type="date" id="dashStartDate" value="{{ date('Y-m-d') }}" class="date-input-field">
+                    <span class="text-muted font-weight-bold">-</span>
+                    <input type="date" id="dashEndDate" value="{{ date('Y-m-d') }}" class="date-input-field">
+                    <button type="button" id="btnGenCustomSummary" class="btn-summary-report">
+                        <i class="fas fa-file-invoice"></i> {{ __('Summary Report') }}
+                    </button>
                 </div>
+
+                {{-- Direct POS Button --}}
+                <a href="{{ route('invoice.create') }}" class="btn-pos-quick">
+                    <i class="fas fa-cash-register"></i> {{ __('POS Screen') }}
+                </a>
+            </div>
+        </div>
+
+        {{-- Bottom Level: Filter Time Periods & Live Status Strip --}}
+        <div class="hero-dash-bottom">
+            <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                <span class="text-muted font-weight-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                    <i class="fas fa-filter text-primary mr-1"></i> {{ __('Filter Period:') }}
+                </span>
+                <div class="segmented-filter-nav" id="filterNav">
+                    <a href="#" class="segmented-filter-btn active" data-filter="Today">{{ __('Today') }}</a>
+                    <a href="#" class="segmented-filter-btn" data-filter="Yesterday">{{ __('Yesterday') }}</a>
+                    <a href="#" class="segmented-filter-btn" data-filter="This-week">{{ __('This Week') }}</a>
+                    <a href="#" class="segmented-filter-btn" data-filter="This-month">{{ __('This Month') }}</a>
+                    <a href="#" class="segmented-filter-btn" data-filter="This-year">{{ __('This Year') }}</a>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center flex-wrap" style="font-size: 0.75rem; font-weight: 700; color: var(--dash-text-muted); gap: 14px;">
+                <span class="d-flex align-items-center text-success">
+                    <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10B981; margin-right: 6px; box-shadow: 0 0 8px #10B981;"></span>
+                    {{ __('Live Store Sync') }}
+                </span>
+                @if(!empty($low_stock_products) && count($low_stock_products) > 0)
+                    <a href="{{ route('report.stock') }}" class="d-flex align-items-center text-warning" style="text-decoration: none;">
+                        <i class="fas fa-triangle-exclamation mr-1.5"></i>
+                        {{ count($low_stock_products) }} {{ __('Low Stock Items') }} →
+                    </a>
+                @endif
             </div>
         </div>
     </div>
@@ -1431,9 +1567,9 @@
 
     $(document).ready(function() {
         // Handle filter button clicks (AJAX Preservation)
-        $('#filterNav .filter-tab-link').click(function(e) {
+        $('#filterNav a').click(function(e) {
             e.preventDefault(); 
-            $('#filterNav .filter-tab-link').removeClass('active');
+            $('#filterNav a').removeClass('active');
             $(this).addClass('active');
 
             const filterTranslations = {
