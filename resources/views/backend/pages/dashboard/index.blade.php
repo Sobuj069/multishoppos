@@ -3,53 +3,308 @@
 
 @push('css')
 <style>
-    /* Modern Dashboard Styling */
-    .dashboard-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 1rem;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    /* ==========================================================================
+       MODERN POS DASHBOARD (PIXEL-PERFECT DESKTOP & MOBILE RESPONSIVE CSS)
+       ========================================================================== */
+    :root {
+        --dash-primary-orange: #FF6700;
+        --dash-primary-orange-gradient: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%);
+        --dash-navy: #1E293B;
+        --dash-navy-gradient: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+        --dash-teal: #0D9488;
+        --dash-teal-gradient: linear-gradient(135deg, #0D9488 0%, #10B981 100%);
+        --dash-blue: #2563EB;
+        --dash-blue-gradient: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+        --dash-card-bg: #ffffff;
+        --dash-card-border: #e2e8f0;
+        --dash-text-dark: #0f172a;
+        --dash-text-muted: #64748b;
     }
-    .dark .dashboard-card {
-        background: #1e293b;
-        border-color: #334155;
+
+    .dark-theme {
+        --dash-card-bg: #1e293b;
+        --dash-card-border: #334155;
+        --dash-text-dark: #f8fafc;
+        --dash-text-muted: #94a3b8;
     }
-    .dashboard-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.06), 0 8px 12px -6px rgba(0, 0, 0, 0.04);
+
+    .pos-dash-wrapper {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: var(--dash-text-dark);
+        padding-bottom: 2rem;
     }
-    .filter-nav-btn {
-        color: #64748b;
+
+    /* Card styling */
+    .modern-card {
+        background: var(--dash-card-bg);
+        border: 1px solid var(--dash-card-border);
+        border-radius: 14px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+    .modern-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
+    .modern-card-header {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--dash-card-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .modern-card-title {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--dash-text-dark);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .modern-card-subtitle {
+        font-size: 0.75rem;
+        color: var(--dash-text-muted);
+        margin: 0;
+        font-weight: 500;
+    }
+    .modern-card-body {
+        padding: 1.25rem;
+    }
+
+    /* Welcome Header */
+    .welcome-header-card {
+        background: var(--dash-card-bg);
+        border: 1px solid var(--dash-card-border);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    /* Dual-tier Hero KPI Cards */
+    .kpi-hero-card {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--dash-card-border);
+        background: var(--dash-card-bg);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        margin-bottom: 1.5rem;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .kpi-hero-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    .kpi-hero-top {
+        padding: 1rem 1.25rem;
+        color: #ffffff;
+    }
+    .kpi-hero-top.orange { background: var(--dash-primary-orange-gradient); }
+    .kpi-hero-top.navy { background: var(--dash-navy-gradient); }
+    .kpi-hero-top.teal { background: var(--dash-teal-gradient); }
+    .kpi-hero-top.blue { background: var(--dash-blue-gradient); }
+
+    .kpi-hero-top-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        opacity: 0.9;
+    }
+    .kpi-hero-top-val {
+        font-size: 1.6rem;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        margin-top: 0.25rem;
+        line-height: 1.2;
+    }
+    .kpi-hero-badge {
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 0.2rem 0.55rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        backdrop-filter: blur(4px);
+    }
+
+    .kpi-hero-bottom {
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--dash-card-bg);
+    }
+    .kpi-hero-bottom-label {
+        font-size: 0.75rem;
         font-weight: 600;
-        font-size: 0.8125rem;
-        padding: 0.45rem 0.9rem;
-        border-radius: 0.5rem;
+        color: var(--dash-text-muted);
+        text-transform: uppercase;
+    }
+    .kpi-hero-bottom-val {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--dash-text-dark);
+        margin-top: 0.15rem;
+    }
+    .kpi-hero-link-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+    .kpi-hero-link-btn.orange { background: #fff5eb; color: var(--dash-primary-orange); }
+    .kpi-hero-link-btn.orange:hover { background: var(--dash-primary-orange); color: #fff; }
+    .kpi-hero-link-btn.navy { background: #f1f5f9; color: var(--dash-navy); }
+    .kpi-hero-link-btn.navy:hover { background: var(--dash-navy); color: #fff; }
+    .kpi-hero-link-btn.teal { background: #f0fdf4; color: var(--dash-teal); }
+    .kpi-hero-link-btn.teal:hover { background: var(--dash-teal); color: #fff; }
+    .kpi-hero-link-btn.blue { background: #eff6ff; color: var(--dash-blue); }
+    .kpi-hero-link-btn.blue:hover { background: var(--dash-blue); color: #fff; }
+
+    /* Filter Nav Tabs */
+    .filter-tabs-container {
+        background: #f8fafc;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 10px;
+        padding: 4px;
+        display: inline-flex;
+        gap: 4px;
+    }
+    .dark-theme .filter-tabs-container {
+        background: #0f172a;
+    }
+    .filter-tab-link {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--dash-text-muted);
+        padding: 0.35rem 0.85rem;
+        border-radius: 8px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+    .filter-tab-link:hover {
+        color: var(--dash-blue);
+        background: rgba(37, 99, 235, 0.08);
+    }
+    .filter-tab-link.active {
+        background: var(--dash-blue);
+        color: #ffffff !important;
+        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Quick Action Button */
+    .btn-pos-quick {
+        background: var(--dash-primary-orange-gradient);
+        color: #ffffff !important;
+        font-weight: 800;
+        font-size: 0.8rem;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(255, 103, 0, 0.25);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        text-decoration: none !important;
         transition: all 0.2s ease;
     }
-    .filter-nav-btn.active {
-        background-color: #2563eb;
-        color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    .btn-pos-quick:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(255, 103, 0, 0.35);
     }
-    .kpi-banner-card {
-        border-radius: 1rem;
-        overflow: hidden;
+
+    /* Mini Stats Box */
+    .mini-stat-box {
+        background: #f8fafc;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 10px;
+        padding: 0.75rem;
+        text-align: center;
+    }
+    .dark-theme .mini-stat-box { background: #0f172a; }
+    .mini-stat-title {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--dash-text-muted);
+        text-transform: uppercase;
+    }
+    .mini-stat-val {
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: var(--dash-text-dark);
+        margin-top: 0.2rem;
+    }
+
+    /* Product & List items */
+    .dash-list-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.65rem 0.75rem;
+        background: #f8fafc;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 10px;
+        margin-bottom: 0.6rem;
+        transition: background 0.15s ease;
+    }
+    .dark-theme .dash-list-item { background: #0f172a; }
+    .dash-list-item:hover {
+        background: #f1f5f9;
+    }
+    .dash-thumb {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        object-fit: contain;
+        background: #ffffff;
         border: 1px solid #e2e8f0;
-        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        flex-shrink: 0;
     }
-    .dark .kpi-banner-card {
-        border-color: #334155;
+
+    /* Status Pills */
+    .dash-pill {
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 0.2rem 0.6rem;
+        border-radius: 6px;
+        display: inline-block;
     }
-    .kpi-banner-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 24px -4px rgba(0, 0, 0, 0.08);
+    .dash-pill-green { background: #dcfce7; color: #15803d; }
+    .dash-pill-amber { background: #fef3c7; color: #b45309; }
+    .dash-pill-rose { background: #ffe4e6; color: #be123c; }
+    .dash-pill-blue { background: #dbeafe; color: #1d4ed8; }
+
+    /* Alert Banner */
+    .dash-alert-strip {
+        background: #fff7ed;
+        border: 1px solid #ffedd5;
+        color: #c2410c;
+        border-radius: 10px;
+        padding: 0.6rem 1rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
     }
-    .hide-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
-    .hide-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
+    .dark-theme .dash-alert-strip {
+        background: rgba(255, 103, 0, 0.1);
+        border-color: rgba(255, 103, 0, 0.2);
+        color: #fb923c;
     }
 </style>
 @endpush
@@ -102,333 +357,315 @@
         ->get();
 @endphp
 
-<div class="space-y-6 pb-12">
+<div class="pos-dash-wrapper">
 
-    {{-- ══ TOP WELCOME & ACTION BAR ══ --}}
-    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
-        <div>
-            @php
-                $hour = date('H');
-                $greeting = ($hour >= 5 && $hour < 12) ? 'Good Morning' : (($hour >= 12 && $hour < 17) ? 'Good Afternoon' : (($hour >= 17 && $hour < 21) ? 'Good Evening' : 'Welcome back'));
-            @endphp
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-950/30 flex items-center justify-center text-orange-600 font-bold">
-                    <i class="fas fa-store text-lg"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl font-black text-slate-800 dark:text-white tracking-tight">
-                        {{ __($greeting) }}, <span class="text-orange-600 dark:text-orange-400">{{ Auth::user()->name ?? __('Admin') }}</span>
-                    </h1>
-                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-2">
-                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-                        <span>{{ date('l, d F Y') }}</span>
-                        @if(session('branch_name'))
-                            <span class="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-[10px] font-bold">
-                                <i class="fas fa-code-branch mr-1"></i>{{ session('branch_name') }}
-                            </span>
-                        @endif
-                    </p>
+    {{-- ══ TOP HEADER: GREETINGS & ACTION TOOLBAR ══ --}}
+    <div class="welcome-header-card">
+        <div class="row align-items-center">
+            <div class="col-xl-5 col-lg-5 col-md-12 mb-3 mb-lg-0">
+                @php
+                    $hour = date('H');
+                    $greeting = ($hour >= 5 && $hour < 12) ? 'Good Morning' : (($hour >= 12 && $hour < 17) ? 'Good Afternoon' : (($hour >= 17 && $hour < 21) ? 'Good Evening' : 'Welcome back'));
+                @endphp
+                <div class="d-flex align-items-center">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: #fff7ed; color: #FF6700; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-right: 12px; flex-shrink: 0;">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 1.2rem; font-weight: 900; margin: 0; color: var(--dash-text-dark);">
+                            {{ __($greeting) }}, <span style="color: #FF6700;">{{ Auth::user()->name ?? __('Admin') }}</span>
+                        </h4>
+                        <div style="font-size: 0.78rem; font-weight: 600; color: var(--dash-text-muted); margin-top: 2px;">
+                            <i class="far fa-calendar-alt mr-1 text-primary"></i> {{ date('l, d F Y') }}
+                            @if(session('branch_name'))
+                                <span class="badge badge-pill badge-primary ml-2 px-2 py-1" style="font-size: 0.68rem;">
+                                    <i class="fas fa-code-branch mr-1"></i> {{ session('branch_name') }}
+                                </span>
+                            @endif
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        {{-- Action Buttons & Filters --}}
-        <div class="flex flex-wrap items-center gap-3">
-            {{-- Quick POS Shortcut Button --}}
-            <a href="{{ route('invoice.create') }}" class="px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm shadow-orange-500/20 active:scale-95">
-                <i class="fas fa-cash-register"></i> {{ __('POS Screen') }}
-            </a>
+            <div class="col-xl-7 col-lg-7 col-md-12">
+                <div class="d-flex flex-wrap align-items-center justify-content-lg-end" style="gap: 8px;">
+                    {{-- Quick POS Shortcut Button --}}
+                    <a href="{{ route('invoice.create') }}" class="btn-pos-quick">
+                        <i class="fas fa-cash-register"></i> {{ __('POS Screen') }}
+                    </a>
 
-            {{-- Custom Date Range & Summary Report --}}
-            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
-                <input type="date" id="dashStartDate" value="{{ date('Y-m-d') }}" 
-                    class="text-xs py-1 px-2 rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-orange-500 focus:border-orange-500 text-slate-700 dark:text-slate-200 font-bold">
-                <span class="text-xs text-slate-400 font-bold">-</span>
-                <input type="date" id="dashEndDate" value="{{ date('Y-m-d') }}" 
-                    class="text-xs py-1 px-2 rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-orange-500 focus:border-orange-500 text-slate-700 dark:text-slate-200 font-bold">
-                <button type="button" id="btnGenCustomSummary" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm whitespace-nowrap">
-                    <i class="fas fa-file-invoice"></i> {{ __('Summary Report') }}
-                </button>
+                    {{-- Custom Date Range & Summary Report Button --}}
+                    <div class="d-flex align-items-center bg-light p-1 rounded" style="border: 1px solid var(--dash-card-border); gap: 4px;">
+                        <input type="date" id="dashStartDate" value="{{ date('Y-m-d') }}" 
+                            class="form-control form-control-sm border-0 font-weight-bold" style="font-size: 0.75rem; width: 110px; height: 30px; background: transparent;">
+                        <span class="text-muted font-weight-bold">-</span>
+                        <input type="date" id="dashEndDate" value="{{ date('Y-m-d') }}" 
+                            class="form-control form-control-sm border-0 font-weight-bold" style="font-size: 0.75rem; width: 110px; height: 30px; background: transparent;">
+                        <button type="button" id="btnGenCustomSummary" class="btn btn-sm btn-success font-weight-bold px-2 py-1" style="font-size: 0.75rem; height: 30px; border-radius: 6px; white-space: nowrap;">
+                            <i class="fas fa-file-invoice mr-1"></i> {{ __('Summary Report') }}
+                        </button>
+                    </div>
+
+                    {{-- Filter Nav Tabs --}}
+                    <div class="filter-tabs-container" id="filterNav">
+                        <a href="#" class="filter-tab-link active" data-filter="Today">{{ __('Today') }}</a>
+                        <a href="#" class="filter-tab-link" data-filter="Yesterday">{{ __('Yesterday') }}</a>
+                        <a href="#" class="filter-tab-link" data-filter="This-week">{{ __('This Week') }}</a>
+                        <a href="#" class="filter-tab-link" data-filter="This-month">{{ __('This Month') }}</a>
+                        <a href="#" class="filter-tab-link" data-filter="This-year">{{ __('This Year') }}</a>
+                    </div>
+                </div>
             </div>
-
-            {{-- Filter Navigation Tabs --}}
-            <form action="{{ route('dashboard') }}" method="GET" id="filterForm" class="bg-slate-50 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-                <ul class="flex items-center gap-1 overflow-x-auto hide-scrollbar filter-nav" id="filterNav">
-                    <li><a class="filter-nav-btn active whitespace-nowrap" href="#" data-filter="Today">{{ __('Today') }}</a></li>
-                    <li><a class="filter-nav-btn whitespace-nowrap" href="#" data-filter="Yesterday">{{ __('Yesterday') }}</a></li>
-                    <li><a class="filter-nav-btn whitespace-nowrap" href="#" data-filter="This-week">{{ __('This Week') }}</a></li>
-                    <li><a class="filter-nav-btn whitespace-nowrap" href="#" data-filter="This-month">{{ __('This Month') }}</a></li>
-                    <li><a class="filter-nav-btn whitespace-nowrap" href="#" data-filter="This-year">{{ __('This Year') }}</a></li>
-                </ul>
-            </form>
         </div>
     </div>
 
-    {{-- ══ TOP 4 HERO DUAL-TIER KPI CARDS (MATCHING REFERENCE MOCKUP) ══ --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-
-        {{-- 1. Total Sales Card (Orange Accent) --}}
-        <div class="kpi-banner-card bg-white dark:bg-slate-800">
-            <div class="bg-gradient-to-r from-[#FF6700] to-[#FF8C38] p-4 text-white">
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-xs font-bold uppercase tracking-wider text-orange-100">{{ __('Total Sales') }}</span>
-                    <span class="px-2 py-0.5 text-[10px] font-black rounded-full bg-white/20 backdrop-blur-sm text-white">
-                        <i class="fas fa-chart-line mr-1"></i>{{ __('Live') }}
-                    </span>
-                </div>
-                <div class="text-2xl font-black tracking-tight">
-                    {{ $currency }} {{ number_format($total_sale ?? $total_invoice, 0) }}
-                </div>
+    {{-- Alert Notification Strip --}}
+    @if(!empty($low_stock_products) && count($low_stock_products) > 0)
+        <div class="dash-alert-strip">
+            <div>
+                <i class="fas fa-triangle-exclamation mr-2"></i>
+                <strong>{{ __('Low Product Alert:') }}</strong> {{ count($low_stock_products) }} {{ __('products are currently running low on stock. Please review and restock.') }}
             </div>
-            <div class="p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                        <span class="filterName">{{ __('Today') }}</span> {{ __('Sale') }}
+            <a href="{{ route('report.stock') }}" class="font-weight-bold" style="color: inherit; text-decoration: underline;">{{ __('View Stock') }} →</a>
+        </div>
+    @endif
+
+    {{-- ══ TOP 4 HERO DUAL-TIER KPI CARDS (MATCHING REFERENCE IMAGE) ══ --}}
+    <div class="row">
+        {{-- 1. Total Sales Card (Orange Accent) --}}
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="kpi-hero-card">
+                <div class="kpi-hero-top orange">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="kpi-hero-top-label">{{ __('Total Sales') }}</span>
+                        <span class="kpi-hero-badge"><i class="fas fa-bolt mr-1"></i>{{ __('Live') }}</span>
                     </div>
-                    <div class="text-xl font-black text-slate-800 dark:text-white mt-0.5">
-                        {{ $currency }} <span id="saleAmount">{{ number_format($data['sale'], 0) }}</span>
+                    <div class="kpi-hero-top-val">
+                        {{ $currency }} {{ number_format($total_sale ?? $total_invoice, 0) }}
                     </div>
                 </div>
-                <a href="{{ route('invoice.index') }}" class="w-9 h-9 rounded-xl bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 flex items-center justify-center hover:bg-orange-500 hover:text-white transition-colors" title="{{ __('View Invoices') }}">
-                    <i class="fas fa-arrow-right text-xs"></i>
-                </a>
+                <div class="kpi-hero-bottom">
+                    <div>
+                        <div class="kpi-hero-bottom-label"><span class="filterName">{{ __('Today') }}</span> {{ __('Sale') }}</div>
+                        <div class="kpi-hero-bottom-val">{{ $currency }} <span id="saleAmount">{{ number_format($data['sale'], 0) }}</span></div>
+                    </div>
+                    <a href="{{ route('invoice.index') }}" class="kpi-hero-link-btn orange" title="{{ __('View Invoices') }}">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
         </div>
 
         {{-- 2. Total Purchase Card (Navy / Slate Accent) --}}
-        <div class="kpi-banner-card bg-white dark:bg-slate-800">
-            <div class="bg-gradient-to-r from-[#1E293B] to-[#334155] p-4 text-white">
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">{{ __('Total Purchase') }}</span>
-                    <span class="px-2 py-0.5 text-[10px] font-black rounded-full bg-white/20 backdrop-blur-sm text-white">
-                        <i class="fas fa-boxes-stacked mr-1"></i>{{ __('Cost') }}
-                    </span>
-                </div>
-                <div class="text-2xl font-black tracking-tight">
-                    {{ $currency }} {{ number_format($total_pur_amount, 0) }}
-                </div>
-            </div>
-            <div class="p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                        <span class="filterName">{{ __('Today') }}</span> {{ __('Purchase') }}
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="kpi-hero-card">
+                <div class="kpi-hero-top navy">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="kpi-hero-top-label">{{ __('Total Purchase') }}</span>
+                        <span class="kpi-hero-badge"><i class="fas fa-boxes mr-1"></i>{{ __('Cost') }}</span>
                     </div>
-                    <div class="text-xl font-black text-slate-800 dark:text-white mt-0.5">
-                        {{ $currency }} <span id="purchaseAmount">{{ number_format($data['purchase'], 0) }}</span>
+                    <div class="kpi-hero-top-val">
+                        {{ $currency }} {{ number_format($total_pur_amount, 0) }}
                     </div>
                 </div>
-                <a href="{{ route('purchase.index') }}" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-slate-800 hover:text-white transition-colors" title="{{ __('View Purchases') }}">
-                    <i class="fas fa-arrow-right text-xs"></i>
-                </a>
+                <div class="kpi-hero-bottom">
+                    <div>
+                        <div class="kpi-hero-bottom-label"><span class="filterName">{{ __('Today') }}</span> {{ __('Purchase') }}</div>
+                        <div class="kpi-hero-bottom-val">{{ $currency }} <span id="purchaseAmount">{{ number_format($data['purchase'], 0) }}</span></div>
+                    </div>
+                    <a href="{{ route('purchase.index') }}" class="kpi-hero-link-btn navy" title="{{ __('View Purchases') }}">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
         </div>
 
         {{-- 3. Total Expense / Profit Card (Teal / Emerald Accent) --}}
-        <div class="kpi-banner-card bg-white dark:bg-slate-800">
-            <div class="bg-gradient-to-r from-[#0D9488] to-[#10B981] p-4 text-white">
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">{{ __('Total Expense') }}</span>
-                    <span class="px-2 py-0.5 text-[10px] font-black rounded-full bg-white/20 backdrop-blur-sm text-white">
-                        <i class="fas fa-receipt mr-1"></i>{{ __('Bills') }}
-                    </span>
-                </div>
-                <div class="text-2xl font-black tracking-tight">
-                    {{ $currency }} <span id="expenseAmount">{{ number_format($data['expense'], 0) }}</span>
-                </div>
-            </div>
-            <div class="p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                        <span class="filterName">{{ __('Today') }}</span> {{ __('Net Profit') }}
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="kpi-hero-card">
+                <div class="kpi-hero-top teal">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="kpi-hero-top-label">{{ __('Total Expense') }}</span>
+                        <span class="kpi-hero-badge"><i class="fas fa-receipt mr-1"></i>{{ __('Bills') }}</span>
                     </div>
-                    <div class="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
-                        {{ $currency }} <span id="profitAmount">{{ number_format($data['profit'], 0) }}</span>
+                    <div class="kpi-hero-top-val">
+                        {{ $currency }} <span id="expenseAmount">{{ number_format($data['expense'], 0) }}</span>
                     </div>
                 </div>
-                <a href="{{ route('report.profit-loss') }}" class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center hover:bg-emerald-600 hover:text-white transition-colors" title="{{ __('Profit & Loss Report') }}">
-                    <i class="fas fa-arrow-right text-xs"></i>
-                </a>
+                <div class="kpi-hero-bottom">
+                    <div>
+                        <div class="kpi-hero-bottom-label"><span class="filterName">{{ __('Today') }}</span> {{ __('Net Profit') }}</div>
+                        <div class="kpi-hero-bottom-val text-success">{{ $currency }} <span id="profitAmount">{{ number_format($data['profit'], 0) }}</span></div>
+                    </div>
+                    <a href="{{ route('report.profit-loss') }}" class="kpi-hero-link-btn teal" title="{{ __('Profit & Loss Report') }}">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
         </div>
 
         {{-- 4. Stock Valuation Card (Royal Blue Accent) --}}
-        <div class="kpi-banner-card bg-white dark:bg-slate-800">
-            <div class="bg-gradient-to-r from-[#2563EB] to-[#3B82F6] p-4 text-white">
-                <div class="flex justify-between items-center mb-1">
-                    <span class="text-xs font-bold uppercase tracking-wider text-blue-100">{{ __('Stock Valuation') }}</span>
-                    <span class="px-2 py-0.5 text-[10px] font-black rounded-full bg-white/20 backdrop-blur-sm text-white">
-                        <i class="fas fa-warehouse mr-1"></i>{{ __('Asset') }}
-                    </span>
-                </div>
-                <div class="text-2xl font-black tracking-tight">
-                    {{ $currency }} {{ number_format($totalPrice, 0) }}
-                </div>
-            </div>
-            <div class="p-4 flex items-center justify-between">
-                <div>
-                    <div class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-                        {{ __('Sales Due') }} / {{ __('Receivable') }}
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="kpi-hero-card">
+                <div class="kpi-hero-top blue">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="kpi-hero-top-label">{{ __('Stock Valuation') }}</span>
+                        <span class="kpi-hero-badge"><i class="fas fa-warehouse mr-1"></i>{{ __('Asset') }}</span>
                     </div>
-                    <div class="text-xl font-black text-rose-600 dark:text-rose-400 mt-0.5">
-                        {{ $currency }} {{ number_format($total_sale_due, 0) }}
+                    <div class="kpi-hero-top-val">
+                        {{ $currency }} {{ number_format($totalPrice, 0) }}
                     </div>
                 </div>
-                <a href="{{ route('report.stock') }}" class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center hover:bg-blue-600 hover:text-white transition-colors" title="{{ __('Stock Report') }}">
-                    <i class="fas fa-arrow-right text-xs"></i>
-                </a>
+                <div class="kpi-hero-bottom">
+                    <div>
+                        <div class="kpi-hero-bottom-label">{{ __('Sales Due / Receivable') }}</div>
+                        <div class="kpi-hero-bottom-val text-danger">{{ $currency }} {{ number_format($total_sale_due, 0) }}</div>
+                    </div>
+                    <a href="{{ route('report.stock') }}" class="kpi-hero-link-btn blue" title="{{ __('Stock Report') }}">
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
         </div>
-
     </div>
 
-    {{-- ══ MIDDLE ANALYTICS & OVERALL INFO ROW (8 COLS / 4 COLS) ══ --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
+    {{-- ══ MIDDLE ANALYTICS ROW: SALES & PURCHASE CHART (8 COLS) + OVERALL INFO (4 COLS) ══ --}}
+    <div class="row">
         {{-- Left 8 Cols: Sales & Purchase Bar Chart --}}
-        <div class="lg:col-span-8 dashboard-card p-5 flex flex-col justify-between">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700/60 gap-3">
-                <div>
-                    <h3 class="text-base font-black text-slate-800 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-chart-simple text-orange-500"></i> {{ __('Sales & Purchase Performance') }}
-                    </h3>
-                    <p class="text-xs text-slate-400 font-semibold mt-0.5">{{ __('Monthly revenue vs procurement cost overview') }}</p>
+        <div class="col-xl-8 col-lg-8 mb-4">
+            <div class="modern-card h-100 mb-0 d-flex flex-column justify-content-between">
+                <div class="modern-card-header">
+                    <div>
+                        <h5 class="modern-card-title">
+                            <i class="fas fa-chart-bar text-warning"></i> {{ __('Sales & Purchase Performance') }}
+                        </h5>
+                        <p class="modern-card-subtitle">{{ __('Monthly revenue vs procurement cost overview') }}</p>
+                    </div>
+                    <div class="d-flex align-items-center" style="gap: 12px; font-size: 0.75rem; font-weight: 700;">
+                        <span style="color: #FF6700;"><i class="fas fa-square mr-1"></i> {{ __('Total Sales') }}</span>
+                        <span style="color: #2563EB;"><i class="fas fa-square mr-1"></i> {{ __('Total Purchase') }}</span>
+                    </div>
                 </div>
-                <div class="flex items-center gap-4 text-xs font-bold">
-                    <span class="flex items-center gap-1.5 text-orange-500">
-                        <span class="w-3 h-3 rounded-md bg-orange-500"></span> {{ __('Total Sales') }}
-                    </span>
-                    <span class="flex items-center gap-1.5 text-blue-600">
-                        <span class="w-3 h-3 rounded-md bg-blue-600"></span> {{ __('Total Purchase') }}
-                    </span>
+                <div class="modern-card-body" style="height: 310px; position: relative;">
+                    <canvas id="salesPurchaseChart"></canvas>
                 </div>
-            </div>
-            <div class="pt-4 h-[300px] w-full">
-                <canvas id="salesPurchaseChart"></canvas>
             </div>
         </div>
 
         {{-- Right 4 Cols: Overall Information & Breakdown --}}
-        <div class="lg:col-span-4 dashboard-card p-5 flex flex-col justify-between">
-            <div>
-                <div class="pb-3 border-b border-slate-100 dark:border-slate-700/60">
-                    <h3 class="text-base font-black text-slate-800 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-gauge-high text-blue-500"></i> {{ __('Overall Information') }}
-                    </h3>
-                    <p class="text-xs text-slate-400 font-semibold mt-0.5">{{ __('Real-time counter snapshot') }}</p>
-                </div>
-
-                {{-- 3 Mini Stat Boxes --}}
-                <div class="grid grid-cols-3 gap-2.5 my-4">
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700/60 text-center">
-                        <i class="fas fa-truck text-xs text-blue-500 mb-1"></i>
-                        <div class="text-[10px] font-bold text-slate-400 uppercase">{{ __('Suppliers') }}</div>
-                        <div class="text-sm font-black text-slate-800 dark:text-white mt-0.5">{{ $total_suppliers ?? 0 }}</div>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700/60 text-center">
-                        <i class="fas fa-users text-xs text-orange-500 mb-1"></i>
-                        <div class="text-[10px] font-bold text-slate-400 uppercase">{{ __('Customers') }}</div>
-                        <div class="text-sm font-black text-slate-800 dark:text-white mt-0.5">{{ $total_customer ?? 0 }}</div>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700/60 text-center">
-                        <i class="fas fa-file-invoice text-xs text-emerald-500 mb-1"></i>
-                        <div class="text-[10px] font-bold text-slate-400 uppercase">{{ __('Invoices') }}</div>
-                        <div class="text-sm font-black text-slate-800 dark:text-white mt-0.5">{{ $total_invoice_count ?? 0 }}</div>
+        <div class="col-xl-4 col-lg-4 mb-4">
+            <div class="modern-card h-100 mb-0 d-flex flex-column justify-content-between">
+                <div class="modern-card-header">
+                    <div>
+                        <h5 class="modern-card-title">
+                            <i class="fas fa-pie-chart text-primary"></i> {{ __('Overall Information') }}
+                        </h5>
+                        <p class="modern-card-subtitle">{{ __('Real-time counter snapshot') }}</p>
                     </div>
                 </div>
+                <div class="modern-card-body">
+                    {{-- 3 Mini Stat Boxes in a row --}}
+                    <div class="row no-gutters mb-3" style="gap: 6px;">
+                        <div class="col mini-stat-box">
+                            <i class="fas fa-truck text-primary mb-1"></i>
+                            <div class="mini-stat-title">{{ __('Suppliers') }}</div>
+                            <div class="mini-stat-val">{{ $total_suppliers ?? 0 }}</div>
+                        </div>
+                        <div class="col mini-stat-box">
+                            <i class="fas fa-users text-warning mb-1"></i>
+                            <div class="mini-stat-title">{{ __('Customers') }}</div>
+                            <div class="mini-stat-val">{{ $total_customer ?? 0 }}</div>
+                        </div>
+                        <div class="col mini-stat-box">
+                            <i class="fas fa-file-invoice text-success mb-1"></i>
+                            <div class="mini-stat-title">{{ __('Invoices') }}</div>
+                            <div class="mini-stat-val">{{ $total_invoice_count ?? 0 }}</div>
+                        </div>
+                    </div>
 
-                {{-- Donut Breakdown Chart --}}
-                <div class="flex items-center justify-center h-[160px] relative">
-                    <canvas id="overviewDonutChart"></canvas>
+                    {{-- Donut Breakdown Chart --}}
+                    <div style="height: 155px; position: relative; display: flex; align-items: center; justify-content: center;">
+                        <canvas id="overviewDonutChart"></canvas>
+                    </div>
                 </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 dark:border-slate-700/60 flex justify-between items-center text-xs">
-                <span class="text-slate-400 font-semibold">{{ __('Stock Available (Sale)') }}</span>
-                <span class="font-black text-emerald-600 dark:text-emerald-400">{{ $currency }} {{ number_format($available_stock_sale_val ?? 0, 0) }}</span>
+                <div class="px-3 py-2 border-top d-flex justify-content-between align-items-center" style="font-size: 0.75rem; border-color: var(--dash-card-border);">
+                    <span class="text-muted font-weight-bold">{{ __('Stock Available (Sale Rate)') }}</span>
+                    <span class="font-weight-bold text-success">{{ $currency }} {{ number_format($available_stock_sale_val ?? 0, 0) }}</span>
+                </div>
             </div>
         </div>
-
     </div>
 
     {{-- ══ THIRD ROW: TOP SELLING PRODUCTS, LOW STOCK, & RECENT SALES (3 COLUMNS) ══ --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
+    <div class="row">
         {{-- Card 1: Top Selling Products --}}
-        <div class="dashboard-card p-5 flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700/60 mb-3">
-                    <h3 class="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-fire text-orange-500"></i> {{ __('Top Selling Products') }}
-                    </h3>
-                    <a href="{{ route('product.index') }}" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline">{{ __('View All') }}</a>
+        <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+            <div class="modern-card h-100 mb-0">
+                <div class="modern-card-header">
+                    <h5 class="modern-card-title">
+                        <i class="fas fa-fire text-danger"></i> {{ __('Top Selling Products') }}
+                    </h5>
+                    <a href="{{ route('product.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
                 </div>
-
-                <div class="space-y-3">
+                <div class="modern-card-body">
                     @forelse($top_selling_products->take(5) as $item)
                         @php $product = $item->product; @endphp
-                        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-                            <div class="flex items-center gap-3 min-w-0">
+                        <div class="dash-list-item">
+                            <div class="d-flex align-items-center overflow-hidden mr-2">
                                 @if($product && !empty($product->images) && file_exists(public_path('uploads/products/' . $product->images)))
-                                    <img src="{{ asset('uploads/products/' . $product->images) }}" class="w-10 h-10 rounded-lg object-contain bg-white border border-slate-200 shrink-0" alt="img">
+                                    <img src="{{ asset('uploads/products/' . $product->images) }}" class="dash-thumb mr-2" alt="img">
                                 @else
-                                    <div class="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
-                                        <i class="fas fa-box text-sm"></i>
-                                    </div>
+                                    <div class="dash-thumb mr-2 text-warning"><i class="fas fa-box"></i></div>
                                 @endif
-                                <div class="min-w-0">
-                                    <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ $product?->name ?? __('Product') }}</h4>
-                                    <span class="text-[10px] text-slate-400 font-semibold block">{{ $product?->barcode ?: 'Code: N/A' }}</span>
+                                <div class="text-truncate">
+                                    <div class="font-weight-bold text-truncate" style="font-size: 0.8rem;">{{ $product?->name ?? __('Product') }}</div>
+                                    <span class="text-muted" style="font-size: 0.68rem;">{{ $product?->barcode ?: 'Code: N/A' }}</span>
                                 </div>
                             </div>
-                            <div class="text-right shrink-0">
-                                <span class="px-2 py-0.5 text-[10px] font-black rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 block mb-0.5">
-                                    {{ number_format($item->total_qty, 0) }} sold
-                                </span>
-                                <span class="text-xs font-black text-slate-700 dark:text-slate-300">{{ $currency }}{{ number_format($product?->selling_price ?? 0, 0) }}</span>
+                            <div class="text-right flex-shrink-0">
+                                <span class="dash-pill dash-pill-green mb-1">{{ number_format($item->total_qty, 0) }} sold</span>
+                                <div class="font-weight-bold text-dark" style="font-size: 0.78rem;">{{ $currency }}{{ number_format($product?->selling_price ?? 0, 0) }}</div>
                             </div>
                         </div>
                     @empty
-                        <div class="text-center py-6 text-slate-400 text-xs font-semibold">{{ __('No sales data recorded yet.') }}</div>
+                        <div class="text-center py-4 text-muted small font-weight-bold">{{ __('No sales data recorded yet.') }}</div>
                     @endforelse
                 </div>
             </div>
         </div>
 
         {{-- Card 2: Low Stock Products Alert --}}
-        <div class="dashboard-card p-5 flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700/60 mb-3">
-                    <h3 class="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-triangle-exclamation text-amber-500"></i> {{ __('Low Stock Alert') }}
-                    </h3>
-                    <a href="{{ route('report.stock') }}" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline">{{ __('View All') }}</a>
+        <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+            <div class="modern-card h-100 mb-0">
+                <div class="modern-card-header">
+                    <h5 class="modern-card-title">
+                        <i class="fas fa-triangle-exclamation text-warning"></i> {{ __('Low Stock Alert') }}
+                    </h5>
+                    <a href="{{ route('report.stock') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
                 </div>
-
-                <div class="space-y-3">
+                <div class="modern-card-body">
                     @forelse($low_stock_products ?? [] as $product)
-                        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-                            <div class="flex items-center gap-3 min-w-0">
+                        <div class="dash-list-item">
+                            <div class="d-flex align-items-center overflow-hidden mr-2">
                                 @if(!empty($product->images) && file_exists(public_path('uploads/products/' . $product->images)))
-                                    <img src="{{ asset('uploads/products/' . $product->images) }}" class="w-10 h-10 rounded-lg object-contain bg-white border border-slate-200 shrink-0" alt="img">
+                                    <img src="{{ asset('uploads/products/' . $product->images) }}" class="dash-thumb mr-2" alt="img">
                                 @else
-                                    <div class="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                                        <i class="fas fa-cubes-stacked text-sm"></i>
-                                    </div>
+                                    <div class="dash-thumb mr-2 text-warning"><i class="fas fa-cubes"></i></div>
                                 @endif
-                                <div class="min-w-0">
-                                    <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ $product->name }}</h4>
-                                    <span class="text-[10px] text-slate-400 font-semibold block">{{ $product->barcode ?: 'Code: N/A' }}</span>
+                                <div class="text-truncate">
+                                    <div class="font-weight-bold text-truncate" style="font-size: 0.8rem;">{{ $product->name }}</div>
+                                    <span class="text-muted" style="font-size: 0.68rem;">{{ $product->barcode ?: 'Code: N/A' }}</span>
                                 </div>
                             </div>
-                            <div class="text-right shrink-0">
-                                <span class="px-2 py-0.5 text-[10px] font-black rounded-md {{ $product->current_stock_qty <= 0 ? 'bg-rose-100 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400' }} block mb-0.5">
+                            <div class="text-right flex-shrink-0">
+                                <span class="dash-pill {{ $product->current_stock_qty <= 0 ? 'dash-pill-rose' : 'dash-pill-amber' }} mb-1">
                                     {{ $product->current_stock_qty <= 0 ? 'Out of Stock' : $product->current_stock_qty . ' left' }}
                                 </span>
-                                <span class="text-xs font-black text-slate-700 dark:text-slate-300">{{ $currency }}{{ number_format($product->selling_price, 0) }}</span>
+                                <div class="font-weight-bold text-dark" style="font-size: 0.78rem;">{{ $currency }}{{ number_format($product->selling_price, 0) }}</div>
                             </div>
                         </div>
                     @empty
-                        <div class="text-center py-6 text-emerald-500 text-xs font-semibold">
+                        <div class="text-center py-4 text-success small font-weight-bold">
                             <i class="fas fa-check-circle mr-1"></i> {{ __('All products are adequately stocked!') }}
                         </div>
                     @endforelse
@@ -437,256 +674,279 @@
         </div>
 
         {{-- Card 3: Recent Sales / Orders --}}
-        <div class="dashboard-card p-5 flex flex-col justify-between">
-            <div>
-                <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700/60 mb-3">
-                    <h3 class="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-clock-rotate-left text-blue-500"></i> {{ __('Recent Sales') }}
-                    </h3>
-                    <a href="{{ route('invoice.index') }}" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline">{{ __('View All') }}</a>
+        <div class="col-xl-4 col-lg-4 col-md-12 mb-4">
+            <div class="modern-card h-100 mb-0">
+                <div class="modern-card-header">
+                    <h5 class="modern-card-title">
+                        <i class="fas fa-history text-primary"></i> {{ __('Recent Sales') }}
+                    </h5>
+                    <a href="{{ route('invoice.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
                 </div>
-
-                <div class="space-y-3">
+                <div class="modern-card-body">
                     @forelse($recent_invoices ?? [] as $inv)
-                        <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 font-bold text-xs">
+                        <div class="dash-list-item">
+                            <div class="d-flex align-items-center overflow-hidden mr-2">
+                                <div class="dash-thumb mr-2 text-primary font-weight-bold" style="background: #eff6ff;">
                                     {{ strtoupper(substr($inv->customer?->name ?? 'W', 0, 1)) }}
                                 </div>
-                                <div class="min-w-0">
-                                    <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ $inv->customer?->name ?? __('Walking Customer') }}</h4>
-                                    <span class="text-[10px] text-slate-400 font-semibold block">{{ $inv->invoice_no }} • {{ date('d M, h:i A', strtotime($inv->created_at)) }}</span>
+                                <div class="text-truncate">
+                                    <div class="font-weight-bold text-truncate" style="font-size: 0.8rem;">{{ $inv->customer?->name ?? __('Walking Customer') }}</div>
+                                    <span class="text-muted" style="font-size: 0.68rem;">{{ $inv->invoice_no }} • {{ date('d M, h:i A', strtotime($inv->created_at)) }}</span>
                                 </div>
                             </div>
-                            <div class="text-right shrink-0">
-                                <span class="px-2 py-0.5 text-[10px] font-black rounded-md {{ $inv->total_due > 0 ? 'bg-amber-50 text-amber-600 dark:bg-amber-950/40' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40' }} block mb-0.5">
+                            <div class="text-right flex-shrink-0">
+                                <span class="dash-pill {{ $inv->total_due > 0 ? 'dash-pill-amber' : 'dash-pill-green' }} mb-1">
                                     {{ $inv->total_due > 0 ? 'Due' : 'Paid' }}
                                 </span>
-                                <span class="text-xs font-black text-slate-800 dark:text-white">{{ $currency }}{{ number_format($inv->total_amount, 0) }}</span>
+                                <div class="font-weight-bold text-dark" style="font-size: 0.78rem;">{{ $currency }}{{ number_format($inv->total_amount, 0) }}</div>
                             </div>
                         </div>
                     @empty
-                        <div class="text-center py-6 text-slate-400 text-xs font-semibold">{{ __('No recent invoices recorded.') }}</div>
+                        <div class="text-center py-4 text-muted small font-weight-bold">{{ __('No recent invoices recorded.') }}</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ══ FOURTH ROW: REVENUE TREND LINE CHART & RECENT TRANSACTIONS TABLE (6 COLS / 6 COLS) ══ --}}
+    <div class="row">
+        {{-- Left 6 Cols: Sales Revenue Trend Chart --}}
+        <div class="col-xl-6 col-lg-6 mb-4">
+            <div class="modern-card h-100 mb-0">
+                <div class="modern-card-header">
+                    <div>
+                        <h5 class="modern-card-title">
+                            <i class="fas fa-chart-line text-success"></i> {{ __('Sales Trend Analytics') }}
+                        </h5>
+                        <p class="modern-card-subtitle">{{ __('Annual revenue growth curve') }}</p>
+                    </div>
+                    <span class="dash-pill dash-pill-green">{{ date('Y') }} {{ __('Analytics') }}</span>
+                </div>
+                <div class="modern-card-body" style="height: 280px; position: relative;">
+                    <canvas id="revenueTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        {{-- Right 6 Cols: Recent Transactions Table --}}
+        <div class="col-xl-6 col-lg-6 mb-4">
+            <div class="modern-card h-100 mb-0">
+                <div class="modern-card-header">
+                    <div>
+                        <h5 class="modern-card-title">
+                            <i class="fas fa-receipt text-primary"></i> {{ __('Recent Transactions') }}
+                        </h5>
+                        <p class="modern-card-subtitle">{{ __('Latest completed customer purchases') }}</p>
+                    </div>
+                    <a href="{{ route('invoice.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
+                </div>
+                <div class="modern-card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped mb-0 text-left" style="font-size: 0.78rem;">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="py-2.5 px-3">{{ __('Invoice') }}</th>
+                                    <th class="py-2.5 px-3">{{ __('Customer') }}</th>
+                                    <th class="py-2.5 px-3 text-center">{{ __('Status') }}</th>
+                                    <th class="py-2.5 px-3 text-right">{{ __('Amount') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($recent_invoices ?? [] as $inv)
+                                    <tr>
+                                        <td class="py-2.5 px-3">
+                                            <a href="{{ route('invoice.show', $inv->id) }}" class="font-weight-bold text-primary">{{ $inv->invoice_no }}</a>
+                                            <div class="text-muted" style="font-size: 0.68rem;">{{ date('d M Y', strtotime($inv->date)) }}</div>
+                                        </td>
+                                        <td class="py-2.5 px-3 font-weight-bold">
+                                            {{ $inv->customer?->name ?? __('Walking Customer') }}
+                                            <div class="text-muted" style="font-size: 0.68rem;">{{ $inv->customer?->phone ?: '-' }}</div>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-center">
+                                            <span class="dash-pill {{ $inv->total_due > 0 ? 'dash-pill-amber' : 'dash-pill-green' }}">
+                                                {{ $inv->total_due > 0 ? 'Due' : 'Paid' }}
+                                            </span>
+                                        </td>
+                                        <td class="py-2.5 px-3 text-right font-weight-bold text-dark">
+                                            {{ $currency }}{{ number_format($inv->total_amount, 0) }}
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">{{ __('No transactions recorded yet.') }}</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ══ FIFTH ROW: TOP CUSTOMERS, TOP CATEGORIES, QUICK SHORTCUTS (3 COLUMNS) ══ --}}
+    <div class="row">
+        {{-- Top Customers --}}
+        <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+            <div class="modern-card h-100 mb-0">
+                <div class="modern-card-header">
+                    <h5 class="modern-card-title">
+                        <i class="fas fa-crown text-warning"></i> {{ __('Top Customers') }}
+                    </h5>
+                    <a href="{{ route('customer.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
+                </div>
+                <div class="modern-card-body">
+                    @forelse($top_customers ?? [] as $custItem)
+                        @php
+                            $custObj = $custItem->customer ?? $custItem;
+                            $custName = $custObj?->name ?? __('Walk-in Customer');
+                            $custPhone = $custObj?->phone ?: '-';
+                            $ordersCount = $custItem->orders_count ?? ($custItem->invoices_count ?? 1);
+                        @endphp
+                        <div class="dash-list-item">
+                            <div class="d-flex align-items-center overflow-hidden mr-2">
+                                <div class="dash-thumb mr-2 text-warning" style="background: #fffbeb;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div class="text-truncate">
+                                    <div class="font-weight-bold text-truncate" style="font-size: 0.8rem;">{{ $custName }}</div>
+                                    <span class="text-muted" style="font-size: 0.68rem;">{{ $custPhone }}</span>
+                                </div>
+                            </div>
+                            <div class="text-right flex-shrink-0">
+                                <span class="dash-pill dash-pill-blue">{{ $ordersCount }} Orders</span>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-center py-4 text-muted small font-weight-bold">{{ __('No customer orders recorded yet.') }}</div>
                     @endforelse
                 </div>
             </div>
         </div>
 
-    </div>
-
-    {{-- ══ FOURTH ROW: RECENT TRANSACTIONS TABLE & REVENUE TREND (6 COLS / 6 COLS) ══ --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        {{-- Left 6 Cols: Sales Revenue Trend Chart --}}
-        <div class="lg:col-span-6 dashboard-card p-5">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700/60">
-                <div>
-                    <h3 class="text-base font-black text-slate-800 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-chart-line text-emerald-500"></i> {{ __('Sales Trend Analytics') }}
-                    </h3>
-                    <p class="text-xs text-slate-400 font-semibold mt-0.5">{{ __('Annual sales volume progression') }}</p>
-                </div>
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
-                    {{ date('Y') }} {{ __('Analytics') }}
-                </span>
-            </div>
-            <div class="pt-4 h-[280px] w-full">
-                <canvas id="revenueTrendChart"></canvas>
-            </div>
-        </div>
-
-        {{-- Right 6 Cols: Recent Transactions Table --}}
-        <div class="lg:col-span-6 dashboard-card p-5">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-700/60">
-                <div>
-                    <h3 class="text-base font-black text-slate-800 dark:text-white flex items-center gap-2">
-                        <i class="fas fa-receipt text-blue-500"></i> {{ __('Recent Transactions') }}
-                    </h3>
-                    <p class="text-xs text-slate-400 font-semibold mt-0.5">{{ __('Latest completed customer sales') }}</p>
-                </div>
-                <a href="{{ route('invoice.index') }}" class="text-xs font-bold text-blue-600 hover:underline">{{ __('View All') }}</a>
-            </div>
-
-            <div class="overflow-x-auto mt-3">
-                <table class="w-full text-left text-xs">
-                    <thead>
-                        <tr class="text-[11px] font-bold text-slate-400 uppercase border-b border-slate-100 dark:border-slate-800">
-                            <th class="py-2.5 px-2">{{ __('Invoice') }}</th>
-                            <th class="py-2.5 px-2">{{ __('Customer') }}</th>
-                            <th class="py-2.5 px-2 text-center">{{ __('Status') }}</th>
-                            <th class="py-2.5 px-2 text-right">{{ __('Amount') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
-                        @forelse($recent_invoices ?? [] as $inv)
-                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/40 transition">
-                                <td class="py-2.5 px-2 font-bold text-slate-800 dark:text-white">
-                                    <a href="{{ route('invoice.show', $inv->id) }}" class="text-blue-600 dark:text-blue-400 hover:underline">{{ $inv->invoice_no }}</a>
-                                    <span class="block text-[10px] text-slate-400 font-normal">{{ date('d M Y', strtotime($inv->date)) }}</span>
-                                </td>
-                                <td class="py-2.5 px-2">
-                                    <span class="font-bold text-slate-700 dark:text-slate-300">{{ $inv->customer?->name ?? __('Walking') }}</span>
-                                    <span class="block text-[10px] text-slate-400">{{ $inv->customer?->phone ?: '-' }}</span>
-                                </td>
-                                <td class="py-2.5 px-2 text-center">
-                                    @if($inv->total_due > 0)
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-200">{{ __('Due') }}</span>
-                                    @else
-                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-200">{{ __('Completed') }}</span>
-                                    @endif
-                                </td>
-                                <td class="py-2.5 px-2 text-right font-black text-slate-800 dark:text-white">
-                                    {{ $currency }}{{ number_format($inv->total_amount, 0) }}
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="4" class="py-6 text-center text-slate-400 font-semibold">{{ __('No transactions recorded yet.') }}</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-    </div>
-
-    {{-- ══ FIFTH ROW: TOP CUSTOMERS & TOP CATEGORIES (3 COLUMNS / BENTO) ══ --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-        {{-- Top Customers --}}
-        <div class="dashboard-card p-5">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700/60 mb-3">
-                <h3 class="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-                    <i class="fas fa-crown text-amber-500"></i> {{ __('Top Customers') }}
-                </h3>
-                <a href="{{ route('customer.index') }}" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline">{{ __('View All') }}</a>
-            </div>
-
-            <div class="space-y-3">
-                @forelse($top_customers ?? [] as $custItem)
-                    @php
-                        $custObj = $custItem->customer ?? $custItem;
-                        $custName = $custObj?->name ?? __('Walk-in Customer');
-                        $custPhone = $custObj?->phone ?: '-';
-                        $ordersCount = $custItem->orders_count ?? ($custItem->invoices_count ?? 1);
-                    @endphp
-                    <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-9 h-9 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center font-bold text-xs shrink-0">
-                                <i class="fas fa-user"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{{ $custName }}</h4>
-                                <span class="text-[10px] text-slate-400 font-semibold block">{{ $custPhone }}</span>
-                            </div>
-                        </div>
-                        <div class="text-right shrink-0">
-                            <span class="px-2 py-0.5 text-[10px] font-bold rounded-md bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
-                                {{ $ordersCount }} Orders
-                            </span>
-                        </div>
-                    </div>
-                @empty
-                    <div class="text-center py-6 text-slate-400 text-xs font-semibold">{{ __('No customer orders recorded yet.') }}</div>
-                @endforelse
-            </div>
-        </div>
-
         {{-- Top Categories --}}
-        <div class="dashboard-card p-5">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700/60 mb-3">
-                <h3 class="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-                    <i class="fas fa-tags text-indigo-500"></i> {{ __('Top Categories') }}
-                </h3>
-                <a href="{{ route('category.index') }}" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline">{{ __('View All') }}</a>
-            </div>
-
-            <div class="space-y-3">
-                @forelse($top_categories ?? [] as $cat)
-                    <div class="p-2.5 rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
-                        <div class="flex justify-between items-center text-xs font-bold mb-1.5">
-                            <span class="text-slate-800 dark:text-slate-200 truncate">{{ $cat->name }}</span>
-                            <span class="text-indigo-600 dark:text-indigo-400 font-black">{{ $cat->products_count }} items</span>
+        <div class="col-xl-4 col-lg-4 col-md-6 mb-4">
+            <div class="modern-card h-100 mb-0">
+                <div class="modern-card-header">
+                    <h5 class="modern-card-title">
+                        <i class="fas fa-tags text-info"></i> {{ __('Top Categories') }}
+                    </h5>
+                    <a href="{{ route('category.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
+                </div>
+                <div class="modern-card-body">
+                    @forelse($top_categories ?? [] as $cat)
+                        <div class="p-2 mb-2 rounded bg-light border" style="border-color: var(--dash-card-border) !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.78rem; font-weight: 700;">
+                                <span class="text-truncate mr-2">{{ $cat->name }}</span>
+                                <span class="text-primary font-weight-bold">{{ $cat->products_count }} items</span>
+                            </div>
+                            <div class="progress" style="height: 5px; border-radius: 5px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ min(100, max(15, $cat->products_count * 4)) }}%"></div>
+                            </div>
                         </div>
-                        <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
-                            <div class="bg-indigo-600 h-1.5 rounded-full" style="width: {{ min(100, max(15, $cat->products_count * 4)) }}%"></div>
+                    @empty
+                        <div class="text-center py-4 text-muted small font-weight-bold">{{ __('No categories found.') }}</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+        {{-- Quick Operations Shortcuts --}}
+        <div class="col-xl-4 col-lg-4 col-md-12 mb-4">
+            <div class="modern-card h-100 mb-0">
+                <div class="modern-card-header">
+                    <h5 class="modern-card-title">
+                        <i class="fas fa-th-large text-success"></i> {{ __('Quick Operations') }}
+                    </h5>
+                    <span class="badge badge-light font-weight-bold">{{ __('Shortcuts') }}</span>
+                </div>
+                <div class="modern-card-body">
+                    <div class="row no-gutters" style="gap: 8px;">
+                        <div class="col">
+                            <a href="{{ route('report.stock') }}" class="btn btn-block p-3 text-center rounded border" style="background: #faf5ff; border-color: #f3e8ff; color: #7e22ce; text-decoration: none;">
+                                <i class="fas fa-layer-group fa-lg mb-1 d-block"></i>
+                                <span style="font-size: 0.72rem; font-weight: 800;">{{ __('Stock Report') }}</span>
+                            </a>
+                        </div>
+                        <div class="col">
+                            <a href="{{ route('report.customer-due') }}" class="btn btn-block p-3 text-center rounded border" style="background: #fff1f2; border-color: #ffe4e6; color: #be123c; text-decoration: none;">
+                                <i class="fas fa-hand-holding-usd fa-lg mb-1 d-block"></i>
+                                <span style="font-size: 0.72rem; font-weight: 800;">{{ __('Customer Due') }}</span>
+                            </a>
                         </div>
                     </div>
-                @empty
-                    <div class="text-center py-6 text-slate-400 text-xs font-semibold">{{ __('No categories found.') }}</div>
-                @endforelse
+                    <div class="row no-gutters mt-2" style="gap: 8px;">
+                        <div class="col">
+                            <a href="{{ route('report.supplier-due') }}" class="btn btn-block p-3 text-center rounded border" style="background: #fffbeb; border-color: #fef3c7; color: #b45309; text-decoration: none;">
+                                <i class="fas fa-history fa-lg mb-1 d-block"></i>
+                                <span style="font-size: 0.72rem; font-weight: 800;">{{ __('Supplier Due') }}</span>
+                            </a>
+                        </div>
+                        <div class="col">
+                            <a href="{{ route('return.sale') }}" class="btn btn-block p-3 text-center rounded border" style="background: #eff6ff; border-color: #dbeafe; color: #1d4ed8; text-decoration: none;">
+                                <i class="fas fa-undo fa-lg mb-1 d-block"></i>
+                                <span style="font-size: 0.72rem; font-weight: 800;">{{ __('Sale Returns') }}</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-
-        {{-- Operations Summary Operations Box --}}
-        <div class="dashboard-card p-5">
-            <div class="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-700/60 mb-3">
-                <h3 class="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-                    <i class="fas fa-sliders text-emerald-500"></i> {{ __('Quick Operations') }}
-                </h3>
-                <span class="text-[10px] font-bold text-slate-400">{{ __('Shortcuts') }}</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-                <a href="{{ route('report.stock') }}" class="p-3 rounded-xl bg-violet-50 dark:bg-violet-950/30 border border-violet-100 dark:border-violet-900/40 hover:bg-violet-100 transition text-center group">
-                    <i class="fas fa-layer-group text-violet-600 text-base mb-1 group-hover:scale-110 transition"></i>
-                    <div class="text-[11px] font-bold text-violet-900 dark:text-violet-200">{{ __('Stock Report') }}</div>
-                </a>
-
-                <a href="{{ route('report.customer-due') }}" class="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/40 hover:bg-rose-100 transition text-center group">
-                    <i class="fas fa-hand-holding-dollar text-rose-600 text-base mb-1 group-hover:scale-110 transition"></i>
-                    <div class="text-[11px] font-bold text-rose-900 dark:text-rose-200">{{ __('Customer Due') }}</div>
-                </a>
-
-                <a href="{{ route('report.supplier-due') }}" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/40 hover:bg-amber-100 transition text-center group">
-                    <i class="fas fa-clock-rotate-left text-amber-600 text-base mb-1 group-hover:scale-110 transition"></i>
-                    <div class="text-[11px] font-bold text-amber-900 dark:text-amber-200">{{ __('Supplier Due') }}</div>
-                </a>
-
-                <a href="{{ route('return.sale') }}" class="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/30 border border-blue-100 dark:border-blue-900/40 hover:bg-blue-100 transition text-center group">
-                    <i class="fas fa-arrow-rotate-left text-blue-600 text-base mb-1 group-hover:scale-110 transition"></i>
-                    <div class="text-[11px] font-bold text-blue-900 dark:text-blue-200">{{ __('Sale Returns') }}</div>
-                </a>
-            </div>
-        </div>
-
     </div>
 
     @if (env('APP_ONLINE') == 'yes')
-    {{-- ══ ONLINE ORDER SUMMARY SECTION (IF ONLINE IS ENABLED) ══ --}}
-    <div class="dashboard-card p-5">
-        <h3 class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-            <i class="fas fa-globe text-blue-500"></i> {{ __('Online Order Summary') }}
-        </h3>
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
-            <div class="p-3 rounded-xl bg-indigo-50/50 dark:bg-slate-900/50 border border-indigo-100 dark:border-slate-800 text-center">
-                <span class="text-[10px] font-bold text-slate-400 uppercase">{{ __('Total') }}</span>
-                <div class="text-lg font-black text-slate-800 dark:text-white">{{ $total_orders_count }}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-amber-50/50 dark:bg-slate-900/50 border border-amber-100 dark:border-slate-800 text-center">
-                <span class="text-[10px] font-bold text-amber-600 uppercase">{{ __('Pending') }}</span>
-                <div class="text-lg font-black text-amber-600">{{ $pending_orders_count }}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-blue-50/50 dark:bg-slate-900/50 border border-blue-100 dark:border-slate-800 text-center">
-                <span class="text-[10px] font-bold text-blue-600 uppercase">{{ __('Shipped') }}</span>
-                <div class="text-lg font-black text-blue-600">{{ $shipped_orders_count }}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-emerald-50/50 dark:bg-slate-900/50 border border-emerald-100 dark:border-slate-800 text-center">
-                <span class="text-[10px] font-bold text-emerald-600 uppercase">{{ __('Delivered') }}</span>
-                <div class="text-lg font-black text-emerald-600">{{ $completed_delivered_count }}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-rose-50/50 dark:bg-slate-900/50 border border-rose-100 dark:border-slate-800 text-center">
-                <span class="text-[10px] font-bold text-rose-600 uppercase">{{ __('Cancelled') }}</span>
-                <div class="text-lg font-black text-rose-600">{{ $cancelled_orders_count }}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-orange-50/50 dark:bg-slate-900/50 border border-orange-100 dark:border-slate-800 text-center">
-                <span class="text-[10px] font-bold text-orange-600 uppercase">{{ __('Courier Failed') }}</span>
-                <div class="text-lg font-black text-orange-600">{{ $courier_pending_count }}</div>
-            </div>
-            <div class="p-3 rounded-xl bg-red-50/50 dark:bg-slate-900/50 border border-red-100 dark:border-slate-800 text-center">
-                <span class="text-[10px] font-bold text-red-600 uppercase">{{ __('Returned') }}</span>
-                <div class="text-lg font-black text-red-600">{{ $returned_orders_count }}</div>
+    {{-- ══ ONLINE ORDER SUMMARY SECTION (IF APP_ONLINE == 'yes') ══ --}}
+    <div class="modern-card">
+        <div class="modern-card-header">
+            <h5 class="modern-card-title">
+                <i class="fas fa-globe text-primary"></i> {{ __('Online Order Summary') }}
+            </h5>
+        </div>
+        <div class="modern-card-body">
+            <div class="row text-center">
+                <div class="col-6 col-md-3 col-lg mb-2">
+                    <div class="p-2 rounded bg-light border">
+                        <div class="text-muted text-uppercase" style="font-size: 0.65rem; font-weight: 700;">{{ __('Total') }}</div>
+                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $total_orders_count }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg mb-2">
+                    <div class="p-2 rounded border" style="background: #fffbeb; color: #b45309;">
+                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Pending') }}</div>
+                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $pending_orders_count }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg mb-2">
+                    <div class="p-2 rounded border" style="background: #eff6ff; color: #1d4ed8;">
+                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Shipped') }}</div>
+                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $shipped_orders_count }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg mb-2">
+                    <div class="p-2 rounded border" style="background: #f0fdf4; color: #15803d;">
+                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Delivered') }}</div>
+                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $completed_delivered_count }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg mb-2">
+                    <div class="p-2 rounded border" style="background: #fff1f2; color: #be123c;">
+                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Cancelled') }}</div>
+                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $cancelled_orders_count }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg mb-2">
+                    <div class="p-2 rounded border" style="background: #fff7ed; color: #c2410c;">
+                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Courier Failed') }}</div>
+                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $courier_pending_count }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg mb-2">
+                    <div class="p-2 rounded border" style="background: #fef2f2; color: #b91c1c;">
+                        <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Returned') }}</div>
+                        <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $returned_orders_count }}</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -871,9 +1131,9 @@
 
     $(document).ready(function() {
         // Handle filter button clicks (AJAX Preservation)
-        $('#filterNav .filter-nav-btn').click(function(e) {
+        $('#filterNav .filter-tab-link').click(function(e) {
             e.preventDefault(); 
-            $('#filterNav .filter-nav-btn').removeClass('active');
+            $('#filterNav .filter-tab-link').removeClass('active');
             $(this).addClass('active');
 
             const filterTranslations = {
