@@ -316,8 +316,11 @@ public static function getRealSum($query, $column)
             $edate = $endDate ? Carbon::parse($endDate)->toDateString() : Carbon::today()->toDateString();
         }
 
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $authUser = auth()->user();
+        $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug)), ['salesman', 'sales-person', 'sales_man', 'staff']);
+
+        $userBranchId = $authUser->branch_id;
+        $filterBranchId = session('branch_filter_id', $authUser->branch_id);
         $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
 
         $itemsQuery = InvoiceItem::with(['product'])
@@ -326,13 +329,23 @@ public static function getRealSum($query, $column)
         $returnsQuery = ReturnItem::with(['product'])
             ->whereBetween('date', [$sdate, $edate]);
 
-        if ($branchId) {
-            $itemsQuery->where('branch_id', $branchId);
-            $returnsQuery->where('branch_id', $branchId);
+        $invDiscountQuery = Invoice::query()->whereBetween('date', [$sdate, $edate]);
+
+        if ($isSalesman) {
+            $itemsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
+            $returnsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
+            $invDiscountQuery->where('created_by', $authUser->id);
+        } else {
+            if ($branchId) {
+                $itemsQuery->where('branch_id', $branchId);
+                $returnsQuery->where('branch_id', $branchId);
+                $invDiscountQuery->where('branch_id', $branchId);
+            }
         }
 
         $allInvoiceItems = InvoiceItem::filterByFakeSale($itemsQuery);
         $allReturnItems = ReturnItem::filterByFakeSale($returnsQuery);
+        $grandTotalDiscount = (float) Invoice::getFakeSum($invDiscountQuery, 'discount_amount');
 
         $salesGrouped = $allInvoiceItems->groupBy('product_id');
         $returnsGrouped = $allReturnItems->groupBy('product_id');
@@ -364,7 +377,7 @@ public static function getRealSum($query, $column)
             $netCost = $totalCost - $returnCost;
             $totalProfit = $netSale - $netCost;
 
-            $summary[] = [
+            $summaryItem = [
                 'product_id' => $productId,
                 'name' => $product->name,
                 'code' => $product->barcode ?: $product->id,
@@ -372,9 +385,14 @@ public static function getRealSum($query, $column)
                 'return_amount' => $returnSale,
                 'total_qty' => $totalQty,
                 'total_sale' => $totalSale,
-                'total_cost' => $totalCost,
-                'total_profit' => $totalProfit,
             ];
+
+            if (!$isSalesman) {
+                $summaryItem['total_cost'] = $totalCost;
+                $summaryItem['total_profit'] = $totalProfit;
+            }
+
+            $summary[] = $summaryItem;
 
             $grandTotalQty += $totalQty;
             $grandTotalReturnQty += $returnQty;
@@ -388,7 +406,7 @@ public static function getRealSum($query, $column)
             return $b['total_sale'] <=> $a['total_sale'];
         });
 
-        return response()->json([
+        $responseData = [
             'success' => true,
             'sdate' => $sdate,
             'edate' => $edate,
@@ -397,9 +415,16 @@ public static function getRealSum($query, $column)
             'grand_return_qty' => $grandTotalReturnQty,
             'grand_return_amount' => $grandTotalReturnAmount,
             'grand_sale' => $grandTotalSaleAmount,
-            'grand_cost' => $grandTotalCostAmount,
-            'grand_profit' => $grandTotalProfit,
-        ]);
+            'grand_discount' => $grandTotalDiscount,
+            'is_salesman' => $isSalesman,
+        ];
+
+        if (!$isSalesman) {
+            $responseData['grand_cost'] = $grandTotalCostAmount;
+            $responseData['grand_profit'] = $grandTotalProfit;
+        }
+
+        return response()->json($responseData);
     }
 
     /**
@@ -443,8 +468,11 @@ public static function getRealSum($query, $column)
             $edate = $endDate ? Carbon::parse($endDate)->toDateString() : Carbon::today()->toDateString();
         }
 
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $authUser = auth()->user();
+        $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug)), ['salesman', 'sales-person', 'sales_man', 'staff']);
+
+        $userBranchId = $authUser->branch_id;
+        $filterBranchId = session('branch_filter_id', $authUser->branch_id);
         $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
 
         $itemsQuery = InvoiceItem::with(['product'])
@@ -453,13 +481,23 @@ public static function getRealSum($query, $column)
         $returnsQuery = ReturnItem::with(['product'])
             ->whereBetween('date', [$sdate, $edate]);
 
-        if ($branchId) {
-            $itemsQuery->where('branch_id', $branchId);
-            $returnsQuery->where('branch_id', $branchId);
+        $invDiscountQuery = Invoice::query()->whereBetween('date', [$sdate, $edate]);
+
+        if ($isSalesman) {
+            $itemsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
+            $returnsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
+            $invDiscountQuery->where('created_by', $authUser->id);
+        } else {
+            if ($branchId) {
+                $itemsQuery->where('branch_id', $branchId);
+                $returnsQuery->where('branch_id', $branchId);
+                $invDiscountQuery->where('branch_id', $branchId);
+            }
         }
 
         $allInvoiceItems = InvoiceItem::filterByFakeSale($itemsQuery);
         $allReturnItems = ReturnItem::filterByFakeSale($returnsQuery);
+        $grandTotalDiscount = (float) Invoice::getFakeSum($invDiscountQuery, 'discount_amount');
 
         $salesGrouped = $allInvoiceItems->groupBy('product_id');
         $returnsGrouped = $allReturnItems->groupBy('product_id');
@@ -520,7 +558,8 @@ public static function getRealSum($query, $column)
         return view('backend.pages.dashboard.summary_print', compact(
             'summary', 'sdate', 'edate', 
             'grandTotalQty', 'grandTotalReturnQty', 'grandTotalReturnAmount',
-            'grandTotalSaleAmount', 'grandTotalCostAmount', 'grandTotalProfit', 'branch'
+            'grandTotalSaleAmount', 'grandTotalCostAmount', 'grandTotalProfit', 
+            'grandTotalDiscount', 'branch', 'isSalesman', 'authUser'
         ));
     }
 
@@ -565,8 +604,11 @@ public static function getRealSum($query, $column)
             $edate = $endDate ? Carbon::parse($endDate)->toDateString() : Carbon::today()->toDateString();
         }
 
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $authUser = auth()->user();
+        $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug)), ['salesman', 'sales-person', 'sales_man', 'staff']);
+
+        $userBranchId = $authUser->branch_id;
+        $filterBranchId = session('branch_filter_id', $authUser->branch_id);
         $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
 
         $itemsQuery = InvoiceItem::with(['product'])
@@ -575,13 +617,23 @@ public static function getRealSum($query, $column)
         $returnsQuery = ReturnItem::with(['product'])
             ->whereBetween('date', [$sdate, $edate]);
 
-        if ($branchId) {
-            $itemsQuery->where('branch_id', $branchId);
-            $returnsQuery->where('branch_id', $branchId);
+        $invDiscountQuery = Invoice::query()->whereBetween('date', [$sdate, $edate]);
+
+        if ($isSalesman) {
+            $itemsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
+            $returnsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
+            $invDiscountQuery->where('created_by', $authUser->id);
+        } else {
+            if ($branchId) {
+                $itemsQuery->where('branch_id', $branchId);
+                $returnsQuery->where('branch_id', $branchId);
+                $invDiscountQuery->where('branch_id', $branchId);
+            }
         }
 
         $allInvoiceItems = InvoiceItem::filterByFakeSale($itemsQuery);
         $allReturnItems = ReturnItem::filterByFakeSale($returnsQuery);
+        $grandTotalDiscount = (float) Invoice::getFakeSum($invDiscountQuery, 'discount_amount');
 
         $salesGrouped = $allInvoiceItems->groupBy('product_id');
         $returnsGrouped = $allReturnItems->groupBy('product_id');
@@ -642,7 +694,8 @@ public static function getRealSum($query, $column)
         $pdf = Pdf::loadView('backend.pages.dashboard.summary_pdf', compact(
             'summary', 'sdate', 'edate', 
             'grandTotalQty', 'grandTotalReturnQty', 'grandTotalReturnAmount',
-            'grandTotalSaleAmount', 'grandTotalCostAmount', 'grandTotalProfit', 'branch'
+            'grandTotalSaleAmount', 'grandTotalCostAmount', 'grandTotalProfit', 
+            'grandTotalDiscount', 'branch', 'isSalesman', 'authUser'
         ))->setPaper('a4', 'portrait');
 
         $fileName = 'sales_summary_' . $sdate . '_to_' . $edate . '.pdf';
