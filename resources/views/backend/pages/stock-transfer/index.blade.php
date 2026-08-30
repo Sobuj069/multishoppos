@@ -53,8 +53,8 @@
                                 <input type="date" class="form-control" name="endDate" value="{{ $endDate }}" />
                             </div>
                             <div class="col-md-3 col-12 mt-3">
-                                <input type="text" placeholder="{{ __('Enter Transfer No') }}" name="invoice_no"
-                                    value="{{ $invoice_no }}" class="form-control">
+                                <input type="text" placeholder="{{ __('Scan Barcode / Transfer No') }}" name="barcode"
+                                    value="{{ $barcode ?? ($invoice_no ?? '') }}" class="form-control barcode-filter-input" data-barcode-input>
                             </div>
                             <div class="col-md-3 col-12 mt-3">
                                 <select name="product_id" id="" class="select2">

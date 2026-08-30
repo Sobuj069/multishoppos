@@ -217,9 +217,12 @@
                                              {{ __('Owner Deposit') }}
                                             @elseif($transaction->pay_type == 'ownwith')
                                              {{ __('Owner Withdrow') }}
-                                            @elseif($transaction->pay_type == 'invpay')
-                                            {{ __('Sale') }}
-                                             ( {{$transaction->invoice?->invoice_no }} )
+                                            @elseif($transaction->pay_type == 'invpay' || $transaction->pay_type == 'invpay_edit')
+                                             {{ __('Sale') }}
+                                              ( {{$transaction->invoice?->invoice_no }} )
+                                             @elseif($transaction->pay_type == 'rtn_pay_edit')
+                                             {{ __('Sale Edit Refund') }}
+                                              ( {{$transaction->invoice?->invoice_no }} )
                                              @else
                                              {{$transaction->pay_type}}
                                              @endif

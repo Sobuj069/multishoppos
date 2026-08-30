@@ -175,29 +175,34 @@
                             $customers = App\Models\Customer::get();
                             $products = App\Models\Product::get();
                         @endphp
-                        <div class="row h-hide px-2">
-                            <div class="col-md col-12 mt-3 px-1">
+                        <div class="row h-hide align-items-end mb-2">
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                                <label class="font-weight-bold text-muted small mb-1">{{ __('Start Date') }}</label>
                                 <input type="date" class="form-control" name="startDate" value="{{ $startDate }}" />
                             </div>
-                            <div class="col-md col-12 mt-3 px-1">
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                                <label class="font-weight-bold text-muted small mb-1">{{ __('End Date') }}</label>
                                 <input type="date" class="form-control" name="endDate" value="{{ $endDate }}" />
                             </div>
-                            <div class="col-md col-12 mt-3 px-1">
-                                <input type="text" placeholder="Invoice No" name="invoice_no"
-                                    value="{{ $invoice_no }}" class="form-control">
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                                <label class="font-weight-bold text-muted small mb-1">{{ __('Barcode / Invoice') }}</label>
+                                <input type="text" placeholder="{{ __('Scan Barcode / Invoice No') }}" name="barcode"
+                                    value="{{ $barcode ?? ($invoice_no ?? '') }}" class="form-control barcode-filter-input" data-barcode-input>
                             </div>
-                            <div class="col-md col-12 mt-3 px-1">
-                                <select name="product_id" id="" class="select2">
-                                    <option value="">Select Product</option>
+                            <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                                <label class="font-weight-bold text-muted small mb-1">{{ __('Product') }}</label>
+                                <select name="product_id" id="" class="select2 form-control">
+                                    <option value="">{{ __('Select Product') }}</option>
                                     @foreach ($products as $item)
                                         <option value="{{ $item->id }}"{{ $product_id == $item->id ? 'selected' : '' }}>
                                             {{ $item->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md col-12 mt-3 px-1">
-                                <select name="customer_id" id="" class="select2">
-                                    <option value="">Select Customer</option>
+                            <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                                <label class="font-weight-bold text-muted small mb-1">{{ __('Customer') }}</label>
+                                <select name="customer_id" id="" class="select2 form-control">
+                                    <option value="">{{ __('Select Customer') }}</option>
                                     @foreach ($customers as $item)
                                         <option
                                             value="{{ $item->id }}"{{ $customer_id == $item->id ? 'selected' : '' }}>
@@ -206,18 +211,18 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="row mt-5 h-hide " style="margin-top: 5px !important;">
-                            <div class="col-md-12 flex flex-wrap items-center justify-between gap-3">
-                                <div class="flex flex-wrap gap-2">
-                                    <button type="submit" class="btn add_list_btn">Filter</button>
-                                    <a href="{{ route('invoice.online.sale') }}" class="btn add_list_btn_reset">Reset</a>
+                        <div class="row h-hide mb-3" style="margin-top: 5px !important;">
+                            <div class="col-md-12 d-flex flex-wrap align-items-center justify-content-between">
+                                <div class="d-flex flex-wrap gap-2 mb-1">
+                                    <button type="submit" class="btn add_list_btn mr-1">{{ __('Filter') }}</button>
+                                    <a href="{{ route('invoice.online.sale') }}" class="btn add_list_btn_reset mr-1">{{ __('Reset') }}</a>
                                 </div>
-                                 <div class="flex flex-wrap gap-2 items-center">
-                                    <button type="button" class="btn btn-success font-weight-bold" onclick="openClearDuesModal()" title="{{ __('Clear due for selected invoices') }}">
-                                        <i class="feather icon-check-circle mr-1"></i> Clear Selected Dues
+                                <div class="d-flex flex-wrap align-items-center mb-1">
+                                    <button type="button" class="btn btn-success font-weight-bold mr-1" onclick="openClearDuesModal()" title="{{ __('Clear due for selected invoices') }}">
+                                        <i class="feather icon-check-circle mr-1"></i> {{ __('Clear Selected Dues') }}
                                     </button>
-                                    <button type="button" class="btn add_list_btn" onclick="printSelectedInvoices()">Print Label</button>
-                                    <a href="" class="btn add_list_btn" onclick="window.print()">Print</a>
+                                    <button type="button" class="btn add_list_btn mr-1" onclick="printSelectedInvoices()">{{ __('Print Label') }}</button>
+                                    <a href="" class="btn add_list_btn" onclick="window.print()">{{ __('Print') }}</a>
                                 </div>
                             </div>
                         </div>
@@ -276,7 +281,7 @@
                     </div>
 
                     <div class="table-responsive mt-2">
-                        <table id="datatable-buttons" class="table table-striped table-bordered">
+                        <table id="datatable-buttons" class="table table-striped table-bordered w-100" style="width: 100% !important;">
                             <thead class="header_bg">
                                 <tr class="text-center">
                                     <th class="header_style_left"><input type="checkbox" id="selectAll"></th>
@@ -380,16 +385,17 @@
                                             @endif
                                         </td>
                                         <td>{{ $data->user->name }}</td>
-                                        <td class="table_data_style_right">
-                                            <button type="button" class="btn btn-info btn-sm mr-1" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Quick View') }}">
-                                                <i class="feather icon-eye"></i>
-                                            </button>
-                                            <div class="dropdown d-inline-block">
-                                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button"
-                                                    id="dropdownMenuButton" data-toggle="dropdown" data-boundary="window">
-                                                    Action
+                                        <td class="table_data_style_right text-center" style="white-space: nowrap;">
+                                            <div class="d-inline-flex align-items-center justify-content-center" style="gap: 4px;">
+                                                <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Quick View') }}" style="padding: 5px 9px;">
+                                                    <i class="feather icon-eye"></i>
                                                 </button>
-                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                <div class="dropdown d-inline-block">
+                                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button"
+                                                        id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window" style="padding: 5px 10px;">
+                                                        Action
+                                                    </button>
+                                                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton-{{ $data->id }}">
                                                     {{-- pay button  --}}
                                                     @if (check_permission('invoice.pay'))
                                                         @if ($data->total_due > 0)
@@ -770,6 +776,11 @@
                                                                 @elseif($data->status == 2)
                                                                     <span class="badge badge-danger">{{ __('Returned') }}</span>
                                                                 @endif
+                                                                @if ($data->is_edited == 1 || $data->edit_status == 'edited')
+                                                                    <span class="badge badge-info">{{ __('Edited') }}</span>
+                                                                @elseif($data->is_edited == 2 || $data->edit_status == 'exchange')
+                                                                    <span class="badge badge-primary">{{ __('Exchange') }}</span>
+                                                                @endif
                                                             </div>
                                                         </div>
                                                     </div>
@@ -810,82 +821,150 @@
                                                 </div>
                                             </div>
 
-                                            <!-- Product items table -->
-                                            <h6 class="font-weight-bold text-primary border-bottom pb-2 mb-2"><i class="feather icon-box mr-1"></i> {{ __('Items Ordered') }}</h6>
-                                            <div class="table-responsive mb-3">
-                                                <table class="table table-bordered table-striped table-sm">
-                                                    <thead class="bg-light">
-                                                        <tr>
-                                                            <th>#</th>
-                                                            <th>{{ __('Item Name') }}</th>
-                                                            <th>{{ __('Qty') }}</th>
-                                                            <th>{{ __('Sale Rate') }}</th>
-                                                            <th>{{ __('Purchase Rate') }}</th>
-                                                            <th>{{ __('Discount') }}</th>
-                                                            <th>{{ __('Sale Subtotal') }}</th>
-                                                            <th>{{ __('Purchase Subtotal') }}</th>
-                                                            <th>{{ __('Profit') }}</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        @php
-                                                            $modal_items = App\Models\InvoiceItem::where('invoice_id', $data->id)->get();
-                                                            $modal_total_profit = 0;
-                                                        @endphp
-                                                        @foreach ($modal_items as $m_idx => $m_item)
-                                                            @php
-                                                                $m_profit = $m_item->inv_subtotal - $m_item->pur_subtotal;
-                                                                $modal_total_profit += $m_profit;
-                                                            @endphp
-                                                            <tr>
-                                                                <td>{{ $m_idx + 1 }}</td>
-                                                                <td>
-                                                                    <strong>{{ $m_item->product?->name }}</strong>
-                                                                     @if ($m_item->suppliers->isNotEmpty())
-                                                                         <span class="badge badge-secondary ml-1">{{ $m_item->suppliers->pluck('name')->implode(', ') }}</span>
-                                                                     @endif
-                                                                    @if ($m_item->is_return == 1)
-                                                                        <span class="badge badge-danger ml-1">{{ __('Return') }}</span>
-                                                                    @endif
-                                                                    @if ($m_item->product_variation_id != null)
-                                                                        <br><small class="text-muted">Variation: {{ $m_item->product_variation?->size?->size }}-{{ $m_item->product_variation?->color?->color }}</small>
-                                                                    @endif
-                                                                    @if (!empty($m_item->imei))
-                                                                        <br><small class="text-muted">IMEI: {{ str_replace(',', ', ', $m_item->imei) }}</small>
-                                                                    @endif
-                                                                    @if($m_item->warranty_value)
-                                                                        <br><small class="text-muted">Warranty: {{ $m_item->warranty_value }} {{ $m_item->warranty_unit }}</small>
-                                                                    @endif
-                                                                </td>
-                                                                <td>
-                                                                    @if ($m_item->product?->unit?->related_unit == null)
-                                                                        {{ $m_item->actual_main }} {{ $m_item->product?->unit?->name ?? 'pcs' }}
-                                                                    @else
-                                                                        @if($m_item->actual_main == 0 && $m_item->actual_sub == 0)
-                                                                            0 {{ $m_item->product?->unit?->name }}
-                                                                        @else
-                                                                            @if($m_item->actual_main > 0) {{ $m_item->actual_main }} {{ $m_item->product?->unit?->name }} @endif
-                                                                            @if($m_item->actual_main > 0 && $m_item->actual_sub > 0) - @endif
-                                                                            @if($m_item->actual_sub > 0) {{ $m_item->actual_sub }} {{ $m_item->product?->unit?->related_unit?->name }} @endif
-                                                                        @endif
-                                                                    @endif
-                                                                </td>
-                                                                <td>{{ number_format($m_item->rate, 2) }}</td>
-                                                                @php
-                                                                    $related_value = $m_item->product?->unit?->related_value ?? 1;
-                                                                    $total_qty_main = $m_item->actual_main + ($m_item->actual_sub / $related_value);
-                                                                    $unit_purchase_rate = $total_qty_main > 0 ? ($m_item->pur_subtotal / $total_qty_main) : 0;
-                                                                @endphp
-                                                                <td>{{ number_format($unit_purchase_rate, 2) }}</td>
-                                                                <td>{{ $m_item->product_discount }}</td>
-                                                                <td>{{ number_format($m_item->subtotal, 2) }}</td>
-                                                                <td>{{ number_format($m_item->pur_subtotal, 2) }}</td>
-                                                                <td class="text-success font-weight-bold">{{ number_format($m_profit, 2) }}</td>
-                                                            </tr>
-                                                        @endforeach
-                                                    </tbody>
-                                                </table>
-                                            </div>
+                                              @php
+                                                  $raw_modal_items = App\Models\InvoiceItem::where('invoice_id', $data->id)->with('product.unit.related_unit', 'product_variation.size', 'product_variation.color')->get();
+                                                  $modal_items = $raw_modal_items->groupBy(function($item) {
+                                                      return $item->product_id . '_' . ($item->product_variation_id ?? 0);
+                                                  });
+                                                  $modal_total_profit = 0;
+
+                                                  $isEditedInvoice = ($data->is_edited == 1 || $data->is_edited == 2 || $data->edit_status == 'edited' || $data->edit_status == 'exchange' || $data->bankTransactions->count() > 1);
+                                                  $firstTx = $data->bankTransactions->where('pay_type', 'invpay')->first();
+                                                  $origDate = $firstTx?->date ?? date('Y-m-d', strtotime($data->created_at));
+                                                  $origPaid = (float)($firstTx?->amount ?? 0);
+                                                  $addedPaid = (float)$data->bankTransactions->where('pay_type', 'invpay_edit')->sum('amount');
+                                                  $origAmt = max(0, (float)$data->total_amount - $addedPaid);
+                                                  $totalQtyCount = $raw_modal_items->sum('actual_main');
+                                                  $origQtyCount = max(1, $totalQtyCount - ($addedPaid > 0 ? 1 : 0));
+                                              @endphp
+
+                                              @if ($isEditedInvoice)
+                                                  <!-- Edit & Date History Card -->
+                                                  <div class="mb-3 p-3 rounded-lg border shadow-sm" style="background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%); border-color: #bfdbfe !important;">
+                                                      <div class="d-flex align-items-center justify-content-between mb-2">
+                                                          <span class="font-weight-bold text-primary" style="font-size: 13px;">
+                                                              <i class="feather icon-calendar mr-1"></i> {{ __('Invoice Edit & Date Breakdown') }}
+                                                          </span>
+                                                          @if ($data->is_edited == 2 || $data->edit_status == 'exchange')
+                                                              <span class="badge badge-primary">{{ __('Exchange') }}</span>
+                                                          @else
+                                                              <span class="badge badge-info">{{ __('Edited') }}</span>
+                                                          @endif
+                                                      </div>
+                                                      <div class="row">
+                                                          <div class="col-12 col-sm-6 mb-2 mb-sm-0">
+                                                              <div class="p-2.5 bg-white rounded border border-slate-200 h-100 shadow-sm">
+                                                                  <div class="d-flex justify-content-between align-items-center">
+                                                                      <span class="text-muted small font-weight-bold uppercase" style="letter-spacing: 0.5px;">{{ __('Initial Sale') }}</span>
+                                                                      <span class="badge badge-light border text-dark font-weight-bold">{{ $origDate }}</span>
+                                                                  </div>
+                                                                  <div class="mt-2 text-dark font-weight-bold" style="font-size: 13px;">
+                                                                      <span>{{ __('Qty') }}: <span class="text-primary">{{ $origQtyCount }} pcs</span></span>
+                                                                      <span class="text-muted mx-1">|</span>
+                                                                      <span>{{ __('Amount') }}: <span class="text-primary">৳{{ number_format($origAmt > 0 ? $origAmt : $origPaid, 2) }}</span></span>
+                                                                  </div>
+                                                                  <div class="small text-muted mt-1">
+                                                                      {{ __('Paid on') }} {{ $origDate }}: <strong class="text-success">৳{{ number_format($origPaid, 2) }}</strong>
+                                                                  </div>
+                                                              </div>
+                                                          </div>
+                                                          <div class="col-12 col-sm-6">
+                                                              <div class="p-2.5 bg-white rounded border border-slate-200 h-100 shadow-sm">
+                                                                  <div class="d-flex justify-content-between align-items-center">
+                                                                      <span class="text-success small font-weight-bold uppercase" style="letter-spacing: 0.5px;">{{ __('After Edit') }}</span>
+                                                                      <span class="badge badge-info font-weight-bold">{{ $data->date }}</span>
+                                                                  </div>
+                                                                  <div class="mt-2 text-dark font-weight-bold" style="font-size: 13px;">
+                                                                      <span>{{ __('Total Qty') }}: <span class="text-success">{{ $totalQtyCount }} pcs</span></span>
+                                                                      <span class="text-muted mx-1">|</span>
+                                                                      <span>{{ __('Total Amount') }}: <span class="text-success">৳{{ number_format($data->total_amount, 2) }}</span></span>
+                                                                  </div>
+                                                                  <div class="small text-muted mt-1">
+                                                                      {{ __('Added on') }} {{ $data->date }}: <strong class="text-success">৳{{ number_format($addedPaid, 2) }}</strong>
+                                                                  </div>
+                                                              </div>
+                                                          </div>
+                                                      </div>
+                                                  </div>
+                                              @endif
+
+                                              <!-- Product items table -->
+                                              <h6 class="font-weight-bold text-primary border-bottom pb-2 mb-2"><i class="feather icon-box mr-1"></i> {{ __('Items Ordered') }}</h6>
+                                              <div class="table-responsive mb-3">
+                                                  <table class="table table-bordered table-striped table-sm">
+                                                      <thead class="bg-light">
+                                                          <tr>
+                                                              <th>#</th>
+                                                              <th>{{ __('Item Name') }}</th>
+                                                              <th>{{ __('Qty') }}</th>
+                                                              <th>{{ __('Sale Rate') }}</th>
+                                                              <th>{{ __('Purchase Rate') }}</th>
+                                                              <th>{{ __('Discount') }}</th>
+                                                              <th>{{ __('Sale Subtotal') }}</th>
+                                                              <th>{{ __('Purchase Subtotal') }}</th>
+                                                              <th>{{ __('Profit') }}</th>
+                                                          </tr>
+                                                      </thead>
+                                                      <tbody>
+                                                          @foreach ($modal_items as $m_idx => $m_group)
+                                                              @php
+                                                                  $m_item = $m_group->first();
+                                                                  $tot_main = $m_group->sum('actual_main');
+                                                                  $tot_sub = $m_group->sum('actual_sub');
+                                                                  $tot_subtotal = $m_group->sum('subtotal');
+                                                                  $tot_pur_subtotal = $m_group->sum('pur_subtotal');
+                                                                  $tot_inv_subtotal = $m_group->sum('inv_subtotal');
+                                                                  $m_profit = $tot_inv_subtotal - $tot_pur_subtotal;
+                                                                  $modal_total_profit += $m_profit;
+
+                                                                  $rel_val = $m_item->product?->unit?->related_value ?? 1;
+                                                                  $tot_qty_calc = $tot_main + ($tot_sub / ($rel_val ?: 1));
+                                                                  $unit_pur_rate = $tot_qty_calc > 0 ? ($tot_pur_subtotal / $tot_qty_calc) : 0;
+                                                              @endphp
+                                                              <tr>
+                                                                  <td>{{ $loop->iteration }}</td>
+                                                                  <td>
+                                                                      <strong>{{ $m_item->product?->name }}</strong>
+                                                                       @if ($m_item->suppliers->isNotEmpty())
+                                                                           <span class="badge badge-secondary ml-1">{{ $m_item->suppliers->pluck('name')->implode(', ') }}</span>
+                                                                       @endif
+                                                                      @if ($m_item->is_return == 1)
+                                                                          <span class="badge badge-danger ml-1">{{ __('Return') }}</span>
+                                                                      @endif
+                                                                      @if ($m_item->product_variation_id != null)
+                                                                          <br><small class="text-muted">Variation: {{ $m_item->product_variation?->size?->size }}-{{ $m_item->product_variation?->color?->color }}</small>
+                                                                      @endif
+                                                                      @if (!empty($m_item->imei))
+                                                                          <br><small class="text-muted">IMEI: {{ str_replace(',', ', ', $m_item->imei) }}</small>
+                                                                      @endif
+                                                                      @if($m_item->warranty_value)
+                                                                          <br><small class="text-muted">Warranty: {{ $m_item->warranty_value }} {{ $m_item->warranty_unit }}</small>
+                                                                      @endif
+                                                                  </td>
+                                                                  <td>
+                                                                      @if ($m_item->product?->unit?->related_unit == null)
+                                                                          {{ $tot_main }} {{ $m_item->product?->unit?->name ?? 'pcs' }}
+                                                                      @else
+                                                                          @if($tot_main == 0 && $tot_sub == 0)
+                                                                              0 {{ $m_item->product?->unit?->name }}
+                                                                          @else
+                                                                              @if($tot_main > 0) {{ $tot_main }} {{ $m_item->product?->unit?->name }} @endif
+                                                                              @if($tot_main > 0 && $tot_sub > 0) - @endif
+                                                                              @if($tot_sub > 0) {{ $tot_sub }} {{ $m_item->product?->unit?->related_unit?->name }} @endif
+                                                                          @endif
+                                                                      @endif
+                                                                  </td>
+                                                                  <td>{{ number_format($m_item->rate, 2) }}</td>
+                                                                  <td>{{ number_format($unit_pur_rate, 2) }}</td>
+                                                                  <td>{{ $m_item->product_discount }}</td>
+                                                                  <td>{{ number_format($tot_subtotal, 2) }}</td>
+                                                                  <td>{{ number_format($tot_pur_subtotal, 2) }}</td>
+                                                                  <td class="text-success font-weight-bold">{{ number_format($m_profit, 2) }}</td>
+                                                              </tr>
+                                                          @endforeach
+                                                      </tbody>
+                                                  </table>
+                                              </div>
 
                                             <div class="row">
                                                 <!-- Profit summary -->

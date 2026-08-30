@@ -61,8 +61,18 @@ class QuotationController extends Controller
             $query->where('customer_id', $request->customer_id);
         }
 
-        if ($request->quotation_no) {
-            $query->where('quotation_no', 'LIKE', '%' . $request->quotation_no . '%');
+        $barcode = $request->barcode ?? $request->quotation_no;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->where('quotation_no', 'like', "%{$barcodeVal}%")
+                  ->orWhereHas('quotationItems.product', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('barcode', $barcodeVal)
+                           ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                           ->orWhere('name', 'like', "%{$barcodeVal}%");
+                  });
+            });
         }
 
         if ($request->product_id) {

@@ -34,7 +34,11 @@
             <div class="card card-body mb-2 card_style" style="margin-top: -3px" id="h-hide">
                 <form action="{{ route('return.sale')}}">
                     <div class="form-row">
-                        <div class="form-group col-md-4">
+                        <div class="form-group col-md-3">
+                            <input type="text" name="barcode" class="form-control barcode-filter-input" data-barcode-input
+                                placeholder="{{ __('Scan Barcode / Invoice / Product') }}" value="{{ $barcode ?? '' }}">
+                        </div>
+                        <div class="form-group col-md-3">
                             <select class="select2" name="customer_id">
                                 <option selected value="">{{ __('Select Customer') }}</option>
                                 @foreach ($customers as $customer)
@@ -42,10 +46,10 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="form-group col-md-4">
+                        <div class="form-group col-md-3">
                             <input type="date" name="startDate" class="form-control" value="{{ $startDate }}">
                         </div>
-                        <div class="form-group col-md-4">
+                        <div class="form-group col-md-3">
                             <input type="date" name="endDate" class="form-control" value="{{ $endDate }}">
                         </div>
                     </div>

@@ -184,7 +184,7 @@
 
                             <h2 style="font-weight: bold; margin-bottom:0;text-align:center;font-size:28px;">Invoice</h2>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin: 5px 0; font-size: 14px; font-weight: 500;">
-                                <span><strong>Invoice ID:</strong> {{ $invoice->invoice_no }}</span>
+                                <span><strong>Invoice ID:</strong> {{ $invoice->invoice_no }} @if($invoice->is_edited == 1 || $invoice->edit_status == 'edited') (Edited) @elseif($invoice->is_edited == 2 || $invoice->edit_status == 'exchange') (Exchange) @endif</span>
                                 <span><strong>Date & Time:</strong> {{ $invoice->created_at->format('d/m/Y h:i A') }}</span>
                             </div>
 
@@ -204,29 +204,35 @@
                                     $total_value = 0;
                                     $total_discount = 0;
                                     $total_net_pay = 0;
+                                    $printItems = $invoice->invoiceItems->groupBy(function($it) {
+                                        return $it->product_id . '_' . ($it->product_variation_id ?? 0);
+                                    });
                                 @endphp
-                                @foreach ($invoice->invoiceItems as $key => $item)
+                                @foreach ($printItems as $key => $group)
                                     @php
+                                        $item = $group->first();
+                                        $comb_main = $group->sum('actual_main');
+                                        $comb_sub = $group->sum('actual_sub');
+                                        $comb_subtotal = $group->sum('subtotal');
                                         $product = App\Models\Product::where('id', $item->product_id)->with('unit.related_unit')->first();
                                         if ($product->is_service == 0) {
                                             if ($product->unit->related_unit == null) {
-                                                $qty = format_qty($item->main_qty) . ' ' . $product->unit->name;
+                                                $qty = format_qty($comb_main) . ' ' . $product->unit->name;
                                             } else {
-                                                $sub_qty = $item->sub_qty ?? 0;
-                                                $qty = format_qty($item->main_qty) . ' ' . $product->unit->name . ' ' . format_qty($sub_qty) . ' ' . $product->unit->related_unit->name;
+                                                $qty = format_qty($comb_main) . ' ' . $product->unit->name . ' ' . format_qty($comb_sub) . ' ' . $product->unit->related_unit->name;
                                             }
                                         } else {
-                                            $qty = format_qty($item->main_qty) . ' pcs';
+                                            $qty = format_qty($comb_main) . ' pcs';
                                         }
-                                        $total_qty += (float)$item->main_qty;
-                                        $total_value += (float)($item->main_qty * $item->rate);
+                                        $total_qty += (float)$comb_main;
+                                        $total_value += (float)($comb_main * $item->rate);
                                         if (is_numeric($item->product_discount)) {
                                             $total_discount += (float)$item->product_discount;
                                         }
-                                        $total_net_pay += (float)$item->subtotal;
+                                        $total_net_pay += (float)$comb_subtotal;
                                     @endphp
                                     <tr>
-                                        <td>{{ $key+1 }}</td>
+                                        <td>{{ $loop->iteration }}</td>
                                         <td style="width:30%;">
                                             {{ $item->product?->name }}
                                             @if($item->is_return == 1) <span class="badge bg-danger">Return</span> @endif

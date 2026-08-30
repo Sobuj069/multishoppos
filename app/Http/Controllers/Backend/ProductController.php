@@ -65,16 +65,21 @@ class ProductController extends Controller
         if ($request->product_id != null) {
             $query->where('id', $request->product_id);
         }
-        if ($request->barcode != null) {
-            $barcodeVal = $request->barcode;
-            $query->where(function($q) use ($barcodeVal) {
-                $q->where('barcode', $barcodeVal)
-                  ->orWhere(function($subQ) use ($barcodeVal) {
-                      $subQ->where('barcode', '!=', '')
-                           ->whereNotNull('barcode')
-                           ->whereRaw('? LIKE CONCAT(barcode, "%")', [$barcodeVal]);
-                  });
-            });
+        if ($request->filled('barcode')) {
+            $barcodeVal = trim($request->barcode);
+            $resolved = function_exists('resolveProductAndVariationFromBarcode') ? resolveProductAndVariationFromBarcode($barcodeVal) : ['product_id' => null];
+            if ($resolved['product_id']) {
+                $query->where('id', $resolved['product_id']);
+            } else {
+                $query->where(function($q) use ($barcodeVal) {
+                    $q->where('barcode', $barcodeVal)
+                      ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                      ->orWhere('name', 'like', "%{$barcodeVal}%")
+                      ->orWhereHas('product_variations', function($vq) use ($barcodeVal) {
+                          $vq->where('barcode', $barcodeVal)->orWhere('barcode', 'like', "%{$barcodeVal}%");
+                      });
+                });
+            }
         }
         if ($request->category_id != null) {
             $query->where('category_id', $request->category_id);

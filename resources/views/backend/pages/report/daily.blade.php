@@ -97,7 +97,7 @@
                                                         'branch_id',
                                                         $filterBranchId,
                                                     )
-                                                        ->where('pay_type', 'invpay')
+                                                        ->whereIn('pay_type', ['invpay', 'invpay_edit'])
                                                         ->where('date', $sdate), 'amount');
                                                     $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where(
                                                         'branch_id',
@@ -154,10 +154,14 @@
                                                         ->sum('amount');
                                                     $today_total_point_pay = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $filterBranchId)
                                                     ->where('date', $sdate), 'pay_point');
+                                                    $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $filterBranchId)
+                                                        ->where('pay_type', 'rtn_pay')
+                                                        ->where('date', $sdate)
+                                                        ->sum('amount');
                                                 } else {
-                                                    $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
+                                                    $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn(
                                                         'pay_type',
-                                                        'invpay',
+                                                        ['invpay', 'invpay_edit'],
                                                     )
                                                         ->where('date', $sdate), 'amount');
                                                     $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('date', $sdate), 'total_due');
@@ -175,7 +179,7 @@
                                                     $today_expense = App\Models\BankTransaction::where(
                                                         'pay_type',
                                                         'expense',
-                                                    )
+                                                        )
                                                         ->where('date', $sdate)
                                                         ->sum('amount');
                                                     $today_purchase = App\Models\BankTransaction::where(
@@ -203,13 +207,16 @@
                                                         ->where('date', $sdate)
                                                         ->sum('amount');
                                                     $today_total_point_pay = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('date', $sdate), 'pay_point');
+                                                    $today_rtn_pay = App\Models\BankTransaction::where('pay_type', 'rtn_pay')
+                                                        ->where('date', $sdate)
+                                                        ->sum('amount');
                                                 }
                                             } else {
                                                 $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
                                                     'branch_id',
                                                     $userBranchId,
                                                 )
-                                                    ->where('pay_type', 'invpay')
+                                                    ->whereIn('pay_type', ['invpay', 'invpay_edit'])
                                                     ->where('date', $sdate), 'amount');
                                                 $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $userBranchId)
                                                     ->where('date', $sdate), 'total_due');
@@ -264,10 +271,14 @@
                                                 $today_total_point_pay = App\Models\Invoice::where('branch_id', $userBranchId)
                                                     ->where('date', $sdate)
                                                     ->sum('pay_point');
+                                                $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $userBranchId)
+                                                    ->where('pay_type', 'rtn_pay')
+                                                    ->where('date', $sdate)
+                                                    ->sum('amount');
                                             }
                                             $today_total_inc = $today_sale + $today_due_coll + $today_deposit;
                                             $today_total_exp =
-                                                $today_expense + $today_purchase + $today_pur_due_pay + $today_withdraw;
+                                                $today_expense + $today_purchase + $today_pur_due_pay + $today_withdraw + $today_rtn_pay;
 
                                             $today_balance = $today_total_inc - $today_total_exp;
                                             $current_balance = $today_balance + $previous_balance;
@@ -294,25 +305,25 @@
                                                         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
                                                         if ($userBranchId == 1) {
                                                             if ($filterBranchId) {
-                                                                $cash_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
+                                                                $cash_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn(
                                                                     'pay_type',
-                                                                    'invpay',
+                                                                    ['invpay', 'invpay_edit'],
                                                                 )
                                                                     ->where('bank_id', $cash->id)
                                                                     ->where('branch_id', $filterBranchId)
                                                                     ->where('date', $sdate), 'amount');
                                                             } else {
-                                                                $cash_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
+                                                                $cash_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn(
                                                                     'pay_type',
-                                                                    'invpay',
+                                                                    ['invpay', 'invpay_edit'],
                                                                 )
                                                                     ->where('bank_id', $cash->id)
                                                                     ->where('date', $sdate), 'amount');
                                                             }
                                                         } else {
-                                                            $cash_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
+                                                            $cash_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn(
                                                                 'pay_type',
-                                                                'invpay',
+                                                                ['invpay', 'invpay_edit'],
                                                             )
                                                                 ->where('bank_id', $cash->id)
                                                                 ->where('branch_id', $userBranchId)
@@ -724,6 +735,55 @@
                                                         @endphp
                                                         @if ($purchase_due_pay != 0)
                                                             {{ $cash->bank_name }}= {{ $purchase_due_pay }} <br>
+                                                        @endif
+                                                    @endforeach
+                                                </td>
+                                            </tr>
+                                        @endif
+
+                                        {{-- Sale Return Refund --}}
+                                        @if ($today_rtn_pay != 0)
+                                            <tr class="text-center header_bg">
+                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
+                                                    {{ __('Sale Return Refund') }}</td>
+                                            </tr>
+                                            <tr class="text-center" style="background: #747be4">
+                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
+                                                    {{ __('Today Return Refund') }}</th>
+                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
+                                                    {{ __('Method') }}</th>
+                                            </tr>
+                                            <tr class="text-center">
+                                                <td>{{ $today_rtn_pay }} </td>
+                                                <td>
+                                                    @foreach ($bankAccount as $cash)
+                                                        @php
+                                                            $userBranchId = auth()->user()->branch_id;
+                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+
+                                                            if ($userBranchId == 1) {
+                                                                if ($filterBranchId) {
+                                                                    $rtn_pay_amount = App\Models\BankTransaction::where('pay_type', 'rtn_pay')
+                                                                        ->where('bank_id', $cash->id)
+                                                                        ->where('branch_id', $filterBranchId)
+                                                                        ->where('date', $sdate)
+                                                                        ->sum('amount');
+                                                                } else {
+                                                                    $rtn_pay_amount = App\Models\BankTransaction::where('pay_type', 'rtn_pay')
+                                                                        ->where('bank_id', $cash->id)
+                                                                        ->where('date', $sdate)
+                                                                        ->sum('amount');
+                                                                }
+                                                            } else {
+                                                                $rtn_pay_amount = App\Models\BankTransaction::where('pay_type', 'rtn_pay')
+                                                                    ->where('bank_id', $cash->id)
+                                                                    ->where('branch_id', $userBranchId)
+                                                                    ->where('date', $sdate)
+                                                                    ->sum('amount');
+                                                            }
+                                                        @endphp
+                                                        @if ($rtn_pay_amount != 0)
+                                                            {{ $cash->bank_name }}= {{ $rtn_pay_amount }} <br>
                                                         @endif
                                                     @endforeach
                                                 </td>

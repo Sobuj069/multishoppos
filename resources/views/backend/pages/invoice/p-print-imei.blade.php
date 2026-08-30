@@ -453,9 +453,9 @@
                                     <div class="name" style="font-size: 15px"> <label style="width: 35%;margin-top:1px">
                                             Date </label> : {{ date('d-M-Y h:i:s A', strtotime($invoice->created_at)) }}
                                     </div>
-                                    <div class="name" style="font-size: 15px"> <label style="width: 35%;margin-top:1px">
-                                            Invoice No </label> : {{ $invoice->invoice_no }}
-                                    </div>
+                                     <div class="name" style="font-size: 15px"> <label style="width: 35%;margin-top:1px">
+                                            Invoice No </label> : {{ $invoice->invoice_no }} @if($invoice->is_edited == 1 || $invoice->edit_status == 'edited') (Edited) @elseif($invoice->is_edited == 2 || $invoice->edit_status == 'exchange') (Exchange) @endif
+                                     </div>
                                     <div class="name" style="font-size: 15px"> <label style="width: 35%;margin-top:1px">
                                             Customer Phone
                                             </label> : {{ $invoice->customer?->phone }}
@@ -471,28 +471,30 @@
                                     <th width="10%">Qty</th>
                                     <th width="15%">Amount</th>
                                 </tr>
-                                @foreach ($invoice->invoiceItems as $key => $item)
+                                @php
+                                    $printItems = $invoice->invoiceItems->groupBy(function($it) {
+                                        return $it->product_id . '_' . ($it->product_variation_id ?? 0);
+                                    });
+                                @endphp
+                                @foreach ($printItems as $key => $group)
                                     @php
+                                        $item = $group->first();
+                                        $comb_main = $group->sum('actual_main');
+                                        $comb_sub = $group->sum('actual_sub');
+                                        $comb_subtotal = $group->sum('subtotal');
                                         $product = App\Models\Product::where('id', $item->product_id)
                                             ->with('unit.related_unit')
                                             ->first();
-                                        if ($product->is_service == 0) {
-                                            if ($product->unit->related_unit == null) {
-                                                // Sub unit নাই → normal show
-                                                $qty = $item->main_qty . ' ' . $product->unit->name;
+                                        if ($product && $product->is_service == 0) {
+                                            if ($product->unit?->related_unit == null) {
+                                                $qty = $comb_main . ' ' . $product->unit?->name;
                                             } else {
-                                                // Sub unit আছে → সব convert হবে main unit এ
-                                                $sub_qty = $item->sub_qty ?? 0;
-                                                $related_value = $product->unit->related_value; // ১ main unit = কত sub unit
-
-                                                // main_qty + sub_qty convert to main unit
-                                                $total_main = $item->main_qty + $sub_qty / $related_value;
-
-                                                // চূড়ান্ত show → শুধু main unit এ
+                                                $related_value = $product->unit->related_value ?: 1;
+                                                $total_main = $comb_main + $comb_sub / $related_value;
                                                 $qty = $total_main . ' ' . $product->unit->name;
                                             }
                                         } else {
-                                            $qty = $item->main_qty . ' pcs';
+                                            $qty = $comb_main . ' pcs';
                                         }
 
                                         $cash = App\Models\BankTransaction::where('invoice_id', $invoice->id)->get();
@@ -504,7 +506,7 @@
                                     @endphp
                                     <tbody class="border_group">
                                         <tr class="text-center border_item">
-                                            <td>{{ ++$key }}</td>
+                                            <td>{{ $loop->iteration }}</td>
                                             <td style="text-align: left; padding-left: 5px;">
                                                 <p style="margin: 0;">
                                                     @if ($item->status == 2)
@@ -533,7 +535,7 @@
                                             <td>{{ $item->product_discount }} </td>
                                             <td>{{ $item->rate }} </td>
                                             <td><small>{{ $qty }}</small></td>
-                                            <td>{{ $item->subtotal }} </td>
+                                            <td>{{ $comb_subtotal }} </td>
                                         </tr>
                                     </tbody>
                                 @endforeach

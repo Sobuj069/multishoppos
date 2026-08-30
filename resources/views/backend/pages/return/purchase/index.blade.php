@@ -42,19 +42,23 @@
             <div class="card card-body card_style mb-2" style="margin-top: -3px" id="h-hide">
                 <form action="{{ url('rtnPurchase')}}">
                     <div class="form-row">
-                        <div class="form-group col-md-4">
+                        <div class="form-group col-md-3">
+                            <input type="text" name="barcode" class="form-control barcode-filter-input" data-barcode-input
+                                placeholder="{{ __('Scan Barcode / Purchase / Product') }}" value="{{ $barcode ?? '' }}">
+                        </div>
+                        <div class="form-group col-md-3">
                             <select class="select2" name="supplier_id">
                                 <option selected value="">{{ __('Select Supplier') }}</option>
                                 @foreach ($suppliers as $supplier)
-                                    <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                                    <option value="{{ $supplier->id }}" {{ ($supplier->id == ($supplier_id ?? '')) ? 'selected' : '' }}>{{ $supplier->name }}</option>
                                 @endforeach
                             </select>
                         </div>
-                        <div class="form-group col-md-4">
-                            <input type="date" name="start_date" class="form-control" value="{{ (isset($sdate))?date('Y-m-d', strtotime($sdate)):''; }}">
+                        <div class="form-group col-md-3">
+                            <input type="date" name="startDate" class="form-control" value="{{ $startDate ?? '' }}">
                         </div>
-                        <div class="form-group col-md-4">
-                            <input type="date" name="end_date" class="form-control" value="{{ (isset($edate))?date('Y-m-d', strtotime($edate)):''; }}">
+                        <div class="form-group col-md-3">
+                            <input type="date" name="endDate" class="form-control" value="{{ $endDate ?? '' }}">
                         </div>
                     </div>
                     <div class="form-row mt-2">

@@ -85,8 +85,20 @@ class InvoiceController extends Controller
             $query->where('customer_id', $request->customer_id);
         }
 
-        if ($request->invoice_no) {
-            $query->where('invoice_no', $request->invoice_no);
+        $barcode = $request->barcode ?? $request->invoice_no;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->where('invoice_no', 'like', "%{$barcodeVal}%")
+                  ->orWhereHas('invoiceItems.product', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('barcode', $barcodeVal)
+                           ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                           ->orWhere('name', 'like', "%{$barcodeVal}%");
+                  })
+                  ->orWhereHas('invoiceItems', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('imei', 'like', "%{$barcodeVal}%");
+                  });
+            });
         }
 
         if ($request->product_id) {
@@ -138,6 +150,8 @@ class InvoiceController extends Controller
             'endDate' => $request->endDate,
             'customer_id' => $request->customer_id,
             'supplier_id' => $request->supplier_id,
+            'barcode' => $barcode,
+            'invoice_no' => $request->invoice_no,
             'category_id' => $request->category_id,
             'sub_category_id' => $request->sub_category_id,
             'imei' => $request->imei,
@@ -153,67 +167,53 @@ class InvoiceController extends Controller
 
     public function onlineSale(Request $request)
     {
+        $barcode = $request->barcode ?? $request->invoice_no;
+        $data['barcode'] = $barcode;
         $data['invoice_no'] = $request->invoice_no;
         $data['customer_id'] = $request->customer_id;
         $data['startDate'] = $request->startDate;
         $data['endDate'] = $request->endDate;
         $data['product_id'] = $request->product_id;
-        $sdate = Carbon::createFromDate($request->startDate)->toDateString();
-        $edate = Carbon::createFromDate($request->endDate)->toDateString();
+        $sdate = $request->startDate ? Carbon::createFromDate($request->startDate)->toDateString() : null;
+        $edate = $request->endDate ? Carbon::createFromDate($request->endDate)->toDateString() : null;
 
-        $data['invoices'] = Invoice::with('customer', 'user')->where('sale_type', 'Online')
+        $query = Invoice::with('customer', 'user')->where('sale_type', 'Online');
 
-            ->orderBy('created_at', 'DESC')
-            ->paginate(20);
+        if ($sdate && $edate) {
+            $query->whereBetween('date', [$sdate, $edate]);
+        }
 
-        if ($request->startDate != null && $request->endDate != null && $request->customer_id != null) {
-            $data['invoices'] = Invoice::with('customer', 'user')->where('sale_type', 'Online')->whereBetween('date', [$sdate, $edate])->where('customer_id', $request->customer_id)
-                ->orderBy('created_at', 'DESC')
-                ->paginate(20)->appends([
-                    'customer_id' => $request->customer_id,
-                    'startDate' => $sdate,
-                    'endDate' => $edate,
-                ]);
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->where('invoice_no', 'like', "%{$barcodeVal}%")
+                  ->orWhereHas('invoiceItems.product', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('barcode', $barcodeVal)
+                           ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                           ->orWhere('name', 'like', "%{$barcodeVal}%");
+                  })
+                  ->orWhereHas('invoiceItems', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('imei', 'like', "%{$barcodeVal}%");
+                  });
+            });
         }
-        if ($request->startDate != null && $request->endDate != null) {
-            $data['invoices'] = Invoice::with('customer', 'user')->where('sale_type', 'Online')->whereBetween('date', [$sdate, $edate])
-                ->orderBy('created_at', 'DESC')
-                ->paginate(20)->appends([
-                    'startDate' => $sdate,
-                    'endDate' => $edate,
-                ]);
-        }
-        if ($request->invoice_no != null) {
-            $data['invoices'] = Invoice::with('customer', 'user')->where('sale_type', 'Online')->where('invoice_no', $request->invoice_no)
-                ->orderBy('created_at', 'DESC')
-                ->paginate(20)->appends([
-                    'invoice_no' => $request->invoice_no,
-                ]);
-        }
+
         if ($request->customer_id != null) {
-            $data['invoices'] = Invoice::with('customer', 'user')->where('sale_type', 'Online')->where('customer_id', $request->customer_id)
-                ->orderBy('created_at', 'DESC')
-                ->paginate(20)->appends([
-                    'customer_id' => $request->customer_id,
-                ]);
+            $query->where('customer_id', $request->customer_id);
         }
+
         if ($request->product_id != null) {
             $keyword = $request->product_id;
-            $data['invoices'] = Invoice::where('sale_type', 'Online')->whereHas('invoiceItems.product', function ($query) use ($keyword) {
-                $query->where('id', $keyword);
-            })->orderBy('created_at', 'DESC')->paginate(20)
-                ->appends([
-                    'keyword' => $request->keyword,
-                ]);
-        }
-        if ($request->courier != null) {
-            $data['invoices'] = Invoice::with('customer', 'user')->where('sale_type', 'Online')->where('courier_type', $request->courier)
-                ->orderBy('created_at', 'DESC')
-                ->paginate(20)->appends([
-                    'invoice_no' => $request->courier,
-                ]);
+            $query->whereHas('invoiceItems.product', function ($q) use ($keyword) {
+                $q->where('id', $keyword);
+            });
         }
 
+        if ($request->courier != null) {
+            $query->where('courier_type', $request->courier);
+        }
+
+        $data['invoices'] = $query->orderBy('created_at', 'DESC')->paginate(20)->appends($request->all());
         $data['bankAccounts'] = BankAccount::where('status', 1)->orderBy('id', 'asc')->get();
 
         $invoices = Invoice::orderBy('created_at', 'desc')->get();  // Get all invoices
@@ -1084,6 +1084,10 @@ class InvoiceController extends Controller
                 'rate'         => $oldItem->rate,
                 'discount'     => $oldItem->product_discount ?? 0,
                 'subtotal'     => $oldItem->subtotal,
+                'date'         => $oldItem->date ?: $invoice->date,
+                'imei'         => $oldItem->imei,
+                'warranty_value' => $oldItem->warranty_value,
+                'warranty_unit'  => $oldItem->warranty_unit,
             ];
         }
 
@@ -1173,7 +1177,7 @@ class InvoiceController extends Controller
             $due = max(0, $totalAmount - $totalPaid);
             $change = max(0, $totalPaid - $totalAmount);
 
-            $invoice->date = $request->date;
+            $invoice->date = $request->date ?? $invoice->date;
             $invoice->estimated_amount = $request->estimated_amount;
             $invoice->discount = ($request->discount_amount == null) ? '0.00' : $request->discount_amount;
             $invoice->discount_amount = $request->discount;
@@ -1182,6 +1186,8 @@ class InvoiceController extends Controller
             $invoice->total_due = $due;
             $invoice->change_amount = $change;
             $invoice->status = ($due > 0) ? 0 : 1;
+            $invoice->is_edited = 1;
+            $invoice->edit_status = 'edited';
             $invoice->updated_by = auth()->id();
             $previousDue = (float)($request->previous_due ?? 0);
             if ($previousDue <= 0 && $request->customer_id && $request->customer_id != 1) {
@@ -1221,82 +1227,34 @@ class InvoiceController extends Controller
             // STEP 2: Save new items and deduct stock
             $productIds = $request->input('product_id', []);
             foreach ($productIds as $key => $product_id) {
-                $invoice_item = new InvoiceItem();
                 $find_unit_id = Product::where('id', $product_id)->first();
-                
-                $invoice_item->invoice_id = $invoice->id;
-                $invoice_item->product_id = $product_id;
-                $invoice_item->rate = $request->rate[$key];
-                $invoice_item->product_discount = $request->product_discount[$key] ?? 0.00;
-                
                 $variation_id = $request->variation_id[$key] ?? null;
-                $invoice_item->product_variation_id = $variation_id;
+                $mapKey = $product_id . '_' . ($variation_id ?? 0);
 
-                $invoice_item->warranty_value = $request->warranty_value[$key] ?? null;
-                $invoice_item->warranty_unit = $request->warranty_unit[$key] ?? null;
-                $invoice_item->branch_id = $invoice->branch_id;
+                $origDate = isset($oldItemsMap[$mapKey]) ? ($oldItemsMap[$mapKey]['date'] ?? $invoice->date) : $editDate;
+                $prevMainQty = isset($oldItemsMap[$mapKey]) ? (float)($oldItemsMap[$mapKey]['main_qty']) : 0;
+                $reqMainQty = (float)($request->main_qty[$key] ?? 1);
+                $reqSubQty = (float)($request->sub_qty[$key] ?? 0);
 
                 $selectedImeis = [];
                 if ($find_unit_id && (int) $find_unit_id->imei === 1) {
                     $selectedImeis = $this->parseImeis($request->imei[$key] ?? null);
-                    $invoice_item->imei = !empty($selectedImeis) ? implode("\n", $selectedImeis) : null;
-                } else {
-                    $invoice_item->imei = null;
                 }
 
-                if ($find_unit_id && $find_unit_id->is_service == 0) {
-                    if ((int) $find_unit_id->imei === 1) {
-                        $qty = count($selectedImeis);
-                        $invoice_item->main_qty = $qty;
-                        $invoice_item->sub_qty = 0;
-                        $invoice_item->actual_main = $qty;
-                        $invoice_item->actual_sub = 0;
-                        $saleQty = $qty;
-
-                        $rate = (float) ($request->rate[$key] ?? 0);
-                        $discount = (float) ($request->product_discount[$key] ?? 0);
-                        $lineSubtotal = ($rate * $qty) - $discount;
-
-                        $invoice_item->subtotal = $lineSubtotal;
-                        $invoice_item->actual_total = $lineSubtotal;
-                        $invoice_item->inv_subtotal = $lineSubtotal;
-                    } elseif ($find_unit_id->unit && $find_unit_id->unit->related_unit == null) {
-                        $invoice_item->main_qty = $request->main_qty[$key];
-                        $invoice_item->actual_main = $request->main_qty[$key];
-                        $saleQty = $request->main_qty[$key];
-
-                        $invoice_item->subtotal = $request->sub_total[$key];
-                        $invoice_item->actual_total = $request->sub_total[$key];
-                        $invoice_item->inv_subtotal = $request->sub_total[$key];
-                    } else {
-                        $invoice_item->main_qty = $request->main_qty[$key];
-                        $invoice_item->sub_qty = $request->sub_qty[$key];
-                        $invoice_item->actual_main = $request->main_qty[$key];
-                        $invoice_item->actual_sub = $request->sub_qty[$key];
-                        $main = $request->main_qty[$key] * ($find_unit_id->unit ? $find_unit_id->unit->related_value : 1);
-                        $sub = $request->sub_qty[$key] ?? 0;
-                        $saleQty = $main + $sub;
-
-                        $invoice_item->subtotal = $request->sub_total[$key];
-                        $invoice_item->actual_total = $request->sub_total[$key];
-                        $invoice_item->inv_subtotal = $request->sub_total[$key];
-                    }
-                    
-                    $invoice_item->pur_subtotal = calculateUnitPriceUsingFIFO($product_id, $saleQty, $variation_id, $invoice->branch_id);
+                // If quantity was increased on an existing item:
+                if (isset($oldItemsMap[$mapKey]) && $reqMainQty > $prevMainQty && $prevMainQty > 0 && empty($selectedImeis)) {
+                    // Row 1: previous qty with original date
+                    $this->createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $prevMainQty, $reqSubQty, $request->rate[$key], $request->product_discount[$key] ?? 0, $origDate, null, $request->warranty_value[$key] ?? null, $request->warranty_unit[$key] ?? null);
+                    // Row 2: additional qty with today's edit date
+                    $this->createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $reqMainQty - $prevMainQty, 0, $request->rate[$key], 0, $editDate, null, $request->warranty_value[$key] ?? null, $request->warranty_unit[$key] ?? null);
                 } else {
-                    $invoice_item->main_qty = $request->main_qty[$key];
-                    $invoice_item->subtotal = $request->sub_total[$key];
-                    $invoice_item->inv_subtotal = $request->sub_total[$key];
-                    $invoice_item->pur_subtotal = ($find_unit_id->purchase_price ?? 0.00) * $request->main_qty[$key];
+                    $itemDate = isset($oldItemsMap[$mapKey]) ? $origDate : $editDate;
+                    $this->createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $reqMainQty, $reqSubQty, $request->rate[$key], $request->product_discount[$key] ?? 0, $itemDate, $selectedImeis, $request->warranty_value[$key] ?? null, $request->warranty_unit[$key] ?? null);
                 }
-                
-                $invoice_item->date = $request->date;
-                $invoice_item->save();
 
-                if ($invoice_item->imei) {
-                    $imeis = $selectedImeis ?: $this->parseImeis($invoice_item->imei);
+                if (!empty($selectedImeis)) {
                     SerialNumber::where('product_id', $product_id)
-                                ->whereIn('serial', array_map('trim', $imeis))
+                                ->whereIn('serial', array_map('trim', $selectedImeis))
                                 ->update(['status' => 0]);
                 }
             }
@@ -1305,15 +1263,8 @@ class InvoiceController extends Controller
             $existingBankTx = BankTransaction::where('invoice_id', $invoice->id)->first();
             $bankId = $existingBankTx ? $existingBankTx->bank_id : 1;
 
-            // Sync initial payment transactions date to match updated invoice date
-            BankTransaction::where('invoice_id', $invoice->id)
-                ->where('pay_type', 'invpay')
-                ->update(['date' => $request->date]);
-
-            Transaction::where('invoice_id', $invoice->id)
-                ->where('transaction_type', 'Received from Customer')
-                ->update(['date' => $request->date]);
-
+            // Notice: Historical payment records maintain their original collection dates.
+            // Any additional or reduced payment difference is recorded on today's edit date ($editDate).
             $existingNetPaid = (float) BankTransaction::where('invoice_id', $invoice->id)
                 ->selectRaw("SUM(CASE WHEN trans_type = 'deposit' THEN amount WHEN trans_type = 'withdraw' THEN -amount ELSE 0 END) as total")
                 ->value('total');
@@ -1570,7 +1521,7 @@ class InvoiceController extends Controller
     {
         // dd($request->all());
         $invoice = Invoice::findOrFail($request->id);
-        $invoice->date = date('Y-m-d');
+        $today = date('Y-m-d');
         $invoice->estimated_amount = $request->estimated_amount;
         $invoice->discount = $request->discount_amount ?? 0.00;
         $invoice->discount_amount = $request->discount ?? 0.00;
@@ -1579,15 +1530,20 @@ class InvoiceController extends Controller
         $due = $request->payable_amount - $request->total_paid;
         $invoice->total_due = $due > 0 ? $due : 0.00;
         $invoice->change_amount = $due < 0 ? abs($due) : 0.00;
+        $invoice->is_edited = 2;
+        $invoice->edit_status = 'exchange';
+        $invoice->status = ($due > 0) ? 0 : 1;
+        $invoice->updated_by = auth()->id();
+
         if (!$request->has('product_id') || !is_array($request->product_id) || count($request->product_id) === 0) {
             session()->flash('error', __('Please select at least one product to exchange.'));
             return redirect()->back()->withInput();
         }
 
-        DB::transaction(function () use ($request, $invoice) {
+        DB::transaction(function () use ($request, $invoice, $today) {
 
             // STEP 1️⃣ — Restore stock from old invoice items
-              $oldExchangeItems = InvoiceItem::where('invoice_id', $invoice->id)->get();
+            $oldExchangeItems = InvoiceItem::where('invoice_id', $invoice->id)->get();
             foreach ($oldExchangeItems as $oldItem) {
                 if ($oldItem->imei) {
                     $oldImeis = $this->parseImeis($oldItem->imei);
@@ -1600,12 +1556,12 @@ class InvoiceController extends Controller
             foreach ($oldExchangeItems as $item) {
                 $product = Product::find($item->product_id);
                 $variationId = $item->product_variation_id;
-                if ($product->is_service == 0) {
+                if ($product && $product->is_service == 0) {
                     // Convert to base qty
-                    if ($product->unit->related_unit == null) {
+                    if ($product->unit && $product->unit->related_unit == null) {
                         $oldQty = $item->main_qty;
                     } else {
-                        $oldQty = ($item->main_qty * $product->unit->related_value) + $item->sub_qty;
+                        $oldQty = ($item->main_qty * ($product->unit->related_value ?? 1)) + ($item->sub_qty ?? 0);
                     }
                     restoreToFIFO($product->id, $oldQty, $variationId, $invoice->branch_id);
                 }
@@ -1619,24 +1575,24 @@ class InvoiceController extends Controller
                 $variationId = $request->variation[$key] ?? null;
 
                 $invoiceItem = new InvoiceItem();
-                $invoiceItem->date = $request->date;
+                $invoiceItem->date = $invoice->date;
                 $invoiceItem->invoice_id = $invoice->id;
                 $invoiceItem->branch_id = $invoice->branch_id;
                 $invoiceItem->product_id = $productId;
                 $invoiceItem->product_variation_id = $variationId;
                 $invoiceItem->rate = $request->rate[$key];
 
-                if ($product->is_service == 0) {
-                    if ($product->unit->related_unit == null) {
+                if ($product && $product->is_service == 0) {
+                    if ($product->unit && $product->unit->related_unit == null) {
                         $invoiceItem->main_qty = $request->main_qty[$key];
                         $invoiceItem->actual_main = $request->main_qty[$key];
                         $saleQty = $request->main_qty[$key];
                     } else {
                         $invoiceItem->main_qty = $request->main_qty[$key];
-                        $invoiceItem->sub_qty = $request->sub_qty[$key];
+                        $invoiceItem->sub_qty = $request->sub_qty[$key] ?? 0;
                         $invoiceItem->actual_main = $request->main_qty[$key];
-                        $invoiceItem->actual_sub = $request->sub_qty[$key];
-                        $saleQty = ($request->main_qty[$key] * $product->unit->related_value) + $request->sub_qty[$key];
+                        $invoiceItem->actual_sub = $request->sub_qty[$key] ?? 0;
+                        $saleQty = ($request->main_qty[$key] * ($product->unit->related_value ?? 1)) + ($request->sub_qty[$key] ?? 0);
                     }
                     $invoiceItem->pur_subtotal = calculateUnitPriceUsingFIFO($productId, $saleQty, $variationId, $invoice->branch_id);
                 } else {
@@ -1644,7 +1600,6 @@ class InvoiceController extends Controller
                     $invoiceItem->actual_main = $request->main_qty[$key];
                     $invoiceItem->pur_subtotal = ($product->purchase_price ?? 0.00) * $request->main_qty[$key];
                 }
-
 
                 $selectedImeis = [];
                 if ($product && (int) $product->imei === 1) {
@@ -1657,7 +1612,6 @@ class InvoiceController extends Controller
                 $invoiceItem->actual_total = $request->sub_total[$key];
                 $invoiceItem->inv_subtotal = $request->sub_total[$key];
 
-                // Deduct new qty using FIFO and calculate cost
                 $invoiceItem->save();
 
                 // Mark IMEI as sold
@@ -1669,20 +1623,67 @@ class InvoiceController extends Controller
                 }
             }
 
-            // STEP 3️⃣ — Update Transactions
-            Transaction::where('invoice_id', $invoice->id)->update([
-                'transaction_type' => 'Invoice',
-                'date' => date('Y-m-d'),
-                'customer_id' => $request->customer_id,
-                'debit' => $request->payable_amount,
-                'credit' => null,
-                'created_by' => auth()->id(),
-            ]);
+            // STEP 3️⃣ — Update Transactions & Payments
+            $existingBankTx = BankTransaction::where('invoice_id', $invoice->id)->first();
+            $bankId = $existingBankTx ? $existingBankTx->bank_id : 1;
 
-            BankTransaction::where('invoice_id', $invoice->id)->update([
-                'amount' => $request->payable_amount,
-            ]);
+            $existingNetPaid = (float) BankTransaction::where('invoice_id', $invoice->id)
+                ->selectRaw("SUM(CASE WHEN trans_type = 'deposit' THEN amount WHEN trans_type = 'withdraw' THEN -amount ELSE 0 END) as total")
+                ->value('total');
 
+            $newPaid = (float) $request->total_paid;
+            $diffPaid = $newPaid - $existingNetPaid;
+
+            if ($diffPaid > 0) {
+                BankTransaction::create([
+                    'trans_type' => 'deposit',
+                    'pay_type'   => 'invpay_edit',
+                    'branch_id'  => $invoice->branch_id,
+                    'date'       => $today,
+                    'bank_id'    => $bankId,
+                    'invoice_id' => $invoice->id,
+                    'amount'     => $diffPaid,
+                    'created_by' => auth()->id(),
+                ]);
+
+                Transaction::create([
+                    'transaction_type' => 'Received from Customer (Exchange)',
+                    'branch_id'        => $invoice->branch_id,
+                    'date'             => $today,
+                    'invoice_id'       => $invoice->id,
+                    'customer_id'      => $request->customer_id,
+                    'debit'            => null,
+                    'credit'           => $diffPaid,
+                    'bank_id'          => $bankId,
+                    'created_by'       => auth()->id(),
+                ]);
+            } elseif ($diffPaid < 0) {
+                $refundVal = abs($diffPaid);
+                BankTransaction::create([
+                    'trans_type' => 'withdraw',
+                    'pay_type'   => 'rtn_pay_edit',
+                    'branch_id'  => $invoice->branch_id,
+                    'date'       => $today,
+                    'bank_id'    => $bankId,
+                    'invoice_id' => $invoice->id,
+                    'amount'     => $refundVal,
+                    'created_by' => auth()->id(),
+                ]);
+
+                Transaction::create([
+                    'transaction_type' => 'Return Money to Customer (Exchange)',
+                    'branch_id'        => $invoice->branch_id,
+                    'date'             => $today,
+                    'invoice_id'       => $invoice->id,
+                    'customer_id'      => $request->customer_id,
+                    'debit'            => $refundVal,
+                    'credit'           => null,
+                    'bank_id'          => $bankId,
+                    'created_by'       => auth()->id(),
+                ]);
+            }
+
+            $invoice->total_paid = $newPaid;
             $invoice->save();
         });
 
@@ -2213,5 +2214,73 @@ class InvoiceController extends Controller
             'success' => true,
             'hold' => $hold
         ]);
+    }
+
+    private function createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $mainQty, $subQty, $rateVal, $discountVal, $itemDate, $selectedImeis = null, $warrantyVal = null, $warrantyUnit = null)
+    {
+        $invoice_item = new InvoiceItem();
+        $invoice_item->invoice_id = $invoice->id;
+        $invoice_item->product_id = $product_id;
+        $invoice_item->rate = $rateVal;
+        $invoice_item->product_discount = $discountVal ?? 0.00;
+        $invoice_item->product_variation_id = $variation_id;
+        $invoice_item->warranty_value = $warrantyVal;
+        $invoice_item->warranty_unit = $warrantyUnit;
+        $invoice_item->branch_id = $invoice->branch_id;
+        $invoice_item->imei = !empty($selectedImeis) ? implode("\n", $selectedImeis) : null;
+
+        if ($find_unit_id && $find_unit_id->is_service == 0) {
+            if ((int) $find_unit_id->imei === 1 && !empty($selectedImeis)) {
+                $qty = count($selectedImeis);
+                $invoice_item->main_qty = $qty;
+                $invoice_item->sub_qty = 0;
+                $invoice_item->actual_main = $qty;
+                $invoice_item->actual_sub = 0;
+                $saleQty = $qty;
+
+                $rate = (float) $rateVal;
+                $discount = (float) $discountVal;
+                $lineSubtotal = ($rate * $qty) - $discount;
+
+                $invoice_item->subtotal = $lineSubtotal;
+                $invoice_item->actual_total = $lineSubtotal;
+                $invoice_item->inv_subtotal = $lineSubtotal;
+            } elseif ($find_unit_id->unit && $find_unit_id->unit->related_unit == null) {
+                $invoice_item->main_qty = $mainQty;
+                $invoice_item->actual_main = $mainQty;
+                $saleQty = $mainQty;
+
+                $lineSubtotal = ((float)$rateVal * (float)$mainQty) - (float)$discountVal;
+                $invoice_item->subtotal = $lineSubtotal;
+                $invoice_item->actual_total = $lineSubtotal;
+                $invoice_item->inv_subtotal = $lineSubtotal;
+            } else {
+                $invoice_item->main_qty = $mainQty;
+                $invoice_item->sub_qty = $subQty;
+                $invoice_item->actual_main = $mainQty;
+                $invoice_item->actual_sub = $subQty;
+                $main = $mainQty * ($find_unit_id->unit ? $find_unit_id->unit->related_value : 1);
+                $sub = $subQty ?? 0;
+                $saleQty = $main + $sub;
+
+                $lineSubtotal = ((float)$rateVal * (float)$mainQty) - (float)$discountVal;
+                $invoice_item->subtotal = $lineSubtotal;
+                $invoice_item->actual_total = $lineSubtotal;
+                $invoice_item->inv_subtotal = $lineSubtotal;
+            }
+
+            $invoice_item->pur_subtotal = calculateUnitPriceUsingFIFO($product_id, $saleQty, $variation_id, $invoice->branch_id);
+        } else {
+            $invoice_item->main_qty = $mainQty;
+            $lineSubtotal = ((float)$rateVal * (float)$mainQty) - (float)$discountVal;
+            $invoice_item->subtotal = $lineSubtotal;
+            $invoice_item->inv_subtotal = $lineSubtotal;
+            $invoice_item->pur_subtotal = ($find_unit_id->purchase_price ?? 0.00) * $mainQty;
+        }
+
+        $invoice_item->date = $itemDate;
+        $invoice_item->save();
+
+        return $invoice_item;
     }
 }

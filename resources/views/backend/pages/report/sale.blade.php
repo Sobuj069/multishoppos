@@ -121,9 +121,11 @@
                                     @endphp
                                     @forelse($invoiceItem as $key => $data)
                                         @php
-                                            $items = App\Models\InvoiceItem::where('invoice_id', $data->id)
-                                                ->where('is_return', 0)
-                                                ->get();
+                                            $itemsQuery = App\Models\InvoiceItem::where('invoice_id', $data->id);
+                                            if (isset($sdate) && isset($edate)) {
+                                                $itemsQuery->whereBetween('date', [$sdate, $edate]);
+                                            }
+                                            $items = $itemsQuery->get();
                                             $saleAmt = 0;
                                             $goodCost = 0;
                                             foreach ($items as $item) {
@@ -141,7 +143,8 @@
                                                 }
                                                 $total_qty += $item->main_qty;
                                             }
-                                            $sub_total += $data->total_amount;
+                                            $rowSubtotal = $items->sum('subtotal');
+                                            $sub_total += $rowSubtotal;
                                             $grossProfit =
                                                 $saleAmt - $goodCost - $data->discount_amount + $data->delivery_charge;
                                             $total_sale += $saleAmt;
@@ -149,12 +152,12 @@
                                             $total_discount += $data->discount_amount;
                                             $total_delivery_charge += $data->delivery_charge;
                                             $total_profit += $grossProfit;
-                                            $total_amount += $data->total_amount;
+                                            $total_amount += $rowSubtotal;
                                         @endphp
                                         @if ($items->count() > 0)
                                             <tr>
                                                 <td class="table_data_style_left">{{ $key + 1 }}</td>
-                                                <td>{{ date('m-d-Y', strtotime($data->date)) }}</td>
+                                                <td>{{ date('m-d-Y', strtotime($items->first()?->date ?? $data->date)) }}</td>
                                                 <td>{{ $data->invoice_no }}</td>
                                                 <td>
                                                     @foreach ($items as $item)
@@ -221,7 +224,7 @@
                                                     {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
                                                 </td>
                                                 <td class="table_data_style_right">
-                                                    {{ number_format($data->total_amount, 2) }}
+                                                    {{ number_format($rowSubtotal, 2) }}
                                                     {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
                                                 </td>
                                             </tr>
@@ -243,11 +246,14 @@
                                             <td class="header_style_right text-white"><strong>{{ number_format($total_amount, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong></td>
                                         </tr>
                                         <tr style="background: #1e293b; color: white; font-size: 15px; font-weight: 600;">
-                                            <td colspan="4" class="text-left text-white py-2" style="border-top: 1px solid rgba(255,255,255,0.2);">
-                                                {{ __('Overall Profit:') }} <strong class="text-success">{{ number_format($total_profit, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
+                                            <td colspan="3" class="text-left text-white py-2" style="border-top: 1px solid rgba(255,255,255,0.2);">
+                                                {{ __('Total Return:') }} <strong class="text-danger">{{ number_format($total_return_amount ?? 0, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
                                             </td>
-                                            <td colspan="5" class="text-right text-white py-2" style="border-top: 1px solid rgba(255,255,255,0.2);">
-                                                {{ __('Total Discount:') }} <strong class="text-warning">{{ number_format($total_discount, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
+                                            <td colspan="3" class="text-center text-white py-2" style="border-top: 1px solid rgba(255,255,255,0.2);">
+                                                {{ __('Net Sale:') }} <strong class="text-primary">{{ number_format(max(0, $total_amount - ($total_return_amount ?? 0)), 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
+                                            </td>
+                                            <td colspan="3" class="text-right text-white py-2" style="border-top: 1px solid rgba(255,255,255,0.2);">
+                                                {{ __('Overall Profit:') }} <strong class="text-success">{{ number_format($total_profit, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
                                             </td>
                                         </tr>
                                     </tfoot>

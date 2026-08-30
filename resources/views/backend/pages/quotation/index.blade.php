@@ -108,8 +108,8 @@
                                 <input type="date" class="form-control" name="endDate" value="{{ request('endDate') }}" />
                             </div>
                             <div class="col-md col-12 mt-1">
-                                <input type="text" placeholder="{{ __('Enter Quotation No') }}" name="quotation_no"
-                                    value="{{ request('quotation_no') }}" class="form-control">
+                                <input type="text" placeholder="{{ __('Scan Barcode / Quotation No') }}" name="barcode"
+                                    value="{{ $barcode ?? (request('quotation_no') ?? '') }}" class="form-control barcode-filter-input" data-barcode-input>
                             </div>
                             <div class="col-md col-12 mt-1">
                                 <select name="product_id" id="" class="select2">

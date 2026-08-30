@@ -38,12 +38,18 @@ class RackController extends Controller
             $query->whereIn('id', $rackIds);
         }
 
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('code', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+        $search = $request->barcode ?? $request->search;
+        if (!empty($search)) {
+            $searchVal = trim($search);
+            $query->where(function($q) use ($searchVal) {
+                $q->where('name', 'like', "%{$searchVal}%")
+                  ->orWhere('code', 'like', "%{$searchVal}%")
+                  ->orWhere('description', 'like', "%{$searchVal}%")
+                  ->orWhereHas('products', function ($subQ) use ($searchVal) {
+                      $subQ->where('barcode', $searchVal)
+                           ->orWhere('barcode', 'like', "%{$searchVal}%")
+                           ->orWhere('name', 'like', "%{$searchVal}%");
+                  });
             });
         }
 

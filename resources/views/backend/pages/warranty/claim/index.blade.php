@@ -17,7 +17,7 @@
                     <form action="{{ route('warranty-claim.index') }}" method="GET">
                         <div class="row">
                             <div class="col-md-3 mt-3">
-                                <input type="text" class="form-control" name="claim_no" placeholder="{{ __('Claim No') }}" value="{{ request('claim_no') }}" />
+                                <input type="text" class="form-control barcode-filter-input" data-barcode-input name="barcode" placeholder="{{ __('Scan Barcode / Claim No') }}" value="{{ $barcode ?? request('claim_no') }}" />
                             </div>
                             <div class="col-md-3 mt-3">
                                 <input type="text" class="form-control" name="serial_no" placeholder="{{ __('Serial/IMEI') }}" value="{{ request('serial_no') }}" />

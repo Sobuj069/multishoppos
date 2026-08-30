@@ -77,68 +77,49 @@
                                             $userBranchId = auth()->user()->branch_id;
                                             $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
 
+                                            $mVal = date('m', strtotime($key));
+                                            $yVal = date('Y', strtotime($key));
+
                                             if ($userBranchId == 1) {
                                                 if ($filterBranchId) {
-                                                    $sale_amount = App\Models\Invoice::getFakeSum(App\Models\Invoice::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->whereMonth('date', '=', date('m', strtotime($key)))
-                                                        ->whereYear('date', '=', date('Y', strtotime($key))), 'total_amount');
+                                                    $grossSale = App\Models\InvoiceItem::getFakeSum(App\Models\InvoiceItem::where('branch_id', $filterBranchId)->whereMonth('date', $mVal)->whereYear('date', $yVal), 'inv_subtotal');
+                                                    $returnSale = App\Models\ReturnItem::where('branch_id', $filterBranchId)->whereMonth('date', $mVal)->whereYear('date', $yVal)->sum('subtotal');
+                                                    $sale_amount = max(0, $grossSale - $returnSale);
 
-                                                    $purchase_amount = App\Models\InvoiceItem::getFakeSum(App\Models\InvoiceItem::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->whereMonth('date', '=', date('m', strtotime($key)))
-                                                        ->whereYear('date', '=', date('Y', strtotime($key))), 'pur_subtotal');
+                                                    $grossPur = App\Models\InvoiceItem::getFakeSum(App\Models\InvoiceItem::where('branch_id', $filterBranchId)->whereMonth('date', $mVal)->whereYear('date', $yVal), 'pur_subtotal');
+                                                    $returnPur = App\Models\ReturnItem::where('branch_id', $filterBranchId)->whereMonth('date', $mVal)->whereYear('date', $yVal)->sum('pur_subtotal');
+                                                    $purchase_amount = max(0, $grossPur - $returnPur);
 
                                                     $expense = App\Models\Expense::where('branch_id', $filterBranchId)
-                                                        ->whereMonth('date', '=', date('m', strtotime($key)))
-                                                        ->whereYear('date', '=', date('Y', strtotime($key)))
+                                                        ->whereMonth('date', $mVal)
+                                                        ->whereYear('date', $yVal)
                                                         ->sum('amount');
                                                 } else {
-                                                    $sale_amount = App\Models\Invoice::getFakeSum(App\Models\Invoice::whereMonth(
-                                                        'date',
-                                                        '=',
-                                                        date('m', strtotime($key)),
-                                                    )
-                                                        ->whereYear('date', '=', date('Y', strtotime($key))), 'total_amount');
+                                                    $grossSale = App\Models\InvoiceItem::getFakeSum(App\Models\InvoiceItem::whereMonth('date', $mVal)->whereYear('date', $yVal), 'inv_subtotal');
+                                                    $returnSale = App\Models\ReturnItem::whereMonth('date', $mVal)->whereYear('date', $yVal)->sum('subtotal');
+                                                    $sale_amount = max(0, $grossSale - $returnSale);
 
-                                                    $purchase_amount = App\Models\InvoiceItem::getFakeSum(App\Models\InvoiceItem::whereMonth(
-                                                        'date',
-                                                        '=',
-                                                        date('m', strtotime($key)),
-                                                    )
-                                                        ->whereYear('date', '=', date('Y', strtotime($key))), 'pur_subtotal');
+                                                    $grossPur = App\Models\InvoiceItem::getFakeSum(App\Models\InvoiceItem::whereMonth('date', $mVal)->whereYear('date', $yVal), 'pur_subtotal');
+                                                    $returnPur = App\Models\ReturnItem::whereMonth('date', $mVal)->whereYear('date', $yVal)->sum('pur_subtotal');
+                                                    $purchase_amount = max(0, $grossPur - $returnPur);
 
-                                                    $expense = App\Models\Expense::whereMonth(
-                                                        'date',
-                                                        '=',
-                                                        date('m', strtotime($key)),
-                                                    )
-                                                        ->whereYear('date', '=', date('Y', strtotime($key)))
+                                                    $expense = App\Models\Expense::whereMonth('date', $mVal)
+                                                        ->whereYear('date', $yVal)
                                                         ->sum('amount');
                                                 }
                                             } else {
-                                                 $sale_amount = App\Models\Invoice::getFakeSum(App\Models\Invoice::where(
-                                                        'branch_id',
-                                                        $userBranchId,
-                                                    )
-                                                        ->whereMonth('date', '=', date('m', strtotime($key)))
-                                                        ->whereYear('date', '=', date('Y', strtotime($key))), 'total_amount');
+                                                $grossSale = App\Models\InvoiceItem::getFakeSum(App\Models\InvoiceItem::where('branch_id', $userBranchId)->whereMonth('date', $mVal)->whereYear('date', $yVal), 'inv_subtotal');
+                                                $returnSale = App\Models\ReturnItem::where('branch_id', $userBranchId)->whereMonth('date', $mVal)->whereYear('date', $yVal)->sum('subtotal');
+                                                $sale_amount = max(0, $grossSale - $returnSale);
 
-                                                    $purchase_amount = App\Models\InvoiceItem::getFakeSum(App\Models\InvoiceItem::where(
-                                                        'branch_id',
-                                                        $userBranchId,
-                                                    )
-                                                        ->whereMonth('date', '=', date('m', strtotime($key)))
-                                                        ->whereYear('date', '=', date('Y', strtotime($key))), 'pur_subtotal');
+                                                $grossPur = App\Models\InvoiceItem::getFakeSum(App\Models\InvoiceItem::where('branch_id', $userBranchId)->whereMonth('date', $mVal)->whereYear('date', $yVal), 'pur_subtotal');
+                                                $returnPur = App\Models\ReturnItem::where('branch_id', $userBranchId)->whereMonth('date', $mVal)->whereYear('date', $yVal)->sum('pur_subtotal');
+                                                $purchase_amount = max(0, $grossPur - $returnPur);
 
-                                                    $expense = App\Models\Expense::where('branch_id', $userBranchId)
-                                                        ->whereMonth('date', '=', date('m', strtotime($key)))
-                                                        ->whereYear('date', '=', date('Y', strtotime($key)))
-                                                        ->sum('amount');
+                                                $expense = App\Models\Expense::where('branch_id', $userBranchId)
+                                                    ->whereMonth('date', $mVal)
+                                                    ->whereYear('date', $yVal)
+                                                    ->sum('amount');
                                             }
 
                                             $profit = $sale_amount - $purchase_amount;

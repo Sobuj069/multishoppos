@@ -1,4 +1,4 @@
-﻿@extends('backend.layouts.master')
+@extends('backend.layouts.master')
 @section('section-title', __('Rack'))
 @section('page-title', __('Rack List'))
 
@@ -16,6 +16,18 @@
         <div class="col-lg-12">
             <div class="card m-b-30 card_style">
                 <div class="card-body">
+                    <form action="{{ route('rack.index') }}" method="GET" class="mb-3">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="text" name="barcode" class="form-control barcode-filter-input" data-barcode-input
+                                    placeholder="{{ __('Scan Barcode / Search Rack / Shelf') }}" value="{{ request('barcode') ?? request('search') }}">
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                <a href="{{ route('rack.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
+                            </div>
+                        </div>
+                    </form>
                     <div class="table-responsive">
                         <table id="datatable-buttons" class="table table-striped text-center">
                             <thead class="header_bg">

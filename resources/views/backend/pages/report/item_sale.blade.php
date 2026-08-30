@@ -26,6 +26,11 @@
                 <form action="{{ route('report.item-sale') }}">
                     <div class="form-row align-items-end">
                         <div class="col-md-2 col-12 mb-3">
+                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Barcode / Search') }}</label>
+                            <input type="text" name="barcode" class="form-control barcode-filter-input" data-barcode-input style="height: 38px !important;"
+                                placeholder="{{ __('Scan Barcode / Product') }}" value="{{ request('barcode') ?? '' }}">
+                        </div>
+                        <div class="col-md-2 col-12 mb-3">
                             <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Category') }}</label>
                             <select class="select2" name="category_id">
                                 <option selected value="">{{ __('Select Category') }}</option>
@@ -121,14 +126,14 @@
                                         $product = App\Models\Product::where('id', $item->product_id)
                                         ->with('unit.related_unit')
                                         ->first();
-                                        if ($product->is_service == 0) {
-                                            if ($product->unit->related_unit == null) {
+                                        if ($product && $product->is_service == 0) {
+                                            if ($product->unit?->related_unit == null) {
                                                 // Sub unit নাই → normal show
-                                                $qty = $item->main_qty . ' ' . $product->unit->name;
+                                                $qty = $item->main_qty . ' ' . ($product->unit?->name ?? 'pcs');
                                             } else {
                                                 // Sub unit আছে → সব convert হবে main unit এ
                                                 $sub_qty = $item->sub_qty ?? 0;
-                                                $related_value = $product->unit->related_value; // ১ main unit = কত sub unit
+                                                $related_value = $product->unit->related_value ?? 1; // ১ main unit = কত sub unit
                                                 // main_qty + sub_qty convert to main unit
                                                 $total_main = $item->main_qty + $sub_qty / $related_value;
                                                 // চূড়ান্ত show → শুধু main unit এ
@@ -143,14 +148,14 @@
                                         @endphp
                                         <tr>
                                             <td>{{ $key + 1 }}</td>
-                                            <td>{{ date('m-d-Y', strtotime($item->invoice->date)) }}</td>
-                                            <td>{{ $item->invoice->invoice_no }}</td>
+                                            <td>{{ date('m-d-Y', strtotime($item->date ?? $item->invoice?->date)) }}</td>
+                                            <td>{{ $item->invoice?->invoice_no }}</td>
                                             <td>{{ $item->product?->category?->name }}</td>
                                             @if (env('APP_SUB_CATEGORY') == 'yes')
                                                 <td>{{ $item->product?->subCategory?->name ?? '-' }}</td>
                                             @endif
                                             <td>
-                                                {{ $item->product->name }}
+                                                {{ $item->product?->name }}
                                                 @if (env('APP_IMEI') == 'yes' && !empty($item->imei))
                                                     <br>
                                                     IMEI: {{ str_replace(',', ', ', $item->imei) }}
@@ -162,25 +167,71 @@
                                             <td>{{ number_format($item->subtotal, 2) }}</td>
                                         </tr>
                                     @empty
-                                        <tr>
-                                            <td colspan="8" class="text-center text-danger no_data_style">{{ __('No Data Found') }}
-                                            </td>
-                                        </tr>
+                                        @if (!isset($returnItems) || $returnItems->isEmpty())
+                                            <tr>
+                                                <td colspan="{{ env('APP_SUB_CATEGORY') == 'yes' ? 10 : 9 }}" class="text-center text-danger no_data_style">{{ __('No Data Found') }}
+                                                </td>
+                                            </tr>
+                                        @endif
                                     @endforelse
+
+                                    @if (isset($returnItems))
+                                        @php $slOffset = count($invoiceItem ?? []); @endphp
+                                        @foreach($returnItems as $rKey => $rtn)
+                                            @php
+                                                $rtnProduct = $rtn->product;
+                                                if ($rtnProduct && $rtnProduct->is_service == 0) {
+                                                    if ($rtnProduct->unit?->related_unit == null) {
+                                                        $rtnQty = $rtn->main_qty . ' ' . ($rtnProduct->unit?->name ?? 'pcs');
+                                                    } else {
+                                                        $sub_qty = $rtn->sub_qty ?? 0;
+                                                        $related_value = $rtnProduct->unit->related_value ?? 1;
+                                                        $total_main = $rtn->main_qty + $sub_qty / $related_value;
+                                                        $rtnQty = $total_main . ' ' . $rtnProduct->unit->name;
+                                                    }
+                                                } else {
+                                                    $rtnQty = $rtn->main_qty . ' pcs';
+                                                }
+                                                $total_amount -= $rtn->subtotal;
+                                                $total_qty -= $rtn->main_qty;
+                                            @endphp
+                                            <tr style="background-color: rgba(239, 68, 68, 0.05);">
+                                                <td>{{ $slOffset + $rKey + 1 }}</td>
+                                                <td>{{ date('m-d-Y', strtotime($rtn->date)) }}</td>
+                                                <td>{{ $rtn->invoice?->invoice_no ?? $rtn->return?->invoice?->invoice_no }}</td>
+                                                <td>{{ $rtnProduct?->category?->name }}</td>
+                                                @if (env('APP_SUB_CATEGORY') == 'yes')
+                                                    <td>{{ $rtnProduct?->subCategory?->name ?? '-' }}</td>
+                                                @endif
+                                                <td>
+                                                    {{ $rtnProduct?->name }}
+                                                    <span class="badge badge-danger ml-1">{{ __('Sale Return') }}</span>
+                                                    @if (env('APP_IMEI') == 'yes' && !empty($rtn->imei))
+                                                        <br>
+                                                        IMEI: {{ str_replace(',', ', ', $rtn->imei) }}
+                                                    @endif
+                                                </td>
+                                                <td class="text-danger font-weight-bold">-{{ $rtnQty }}</td>
+                                                <td>{{ $rtn->rate }}</td>
+                                                <td>0.00</td>
+                                                <td class="text-danger font-weight-bold">-{{ number_format($rtn->subtotal, 2) }}</td>
+                                            </tr>
+                                        @endforeach
+                                    @endif
                                 </tbody>
-                                <tfooter>
-                                    <tr class="header_bg" style="font-size: 20px; font-width: 700; font-family:sans-serif">
-                                        <td class="header_style_left" colspan="3"></td>
-                                        <td colspan="{{ env('APP_SUB_CATEGORY') == 'yes' ? 3 : 2 }}"> <strong class="text-white"> {{ __('Total:') }} </strong></td>
-                                        <td class="text-white" colspan="1">{{ $total_qty }} pcs</td>
-                                        <td class="text-white" colspan="1"></td>
-                                        <td class="text-white" colspan="1">{{ number_format($total_discount, 2) }}    {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</td>
-                                        <td class="header_style_right text-white text-left" colspan="1"><strong>
+                                <tfoot>
+                                    <tr class="header_bg text-white" style="font-size: 16px; font-weight: 700; font-family: sans-serif; background: #000ce2 !important; color: #ffffff !important;">
+                                        <td class="header_style_left text-white" colspan="3" style="background: #000ce2 !important; color: #ffffff !important;"></td>
+                                        <td colspan="{{ env('APP_SUB_CATEGORY') == 'yes' ? 3 : 2 }}" style="background: #000ce2 !important; color: #ffffff !important;"> <strong class="text-white"> {{ __('Total:') }} </strong></td>
+                                        <td class="text-white" colspan="1" style="background: #000ce2 !important; color: #ffffff !important;">{{ $total_qty }} pcs</td>
+                                        <td class="text-white" colspan="1" style="background: #000ce2 !important; color: #ffffff !important;"></td>
+                                        <td class="text-white" colspan="1" style="background: #000ce2 !important; color: #ffffff !important;">{{ number_format($total_discount, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</td>
+                                        <td class="header_style_right text-white text-left" colspan="1" style="background: #000ce2 !important; color: #ffffff !important;"><strong>
                                                 {{ number_format($total_amount, 2) }}
                                                 {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
                                             </strong></td>
                                     </tr>
-                                </tfooter>
+                                </tfoot>
                             </table>
                         @else
                             <div class="col-md-12" style="padding-bottom: 30px;">

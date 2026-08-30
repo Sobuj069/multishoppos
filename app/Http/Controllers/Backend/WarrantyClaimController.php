@@ -121,8 +121,19 @@ class WarrantyClaimController extends Controller
             $query->where('branch_id', $filterBranchId);
         }
 
-        if ($request->claim_no) {
-            $query->where('claim_no', 'like', '%' . $request->claim_no . '%');
+        $barcode = $request->barcode ?? $request->claim_no;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->where('claim_no', 'like', "%{$barcodeVal}%")
+                  ->orWhere('serial_no', 'like', "%{$barcodeVal}%")
+                  ->orWhereHas('product', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('barcode', $barcodeVal)
+                           ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                           ->orWhere('name', 'like', "%{$barcodeVal}%");
+                  });
+            });
         }
 
         if ($request->serial_no) {
@@ -133,7 +144,7 @@ class WarrantyClaimController extends Controller
             $query->where('status', $request->status);
         }
 
-        $data['claims'] = $query->orderBy('created_at', 'desc')->paginate(20);
+        $data['claims'] = $query->orderBy('created_at', 'desc')->paginate(20)->appends($request->all());
         
         return view('backend.pages.warranty.claim.index', $data);
     }

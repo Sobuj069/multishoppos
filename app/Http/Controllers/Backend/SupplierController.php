@@ -38,8 +38,15 @@ class SupplierController extends Controller
         if ($request->supplier_id != null) {
             $query->where('id', $request->supplier_id);
         }
-        if ($request->phone_no != null) {
-            $query->where('phone', $request->phone_no);
+        $barcode = $request->barcode ?? $request->phone_no;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->where('phone', 'like', "%{$barcodeVal}%")
+                  ->orWhere('name', 'like', "%{$barcodeVal}%")
+                  ->orWhere('id', $barcodeVal);
+            });
         }
 
         $data['suppliers'] = $query->paginate(20)->appends($request->all());

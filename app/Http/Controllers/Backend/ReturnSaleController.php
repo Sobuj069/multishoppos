@@ -23,24 +23,43 @@ class ReturnSaleController extends Controller
 {
     public function index(Request $request)
     {
-        $data['returns'] = ReturnTbl::orderBy('created_at', 'desc')->paginate(20);
-        $data['customers'] = Customer::orderBy('name', 'DESC')->get();
+        $data['customers'] = Customer::orderBy('name', 'asc')->get();
         $data['customer_id'] = $request->customer_id;
         $data['startDate'] = $request->startDate;
         $data['endDate'] = $request->endDate;
-        $sdate = Carbon::createFromDate($request->startDate)->toDateString();
-        $edate = Carbon::createFromDate($request->endDate)->toDateString();
-        // dd($sdate,$edate);
-        if ($request->customer_id != NULL) {
-            $returnItem = ReturnTbl::where('customer_id', $request->customer_id)
-                ->orderBy('created_at', 'DESC');
-            $data['returns'] = $returnItem->get();
+
+        $query = ReturnTbl::with(['customer', 'invoice', 'returnItems.product']);
+
+        if ($request->customer_id != null) {
+            $query->where('customer_id', $request->customer_id);
         }
 
-        if ($request->startDate != NULL && $request->endDate != NULL) {
-            $returnItem = ReturnTbl::whereBetween('date', [$sdate, $edate])->orderBy('created_at', 'DESC');
-            $data['returns'] = $returnItem->get();
+        if ($request->filled('startDate') && $request->filled('endDate')) {
+            $sdate = Carbon::parse($request->startDate)->toDateString();
+            $edate = Carbon::parse($request->endDate)->toDateString();
+            $query->whereBetween('date', [$sdate, $edate]);
         }
+
+        $barcode = $request->barcode ?? $request->invoice_no;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->whereHas('invoice', function ($subQ) use ($barcodeVal) {
+                    $subQ->where('invoice_no', 'like', "%{$barcodeVal}%");
+                })
+                ->orWhereHas('returnItems.product', function ($subQ) use ($barcodeVal) {
+                    $subQ->where('barcode', $barcodeVal)
+                         ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                         ->orWhere('name', 'like', "%{$barcodeVal}%");
+                })
+                ->orWhereHas('returnItems', function ($subQ) use ($barcodeVal) {
+                    $subQ->where('imei', 'like', "%{$barcodeVal}%");
+                });
+            });
+        }
+
+        $data['returns'] = $query->orderBy('created_at', 'desc')->paginate(20)->appends($request->all());
         return view('backend.pages.return.sale.index', $data);
     }
 
@@ -226,15 +245,13 @@ class ReturnSaleController extends Controller
                     $invoiceItem->update([
                         'imei' => $invoiceItem->imei,
 
-                        'inv_subtotal' => $invoiceItem->inv_subtotal - $request->sub_total[$key],
-                        'pur_subtotal' => $invoiceItem->pur_subtotal - $pur_sub,
                         'rtn_main' => $newRtnMain,
                         'rtn_sub'  => $newRtnSub,
                         'rtn_total' => $invoiceItem->rtn_total + $request->sub_total[$key],
 
                         'actual_main' => $actualMain,
                         'actual_sub'  => $actualSub,
-                        'actual_total' => $invoiceItem->actual_total - $request->sub_total[$key],
+                        'actual_total' => max(0, $invoiceItem->actual_total - $request->sub_total[$key]),
 
                         'is_return' => $isReturn
                     ]);
@@ -399,16 +416,13 @@ class ReturnSaleController extends Controller
                         $product = Product::with('unit')->find($rtnItem->product_id);
 
                         // Restore quantities in InvoiceItem
-                        $invoiceItem->rtn_main -= $rtnItem->main_qty;
-                        $invoiceItem->rtn_sub -= $rtnItem->sub_qty;
-                        $invoiceItem->rtn_total -= $rtnItem->subtotal;
+                        $invoiceItem->rtn_main = max(0, $invoiceItem->rtn_main - $rtnItem->main_qty);
+                        $invoiceItem->rtn_sub = max(0, $invoiceItem->rtn_sub - $rtnItem->sub_qty);
+                        $invoiceItem->rtn_total = max(0, $invoiceItem->rtn_total - $rtnItem->subtotal);
 
-                        $invoiceItem->actual_main += $rtnItem->main_qty;
-                        $invoiceItem->actual_sub += $rtnItem->sub_qty;
-                        $invoiceItem->actual_total += $rtnItem->subtotal;
-
-                        $invoiceItem->inv_subtotal += $rtnItem->subtotal;
-                        $invoiceItem->pur_subtotal += $rtnItem->pur_subtotal;
+                        $invoiceItem->actual_main = $invoiceItem->main_qty - $invoiceItem->rtn_main;
+                        $invoiceItem->actual_sub = $invoiceItem->sub_qty - $invoiceItem->rtn_sub;
+                        $invoiceItem->actual_total = max(0, $invoiceItem->subtotal - $invoiceItem->rtn_total);
 
                         if ($invoiceItem->actual_main > 0 || $invoiceItem->actual_sub > 0) {
                             $invoiceItem->is_return = 0;

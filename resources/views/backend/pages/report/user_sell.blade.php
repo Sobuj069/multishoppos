@@ -90,37 +90,25 @@
                                     @endphp
                                     @forelse($invoiceItem as $key => $data)
                                         @php
-                                            $items = App\Models\InvoiceItem::where('invoice_id', $data->id)->get();
-                                            // if ($data->product->unit->related_unit  == null) {
-                                            //     $main_qty = $data->main_qty;
-                                            //     $qty = $main_qty.' '.$data->product->unit->name;
-                                            // } else {
-                                            //     //purchase
-                                            //     $main_qty = $data->main_qty;
-                                            //     $pur_total_main = (float)($main_qty*$data->product->unit->related_value);
-                                            //     $sub_qty = $data->sub_qty;
-                                            //     $pur_total_qty = (float)($pur_total_main+$sub_qty);
-                                            //     $total_qty = $pur_total_qty;
-                                            //     $check = $total_qty/$data->product->unit->related_value;
-                                            //     if (is_integer($check)) {
-                                            //         $data['stock_qty'] = $check.' '.$data->product->unit->name.' 0 '.$data->product->unit->related_unit->name;
-                                            //     } else {
-                                            //         $main_value = floor($check)*$data->product->unit->related_value;
-                                            //         $sub_value = $total_qty-$main_value;
-                                            //         $qty = floor($check).' '.$data->product->unit->name.' '.$sub_value.' '.$data->product->unit->related_unit->name;
-                                            //     }
-                                            // }
-                                            $sub_total += $data->total_amount;
-                                            // dd($sub_total)
+                                            $itemsQuery = App\Models\InvoiceItem::where('invoice_id', $data->id);
+                                            if (isset($sdate) && isset($edate)) {
+                                                $itemsQuery->whereBetween('date', [$sdate, $edate]);
+                                            }
+                                            $items = $itemsQuery->get();
+                                            $rowSubtotal = $items->sum('subtotal');
+                                            $sub_total += $rowSubtotal;
                                         @endphp
+                                        @if ($items->count() > 0)
                                         <tr>
                                             <td class="table_data_style_left">{{ $key + 1 }}</td>
-                                            <td>{{ date('m-d-Y', strtotime($data->date)) }}</td>
+                                            <td>{{ date('m-d-Y', strtotime($items->first()?->date ?? $data->date)) }}</td>
                                             <td>{{ $data->invoice_no }}</td>
                                             <td>
                                                 @foreach ($items as $item)
                                                     <ul>
-                                                        <li>{{ $item->product?->name }}</li>
+                                                        <li>
+                                                            {{ $item->product?->name }}
+                                                        </li>
                                                     </ul>
                                                 @endforeach
                                             </td>
@@ -145,10 +133,11 @@
                                             <td>{{ number_format($data->discount_amount, 2) }}
                                                 {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
                                             </td>
-                                            <td class="table_data_style_right">{{ number_format($data->total_amount, 2) }}
+                                            <td class="table_data_style_right">{{ number_format($rowSubtotal, 2) }}
                                                 {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
                                             </td>
                                         </tr>
+                                        @endif
                                     @empty
                                         <tr>
                                             <td colspan="10" class="text-center text-danger no_data_style">{{ __('No Data Found') }}

@@ -30,6 +30,11 @@ class Invoice extends Model
         return $this->hasMany(Transaction::class, 'invoice_id');
     }
 
+    public function bankTransactions()
+    {
+        return $this->hasMany(BankTransaction::class, 'invoice_id')->orderBy('date', 'asc');
+    }
+
     //created by
     public function user()
     {

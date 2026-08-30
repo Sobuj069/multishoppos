@@ -443,7 +443,7 @@
                             </div>
                             
                             <div class="text-left" style="padding: 0; font-size: 1em; line-height: 1.5; margin-bottom: 10px; font-weight: 500;">
-                                <div>RECEIPT NO.: {{ $invoice->invoice_no }}</div> 
+                                <div>RECEIPT NO.: {{ $invoice->invoice_no }} @if($invoice->is_edited == 1 || $invoice->edit_status == 'edited') (Edited) @elseif($invoice->is_edited == 2 || $invoice->edit_status == 'exchange') (Exchange) @endif</div> 
                                 <div>{{ date('Y/m/d H:i:s', strtotime($invoice->created_at)) }}</div>
                                 <div>USER: {{ strtoupper($invoice->user->name) }}</div>
                                 <div>CUSTOMER: 
@@ -471,22 +471,28 @@
                                         <td colspan="5" style="border-bottom: 1px dashed #000; padding: 0;"></td>
                                     </tr>
                                 @php
-                                    $totalItems = count($invoice->invoiceItems);
+                                    $printItems = $invoice->invoiceItems->groupBy(function($it) {
+                                        return $it->product_id . '_' . ($it->product_variation_id ?? 0);
+                                    });
+                                    $totalItems = $printItems->count();
                                     $totalQty = 0;
                                 @endphp
-                                @foreach ($invoice->invoiceItems as $key => $item)
+                                @foreach ($printItems as $key => $group)
                                     @php
+                                        $item = $group->first();
+                                        $comb_main = $group->sum('actual_main');
+                                        $comb_sub = $group->sum('actual_sub');
+                                        $comb_subtotal = $group->sum('subtotal');
                                         $product = App\Models\Product::where('id', $item->product_id)->with('unit.related_unit')->first();
-                                        if ($product->is_service == 0) {
-                                            if ($product->unit->related_unit == null) {
-                                                $qty = $item->main_qty;
+                                        if ($product && $product->is_service == 0) {
+                                            if ($product->unit?->related_unit == null) {
+                                                $qty = $comb_main;
                                             } else {
-                                                $sub_qty = $item->sub_qty ?? 0;
-                                                $related_value = $product->unit->related_value;
-                                                $qty = $item->main_qty + $sub_qty / $related_value;
+                                                $related_value = $product->unit->related_value ?: 1;
+                                                $qty = $comb_main + $comb_sub / $related_value;
                                             }
                                         } else {
-                                            $qty = $item->main_qty;
+                                            $qty = $comb_main;
                                         }
                                         $totalQty += $qty;
                                         
@@ -503,7 +509,7 @@
                                         <td style="text-align: left; padding: 2px 0; vertical-align: top;">{{ (float) $qty }}</td>
                                         <td style="text-align: left; padding: 2px 0; vertical-align: top;">{{ (float) $item->rate }}</td>
                                         <td style="text-align: left; padding: 2px 0; vertical-align: top;">{{ $item->product_discount ? (str_contains($item->product_discount, '%') ? $item->product_discount : (float) $item->product_discount) : '-' }}</td>
-                                        <td style="text-align: right; padding: 2px 0; vertical-align: top;">{{ (float) $item->subtotal }}</td>
+                                        <td style="text-align: right; padding: 2px 0; vertical-align: top;">{{ (float) $comb_subtotal }}</td>
                                     </tr>
                                 @endforeach
                                     <tr>
@@ -512,7 +518,7 @@
 
                                 </tbody>
                             </table>
-                            <div style="font-size: 1em; font-weight: bold; margin-bottom: 10px; margin-top: 5px;">ITEMS COUNT: {{ count($invoice->invoiceItems) }}</div>
+                            <div style="font-size: 1em; font-weight: bold; margin-bottom: 10px; margin-top: 5px;">ITEMS COUNT: {{ $totalItems }}</div>
                             @php
                                 $cash = App\Models\BankTransaction::where('invoice_id', $invoice->id)->get();
                                 $cash_amount = App\Models\BankTransaction::where('invoice_id', $invoice->id)

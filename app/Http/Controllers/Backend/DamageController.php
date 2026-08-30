@@ -17,88 +17,51 @@ class DamageController extends Controller
 {
     public function index(Request $request)
     {
-
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
-                $data['products'] = Product::whereIn('id', $productIds)->orderBy('created_at', 'asc')->get();
-                // Default load with branch filter
-                $data['damages'] = Damage::with('damageItems')->where('status', 1)->where('branch_id', $filterBranchId)->get();
-                if ($request->product_id != null) {
-                    $data['damages'] = Damage::with(['damageItems' => function ($query) use ($request) {
-                        $query->where('product_id', $request->product_id);
-                    }])
-                        ->whereHas('damageItems', function ($query) use ($request) {
-                            $query->where('product_id', $request->product_id);
-                        })
-                        ->where('branch_id', $filterBranchId)->orderBy('created_at', 'asc')->get();
-                }
-                // Filter by date range
-                if ($request->date != NULL) {
-                    $data['sdate'] = Carbon::createFromDate($request->start_date)->toDateString();
-                    $data['edate'] = Carbon::createFromDate($request->end_date)->toDateString();
-                    $sdate = $data['sdate'];
-                    $edate = $data['edate'];
-
-                    $data['damages'] = Damage::with('damageItems')
-                        ->whereBetween('date', [$sdate, $edate])
-                        ->where('branch_id', $filterBranchId)->orderBy('created_at', 'DESC')->get();
-                }
-            } else {
-                $data['damages'] = Damage::with('damageItems')->where('status', 1)->get();
-                $data['products'] = Product::orderBy('created_at', 'asc')->get();
-
-                if ($request->product_id != null) {
-                    $data['damages'] = Damage::with(['damageItems' => function ($query) use ($request) {
-                        $query->where('product_id', $request->product_id);
-                    }])
-                        ->whereHas('damageItems', function ($query) use ($request) {
-                            $query->where('product_id', $request->product_id);
-                        })
-                        ->orderBy('created_at', 'asc')
-                        ->get();
-                }
-
-
-                if ($request->date != NULL) {
-                    $data['sdate'] = Carbon::createFromDate($request->start_date)->toDateString();
-                    $data['edate'] = Carbon::createFromDate($request->end_date)->toDateString();
-                    $sdate = $data['sdate'];
-                    $edate = $data['edate'];
-                    $damages = Damage::orderBy('created_at', 'DESC')->whereBetween('date', [$sdate, $edate]);
-                    $data['damages'] = $damages->get();
-                }
-            }
-        } else {
-
-            $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
+        if ($branchId) {
+            $productIds = BranchProduct::where('branch_id', $branchId)->pluck('product_id');
             $data['products'] = Product::whereIn('id', $productIds)->orderBy('created_at', 'asc')->get();
-            // Default load with branch filter
-            $data['damages'] = Damage::with('damageItems')->where('status', 1)->where('branch_id', $userBranchId)->get();
-            if ($request->product_id != null) {
-                $data['damages'] = Damage::with(['damageItems' => function ($query) use ($request) {
-                    $query->where('product_id', $request->product_id);
-                }])
-                    ->whereHas('damageItems', function ($query) use ($request) {
-                        $query->where('product_id', $request->product_id);
-                    })
-                    ->where('branch_id', $userBranchId)->orderBy('created_at', 'asc')->get();
-            }
-            // Filter by date range
-            if ($request->date != NULL) {
-                $data['sdate'] = Carbon::createFromDate($request->start_date)->toDateString();
-                $data['edate'] = Carbon::createFromDate($request->end_date)->toDateString();
-                $sdate = $data['sdate'];
-                $edate = $data['edate'];
-
-                $data['damages'] = Damage::with('damageItems')
-                    ->whereBetween('date', [$sdate, $edate])
-                    ->where('branch_id', $userBranchId)->orderBy('created_at', 'DESC')->get();
-            }
+        } else {
+            $data['products'] = Product::orderBy('created_at', 'asc')->get();
         }
+
+        $query = Damage::with(['damageItems.product', 'branch'])->where('status', 1);
+
+        if ($branchId) {
+            $query->where('branch_id', $branchId);
+        }
+
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $data['sdate'] = Carbon::createFromDate($request->start_date)->toDateString();
+            $data['edate'] = Carbon::createFromDate($request->end_date)->toDateString();
+            $query->whereBetween('date', [$data['sdate'], $data['edate']]);
+        }
+
+        if ($request->filled('product_id')) {
+            $prodId = $request->product_id;
+            $query->whereHas('damageItems', function ($q) use ($prodId) {
+                $q->where('product_id', $prodId);
+            });
+        }
+
+        $barcode = $request->barcode ?? $request->search;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->whereHas('damageItems.product', function ($q) use ($barcodeVal) {
+                $q->where('barcode', $barcodeVal)
+                  ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                  ->orWhere('name', 'like', "%{$barcodeVal}%")
+                  ->orWhereHas('product_variations', function($vq) use ($barcodeVal) {
+                      $vq->where('barcode', 'like', "%{$barcodeVal}%");
+                  });
+            });
+        }
+
+        $data['damages'] = $query->orderBy('created_at', 'DESC')->get();
 
         return view('backend.pages.damage.index', $data);
     }

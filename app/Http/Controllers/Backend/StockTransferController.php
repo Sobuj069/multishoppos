@@ -28,31 +28,41 @@ class StockTransferController extends Controller
         $data['startDate'] = $request->startDate;
         $data['endDate'] = $request->endDate;
         $data['product_id'] = $request->product_id;
-        $sdate = Carbon::createFromDate($request->startDate)->toDateString();
-        $edate = Carbon::createFromDate($request->endDate)->toDateString();
 
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $data['transfers'] = Transfer::where(function ($query) use ($filterBranchId) {
-                    $query->where('from_branch_id', $filterBranchId)
-                        ->orWhere('to_branch_id', $filterBranchId);
-                })
-                    ->orderBy('created_at', 'DESC')
-                    ->paginate(20);
-            } else {
-                $data['transfers'] = Transfer::orderBy('created_at', 'DESC')->paginate(20);
-            }
-        } else {
-            $data['transfers'] = Transfer::where(function ($query) use ($userBranchId, $filterBranchId) {
-                $query->where('from_branch_id', $userBranchId)
-                    ->orWhere('to_branch_id', $userBranchId);
-            })
-                ->orderBy('created_at', 'DESC')
-                ->paginate(20);
+        $query = Transfer::with(['fromBranch', 'toBranch', 'user']);
+
+        if ($branchId) {
+            $query->where(function ($q) use ($branchId) {
+                $q->where('from_branch_id', $branchId)
+                  ->orWhere('to_branch_id', $branchId);
+            });
         }
+
+        if ($request->filled('startDate') && $request->filled('endDate')) {
+            $sdate = Carbon::parse($request->startDate)->toDateString();
+            $edate = Carbon::parse($request->endDate)->toDateString();
+            $query->whereBetween('date', [$sdate, $edate]);
+        }
+
+        $barcode = $request->barcode ?? $request->invoice_no;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->where('invoice_no', 'like', "%{$barcodeVal}%")
+                  ->orWhereHas('transferItems.product', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('barcode', $barcodeVal)
+                           ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                           ->orWhere('name', 'like', "%{$barcodeVal}%");
+                  });
+            });
+        }
+
+        $data['transfers'] = $query->orderBy('created_at', 'DESC')->paginate(20)->appends($request->all());
         return view('backend.pages.stock-transfer.index', $data);
     }
 

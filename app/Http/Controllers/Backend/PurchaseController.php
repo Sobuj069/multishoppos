@@ -61,8 +61,19 @@ class PurchaseController extends Controller
             $query->whereBetween('date', [$sdate, $edate]);
         }
 
-        if ($request->filled('purchase_no')) {
-            $query->where('purchase_no', 'like', '%' . $request->purchase_no . '%');
+        $barcode = $request->barcode ?? $request->purchase_no;
+        $data['barcode'] = $barcode;
+
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->where('purchase_no', 'like', "%{$barcodeVal}%")
+                  ->orWhereHas('purchaseItems.product', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('barcode', $barcodeVal)
+                           ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                           ->orWhere('name', 'like', "%{$barcodeVal}%");
+                  });
+            });
         }
 
         if ($request->filled('supplier_id')) {

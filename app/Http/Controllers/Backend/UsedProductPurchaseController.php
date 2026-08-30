@@ -22,63 +22,47 @@ class UsedProductPurchaseController extends Controller
     public function index(Request $request)
     {
         //get all purchase with supplier and user
-        $data['purchases'] = UsedPurchase::with('supplier', 'user')
-            ->orderBy('created_at', 'DESC')
-            ->paginate(10);
+        $barcode = $request->barcode ?? $request->purchase_no;
+        $data['barcode'] = $barcode;
         $data['startDate'] = $request->startDate;
         $data['endDate'] = $request->endDate;
         $data['purchase_no'] = $request->purchase_no;
         $data['supplier_id'] = $request->supplier_id;
         $data['product_id'] = $request->product_id;
-        $sdate = Carbon::createFromDate($request->startDate)->toDateString();
-        $edate = Carbon::createFromDate($request->endDate)->toDateString();
+        $sdate = $request->startDate ? Carbon::createFromDate($request->startDate)->toDateString() : null;
+        $edate = $request->endDate ? Carbon::createFromDate($request->endDate)->toDateString() : null;
 
-        // dd($data);
-        if ($request->startDate != null && $request->endDate != null && $request->supplier_id != null) {
-            $data['purchases'] = UsedPurchase::with('supplier', 'user')->whereBetween('date', [$sdate, $edate])->where('supplier_id', $request->supplier_id)
-                ->orderBy('created_at', 'DESC')
-                ->paginate(10)
-                ->appends([
-                    'supplier_id' => $request->supplier_id,
-                    'startDate' => $sdate,
-                    'endDate' => $edate,
-                ]);
+        $query = UsedPurchase::with(['supplier', 'user', 'purchaseItems.product']);
+
+        if ($sdate && $edate) {
+            $query->whereBetween('date', [$sdate, $edate]);
         }
-        if ($request->startDate != null && $request->endDate != null) {
-            $data['purchases'] = UsedPurchase::with('supplier', 'user')->whereBetween('date', [$sdate, $edate])
-                ->orderBy('created_at', 'DESC')
-                ->paginate(10)
-                ->appends([
-                    'startDate' => $sdate,
-                    'endDate' => $edate,
-                ]);
+
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->where('purchase_no', 'like', "%{$barcodeVal}%")
+                  ->orWhereHas('purchaseItems.product', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('barcode', $barcodeVal)
+                           ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                           ->orWhere('name', 'like', "%{$barcodeVal}%");
+                  });
+            });
         }
-        if ($request->purchase_no != null) {
-            $data['purchases'] = UsedPurchase::with('supplier', 'user')->where('purchase_no', $request->purchase_no)
-                ->orderBy('created_at', 'DESC')
-                ->paginate(10)
-                ->appends([
-                    'purchase_no' => $request->purchase_no,
-                ]);
-        }
+
         if ($request->supplier_id != null) {
-            $data['purchases'] = UsedPurchase::with('supplier', 'user')->where('supplier_id', $request->supplier_id)
-                ->orderBy('created_at', 'DESC')
-                ->paginate(10)
-                ->appends([
-                    'supplier_id' => $request->supplier_id,
-                ]);
+            $query->where('supplier_id', $request->supplier_id);
         }
+
         if ($request->product_id != null) {
-            $keyword = $request->product_id;
-            $data['purchases'] = UsedPurchase::whereHas('purchaseItems.product', function ($query) use ($keyword) {
-                $query->where('id',$keyword);
-            })->orderBy('created_at', 'DESC')->paginate(20)
-            ->appends([
-                'keyword' => $request->keyword,
-            ]);
+            $prodId = $request->product_id;
+            $query->whereHas('purchaseItems', function ($q) use ($prodId) {
+                $q->where('product_id', $prodId);
+            });
         }
-        // return response()->json($purchases);
+
+        $data['purchases'] = $query->orderBy('created_at', 'DESC')->paginate(10)->appends($request->all());
+
         return view('backend.pages.usedProduct.purchase.index', $data);
     }
 

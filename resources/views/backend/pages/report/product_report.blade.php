@@ -99,9 +99,11 @@
                                     @endphp
                                     @forelse($invoiceItem as $key => $data)
                                         @php
-                                            $items = App\Models\InvoiceItem::where('invoice_id', $data->id)
-                                                ->where('is_return', 0)
-                                                ->get();
+                                            $itemsQuery = App\Models\InvoiceItem::where('invoice_id', $data->id);
+                                            if (isset($sdate) && isset($edate)) {
+                                                $itemsQuery->whereBetween('date', [$sdate, $edate]);
+                                            }
+                                            $items = $itemsQuery->get();
                                             $saleAmt = 0;
                                             $goodCost = 0;
                                             foreach ($items as $item) {
@@ -118,7 +120,8 @@
                                                     $service_amount += $item->subtotal;
                                                 }
                                             }
-                                            $sub_total += $data->total_amount;
+                                            $rowSubtotal = $items->sum('subtotal');
+                                            $sub_total += $rowSubtotal;
                                             $grossProfit =
                                                 $saleAmt - $goodCost - $data->discount_amount + $data->delivery_charge;
                                             $total_sale += $saleAmt;
@@ -126,17 +129,19 @@
                                             $total_discount += $data->discount_amount;
                                             $total_delivery_charge += $data->delivery_charge;
                                             $total_profit += $grossProfit;
-                                            $total_amount += $data->total_amount;
+                                            $total_amount += $rowSubtotal;
                                         @endphp
                                         @if ($items->count() > 0)
                                             <tr>
                                                 <td class="table_data_style_left">{{ $key + 1 }}</td>
-                                                <td>{{ date('m-d-Y', strtotime($data->date)) }}</td>
+                                                <td>{{ date('m-d-Y', strtotime($items->first()?->date ?? $data->date)) }}</td>
                                                 <td>{{ $data->invoice_no }}</td>
                                                 <td>
                                                     @foreach ($items as $item)
                                                         <ul>
-                                                            <li>{{ $item->product?->name }}</li>
+                                                            <li>
+                                                                {{ $item->product?->name }}
+                                                            </li>
                                                         </ul>
                                                     @endforeach
                                                 </td>

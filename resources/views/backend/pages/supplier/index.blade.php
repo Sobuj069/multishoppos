@@ -31,9 +31,9 @@
                                 </select>
                             </div>
                             <div class="form-group col-md-3">
-                                <label class="font-weight-bold">{{ __('Phone No') }}</label>
-                                <input type="text" placeholder="{{ __('Enter Phone No') }}" name="phone_no"
-                                    value="{{ $phone_no }}" class="form-control" style="height: 38px !important;">
+                                <label class="font-weight-bold">{{ __('Phone / Barcode') }}</label>
+                                <input type="text" placeholder="{{ __('Scan Barcode / Phone') }}" name="barcode"
+                                    value="{{ $barcode ?? ($phone_no ?? '') }}" class="form-control barcode-filter-input" data-barcode-input style="height: 38px !important;">
                             </div>
                             <div class="form-group col-md-6">
                                 <label>&nbsp;</label>

@@ -596,7 +596,7 @@
                             <table>
                                 <tr>
                                     <td>Invoice No</td>
-                                    <td>: {{ $invoice->invoice_no }}</td>
+                                    <td>: {{ $invoice->invoice_no }} @if($invoice->is_edited == 1 || $invoice->edit_status == 'edited') <span style="color:#0284c7;font-weight:bold;font-size:12px;">(Edited)</span> @elseif($invoice->is_edited == 2 || $invoice->edit_status == 'exchange') <span style="color:#2563eb;font-weight:bold;font-size:12px;">(Exchange)</span> @endif</td>
                                 </tr>
                                 <tr>
                                     <td>Customer</td>
@@ -642,17 +642,34 @@
                     </div>
 
                     @php
+                        $groupedItems = $invoice->invoiceItems->groupBy(function($item) {
+                            return $item->product_id . '_' . ($item->product_variation_id ?? 0);
+                        });
+
                         $regularItems = [];
                         $serviceItems = [];
                         $hasProductDiscount = false;
-                        foreach ($invoice->invoiceItems as $item) {
+
+                        foreach ($groupedItems as $group) {
+                            $item = $group->first();
+                            $comb_main = $group->sum('actual_main');
+                            $comb_sub = $group->sum('actual_sub');
+                            $comb_subtotal = $group->sum('subtotal');
+                            
+                            $displayItem = clone $item;
+                            $displayItem->main_qty = $comb_main;
+                            $displayItem->actual_main = $comb_main;
+                            $displayItem->sub_qty = $comb_sub;
+                            $displayItem->actual_sub = $comb_sub;
+                            $displayItem->subtotal = $comb_subtotal;
+
                             if (!empty($item->product_discount) && ((float)$item->product_discount > 0 || str_contains($item->product_discount, '%'))) {
                                 $hasProductDiscount = true;
                             }
                             if ($item->product?->is_service == 1) {
-                                $serviceItems[] = $item;
+                                $serviceItems[] = $displayItem;
                             } else {
-                                $regularItems[] = $item;
+                                $regularItems[] = $displayItem;
                             }
                         }
                         $showSectionHeaders = (count($regularItems) > 0 && count($serviceItems) > 0);

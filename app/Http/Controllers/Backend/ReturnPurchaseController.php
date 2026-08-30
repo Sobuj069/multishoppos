@@ -23,32 +23,40 @@ class ReturnPurchaseController extends Controller
      */
     public function index(Request $request)
     {
-        $data['returns'] = ReturnPurchase::orderBy('created_at', 'desc')->paginate(10);
-        $data['suppliers'] = Supplier::orderBy('created_at', 'desc')->get();
-        $sdate = Carbon::createFromDate($request->startDate)->toDateString();
-        $edate = Carbon::createFromDate($request->endDate)->toDateString();
+        $data['suppliers'] = Supplier::orderBy('name', 'asc')->get();
+        $data['supplier_id'] = $request->supplier_id;
+        $data['startDate'] = $request->startDate;
+        $data['endDate'] = $request->endDate;
 
-        if ($request->supplier_id != NULL) {
-            $returnItem = ReturnPurchase::where('supplier_id', $request->supplier_id)
-                ->orderBy('id', 'DESC');
-            $data['returns'] = $returnItem->get();
+        $query = ReturnPurchase::with(['supplier', 'purchase', 'returnPurchaseItems.product']);
+
+        if ($request->supplier_id != null) {
+            $query->where('supplier_id', $request->supplier_id);
         }
 
-        if ($request->startDate != NULL && $request->endDate != NULL) {
-            $returnItem = ReturnPurchase::whereBetween('date', [$sdate, $edate])->orderBy('created_at', 'DESC');
-            $data['returns'] = $returnItem->get();
+        if ($request->filled('startDate') && $request->filled('endDate')) {
+            $sdate = Carbon::parse($request->startDate)->toDateString();
+            $edate = Carbon::parse($request->endDate)->toDateString();
+            $query->whereBetween('date', [$sdate, $edate]);
         }
 
-        // if ($request->date!= NULL) {
-        //     $data['sdate'] = Carbon::createFromDate($request->start_date)->toDateString();
-        //     $data['edate'] = Carbon::createFromDate($request->end_date)->toDateString();
-        //     $sdate = $data['sdate'];
-        //     $edate = $data['edate'];
-        //     $returnItem = ReturnPurchase::whereBetween('date', [$sdate, $edate])
-        //     ->orderBy('id', 'DESC');
-        //     $data['returns'] = $returnItem->get();
-        // }
-        // dd($returns);
+        $barcode = $request->barcode ?? $request->purchase_no;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->whereHas('purchase', function ($subQ) use ($barcodeVal) {
+                    $subQ->where('purchase_no', 'like', "%{$barcodeVal}%");
+                })
+                ->orWhereHas('returnPurchaseItems.product', function ($subQ) use ($barcodeVal) {
+                    $subQ->where('barcode', $barcodeVal)
+                         ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                         ->orWhere('name', 'like', "%{$barcodeVal}%");
+                });
+            });
+        }
+
+        $data['returns'] = $query->orderBy('created_at', 'desc')->paginate(20)->appends($request->all());
         return view('backend.pages.return.purchase.index', $data);
     }
 

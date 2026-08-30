@@ -394,7 +394,7 @@
                             <table>
                                 <tr>
                                     <td>Invoice No</td>
-                                    <td>: {{ $invoice->invoice_no }}</td>
+                                    <td>: {{ $invoice->invoice_no }} @if($invoice->is_edited == 1 || $invoice->edit_status == 'edited') <span style="color:#0284c7;font-weight:bold;font-size:12px;">(Edited)</span> @elseif($invoice->is_edited == 2 || $invoice->edit_status == 'exchange') <span style="color:#2563eb;font-weight:bold;font-size:12px;">(Exchange)</span> @endif</td>
                                 </tr>
                                 <tr>
                                     <td>Customer</td>
@@ -435,6 +435,9 @@
                         $hasProductDiscount = $invoice->invoiceItems->contains(function($i) {
                             return !empty($i->product_discount) && ((float)$i->product_discount > 0 || str_contains($i->product_discount, '%'));
                         });
+                        $printItems = $invoice->invoiceItems->groupBy(function($it) {
+                            return $it->product_id . '_' . ($it->product_variation_id ?? 0);
+                        });
                     @endphp
                     {{-- ══ PRODUCT TABLE ══ --}}
                     <table class="inv-table">
@@ -450,20 +453,23 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ($invoice->invoiceItems as $key => $item)
+                            @foreach ($printItems as $key => $group)
                                 @php
+                                    $item = $group->first();
+                                    $comb_main = $group->sum('actual_main');
+                                    $comb_sub = $group->sum('actual_sub');
+                                    $comb_subtotal = $group->sum('subtotal');
                                     $product = App\Models\Product::where('id', $item->product_id)->with('unit.related_unit')->first();
                                     if ($product && $product->unit) {
                                         if ($product->unit->name == 'pcs' || $product->unit->name == 'Pcs') {
-                                            $qtyStr = number_format($item->main_qty, 2, '.', '');
+                                            $qtyStr = number_format($comb_main, 2, '.', '');
                                         } elseif ($product->unit->related_unit == null) {
-                                            $qtyStr = number_format($item->main_qty, 2, '.', '') . ' ' . $product->unit->name;
+                                            $qtyStr = number_format($comb_main, 2, '.', '') . ' ' . $product->unit->name;
                                         } else {
-                                            $sub_qty = $item->sub_qty ?? 0;
-                                            $qtyStr = number_format($item->main_qty, 2, '.', '').' '.$product->unit->name.' '.number_format($sub_qty, 2, '.', '').' '.$product->unit->related_unit->name;
+                                            $qtyStr = number_format($comb_main, 2, '.', '').' '.$product->unit->name.' '.number_format($comb_sub, 2, '.', '').' '.$product->unit->related_unit->name;
                                         }
                                     } else {
-                                        $qtyStr = number_format($item->main_qty, 2, '.', '');
+                                        $qtyStr = number_format($comb_main, 2, '.', '');
                                     }
                                 @endphp
                                 <tr>

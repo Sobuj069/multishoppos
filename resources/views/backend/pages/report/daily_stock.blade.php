@@ -26,6 +26,11 @@
                 <form action="{{ route('report.daily.stock') }}">
                     <div class="form-row align-items-end mb-2">
                         <div class="form-group col-md-3">
+                            <label class="font-weight-bold text-muted small uppercase">{{ __('Barcode / Search') }}</label>
+                            <input type="text" name="barcode" class="form-control barcode-filter-input" data-barcode-input style="height: 38px !important;"
+                                placeholder="{{ __('Scan Barcode / Product') }}" value="{{ $barcode ?? '' }}">
+                        </div>
+                        <div class="form-group col-md-3">
                             <label class="font-weight-bold text-muted small uppercase">{{ __('Start Date') }}</label>
                             <input type="date" name="start_date" class="form-control" style="height: 38px !important;"
                                 value="{{ isset($sdate) ? date('Y-m-d', strtotime($sdate)) : '' }}">
@@ -35,7 +40,7 @@
                             <input type="date" name="end_date" class="form-control" style="height: 38px !important;"
                                 value="{{ isset($edate) ? date('Y-m-d', strtotime($edate)) : '' }}">
                         </div>
-                        <div class="form-group col-md-6 text-right">
+                        <div class="form-group col-md-3 text-right">
                             <div class="d-flex flex-wrap justify-content-between align-items-center">
                                 <div class="mb-2 mb-sm-0">
                                     <button class="btn add_list_btn" type="submit" style="padding-top: 8px !important; padding-bottom: 8px !important;">

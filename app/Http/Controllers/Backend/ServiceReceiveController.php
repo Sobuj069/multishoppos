@@ -28,8 +28,18 @@ class ServiceReceiveController extends Controller
             $query->where('branch_id', $filterBranchId);
         }
 
-        if ($request->service_no) {
-            $query->where('service_no', 'like', '%' . $request->service_no . '%');
+        $barcode = $request->barcode ?? $request->service_no;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->where(function($q) use ($barcodeVal) {
+                $q->where('service_no', 'like', "%{$barcodeVal}%")
+                  ->orWhere('pname', 'like', "%{$barcodeVal}%")
+                  ->orWhereHas('customer', function ($subQ) use ($barcodeVal) {
+                      $subQ->where('phone', 'like', "%{$barcodeVal}%")
+                           ->orWhere('name', 'like', "%{$barcodeVal}%");
+                  });
+            });
         }
 
         if ($request->customer_id) {
@@ -52,7 +62,7 @@ class ServiceReceiveController extends Controller
             $query->where('pname', $request->pname);
         }
 
-        $data['services'] = $query->orderBy('created_at', 'desc')->paginate(20);
+        $data['services'] = $query->orderBy('created_at', 'desc')->paginate(20)->appends($request->all());
         $data['allCustomer'] = Customer::get();
         $data['allProducts'] = Product::orderBy('name', 'asc')->get();
         

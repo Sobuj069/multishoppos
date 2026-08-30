@@ -17,29 +17,33 @@ class UsedController extends Controller
      */
     public function index(Request $request)
     {
-        $data['damages'] = Used::with('usedItems')->where('status', 1)->get();
-        $data['products'] = UsedProduct::orderBy('created_at', 'asc')->get();
+        $query = Used::with(['usedItems.product'])->where('status', 1);
 
-        if ($request->product_id != null) {
-            $data['damages'] = Used::with(['usedItems' => function ($query) use ($request) {
-                $query->where('product_id', $request->product_id);
-            }])
-                ->whereHas('usedItems', function ($query) use ($request) {
-                    $query->where('product_id', $request->product_id);
-                })
-                ->orderBy('created_at', 'asc')
-                ->get();
+        if ($request->filled('product_id')) {
+            $query->whereHas('usedItems', function ($q) use ($request) {
+                $q->where('product_id', $request->product_id);
+            });
         }
 
-
-        if ($request->start_date != NULL && $request->end_date != NULL) {
+        if ($request->filled('start_date') && $request->filled('end_date')) {
             $data['sdate'] = Carbon::createFromDate($request->start_date)->toDateString();
             $data['edate'] = Carbon::createFromDate($request->end_date)->toDateString();
-            $sdate = $data['sdate'];
-            $edate = $data['edate'];
-            $damages = Used::orderBy('created_at', 'DESC')->whereBetween('date', [$sdate, $edate]);
-            $data['damages'] = $damages->get();
+            $query->whereBetween('date', [$data['sdate'], $data['edate']]);
         }
+
+        $barcode = $request->barcode ?? $request->search;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $query->whereHas('usedItems.product', function ($q) use ($barcodeVal) {
+                $q->where('barcode', $barcodeVal)
+                  ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                  ->orWhere('name', 'like', "%{$barcodeVal}%");
+            });
+        }
+
+        $data['damages'] = $query->orderBy('created_at', 'DESC')->get();
+        $data['products'] = UsedProduct::orderBy('name', 'asc')->get();
 
         return view('backend.pages.usedProduct.used.index', $data);
     }

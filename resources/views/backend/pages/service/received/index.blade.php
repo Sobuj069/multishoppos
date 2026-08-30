@@ -17,7 +17,7 @@
                     <form action="{{ route('service-receive.index') }}" method="GET">
                         <div class="row">
                             <div class="col-md-3 mt-3">
-                                <input type="text" class="form-control" name="service_no" placeholder="{{ __('Service No') }}" value="{{ request('service_no') }}" />
+                                <input type="text" class="form-control barcode-filter-input" data-barcode-input name="barcode" placeholder="{{ __('Scan Barcode / Service No') }}" value="{{ $barcode ?? request('service_no') }}" />
                             </div>
                             <div class="col-md-3 mt-3">
                                 <select name="customer_id" class="select2">

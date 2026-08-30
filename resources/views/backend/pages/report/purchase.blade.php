@@ -25,7 +25,19 @@
             <div class="card card-body card_style mb-2" style="margin-top: -5px;" id="h-hide">
                 <form action="{{ route('report.purchase') }}">
                     <div class="form-row align-items-end">
-                        <div class="col-md-3 col-12 mb-3">
+                        <div class="col-md-2 col-12 mb-3">
+                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Supplier') }}</label>
+                            <select class="select2" name="supplier_id">
+                                <option value="">{{ __('Select Supplier') }}</option>
+                                @foreach ($suppliers as $supplier)
+                                    <option value="{{ $supplier->id }}"
+                                        {{ (isset($supplier_id) && $supplier_id == $supplier->id) ? 'selected' : '' }}>
+                                        {{ $supplier->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2 col-12 mb-3">
                             <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Product') }}</label>
                             <select class="select2" name="product_id">
                                 <option selected value="">{{ __('Select Product') }}</option>
@@ -46,7 +58,7 @@
                             <input type="date" name="end_date" class="form-control" style="height: 38px !important;"
                                 value="{{ isset($edate) ? date('Y-m-d', strtotime($edate)) : '' }}">
                         </div>
-                        <div class="col-md-5 col-12 mb-3">
+                        <div class="col-md-4 col-12 mb-3">
                             <div class="d-flex align-items-center" style="gap: 5px;">
                                 <button type="submit" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
                                     <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
@@ -77,6 +89,7 @@
                                         <th class="header_style_left">{{ __('SL.') }}</th>
                                         <th>{{ __('Date') }}</th>
                                         <th>{{ __('Purchase No') }}</th>
+                                        <th>{{ __('Supplier') }}</th>
                                         <th>{{ __('Product') }}</th>
                                         <th>{{ __('Quantity') }}</th>
                                         <th>{{ __('Return Qty') }}</th>
@@ -88,6 +101,7 @@
                                     @php
                                         $sub_total = 0;
                                         $total_qty = 0;
+                                        $total_rtn_qty = 0;
                                     @endphp
                                     @forelse($purchaseItem as $key => $data)
                                         @php
@@ -162,11 +176,13 @@
 
                                             $sub_total += $data->subtotal;
                                             $total_qty += $data->main_qty;
+                                            $total_rtn_qty += ($data->rtn_main ?? 0);
                                         @endphp
                                         <tr>
                                             <td class="table_data_style_left">{{ $key + 1 }}</td>
                                             <td>{{ date('m-d-Y', strtotime($data->purchase->date)) }}</td>
                                             <td>{{ $data->purchase->purchase_no }}</td>
+                                            <td>{{ $data->purchase->supplier?->name ?? '-' }}</td>
                                             <td>{{ $data->product->name }}</td>
                                             <td>{{ $qty }}</td>
                                             <td>{{ $rtn_qty }}</td>
@@ -179,24 +195,31 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="10" class="text-center text-danger no_data_style">{{ __('No Data Found') }}
+                                            <td colspan="9" class="text-center text-danger no_data_style">{{ __('No Data Found') }}
                                             </td>
                                         </tr>
                                     @endforelse
                                 </tbody>
-                                <tfooter>
-                                    <tr class="header_bg" style="font-size: 20px; font-width: 700; font-family:sans-serif">
-                                        <td class="header_style_left" colspan="2"></td>
-                                        <td colspan="2"> <strong class="text-white text-end"> {{ __('Total :') }} </strong></td>
-                                        <td colspan="1"> <strong class="text-white"> {{ $total_qty }}</strong>
+                                <tfoot>
+                                    <tr class="header_bg text-white" style="font-size: 16px; font-weight: 700; font-family: sans-serif; background: #000ce2 !important; color: #ffffff !important;">
+                                        <td class="header_style_left text-white" colspan="5" style="background: #000ce2 !important; color: #ffffff !important; text-align: right; padding-right: 15px;">
+                                            <strong>{{ __('Total :') }}</strong>
                                         </td>
-                                        <td colspan="1"> <strong class="text-white"></strong></td>
-                                        <td class="header_style_right text-white" colspan="2"><strong>
+                                        <td class="text-white text-center" style="background: #000ce2 !important; color: #ffffff !important;">
+                                            <strong>{{ $total_qty }}</strong>
+                                        </td>
+                                        <td class="text-white text-center" style="background: #000ce2 !important; color: #ffffff !important;">
+                                            <strong>{{ $total_rtn_qty }}</strong>
+                                        </td>
+                                        <td class="text-white" style="background: #000ce2 !important; color: #ffffff !important;"></td>
+                                        <td class="header_style_right text-white text-right" style="background: #000ce2 !important; color: #ffffff !important;">
+                                            <strong>
                                                 {{ number_format($sub_total, 2) }}
-                                                {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
-                                            </strong></td>
+                                                {{ empty(get_setting('com_currency')) ? '' : get_setting('com_currency') }}
+                                            </strong>
+                                        </td>
                                     </tr>
-                                </tfooter>
+                                </tfoot>
                             </table>
                         @else
                             <div class="col-md-12" style="padding-bottom: 30px;">

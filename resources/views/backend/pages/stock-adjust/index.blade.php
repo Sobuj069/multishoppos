@@ -34,6 +34,24 @@
         <div class="col-lg-12">
             <div class="card m-b-30 card_style">
                 <div class="card-body">
+                    <form action="{{ route('stock-adjust.index') }}" method="GET" class="mb-3">
+                        <div class="row">
+                            <div class="col-md-4 mt-1">
+                                <input type="text" name="barcode" class="form-control barcode-filter-input" data-barcode-input
+                                    placeholder="{{ __('Scan Barcode / Adjust No / Product') }}" value="{{ $barcode ?? '' }}">
+                            </div>
+                            <div class="col-md-3 mt-1">
+                                <input type="date" name="startDate" class="form-control" value="{{ $startDate ?? '' }}">
+                            </div>
+                            <div class="col-md-3 mt-1">
+                                <input type="date" name="endDate" class="form-control" value="{{ $endDate ?? '' }}">
+                            </div>
+                            <div class="col-md-2 mt-1">
+                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                <a href="{{ route('stock-adjust.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
+                            </div>
+                        </div>
+                    </form>
                     <div class="table-responsive mt-2">
                         <table id="datatable-buttons" class="table table-striped table-bordered text-center">
                             <thead class="header_bg">

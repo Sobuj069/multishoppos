@@ -57,7 +57,7 @@
                         <div class="row">
 
                             <div class="col-md-3 mt-1">
-                                <input type="text" class="form-control" name="barcode" placeholder="{{ __('Enter Barcode') }}"
+                                <input type="text" class="form-control barcode-filter-input" data-barcode-input name="barcode" placeholder="{{ __('Scan Barcode / Product') }}"
                                     value="{{ $barcode ?? '' }}" />
                             </div>
 

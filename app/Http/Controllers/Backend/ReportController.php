@@ -100,16 +100,20 @@ class ReportController extends Controller
             $query->where('brand_id', $request->brand_id);
         }
 
-        if ($request->search_keyword != null) {
-            $keyword = $request->search_keyword;
-            $resolved = resolveProductAndVariationFromBarcode($keyword);
+        $keyword = $request->search_keyword ?? $request->barcode;
+        if ($keyword != null) {
+            $keyword = trim($keyword);
+            $resolved = function_exists('resolveProductAndVariationFromBarcode') ? resolveProductAndVariationFromBarcode($keyword) : ['product_id' => null];
             if ($resolved['product_id']) {
                 // Variation barcode scanned — filter directly by the resolved product
                 $query->where('id', $resolved['product_id']);
             } else {
                 $query->where(function ($q) use ($keyword) {
                     $q->where('name', 'like', '%' . $keyword . '%')
-                      ->orWhere('barcode', 'like', '%' . $keyword . '%');
+                      ->orWhere('barcode', 'like', '%' . $keyword . '%')
+                      ->orWhereHas('product_variations', function($vq) use ($keyword) {
+                          $vq->where('barcode', 'like', "%{$keyword}%");
+                      });
                 });
             }
         }
@@ -454,26 +458,38 @@ class ReportController extends Controller
 
             if ($userBranchId == 1) {
                 if ($filterBranchId) {
-                    $data['invoices'] = Invoice::filterByFakeSale(Invoice::with('invoiceItems')->where('branch_id', $filterBranchId)->where('date', $sdate)->get());
+                    $data['invoices'] = Invoice::filterByFakeSale(Invoice::with('invoiceItems')->where('branch_id', $filterBranchId)->where(function($q) use ($sdate) {
+                        $q->where('date', $sdate)
+                          ->orWhereHas('invoiceItems', fn($iq) => $iq->where('date', $sdate))
+                          ->orWhereHas('bankTransactions', fn($bq) => $bq->where('date', $sdate));
+                    })->get());
                     $data['bankTrans'] = BankTransaction::filterByFakeSale(BankTransaction::where('date', $sdate)->where('branch_id', $filterBranchId)->where('pay_type', 'duepay'));
                     $data['bankTransdue'] = BankTransaction::getFakeSum(BankTransaction::where('date', $sdate)->where('branch_id', $filterBranchId)->where('pay_type', 'duepay'), 'amount');
-                    $previous_total_sale = Invoice::getFakeSum(Invoice::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $filterBranchId), 'total_amount');
-                    $today_total_sale = Invoice::getFakeSum(Invoice::where('date', $sdate)->where('branch_id', $filterBranchId), 'total_amount');
+                    $previous_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $filterBranchId), 'inv_subtotal') - ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
+                    $today_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::where('date', $sdate)->where('branch_id', $filterBranchId), 'inv_subtotal') - ReturnItem::where('branch_id', $filterBranchId)->where('date', $sdate)->sum('subtotal'));
                     $privious_sale = ($previous_total_sale - $today_total_sale);
-                    $today_sale_amount = Invoice::getFakeSum(Invoice::where('date', $sdate)->where('branch_id', $filterBranchId), 'total_amount');
+                    $today_sale_amount = $today_total_sale;
                     $total_expense = Expense::where('date', $sdate)->where('branch_id', $filterBranchId)->get();
                 } else {
-                    $data['invoices'] = Invoice::filterByFakeSale(Invoice::with('invoiceItems')->where('date', $sdate)->get());
+                    $data['invoices'] = Invoice::filterByFakeSale(Invoice::with('invoiceItems')->where(function($q) use ($sdate) {
+                        $q->where('date', $sdate)
+                          ->orWhereHas('invoiceItems', fn($iq) => $iq->where('date', $sdate))
+                          ->orWhereHas('bankTransactions', fn($bq) => $bq->where('date', $sdate));
+                    })->get());
                     $data['bankTrans'] = BankTransaction::filterByFakeSale(BankTransaction::where('date', $sdate)->where('pay_type', 'duepay'));
                     $data['bankTransdue'] = BankTransaction::getFakeSum(BankTransaction::where('date', $sdate)->where('pay_type', 'duepay'), 'amount');
-                    $previous_total_sale = Invoice::getFakeSum(Invoice::whereBetween('date', [$ssdate, $sdate]), 'total_amount');
-                    $today_total_sale = Invoice::getFakeSum(Invoice::where('date', $sdate), 'total_amount');
+                    $previous_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', [$ssdate, $sdate]), 'inv_subtotal') - ReturnItem::whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
+                    $today_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::where('date', $sdate), 'inv_subtotal') - ReturnItem::where('date', $sdate)->sum('subtotal'));
                     $privious_sale = ($previous_total_sale - $today_total_sale);
-                    $today_sale_amount = Invoice::getFakeSum(Invoice::where('date', $sdate), 'total_amount');
+                    $today_sale_amount = $today_total_sale;
                     $total_expense = Expense::where('date', $sdate)->get();
                 }
             } else {
-                $invoiceQuery = Invoice::with('invoiceItems')->where('branch_id', $userBranchId)->where('date', $sdate);
+                $invoiceQuery = Invoice::with('invoiceItems')->where('branch_id', $userBranchId)->where(function($q) use ($sdate) {
+                    $q->where('date', $sdate)
+                      ->orWhereHas('invoiceItems', fn($iq) => $iq->where('date', $sdate))
+                      ->orWhereHas('bankTransactions', fn($bq) => $bq->where('date', $sdate));
+                });
                 if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
                     $invoiceQuery->where('branch_id', auth()->user()->branch_id);
                 }
@@ -491,25 +507,21 @@ class ReportController extends Controller
                 }
                 $data['bankTransdue'] = BankTransaction::getFakeSum($bankTransDueQuery, 'amount');
 
-                $prevSaleQuery = Invoice::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $userBranchId);
+                $prevSaleQuery = InvoiceItem::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $userBranchId);
                 if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
                     $prevSaleQuery->where('branch_id', auth()->user()->branch_id);
                 }
-                $previous_total_sale = Invoice::getFakeSum($prevSaleQuery, 'total_amount');
+                $previous_total_sale = max(0, InvoiceItem::getFakeSum($prevSaleQuery, 'inv_subtotal') - ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
 
-                $todayTotalSaleQuery = Invoice::where('date', $sdate)->where('branch_id', $userBranchId);
+                $todayTotalSaleQuery = InvoiceItem::where('date', $sdate)->where('branch_id', $userBranchId);
                 if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
                     $todayTotalSaleQuery->where('branch_id', auth()->user()->branch_id);
                 }
-                $today_total_sale = Invoice::getFakeSum($todayTotalSaleQuery, 'total_amount');
+                $today_total_sale = max(0, InvoiceItem::getFakeSum($todayTotalSaleQuery, 'inv_subtotal') - ReturnItem::where('branch_id', $userBranchId)->where('date', $sdate)->sum('subtotal'));
 
                 $privious_sale = ($previous_total_sale - $today_total_sale);
 
-                $todaySaleAmountQuery = Invoice::where('date', $sdate)->where('branch_id', $userBranchId);
-                if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                    $todaySaleAmountQuery->where('branch_id', auth()->user()->branch_id);
-                }
-                $today_sale_amount = Invoice::getFakeSum($todaySaleAmountQuery, 'total_amount');
+                $today_sale_amount = $today_total_sale;
 
                 $total_expense = Expense::where('date', $sdate)->where('branch_id', $userBranchId)->get();
             }
@@ -685,6 +697,22 @@ class ReportController extends Controller
             $productQuantities[$item->product_id]['damage'] += $item->main_qty;
         }
 
+        $barcode = $request->barcode ?? $request->search;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = strtolower(trim($barcode));
+            $filteredProducts = [];
+            $filteredQuantities = [];
+            foreach ($products as $id => $p) {
+                if (str_contains(strtolower($p->barcode ?? ''), $barcodeVal) || str_contains(strtolower($p->name ?? ''), $barcodeVal)) {
+                    $filteredProducts[$id] = $p;
+                    $filteredQuantities[$id] = $productQuantities[$id];
+                }
+            }
+            $products = $filteredProducts;
+            $productQuantities = $filteredQuantities;
+        }
+
         // Pass to view
         $data['products'] = array_values($products);
         $data['productQuantities'] = $productQuantities;
@@ -727,9 +755,9 @@ class ReportController extends Controller
             }
 
             // Main Query (IMPORTANT FIX)
-            $invoiceQuery = Invoice::with(['invoiceItems' => function ($q) use ($request) {
+            $invoiceQuery = Invoice::with(['invoiceItems' => function ($q) use ($request, $sdate, $edate) {
 
-                $q->where('is_return', 0);
+                $q->whereBetween('date', [$sdate, $edate]);
 
                 // Product filter
                 if ($request->filled('product_id')) {
@@ -750,7 +778,10 @@ class ReportController extends Controller
                     });
                 }
             }, 'invoiceItems.product.unit.related_unit'])
-                ->whereBetween('date', [$sdate, $edate]);
+                ->where(function($mainQ) use ($sdate, $edate) {
+                    $mainQ->whereBetween('date', [$sdate, $edate])
+                          ->orWhereHas('invoiceItems', fn($iq) => $iq->whereBetween('date', [$sdate, $edate]));
+                });
 
             // Add role-based filter to match InvoiceController
             if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
@@ -763,7 +794,8 @@ class ReportController extends Controller
             }
 
             // Filter only invoices that have matching items
-            $invoiceQuery->whereHas('invoiceItems', function ($q) use ($request) {
+            $invoiceQuery->whereHas('invoiceItems', function ($q) use ($request, $sdate, $edate) {
+                $q->whereBetween('date', [$sdate, $edate]);
 
                 if ($request->filled('product_id')) {
                     $q->where('product_id', $request->product_id);
@@ -783,6 +815,7 @@ class ReportController extends Controller
             });
 
             $data['invoiceItem'] = Invoice::filterByFakeSale($invoiceQuery);
+            $data['total_return_amount'] = ReturnItem::whereBetween('date', [$sdate, $edate])->when($branchId, fn($q) => $q->where('branch_id', $branchId))->sum('subtotal');
         }
 
         return view('backend.pages.report.sale', $data);
@@ -821,10 +854,8 @@ class ReportController extends Controller
             $edate = $data['edate'];
 
             $invoiceItemQuery = InvoiceItem::with(['invoice', 'product'])
-                ->where('is_return', 0)
-                ->whereHas('invoice', function ($q) use ($sdate, $edate, $userBranchId, $filterBranchId) {
-                    $q->whereBetween('date', [$sdate, $edate]);
-
+                ->whereBetween('date', [$sdate, $edate])
+                ->whereHas('invoice', function ($q) use ($userBranchId, $filterBranchId) {
                     // Add role-based filter to match InvoiceController
                     if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
                         $q->where('branch_id', auth()->user()->branch_id);
@@ -838,6 +869,19 @@ class ReportController extends Controller
                         $q->where('branch_id', $userBranchId);
                     }
                 });
+
+            // Barcode / Product Keyword filter
+            if (!empty($request->barcode)) {
+                $barcode = trim($request->barcode);
+                $invoiceItemQuery->whereHas('product', function ($q) use ($barcode) {
+                    $q->where('barcode', $barcode)
+                      ->orWhere('barcode', 'like', "%{$barcode}%")
+                      ->orWhere('name', 'like', "%{$barcode}%")
+                      ->orWhereHas('product_variations', function($vq) use ($barcode) {
+                          $vq->where('barcode', 'like', "%{$barcode}%");
+                      });
+                });
+            }
 
             // Product filter
             if (!empty($request->product_id)) {
@@ -859,6 +903,51 @@ class ReportController extends Controller
             }
 
             $data['invoiceItem'] = InvoiceItem::filterByFakeSale($invoiceItemQuery);
+
+            $returnItemQuery = ReturnItem::with(['invoice', 'product.category', 'product.unit.related_unit', 'return'])
+                ->whereBetween('date', [$sdate, $edate])
+                ->where(function ($q) use ($userBranchId, $filterBranchId) {
+                    if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
+                        $q->where('branch_id', auth()->user()->branch_id);
+                    }
+                    if ($userBranchId == 1) {
+                        if ($filterBranchId) {
+                            $q->where('branch_id', $filterBranchId);
+                        }
+                    } else {
+                        $q->where('branch_id', $userBranchId);
+                    }
+                });
+
+            if (!empty($request->barcode)) {
+                $barcode = trim($request->barcode);
+                $returnItemQuery->whereHas('product', function ($q) use ($barcode) {
+                    $q->where('barcode', $barcode)
+                      ->orWhere('barcode', 'like', "%{$barcode}%")
+                      ->orWhere('name', 'like', "%{$barcode}%")
+                      ->orWhereHas('product_variations', function($vq) use ($barcode) {
+                          $vq->where('barcode', 'like', "%{$barcode}%");
+                      });
+                });
+            }
+
+            if (!empty($request->product_id)) {
+                $returnItemQuery->where('product_id', $request->product_id);
+            }
+
+            if (!empty($request->category_id)) {
+                $returnItemQuery->whereHas('product', function ($q) use ($request) {
+                    $q->where('category_id', $request->category_id);
+                });
+            }
+
+            if (!empty($request->sub_category_id)) {
+                $returnItemQuery->whereHas('product', function ($q) use ($request) {
+                    $q->where('sub_category_id', $request->sub_category_id);
+                });
+            }
+
+            $data['returnItems'] = ReturnItem::filterByFakeSale($returnItemQuery);
         }
 
         return view('backend.pages.report.item_sale', $data);
@@ -943,7 +1032,10 @@ class ReportController extends Controller
             // Build base query
             $invoiceQuery = Invoice::query()
                 ->where('status', '!=', 2)
-                ->whereBetween('date', [$sdate, $edate]);
+                ->where(function($q) use ($sdate, $edate) {
+                    $q->whereBetween('date', [$sdate, $edate])
+                      ->orWhereHas('invoiceItems', fn($iq) => $iq->whereBetween('date', [$sdate, $edate]));
+                });
 
             // Add role-based filter to match InvoiceController
             if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
@@ -972,7 +1064,8 @@ class ReportController extends Controller
             }
 
             // --- SERVICE FILTER SECTION ---
-            $invoiceQuery->whereHas('invoiceItems', function ($q) use ($request) {
+            $invoiceQuery->whereHas('invoiceItems', function ($q) use ($request, $sdate, $edate) {
+                $q->whereBetween('date', [$sdate, $edate]);
                 // Only include items that are service products
                 $q->whereHas('product', function ($p) use ($request) {
                     $p->where('is_service', 0);
@@ -1006,18 +1099,21 @@ class ReportController extends Controller
         if ($branchId) {
             $productIds = BranchProduct::where('branch_id', $branchId)->pluck('product_id');
             $data['products'] = Product::whereIn('id', $productIds)->orderBy('name', 'asc')->get();
+            $data['suppliers'] = Supplier::where('branch_id', $branchId)->orWhereNull('branch_id')->orderBy('name', 'asc')->get();
         } else {
             $data['products'] = Product::orderBy('name', 'asc')->get();
+            $data['suppliers'] = Supplier::orderBy('name', 'asc')->get();
         }
 
         $data['product_id'] = $request->product_id;
+        $data['supplier_id'] = $request->supplier_id;
         $data['sdate'] = $request->filled('start_date') ? Carbon::parse($request->start_date)->toDateString() : Carbon::now()->startOfMonth()->toDateString();
         $data['edate'] = $request->filled('end_date') ? Carbon::parse($request->end_date)->toDateString() : Carbon::now()->toDateString();
 
         $sdate = $data['sdate'];
         $edate = $data['edate'];
 
-        $purchaseItemQuery = PurchaseItem::with('purchase', 'product.unit.related_unit')
+        $purchaseItemQuery = PurchaseItem::with(['purchase.supplier', 'product.unit.related_unit'])
             ->when($branchId, function ($q) use ($branchId) {
                 return $q->where('branch_id', $branchId)
                          ->whereHas('purchase', function ($pQuery) use ($branchId) {
@@ -1030,6 +1126,32 @@ class ReportController extends Controller
 
         if ($request->filled('product_id')) {
             $purchaseItemQuery->where('product_id', $request->product_id);
+        }
+
+        if ($request->filled('supplier_id')) {
+            $supplierId = $request->supplier_id;
+            $purchaseItemQuery->whereHas('purchase', function ($q) use ($supplierId) {
+                $q->where('supplier_id', $supplierId);
+            });
+        }
+
+        $barcode = $request->barcode ?? $request->search;
+        $data['barcode'] = $barcode;
+        if (!empty($barcode)) {
+            $barcodeVal = trim($barcode);
+            $purchaseItemQuery->where(function ($q) use ($barcodeVal) {
+                $q->whereHas('purchase', function ($subQ) use ($barcodeVal) {
+                    $subQ->where('purchase_no', 'like', "%{$barcodeVal}%");
+                })
+                ->orWhereHas('product', function ($subQ) use ($barcodeVal) {
+                    $subQ->where('barcode', $barcodeVal)
+                         ->orWhere('barcode', 'like', "%{$barcodeVal}%")
+                         ->orWhere('name', 'like', "%{$barcodeVal}%")
+                         ->orWhereHas('product_variations', function($vq) use ($barcodeVal) {
+                             $vq->where('barcode', 'like', "%{$barcodeVal}%");
+                         });
+                });
+            });
         }
 
         $data['purchaseItem'] = $purchaseItemQuery->orderBy('id', 'desc')->get();
@@ -1101,12 +1223,21 @@ class ReportController extends Controller
             $query->where('brand_id', $request->brand_id);
         }
 
-        if ($request->search_keyword != null) {
-            $keyword = $request->search_keyword;
-            $query->where(function ($q) use ($keyword) {
-                $q->where('name', 'like', '%' . $keyword . '%')
-                  ->orWhere('barcode', 'like', '%' . $keyword . '%');
-            });
+        $keyword = $request->search_keyword ?? $request->barcode;
+        if ($keyword != null) {
+            $keyword = trim($keyword);
+            $resolved = function_exists('resolveProductAndVariationFromBarcode') ? resolveProductAndVariationFromBarcode($keyword) : ['product_id' => null];
+            if ($resolved['product_id']) {
+                $query->where('id', $resolved['product_id']);
+            } else {
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('name', 'like', '%' . $keyword . '%')
+                      ->orWhere('barcode', 'like', '%' . $keyword . '%')
+                      ->orWhereHas('product_variations', function($vq) use ($keyword) {
+                          $vq->where('barcode', 'like', "%{$keyword}%");
+                      });
+                });
+            }
         }
 
         $data['products'] = $query->orderBy('main_qty', 'asc')->get();
@@ -1135,7 +1266,10 @@ class ReportController extends Controller
             $edate = $data['edate'];
             $data['oneUser'] = $request->user_id;
 
-            $invoiceItem = Invoice::where('created_by', $request->user_id)->whereBetween('date', [$sdate, $edate]);
+            $invoiceItem = Invoice::where('created_by', $request->user_id)->where(function($q) use ($sdate, $edate) {
+                $q->whereBetween('date', [$sdate, $edate])
+                  ->orWhereHas('invoiceItems', fn($iq) => $iq->whereBetween('date', [$sdate, $edate]));
+            });
 
             $data['invoiceItem'] = Invoice::filterByFakeSale($invoiceItem->get());
         }

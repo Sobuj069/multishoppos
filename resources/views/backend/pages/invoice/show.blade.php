@@ -62,6 +62,45 @@
             background-color: #1e293b;
             border-color: #334155;
         }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 767.98px) {
+            .invoice-card .card-body {
+                padding: 14px !important;
+            }
+            .section-header {
+                font-size: 14px !important;
+                margin-bottom: 12px !important;
+            }
+            .detail-label {
+                font-size: 10px !important;
+            }
+            .detail-value {
+                font-size: 13px !important;
+            }
+            .table-responsive {
+                width: 100% !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+                margin-bottom: 12px !important;
+            }
+            .table-responsive table {
+                min-width: 580px !important;
+            }
+            .table-responsive table th,
+            .table-responsive table td {
+                padding: 6px 8px !important;
+                font-size: 12px !important;
+            }
+            .summary-box {
+                padding: 12px !important;
+                margin-top: 12px;
+            }
+            .btn {
+                font-size: 12px !important;
+                padding: 6px 12px !important;
+            }
+        }
     </style>
 @endpush
 
@@ -72,16 +111,16 @@
             <div class="card m-b-30 invoice-card">
                 <div class="card-body">
                     <h5 class="section-header"><i class="feather icon-info mr-2 text-primary"></i>{{ __('Invoice Overview') }}</h5>
-                    <div class="row mb-4">
-                        <div class="col-md-4 col-sm-6 mb-3">
+                    <div class="row mb-3">
+                        <div class="col-6 col-md-4 mb-3">
                             <div class="detail-label">{{ __('Invoice No') }}</div>
                             <div class="detail-value text-primary font-weight-bold">{{ $invoice->invoice_no }}</div>
                         </div>
-                        <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="col-6 col-md-4 mb-3">
                             <div class="detail-label">{{ __('Date') }}</div>
                             <div class="detail-value">{{ $invoice->date }}</div>
                         </div>
-                        <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="col-6 col-md-4 mb-3">
                             <div class="detail-label">{{ __('Status') }}</div>
                             <div class="detail-value">
                                 @if ($invoice->status == 0)
@@ -91,27 +130,93 @@
                                 @elseif($invoice->status == 2)
                                     <span class="badge badge-danger">{{ __('Returned') }}</span>
                                 @endif
+                                @if ($invoice->is_edited == 1 || $invoice->edit_status == 'edited')
+                                    <span class="badge badge-info">{{ __('Edited') }}</span>
+                                @elseif($invoice->is_edited == 2 || $invoice->edit_status == 'exchange')
+                                    <span class="badge badge-primary">{{ __('Exchange') }}</span>
+                                @endif
                             </div>
                         </div>
-                        <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="col-6 col-md-4 mb-3">
                             <div class="detail-label">{{ __('Customer') }}</div>
                             <div class="detail-value">{{ $invoice->customer->name }} ({{ $invoice->customer->phone }})</div>
                         </div>
-                        <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="col-6 col-md-4 mb-3">
                             <div class="detail-label">{{ __('Branch') }}</div>
                             <div class="detail-value">{{ $invoice->branch?->name ?? __('N/A') }}</div>
                         </div>
-                        <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="col-6 col-md-4 mb-3">
                             <div class="detail-label">{{ __('Sale Type') }}</div>
                             <div class="detail-value">{{ ucfirst($invoice->sale_type) }}</div>
                         </div>
                         @if(env('APP_REF_INV') == 'yes' && !empty($invoice->ref_no))
-                        <div class="col-md-4 col-sm-6 mb-3">
+                        <div class="col-6 col-md-4 mb-3">
                             <div class="detail-label">{{ __('Ref Inv') }}</div>
                             <div class="detail-value">{{ $invoice->ref_no }}</div>
                         </div>
                         @endif
                     </div>
+
+                    @php
+                        $isEditedInvoice = ($invoice->is_edited == 1 || $invoice->is_edited == 2 || $invoice->edit_status == 'edited' || $invoice->edit_status == 'exchange' || $invoice->bankTransactions->count() > 1);
+                        $firstTx = $invoice->bankTransactions->where('pay_type', 'invpay')->first();
+                        $origDate = $firstTx?->date ?? date('Y-m-d', strtotime($invoice->created_at));
+                        $origPaid = (float)($firstTx?->amount ?? 0);
+                        $addedPaid = (float)$invoice->bankTransactions->where('pay_type', 'invpay_edit')->sum('amount');
+                        $origAmt = max(0, (float)$invoice->total_amount - $addedPaid);
+                        $totalQtyCount = $inv_items->sum('actual_main');
+                        $origQtyCount = max(1, $totalQtyCount - ($addedPaid > 0 ? 1 : 0));
+                    @endphp
+
+                    @if ($isEditedInvoice)
+                        <!-- Edit & Date History Card -->
+                        <div class="mb-4 p-3 rounded-lg border shadow-sm" style="background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%); border-color: #bfdbfe !important;">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="font-weight-bold text-primary" style="font-size: 14px;">
+                                    <i class="feather icon-calendar mr-1"></i> {{ __('Invoice Edit & Date Breakdown') }}
+                                </span>
+                                @if ($invoice->is_edited == 2 || $invoice->edit_status == 'exchange')
+                                    <span class="badge badge-primary">{{ __('Exchange') }}</span>
+                                @else
+                                    <span class="badge badge-info">{{ __('Edited') }}</span>
+                                @endif
+                            </div>
+                            <div class="row">
+                                <div class="col-12 col-sm-6 mb-2 mb-sm-0">
+                                    <div class="p-3 bg-white rounded border border-slate-200 h-100 shadow-sm">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted small font-weight-bold uppercase" style="letter-spacing: 0.5px;">{{ __('Initial Sale') }}</span>
+                                            <span class="badge badge-light border text-dark font-weight-bold">{{ $origDate }}</span>
+                                        </div>
+                                        <div class="mt-2 text-dark font-weight-bold" style="font-size: 14px;">
+                                            <span>{{ __('Qty') }}: <span class="text-primary">{{ $origQtyCount }} pcs</span></span>
+                                            <span class="text-muted mx-1">|</span>
+                                            <span>{{ __('Amount') }}: <span class="text-primary">৳{{ number_format($origAmt > 0 ? $origAmt : $origPaid, 2) }}</span></span>
+                                        </div>
+                                        <div class="small text-muted mt-1">
+                                            {{ __('Paid on') }} {{ $origDate }}: <strong class="text-success">৳{{ number_format($origPaid, 2) }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <div class="p-3 bg-white rounded border border-slate-200 h-100 shadow-sm">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-success small font-weight-bold uppercase" style="letter-spacing: 0.5px;">{{ __('After Edit') }}</span>
+                                            <span class="badge badge-info font-weight-bold">{{ $invoice->date }}</span>
+                                        </div>
+                                        <div class="mt-2 text-dark font-weight-bold" style="font-size: 14px;">
+                                            <span>{{ __('Total Qty') }}: <span class="text-success">{{ $totalQtyCount }} pcs</span></span>
+                                            <span class="text-muted mx-1">|</span>
+                                            <span>{{ __('Total Amount') }}: <span class="text-success">৳{{ number_format($invoice->total_amount, 2) }}</span></span>
+                                        </div>
+                                        <div class="small text-muted mt-1">
+                                            {{ __('Added on') }} {{ $invoice->date }}: <strong class="text-success">৳{{ number_format($addedPaid, 2) }}</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
 
                     <h5 class="section-header"><i class="feather icon-box mr-2 text-primary"></i>{{ __('Product / Item Details') }}</h5>
                     <div class="table-responsive">
@@ -129,15 +234,24 @@
                             </thead>
                             <tbody>
                                 @php
+                                    $grouped_items = $inv_items->groupBy(function($item) {
+                                        return $item->product_id . '_' . ($item->product_variation_id ?? 0);
+                                    });
                                     $calculated_total_profit = 0;
                                 @endphp
-                                @foreach ($inv_items as $index => $item)
+                                @foreach ($grouped_items as $group)
                                     @php
-                                        $item_profit = $item->inv_subtotal - $item->pur_subtotal;
+                                        $item = $group->first();
+                                        $comb_main = $group->sum('actual_main');
+                                        $comb_sub = $group->sum('actual_sub');
+                                        $comb_subtotal = $group->sum('subtotal');
+                                        $comb_pur_subtotal = $group->sum('pur_subtotal');
+                                        $comb_inv_subtotal = $group->sum('inv_subtotal');
+                                        $item_profit = $comb_inv_subtotal - $comb_pur_subtotal;
                                         $calculated_total_profit += $item_profit;
                                     @endphp
                                     <tr>
-                                        <td>{{ $index + 1 }}</td>
+                                        <td>{{ $loop->iteration }}</td>
                                         <td>
                                             <strong>{{ $item->product?->name }}</strong>
                                             @if ($item->suppliers->isNotEmpty())
@@ -158,14 +272,14 @@
                                         </td>
                                         <td>
                                             @if ($item->product?->unit?->related_unit == null)
-                                                {{ $item->actual_main }} {{ $item->product?->unit?->name ?? 'pcs' }}
+                                                {{ $comb_main }} {{ $item->product?->unit?->name ?? 'pcs' }}
                                             @else
-                                                @if($item->actual_main == 0 && $item->actual_sub == 0)
+                                                @if($comb_main == 0 && $comb_sub == 0)
                                                     0 {{ $item->product?->unit?->name }}
                                                 @else
-                                                    @if($item->actual_main > 0) {{ $item->actual_main }} {{ $item->product?->unit?->name }} @endif
-                                                    @if($item->actual_main > 0 && $item->actual_sub > 0) - @endif
-                                                    @if($item->actual_sub > 0) {{ $item->actual_sub }} {{ $item->product?->unit?->related_unit?->name }} @endif
+                                                    @if($comb_main > 0) {{ $comb_main }} {{ $item->product?->unit?->name }} @endif
+                                                    @if($comb_main > 0 && $comb_sub > 0) - @endif
+                                                    @if($comb_sub > 0) {{ $comb_sub }} {{ $item->product?->unit?->related_unit?->name }} @endif
                                                 @endif
                                             @endif
                                         </td>
@@ -177,7 +291,7 @@
                                                 {{ number_format((float) $item->product_discount, 2) }}
                                             @endif
                                         </td>
-                                        <td>{{ number_format($item->subtotal, 2) }}</td>
+                                        <td>{{ number_format($comb_subtotal, 2) }}</td>
                                         <td class="text-success font-weight-bold">{{ number_format($item_profit, 2) }}</td>
                                     </tr>
                                 @endforeach
@@ -398,7 +512,10 @@
                     <div class="mb-3">
                         <div class="detail-label font-weight-bold mb-2">{{ __('Payment Date & Accounts Breakdown') }}</div>
                         <div class="detail-value">
-                            @if ($payments->count() > 0)
+                            @php
+                                $paymentsList = $payments ?? $invoice->bankTransactions ?? collect([]);
+                            @endphp
+                            @if ($paymentsList->count() > 0)
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center mb-0" style="font-size: 12px;">
                                         <thead class="bg-light">
@@ -410,7 +527,7 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            @foreach ($payments as $pay)
+                                            @foreach ($paymentsList as $pay)
                                                 <tr>
                                                     <td class="font-weight-bold text-dark">{{ $pay->date }}</td>
                                                     <td>{{ $pay->bank_account?->bank_name ?? __('Cash') }}</td>
