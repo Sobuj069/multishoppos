@@ -808,10 +808,11 @@
                                         $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
                                     @endphp
                                     <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 15px; text-align: center;">
-                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode($qrInvoiceData) }}" 
-                                             alt="Invoice QR Code" 
-                                             style="width: 90px; height: 90px; display: inline-block;" />
-                                        <div style="font-size: 10px; font-weight: bold; margin-top: 4px; font-family: monospace;">{{ $qrInvoiceData }}</div>
+                                        <div style="display: inline-block; padding: 5px; background: #fff; border: 1.5px solid #000; border-radius: 6px;">
+                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($qrInvoiceData) }}" 
+                                                 alt="Invoice QR Code" 
+                                                 style="width: 105px; height: 105px; display: block;" />
+                                        </div>
                                     </div>
                                 @endif
 

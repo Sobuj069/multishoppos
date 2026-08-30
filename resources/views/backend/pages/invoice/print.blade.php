@@ -1021,17 +1021,18 @@
                         @php
                             $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
                         @endphp
-                        <div class="inv-signatures-section" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; margin-bottom: 20px;">
+                        <div class="inv-signatures-section" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 35px; margin-bottom: 20px;">
                             <div class="signature-block">
                                 <div class="signature-line"></div>
                                 <div class="signature-label">Customer Signature</div>
                             </div>
 
-                            <div style="text-align: center; margin: 0 15px;">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=95x95&data={{ urlencode($qrInvoiceData) }}" 
-                                     alt="Invoice QR Code" 
-                                     style="width: 85px; height: 85px; border: 1px solid #000; padding: 2px; background: #fff;" />
-                                <div style="font-size: 10px; font-weight: 800; margin-top: 3px; font-family: monospace; letter-spacing: 0.5px;">{{ $qrInvoiceData }}</div>
+                            <div style="text-align: center; margin: 0 15px; align-self: center;">
+                                <div style="display: inline-block; padding: 6px; background: #fff; border: 1.5px solid #1e293b; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.06);">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ urlencode($qrInvoiceData) }}" 
+                                         alt="Invoice QR Code" 
+                                         style="width: 110px; height: 110px; display: block;" />
+                                </div>
                             </div>
 
                             <div class="signature-block">
