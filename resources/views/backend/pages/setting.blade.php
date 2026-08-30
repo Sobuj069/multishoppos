@@ -155,6 +155,14 @@
                             <option value="yes" {{ is_vat_enabled() ? 'selected' : '' }}>{{ __('Include / Enabled (Show VAT)') }}</option>
                         </select>
                     </div>
+                    <div class="field">
+                        <label>{{ __('Invoice QR Code') }}</label>
+                        <input type="hidden" name="types[]" value="inv_qr_code">
+                        <select name="inv_qr_code" class="select2">
+                            <option value="yes" {{ get_setting('inv_qr_code', 'yes') == 'yes' ? 'selected' : '' }}>{{ __('Show / Enabled') }}</option>
+                            <option value="no" {{ get_setting('inv_qr_code', 'yes') == 'no' ? 'selected' : '' }}>{{ __('Hide / Disabled') }}</option>
+                        </select>
+                    </div>
                 </div>
 
                 @if(env('APP_COURIER_FRAUD_CHECK') == 'yes' && auth()->check() && auth()->user()->isSuperAdmin())

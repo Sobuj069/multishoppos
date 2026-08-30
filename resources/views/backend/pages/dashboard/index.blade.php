@@ -350,18 +350,8 @@
                     </a>
 
                     <!-- Overall Purchase -->
-                    <a href="{{ route('purchase.index') }}" class="group flex items-center justify-start gap-4 p-3 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm hover:border-slate-500 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all text-slate-900">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-500 dark:text-blue-400 text-xs shrink-0">
-                                <i class="fas fa-cart-shopping"></i>
-                            </div>
-                            <span class="text-slate-800 dark:text-white font-semibold text-sm">{{ __('Total Purchase Amount') }}</span>
-                        </div>
-                        <span class="text-slate-900 dark:text-white font-bold">{{ $currency }} {{ number_format($total_pur_amount, 0) }}</span>
-                    </a>
-
-                    <!-- Row 2: Sales -->
-                    <!-- Sales Due -->
+                  
+  <!-- Sales Due -->
                     <a href="{{ route('report.customer-due') }}" class="group flex items-center justify-start gap-4 p-3 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm hover:border-slate-500 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all text-slate-900">
                         <div class="flex items-center gap-3">
                             <div class="w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-900/30 flex items-center justify-center text-rose-500 dark:text-rose-400 text-xs shrink-0">
@@ -370,6 +360,16 @@
                             <span class="text-slate-800 dark:text-white font-semibold text-sm">{{ __('Total Sales Due') }}</span>
                         </div>
                         <span class="text-slate-900 dark:text-white font-bold">{{ $currency }} {{ number_format($total_sale_due, 0) }}</span>
+                    </a>
+                    <!-- Row 2: Sales -->
+                   <a href="{{ route('purchase.index') }}" class="group flex items-center justify-start gap-4 p-3 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm hover:border-slate-500 dark:hover:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-all text-slate-900">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-500 dark:text-blue-400 text-xs shrink-0">
+                                <i class="fas fa-cart-shopping"></i>
+                            </div>
+                            <span class="text-slate-800 dark:text-white font-semibold text-sm">{{ __('Total Purchase Amount') }}</span>
+                        </div>
+                        <span class="text-slate-900 dark:text-white font-bold">{{ $currency }} {{ number_format($total_pur_amount, 0) }}</span>
                     </a>
 
                     <!-- Collective Sales -->

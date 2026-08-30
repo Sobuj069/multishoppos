@@ -2798,6 +2798,25 @@ if (!function_exists('is_unit_enabled')) {
     }
 }
 
+if (!function_exists('is_invoice_qr_enabled')) {
+    /**
+     * Check if QR code on invoice printouts is enabled.
+     * Defaults to true ('yes') unless explicitly set to 'no' in env (APP_QR_CODE) or business settings (inv_qr_code).
+     *
+     * @return bool
+     */
+    function is_invoice_qr_enabled()
+    {
+        if (strtolower(trim((string)env('APP_QR_CODE', 'yes'))) === 'no') {
+            return false;
+        }
+        if (get_setting('inv_qr_code') === 'no') {
+            return false;
+        }
+        return true;
+    }
+}
+
 if (!function_exists('isImeiRepurchased')) {
     /**
      * Check if a sold IMEI for a product has been repurchased.

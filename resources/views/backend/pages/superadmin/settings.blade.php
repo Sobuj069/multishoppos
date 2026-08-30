@@ -203,6 +203,18 @@
                         </label>
                     </div>
 
+                    {{-- APP_QR_CODE --}}
+                    <div class="flex items-center justify-between p-3 bg-slate-800/10 rounded-xl border border-slate-700/10 mt-3">
+                        <div>
+                            <span class="font-semibold text-sm d-block">{{ __('Invoice QR Code (APP_QR_CODE)') }}</span>
+                            <small class="text-slate-500">{{ __('Enable or disable QR code display on all invoice and receipt printouts.') }}</small>
+                        </div>
+                        <label class="custom-toggle">
+                            <input type="checkbox" name="APP_QR_CODE" value="yes" {{ env('APP_QR_CODE', 'yes') == 'yes' ? 'checked' : '' }}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
                     {{-- APP_CUSTOMER_PHONE_ONLY --}}
                     <div class="flex items-center justify-between p-3 bg-slate-800/10 rounded-xl border border-slate-700/10 mt-3">
                         <div>

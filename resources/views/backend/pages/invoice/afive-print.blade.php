@@ -332,7 +332,7 @@
                                 </div>
                             @endif
 
-                            @if(env('APP_ZATCA') === 'yes')
+                            @if(is_invoice_qr_enabled() && env('APP_ZATCA') === 'yes')
                                 {{-- ZATCA Phase-1 QR Code Section --}}
                                 @php
                                     $sellerName = $branch->shop_name ?? (get_setting('com_name') ?: 'Fast IT');
@@ -351,7 +351,7 @@
                                          style="width: 85px; height: 85px; display: inline-block;" />
                                     <div style="font-size: 10px; font-weight: bold; margin-top: 2px; font-family: monospace;">ZATCA E-Invoice QR</div>
                                 </div>
-                            @else
+                            @elseif(is_invoice_qr_enabled())
                                 @php
                                     $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
                                 @endphp

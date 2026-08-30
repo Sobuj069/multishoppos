@@ -986,7 +986,7 @@
                     </div>
 
                     {{-- ══ QR CODE & SIGNATURES ══ --}}
-                    @if(env('APP_ZATCA') === 'yes')
+                    @if(is_invoice_qr_enabled() && env('APP_ZATCA') === 'yes')
                         <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px;">
                             @php
                                 $sellerName = $shopName ?? (get_setting('com_name') ?: 'Fast IT');
@@ -1017,7 +1017,7 @@
                                 </div>
                             </div>
                         </div>
-                    @else
+                    @elseif(is_invoice_qr_enabled())
                         @php
                             $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
                         @endphp
@@ -1035,6 +1035,17 @@
                                 </div>
                             </div>
 
+                            <div class="signature-block">
+                                <div class="signature-line"></div>
+                                <div class="signature-label">Authorized Signature</div>
+                            </div>
+                        </div>
+                    @else
+                        <div class="inv-signatures-section" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 50px; margin-bottom: 20px;">
+                            <div class="signature-block">
+                                <div class="signature-line"></div>
+                                <div class="signature-label">Customer Signature</div>
+                            </div>
                             <div class="signature-block">
                                 <div class="signature-line"></div>
                                 <div class="signature-label">Authorized Signature</div>
