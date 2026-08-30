@@ -129,6 +129,60 @@ class DashboardController extends Controller
         $items = $this->getDashboardData('Today');
         $branch_id = session('branch_id');
 
+        // Supplementary Dashboard presentation data (maintaining full isolation)
+        $data['total_suppliers'] = \App\Models\Supplier::count();
+        $recentInvoicesQ = Invoice::with(['customer', 'branch', 'user']);
+        if ($branchIdForStock) {
+            $recentInvoicesQ->where('branch_id', $branchIdForStock);
+        }
+        $data['recent_invoices'] = $recentInvoicesQ->latest()->take(6)->get();
+
+        $lowStockList = [];
+        foreach ($stockProducts as $product) {
+            $qty = product_fake_stock_val($product, $branchIdForStock);
+            $alertQty = !empty($product->alert_quantity) ? (float)$product->alert_quantity : 5;
+            if ($qty <= $alertQty) {
+                $product->current_stock_qty = $qty;
+                $lowStockList[] = $product;
+            }
+        }
+        usort($lowStockList, fn($a, $b) => $a->current_stock_qty <=> $b->current_stock_qty);
+        $data['low_stock_products'] = array_slice($lowStockList, 0, 6);
+
+        $topCustQ = Invoice::select('customer_id', \DB::raw('COUNT(*) as orders_count'), \DB::raw('SUM(total_amount) as total_spent'))
+            ->whereNotNull('customer_id')
+            ->groupBy('customer_id')
+            ->orderBy('orders_count', 'desc')
+            ->with('customer');
+        if ($branchIdForStock) {
+            $topCustQ->where('branch_id', $branchIdForStock);
+        }
+        $data['top_customers'] = $topCustQ->take(5)->get();
+
+        $data['top_categories'] = \App\Models\Category::take(5)->get()->map(function($cat) {
+            $cat->products_count = \App\Models\Product::where('category_id', $cat->id)->count();
+            return $cat;
+        });
+
+        // Monthly Statistics for Analytics Chart
+        $currentYear = date('Y');
+        $monthlySales = [];
+        $monthlyPurchases = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $mStart = Carbon::create($currentYear, $m, 1)->startOfMonth()->toDateString();
+            $mEnd = Carbon::create($currentYear, $m, 1)->endOfMonth()->toDateString();
+            $mSaleQ = InvoiceItem::query()->whereBetween('date', [$mStart, $mEnd]);
+            $mPurQ = Purchase::query()->whereBetween('date', [$mStart, $mEnd]);
+            if ($branchIdForStock) {
+                $mSaleQ->where('branch_id', $branchIdForStock);
+                $mPurQ->where('branch_id', $branchIdForStock);
+            }
+            $monthlySales[] = (float) InvoiceItem::getFakeSum($mSaleQ, 'inv_subtotal');
+            $monthlyPurchases[] = (float) $mPurQ->sum('total_amount');
+        }
+        $data['monthly_sales'] = $monthlySales;
+        $data['monthly_purchases'] = $monthlyPurchases;
+
         return view('backend.pages.dashboard.index', $data, ['data' => $items, 'filter' => 'Today']);
     }
 
