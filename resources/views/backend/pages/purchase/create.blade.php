@@ -185,6 +185,79 @@
         box-shadow: 0 6px 18px rgba(239, 68, 68, 0.4);
         color: #ffffff;
     }
+    .purchase-billing-container {
+        background: #ffffff;
+        border-top: 1px solid #e2e8f0;
+        padding: 24px 20px;
+    }
+    .dark-theme .purchase-billing-container {
+        background: #130f2e;
+        border-top-color: #231d4d;
+    }
+    .purchase-summary-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+        overflow: hidden;
+    }
+    .dark-theme .purchase-summary-card {
+        background: #171338;
+        border-color: #2b245c;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .purchase-summary-card .summary-header {
+        padding: 12px 18px;
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 13.5px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .purchase-summary-card .summary-body {
+        padding: 18px;
+    }
+    .purchase-summary-card .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+    .purchase-summary-card .summary-row label {
+        font-weight: 700;
+        font-size: 13px;
+        color: #334155;
+        margin-bottom: 0;
+    }
+    .dark-theme .purchase-summary-card .summary-row label {
+        color: #cbd5e1;
+    }
+    .purchase-summary-card .summary-row .form-control {
+        width: 175px;
+        height: 38px;
+        border-radius: 8px !important;
+        border: 1px solid #cbd5e1 !important;
+        font-weight: 700 !important;
+        font-size: 14px !important;
+        text-align: right;
+    }
+    .purchase-summary-card .summary-row .select2-container {
+        width: 175px !important;
+    }
+    .purchase-summary-card .due-row {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-top: 8px;
+        margin-bottom: 0;
+    }
+    .dark-theme .purchase-summary-card .due-row {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.3);
+    }
 </style>
 @endpush
 
@@ -314,25 +387,25 @@
                             </div>
 
                             {{-- RIGHT ALIGNED FINANCIAL BILLING SUMMARY --}}
-                            <div class="p-3 bg-light border-top">
+                            <div class="purchase-billing-container">
                                 <div class="row justify-content-end">
                                     <div class="col-lg-5 col-md-7 col-sm-12">
-                                        <div class="card shadow-sm border" style="border-radius: 10px; background: #ffffff;">
-                                            <div class="card-header py-2 px-3 bg-white border-bottom font-weight-bold text-dark" style="font-size: 14px;">
-                                                <i class="feather icon-credit-card mr-1 text-primary"></i> {{ __('Billing & Payment Summary') }}
+                                        <div class="purchase-summary-card">
+                                            <div class="summary-header">
+                                                <i class="feather icon-credit-card"></i> {{ __('Billing & Payment Summary') }}
                                             </div>
-                                            <div class="card-body p-3">
+                                            <div class="summary-body">
                                                 {{-- Grand Total --}}
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <label class="font-weight-bold text-dark mb-0">{{ __('Grand Total') }}:</label>
-                                                    <input type="number" step="any" style="width: 180px;" name="estimated_amount" value="0" class="form-control font-weight-bold text-right" readonly>
+                                                <div class="summary-row">
+                                                    <label>{{ __('Grand Total') }}:</label>
+                                                    <input type="number" step="any" name="estimated_amount" value="0" class="form-control" readonly>
                                                 </div>
 
                                                 {{-- Discount --}}
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <label class="font-weight-bold text-dark mb-0">{{ __('Discount') }}:</label>
-                                                    <div style="width: 180px;">
-                                                        <input type="text" name="discount_input" class="form-control discount_input text-right" placeholder="10 or 10%">
+                                                <div class="summary-row">
+                                                    <label>{{ __('Discount') }}:</label>
+                                                    <div>
+                                                        <input type="text" name="discount_input" class="form-control discount_input" placeholder="10 or 10%">
                                                         <input type="hidden" name="discount" class="discount_percent">
                                                         <input type="hidden" name="discount_amount" class="discount_amount">
                                                     </div>
@@ -340,10 +413,10 @@
 
                                                 {{-- VAT --}}
                                                 @if (is_vat_enabled())
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <label class="font-weight-bold text-dark mb-0">{{ __('VAT') }}:</label>
-                                                    <div style="width: 180px;">
-                                                        <input type="text" name="vat_input" class="form-control vat_input text-right" placeholder="5 or 5%">
+                                                <div class="summary-row">
+                                                    <label>{{ __('VAT') }}:</label>
+                                                    <div>
+                                                        <input type="text" name="vat_input" class="form-control vat_input" placeholder="5 or 5%">
                                                         <input type="hidden" name="vat_percent" class="vat_percent">
                                                         <input type="hidden" name="vat_amount" class="vat_amount">
                                                     </div>
@@ -355,15 +428,15 @@
                                                 @endif
 
                                                 {{-- Payable Amount --}}
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <label class="font-weight-bold text-dark mb-0">{{ __('Payable Amount') }}:</label>
-                                                    <input type="number" step="any" style="width: 180px;" name="total_amount" min="0" value="0" class="form-control total_amount font-weight-bold bg-light text-right" readonly>
+                                                <div class="summary-row">
+                                                    <label>{{ __('Payable Amount') }}:</label>
+                                                    <input type="number" step="any" name="total_amount" min="0" value="0" class="form-control total_amount bg-light" readonly>
                                                 </div>
 
                                                 {{-- Bank Account --}}
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <label class="font-weight-bold text-dark mb-0">{{ __('Bank Account') }}:</label>
-                                                    <div style="width: 180px;">
+                                                <div class="summary-row">
+                                                    <label>{{ __('Bank Account') }}:</label>
+                                                    <div>
                                                         <select class="select2 form-control" name="bank_id" required>
                                                             @foreach ($bank_accounts as $bank_account)
                                                                 <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
@@ -373,15 +446,15 @@
                                                 </div>
 
                                                 {{-- Paid Amount --}}
-                                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                                    <label class="font-weight-bold text-dark mb-0">{{ __('Paid Amount') }}:</label>
-                                                    <input type="number" step="any" style="width: 180px;" name="paid_amount" min="0" value="0" class="form-control paid_amount font-weight-bold text-right" required>
+                                                <div class="summary-row">
+                                                    <label>{{ __('Paid Amount') }}:</label>
+                                                    <input type="number" step="any" name="paid_amount" min="0" value="0" class="form-control paid_amount" required>
                                                 </div>
 
                                                 {{-- Due Amount --}}
-                                                <div class="d-flex justify-content-between align-items-center p-2 rounded due_amount" style="background: #fee2e2;">
-                                                    <label class="font-weight-bold text-danger mb-0">{{ __('Due Amount') }}:</label>
-                                                    <input type="number" step="any" style="width: 180px;" name="due_amount" min="0" value="0" class="form-control due_amount font-weight-bold text-danger text-right" readonly>
+                                                <div class="summary-row due-row due_amount">
+                                                    <label class="text-danger font-weight-bold">{{ __('Due Amount') }}:</label>
+                                                    <input type="number" step="any" name="due_amount" min="0" value="0" class="form-control due_amount text-danger font-weight-bold" readonly>
                                                 </div>
                                             </div>
                                         </div>
@@ -530,25 +603,25 @@
                         </div>
 
                         {{-- RIGHT ALIGNED FINANCIAL BILLING SUMMARY --}}
-                        <div class="p-3 bg-light border-top">
+                        <div class="purchase-billing-container">
                             <div class="row justify-content-end">
                                 <div class="col-lg-5 col-md-7 col-sm-12">
-                                    <div class="card shadow-sm border" style="border-radius: 10px; background: #ffffff;">
-                                        <div class="card-header py-2 px-3 bg-white border-bottom font-weight-bold text-dark" style="font-size: 14px;">
-                                            <i class="feather icon-credit-card mr-1 text-primary"></i> {{ __('Billing & Payment Summary') }}
+                                    <div class="purchase-summary-card">
+                                        <div class="summary-header">
+                                            <i class="feather icon-credit-card"></i> {{ __('Billing & Payment Summary') }}
                                         </div>
-                                        <div class="card-body p-3">
+                                        <div class="summary-body">
                                             {{-- Grand Total --}}
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <label class="font-weight-bold text-dark mb-0">{{ __('Grand Total') }}:</label>
-                                                <input type="number" step="any" style="width: 180px;" name="estimated_amount" value="0" class="form-control font-weight-bold text-right" readonly>
+                                            <div class="summary-row">
+                                                <label>{{ __('Grand Total') }}:</label>
+                                                <input type="number" step="any" name="estimated_amount" value="0" class="form-control" readonly>
                                             </div>
 
                                             {{-- Discount --}}
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <label class="font-weight-bold text-dark mb-0">{{ __('Discount') }}:</label>
-                                                <div style="width: 180px;">
-                                                    <input type="text" name="discount_input" class="form-control discount_input text-right" placeholder="10 or 10%">
+                                            <div class="summary-row">
+                                                <label>{{ __('Discount') }}:</label>
+                                                <div>
+                                                    <input type="text" name="discount_input" class="form-control discount_input" placeholder="10 or 10%">
                                                     <input type="hidden" name="discount" class="discount_percent">
                                                     <input type="hidden" name="discount_amount" class="discount_amount">
                                                 </div>
@@ -556,10 +629,10 @@
 
                                             {{-- VAT --}}
                                             @if (is_vat_enabled())
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <label class="font-weight-bold text-dark mb-0">{{ __('VAT') }}:</label>
-                                                <div style="width: 180px;">
-                                                    <input type="text" name="vat_input" class="form-control vat_input text-right" placeholder="5 or 5%">
+                                            <div class="summary-row">
+                                                <label>{{ __('VAT') }}:</label>
+                                                <div>
+                                                    <input type="text" name="vat_input" class="form-control vat_input" placeholder="5 or 5%">
                                                     <input type="hidden" name="vat_percent" class="vat_percent">
                                                     <input type="hidden" name="vat_amount" class="vat_amount">
                                                 </div>
@@ -571,15 +644,15 @@
                                             @endif
 
                                             {{-- Payable Amount --}}
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <label class="font-weight-bold text-dark mb-0">{{ __('Payable Amount') }}:</label>
-                                                <input type="number" step="any" style="width: 180px;" name="total_amount" min="0" value="0" class="form-control total_amount font-weight-bold bg-light text-right" readonly>
+                                            <div class="summary-row">
+                                                <label>{{ __('Payable Amount') }}:</label>
+                                                <input type="number" step="any" name="total_amount" min="0" value="0" class="form-control total_amount bg-light" readonly>
                                             </div>
 
                                             {{-- Bank Account --}}
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <label class="font-weight-bold text-dark mb-0">{{ __('Bank Account') }}:</label>
-                                                <div style="width: 180px;">
+                                            <div class="summary-row">
+                                                <label>{{ __('Bank Account') }}:</label>
+                                                <div>
                                                     <select class="select2 form-control" name="bank_id" required>
                                                         @foreach ($bank_accounts as $bank_account)
                                                             <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
@@ -589,15 +662,15 @@
                                             </div>
 
                                             {{-- Paid Amount --}}
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <label class="font-weight-bold text-dark mb-0">{{ __('Paid Amount') }}:</label>
-                                                <input type="number" step="any" style="width: 180px;" name="paid_amount" min="0" value="0" class="form-control paid_amount font-weight-bold text-right" required>
+                                            <div class="summary-row">
+                                                <label>{{ __('Paid Amount') }}:</label>
+                                                <input type="number" step="any" name="paid_amount" min="0" value="0" class="form-control paid_amount" required>
                                             </div>
 
                                             {{-- Due Amount --}}
-                                            <div class="d-flex justify-content-between align-items-center p-2 rounded due_amount" style="background: #fee2e2;">
-                                                <label class="font-weight-bold text-danger mb-0">{{ __('Due Amount') }}:</label>
-                                                <input type="number" step="any" style="width: 180px;" name="due_amount" min="0" value="0" class="form-control due_amount font-weight-bold text-danger text-right" readonly>
+                                            <div class="summary-row due-row due_amount">
+                                                <label class="text-danger font-weight-bold">{{ __('Due Amount') }}:</label>
+                                                <input type="number" step="any" name="due_amount" min="0" value="0" class="form-control due_amount text-danger font-weight-bold" readonly>
                                             </div>
                                         </div>
                                     </div>
