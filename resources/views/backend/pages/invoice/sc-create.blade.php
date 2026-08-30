@@ -3947,7 +3947,7 @@
                                                     <i class="fa-solid fa-clock mr-1"></i> {{ __('Pre-Order') }}
                                                 </button>
                                                 @endif
-                                                <button type="button" class="btn-pos-action btn-full-paid full_pay_btn" title="Shortcut: F8">
+                                                <button type="button" class="btn-pos-action btn-full-paid full_pay_btn d-none" title="Shortcut: F8" style="display: none !important;">
                                                     <i class="fa-solid fa-circle-check mr-1"></i> {{ __('Full Paid') }} (F8)
                                                 </button>
                                                 <button type="button" class="btn-pos-action btn-full-due full_due_btn" title="Shortcut: F9">
@@ -4624,7 +4624,7 @@
                                                      <i class="fa-solid fa-clock mr-1"></i> {{ __('Pre-Order') }}
                                                  </button>
                                                  @endif
-                                                 <button type="button" class="btn-pos-action btn-full-paid full_pay_btn" title="Shortcut: F8">
+                                                 <button type="button" class="btn-pos-action btn-full-paid full_pay_btn d-none" title="Shortcut: F8" style="display: none !important;">
                                                      <i class="fa-solid fa-circle-check mr-1"></i> {{ __('Full Paid') }} (F8)
                                                  </button>
                                                  <button type="button" class="btn-pos-action btn-full-due full_due_btn" title="Shortcut: F9">
