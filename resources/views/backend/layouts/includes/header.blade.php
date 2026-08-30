@@ -572,55 +572,72 @@
         text-decoration: underline !important;
     }
 
-    /* POS Topbar Live Financial Summary Cards */
+    /* POS Topbar Live Financial Summary Cards (Large Executive Style) */
     .topbar-pos-summary {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
     }
     .topbar-pos-card {
-        padding: 4px 10px;
-        border-radius: 8px;
+        padding: 5px 12px;
+        border-radius: 10px;
         color: #ffffff;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        height: 32px;
-        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        gap: 8px;
+        height: 42px;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
         white-space: nowrap;
         cursor: default;
+        border: 1px solid rgba(255, 255, 255, 0.2);
     }
     .topbar-pos-card:hover {
-        transform: translateY(-1px);
+        transform: translateY(-2px);
     }
     .topbar-pos-card.card-items {
-        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-        box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25);
+        background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
     }
     .topbar-pos-card.card-gross {
         background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
     }
     .topbar-pos-card.card-disc {
         background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%);
-        box-shadow: 0 2px 6px rgba(255, 107, 0, 0.25);
+        box-shadow: 0 4px 12px rgba(255, 107, 0, 0.35);
     }
     .topbar-pos-card.card-net {
         background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
-        box-shadow: 0 3px 8px rgba(124, 58, 237, 0.35);
+        box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45);
+        padding: 5px 16px;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+    }
+    .topbar-pos-card .card-icon {
+        font-size: 15px;
+        opacity: 0.9;
+    }
+    .topbar-pos-card .card-info-col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1;
     }
     .topbar-pos-card .card-label {
-        font-size: 8px;
+        font-size: 8.5px;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.4px;
         opacity: 0.85;
-        line-height: 1;
+        margin-bottom: 2px;
     }
     .topbar-pos-card .card-val {
-        font-size: 13px;
+        font-size: 16px;
         font-weight: 900;
         line-height: 1;
+        letter-spacing: -0.2px;
+    }
+    .topbar-pos-card.card-net .card-val {
+        font-size: 18px;
     }
 </style>
 
@@ -662,21 +679,40 @@
         {{-- Center: POS Summary Cards (on POS screen) OR Auto-Sliding Ticker (on other screens) --}}
         @if (request()->routeIs('invoice.create') || request()->routeIs('invoice.exchange') || request()->routeIs('inv.edit') || request()->is('*invoice/create*') || request()->is('*invoice/exchange*'))
             <div class="topbar-pos-summary d-none d-md-flex">
+                <!-- ITEMS -->
                 <div class="topbar-pos-card card-items" title="{{ __('Total Items') }}">
-                    <span class="card-label">{{ __('ITEMS') }}</span>
-                    <span class="card-val"># <span class="total_item">0</span></span>
+                    <span class="card-icon"><i class="fa fa-shopping-basket"></i></span>
+                    <div class="card-info-col">
+                        <span class="card-label">{{ __('ITEMS') }}</span>
+                        <span class="card-val"># <span class="total_item">0</span></span>
+                    </div>
                 </div>
+
+                <!-- SUB TOTAL -->
                 <div class="topbar-pos-card card-gross" title="{{ __('Sub Total') }}">
-                    <span class="card-label">{{ __('SUB TOTAL') }}</span>
-                    <span class="card-val"><span class="sub_total">0.00</span></span>
+                    <span class="card-icon"><i class="fa fa-receipt"></i></span>
+                    <div class="card-info-col">
+                        <span class="card-label">{{ __('SUB TOTAL') }}</span>
+                        <span class="card-val"><span class="sub_total">0.00</span></span>
+                    </div>
                 </div>
+
+                <!-- DISCOUNT -->
                 <div class="topbar-pos-card card-disc" title="{{ __('Discount') }}">
-                    <span class="card-label">{{ __('DISCOUNT') }}</span>
-                    <span class="card-val"><span class="discount_amount_display">0.00</span></span>
+                    <span class="card-icon"><i class="fa fa-tags"></i></span>
+                    <div class="card-info-col">
+                        <span class="card-label">{{ __('DISCOUNT') }}</span>
+                        <span class="card-val"><span class="discount_amount_display">0.00</span></span>
+                    </div>
                 </div>
+
+                <!-- NET PAYABLE -->
                 <div class="topbar-pos-card card-net" title="{{ __('Net Payable') }}">
-                    <span class="card-label">{{ __('NET PAYABLE') }}</span>
-                    <span class="card-val"><span class="payable_amount">0.00</span> <small style="font-size: 9.5px;">Tk</small></span>
+                    <span class="card-icon"><i class="fa fa-circle-check"></i></span>
+                    <div class="card-info-col">
+                        <span class="card-label">{{ __('NET PAYABLE') }}</span>
+                        <span class="card-val"><span class="payable_amount">0.00</span> <small style="font-size: 11px; font-weight: 700;">Tk</small></span>
+                    </div>
                 </div>
             </div>
         @else
