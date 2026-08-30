@@ -4,17 +4,17 @@
 @push('css')
 <style>
     /* ==========================================================================
-       MODERN POS DASHBOARD (PIXEL-PERFECT DESKTOP & MOBILE RESPONSIVE CSS)
+       MODERN POS DASHBOARD (ORANGE / SLATE / EMERALD / GOLD - NO BLUE)
        ========================================================================== */
     :root {
         --dash-primary-orange: #FF6700;
         --dash-primary-orange-gradient: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%);
         --dash-navy: #1E293B;
-        --dash-navy-gradient: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+        --dash-navy-gradient: linear-gradient(135deg, #0F172A 0%, #334155 100%);
         --dash-teal: #0D9488;
         --dash-teal-gradient: linear-gradient(135deg, #0D9488 0%, #10B981 100%);
-        --dash-blue: #2563EB;
-        --dash-blue-gradient: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
+        --dash-purple: #7C3AED;
+        --dash-purple-gradient: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%);
         --dash-card-bg: #ffffff;
         --dash-card-border: #e2e8f0;
         --dash-text-dark: #0f172a;
@@ -116,124 +116,7 @@
         padding: 1.25rem;
     }
 
-    /* Welcome Header */
-    .welcome-header-card {
-        background: var(--dash-card-bg);
-        border: 1px solid var(--dash-card-border);
-        border-radius: 14px;
-        padding: 1.25rem 1.5rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.02);
-    }
-
-    /* Dual-tier Hero KPI Cards */
-    .kpi-hero-card {
-        border-radius: 14px;
-        overflow: hidden;
-        border: 1px solid var(--dash-card-border);
-        background: var(--dash-card-bg);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-        margin-bottom: 1.5rem;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .kpi-hero-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-    }
-    .kpi-hero-top {
-        padding: 1rem 1.25rem;
-        color: #ffffff !important;
-    }
-    .kpi-hero-top.orange { 
-        background: #FF6700 !important; 
-        background: -webkit-linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important; 
-        background: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important; 
-        color: #ffffff !important;
-    }
-    .kpi-hero-top.navy { 
-        background: #1E293B !important; 
-        background: -webkit-linear-gradient(135deg, #1E293B 0%, #334155 100%) !important; 
-        background: linear-gradient(135deg, #1E293B 0%, #334155 100%) !important; 
-        color: #ffffff !important;
-    }
-    .kpi-hero-top.teal { 
-        background: #0D9488 !important; 
-        background: -webkit-linear-gradient(135deg, #0D9488 0%, #10B981 100%) !important; 
-        background: linear-gradient(135deg, #0D9488 0%, #10B981 100%) !important; 
-        color: #ffffff !important;
-    }
-    .kpi-hero-top.blue { 
-        background: #2563EB !important; 
-        background: -webkit-linear-gradient(135deg, #2563EB 0%, #3B82F6 100%) !important; 
-        background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%) !important; 
-        color: #ffffff !important;
-    }
-
-    .kpi-hero-top-label {
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #ffffff !important;
-        opacity: 0.95;
-    }
-    .kpi-hero-top-val {
-        font-size: 1.6rem;
-        font-weight: 900;
-        letter-spacing: -0.5px;
-        margin-top: 0.25rem;
-        line-height: 1.2;
-        color: #ffffff !important;
-    }
-    .kpi-hero-badge {
-        font-size: 0.65rem;
-        font-weight: 800;
-        padding: 0.2rem 0.55rem;
-        border-radius: 20px;
-        background: rgba(255, 255, 255, 0.25);
-        color: #ffffff;
-        backdrop-filter: blur(4px);
-    }
-
-    .kpi-hero-bottom {
-        padding: 1rem 1.25rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: var(--dash-card-bg);
-    }
-    .kpi-hero-bottom-label {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: var(--dash-text-muted);
-        text-transform: uppercase;
-    }
-    .kpi-hero-bottom-val {
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--dash-text-dark);
-        margin-top: 0.15rem;
-    }
-    .kpi-hero-link-btn {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s ease;
-        text-decoration: none !important;
-    }
-    .kpi-hero-link-btn.orange { background: #fff5eb; color: var(--dash-primary-orange); }
-    .kpi-hero-link-btn.orange:hover { background: var(--dash-primary-orange); color: #fff; }
-    .kpi-hero-link-btn.navy { background: #f1f5f9; color: var(--dash-navy); }
-    .kpi-hero-link-btn.navy:hover { background: var(--dash-navy); color: #fff; }
-    .kpi-hero-link-btn.teal { background: #f0fdf4; color: var(--dash-teal); }
-    .kpi-hero-link-btn.teal:hover { background: var(--dash-teal); color: #fff; }
-    .kpi-hero-link-btn.blue { background: #eff6ff; color: var(--dash-blue); }
-    .kpi-hero-link-btn.blue:hover { background: var(--dash-blue); color: #fff; }
-
-    /* Ultra-Modern Hero Command Header */
+    /* Ultra-Modern Hero Command Header (HIGH-CONTRAST ORANGE ACCENT) */
     .hero-dash-header {
         background: var(--dash-card-bg);
         border: 1px solid var(--dash-card-border);
@@ -241,6 +124,7 @@
         box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
         margin-bottom: 1.5rem;
         overflow: hidden;
+        border-left: 5px solid #FF6700;
     }
     .hero-dash-top {
         padding: 1.25rem 1.5rem;
@@ -351,7 +235,7 @@
         box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
     }
 
-    /* Segmented Filter Pills */
+    /* Segmented Filter Pills (ORANGE THEME - NO BLUE) */
     .segmented-filter-nav {
         display: inline-flex;
         background: #e2e8f0;
@@ -374,13 +258,14 @@
         display: inline-block;
     }
     .segmented-filter-btn:hover {
-        color: #2563EB;
+        color: #FF6700;
         background: rgba(255, 255, 255, 0.5);
     }
     .segmented-filter-btn.active {
-        background: #2563EB !important;
+        background: #FF6700 !important;
+        background: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important;
         color: #ffffff !important;
-        box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+        box-shadow: 0 3px 10px rgba(255, 103, 0, 0.35);
     }
 
     /* Quick Action Button */
@@ -405,6 +290,113 @@
         transform: translateY(-1px);
         box-shadow: 0 6px 16px rgba(255, 103, 0, 0.35);
     }
+
+    /* Dual-tier Hero KPI Cards */
+    .kpi-hero-card {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--dash-card-border);
+        background: var(--dash-card-bg);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        margin-bottom: 1.5rem;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .kpi-hero-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    .kpi-hero-top {
+        padding: 1rem 1.25rem;
+        color: #ffffff !important;
+    }
+    .kpi-hero-top.orange { 
+        background: #FF6700 !important; 
+        background: -webkit-linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important; 
+        background: linear-gradient(135deg, #FF6700 0%, #FF8C38 100%) !important; 
+        color: #ffffff !important;
+    }
+    .kpi-hero-top.navy { 
+        background: #1E293B !important; 
+        background: -webkit-linear-gradient(135deg, #0F172A 0%, #334155 100%) !important; 
+        background: linear-gradient(135deg, #0F172A 0%, #334155 100%) !important; 
+        color: #ffffff !important;
+    }
+    .kpi-hero-top.teal { 
+        background: #0D9488 !important; 
+        background: -webkit-linear-gradient(135deg, #0D9488 0%, #10B981 100%) !important; 
+        background: linear-gradient(135deg, #0D9488 0%, #10B981 100%) !important; 
+        color: #ffffff !important;
+    }
+    .kpi-hero-top.purple { 
+        background: #7C3AED !important; 
+        background: -webkit-linear-gradient(135deg, #7C3AED 0%, #9333EA 100%) !important; 
+        background: linear-gradient(135deg, #7C3AED 0%, #9333EA 100%) !important; 
+        color: #ffffff !important;
+    }
+
+    .kpi-hero-top-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #ffffff !important;
+        opacity: 0.95;
+    }
+    .kpi-hero-top-val {
+        font-size: 1.6rem;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        margin-top: 0.25rem;
+        line-height: 1.2;
+        color: #ffffff !important;
+    }
+    .kpi-hero-badge {
+        font-size: 0.65rem;
+        font-weight: 800;
+        padding: 0.2rem 0.55rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.25);
+        color: #ffffff;
+        backdrop-filter: blur(4px);
+    }
+
+    .kpi-hero-bottom {
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--dash-card-bg);
+    }
+    .kpi-hero-bottom-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--dash-text-muted);
+        text-transform: uppercase;
+    }
+    .kpi-hero-bottom-val {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--dash-text-dark);
+        margin-top: 0.15rem;
+    }
+    .kpi-hero-link-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+    .kpi-hero-link-btn.orange { background: #fff5eb; color: var(--dash-primary-orange); }
+    .kpi-hero-link-btn.orange:hover { background: var(--dash-primary-orange); color: #fff; }
+    .kpi-hero-link-btn.navy { background: #f1f5f9; color: var(--dash-navy); }
+    .kpi-hero-link-btn.navy:hover { background: var(--dash-navy); color: #fff; }
+    .kpi-hero-link-btn.teal { background: #f0fdf4; color: var(--dash-teal); }
+    .kpi-hero-link-btn.teal:hover { background: var(--dash-teal); color: #fff; }
+    .kpi-hero-link-btn.purple { background: #faf5ff; color: var(--dash-purple); }
+    .kpi-hero-link-btn.purple:hover { background: var(--dash-purple); color: #fff; }
 
     /* Mini Stats Box */
     .mini-stat-box {
@@ -458,7 +450,7 @@
         flex-shrink: 0;
     }
 
-    /* Status Pills */
+    /* Status Pills (NO BLUE) */
     .dash-pill {
         font-size: 0.65rem;
         font-weight: 800;
@@ -469,7 +461,8 @@
     .dash-pill-green { background: #dcfce7; color: #15803d; }
     .dash-pill-amber { background: #fef3c7; color: #b45309; }
     .dash-pill-rose { background: #ffe4e6; color: #be123c; }
-    .dash-pill-blue { background: #dbeafe; color: #1d4ed8; }
+    .dash-pill-orange { background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
+    .dash-pill-purple { background: #f3e8ff; color: #7e22ce; }
 
     /* Alert Banner */
     .dash-alert-strip {
@@ -485,6 +478,12 @@
         align-items: center;
         justify-content: space-between;
     }
+    .dark-theme .dash-alert-strip {
+        background: rgba(255, 103, 0, 0.1);
+        border-color: rgba(255, 103, 0, 0.2);
+        color: #fb923c;
+    }
+
     /* Summary & Operations 10-Grid Cards */
     .summary-op-card {
         display: flex;
@@ -518,14 +517,14 @@
     }
     .summary-op-icon.red { background: #fee2e2; color: #ef4444; }
     .summary-op-icon.rose { background: #ffe4e6; color: #f43f5e; }
-    .summary-op-icon.blue { background: #dbeafe; color: #2563eb; }
+    .summary-op-icon.orange { background: #fff7ed; color: #FF6700; }
     .summary-op-icon.green { background: #dcfce7; color: #16a34a; }
     .summary-op-icon.purple { background: #f3e8ff; color: #9333ea; }
     .summary-op-icon.indigo { background: #e0e7ff; color: #4f46e5; }
     .summary-op-icon.amber { background: #fef3c7; color: #d97706; }
     .summary-op-icon.fuchsia { background: #fae8ff; color: #c026d3; }
     .summary-op-icon.cyan { background: #cffafe; color: #0891b2; }
-    .summary-op-icon.sky { background: #e0f2fe; color: #0284c7; }
+    .summary-op-icon.slate { background: #f1f5f9; color: #334155; }
 
     .summary-op-label {
         font-size: 0.78rem;
@@ -545,7 +544,7 @@
     }
     .summary-op-card:hover .summary-op-arrow {
         transform: translateX(4px);
-        color: #2563eb;
+        color: #FF6700;
     }
 </style>
 @endpush
@@ -600,7 +599,7 @@
 
 <div class="pos-dash-wrapper">
 
-    {{-- ══ TOP HERO COMMAND HEADER ══ --}}
+    {{-- ══ TOP HERO COMMAND HEADER (ORANGE ACCENT / NO BLUE) ══ --}}
     <div class="hero-dash-header">
         {{-- Top Level: User Greeting & Quick Action Controls --}}
         <div class="hero-dash-top">
@@ -617,9 +616,9 @@
                         {{ __($greeting) }}, <span>{{ Auth::user()->name ?? __('Admin') }}</span>
                     </h3>
                     <div class="hero-subtitle">
-                        <span><i class="far fa-calendar-alt text-primary mr-1"></i> {{ date('l, d F Y') }}</span>
+                        <span><i class="far fa-calendar-alt text-warning mr-1"></i> {{ date('l, d F Y') }}</span>
                         @if(session('branch_name'))
-                            <span class="badge badge-pill badge-primary px-2.5 py-1" style="font-size: 0.72rem; font-weight: 800;">
+                            <span class="badge badge-pill badge-warning px-2.5 py-1" style="font-size: 0.72rem; font-weight: 800; background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5;">
                                 <i class="fas fa-code-branch mr-1"></i> {{ session('branch_name') }}
                             </span>
                         @endif
@@ -650,7 +649,7 @@
         <div class="hero-dash-bottom">
             <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
                 <span class="text-muted font-weight-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
-                    <i class="fas fa-filter text-primary mr-1"></i> {{ __('Filter Period:') }}
+                    <i class="fas fa-filter text-warning mr-1"></i> {{ __('Filter Period:') }}
                 </span>
                 <div class="segmented-filter-nav" id="filterNav">
                     <a href="#" class="segmented-filter-btn active" data-filter="Today">{{ __('Today') }}</a>
@@ -667,7 +666,7 @@
                     {{ __('Live Store Sync') }}
                 </span>
                 @if(!empty($low_stock_products) && count($low_stock_products) > 0)
-                    <a href="{{ route('report.stock') }}" class="d-flex align-items-center text-warning" style="text-decoration: none;">
+                    <a href="{{ route('report.stock') }}" class="d-flex align-items-center text-warning font-weight-bold" style="text-decoration: none;">
                         <i class="fas fa-triangle-exclamation mr-1.5"></i>
                         {{ count($low_stock_products) }} {{ __('Low Stock Items') }} →
                     </a>
@@ -687,7 +686,7 @@
         </div>
     @endif
 
-    {{-- ══ TOP 4 HERO DUAL-TIER KPI CARDS (MATCHING REFERENCE IMAGE) ══ --}}
+    {{-- ══ TOP 4 HERO DUAL-TIER KPI CARDS (NO BLUE) ══ --}}
     <div class="row">
         {{-- 1. Total Sales Card (Orange Accent) --}}
         <div class="col-xl-3 col-lg-6 col-md-6">
@@ -713,7 +712,7 @@
             </div>
         </div>
 
-        {{-- 2. Total Purchase Card (Navy / Slate Accent) --}}
+        {{-- 2. Total Purchase Card (Navy / Slate Charcoal Accent) --}}
         <div class="col-xl-3 col-lg-6 col-md-6">
             <div class="kpi-hero-card">
                 <div class="kpi-hero-top navy">
@@ -761,10 +760,10 @@
             </div>
         </div>
 
-        {{-- 4. Stock Valuation Card (Royal Blue Accent) --}}
+        {{-- 4. Stock Valuation Card (Royal Purple Accent - NO BLUE) --}}
         <div class="col-xl-3 col-lg-6 col-md-6">
             <div class="kpi-hero-card">
-                <div class="kpi-hero-top blue">
+                <div class="kpi-hero-top purple">
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="kpi-hero-top-label">{{ __('Stock Valuation') }}</span>
                         <span class="kpi-hero-badge"><i class="fas fa-warehouse mr-1"></i>{{ __('Asset') }}</span>
@@ -778,7 +777,7 @@
                         <div class="kpi-hero-bottom-label">{{ __('Sales Due / Receivable') }}</div>
                         <div class="kpi-hero-bottom-val text-danger">{{ $currency }} {{ number_format($total_sale_due, 0) }}</div>
                     </div>
-                    <a href="{{ route('report.stock') }}" class="kpi-hero-link-btn blue" title="{{ __('Stock Report') }}">
+                    <a href="{{ route('report.stock') }}" class="kpi-hero-link-btn purple" title="{{ __('Stock Report') }}">
                         <i class="fas fa-arrow-right"></i>
                     </a>
                 </div>
@@ -800,7 +799,7 @@
                     </div>
                     <div class="d-flex align-items-center" style="gap: 12px; font-size: 0.75rem; font-weight: 700;">
                         <span style="color: #FF6700;"><i class="fas fa-square mr-1"></i> {{ __('Total Sales') }}</span>
-                        <span style="color: #2563EB;"><i class="fas fa-square mr-1"></i> {{ __('Total Purchase') }}</span>
+                        <span style="color: #334155;"><i class="fas fa-square mr-1"></i> {{ __('Total Purchase') }}</span>
                     </div>
                 </div>
                 <div class="modern-card-body" style="height: 310px; position: relative;">
@@ -815,7 +814,7 @@
                 <div class="modern-card-header">
                     <div>
                         <h5 class="modern-card-title">
-                            <i class="fas fa-pie-chart text-primary"></i> {{ __('Overall Information') }}
+                            <i class="fas fa-pie-chart text-warning"></i> {{ __('Overall Information') }}
                         </h5>
                         <p class="modern-card-subtitle">{{ __('Real-time counter snapshot') }}</p>
                     </div>
@@ -824,7 +823,7 @@
                     {{-- 3 Mini Stat Boxes in a row --}}
                     <div class="row no-gutters mb-3" style="gap: 6px;">
                         <div class="col mini-stat-box">
-                            <i class="fas fa-truck text-primary mb-1"></i>
+                            <i class="fas fa-truck text-dark mb-1"></i>
                             <div class="mini-stat-title">{{ __('Suppliers') }}</div>
                             <div class="mini-stat-val">{{ $total_suppliers ?? 0 }}</div>
                         </div>
@@ -858,11 +857,11 @@
         <div class="modern-card-header">
             <div>
                 <h5 class="modern-card-title">
-                    <i class="fas fa-chart-pie text-primary"></i> {{ __('Summary & Operations') }}
+                    <i class="fas fa-chart-pie text-warning"></i> {{ __('Summary & Operations') }}
                 </h5>
                 <p class="modern-card-subtitle">{{ __('Comprehensive overview of sales, procurement, dues, and inventory valuation') }}</p>
             </div>
-            <span class="dash-pill dash-pill-blue"><i class="fas fa-sync-alt mr-1"></i> {{ __('Live Financials') }}</span>
+            <span class="dash-pill dash-pill-orange"><i class="fas fa-sync-alt mr-1"></i> {{ __('Live Financials') }}</span>
         </div>
         <div class="modern-card-body">
             <div class="row">
@@ -902,12 +901,12 @@
                 <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
                     <a href="{{ route('purchase.index') }}" class="summary-op-card">
                         <div class="d-flex align-items-center">
-                            <div class="summary-op-icon blue">
+                            <div class="summary-op-icon slate">
                                 <i class="fas fa-shopping-cart"></i>
                             </div>
                             <div>
                                 <div class="summary-op-label">{{ __('Total Purchase Amount') }}</div>
-                                <div class="summary-op-val text-primary">{{ $currency }} {{ number_format($total_pur_amount, 0) }}</div>
+                                <div class="summary-op-val text-dark">{{ $currency }} {{ number_format($total_pur_amount, 0) }}</div>
                             </div>
                         </div>
                         <i class="fas fa-chevron-right summary-op-arrow"></i>
@@ -1003,7 +1002,7 @@
                             </div>
                             <div>
                                 <div class="summary-op-label">{{ __('Total Products') }}</div>
-                                <div class="summary-op-val text-info">{{ number_format($total_product, 0) }}</div>
+                                <div class="summary-op-val text-dark">{{ number_format($total_product, 0) }}</div>
                             </div>
                         </div>
                         <i class="fas fa-chevron-right summary-op-arrow"></i>
@@ -1014,12 +1013,12 @@
                 <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
                     <a href="{{ route('customer.index') }}" class="summary-op-card">
                         <div class="d-flex align-items-center">
-                            <div class="summary-op-icon sky">
+                            <div class="summary-op-icon orange">
                                 <i class="fas fa-users"></i>
                             </div>
                             <div>
                                 <div class="summary-op-label">{{ __('Total Active Customers') }}</div>
-                                <div class="summary-op-val text-primary">{{ number_format($total_customer, 0) }}</div>
+                                <div class="summary-op-val" style="color: #FF6700;">{{ number_format($total_customer, 0) }}</div>
                             </div>
                         </div>
                         <i class="fas fa-chevron-right summary-op-arrow"></i>
@@ -1038,7 +1037,7 @@
                     <h5 class="modern-card-title">
                         <i class="fas fa-fire text-danger"></i> {{ __('Top Selling Products') }}
                     </h5>
-                    <a href="{{ route('product.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
+                    <a href="{{ route('product.index') }}" class="small font-weight-bold text-dark">{{ __('View All') }}</a>
                 </div>
                 <div class="modern-card-body">
                     @forelse($top_selling_products->take(5) as $item)
@@ -1074,7 +1073,7 @@
                     <h5 class="modern-card-title">
                         <i class="fas fa-triangle-exclamation text-warning"></i> {{ __('Low Stock Alert') }}
                     </h5>
-                    <a href="{{ route('report.stock') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
+                    <a href="{{ route('report.stock') }}" class="small font-weight-bold text-dark">{{ __('View All') }}</a>
                 </div>
                 <div class="modern-card-body">
                     @forelse($low_stock_products ?? [] as $product)
@@ -1111,15 +1110,15 @@
             <div class="modern-card h-100 mb-0">
                 <div class="modern-card-header">
                     <h5 class="modern-card-title">
-                        <i class="fas fa-history text-primary"></i> {{ __('Recent Sales') }}
+                        <i class="fas fa-history text-warning"></i> {{ __('Recent Sales') }}
                     </h5>
-                    <a href="{{ route('invoice.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
+                    <a href="{{ route('invoice.index') }}" class="small font-weight-bold text-dark">{{ __('View All') }}</a>
                 </div>
                 <div class="modern-card-body">
                     @forelse($recent_invoices ?? [] as $inv)
                         <div class="dash-list-item">
                             <div class="d-flex align-items-center overflow-hidden mr-2">
-                                <div class="dash-thumb mr-2 text-primary font-weight-bold" style="background: #eff6ff;">
+                                <div class="dash-thumb mr-2 font-weight-bold" style="background: #fff7ed; color: #FF6700;">
                                     {{ strtoupper(substr($inv->customer?->name ?? 'W', 0, 1)) }}
                                 </div>
                                 <div class="text-truncate">
@@ -1168,11 +1167,11 @@
                 <div class="modern-card-header">
                     <div>
                         <h5 class="modern-card-title">
-                            <i class="fas fa-receipt text-primary"></i> {{ __('Recent Transactions') }}
+                            <i class="fas fa-receipt text-warning"></i> {{ __('Recent Transactions') }}
                         </h5>
                         <p class="modern-card-subtitle">{{ __('Latest completed customer purchases') }}</p>
                     </div>
-                    <a href="{{ route('invoice.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
+                    <a href="{{ route('invoice.index') }}" class="small font-weight-bold text-dark">{{ __('View All') }}</a>
                 </div>
                 <div class="modern-card-body p-0">
                     <div class="table-responsive">
@@ -1189,7 +1188,7 @@
                                 @forelse($recent_invoices ?? [] as $inv)
                                     <tr>
                                         <td class="py-2.5 px-3">
-                                            <a href="{{ route('invoice.show', $inv->id) }}" class="font-weight-bold text-primary">{{ $inv->invoice_no }}</a>
+                                            <a href="{{ route('invoice.show', $inv->id) }}" class="font-weight-bold text-dark">{{ $inv->invoice_no }}</a>
                                             <div class="text-muted" style="font-size: 0.68rem;">{{ date('d M Y', strtotime($inv->date)) }}</div>
                                         </td>
                                         <td class="py-2.5 px-3 font-weight-bold">
@@ -1227,7 +1226,7 @@
                     <h5 class="modern-card-title">
                         <i class="fas fa-crown text-warning"></i> {{ __('Top Customers') }}
                     </h5>
-                    <a href="{{ route('customer.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
+                    <a href="{{ route('customer.index') }}" class="small font-weight-bold text-dark">{{ __('View All') }}</a>
                 </div>
                 <div class="modern-card-body">
                     @forelse($top_customers ?? [] as $custItem)
@@ -1248,7 +1247,7 @@
                                 </div>
                             </div>
                             <div class="text-right flex-shrink-0">
-                                <span class="dash-pill dash-pill-blue">{{ $ordersCount }} Orders</span>
+                                <span class="dash-pill dash-pill-orange">{{ $ordersCount }} Orders</span>
                             </div>
                         </div>
                     @empty
@@ -1263,19 +1262,19 @@
             <div class="modern-card h-100 mb-0">
                 <div class="modern-card-header">
                     <h5 class="modern-card-title">
-                        <i class="fas fa-tags text-info"></i> {{ __('Top Categories') }}
+                        <i class="fas fa-tags text-warning"></i> {{ __('Top Categories') }}
                     </h5>
-                    <a href="{{ route('category.index') }}" class="small font-weight-bold text-primary">{{ __('View All') }}</a>
+                    <a href="{{ route('category.index') }}" class="small font-weight-bold text-dark">{{ __('View All') }}</a>
                 </div>
                 <div class="modern-card-body">
                     @forelse($top_categories ?? [] as $cat)
                         <div class="p-2 mb-2 rounded bg-light border" style="border-color: var(--dash-card-border) !important;">
                             <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.78rem; font-weight: 700;">
                                 <span class="text-truncate mr-2">{{ $cat->name }}</span>
-                                <span class="text-primary font-weight-bold">{{ $cat->products_count }} items</span>
+                                <span class="text-warning font-weight-bold">{{ $cat->products_count }} items</span>
                             </div>
                             <div class="progress" style="height: 5px; border-radius: 5px;">
-                                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ min(100, max(15, $cat->products_count * 4)) }}%"></div>
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: {{ min(100, max(15, $cat->products_count * 4)) }}%"></div>
                             </div>
                         </div>
                     @empty
@@ -1317,7 +1316,7 @@
                             </a>
                         </div>
                         <div class="col">
-                            <a href="{{ route('return.sale') }}" class="btn btn-block p-3 text-center rounded border" style="background: #eff6ff; border-color: #dbeafe; color: #1d4ed8; text-decoration: none;">
+                            <a href="{{ route('return.sale') }}" class="btn btn-block p-3 text-center rounded border" style="background: #f8fafc; border-color: #e2e8f0; color: #334155; text-decoration: none;">
                                 <i class="fas fa-undo fa-lg mb-1 d-block"></i>
                                 <span style="font-size: 0.72rem; font-weight: 800;">{{ __('Sale Returns') }}</span>
                             </a>
@@ -1333,7 +1332,7 @@
     <div class="modern-card">
         <div class="modern-card-header">
             <h5 class="modern-card-title">
-                <i class="fas fa-globe text-primary"></i> {{ __('Online Order Summary') }}
+                <i class="fas fa-globe text-warning"></i> {{ __('Online Order Summary') }}
             </h5>
         </div>
         <div class="modern-card-body">
@@ -1351,7 +1350,7 @@
                     </div>
                 </div>
                 <div class="col-6 col-md-3 col-lg mb-2">
-                    <div class="p-2 rounded border" style="background: #eff6ff; color: #1d4ed8;">
+                    <div class="p-2 rounded border" style="background: #f8fafc; color: #334155;">
                         <div class="text-uppercase font-weight-bold" style="font-size: 0.65rem;">{{ __('Shipped') }}</div>
                         <div class="font-weight-bold" style="font-size: 1.1rem;">{{ $shipped_orders_count }}</div>
                     </div>
@@ -1399,7 +1398,7 @@
         const monthlyPurchasesData = @json($monthly_purchases ?? array_fill(0, 12, 0));
         const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-        // 1. Dual Bar Chart (Sales & Purchase Performance)
+        // 1. Dual Bar Chart (Sales & Purchase Performance - Orange vs Slate Charcoal - NO BLUE)
         const spCanvas = document.getElementById('salesPurchaseChart');
         if (spCanvas) {
             new Chart(spCanvas.getContext('2d'), {
@@ -1418,7 +1417,7 @@
                         {
                             label: 'Purchase Cost',
                             data: monthlyPurchasesData,
-                            backgroundColor: '#2563EB',
+                            backgroundColor: '#334155',
                             borderRadius: 6,
                             barPercentage: 0.6,
                             categoryPercentage: 0.7

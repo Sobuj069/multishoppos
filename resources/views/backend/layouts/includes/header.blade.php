@@ -1,6 +1,6 @@
 <style>
     /* ==========================================================================
-       MODERN TOP NAVBAR HEADER STYLES (STANDALONE CLEAN & RESPONSIVE)
+       MODERN TOP NAVBAR HEADER STYLES (ORANGE / SLATE / EMERALD - NO BLUE)
        ========================================================================== */
     .app-topbar {
         height: 64px;
@@ -50,15 +50,15 @@
         color: #94a3b8;
     }
     .topbar-icon-btn:hover {
-        background: #eff6ff;
-        color: #2563eb;
-        border-color: #bfdbfe;
+        background: #fff7ed;
+        color: #FF6700;
+        border-color: #ffedd5;
         transform: translateY(-1px);
     }
     .dark-theme .topbar-icon-btn:hover {
         background: #1e293b;
-        color: #60a5fa;
-        border-color: #3b82f6;
+        color: #FF6700;
+        border-color: #FF6700;
     }
 
     /* Topbar Group Capsule */
@@ -121,13 +121,13 @@
         transition: all 0.2s ease;
     }
     .topbar-lang-link.active {
-        background: #ffffff;
-        color: #2563eb;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        background: #FF6700;
+        color: #ffffff !important;
+        box-shadow: 0 1px 4px rgba(255, 103, 0, 0.3);
     }
     .dark-theme .topbar-lang-link.active {
-        background: #0f172a;
-        color: #60a5fa;
+        background: #FF6700;
+        color: #ffffff !important;
     }
 
     /* WhatsApp Button */
@@ -200,8 +200,8 @@
     }
     .topbar-profile-trigger:hover {
         background: #ffffff;
-        border-color: #2563eb;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        border-color: #FF6700;
+        box-shadow: 0 4px 12px rgba(255, 103, 0, 0.15);
     }
     .topbar-profile-avatar {
         width: 34px;
@@ -245,7 +245,7 @@
             <button id="full-hide-toggle" class="topbar-icon-btn" title="{{ __('Full Width View') }}">
                 <i class="fas fa-eye-slash"></i>
             </button>
-            <span class="d-none d-md-inline-block badge badge-light border ml-2 px-2.5 py-1.5" style="font-size: 0.75rem; font-weight: 800; color: #FF6700; border-color: #ffedd5 !important; background: #fff7ed;">
+            <span class="d-none d-md-inline-block badge border ml-2 px-2.5 py-1.5" style="font-size: 0.75rem; font-weight: 800; color: #FF6700; border-color: #ffedd5 !important; background: #fff7ed;">
                 <i class="fas fa-store mr-1"></i> {{ get_setting('com_name') ?: 'MultiShop POS' }}
             </span>
         </div>
@@ -293,7 +293,7 @@
                 <form method="POST" action="{{ route('switch.branch') }}" id="branchForm" class="m-0">
                     @csrf
                     <div class="topbar-branch-box">
-                        <i class="fas fa-code-branch text-primary"></i>
+                        <i class="fas fa-code-branch text-warning"></i>
                         <select name="branch_id" onchange="this.form.submit()" class="topbar-branch-select">
                             @foreach (App\Models\Branch::all() as $branch)
                                 <option value="{{ $branch->id }}" {{ session('branch_filter_id') == $branch->id ? 'selected' : '' }}>{{ $branch->name }}</option>
@@ -303,7 +303,7 @@
                 </form>
                 @else
                 <div class="topbar-branch-box">
-                    <i class="fas fa-code-branch text-primary"></i>
+                    <i class="fas fa-code-branch text-warning"></i>
                     <span>{{ auth()->user()->branch->name ?? __('Main Branch') }}</span>
                 </div>
                 @endif
@@ -331,14 +331,14 @@
                         <div class="overflow-hidden">
                             <div class="font-weight-bold text-dark text-truncate" style="font-size: 0.85rem;">{{ Auth::user()->name }}</div>
                             <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ Auth::user()->email }}</div>
-                            <span class="badge badge-pill badge-primary mt-1" style="font-size: 0.62rem;">{{ Auth::user()->role->name ?? __('Admin') }}</span>
+                            <span class="badge badge-pill badge-warning mt-1" style="font-size: 0.62rem; background: #fff7ed; color: #FF6700; border: 1px solid #ffedd5;">{{ Auth::user()->role->name ?? __('Admin') }}</span>
                         </div>
                     </div>
 
                     <div class="p-2">
                         @if (env('APP_MODE') != 'demo')
                         <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-dark font-weight-bold" style="font-size: 0.8rem; gap: 8px;">
-                            <i class="far fa-user text-primary" style="width: 16px;"></i> {{ __('My Profile') }}
+                            <i class="far fa-user text-warning" style="width: 16px;"></i> {{ __('My Profile') }}
                         </a>
                         @endif
                         <div class="dropdown-divider my-1"></div>
