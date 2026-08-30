@@ -23,7 +23,7 @@ class BotManController extends Controller
 
         // Basic Greeting
         $botman->hears('hi|hello|হ্যালো|hey', function (BotMan $bot) {
-            $bot->reply('হ্যালো! আমি Fast-IT চ্যাটবট। আমাকে "menu" লিখে মেসেজ দিন।');
+            $bot->reply('হ্যালো! আমি SMCloudIT এআই চ্যাটবট। আমাকে "menu" লিখে মেসেজ দিন।');
         });
 
         // Interactive Menu

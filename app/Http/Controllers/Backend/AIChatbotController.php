@@ -18,42 +18,79 @@ class AIChatbotController extends Controller
 
     public function chat(Request $request)
     {
-        $message = $request->input('message');
+        $message = trim($request->input('message', ''));
+        if (empty($message)) {
+            return response()->json(['success' => false, 'reply' => 'দয়া করে একটি প্রশ্ন বা কমান্ড লিখুন।']);
+        }
+
         $history = Session::get('chat_history', []);
 
-        // Dynamic Data Fetching for Specific Product
-        $specificProductInfo = "";
-        if (strlen($message) > 3) {
-            $product = \App\Models\Product::where('name', 'LIKE', '%' . $message . '%')->first();
+        // 1. Dynamic Data Fetching for Specific Product / Customer / Supplier / Invoice
+        $specificEntityInfo = "";
+        if (mb_strlen($message) >= 3) {
+            // Check Product
+            $product = \App\Models\Product::where('name', 'LIKE', '%' . $message . '%')
+                ->orWhere('barcode', 'LIKE', '%' . $message . '%')
+                ->first();
             if ($product) {
-                $specificProductInfo = "\nDetailed Info for '{$product->name}': Stock: {$product->main_qty}, Price: {$product->price}, Purchase Price: {$product->purchase_price}.\n";
+                $racks = $product->racks->pluck('name')->implode(', ') ?: 'None';
+                $specificEntityInfo .= "\n[MATCHED PRODUCT]: Name: '{$product->name}', Stock: {$product->main_qty}, Price: {$product->price} BDT, Purchase Cost: {$product->purchase_price} BDT, Barcode: {$product->barcode}, Rack: {$racks}.\n";
+            }
+
+            // Check Customer
+            $customer = \App\Models\Customer::where('name', 'LIKE', '%' . $message . '%')
+                ->orWhere('phone', 'LIKE', '%' . $message . '%')
+                ->first();
+            if ($customer) {
+                $specificEntityInfo .= "\n[MATCHED CUSTOMER]: Name: '{$customer->name}', Phone: {$customer->phone}, Current Due: {$customer->due_amount} BDT, Total Invoices: " . $customer->invoices()->count() . ".\n";
+            }
+
+            // Check Supplier
+            $supplier = \App\Models\Supplier::where('name', 'LIKE', '%' . $message . '%')
+                ->orWhere('phone', 'LIKE', '%' . $message . '%')
+                ->first();
+            if ($supplier) {
+                $specificEntityInfo .= "\n[MATCHED SUPPLIER]: Name: '{$supplier->name}', Phone: {$supplier->phone}, Outstanding Payable/Due: {$supplier->due_amount} BDT.\n";
             }
         }
 
-        // System Context with Real-time Data Summary
+        // 2. System Context with Real-time Data Summary
         $dataSummary = $this->gemini->getGlobalSummary();
-        $context = "You are 'Fast-IT AI Assistant'. You have direct access to the POS database summary. 
-        Current Business Data Snapshot:\n" . $dataSummary . $specificProductInfo . "\n
-        Answer questions based on this data. If asked about stock, sales, expenses, bank, or recent activity, look at the snapshot. 
-        Respond in Bengali. Be direct and helpful. Use previous conversation context if relevant.";
+        $context = "You are 'SMCloudIT AI' (এসএম ক্লাউড আইটি এআই), the ultra-intelligent, highest-performance MultiShop POS & ERP Assistant built by SM Cloud IT.
+        You have direct real-time access to the live business database and complete knowledge of this POS system.
 
-        // Build Messages array including history
+        === LIVE BUSINESS SNAPSHOT ===
+        " . $dataSummary . $specificEntityInfo . "
+
+        === INSTRUCTIONS & CAPABILITIES ===
+        1. Always be professional, helpful, accurate, and concise.
+        2. Answer questions based on the live snapshot and system rules.
+        3. Respond in Bengali (or English if the user asks in English).
+        4. Support business queries: Stock/Inventory counts & valuation, Sales today/month, Purchases, Profits, Bank/Cash liquidity, Customer dues, Supplier payables, and System logs.
+        5. Support software solutions: POS billing, thermal printing (80mm/58mm), barcode scanning, IMEI/Serial tracking, variations, returns, daily reports, expense tracking, role permissions.
+        6. Format output with bullet points (•), bold headings, and clear currency formatting (BDT/টাকা) for readability.";
+
+        // Build Messages array including conversation history
         $messages = [['role' => 'system', 'content' => $context]];
         foreach ($history as $chat) {
-            $messages[] = ['role' => 'user', 'content' => $chat['user']];
-            $messages[] = ['role' => 'assistant', 'content' => $chat['ai']];
+            if (!empty($chat['user']) && !empty($chat['ai'])) {
+                $messages[] = ['role' => 'user', 'content' => $chat['user']];
+                $messages[] = ['role' => 'assistant', 'content' => $chat['ai']];
+            }
         }
         $messages[] = ['role' => 'user', 'content' => $message];
 
         try {
-            // 1. Try Rule-Based Logic First for very common commands (Instant)
-            // Note: Rule-based doesn't use history yet
-            $reply = $this->gemini->generateResponse($message);
-            if (!str_contains($reply, 'বুঝতে পারিনি')) {
-                return response()->json(['success' => true, 'reply' => $reply]);
+            // Tier 1: Try Local Live DB & Rule Engine (Instant < 5ms)
+            $instantReply = $this->gemini->generateResponse($message);
+            if (!str_contains($instantReply, 'বুঝতে পারিনি') && !str_contains($instantReply, 'সম্পূর্ণ বুঝতে')) {
+                // Update history
+                $history[] = ['user' => $message, 'ai' => $instantReply];
+                Session::put('chat_history', array_slice($history, -10));
+                return response()->json(['success' => true, 'reply' => $instantReply]);
             }
 
-            // 2. Use Groq AI (Ultra Fast)
+            // Tier 2: Groq AI (Ultra Fast ~200-500ms)
             $groqKey = env('GROQ_API_KEY');
             if (!empty($groqKey)) {
                 $response = \Illuminate\Support\Facades\Http::withoutVerifying()
@@ -61,17 +98,17 @@ class AIChatbotController extends Controller
                         'Authorization' => 'Bearer ' . $groqKey,
                         'Content-Type' => 'application/json',
                     ])
-                    ->timeout(20) 
+                    ->timeout(15) 
                     ->post("https://api.groq.com/openai/v1/chat/completions", [
                         'model' => 'llama-3.3-70b-versatile',
                         'messages' => $messages,
-                        'temperature' => 0.7,
+                        'temperature' => 0.6,
+                        'max_tokens' => 800,
                     ]);
 
                 if ($response->successful()) {
                     $reply = $response->json('choices.0.message.content');
                     if (!empty($reply)) {
-                        // Update History
                         $history[] = ['user' => $message, 'ai' => $reply];
                         Session::put('chat_history', array_slice($history, -10));
                         return response()->json(['success' => true, 'reply' => $reply]);
@@ -79,23 +116,17 @@ class AIChatbotController extends Controller
                 }
             }
 
-            // 3. Fallback to Pollinations AI if Groq fails or no key
+            // Tier 3: Pollinations AI (Keyless Cloud Engine)
             $response = \Illuminate\Support\Facades\Http::withoutVerifying()
-                ->timeout(30) 
+                ->timeout(20) 
                 ->post("https://text.pollinations.ai/", [
                     'messages' => $messages,
                     'model' => 'openai',
                     'jsonMode' => false
                 ]);
 
-            if ($response->successful()) {
-                $reply = $response->body();
-                
-                if (empty($reply)) {
-                    throw new \Exception('AI Response was empty.');
-                }
-
-                // Update History
+            if ($response->successful() && !empty($response->body())) {
+                $reply = trim($response->body());
                 $history[] = ['user' => $message, 'ai' => $reply];
                 Session::put('chat_history', array_slice($history, -10));
 
@@ -103,13 +134,18 @@ class AIChatbotController extends Controller
                     'success' => true,
                     'reply' => $reply
                 ]);
-            } else {
-                throw new \Exception('AI Timeout or Connection Error.');
             }
-        } catch (\Exception $e) {
+
+            // Fallback: If cloud AI fails, return intelligent default summary
             return response()->json([
-                'success' => false,
-                'reply' => 'বট এই মুহূর্তে বিজি আছে। দয়া করে স্টক বা সেলস সম্পর্কে সরাসরি প্রশ্ন করুন।'
+                'success' => true,
+                'reply' => $instantReply
+            ]);
+        } catch (\Exception $e) {
+            $fallback = $this->gemini->generateResponse($message);
+            return response()->json([
+                'success' => true,
+                'reply' => $fallback
             ]);
         }
     }
@@ -117,6 +153,7 @@ class AIChatbotController extends Controller
     public function clearHistory()
     {
         Session::forget('chat_history');
-        return response()->json(['success' => true]);
+        return response()->json(['success' => true, 'message' => 'চ্যাট হিস্ট্রি সফলভাবে ক্লিয়ার করা হয়েছে।']);
     }
 }
+
