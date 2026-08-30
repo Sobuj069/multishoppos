@@ -382,6 +382,7 @@ class PurchaseController extends Controller
         $supplier = Supplier::where('status', 1)->get();
         $bank_accounts = BankAccount::where('status', 1)->get();
         $purchase = Purchase::where('id', $id)->with(['purchaseItems.product.racks'])->first();
+        $allBranch = Branch::where('status', 1)->get();
 
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', $purchase->branch_id ?? auth()->user()->branch_id);
@@ -393,49 +394,50 @@ class PurchaseController extends Controller
             $racks = Rack::orderBy('name', 'asc')->get();
         }
 
-        return view('backend.pages.purchase.edit', compact('purchase', 'supplier', 'bank_accounts', 'racks'));
+        return view('backend.pages.purchase.edit', compact('purchase', 'supplier', 'bank_accounts', 'racks', 'allBranch'));
     }
 
     public function purchaseUpdate(Request $request, $id)
     {
         $request->validate([
             'date' => 'required|date|before_or_equal:today',
+            'supplier_id' => 'required|exists:suppliers,id',
+        ], [
+            'supplier_id.required' => 'Please select a supplier.',
+            'supplier_id.exists' => 'Selected supplier does not exist.',
+            'date.required' => 'Purchase date is required.',
         ]);
 
         $purchase = Purchase::findOrFail($id);
 
-        \Illuminate\Support\Facades\File::put(base_path('debug_request.json'), json_encode($request->all(), JSON_PRETTY_PRINT));
-
-        if (empty($request->product_id)) {
+        if (empty($request->product_id) || !is_array($request->product_id) || count($request->product_id) === 0) {
             return back()->with('error', 'Please select at least one product to purchase.');
         }
 
-        $validItemsCount = 0;
         foreach ($request->product_id as $key => $productId) {
-            if (!empty($request->new_main_qty[$key]) && $request->new_main_qty[$key] > 0) {
-                $validItemsCount++;
+            $mainQty = floatval($request->new_main_qty[$key] ?? 0);
+            $subQty = floatval($request->new_sub_qty[$key] ?? 0);
+            if ($mainQty <= 0 && $subQty <= 0) {
+                $prod = Product::find($productId);
+                $prodName = $prod ? $prod->name : "Item #" . ($key + 1);
+                return back()->with('error', "Please enter a valid quantity greater than 0 for '{$prodName}'.");
             }
-        }
-
-        if ($validItemsCount === 0) {
-            return back()->with('error', 'Please select at least one product with a quantity greater than zero.');
         }
 
         $true_estimated_amount = 0;
         if ($request->product_id) {
             foreach ($request->product_id as $key => $product_id) {
-                if (empty($request->new_main_qty[$key]) || $request->new_main_qty[$key] == 0) continue;
                 $find_unit_id = Product::find($product_id);
                 if ($find_unit_id) {
                     $conversion_value = $find_unit_id->unit->related_value ?? 1;
                     if ($conversion_value == 0) $conversion_value = 1;
 
                     if ($find_unit_id->unit->related_unit == null) {
-                        $qty_for_calc = $request->new_main_qty[$key];
+                        $qty_for_calc = floatval($request->new_main_qty[$key] ?? 0);
                     } else {
-                        $qty_for_calc = $request->new_main_qty[$key] + (($request->new_sub_qty[$key] ?? 0) / $conversion_value);
+                        $qty_for_calc = floatval($request->new_main_qty[$key] ?? 0) + (floatval($request->new_sub_qty[$key] ?? 0) / $conversion_value);
                     }
-                    $true_estimated_amount += $qty_for_calc * ($request->new_rate[$key] ?? 0);
+                    $true_estimated_amount += $qty_for_calc * floatval($request->new_rate[$key] ?? 0);
                 }
             }
         }

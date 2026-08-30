@@ -1,40 +1,50 @@
 {
-    "_token": "tV6P31sDfI3D3jpbsOqWFWQ025Ye5QtcQ0xuBK1D",
-    "branch_id": "1",
+    "_token": "Vuu4lyE4PD5Q8QXp1Ruqpq2AQj5obUwLujusiqCa",
+    "branch_id": "2",
     "redirect_query": null,
-    "date": "2026-08-12",
-    "purchase_no": "PUR00003",
+    "date": "2026-08-29",
+    "purchase_no": "PUR00061",
+    "supplier_id": "11",
     "note": null,
-    "supplier_id": "1",
-    "id": "3",
+    "id": "74",
+    "name": [
+        "45mm X 32mm Direct Thermal Label StickerDT",
+        "45mm X 35mm Transferred Thermal Label Sticker TT",
+        "45mm X 35mm Direct Thermal Label Sticker DT",
+        "38mm X 25mm Direct Thermal Label Sticker DT"
+    ],
+    "product_id": {
+        "NaN": "2",
+        "0": "3"
+    },
+    "product_variation_id": {
+        "NaN": null
+    },
+    "new_rate": {
+        "NaN": "0.09",
+        "0": "0.26"
+    },
+    "new_main_qty": {
+        "NaN": null,
+        "0": "25000.00"
+    },
+    "new_subtotal_input": {
+        "NaN": "0.09",
+        "0": "6500.00"
+    },
     "itemID": [
-        "3"
-    ],
-    "product_id": [
-        "2"
-    ],
-    "product_variation_id": [
-        null
-    ],
-    "new_rate": [
-        "100.00"
-    ],
-    "new_main_qty": [
-        "12.00"
+        "117"
     ],
     "new_sub_qty": [
         "0.00"
     ],
-    "new_subtotal_input": [
-        "1200.00"
-    ],
-    "estimated_amount": "1200.00",
+    "estimated_amount": "6500.46",
     "discount_percent": "0",
     "discount_amount": "0",
     "vat_percent": "0",
     "vat_amount": "0",
-    "total_amount": "1200.00",
+    "total_amount": "6500.46",
     "bank_id": "1",
-    "paid_amount": "1200.00",
-    "due_amount": "0.00"
+    "paid_amount": "6500.00",
+    "due_amount": "0.4600000000000364"
 }

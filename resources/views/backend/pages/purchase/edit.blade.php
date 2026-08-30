@@ -86,6 +86,24 @@
         border-color: #6366f1 !important;
         box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
     }
+    .btn-supplier-add {
+        height: 38px;
+        width: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px !important;
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3) !important;
+        transition: all 0.2s ease !important;
+    }
+    .btn-supplier-add:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4) !important;
+        color: #ffffff !important;
+    }
     .purchase-search-bar {
         background: #f8fafc;
         border: 1.5px solid #cbd5e1;
@@ -188,14 +206,24 @@
 
                         {{-- Supplier --}}
                         <div class="col-md-3 mb-3">
-                            <label class="purchase-field-label">{{ __('Suppliers *') }}</label>
-                            <select class="select2 form-control" id="supplier" name="supplier_id" required>
-                                @foreach ($supplier as $supplier)
-                                    <option value="{{ $supplier->id }}" @if ($purchase->supplier_id == $supplier->id) selected @endif>
-                                        {{ $supplier->name }}
-                                    </option>
-                                @endforeach
-                            </select>
+                            <div class="row align-items-end">
+                                <div class="col-10 pr-0">
+                                    <label class="purchase-field-label">{{ __('Suppliers *') }}</label>
+                                    <select class="select2 form-control" id="supplier" name="supplier_id" required>
+                                        <option value="">{{ __('Select Supplier') }}</option>
+                                        @foreach ($supplier as $s)
+                                            <option value="{{ $s->id }}" @if ($purchase->supplier_id == $s->id) selected @endif>
+                                                {{ $s->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-2 pl-1">
+                                    <a href="#" data-toggle="modal" data-target="#addModal" class="btn btn-supplier-add" title="{{ __('Add New Supplier') }}">
+                                        <i class="feather icon-plus"></i>
+                                    </a>
+                                </div>
+                            </div>
                         </div>
 
                         {{-- Note --}}
@@ -249,7 +277,7 @@
                                         <th width="14%">{{ __('Rack') }}</th>
                                     @endif
                                     <th width="12%">{{ __('Rate') }}</th>
-                                    <th width="16%">{{ __('Quantity') }}</th>
+                                    <th width="16%">{{ __('Quantity *') }}</th>
                                     @if (env('APP_WARRANTY') == 'yes')
                                     <th width="10%">{{ __('Warranty') }}</th>
                                     @endif
@@ -312,7 +340,7 @@
                                     </td>
                                     @endif
                                     <td>
-                                        <input type="number" style="min-width: 70px;" class="form-control rate font-weight-bold" name="new_rate[{{ $key }}]" value="{{ $item->rate }}" onchange="recalcRow(this)" oninput="recalcRow(this)" />
+                                        <input type="number" step="any" style="min-width: 70px;" class="form-control rate font-weight-bold" name="new_rate[{{ $key }}]" value="{{ $item->rate }}" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)" />
                                     </td>
                                     <td style="min-width:180px">
                                         <div class="form-row align-items-center">
@@ -322,16 +350,16 @@
                                             @if ($item->product->unit->related_unit == null)
                                                 <input type="text" class="has_sub_unit" hidden value="false">
                                                 <label class="ml-2 mr-2 font-weight-bold small mb-0">{{ $item->product->unit->name }}:</label>
-                                                <input type="number" value="{{ $item->main_qty }}" class="form-control col main_qty" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                <input type="number" value="{{ $item->main_qty }}" class="form-control col main_qty" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="1" required onchange="recalcRow(this)" oninput="recalcRow(this)">
                                                 <input type="hidden" value="{{ $item->sub_qty }}" class="form-control col sub_qty mr-1" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}">
                                             @else
                                                 {{-- HAS SUB UNIT --}}
                                                 <input type="text" class="has_sub_unit" hidden value="true">
                                                 <input type="text" class="conversion" hidden value="{{ $item->product->unit->related_value }}">
                                                 <label class="mr-1 ml-1 font-weight-bold small mb-0">{{ $item->product->unit->name }}:</label>
-                                                <input type="number" value="{{ $item->main_qty }}" class="form-control col main_qty mr-1" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0">
+                                                <input type="number" value="{{ $item->main_qty }}" class="form-control col main_qty mr-1" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)">
                                                 <label class="mr-1 font-weight-bold small mb-0">{{ $item->product->unit->related_unit->name }}:</label>
-                                                <input type="number" value="{{ $item->sub_qty }}" class="form-control sub_qty mr-1" style="width: 70px; flex: none;" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}">
+                                                <input type="number" value="{{ $item->sub_qty }}" class="form-control sub_qty mr-1" style="width: 70px; flex: none;" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}" onchange="recalcRow(this)" oninput="recalcRow(this)">
                                             @endif
                                         </div>
                                     </td>
@@ -436,12 +464,32 @@
             </div>
 
             <div class="text-center my-4">
-                <button class="btn btn-purchase-submit submit_button">
+                <button type="submit" class="btn btn-purchase-submit submit_button">
                     <i class="feather icon-check-circle"></i> {{ __('Update Purchase') }}
                 </button>
             </div>
         </form>
     </div>
+
+    {{-- Add Supplier Modal --}}
+    <form action="{{ route('supplier.store') }}" method="POST">
+        @csrf
+        <x-add-modal title="{{ __('Add Supplier') }}" sizeClass="modal-lg">
+            @if (auth()->user()->branch_id == 1)
+                <x-select label="{{ __('Branch *') }}" name="branch_id" md="6">
+                    @foreach ($allBranch as $data)
+                        <option value="{{ $data->id }}" {{ $purchase->branch_id == $data->id ? 'selected' : '' }}>{{ $data->name }}</option>
+                    @endforeach
+                </x-select>
+            @endif
+            <x-input label="{{ __('Supplier Name *') }}" type="text" name="name" placeholder="{{ __('Enter Supplier Name') }}" required md="6" />
+            <x-input label="{{ __('Email') }}" type="email" name="email" placeholder="{{ __('Enter Email') }}" md="6" />
+            <x-input label="{{ __('Phone *') }}" type="text" name="phone" placeholder="{{ __('Enter Phone') }}" required md="6" />
+            <x-input label="{{ __('Address') }}" type="text" name="address" placeholder="{{ __('Enter Address') }}" md="6" />
+            <x-input label="{{ __('Advance Amount') }}" type="text" name="advance_amount" value="0" md="6" />
+            <x-input label="{{ __('Due Amount') }}" type="text" name="due_amount" value="0" md="6" />
+        </x-add-modal>
+    </form>
 
     <!-- IMEI Input Modal -->
     <div class="modal fade" id="purchaseImeiModal" tabindex="-1" role="dialog" aria-labelledby="purchaseImeiModalLabel" aria-hidden="true">
@@ -475,53 +523,14 @@
 
 @push('js')
     <script>
-        $(document).ready(function() {
-            function updateTotalPoint() {
-                var customerId = $('#customer_id').val();
-
-                if (customerId == "1") {
-                    $('#point_row').hide();
-                } else {
-                    $('#point_row').show();
-                }
-
-                if (customerId) {
-                    $.ajax({
-                        url: '/customer/points/' + customerId,
-                        type: 'GET',
-                        success: function(response) {
-                            var totalPoint = response.total_point ? response.total_point : 0;
-                            $('.total_point').text(totalPoint);
-
-                            if (totalPoint >= 100) {
-                                $('.pay_amount_div').show();
-                            } else {
-                                $('.pay_amount_div').hide();
-                            }
-                        }
-                    });
-                } else {
-                    $('.total_point').text('0.00');
-                    $('.pay_amount_div').hide();
-                }
-            }
-
-            $('#customer_id').change(updateTotalPoint);
-
-            updateTotalPoint();
-        });
-    </script>
-    <script>
         // Select the input field when the page loads
         window.onload = function() {
             var inputField = document.getElementById('product_search');
-            inputField.select();
+            if (inputField) inputField.select();
         };
     </script>
     <script>
-        // Page Load
         var empty = '';
-        // $('body').addClass('toggle-menu');
         $('#product_search').blur();
 
         // Plain JS recalcRow - globally available
@@ -604,7 +613,6 @@
 
         var cartList = [];
 
-        // Helper Functions
         function empty_field_check(placeholder) {
             if (placeholder === undefined || placeholder === null || placeholder === NaN) {
                 return 0;
@@ -615,36 +623,6 @@
                 }
             }
             return placeholder;
-        }
-
-        function to_sub_unit(main_val, sub_val, related_by, has_sub_unit) {
-            main_val = parseFloat(main_val) || 0;
-            sub_val = parseFloat(sub_val) || 0;
-            related_by = parseFloat(related_by) || 0;
-
-            if (has_sub_unit == 'true' && related_by > 0) {
-                return (main_val * related_by) + sub_val;
-            }
-            return main_val;
-        }
-
-        function convert_to_main_and_sub(quantity, has_sub_unit, related_by) {
-            var main_qty = 0;
-            var main_qty_as_sub = 0;
-            var sub_qty = 0;
-
-            main_qty = parseInt(quantity);
-
-            if (has_sub_unit == "true" && quantity != 0 && related_by != 0) {
-                main_qty = parseInt(quantity / related_by);
-                main_qty_as_sub = main_qty * related_by;
-                sub_qty = quantity - main_qty_as_sub;
-            }
-
-            return {
-                'main_qty': main_qty,
-                'sub_qty': sub_qty
-            };
         }
 
         function calculate_sub_total(main_qty, sub_qty, unit_price, related_by, has_sub_unit) {
@@ -659,14 +637,6 @@
             }
             var total = (main_qty * unit_price) + (sub_qty * sub_unit_price);
             return total.toFixed(2);
-        }
-
-        // Manage Addition and Removal from LocalStorage
-        function pExist(pid) {
-            let ldata = localStorage.getItem('pos-items') ? JSON.parse(localStorage.getItem('pos-items')) : [];
-            return ldata.some(function(el) {
-                return el.product.id === pid
-            });
         }
 
         function storedata(data) {
@@ -717,21 +687,17 @@
                             value: item.name + " " + item.barcode,
                             price: item.purchase_price
                         }
-                    })); // end res
-
+                    }));
                 });
             },
             select: function(event, ui) {
-
                 $(this).val(ui.item.value);
                 $("#search_product_id").val(ui.item.id);
                 let url = "{{ route('sc-search-product-id', 'my_id') }}".replace('my_id', ui.item.id);
                 $.get(url, (data) => {
                     addProductToCard(data, variation_code);
                 });
-
                 $(this).val('');
-
                 return false;
             },
             response: function(event, ui) {
@@ -739,7 +705,6 @@
                     ui.item = ui.content[0];
                     $(this).data('ui-autocomplete')._trigger('select', 'autocompleteselect', ui);
                     $(this).autocomplete('close');
-
                 }
             },
             minLength: 0
@@ -751,8 +716,7 @@
             let url = "{{ route('sc-pos-product-id', 'my_id') }}".replace('my_id', productId);
             $.get(url, data => {
                 addProductToCard(data);
-            }); // Load Data to cart
-
+            });
         });
 
         $(document).on('click', '.remove-btn', function() {
@@ -764,18 +728,12 @@
             estimatedAmount();
         });
 
-        $("#clearList").on('click', function() {
-            localStorage.removeItem('pos-items');
-            $("#tbody").html(empty);
-            estimatedAmount();
-        });
-
         function domPrepend(data = null, index = null, variation_code = null) {
             var name = data.product.name;
             var quantity_data = '';
             var variation_data = ``;
             var indexToUse = nextRowIndex++;
-            if (data.variations.length > 0) {
+            if (data.variations && data.variations.length > 0) {
                 variation_data +=
                     `<input type="text" class="has_size" data-has-size="true" hidden>
                                 <select name="product_variation_id[${indexToUse}]" id="variation_id" class="form-control size" required>
@@ -801,20 +759,20 @@
                     quantity_data =
                         `<input type="text" class="has_sub_unit" hidden value="false">
                             <label class="ml-2 mr-2" style="padding-top: 5px;">${data.product.unit.name}:</label>
-                            <input type="number" value="${data.stock_qty}" class="form-control col main_qty" name="new_main_qty[${indexToUse}]" 
+                            <input type="number" value="${data.stock_qty || 1}" class="form-control col main_qty" name="new_main_qty[${indexToUse}]" 
                             data-value="${data.stock_qty}" data-related="${data.product.unit.related_value}" 
                             ${readonlyAttr}
-                            onkeydown="return event.keyCode !== 190" min="0"
+                            onkeydown="return event.keyCode !== 190" min="1" required
                             onchange="recalcRow(this)" oninput="recalcRow(this)">`;
                 } else {
                     quantity_data =
                         `<input type="text" class="has_sub_unit" hidden value="true">
                             <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
                             <label class="mr-1 ml-1" style="padding-top: 5px;">${data.product.unit.name}:</label>
-                            <input type="number" value="${data.stock_qty / (data.product.unit.related_value || 1) | 0}" class="form-control col main_qty mr-1" name="new_main_qty[${indexToUse}]" 
+                            <input type="number" value="${(data.stock_qty / (data.product.unit.related_value || 1) | 0) || 1}" class="form-control col main_qty mr-1" name="new_main_qty[${indexToUse}]" 
                             data-value="${data.stock_qty}" data-related="${data.product.unit.related_value}" 
                             ${readonlyAttr}
-                            onkeydown="return event.keyCode !== 190" min="0"
+                            onkeydown="return event.keyCode !== 190" min="0" required
                             onchange="recalcRow(this)" oninput="recalcRow(this)">
 
                             <label class="mr-1" style="padding-top: 5px;">${data.product.unit.related_unit ? data.product.unit.related_unit.name : 'sub'}:</label>
@@ -826,17 +784,11 @@
                 quantity_data =
                     `
                             <label class="ml-2 mr-2" style="padding-top: 5px;">pcs:</label>
-                            <input type="number" value="1" class="form-control col main_qty" name="new_main_qty[${indexToUse}]" onkeydown="return event.keyCode !== 190" min="0">`;
-                name_data = `
-                ${data.product.name}
-                    
-                    <input type="hidden" class="name" value="${name.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '')}" name="name[]" />
-                    
-                `;
+                            <input type="number" value="1" class="form-control col main_qty" name="new_main_qty[${indexToUse}]" onkeydown="return event.keyCode !== 190" min="1" required>`;
             }
             let dom = `
                 <tr id="tbody_tr">
-                    <td class="table_data_style_left" style="min-width: 100px;">
+                    <td class="text-left font-weight-bold" style="min-width: 100px;">
                         ${data.product.name + " - " + data.product.barcode }
                         <input type="hidden" class="name" value="${name.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '')}" name="name[]" />
                         <input type="hidden" value="${data.product.id}" name="product_id[${indexToUse}]" />
@@ -863,10 +815,10 @@
                     </td>
                     @endif
                     <td>
-                        <input type="number" style="min-width: 100px;" value="${data.product.purchase_price}" class="form-control rate" name="new_rate[${indexToUse}]" />
+                        <input type="number" step="any" style="min-width: 100px;" value="${data.product.purchase_price}" class="form-control rate font-weight-bold" name="new_rate[${indexToUse}]" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)" />
                     </td>
                     <td>
-                        <div class="form-row" style="min-width: 100px;">
+                        <div class="form-row align-items-center" style="min-width: 100px;">
                             ${quantity_data}
                         </div>
                     </td>
@@ -880,10 +832,10 @@
                     </td>
                     @endif
                     <td>
-                        <input type="number" style="min-width: 100px;"  name="new_subtotal_input[${indexToUse}]" class="form-control sub_total" value="${data.product.purchase_price}"/>
+                        <input type="number" step="any" style="min-width: 100px;"  name="new_subtotal_input[${indexToUse}]" class="form-control sub_total font-weight-bold" value="${data.product.purchase_price}"/>
                     </td>
-                    <td class="table_data_style_right">
-                        <a href="#" class="remove-btn item-index" data-value="${indexToUse}"><i class="fa fa-trash"></i></a>
+                    <td>
+                        <a href="#" class="remove-btn item-index btn btn-sm btn-outline-danger" data-value="${indexToUse}" title="{{ __('Remove') }}"><i class="fa fa-trash"></i></a>
                     </td>
                 </tr>
             `;
@@ -900,7 +852,6 @@
 
             let price = parseFloat(tr.find('.rate').val()) || 0;
             let subTotal = calculate_sub_total(main_val, sub_val, price, related_by, has_sub_unit);
-            // use class selector - avoids jQuery escaping issue with [] in name attribute
             tr.find('.sub_total').val(subTotal);
             estimatedAmount();
         }
@@ -996,7 +947,7 @@
                             }
                         }
                     });
-                }, 300); // 300ms debounce
+                }, 300);
             }
         }
 
@@ -1010,14 +961,10 @@
             currentImeiTarget = btn.siblings('.imei-hidden-input');
             let existingValue = currentImeiTarget.val() || '';
             
-            // Set modal textarea value
             $('#modalImeiTextarea').val(existingValue);
-            
-            // Update count: number of lines = quantity
             let data = parseImeiInput(existingValue);
             $('#modalImeiCount').text(data.lines.length);
 
-            // Reset error state
             $('#modalImeiError').addClass('d-none').html('');
             $('#btnConfirmPurchaseImei').prop('disabled', false);
             
@@ -1036,9 +983,8 @@
             
             let text = $('#modalImeiTextarea').val();
             let data = parseImeiInput(text);
-            let count = data.lines.length; // Quantity = Number of lines (1 line = 1 unit)
+            let count = data.lines.length;
             
-            // Set values back to row
             currentImeiTarget.val(text);
             
             let row = currentImeiTarget.closest('tr');
@@ -1051,7 +997,6 @@
                 mainQtyInput.val(1);
             }
             
-            // Trigger events to update totals
             mainQtyInput.trigger('input');
             mainQtyInput.trigger('change');
             if (typeof recalcRow === 'function') {
@@ -1077,11 +1022,8 @@
             }
         );
 
-
-        //estimatedAmount function
         function estimatedAmount() {
             var sum = 0;
-
             $('.sub_total').each(function() {
                 var value = parseFloat($(this).val());
                 if (!isNaN(value)) {
@@ -1092,7 +1034,6 @@
             totalCalculate();
         }
 
-        // Other Calculations - discount
         $(document).on(
             "keyup change",
             "input[name='discount_amount']",
@@ -1101,58 +1042,19 @@
             }
         );
 
-        $(document).on(
-            "keyup change",
-            "input[name='pay_point']",
-            function() {
-                totalCalculate();
-            }
-        );
-
-
-        // function totalCalculate() {
-        //     let discount = $(".discount_amount").val();
-        //     let estimated_amount = parseFloat(
-        //         $("input[name='estimated_amount']").val()
-        //     );
-        //     discount = empty_field_check(discount);
-
-
-        //     let discountAmount = 0;
-        //     if ((typeof discount === 'string' || discount instanceof String) && discount.includes("%")) {
-        //         let removed_percent_discount = discount.replace('%', '');
-        //         discount = parseFloat(removed_percent_discount);
-        //         discountAmount = Math.round($(".estimated_amount").val() * (discount / 100));
-        //     } else {
-        //         discountAmount = parseFloat(discount);
-        //     }
-        //     let paidAmount = $(".paid_amount").val();
-        //     let total_amount = estimated_amount - discountAmount;
-        //     let dueAmount = total_amount - paidAmount;
-        //     $("#grand_total").text(total_amount.toFixed(2));
-        //     $(".sub_total").text(estimated_amount.toFixed(2));
-        //     $(".discount_amount").text(discountAmount.toFixed(2));
-        //     $(".discount").val(discountAmount.toFixed(2));
-        //     $(".payable_amount").text(total_amount.toFixed(2));
-        //     $("#payable_amount").val(total_amount.toFixed(2));
-        //     $(".total_amount").val(total_amount.toFixed(2));
-        //     $(".due_amount").val(dueAmount.toFixed(2));
-        // }
-
         $(document).on("keyup change", ".discount_percent, .vat_percent", function() {
             totalCalculate();
         });
 
         function totalCalculate() {
-            let discountInput = $(".discount_percent").val(); // Your discount input field
-            let vatInput = $(".vat_percent").val(); // Your vat input field
+            let discountInput = $(".discount_percent").val();
+            let vatInput = $(".vat_percent").val();
             let estimated_amount = parseFloat($("input[name='estimated_amount']").val());
             if (isNaN(estimated_amount)) estimated_amount = 0;
 
             let discountAmount = 0;
             let vatAmount = 0;
 
-            // Check if discount input has % sign
             if (discountInput && discountInput.toString().includes("%")) {
                 let percent = parseFloat(discountInput.replace("%", ""));
                 if (!isNaN(percent)) {
@@ -1165,7 +1067,6 @@
                 }
             }
 
-            // Check if vat input has % sign
             if (vatInput && vatInput.toString().includes("%")) {
                 let percent = parseFloat(vatInput.replace("%", ""));
                 if (!isNaN(percent)) {
@@ -1178,203 +1079,115 @@
                 }
             }
 
-            // Round discountAmount and vatAmount to 2 decimals
             discountAmount = parseFloat(discountAmount.toFixed(2));
             vatAmount = parseFloat(vatAmount.toFixed(2));
 
-            // Calculate total amount after discount and vat
             let total_amount = estimated_amount - discountAmount + vatAmount;
             if (total_amount < 0) total_amount = 0;
 
-            // Paid amount and due amount
             let paidAmount = parseFloat($(".paid_amount").val()) || 0;
             let dueAmount = total_amount - paidAmount;
             if (dueAmount < 0) dueAmount = 0;
 
-            // Update DOM fields
-            $(".discount_amount").val(discountAmount); // hidden field
-            $(".vat_amount").val(vatAmount); // hidden field
-            $(".total_amount").val(total_amount); // total after discount
-            $(".due_amount").val(dueAmount); // due amount
+            $(".discount_amount").val(discountAmount);
+            $(".vat_amount").val(vatAmount);
+            $(".total_amount").val(total_amount.toFixed(2));
+            $(".due_amount").val(dueAmount.toFixed(2));
         }
 
-        // ===================order modal===================
-        //payment_modal_btn
-        $("#payment_modal_btn").on("click", function() {
-            //date
-            var date = $("#date").val();
-            var variation = $("#variation_id").val();
-            if (date == '') {
-                //Walking Customer Can't to Create a Due
-                iziToast.warning({
-                    title: "Please select a date.",
-                    position: "topRight",
-                });
+        // Form Submit Validation
+        $(document).on('submit', '#payment_form', function(e) {
+            // 1. Validate Supplier
+            var supplierId = $('#supplier').val();
+            if (!supplierId || supplierId.trim() === '') {
+                e.preventDefault();
+                if (typeof iziToast !== 'undefined') {
+                    iziToast.error({
+                        title: "{{ __('Supplier Required') }}",
+                        message: "{{ __('Please select a supplier.') }}",
+                        position: "topRight"
+                    });
+                } else {
+                    alert("{{ __('Please select a supplier.') }}");
+                }
+                $('#supplier').select2('open');
                 return false;
             }
-            if (variation == '') {
-                //Walking Customer Can't to Create a Due
-                iziToast.warning({
-                    title: "Please select a product variation.",
-                    position: "topRight",
-                });
+
+            // 2. Validate Product Rows
+            var rows = $('#tbody tr');
+            if (rows.length === 0) {
+                e.preventDefault();
+                if (typeof iziToast !== 'undefined') {
+                    iziToast.error({
+                        title: "{{ __('No Products') }}",
+                        message: "{{ __('Please select at least one product.') }}",
+                        position: "topRight"
+                    });
+                } else {
+                    alert("{{ __('Please select at least one product.') }}");
+                }
+                $('#product_search').focus();
                 return false;
             }
-            //customer_id
-            var customer_id = $("#customer_id").val();
-            if (customer_id == '') {
-                //Walking Customer Can't to Create a Due
-                iziToast.warning({
-                    title: "Please select a customer.",
-                    position: "topRight",
-                });
-                return false;
-            }
-            //order_modal_obj
-            if ($.trim($('.name').val()) == '') {
-                iziToast.warning({
-                    title: "Please select at least one product",
-                    position: "topRight",
-                });
-                return false;
-            }
-            // count of tr in cart_list table
-            var count = $("#tbody").find("tr#tbody_tr").length;
-            $(".total_item").text(count);
-            //get customer name from id="customer_id"
-            var customer_name = $("#customer_id").find("option:selected").text();
-            $("#payment_modal").find("#customer_name").text(customer_name);
-            var customer_id = $("#customer_id").val();
-            $("#payment_modal").find("input[name=customer_id]").val(customer_id);
-            //show payment_modal
-            $("#payment_modal").modal("show");
-        });
 
-        //.full_pay_btn
-        $(".full_pay_btn").on("click", function() {
-            var payable_amount = $("#grand_total").text();
-            payable_amount = parseFloat(payable_amount);
-            payable_amount = payable_amount.toFixed(2);
-
-            $(".pay_amount").val(payable_amount);
-            $("#paid_amount").val(payable_amount);
-            $(".paid_amount").text(payable_amount);
-            $("#due_amount").val('0.00');
-            $(".due_amount").text('0.00');
-        });
-
-        //.full_due_btn
-        $(".full_due_btn").on("click", function() {
-            var payable_amount = $("#grand_total").text();
-            payable_amount = parseFloat(payable_amount);
-            payable_amount = payable_amount.toFixed(2);
-
-            $(".pay_amount").val('0.00');
-            $("#due_amount").val(payable_amount);
-            $(".due_amount").text(payable_amount);
-            $("#paid_amount").val('0.00');
-            $(".paid_amount").text('0.00');
-        });
-
-        //name="pay_amount"
-        $(".pay_amount").on("keyup change", function() {
-            var pay_amount = $(this).val();
-            if (pay_amount == "") {
-                pay_amount = '0.00';
-            }
-            pay_amount = parseFloat(pay_amount);
-            pay_amount = pay_amount.toFixed(2);
-            var payable_amount = $("#payment_modal")
-                .find("input[name=payable_amount]")
-                .val();
-            var pay_point = $(".pay_amount_div")
-                .find("input[name=pay_point]")
-                .val();
-
-
-            var due_amount = payable_amount - pay_point - pay_amount;
-            due_amount = parseFloat(due_amount);
-            due_amount = due_amount.toFixed(2);
-            var balance = '0.00';
-            if (due_amount < 0) {
-                balance = Math.abs(due_amount);
-                due_amount = '0.00';
-            }
-
-            $("#payment_modal").find(".due_amount").text(due_amount);
-            $("#payment_modal").find("input[name=due_amount]").val(due_amount);
-
-            $("#payment_modal").find(".balance").text(balance);
-            $("#payment_modal").find("input[name=balance]").val(balance);
-
-            $("#payment_modal").find(".paid_amount").text(pay_amount);
-            $("#payment_modal").find("input[name=paid_amount]").val(pay_amount);
-
-            updateAmounts();
-        });
-
-        $("#checkout").on("click", function() {
-            if ($("#tbody tr").length === 0) {
-                iziToast.warning({
-                    title: "{{ __('Please select at least one product.') }}",
-                    position: "topRight",
-                });
-                return false;
-            }
-            var customer_id = $("#customer_id").val();
-            var payable_amount = $("#payable_amount").val();
-            var pay_amount = $(".pay_amount").val();
-            var paid_amount = $("#paid_amount").val();
-            var due_amount = $("#due_amount").val();
-            if (parseFloat(pay_amount) > parseFloat(payable_amount)) {
-                iziToast.warning({
-                    title: "Sorry Over Payment Not Allowed.",
-                    position: "topRight",
-                });
-                return false;
-            }
-            if (parseFloat(pay_amount) < 0) {
-                iziToast.warning({
-                    title: "Sorry Below Payment Not Allowed.",
-                    position: "topRight",
-                });
-                return false;
-            }
-            if (paid_amount == 0.00 && due_amount == 0.00) {
-                iziToast.warning({
-                    title: "Please Enter Pay Amount.",
-                    position: "topRight",
-                });
-                return false;
-            }
-            if (customer_id == 1 && due_amount != 0.00) {
-                iziToast.warning({
-                    title: "Walking Customer Can't to Create a Due",
-                    position: "topRight",
-                });
-                return false;
-            }
-            localStorage.clear();
-            $("#payment_form").submit();
-        });
-
-        // Product Search
-        $(document).on("change", "#getProductsByCat", function() {
-            var cat_id = $(this).val();
-            $.ajax({
-                url: "{{ route('posProducts') }}",
-                type: "GET",
-                data: {
-                    cat_id: cat_id
-                },
-                success: function(data) {
-                    $("#products").html(data);
-                    // console.log(data)
-                },
-                error: function() {
-                    alert('Error !');
+            // 3. Validate Quantities
+            var invalidQty = false;
+            var invalidProdName = '';
+            rows.each(function() {
+                var mainQty = parseFloat($(this).find('.main_qty').val());
+                var subQty = parseFloat($(this).find('.sub_qty').val()) || 0;
+                
+                if (isNaN(mainQty) || (mainQty <= 0 && subQty <= 0)) {
+                    invalidQty = true;
+                    invalidProdName = $(this).find('td:first').text().trim().split('\n')[0];
+                    $(this).find('.main_qty').addClass('is-invalid').focus();
+                    return false;
+                } else {
+                    $(this).find('.main_qty').removeClass('is-invalid');
                 }
             });
+
+            if (invalidQty) {
+                e.preventDefault();
+                if (typeof iziToast !== 'undefined') {
+                    iziToast.error({
+                        title: "{{ __('Invalid Quantity') }}",
+                        message: "{{ __('Please enter a valid quantity greater than 0 for all items.') }} (" + invalidProdName + ")",
+                        position: "topRight"
+                    });
+                } else {
+                    alert("{{ __('Please enter a valid quantity greater than 0.') }} (" + invalidProdName + ")");
+                }
+                return false;
+            }
+
+            // 4. Validate Rates
+            var invalidRate = false;
+            rows.each(function() {
+                var rate = parseFloat($(this).find('.rate').val());
+                if (isNaN(rate) || rate < 0) {
+                    invalidRate = true;
+                    $(this).find('.rate').addClass('is-invalid').focus();
+                    return false;
+                } else {
+                    $(this).find('.rate').removeClass('is-invalid');
+                }
+            });
+
+            if (invalidRate) {
+                e.preventDefault();
+                if (typeof iziToast !== 'undefined') {
+                    iziToast.error({
+                        title: "{{ __('Invalid Rate') }}",
+                        message: "{{ __('Rate cannot be negative or empty.') }}",
+                        position: "topRight"
+                    });
+                } else {
+                    alert("{{ __('Rate cannot be negative or empty.') }}");
+                }
+                return false;
+            }
         });
 
         $(document).ready(function() {
