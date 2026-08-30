@@ -4364,32 +4364,16 @@
                                                         @endif
                                                         <input type="hidden" name="sale_type" class="sale-type-hidden-val" value="Outlet">
                                                         @if (env('APP_ONLINE') == 'yes')
-                                                        <div class="d-flex align-items-center gap-1 flex-wrap">
-                                                            <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;">
-                                                                <input type="checkbox" class="online-sale-toggle-chk" style="width: 13px; height: 13px;">
-                                                                <span class="font-weight-bold" style="font-size: 11px; color: #64748b;">{{ __('Online') }}</span>
+                                                        <div class="d-inline-flex align-items-center">
+                                                            <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;" title="{{ __('Click to configure Online Order details') }}">
+                                                                <input type="checkbox" class="online-sale-toggle-chk" style="width: 13px; height: 13px; cursor: pointer;">
+                                                                <span class="font-weight-bold" style="font-size: 11px; color: #2563eb;"><i class="fa fa-globe mr-1"></i>{{ __('Online') }}</span>
+                                                                <span class="badge badge-primary online-details-badge ml-1" style="display: none; font-size: 9px; padding: 2px 6px; border-radius: 6px; background-color: #2563eb; color: #fff; cursor: pointer;"></span>
                                                             </label>
-                                                            <div class="courier-select-wrapper ml-1" style="display: none;">
-                                                                <select class="form-control form-control-sm courier-select" name="courier_type" style="min-width: 90px; height: 26px; font-size: 10.5px;">
-                                                                    <option value="">{{ __('Courier') }}</option>
-                                                                    <option value="Stead Fast">Stead Fast</option>
-                                                                    <option value="Pathao">Pathao</option>
-                                                                </select>
-                                                            </div>
-                                                            <div class="platform-select-wrapper ml-1" style="display: none;">
-                                                                <select class="form-control form-control-sm platform-select" name="platform_id" style="min-width: 90px; height: 26px; font-size: 10.5px;">
-                                                                    <option value="">{{ __('Platform') }}</option>
-                                                                    @foreach($platforms as $platform)
-                                                                        <option value="{{ $platform->id }}">{{ $platform->name }}</option>
-                                                                    @endforeach
-                                                                </select>
-                                                            </div>
-                                                            <div class="source-link-wrapper ml-1" style="display: none;">
-                                                                <input type="text" class="form-control form-control-sm source-link-input" name="source_link" placeholder="{{ __('Source Link') }}" style="min-width: 100px; height: 26px; font-size: 10.5px;">
-                                                            </div>
-                                                            <div class="cod-amount-wrapper ml-1" style="display: none;">
-                                                                <input type="number" step="any" class="form-control form-control-sm cod-amount-input" name="cod_amount" placeholder="{{ __('COD') }}" style="min-width: 75px; height: 26px; font-size: 10.5px;">
-                                                            </div>
+                                                            <input type="hidden" name="courier_type" class="courier-select-val" value="">
+                                                            <input type="hidden" name="platform_id" class="platform-select-val" value="">
+                                                            <input type="hidden" name="source_link" class="source-link-val" value="">
+                                                            <input type="hidden" name="cod_amount" class="cod-amount-val" value="">
                                                         </div>
                                                         @endif
                                                         @if(env('APP_INVOICE_NOTE') == 'yes')
@@ -4939,32 +4923,16 @@
                                                         @endif
                                                         <input type="hidden" name="sale_type" class="sale-type-hidden-val" value="Outlet">
                                                         @if (env('APP_ONLINE') == 'yes')
-                                                        <div class="d-flex align-items-center gap-1 flex-wrap">
-                                                            <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;">
-                                                                <input type="checkbox" class="online-sale-toggle-chk" style="width: 13px; height: 13px;">
-                                                                <span class="font-weight-bold" style="font-size: 11px; color: #64748b;">{{ __('Online') }}</span>
+                                                        <div class="d-inline-flex align-items-center">
+                                                            <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;" title="{{ __('Click to configure Online Order details') }}">
+                                                                <input type="checkbox" class="online-sale-toggle-chk" style="width: 13px; height: 13px; cursor: pointer;">
+                                                                <span class="font-weight-bold" style="font-size: 11px; color: #2563eb;"><i class="fa fa-globe mr-1"></i>{{ __('Online') }}</span>
+                                                                <span class="badge badge-primary online-details-badge ml-1" style="display: none; font-size: 9px; padding: 2px 6px; border-radius: 6px; background-color: #2563eb; color: #fff; cursor: pointer;"></span>
                                                             </label>
-                                                            <div class="courier-select-wrapper ml-1" style="display: none;">
-                                                                <select class="form-control form-control-sm courier-select" name="courier_type" style="min-width: 90px; height: 26px; font-size: 10.5px;">
-                                                                    <option value="">{{ __('Courier') }}</option>
-                                                                    <option value="Stead Fast">Stead Fast</option>
-                                                                    <option value="Pathao">Pathao</option>
-                                                                </select>
-                                                            </div>
-                                                            <div class="platform-select-wrapper ml-1" style="display: none;">
-                                                                <select class="form-control form-control-sm platform-select" name="platform_id" style="min-width: 90px; height: 26px; font-size: 10.5px;">
-                                                                    <option value="">{{ __('Platform') }}</option>
-                                                                    @foreach($platforms as $platform)
-                                                                        <option value="{{ $platform->id }}">{{ $platform->name }}</option>
-                                                                    @endforeach
-                                                                </select>
-                                                            </div>
-                                                            <div class="source-link-wrapper ml-1" style="display: none;">
-                                                                <input type="text" class="form-control form-control-sm source-link-input" name="source_link" placeholder="{{ __('Source Link') }}" style="min-width: 100px; height: 26px; font-size: 10.5px;">
-                                                            </div>
-                                                            <div class="cod-amount-wrapper ml-1" style="display: none;">
-                                                                <input type="number" step="any" class="form-control form-control-sm cod-amount-input" name="cod_amount" placeholder="{{ __('COD') }}" style="min-width: 75px; height: 26px; font-size: 10.5px;">
-                                                            </div>
+                                                            <input type="hidden" name="courier_type" class="courier-select-val" value="">
+                                                            <input type="hidden" name="platform_id" class="platform-select-val" value="">
+                                                            <input type="hidden" name="source_link" class="source-link-val" value="">
+                                                            <input type="hidden" name="cod_amount" class="cod-amount-val" value="">
                                                         </div>
                                                         @endif
                                                         @if(env('APP_INVOICE_NOTE') == 'yes')
@@ -5332,6 +5300,87 @@
                     </button>
                     <button type="button" class="btn btn-primary btn-sm font-weight-bold" id="btn_save_pos_invoice_note" data-dismiss="modal" style="border-radius: 6px; padding: 6px 20px; font-size: 13px; background: #2563eb; border: none; box-shadow: 0 2px 5px rgba(37,99,235,0.3);">
                         <i class="fa fa-check mr-1"></i> {{ __('Save Note') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POS Online Sale Details Modal -->
+    <div class="modal fade" id="posOnlineSaleModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 480px;">
+            <div class="modal-content" style="border-radius: 12px; overflow: hidden; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.25);">
+                <div class="modal-header bg-primary text-white" style="border-bottom: none; padding: 14px 20px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;">
+                    <h5 class="modal-title text-white font-weight-bold d-flex align-items-center mb-0" style="color: #ffffff !important; font-size: 16px;">
+                        <i class="fa fa-globe mr-2 text-warning"></i>
+                        <span style="color: #ffffff !important;">{{ __('Online Sale & Courier Setup') }}</span>
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.9; text-shadow: none; outline: none; color: #ffffff !important;">
+                        <span aria-hidden="true" style="font-size: 24px; color: #ffffff !important;">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 20px; background: #f8fafc;">
+                    <div class="row">
+                        <!-- Courier -->
+                        <div class="col-6 mb-3">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 12px;">
+                                <i class="fa fa-truck mr-1 text-primary"></i>{{ __('Courier Service') }}
+                            </label>
+                            <select id="modal_online_courier" class="form-control" style="border-radius: 6px; font-size: 13px; height: 38px;">
+                                <option value="">{{ __('Select Courier') }}</option>
+                                <option value="Stead Fast">Stead Fast</option>
+                                <option value="Pathao">Pathao</option>
+                                <option value="Paperfly">Paperfly</option>
+                                <option value="RedX">RedX</option>
+                                <option value="Sundarban">Sundarban Courier</option>
+                                <option value="SA Paribahan">SA Paribahan</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <!-- Platform -->
+                        <div class="col-6 mb-3">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 12px;">
+                                <i class="fa fa-share-nodes mr-1 text-primary"></i>{{ __('Order Platform') }}
+                            </label>
+                            <select id="modal_online_platform" class="form-control" style="border-radius: 6px; font-size: 13px; height: 38px;">
+                                <option value="">{{ __('Select Platform') }}</option>
+                                @foreach($platforms as $platform)
+                                    <option value="{{ $platform->id }}">{{ $platform->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Source Link -->
+                        <div class="col-12 mb-3">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 12px;">
+                                <i class="fa fa-link mr-1 text-primary"></i>{{ __('Source / Order Link') }}
+                            </label>
+                            <input type="text" id="modal_online_source_link" class="form-control" placeholder="{{ __('e.g. Facebook post/chat link, website order URL') }}" style="border-radius: 6px; font-size: 13px; height: 38px;">
+                        </div>
+
+                        <!-- COD Amount -->
+                        <div class="col-12 mb-2">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 12px;">
+                                <i class="fa fa-money-bill-wave mr-1 text-success"></i>{{ __('Cash On Delivery (COD) Amount') }}
+                            </label>
+                            <div class="input-group">
+                                <input type="number" step="any" id="modal_online_cod_amount" class="form-control" placeholder="0.00" style="border-radius: 6px 0 0 6px; font-size: 14px; font-weight: 700; height: 38px;">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btn_set_cod_full" style="border-radius: 0 6px 6px 0; font-size: 12px;" title="{{ __('Set to Full Due Amount') }}">
+                                        {{ __('Full Due') }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding: 12px 20px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                    <button type="button" class="btn btn-outline-danger btn-sm font-weight-bold" id="btn_clear_online_sale" style="border-radius: 6px; padding: 6px 14px; font-size: 12px;">
+                        <i class="fa fa-times mr-1"></i> {{ __('Cancel / Outlet Sale') }}
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm font-weight-bold" id="btn_save_online_sale" style="border-radius: 6px; padding: 6px 20px; font-size: 13px; background: #2563eb; border: none; box-shadow: 0 2px 5px rgba(37,99,235,0.3);">
+                        <i class="fa fa-check mr-1"></i> {{ __('Apply Online Sale') }}
                     </button>
                 </div>
             </div>
@@ -9424,39 +9473,102 @@ $(document).on('input change', '.inst_last_due_date', function() {
             }
         });
 
-        // Toggle Courier and Platform dropdowns on Online Sale Checkbox change
-        $(document).on('change', '.online-sale-toggle-chk', function() {
+        // Online Sale Modal Configuration Handlers
+        $(document).on('click', '.online-sale-toggle-chk', function(e) {
             let isChecked = $(this).is(':checked');
-            let parent = $(this).closest('.payment-type-selectors');
-            let hiddenValEl = parent.find('.sale-type-hidden-val');
-            
             if (isChecked) {
-                hiddenValEl.val('Online');
-                parent.find('.courier-select-wrapper').show();
-                parent.find('.platform-select-wrapper').show();
-                parent.find('.source-link-wrapper').show();
-                parent.find('.cod-amount-wrapper').show();
-                // Set default COD amount to grand total
-                let totalAmount = parseFloat($('#payable_amount').val()) || 0;
-                parent.find('.cod-amount-input').val(totalAmount.toFixed(2));
+                // Populate modal with currently saved values
+                let currentCourier = $('.courier-select-val').val();
+                let currentPlatform = $('.platform-select-val').val();
+                let currentLink = $('.source-link-val').val();
+                let currentCod = $('.cod-amount-val').val();
+
+                if (currentCourier) $('#modal_online_courier').val(currentCourier);
+                if (currentPlatform) $('#modal_online_platform').val(currentPlatform);
+                if (currentLink) $('#modal_online_source_link').val(currentLink);
+
+                if (!currentCod) {
+                    let payable = parseFloat($('#payable_amount').val()) || 0;
+                    let paid = parseFloat($('#paid_amount').val()) || 0;
+                    let due = Math.max(0, payable - paid);
+                    $('#modal_online_cod_amount').val(due > 0 ? due.toFixed(2) : payable.toFixed(2));
+                } else {
+                    $('#modal_online_cod_amount').val(currentCod);
+                }
+
+                $('#posOnlineSaleModal').modal('show');
             } else {
-                hiddenValEl.val('Outlet');
-                parent.find('.courier-select-wrapper').hide().find('select').val('');
-                parent.find('.platform-select-wrapper').hide().find('select').val('');
-                parent.find('.source-link-wrapper').hide().find('input').val('');
-                parent.find('.cod-amount-wrapper').hide().find('input').val('');
+                // Reset online sale to Outlet
+                $('.sale-type-hidden-val').val('Outlet');
+                $('.courier-select-val').val('');
+                $('.platform-select-val').val('');
+                $('.source-link-val').val('');
+                $('.cod-amount-val').val('');
+                $('.online-details-badge').hide().text('');
             }
         });
 
-        // Toggle Source Link text input on Platform change
-        $(document).on('change', '.platform-select', function() {
-            let val = $(this).val();
-            let parent = $(this).closest('.d-flex');
-            if (val) {
-                parent.find('.source-link-wrapper').show();
-            } else {
-                parent.find('.source-link-wrapper').hide().find('input').val('');
-            }
+        // Set Full Due COD helper button
+        $(document).on('click', '#btn_set_cod_full', function() {
+            let payable = parseFloat($('#payable_amount').val()) || 0;
+            let paid = parseFloat($('#paid_amount').val()) || 0;
+            let due = Math.max(0, payable - paid);
+            $('#modal_online_cod_amount').val(due > 0 ? due.toFixed(2) : payable.toFixed(2));
+        });
+
+        // Apply Online Sale configuration from modal
+        $(document).on('click', '#btn_save_online_sale', function() {
+            let courier = $('#modal_online_courier').val();
+            let platform = $('#modal_online_platform').val();
+            let platformText = $('#modal_online_platform option:selected').text();
+            let link = $('#modal_online_source_link').val();
+            let cod = $('#modal_online_cod_amount').val();
+
+            $('.sale-type-hidden-val').val('Online');
+            $('.courier-select-val').val(courier);
+            $('.platform-select-val').val(platform);
+            $('.source-link-val').val(link);
+            $('.cod-amount-val').val(cod);
+            $('.online-sale-toggle-chk').prop('checked', true);
+
+            let badgeText = courier || (platform ? platformText : 'Online');
+            $('.online-details-badge').text(badgeText).show();
+
+            $('#posOnlineSaleModal').modal('hide');
+        });
+
+        // Cancel / Reset Online Sale from modal
+        $(document).on('click', '#btn_clear_online_sale', function() {
+            $('#modal_online_courier').val('');
+            $('#modal_online_platform').val('');
+            $('#modal_online_source_link').val('');
+            $('#modal_online_cod_amount').val('');
+
+            $('.sale-type-hidden-val').val('Outlet');
+            $('.courier-select-val').val('');
+            $('.platform-select-val').val('');
+            $('.source-link-val').val('');
+            $('.cod-amount-val').val('');
+            $('.online-sale-toggle-chk').prop('checked', false);
+            $('.online-details-badge').hide().text('');
+
+            $('#posOnlineSaleModal').modal('hide');
+        });
+
+        // Click on badge to re-open modal and edit online details
+        $(document).on('click', '.online-details-badge', function(e) {
+            e.stopPropagation();
+            let currentCourier = $('.courier-select-val').val();
+            let currentPlatform = $('.platform-select-val').val();
+            let currentLink = $('.source-link-val').val();
+            let currentCod = $('.cod-amount-val').val();
+
+            $('#modal_online_courier').val(currentCourier);
+            $('#modal_online_platform').val(currentPlatform);
+            $('#modal_online_source_link').val(currentLink);
+            $('#modal_online_cod_amount').val(currentCod);
+
+            $('#posOnlineSaleModal').modal('show');
         });
 
         // Initialize Summernote on description textarea
@@ -9776,16 +9888,6 @@ $(document).on('input change', '.inst_last_due_date', function() {
         });
 
 
-        $(document).on('change', '.online-sale-toggle-chk', function() {
-            if ($(this).is(':checked')) {
-                $('#main_sale_type_input, #sale_type').val('Online');
-                $('.courier-select-wrapper, .platform-select-wrapper, .source-link-wrapper, .cod-amount-wrapper, .pre-order-chk-wrapper').slideDown();
-            } else {
-                $('#main_sale_type_input, #sale_type').val('Outlet');
-                $('#is_pre_order_chk').prop('checked', false);
-                $('.courier-select-wrapper, .platform-select-wrapper, .source-link-wrapper, .cod-amount-wrapper, .pre-order-chk-wrapper').slideUp();
-            }
-        });
 
         $(document).on('change', '.is-pre-order-chk', function() {
             var isChecked = $(this).is(':checked');
