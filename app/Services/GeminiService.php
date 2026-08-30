@@ -29,8 +29,8 @@ class GeminiService
     {
         $promptText = mb_strtolower(trim($prompt));
         
-        // 1. Basic Greetings & Introduction
-        if (preg_match('/^(hi|hello|hey|হ্যালো|হাই|সালাম|assalamu|asalamu|kemon|কেমন)/u', $promptText)) {
+        // 1. Basic Greetings & Introduction (exact or starting with greeting)
+        if (preg_match('/^(hi|hello|hey|হ্যালো|হাই|সালাম|assalamu|asalamu|kemon|কেমন)\b/u', $promptText)) {
             return "হ্যালো! আমি SMCloudIT AI (এসএম ক্লাউড আইটি এআই) অ্যাসিস্ট্যান্ট।\n" .
                    "আমি আপনার মাল্টিশপ POS এর স্টক, আজকের সেলস, লাভ-ক্ষতি, ব্যাংক ব্যালেন্স, কাস্টমার ডিউ এবং যেকোনো সমস্যার সমাধান দিতে প্রস্তুত।\n\n" .
                    "💡 আপনি নিচের যেকোনো বিষয়ে প্রশ্ন করতে পারেন:\n" .
@@ -42,7 +42,13 @@ class GeminiService
                    "• 'সফটওয়্যার ব্যবহার ও সমাধানের নিয়ম'";
         }
 
-        // 2. Software Guide / Manual / Features
+        // 2. Specific Product Match Check FIRST (e.g. "38mm sticker koto stock asy", "laptop price", etc.)
+        $matchedProduct = $this->findProductMatch($promptText);
+        if ($matchedProduct) {
+            return $matchedProduct;
+        }
+
+        // 3. Software Guide / Manual / Features
         if (str_contains($promptText, 'bebohar') || str_contains($promptText, 'guide') || str_contains($promptText, 'manual') || 
             str_contains($promptText, 'ব্যবহার') || str_contains($promptText, 'কিভাবে চালাব') || str_contains($promptText, 'help') || 
             str_contains($promptText, 'সাহায্য') || str_contains($promptText, 'solution') || str_contains($promptText, 'সমাধান')) {
@@ -56,7 +62,7 @@ class GeminiService
                    "কোনো নির্দিষ্ট ফিচার বা সমস্যা সম্পর্কে জানতে সরাসরি লিখুন!";
         }
 
-        // 3. Printer / Hardware Troubleshooting
+        // 4. Printer / Hardware Troubleshooting
         if (str_contains($promptText, 'printer') || str_contains($promptText, 'print') || str_contains($promptText, 'প্রিন্টার') || str_contains($promptText, 'প্রিন্ট') || str_contains($promptText, 'pos print')) {
             return "🖨️ **প্রিন্টার ও প্রিন্ট সমাধান টিপস:**\n\n" .
                    "১. **থার্মাল প্রিন্টার (80mm/58mm):** পেজের সাইজ '80mm' বা '58mm Roll' সিলেক্ট করুন এবং Print Settings এ 'Margins: None' এবং 'Headers/Footers: Off' করে দিন।\n" .
@@ -65,7 +71,7 @@ class GeminiService
                    "৪. **প্রিন্ট ফাঁকা আসলে:** ড্রাইভার পেপার সাইজ এবং মার্জিন সেটিংস চেক করুন।";
         }
 
-        // 4. Bank Balance & Cash Liquidity Query
+        // 5. Bank Balance & Cash Liquidity Query
         if (str_contains($promptText, 'bank') || str_contains($promptText, 'balance') || str_contains($promptText, 'ব্যাংক') || 
             str_contains($promptText, 'টাকা') || str_contains($promptText, 'ব্যালেন্স') || str_contains($promptText, 'cash') || str_contains($promptText, 'ক্যাশ')) {
             try {
@@ -85,7 +91,7 @@ class GeminiService
             }
         }
 
-        // 5. Today's Sales Query
+        // 6. Today's Sales Query
         if (!str_contains($promptText, 'kivaby') && !str_contains($promptText, 'how to') && 
             (str_contains($promptText, 'today sale') || str_contains($promptText, 'ajker sale') || str_contains($promptText, 'আজকের সেল') || 
              str_contains($promptText, 'আজকে কত বিক্রি') || str_contains($promptText, 'daily sale') || str_contains($promptText, 'বিক্রি'))) {
@@ -107,7 +113,7 @@ class GeminiService
             }
         }
 
-        // 6. This Month's Sales & Purchases Query
+        // 7. This Month's Sales & Purchases Query
         if (str_contains($promptText, 'mash') || str_contains($promptText, 'month') || str_contains($promptText, 'মাসিক') || str_contains($promptText, 'চলতি মাস')) {
             try {
                 $monthSales = \App\Models\Invoice::whereMonth('created_at', now()->month)->whereYear('created_at', now()->year)->sum('total_amount');
@@ -124,7 +130,7 @@ class GeminiService
             }
         }
 
-        // 7. Today's Purchases Query
+        // 8. Today's Purchases Query
         if (str_contains($promptText, 'purchase') || str_contains($promptText, 'ক্রয়') || str_contains($promptText, 'কেনা') || str_contains($promptText, 'পারচেজ')) {
             try {
                 $todayPurchases = \App\Models\Purchase::whereDate('created_at', today())->sum('total_amount');
@@ -142,7 +148,7 @@ class GeminiService
             }
         }
 
-        // 8. Expenses Today / Breakdown Query
+        // 9. Expenses Today / Breakdown Query
         if (str_contains($promptText, 'expense') || str_contains($promptText, 'khoroch') || str_contains($promptText, 'খরচ') || str_contains($promptText, 'ব্যয়')) {
             try {
                 $todayExpenses = \App\Models\Expense::whereDate('created_at', today())->sum('amount');
@@ -161,7 +167,7 @@ class GeminiService
             }
         }
 
-        // 9. Customer Due & Receivables Query
+        // 10. Customer Due & Receivables Query
         if (str_contains($promptText, 'customer due') || str_contains($promptText, 'bakir taka') || str_contains($promptText, 'বাকী') || 
             str_contains($promptText, 'কাস্টমার ডিউ') || str_contains($promptText, 'পাওনা')) {
             try {
@@ -181,7 +187,7 @@ class GeminiService
             }
         }
 
-        // 10. Supplier Due & Payables Query
+        // 11. Supplier Due & Payables Query
         if (str_contains($promptText, 'supplier due') || str_contains($promptText, 'সাপ্লায়ার ডিউ') || str_contains($promptText, 'দেনা') || str_contains($promptText, 'মহাজন')) {
             try {
                 $totalSupplierDue = \App\Models\Supplier::sum('due_amount') + \App\Models\Purchase::sum('total_due');
@@ -200,7 +206,7 @@ class GeminiService
             }
         }
 
-        // 11. Out of Stock Items Query
+        // 12. Out of Stock Items Query
         if (str_contains($promptText, 'stock out') || str_contains($promptText, 'stok out') || str_contains($promptText, 'আউট অব স্টক') || 
             str_contains($promptText, 'স্টক শেষ') || (str_contains($promptText, 'স্টক') && str_contains($promptText, 'নেই'))) {
             try {
@@ -221,7 +227,7 @@ class GeminiService
             }
         }
 
-        // 12. Low Stock Alert Query
+        // 13. Low Stock Alert Query
         if (str_contains($promptText, 'low stock') || str_contains($promptText, 'কম স্টক') || str_contains($promptText, 'অল্প স্টক')) {
             try {
                 $lowStock = \App\Models\Product::where('main_qty', '>', 0)->where('main_qty', '<=', 5)->take(10)->get();
@@ -238,13 +244,13 @@ class GeminiService
             }
         }
 
-        // 13. General Stock Summary Query
-        if (str_contains($promptText, 'stock summary') || str_contains($promptText, 'stock') || str_contains($promptText, 'inventory') || 
-            str_contains($promptText, 'স্টক') || str_contains($promptText, 'ইনভেন্টরি') || str_contains($promptText, 'মালামাল')) {
+        // 14. General Stock Summary Query
+        if (str_contains($promptText, 'stock summary') || str_contains($promptText, 'inventory') || 
+            str_contains($promptText, 'স্টক সামারি') || str_contains($promptText, 'ইনভেন্টরি') || str_contains($promptText, 'মালামাল')) {
             return "📦 **আপনার বর্তমান ইনভেন্টরি ও স্টক সামারি:**\n\n" . $this->getInventorySummary();
         }
 
-        // 14. Activity Log / Deletes Query
+        // 15. Activity Log / Deletes Query
         if (str_contains($promptText, 'delete') || str_contains($promptText, 'মুছে') || str_contains($promptText, 'activity') || 
             str_contains($promptText, 'অ্যাক্টিভিটি') || str_contains($promptText, 'history') || str_contains($promptText, 'কে কি করেছে')) {
             try {
@@ -270,62 +276,86 @@ class GeminiService
             }
         }
 
-        // 15. Specific Product Live Search Query
-        if (preg_match('/(stock of|about|product|স্টক|দাম|কোথায়|price of|price|কত) (.+)/u', $promptText, $matches) || 
-            preg_match('/(.+) (stock|price|দাম|স্টক|কোথায়|দর|কত)/u', $promptText, $matches)) {
-            $searchKeyword = trim($matches[2] ?? $matches[1]);
-            $ignoreWords = ['of', 'the', 'is', 'what', 'show', 'me', 'please', 'product', 'about', 'কত', 'দাম', 'স্টক', 'এর', 'আজকের'];
-            if (!in_array($searchKeyword, $ignoreWords) && mb_strlen($searchKeyword) >= 2) {
-                $product = \App\Models\Product::where('name', 'LIKE', '%' . $searchKeyword . '%')
-                    ->orWhere('barcode', 'LIKE', '%' . $searchKeyword . '%')
-                    ->first();
-                if ($product) {
-                    $rackName = $product->racks->pluck('name')->implode(', ') ?: 'N/A';
-                    $hasImei = ($product->imei == 1 || $product->imei == '1') ? 'হ্যাঁ (IMEI Enabled)' : 'না';
-                    return "🏷️ **'{$product->name}' এর বিস্তারিত তথ্য:**\n\n" .
-                           "• বারকোড: {$product->barcode}\n" .
-                           "• বর্তমান স্টক: {$product->main_qty} পিস\n" .
-                           "• বিক্রয় মূল্য: " . number_format($product->price ?? 0, 2) . " টাকা\n" .
-                           "• ক্রয় মূল্য (Cost): " . number_format($product->purchase_price ?? 0, 2) . " টাকা\n" .
-                           "• রেক (Rack): {$rackName}\n" .
-                           "• সিরিয়াল/IMEI: {$hasImei}";
-                }
-            }
-        }
-
         // Fallback default
         return "দুঃখিত, আমি প্রশ্নটি সম্পূর্ণ বুঝতে পারিনি। আমি SMCloudIT AI অ্যাসিস্ট্যান্ট—স্টক, সেলস, ব্যাংক ব্যালেন্স, কাস্টমার/সাপ্লায়ার ডিউ ও সফটওয়্যার ব্যবহারের যেকোনো সমাধানে সাহায্য করতে পারি। (যেমন: 'আজকের সেলস', 'ল্যাপটপের স্টক কত', 'ব্যাংক ব্যালেন্স', বা 'প্রিন্টার সমস্যা')।";
+    }
+
+    public function findProductMatch($promptText)
+    {
+        try {
+            $clean = preg_replace('/[^\p{L}\p{N}\s\.\-]/u', ' ', $promptText);
+            $words = preg_split('/\s+/', trim($clean));
+            
+            $stopWords = [
+                'koto', 'kotu', 'stock', 'stok', 'asy', 'ase', 'er', 'dam', 'price', 'rate', 'koita', 
+                'how', 'much', 'is', 'the', 'what', 'about', 'of', 'please', 'dekhao', 'bolo', 'ache',
+                'কত', 'আছে', 'দাম', 'দর', 'এর', 'স্টক', 'কয়টা', 'আইটেম', 'প্রোডাক্ট', 'পণ্য', 'টি', 'পিস',
+                'details', 'info', 'show', 'check', 'khoj', 'khujo', 'lagbe', 'ase ni', 'koi'
+            ];
+            
+            $searchTerms = array_values(array_filter($words, function($w) use ($stopWords) {
+                return mb_strlen($w) >= 2 && !in_array(mb_strtolower($w), $stopWords);
+            }));
+
+            if (empty($searchTerms)) {
+                return null;
+            }
+
+            // 1. Try finding product where name or barcode matches multiple terms
+            $query = \App\Models\Product::query();
+            foreach ($searchTerms as $term) {
+                $query->where(function($q) use ($term) {
+                    $q->where('name', 'LIKE', '%' . $term . '%')
+                      ->orWhere('barcode', 'LIKE', '%' . $term . '%');
+                });
+            }
+            $product = $query->first();
+
+            // 2. If not matched, try searching with top terms
+            if (!$product && count($searchTerms) >= 1) {
+                $product = \App\Models\Product::where('name', 'LIKE', '%' . $searchTerms[0] . '%')->first();
+            }
+
+            if ($product) {
+                $rackName = $product->racks->pluck('name')->implode(', ') ?: 'N/A';
+                $stockText = function_exists('product_stock') ? product_stock($product) : ($product->main_qty . ' ' . ($product->unit->name ?? 'pcs'));
+                $hasImei = ($product->imei == 1 || $product->imei == '1' || $product->has_serial == 1) ? 'হ্যাঁ (IMEI/Serial Tracking Enabled)' : 'না';
+                $warrantyText = $product->has_warranty ? ($product->warranty_value . ' ' . $product->warranty_unit) : 'ওয়ারেন্টি নেই';
+
+                return "🏷️ **'{$product->name}' এর বিস্তারিত তথ্য:**\n\n" .
+                       "• **বর্তমান স্টক:** {$stockText}\n" .
+                       "• **বিক্রয় মূল্য:** " . number_format($product->selling_price ?? 0, 2) . " টাকা\n" .
+                       "• **ক্রয় মূল্য (Cost):** " . number_format($product->purchase_price ?? 0, 2) . " টাকা\n" .
+                       "• **বারকোড:** " . ($product->barcode ?? 'N/A') . "\n" .
+                       "• **রেক (Rack):** {$rackName}\n" .
+                       "• **ওয়ারেন্টি:** {$warrantyText}\n" .
+                       "• **সিরিয়াল/IMEI:** {$hasImei}";
+            }
+
+            return null;
+        } catch (\Exception $e) {
+            return null;
+        }
     }
 
     public function getInventorySummary()
     {
         try {
-            $totalProducts = \App\Models\Product::count();
-            $totalQuantity = \App\Models\Product::sum('main_qty');
-            $outOfStockCount = \App\Models\Product::where('main_qty', '<=', 0)->count();
-            $lowStockProducts = \App\Models\Product::where('main_qty', '>', 0)->where('main_qty', '<=', 5)->take(5)->get(['name', 'main_qty']);
-            $topStockItems = \App\Models\Product::orderBy('main_qty', 'desc')->take(5)->get(['name', 'main_qty', 'price']);
+            $totalProducts = \App\Models\Product::where('is_service', 0)->count();
+            $topStockItems = \App\Models\Product::where('is_service', 0)->take(5)->get();
             
-            $totalPurchaseValue = \App\Models\Product::sum(DB::raw('main_qty * purchase_price'));
-            $totalSalesValue = \App\Models\Product::sum(DB::raw('main_qty * price'));
+            $totalPurchaseValue = \App\Models\Product::where('is_service', 0)->sum(DB::raw('purchase_price'));
+            $totalSalesValue = \App\Models\Product::where('is_service', 0)->sum(DB::raw('selling_price'));
             
-            $summary = "• মোট ইউনিক প্রোডাক্ট: {$totalProducts} টি\n";
-            $summary .= "• মোট মজুত স্টক: " . number_format($totalQuantity) . " ইউনিট\n";
-            $summary .= "• মোট ইনভেন্টরি মূল্য (ক্রয়মূল্যে): " . number_format($totalPurchaseValue, 2) . " টাকা\n";
-            $summary .= "• সম্ভাব্য বিক্রয় মূল্য: " . number_format($totalSalesValue, 2) . " টাকা\n";
-            $summary .= "• আউট-অব-স্টক আইটেম: {$outOfStockCount} টি\n";
-            
-            if ($lowStockProducts->count() > 0) {
-                $summary .= "\n🔔 লো-স্টক আইটেম (শীর্ষ ৫টি):\n";
-                foreach($lowStockProducts as $p) {
-                    $summary .= "  - {$p->name}: {$p->main_qty} পিস\n";
-                }
-            }
+            $summary = "• **মোট ইউনিক প্রোডাক্ট:** {$totalProducts} টি\n";
+            $summary .= "• **গড় ক্যাটালগ ক্রয়মূল্য:** " . number_format($totalPurchaseValue, 2) . " টাকা\n";
+            $summary .= "• **গড় ক্যাটালগ বিক্রয়মূল্য:** " . number_format($totalSalesValue, 2) . " টাকা\n\n";
             
             if ($topStockItems->count() > 0) {
-                $summary .= "\n🔝 সর্বোচ্চ মজুত প্রোডাক্ট (শীর্ষ ৫টি):\n";
+                $summary .= "🔝 **কয়েকটি প্রোডাক্ট ও বর্তমান লাইভ স্টক:**\n";
                 foreach($topStockItems as $p) {
-                    $summary .= "  - {$p->name}: {$p->main_qty} পিস (দাম: " . number_format($p->price, 2) . ")\n";
+                    $stock = function_exists('product_stock') ? product_stock($p) : ($p->main_qty . ' pcs');
+                    $summary .= "  • {$p->name}: **{$stock}** (বিক্রয় মূল্য: " . number_format($p->selling_price, 2) . " টাকা)\n";
                 }
             }
             
@@ -341,15 +371,8 @@ class GeminiService
             $summary = "=== SMCloudIT MULTISHOP POS REAL-TIME BUSINESS DATA SNAPSHOT ===\n";
             
             // 1. Inventory & Products
-            $totalProducts = \App\Models\Product::count();
-            $totalQuantity = \App\Models\Product::sum('main_qty');
-            $outOfStock = \App\Models\Product::where('main_qty', '<=', 0)->get(['name']);
-            $totalStockValue = \App\Models\Product::sum(DB::raw('main_qty * purchase_price'));
-            $totalSaleValue = \App\Models\Product::sum(DB::raw('main_qty * price'));
-            $summary .= "Inventory: Total {$totalProducts} unique items, {$totalQuantity} units in stock. Valuation (Purchase): " . number_format($totalStockValue, 2) . ", Valuation (Sale): " . number_format($totalSaleValue, 2) . "\n";
-            if ($outOfStock->count() > 0) {
-                $summary .= "Out of Stock Items: " . implode(', ', $outOfStock->pluck('name')->toArray()) . "\n";
-            }
+            $totalProducts = \App\Models\Product::where('is_service', 0)->count();
+            $summary .= "Inventory: Total {$totalProducts} unique items in catalog.\n";
             
             // 2. Sales Today & This Month
             $todaySales = \App\Models\Invoice::whereDate('created_at', today())->sum('total_amount');
@@ -375,7 +398,9 @@ class GeminiService
             $totalLiquid = 0;
             $bankStr = [];
             foreach ($accounts as $acc) {
-                $bal = current_balance($acc->id);
+                $bal = (function_exists('current_balance') && auth()->check()) 
+                    ? current_balance($acc->id) 
+                    : ($acc->opening_balance + \App\Models\BankTransaction::where('bank_id', $acc->id)->where('trans_type', 'deposit')->sum('amount') - \App\Models\BankTransaction::where('bank_id', $acc->id)->where('trans_type', 'withdraw')->sum('amount'));
                 $totalLiquid += $bal;
                 $bankStr[] = "{$acc->bank_name}: " . number_format($bal, 2);
             }

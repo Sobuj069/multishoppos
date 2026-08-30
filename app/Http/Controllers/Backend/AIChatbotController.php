@@ -34,7 +34,7 @@ class AIChatbotController extends Controller
                 ->first();
             if ($product) {
                 $racks = $product->racks->pluck('name')->implode(', ') ?: 'None';
-                $specificEntityInfo .= "\n[MATCHED PRODUCT]: Name: '{$product->name}', Stock: {$product->main_qty}, Price: {$product->price} BDT, Purchase Cost: {$product->purchase_price} BDT, Barcode: {$product->barcode}, Rack: {$racks}.\n";
+                $specificEntityInfo .= "\n[MATCHED PRODUCT]: Name: '{$product->name}', Stock: {$product->main_qty}, Selling Price: {$product->selling_price} BDT, Purchase Cost: {$product->purchase_price} BDT, Barcode: {$product->barcode}, Rack: {$racks}.\n";
             }
 
             // Check Customer
