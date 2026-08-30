@@ -7,395 +7,440 @@
         {{ __('Purchase List') }}
     </a>
 @endsection
+
 @push('css')
-    <style>
-        .invoice-contentbar {
-            margin: 80px 5px 0 5px;
-            padding: 20px;
-            margin-bottom: 60px;
-        }
-
-        /* pos footer section start */
-
-        .footerpos {
-            display: grid;
-            grid-template-columns: 1fr 50%;
-        }
-
-        .footerpos .footerpos_left {
-            background-color: #000ce2 !important;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            padding: 12px 10px;
-            border-top-left-radius: 35px;
-            border-bottom-left-radius: 35px;
-        }
-
-        .footerpos .footerpos_left div {
-            font-size: 25px;
-            color: #fff;
-        }
-
-        .footerpos_right {
-            background-color: #00a65a !important;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            padding: 12px 10px;
-            border-top-right-radius: 35px;
-            border-bottom-right-radius: 35px;
-        }
-
-        .footerpos_right div {
-            font-size: 25px;
-            color: #fff;
-            cursor: pointer;
-        }
-
-        .productcss {
-            /* border: 1px solid #DDD;  */
-            cursor: pointer;
-            padding-bottom: 30px;
-            height: 262px;
-        }
-
-        /* Chrome, Safari, Edge, Opera */
-        input::-webkit-outer-spin-button,
-        input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        /* Firefox */
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-
-        .table-responsive {
-            overflow-x: auto;
-        }
-    </style>
+<style>
+    .purchase-create-wrapper {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    .purchase-modern-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+        margin-bottom: 22px;
+        overflow: hidden;
+        transition: all 0.2s ease;
+    }
+    .dark-theme .purchase-modern-card {
+        background: #130f2e;
+        border-color: #231d4d;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .purchase-card-header {
+        padding: 14px 20px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .dark-theme .purchase-card-header {
+        background: #171338;
+        border-bottom-color: #231d4d;
+    }
+    .purchase-card-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: #ffffff;
+    }
+    .purchase-card-header h5 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+    .dark-theme .purchase-card-header h5 {
+        color: #ffffff;
+    }
+    .purchase-card-body {
+        padding: 20px;
+    }
+    .purchase-field-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .dark-theme .purchase-field-label {
+        color: #cbd5e1;
+    }
+    .purchase-modern-card .form-control,
+    .purchase-modern-card .select2-container--default .select2-selection--single {
+        border-radius: 8px !important;
+        border: 1px solid #cbd5e1 !important;
+        font-size: 13.5px !important;
+        min-height: 38px !important;
+        transition: all 0.2s ease !important;
+    }
+    .purchase-modern-card .form-control:focus {
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+    }
+    .purchase-search-bar {
+        background: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 4px 12px;
+        display: flex;
+        align-items: center;
+        transition: all 0.2s ease;
+    }
+    .purchase-search-bar:focus-within {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        background: #ffffff;
+    }
+    .dark-theme .purchase-search-bar {
+        background: #171338;
+        border-color: #332b6b;
+    }
+    .purchase-table {
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        border-radius: 10px !important;
+        overflow: hidden !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    .purchase-table thead th {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 12px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.3px !important;
+        padding: 10px 8px !important;
+        border: none !important;
+        vertical-align: middle !important;
+    }
+    .purchase-table tfoot td {
+        font-size: 13px !important;
+        padding: 8px 12px !important;
+        vertical-align: middle !important;
+        background: #f8fafc;
+    }
+    .dark-theme .purchase-table tfoot td {
+        background: #171338;
+        color: #e2e8f0;
+    }
+    .purchase-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+    .btn-purchase-submit {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 15px;
+        padding: 10px 36px;
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-purchase-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+        color: #ffffff;
+    }
+</style>
 @endpush
+
 @section('content')
-    <div class="row">
-        <!-- Start col -->
-        <div class="col-md-12">
-            <div class="card  card_style">
-                <form action="{{ route('purchase.updat', $purchase->id) }}" id="payment_form" method="POST">
-                    @csrf
-                    <input type="hidden" name="branch_id" id="branch_id" value="{{ $purchase->branch_id }}">
-                    <input type="hidden" name="redirect_query" value="{{ request()->getQueryString() }}">
-                    <div class="cart-container">
-                        <div class="cart-head">
-                            <div class="form-row">
-                                {{-- Purchase Date --}}
-                                <div class="mb-3 col-md-6">
-                                    <label class="form-label font-weight-bold">
-                                        {{ __('Date *') }}
-                                    </label>
-                                    <input type="date" class="form-control" value="{{ $purchase->date }}" name="date"
-                                        required>
-                                </div>
-                                {{-- Purchase No --}}
-                                <div class="mb-3 col-md-6">
-                                    <label for="validationCustom02" class="form-label font-weight-bold">{{ __('Purchase No *') }}</label>
-                                    <input type="text" class="form-control" value="{{ $purchase->purchase_no }}"
-                                        name="purchase_no" required readonly>
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                {{-- Note --}}
-                                <div class="mb-3 col-md-6">
-                                    <label class="form-label font-weight-bold">
-                                        {{ __('Note') }}</label>
-                                    <input type="text" class="form-control" placeholder="{{ __('Enter Note') }}" name="note">
-                                </div>
-                                {{-- Supplier --}}
-                                <div class="mb-3 col-md-6">
-                                    <div class="row">
-                                        <div class="col-md-12 col-12" style="margin-right: -7px">
-                                            <label class="form-label font-weight-bold">{{ __('Suppliers *') }}</label>
-                                            <select class="select2" id="supplier" name="supplier_id" required>
-                                                @foreach ($supplier as $supplier)
-                                                    <option value="{{ $supplier->id }}"
-                                                        @if ($purchase->supplier_id == $supplier->id) selected @endif>
-                                                        {{ $supplier->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <hr>
-                            <div class="input-group mb-3">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text barcod_style" id="basic-addon1"><i
-                                            class="fa fa-barcode"></i></span>
-                                </div>
-                                <input type="text" id="product_search" class="form-control" placeholder="{{ __('Type & Barcode') }}"
-                                    aria-label="{{ __('Type & Barcode') }}" onkeydown="return event.keyCode !== 13" autocomplete="off">
-                            </div>
+    <div class="purchase-create-wrapper">
+        <form action="{{ route('purchase.updat', $purchase->id) }}" id="payment_form" method="POST">
+            @csrf
+            <input type="hidden" name="branch_id" id="branch_id" value="{{ $purchase->branch_id }}">
+            <input type="hidden" name="redirect_query" value="{{ request()->getQueryString() }}">
+
+            {{-- 1. PURCHASE INFORMATION CARD --}}
+            <div class="purchase-modern-card">
+                <div class="purchase-card-header">
+                    <span class="purchase-card-icon" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                        <i class="feather icon-shopping-bag"></i>
+                    </span>
+                    <h5>{{ __('Purchase Information') }}</h5>
+                </div>
+                <div class="purchase-card-body">
+                    <div class="row g-3">
+                        {{-- Purchase Date --}}
+                        <div class="col-md-3 mb-3">
+                            <label class="purchase-field-label">{{ __('Purchase Date *') }}</label>
+                            <input type="date" class="form-control" value="{{ $purchase->date }}" name="date" required>
                         </div>
-                        <div class="cart-head">
-                            <div class="table-responsive">
-                                <table class="table table-striped text-center">
-                                    <thead>
-                                        <tr class="header_bg">
-                                            {{-- <th class="header_style_left" width="">Sl</th> --}}
-                                            <th class="header_style_left">{{ __('Product') }}</th>
-                                            @if (env('APP_IMEI') == 'yes')
-                                                <th width="">{{ __('IMEI') }}</th>
-                                            @endif
-                                            @if (env('APP_SC') == 'yes')
-                                                <th width="">{{ __('Size - Color') }}</th>
-                                            @else
-                                                <th></th>
-                                            @endif
-                                            @if (is_rack_enabled())
-                                                <th width="15%">{{ __('Rack') }}</th>
-                                            @endif
-                                            <th width="">{{ __('Rate') }}</th>
-                                            <th width="">{{ __('Quantity') }}</th>
-                                            @if (env('APP_WARRANTY') == 'yes')
-                                            <th width="">{{ __('Warranty') }}</th>
-                                            @endif
-                                            <th width="">{{ __('Total') }}</th>
-                                            <th class="header_style_right">{{ __('Action') }}</th>
-                                        </tr>
-                                    </thead>
-                                    @php
-                                        $sl = 1;
-                                        $purchaseItem = App\Models\PurchaseItem::where(
-                                            'purchase_id',
-                                            $purchase->id,
-                                        )->get();
-                                    @endphp
-                                    <input type="hidden" name="id" value="{{ $purchase->id }}">
-                                    <tbody id="tbody">
-                                        @foreach ($purchaseItem as $key => $item)
-                                        @php
-                                            $product_variation = App\Models\ProductVariation::where(
-                                                'product_id',
-                                                $item->product_id,
-                                            )->get();
-                                            $selectedRackIds = $item->product ? $item->product->racks->pluck('id')->toArray() : [];
-                                        @endphp
-                                        <tr>
-                                            <input type="hidden" name="itemID[{{ $key }}]" value="{{ $item->id }}">
-                                            <td class="table_data_style_left">
-                                                {{-- Product Name --}}
-                                                {{ $item->product?->name }} - {{ $item->product?->barcode }}
-                                                <input type="hidden" value="{{ $item->product_id }}"
-                                                    name="product_id[{{ $key }}]" />
-                                            </td>
-                                            @if (env('APP_IMEI') == 'yes')
-                                                <td>
-                                                    @if ($item->product->imei == 1 || $item->product->imei == '1')
-                                                        <button type="button" class="btn btn-sm btn-info btn-enter-imei" data-id="old_{{ $item->id }}">
-                                                             <i class="fa fa-barcode"></i> Add IMEI (<span class="imei-count">{{ count(array_filter(array_map('trim', explode("\n", $item->imei)))) }}</span>)
-                                                        </button>
-                                                        <textarea name="old_imei[{{ $item->id }}]" class="imei-hidden-input d-none">{{ $item->imei }}</textarea>
-                                                    @endif
-                                                </td>
-                                            @endif
-                                            @if (env('APP_SC') == 'yes')
-                                                <td>
-                                                    @if ($item->product_variation_id != null)
-                                                        <select name="product_variation_id[{{ $key }}]" id=""
-                                                            class="form-control">
-                                                            @foreach ($product_variation as $variation)
-                                                                <option value="{{ $variation->id }}"
-                                                                    @if ($variation->id == $item->product_variation_id) selected @endif>
-                                                                    {{ $variation->size?->size }} -
-                                                                    {{ $variation->color?->color }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    @else
-                                                        <input type="hidden" value="{{ $item->product_variation_id }}"
-                                                            name="product_variation_id[{{ $key }}]" />
-                                                    @endif
-                                                </td>
-                                            @else
-                                                <td></td>
-                                            @endif
-                                            @if (is_rack_enabled())
-                                            <td>
-                                                <select name="new_rack_ids[{{ $key }}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
-                                                    @foreach ($racks ?? [] as $rack)
-                                                        <option value="{{ $rack->id }}" {{ in_array($rack->id, $selectedRackIds) ? 'selected' : '' }}>{{ $rack->name }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </td>
-                                            @endif
-                                            <td>
-                                                <input type="number" style="min-width: 70px;" class="form-control rate"
-                                                    name="new_rate[{{ $key }}]" value="{{ $item->rate }}"
-                                                    onchange="recalcRow(this)" oninput="recalcRow(this)" />
-                                            </td>
-                                            <td style="width:250px">
-                                                <div class="form-row">
-                                                    @php
-                                                        $isImei = ($item->product->imei == 1 || $item->product->imei == '1');
-                                                    @endphp
-                                                    @if ($item->product->unit->related_unit == null)
-                                                        <input type="text" class="has_sub_unit" hidden value="false">
-                                                        <label class="ml-2 mt-2  mr-2"
-                                                            style="padding-top: 5px;">{{ $item->product->unit->name }}:</label>
-                                                        <input type="number" value="{{ $item->main_qty }}"
-                                                            class="form-control col main_qty" name="new_main_qty[{{ $key }}]"
-                                                            data-value="{{ $item->stock_qty }}"
-                                                            data-related="{{ $item->product->unit->related_value }}"
-                                                            {{ $isImei ? 'readonly' : '' }}
-                                                            onkeydown="return event.keyCode !== 190" min="0"
-                                                            onchange="recalcRow(this)" oninput="recalcRow(this)">
-                                                        <input type="hidden" value="{{ $item->sub_qty }}"
-                                                            class="form-control col sub_qty mr-1" name="new_sub_qty[{{ $key }}]"
-                                                            onkeydown="return event.keyCode !== 190" min="0"
-                                                            max="{{ $item->product->unit->related_value - 1 }}">
-                                                    @else
-                                                        {{-- HAS SUB UNIT --}}
-                                                        <input type="text" class="has_sub_unit" hidden value="true">
-                                                        <input type="text" class="conversion" hidden
-                                                            value="{{ $item->product->unit->related_value }}">
-                                                        <label class="mr-1 ml-1"
-                                                            style="padding-top: 5px;">{{ $item->product->unit->name }}:</label>
-                                                        <input type="number" value="{{ $item->main_qty }}"
-                                                            class="form-control col main_qty mr-1" name="new_main_qty[{{ $key }}]"
-                                                            data-value="{{ $item->stock_qty }}"
-                                                            data-related="{{ $item->product->unit->related_value }}"
-                                                            {{ $isImei ? 'readonly' : '' }}
-                                                            onkeydown="return event.keyCode !== 190" min="0">
-                                                        <label class="mr-1"
-                                                            style="padding-top: 5px;">{{ $item->product->unit->related_unit->name }}:</label>
-                                                        <input type="number" value="{{ $item->sub_qty }}"
-                                                            class="form-control sub_qty mr-1" style="width: 80px; flex: none;" name="new_sub_qty[{{ $key }}]"
-                                                            onkeydown="return event.keyCode !== 190" min="0"
-                                                            max="{{ $item->product->unit->related_value - 1 }}">
-                                                    @endif
-                                                </div>
-                                            </td>
-                                            @if (env('APP_WARRANTY') == 'yes')
-                                            <td class="text-center align-middle">
-                                                <span class="badge badge-info px-2 py-1 font-weight-bold" style="font-size: 13px;">
-                                                    @if(!empty($item->warranty_value))
-                                                        {{ $item->warranty_value }} {{ $item->warranty_unit }}
-                                                    @else
-                                                        <span class="text-muted">-</span>
-                                                    @endif
-                                                </span>
-                                                <input type="hidden" name="new_warranty_value[{{ $key }}]" value="{{ $item->warranty_value }}">
-                                                <input type="hidden" name="new_warranty_unit[{{ $key }}]" value="{{ $item->warranty_unit }}">
-                                            </td>
-                                            @endif
-                                            <td>
-                                                {{-- <strong><span class="sub_total">{{ $item->subtotal }}</span>
-                                                    {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong> --}}
-                                                <input type="text" name="new_subtotal_input[{{ $key }}]"
-                                                    class="sub_total form-control" value="{{ $item->subtotal }}">
-                                            </td>
-                                            <td class="table_data_style_right">
-                                                <a href="#" class="remove-btn item-index" data-value="{{ $key }}"><i
-                                                        class="fa fa-undo text-danger"></i></a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                    </tbody>
-                                     @php
-                                         $footerColspan = 4 + (env('APP_IMEI') == 'yes' ? 1 : 0) + (env('APP_WARRANTY') == 'yes' ? 1 : 0) + (is_rack_enabled() ? 1 : 0);
-                                     @endphp
-                                     <tfoot>
-                                         <tr class="bg-light-primary">
-                                             <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Grand Total') }}</td>
-                                             <td colspan="1">
-                                                 <input type="number" step="any" style="min-width:100px"
-                                                     name="estimated_amount" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->estimated_amount }}"
-                                                     class="form-control estimated_amount">
-                                             </td>
-                                             <td class="text-right"></td>
-                                         </tr>
-                                         {{-- Discount --}}
-                                         <tr class="bg-light-primary">
-                                             <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Discount') }}</td>
-                                             <td colspan="1">
-                                                 <input type="text" name="discount_percent" placeholder="10 or 10%"
-                                                     class="discount_percent form-control" value="{{ $purchase->discount ?? 0 }}">
-                                                 <input type="hidden" name="discount_amount" class="discount_amount"
-                                                     value="{{ $purchase->discount_amount ?? 0 }}">
-                                             </td>
-                                             <td class="text-right"></td>
-                                         </tr>
-                                         {{-- VAT --}}
-                                         @if (is_vat_enabled())
-                                         <tr class="bg-light-primary">
-                                             <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('VAT') }}</td>
-                                             <td colspan="1">
-                                                 <input type="text" name="vat_percent" placeholder="5 or 5%"
-                                                     class="vat_percent form-control" value="{{ $purchase->vat ?? 0 }}">
-                                                 <input type="hidden" name="vat_amount" class="vat_amount"
-                                                     value="{{ $purchase->vat_amount ?? 0 }}">
-                                             </td>
-                                             <td class="text-right"></td>
-                                         </tr>
-                                         @else
-                                         <input type="hidden" name="vat_percent" class="vat_percent" value="{{ $purchase->vat ?? 0 }}">
-                                         <input type="hidden" name="vat_amount" class="vat_amount" value="{{ $purchase->vat_amount ?? 0 }}">
-                                         @endif
-                                         {{-- Total Amount --}}
-                                         <tr class="">
-                                             <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Payable Amount') }}</td>
-                                             <td colspan="1">
-                                                 <input type="number" step="any" name="total_amount" min="0"
-                                                     value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->total_amount }}"
-                                                     class="form-control total_amount">
-                                             </td>
-                                             <td class="text-right"></td>
-                                         </tr>
-                                         {{-- Payment Method --}}
-                                         <tr class="">
-                                             <td colspan="{{ $footerColspan - 1 }}" class="text-right fw-bold text-black">{{ __('Bank Account') }}</td>
-                                             <td colspan="1">
-                                                 <select class="select2" id="bankAmount" name="bank_id" required>
-                                                     @foreach ($bank_accounts as $bank_account)
-                                                         <option value="{{ $bank_account->id }}"
-                                                             data-bank-name="{{ $bank_account->bank_name }}"
-                                                             data-bank-balance="{{ current_balance($bank_account->id) }}">
-                                                             {{ $bank_account->bank_name }}
-                                                         </option>
-                                                     @endforeach
-                                                 </select>
-                                             </td>
-                                             <td class="text-right"></td>
-                                         </tr>
-                                         {{-- Paid Amount --}}
-                                         <tr class="">
-                                             <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-black">{{ __('Paid Amount') }}</td>
-                                             <td colspan="1">
-                                                 <input type="number" step="any" name="paid_amount" min="0"
-                                                     value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid }}"
-                                                     class="form-control paid_amount" required>
-                                             </td>
-                                             <td class="text-right"></td>
-                                         </tr>
-                                         {{-- Due Amount in --}}
-                                         <tr class="bg-light-danger">
-                                             <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Due Amount') }}</td>
-                                             <td colspan="1">
-                                                 <input type="number" step="any" name="due_amount" min="0"
-                                                     value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_due : $purchase->total_due }}"
-                                                     class="form-control due_amount">
-                                             </td>
-                                             <td class="text-right"></td>
-                                         </tr>
-                                     </tfoot>
-                                </table>
-                                <div class="text-center col-md-12">
-                                    <button class="btn col-sm-6 submit_button"
-                                        style="padding: 5px 20px; background: #12b76a;color:white; border-radius:25px;margin-right: 5px">{{ __('Submit') }}</button>
-                                </div>
-                            </div>
+
+                        {{-- Purchase No --}}
+                        <div class="col-md-3 mb-3">
+                            <label class="purchase-field-label">{{ __('Purchase No *') }}</label>
+                            <input type="text" class="form-control purchase_no bg-light font-weight-bold" value="{{ $purchase->purchase_no }}" name="purchase_no" required readonly>
+                        </div>
+
+                        {{-- Supplier --}}
+                        <div class="col-md-3 mb-3">
+                            <label class="purchase-field-label">{{ __('Suppliers *') }}</label>
+                            <select class="select2 form-control" id="supplier" name="supplier_id" required>
+                                @foreach ($supplier as $supplier)
+                                    <option value="{{ $supplier->id }}" @if ($purchase->supplier_id == $supplier->id) selected @endif>
+                                        {{ $supplier->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        {{-- Note --}}
+                        <div class="col-md-3 mb-3">
+                            <label class="purchase-field-label">{{ __('Purchase Note') }}</label>
+                            <input type="text" class="form-control" placeholder="{{ __('Enter Note') }}" name="note" value="{{ $purchase->note ?? '' }}">
                         </div>
                     </div>
-                </form>
+                </div>
             </div>
-        </div>
-        <!-- End col -->
+
+            {{-- 2. PRODUCT SEARCH BAR CARD --}}
+            <div class="purchase-modern-card">
+                <div class="purchase-card-header">
+                    <span class="purchase-card-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                        <i class="feather icon-search"></i>
+                    </span>
+                    <h5>{{ __('Quick Product Search & Barcode Scan') }}</h5>
+                </div>
+                <div class="purchase-card-body">
+                    <div class="purchase-search-bar">
+                        <span class="mr-2 text-primary font-weight-bold" style="font-size: 18px;"><i class="fa fa-barcode"></i></span>
+                        <input type="text" id="product_search" class="form-control border-0 shadow-none bg-transparent" placeholder="{{ __('Type Product Name or Scan Barcode with scanner...') }}" aria-label="{{ __('Type & Barcode') }}" onkeydown="return event.keyCode !== 13" autocomplete="off" style="font-size: 14px; font-weight: 500;">
+                    </div>
+                </div>
+            </div>
+
+            {{-- 3. PURCHASE ITEMS TABLE CARD --}}
+            <div class="purchase-modern-card">
+                <div class="purchase-card-header">
+                    <span class="purchase-card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <i class="feather icon-list"></i>
+                    </span>
+                    <h5>{{ __('Purchase Items List & Financial Summary') }}</h5>
+                </div>
+                <div class="purchase-card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center purchase-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th width="22%">{{ __('Product') }}</th>
+                                    @if (env('APP_IMEI') == 'yes')
+                                        <th width="12%">{{ __('IMEI') }}</th>
+                                    @endif
+                                    @if (env('APP_SC') == 'yes')
+                                        <th width="14%">{{ __('Size - Color') }}</th>
+                                    @else
+                                        <th width="2%"></th>
+                                    @endif
+                                    @if (is_rack_enabled())
+                                        <th width="14%">{{ __('Rack') }}</th>
+                                    @endif
+                                    <th width="12%">{{ __('Rate') }}</th>
+                                    <th width="16%">{{ __('Quantity') }}</th>
+                                    @if (env('APP_WARRANTY') == 'yes')
+                                    <th width="10%">{{ __('Warranty') }}</th>
+                                    @endif
+                                    <th width="10%">{{ __('Total') }}</th>
+                                    <th width="5%"><i class="fa fa-trash"></i></th>
+                                </tr>
+                            </thead>
+                            @php
+                                $sl = 1;
+                                $purchaseItem = App\Models\PurchaseItem::where('purchase_id', $purchase->id)->get();
+                            @endphp
+                            <input type="hidden" name="id" value="{{ $purchase->id }}">
+                            <tbody id="tbody">
+                                @foreach ($purchaseItem as $key => $item)
+                                @php
+                                    $product_variation = App\Models\ProductVariation::where('product_id', $item->product_id)->get();
+                                    $selectedRackIds = $item->product ? $item->product->racks->pluck('id')->toArray() : [];
+                                @endphp
+                                <tr>
+                                    <input type="hidden" name="itemID[{{ $key }}]" value="{{ $item->id }}">
+                                    <td class="text-left font-weight-bold">
+                                        {{-- Product Name --}}
+                                        {{ $item->product?->name }} <span class="text-muted small">({{ $item->product?->barcode }})</span>
+                                        <input type="hidden" value="{{ $item->product_id }}" name="product_id[{{ $key }}]" />
+                                    </td>
+                                    @if (env('APP_IMEI') == 'yes')
+                                        <td>
+                                            @if ($item->product->imei == 1 || $item->product->imei == '1')
+                                                <button type="button" class="btn btn-sm btn-info btn-enter-imei" data-id="old_{{ $item->id }}">
+                                                     <i class="fa fa-barcode"></i> Add IMEI (<span class="imei-count">{{ count(array_filter(array_map('trim', explode("\n", $item->imei)))) }}</span>)
+                                                </button>
+                                                <textarea name="old_imei[{{ $item->id }}]" class="imei-hidden-input d-none">{{ $item->imei }}</textarea>
+                                            @endif
+                                        </td>
+                                    @endif
+                                    @if (env('APP_SC') == 'yes')
+                                        <td>
+                                            @if ($item->product_variation_id != null)
+                                                <select name="product_variation_id[{{ $key }}]" class="form-control">
+                                                    @foreach ($product_variation as $variation)
+                                                        <option value="{{ $variation->id }}" @if ($variation->id == $item->product_variation_id) selected @endif>
+                                                            {{ $variation->size?->size }} - {{ $variation->color?->color }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            @else
+                                                <input type="hidden" value="{{ $item->product_variation_id }}" name="product_variation_id[{{ $key }}]" />
+                                            @endif
+                                        </td>
+                                    @else
+                                        <td></td>
+                                    @endif
+                                    @if (is_rack_enabled())
+                                    <td>
+                                        <select name="new_rack_ids[{{ $key }}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
+                                            @foreach ($racks ?? [] as $rack)
+                                                <option value="{{ $rack->id }}" {{ in_array($rack->id, $selectedRackIds) ? 'selected' : '' }}>{{ $rack->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    @endif
+                                    <td>
+                                        <input type="number" style="min-width: 70px;" class="form-control rate font-weight-bold" name="new_rate[{{ $key }}]" value="{{ $item->rate }}" onchange="recalcRow(this)" oninput="recalcRow(this)" />
+                                    </td>
+                                    <td style="min-width:180px">
+                                        <div class="form-row align-items-center">
+                                            @php
+                                                $isImei = ($item->product->imei == 1 || $item->product->imei == '1');
+                                            @endphp
+                                            @if ($item->product->unit->related_unit == null)
+                                                <input type="text" class="has_sub_unit" hidden value="false">
+                                                <label class="ml-2 mr-2 font-weight-bold small mb-0">{{ $item->product->unit->name }}:</label>
+                                                <input type="number" value="{{ $item->main_qty }}" class="form-control col main_qty" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                <input type="hidden" value="{{ $item->sub_qty }}" class="form-control col sub_qty mr-1" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}">
+                                            @else
+                                                {{-- HAS SUB UNIT --}}
+                                                <input type="text" class="has_sub_unit" hidden value="true">
+                                                <input type="text" class="conversion" hidden value="{{ $item->product->unit->related_value }}">
+                                                <label class="mr-1 ml-1 font-weight-bold small mb-0">{{ $item->product->unit->name }}:</label>
+                                                <input type="number" value="{{ $item->main_qty }}" class="form-control col main_qty mr-1" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0">
+                                                <label class="mr-1 font-weight-bold small mb-0">{{ $item->product->unit->related_unit->name }}:</label>
+                                                <input type="number" value="{{ $item->sub_qty }}" class="form-control sub_qty mr-1" style="width: 70px; flex: none;" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}">
+                                            @endif
+                                        </div>
+                                    </td>
+                                    @if (env('APP_WARRANTY') == 'yes')
+                                    <td class="text-center align-middle">
+                                        <span class="badge badge-info px-2 py-1 font-weight-bold" style="font-size: 13px;">
+                                            @if(!empty($item->warranty_value))
+                                                {{ $item->warranty_value }} {{ $item->warranty_unit }}
+                                            @else
+                                                <span class="text-muted">-</span>
+                                            @endif
+                                        </span>
+                                        <input type="hidden" name="new_warranty_value[{{ $key }}]" value="{{ $item->warranty_value }}">
+                                        <input type="hidden" name="new_warranty_unit[{{ $key }}]" value="{{ $item->warranty_unit }}">
+                                    </td>
+                                    @endif
+                                    <td>
+                                        <input type="text" name="new_subtotal_input[{{ $key }}]" class="sub_total form-control font-weight-bold" value="{{ $item->subtotal }}">
+                                    </td>
+                                    <td>
+                                        <a href="#" class="remove-btn item-index btn btn-sm btn-outline-danger" data-value="{{ $key }}" title="{{ __('Remove') }}"><i class="fa fa-trash"></i></a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                            </tbody>
+                            @php
+                                $footerColspan = 3 + (env('APP_IMEI') == 'yes' ? 1 : 0) + (env('APP_WARRANTY') == 'yes' ? 1 : 0) + (is_rack_enabled() ? 1 : 0);
+                            @endphp
+                            <tfoot>
+                                <tr>
+                                    <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Grand Total') }}</td>
+                                    <td colspan="1">
+                                        <input type="number" step="any" style="min-width:100px" name="estimated_amount" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->estimated_amount }}" class="form-control estimated_amount font-weight-bold">
+                                    </td>
+                                    <td class="text-right"></td>
+                                </tr>
+                                {{-- Discount --}}
+                                <tr>
+                                    <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Discount') }}</td>
+                                    <td colspan="1">
+                                        <input type="text" name="discount_percent" placeholder="10 or 10%" class="discount_percent form-control" value="{{ $purchase->discount ?? 0 }}">
+                                        <input type="hidden" name="discount_amount" class="discount_amount" value="{{ $purchase->discount_amount ?? 0 }}">
+                                    </td>
+                                    <td class="text-right"></td>
+                                </tr>
+                                {{-- VAT --}}
+                                @if (is_vat_enabled())
+                                <tr>
+                                    <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('VAT') }}</td>
+                                    <td colspan="1">
+                                        <input type="text" name="vat_percent" placeholder="5 or 5%" class="vat_percent form-control" value="{{ $purchase->vat ?? 0 }}">
+                                        <input type="hidden" name="vat_amount" class="vat_amount" value="{{ $purchase->vat_amount ?? 0 }}">
+                                    </td>
+                                    <td class="text-right"></td>
+                                </tr>
+                                @else
+                                <input type="hidden" name="vat_percent" class="vat_percent" value="{{ $purchase->vat ?? 0 }}">
+                                <input type="hidden" name="vat_amount" class="vat_amount" value="{{ $purchase->vat_amount ?? 0 }}">
+                                @endif
+                                {{-- Total Amount --}}
+                                <tr>
+                                    <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Payable Amount') }}</td>
+                                    <td colspan="1">
+                                        <input type="number" step="any" name="total_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->total_amount }}" class="form-control total_amount font-weight-bold bg-light">
+                                    </td>
+                                    <td class="text-right"></td>
+                                </tr>
+                                {{-- Payment Method --}}
+                                <tr>
+                                    <td colspan="{{ $footerColspan - 1 }}" class="text-right fw-bold text-dark">{{ __('Bank Account') }}</td>
+                                    <td colspan="1">
+                                        <select class="select2 form-control" id="bankAmount" name="bank_id" required>
+                                            @foreach ($bank_accounts as $bank_account)
+                                                <option value="{{ $bank_account->id }}" data-bank-name="{{ $bank_account->bank_name }}" data-bank-balance="{{ current_balance($bank_account->id) }}">
+                                                    {{ $bank_account->bank_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </td>
+                                    <td class="text-right"></td>
+                                </tr>
+                                {{-- Paid Amount --}}
+                                <tr>
+                                    <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-dark">{{ __('Paid Amount') }}</td>
+                                    <td colspan="1">
+                                        <input type="number" step="any" name="paid_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid }}" class="form-control paid_amount font-weight-bold" required>
+                                    </td>
+                                    <td class="text-right"></td>
+                                </tr>
+                                {{-- Due Amount in --}}
+                                <tr class="bg-light-danger">
+                                    <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-danger">{{ __('Due Amount') }}</td>
+                                    <td colspan="1">
+                                        <input type="number" step="any" name="due_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_due : $purchase->total_due }}" class="form-control due_amount font-weight-bold text-danger">
+                                    </td>
+                                    <td class="text-right"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center my-4">
+                <button class="btn btn-purchase-submit submit_button">
+                    <i class="feather icon-check-circle"></i> {{ __('Update Purchase') }}
+                </button>
+            </div>
+        </form>
     </div>
 
     <!-- IMEI Input Modal -->

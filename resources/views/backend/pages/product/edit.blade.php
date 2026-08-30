@@ -3,6 +3,146 @@
 @section('page-title', 'Product Edit')
 
 @push('css')
+<style>
+    .product-create-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    .pos-modern-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+        margin-bottom: 22px;
+        overflow: hidden;
+        transition: all 0.2s ease;
+    }
+    .dark-theme .pos-modern-card {
+        background: #130f2e;
+        border-color: #231d4d;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .pos-modern-card-header {
+        padding: 14px 20px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .dark-theme .pos-modern-card-header {
+        background: #171338;
+        border-bottom-color: #231d4d;
+    }
+    .pos-card-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: #ffffff;
+    }
+    .pos-modern-card-header h5 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0;
+    }
+    .dark-theme .pos-modern-card-header h5 {
+        color: #ffffff;
+    }
+    .pos-modern-card-body {
+        padding: 20px;
+    }
+    .field-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .dark-theme .field-label {
+        color: #cbd5e1;
+    }
+    .pos-modern-card .form-control,
+    .pos-modern-card .select2-container--default .select2-selection--single,
+    .pos-modern-card .select2-container--default .select2-selection--multiple {
+        border-radius: 8px !important;
+        border: 1px solid #cbd5e1 !important;
+        font-size: 13.5px !important;
+        min-height: 38px !important;
+        transition: all 0.2s ease !important;
+    }
+    .pos-modern-card .form-control:focus {
+        border-color: #6366f1 !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+    }
+    .btn-quick-add {
+        height: 38px;
+        width: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px !important;
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3) !important;
+        transition: all 0.2s ease !important;
+    }
+    .btn-quick-add:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4) !important;
+        color: #ffffff !important;
+    }
+    .image-dropzone-box {
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 16px;
+        text-align: center;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .dark-theme .image-dropzone-box {
+        background: #171338;
+        border-color: #332b6b;
+    }
+    .btn-product-submit {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 15px;
+        padding: 11px 36px;
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-product-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+        color: #ffffff;
+    }
+    .branch-pill-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 14px;
+    }
+    .dark-theme .branch-pill-box {
+        background: #171338;
+        border-color: #231d4d;
+    }
+</style>
 @endpush
 
 @if (check_permission('product.update'))
@@ -15,367 +155,383 @@
 @endif
 
 @section('content')
-    <div class="row justify-content-center">
-        <div class="col-md-12">
-            <div class="card m-b-30 card_style">
-                <div class="card-body">
-                    <div class="">
-                        <form class="row g-3 needs-validation" method="POST"
-                            action="{{ route('product.update', $data->id) }}" enctype="multipart/form-data">
-                            @csrf
-                            @php
-                                $selectedBranchIds = \App\Models\BranchProduct::where('product_id', $data->id)->pluck(
-                                    'branch_id',
-                                );
-                            @endphp
-                            {{-- Product name --}}
-                            <div class="mt-2 col-md-6">
-                                <label for="name" class="form-label fw-bold">Product Name *</label>
-                                <input type="text" class="form-control" name="name" placeholder="Enter product name"
-                                    value="{{ $data->name }}">
-                                <div class="errors">{{ $errors->has('name') ? $errors->first('name') : '' }}</div>
-                            </div>
+    <div class="product-create-wrapper">
+        <form class="needs-validation" method="POST" action="{{ route('product.update', $data->id) }}" enctype="multipart/form-data" novalidate>
+            @csrf
+            @php
+                $selectedBranchIds = \App\Models\BranchProduct::where('product_id', $data->id)->pluck('branch_id');
+                $hasTransactions = $data->hasTransactions();
+            @endphp
 
-                            {{-- Product barcode  --}}
-                            <div class="mt-2 col-md-6">
-                                <label for="barcode" class="form-label fw-bold">Product Barcode</label>
-                                <input type="text" class="form-control" placeholder="Enter product barcode"
-                                    name="barcode" value="{{ $data->barcode }}">
-                                <div class="errors">{{ $errors->has('barcode') ? $errors->first('barcode') : '' }}</div>
-                            </div>
+            {{-- 1. BASIC INFORMATION CARD --}}
+            <div class="pos-modern-card">
+                <div class="pos-modern-card-header">
+                    <span class="pos-card-icon" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                        <i class="feather icon-box"></i>
+                    </span>
+                    <h5>{{ __('General Product Information') }}</h5>
+                </div>
+                <div class="pos-modern-card-body">
+                    <div class="row g-3">
+                        {{-- Product name --}}
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="field-label">{{ __('Product Name *') }}</label>
+                            <input type="text" class="form-control" name="name" placeholder="{{ __('Enter Product Name') }}" value="{{ $data->name }}" required>
+                            <div class="errors text-danger" style="font-size: 11px;">{{ $errors->has('name') ? $errors->first('name') : '' }}</div>
+                        </div>
 
-                            {{-- Category --}}
-                            <div class="mt-2 col-md-6">
-                                <label for="unit_id" class="form-label fw-bold">Category *</label>
-                                <select class="select2" name="category_id" id="categoryId">
-                                    <option selected value="">Select Category</option>
-                                    @foreach ($categories as $category)
-                                        <option value={{ $category->id }}
-                                            {{ $category->id == $data->category_id ? 'selected' : '' }}>
-                                            {{ $category->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                <div class="errors">{{ $errors->has('category_id') ? $errors->first('category_id') : '' }}
+                        {{-- Product barcode --}}
+                        <div class="col-md-6 mb-3">
+                            <label for="barcode" class="field-label">{{ __('Barcode / Item Code') }}</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-light text-muted border-right-0" style="border-radius: 8px 0 0 8px;"><i class="fa fa-barcode"></i></span>
                                 </div>
+                                <input type="text" class="form-control border-left-0" style="border-radius: 0 8px 8px 0;" placeholder="{{ __('Enter Product Barcode') }}" name="barcode" value="{{ $data->barcode }}">
                             </div>
+                            <div class="errors text-danger" style="font-size: 11px;">{{ $errors->has('barcode') ? $errors->first('barcode') : '' }}</div>
+                        </div>
 
-                            {{-- Sub Category --}}
-                            @if (env('APP_SUB_CATEGORY') == 'yes')
-                                <div class="mt-2 col-md-6">
-                                    <label for="sub_category_id" class="form-label fw-bold">Sub Category</label>
-                                    <select class="select2" name="sub_category_id" id="subCategoryId">
-                                        <option value="">Select Sub Category</option>
-                                        @foreach ($subCategories as $subCat)
-                                            <option value="{{ $subCat->id }}" {{ $subCat->id == $data->sub_category_id ? 'selected' : '' }}>
-                                                {{ $subCat->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            @endif
+                        {{-- Category --}}
+                        <div class="col-md-6 mb-3">
+                            <label for="categoryId" class="field-label">{{ __('Category *') }}</label>
+                            <select class="select2 form-control" name="category_id" id="categoryId" required>
+                                <option selected value="">{{ __('Select Category') }}</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category->id }}" {{ $category->id == $data->category_id ? 'selected' : '' }}>
+                                        {{ $category->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <div class="errors text-danger" style="font-size: 11px;">{{ $errors->has('category_id') ? $errors->first('category_id') : '' }}</div>
+                        </div>
 
-                            {{-- Brand --}}
-                            <div class="mt-2 col-md-6">
-                                <label for="brand_id" class="form-label fw-bold">Brand</label>
-                                <select class="select2" name="brand_id">
-                                    <option selected value="">Select Brand</option>
-                                    @foreach ($brands as $brand)
-                                        <option value="{{ $brand->id }}"
-                                            {{ $brand->id == $data->brand_id ? 'selected' : '' }}>{{ $brand->name }}
+                        {{-- Sub Category --}}
+                        @if (env('APP_SUB_CATEGORY') == 'yes')
+                            <div class="col-md-6 mb-3">
+                                <label for="subCategoryId" class="field-label">{{ __('Sub Category') }}</label>
+                                <select class="select2 form-control" name="sub_category_id" id="subCategoryId">
+                                    <option value="">{{ __('Select Sub Category') }}</option>
+                                    @foreach ($subCategories as $subCat)
+                                        <option value="{{ $subCat->id }}" {{ $subCat->id == $data->sub_category_id ? 'selected' : '' }}>
+                                            {{ $subCat->name }}
                                         </option>
                                     @endforeach
                                 </select>
                             </div>
-                            @php
-                                $hasTransactions = $data->hasTransactions();
-                            @endphp
-                            @if (!is_unit_enabled())
-                                <input type="hidden" name="unit_id" value="{{ $data->unit_id }}">
-                                <div class="mt-2 col-md-12">
-                                    <div class="form-group">
-                                        <label for="">Low Stock Quantity</label>
-                                        <div class="opening_stocks form-row" style="padding-left: 5px; padding-right:5px;">
-                                            <input type="text" name="main_qty" value="{{ $data->main_qty }}"
-                                                class="form-control col" placeholder="Pices">
-                                        </div>
-                                    </div>
-                                </div>
-                            @elseif ($data->unit?->related_unit_id == null)
-                                {{-- Unit --}}
-                                <div class="mt-2 col-md-3">
-                                    <label for="unit_id" class="form-label fw-bold">Main Unit</label>
-                                    <select @if ($hasTransactions) disabled @endif name="unit_id" class="select2 main_unit"
-                                        name="unit_id">
-                                        @foreach ($units as $unit)
-                                            <option value="{{ $unit->id }}"
-                                                {{ $unit->id == $data->unit_id ? 'selected' : '' }}>{{ $unit->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @if ($hasTransactions)
-                                        <input type="hidden" name="unit_id" value="{{ $data->unit_id }}">
-                                    @endif
-                                </div>
+                        @endif
 
-                                {{-- Unit --}}
-                                <div class="mt-2 col-md-3">
-                                    <label for="unit_id" class="form-label fw-bold">Sub Unit</label>
-                                    <select name="sub_unit_id" id="" class="form-control sub_unit">
-                                        <option value="">No Related Unit Found</option>
-                                    </select>
-                                </div>
+                        {{-- Brand --}}
+                        <div class="col-md-6 mb-3">
+                            <label for="brand_id" class="field-label">{{ __('Brand') }}</label>
+                            <select class="select2 form-control" name="brand_id">
+                                <option selected value="">{{ __('Select Brand') }}</option>
+                                @foreach ($brands as $brand)
+                                    <option value="{{ $brand->id }}" {{ $brand->id == $data->brand_id ? 'selected' : '' }}>
+                                        {{ $brand->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
 
+                        {{-- Status --}}
+                        <div class="col-md-3 mb-3">
+                            <label for="status" class="field-label">{{ __('Status *') }}</label>
+                            <select class="select2 form-control" name="status">
+                                <option value="1" {{ $data->status == 1 ? 'selected' : '' }}>{{ __('Active') }}</option>
+                                <option value="0" {{ $data->status == 0 ? 'selected' : '' }}>{{ __('Deactive') }}</option>
+                            </select>
+                            <div class="errors text-danger" style="font-size: 11px;">{{ $errors->has('status') ? $errors->first('status') : '' }}</div>
+                        </div>
 
-                                {{-- Unit --}}
-                                <div class="mt-2 col-md-6">
-                                    <div class="form-group">
-                                        <label for="">Low Stock Quantity</label>
-                                        <div class="opening_stocks form-row" style="padding-left: 5px; padding-right:5px;">
-                                            <input type="text" name="main_qty" value="{{ $data->main_qty }}"
-                                                class="form-control col" placeholder="Pices">
-                                        </div>
-                                    </div>
-                                </div>
-                            @else
-                                {{-- Unit --}}
-                                <div class="mt-2 col-md-3">
-                                    <label for="unit_id" class="form-label fw-bold">Main Unit</label>
-                                    <select @if ($hasTransactions) disabled @endif  class="select2 main_unit"
-                                        name="unit_id">
-                                        @foreach ($units as $unit)
-                                            <option value="{{ $unit->id }}"
-                                                {{ $unit->id == $data->unit_id ? 'selected' : '' }}>{{ $unit->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @if ($hasTransactions)
-                                        <input type="hidden" name="unit_id" value="{{ $data->unit_id }}">
-                                    @endif
-                                </div>
-
-                                {{-- Unit --}}
-                                <div class="mt-2 col-md-3">
-                                    <label for="unit_id" class="form-label fw-bold">Sub Unit</label>
-                                    <select @if ($hasTransactions) disabled @endif name="sub_unit_id"
-                                        id="" class="form-control sub_unit">
-                                        @foreach ($units as $unit)
-                                            <option value="{{ $unit->id }}"
-                                                {{ $unit->id == $data->unit->related_unit_id ? 'selected' : '' }}>
-                                                {{ $unit->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-
-                                {{-- Unit --}}
-                                <div class="mt-2 col-md-3">
-                                    <div class="form-group">
-                                        <label for="">Low Stock Quantity</label>
-                                        <div class="opening_stocks form-row" style="padding-left: 5px; padding-right:5px;">
-                                            <input type="text" name="main_qty" value="{{ $data->main_qty }}"
-                                                class="form-control col" placeholder="Pices">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="mt-3 col-md-3">
-                                    <div class="form-group">
-                                        <label for=""></label>
-                                        <div class="opening_stocks form-row" style="padding-left: 5px; padding-right:5px;">
-                                            <input type="text" name="sub_qty" value="{{ $data->sub_qty }}"
-                                                class="form-control col" placeholder="Pices">
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-                            @if (env('APP_SC') == 'yes')
-                                <div class="mt-2 col-md-6">
-                                    <div class="row align-items-end">
-                                        <div class="col-10 pr-0">
-                                            <label for="size" class="form-label fw-bold mb-1">Size </label>
-                                            <select class="select2 product_size" name="size[]" multiple data-placeholder="Select Size">
-                                                <option value=""></option>
-                                                @foreach ($sizes as $size)
-                                                    <option value="{{ $size->id }}"
-                                                        {{ in_array($size->id, $selectedSizeIds) ? 'selected' : '' }}
-                                                        {{ in_array($size->id, $lockedSizeIds ?? []) ? 'disabled' : '' }}>
-                                                        {{ $size->size }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="col-2 pl-1">
-                                            <button type="button" class="btn extra_btn mb-0 shadow-sm" data-toggle="modal"
-                                                data-target="#addSizeModal">
-                                                <i class="feather icon-plus"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="errors">{{ $errors->has('size') ? $errors->first('size') : '' }}</div>
-                                </div>
-                                <div class="mt-2 col-md-6">
-                                    <div class="row align-items-end">
-                                        <div class="col-10 pr-0">
-                                            <label for="color" class="form-label fw-bold mb-1">Color </label>
-                                            <select class="select2 product_color" name="color[]" multiple data-placeholder="Select Color">
-                                                <option value=""></option>
-                                                 @foreach ($colors as $color)
-                                                     <option value="{{ $color->id }}"
-                                                         {{ in_array($color->id, $selectedColorIds) ? 'selected' : '' }}
-                                                         {{ in_array($color->id, $lockedColorIds ?? []) ? 'disabled' : '' }}>
-                                                         {{ $color->color }}</option>
-                                                 @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="col-2 pl-1">
-                                            <button type="button" class="btn extra_btn mb-0 shadow-sm" data-toggle="modal"
-                                                data-target="#addColorModal">
-                                                <i class="feather icon-plus"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="errors">{{ $errors->has('color') ? $errors->first('color') : '' }}</div>
-                                </div>
-                            @endif
-                            {{-- Price --}}
-                            <div class="mt-2 col-md-6">
-                                <label for="purchase_price" class="form-label fw-bold">Purchase Price *</label>
-                                <input type="number" step="any" class="form-control" name="purchase_price" id="purchase_price"
-                                    value="{{ $data->purchase_price }}">
-                                <div class="errors">
-                                    {{ $errors->has('purchase_price') ? $errors->first('purchase_price') : '' }}</div>
-                            </div>
-                            <div class="mt-2 col-md-6">
-                                <label class="form-label fw-bold">Sale Price *</label>
-                                <input type="number" step="any" class="form-control" value="{{ $data->dis_selling_price ?? 0 }}"
-                                    name="dis_selling_price" id="selling_price">
-                            </div>
-
-                            <div class="mt-2 col-md-6">
-                                <label class="form-label fw-bold">Discount</label>
-                                <input type="text" class="form-control" value="{{ $data->discount ?? 0 }}"
-                                    name="discount" id="discount" placeholder="e.g. 10 or 10%">
-                            </div>
-
-                            <div class="mt-2 col-md-6">
-                                <label class="form-label fw-bold">Discount Price *</label>
-                                <input type="number" step="any" class="form-control" value="{{ $data->selling_price ?? 0 }}"
-                                    name="selling_price" id="discount_price" readonly>
-
-                                <div id="price_error" style="color:red; display:none;">
-                                    Sale price cannot be below purchase price
-                                </div>
-                            </div>
-                            {{-- status --}}
-                            <div class="col-md-6 mt-2" style="margin-right: -6px">
-                                <label for="status" class="form-label fw-bold">Status *</label>
-                                <select class="select2" name="status">
-                                    <option value="1" {{ $data->status == 1 ? 'selected' : '' }}>Active</option>
-                                    <option value="0" {{ $data->status == 0 ? 'selected' : '' }}>Deactive</option>
-                                </select>
-                                <div class="errors">{{ $errors->has('status') ? $errors->first('status') : '' }}</div>
-                            </div>
-
-                            @if (env('APP_IMEI') == 'yes')
-                            <div class="mt-2 col-md-6">
-                                <label for="imei" class="form-label fw-bold">Has IMEI</label>
-                                <select class="select2" name="imei">
-                                    <option value="0" {{ $data->imei == '0' ? 'selected' : '' }}>No</option>
-                                    <option value="1" {{ $data->imei == '1' ? 'selected' : '' }}>Yes</option>
-                                </select>
-                            </div>
-                            @endif
-                            @if(is_warranty_enabled())
-                            <div class="col-md-12 mt-3 p-3" style="background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
-                                <div class="row">
-                                    <div class="col-md-4 mb-2">
-                                        <label class="form-label fw-bold text-dark"><i class="feather icon-shield mr-1 text-primary"></i> {{ __('Warranty Preset / Type') }}</label>
-                                        <select class="form-control select2" name="warranty_id" id="product_warranty_id">
-                                            <option value="">{{ __('No Warranty / Custom') }}</option>
-                                            @foreach ($warranties ?? [] as $w)
-                                                <option value="{{ $w->id }}" data-duration="{{ $w->duration }}" data-period="{{ $w->period }}" {{ ($data->warranty_id == $w->id || ($data->warranty_value == $w->duration && $data->warranty_unit == $w->period)) ? 'selected' : '' }}>{{ $w->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <label class="form-label fw-bold text-dark">{{ __('Warranty Duration (Value)') }}</label>
-                                        <input type="number" name="warranty_value" id="product_warranty_value" class="form-control" placeholder="e.g. 1, 6, 12" min="0" value="{{ $data->warranty_value }}">
-                                    </div>
-                                    <div class="col-md-4 mb-2">
-                                        <label class="form-label fw-bold text-dark">{{ __('Warranty Unit') }}</label>
-                                        <select name="warranty_unit" id="product_warranty_unit" class="form-control select2">
-                                            <option value="Day" {{ ($data->warranty_unit ?? '') == 'Day' ? 'selected' : '' }}>{{ __('Day') }}</option>
-                                            <option value="Month" {{ ($data->warranty_unit ?? 'Month') == 'Month' ? 'selected' : '' }}>{{ __('Month') }}</option>
-                                            <option value="Year" {{ ($data->warranty_unit ?? '') == 'Year' ? 'selected' : '' }}>{{ __('Year') }}</option>
-                                            <option value="Lifetime" {{ ($data->warranty_unit ?? '') == 'Lifetime' ? 'selected' : '' }}>{{ __('Lifetime') }}</option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            @endif
-
-                             {{-- Description --}}
-                             <div class="mt-2 col-md-12">
-                                 <label for="description" class="form-label fw-bold">{{ __('Description') }}</label>
-                                 <textarea class="form-control summernote" id="description" name="description" rows="4">{!! $data->description !!}</textarea>
-                             </div>
-
-                            {{-- Image --}}
-                            <div class="mt-2 col-md-6">
-                                <label for="image" class="form-label fw-bold">Product
-                                    Images</label>
-                                <input class="form-control image-uploadify" type="file" name="images"
-                                    accept="image/*" onchange="readURL(this);">
-                            </div>
-
-                            <div class="mt-2 col-md-6">
-                                <img id="image"
-                                    src="{{ !empty($data->images) ? asset('public/uploads/products/' . $data->images) : asset('backend/images/no_images.png') }}"
-                                    width="120px" style="border-radius: 5px" height="80px" />
-                                <input type="hidden" name="old_image" value="{{ $data->images }}">
-                            </div>
-
-                            @if (auth()->user()->branch_id == 1)
-                                <div class="mt-2 col-md-12">
-                                    <label class="form-label fw-bold">Branch *</label>
-
-                                    {{-- All Select Checkbox --}}
-                                    <div class="form-check mb-2">
-                                        <input class="form-check-input" type="checkbox" id="select_all_branches">
-                                        <label class="form-check-label fw-bold" for="select_all_branches">Select
-                                            All</label>
-                                    </div>
-
-                                    {{-- Branch Checkboxes --}}
-                                    <div id="branch_checkbox_list">
-                                        @foreach ($allBranch as $branch)
-                                            <div class="form-check">
-                                                <input class="form-check-input branch-checkbox" type="checkbox"
-                                                    name="branch_id[]" value="{{ $branch->id }}"
-                                                    id="branch_{{ $branch->id }}"
-                                                    {{ in_array($branch->id, old('branch_id', $selectedBranchIds->toArray() ?? [])) ? 'checked' : '' }}>
-                                                <label class="form-check-label" for="branch_{{ $branch->id }}">
-                                                    {{ $branch->name }}
-                                                </label>
-                                            </div>
-                                        @endforeach
-                                    </div>
-
-                                    <div class="text-danger">
-                                        {{ $errors->has('branch_id') ? $errors->first('branch_id') : '' }}
-                                    </div>
-                                </div>
-                            @endif
-
-                            <div class="mt-3 text-center col-12">
-                                <button id="submitBtn" class="btn save_btn" type="submit"> Save </button>
-                            </div>
-
-                        </form>
+                        {{-- IMEI --}}
+                        @if (env('APP_IMEI') == 'yes')
+                        <div class="col-md-3 mb-3">
+                            <label for="imei" class="field-label">{{ __('Has IMEI / Serial') }}</label>
+                            <select class="select2 form-control" name="imei">
+                                <option value="0" {{ $data->imei == '0' ? 'selected' : '' }}>{{ __('No') }}</option>
+                                <option value="1" {{ $data->imei == '1' ? 'selected' : '' }}>{{ __('Yes') }}</option>
+                            </select>
+                        </div>
+                        @endif
                     </div>
                 </div>
             </div>
-        </div>
+
+            {{-- 2. UNITS & INVENTORY SETTINGS --}}
+            <div class="pos-modern-card">
+                <div class="pos-modern-card-header">
+                    <span class="pos-card-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                        <i class="feather icon-layers"></i>
+                    </span>
+                    <h5>{{ __('Unit & Inventory Settings') }}</h5>
+                </div>
+                <div class="pos-modern-card-body">
+                    <div class="row g-3">
+                        @if (!is_unit_enabled())
+                            <input type="hidden" name="unit_id" value="{{ $data->unit_id }}">
+                            <div class="col-md-12 mb-3">
+                                <label class="field-label">{{ __('Low Stock Quantity') }}</label>
+                                <input type="text" name="main_qty" value="{{ $data->main_qty }}" class="form-control" placeholder="{{ __('Pcs') }}">
+                            </div>
+                        @elseif ($data->unit?->related_unit_id == null)
+                            <div class="col-md-4 mb-3">
+                                <label class="field-label">{{ __('Main Unit') }}</label>
+                                <select @if ($hasTransactions) disabled @endif name="unit_id" class="select2 form-control main_unit">
+                                    @foreach ($units as $unit)
+                                        <option value="{{ $unit->id }}" {{ $unit->id == $data->unit_id ? 'selected' : '' }}>{{ $unit->name }}</option>
+                                    @endforeach
+                                </select>
+                                @if ($hasTransactions)
+                                    <input type="hidden" name="unit_id" value="{{ $data->unit_id }}">
+                                @endif
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="field-label">{{ __('Sub Unit') }}</label>
+                                <select name="sub_unit_id" class="form-control sub_unit">
+                                    <option value="">{{ __('No Related Unit Found') }}</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="field-label">{{ __('Low Stock Quantity') }}</label>
+                                <input type="text" name="main_qty" value="{{ $data->main_qty }}" class="form-control" placeholder="{{ __('Pcs') }}">
+                            </div>
+                        @else
+                            <div class="col-md-3 mb-3">
+                                <label class="field-label">{{ __('Main Unit') }}</label>
+                                <select @if ($hasTransactions) disabled @endif class="select2 form-control main_unit" name="unit_id">
+                                    @foreach ($units as $unit)
+                                        <option value="{{ $unit->id }}" {{ $unit->id == $data->unit_id ? 'selected' : '' }}>{{ $unit->name }}</option>
+                                    @endforeach
+                                </select>
+                                @if ($hasTransactions)
+                                    <input type="hidden" name="unit_id" value="{{ $data->unit_id }}">
+                                @endif
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label class="field-label">{{ __('Sub Unit') }}</label>
+                                <select @if ($hasTransactions) disabled @endif name="sub_unit_id" class="form-control sub_unit">
+                                    @foreach ($units as $unit)
+                                        <option value="{{ $unit->id }}" {{ $unit->id == $data->unit->related_unit_id ? 'selected' : '' }}>{{ $unit->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 mb-3">
+                                <label class="field-label">{{ __('Low Stock Main Qty') }}</label>
+                                <input type="text" name="main_qty" value="{{ $data->main_qty }}" class="form-control" placeholder="{{ __('Pcs') }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="field-label">{{ __('Low Stock Sub Qty') }}</label>
+                                <input type="text" name="sub_qty" value="{{ $data->sub_qty }}" class="form-control" placeholder="{{ __('Pcs') }}">
+                            </div>
+                        @endif
+
+                        {{-- Variations (Size & Color) --}}
+                        @if (env('APP_SC') == 'yes')
+                            <div class="col-md-6 mb-3">
+                                <div class="row align-items-end">
+                                    <div class="col-10 pr-0">
+                                        <label for="size" class="field-label">{{ __('Size Variations') }}</label>
+                                        <select class="select2 product_size form-control" name="size[]" multiple data-placeholder="{{ __('Select Size') }}">
+                                            @foreach ($sizes as $size)
+                                                <option value="{{ $size->id }}" {{ in_array($size->id, $selectedSizeIds) ? 'selected' : '' }} {{ in_array($size->id, $lockedSizeIds ?? []) ? 'disabled' : '' }}>
+                                                    {{ $size->size }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-2 pl-1">
+                                        <button type="button" class="btn btn-quick-add" data-toggle="modal" data-target="#addSizeModal" title="{{ __('Add Size') }}">
+                                            <i class="feather icon-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="errors text-danger" style="font-size: 11px;">{{ $errors->has('size') ? $errors->first('size') : '' }}</div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <div class="row align-items-end">
+                                    <div class="col-10 pr-0">
+                                        <label for="color" class="field-label">{{ __('Color Variations') }}</label>
+                                        <select class="select2 product_color form-control" name="color[]" multiple data-placeholder="{{ __('Select Color') }}">
+                                            @foreach ($colors as $color)
+                                                <option value="{{ $color->id }}" {{ in_array($color->id, $selectedColorIds) ? 'selected' : '' }} {{ in_array($color->id, $lockedColorIds ?? []) ? 'disabled' : '' }}>
+                                                    {{ $color->color }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-2 pl-1">
+                                        <button type="button" class="btn btn-quick-add" data-toggle="modal" data-target="#addColorModal" title="{{ __('Add Color') }}">
+                                            <i class="feather icon-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="errors text-danger" style="font-size: 11px;">{{ $errors->has('color') ? $errors->first('color') : '' }}</div>
+                            </div>
+                        @endif
+
+                        {{-- Branch Allocation --}}
+                        @if (auth()->user()->branch_id == 1)
+                            <div class="col-12 mt-2">
+                                <label class="field-label">{{ __('Branch Availability *') }}</label>
+                                <div class="branch-pill-box">
+                                    <div class="custom-control custom-checkbox mb-2">
+                                        <input type="checkbox" class="custom-control-input" id="select_all_branches">
+                                        <label class="custom-control-label font-weight-bold" for="select_all_branches">{{ __('Select All Branches') }}</label>
+                                    </div>
+                                    <hr class="my-2">
+                                    <div class="d-flex flex-wrap gap-3" id="branch_checkbox_list">
+                                        @foreach ($allBranch as $branch)
+                                            <div class="custom-control custom-checkbox mr-3 mb-1">
+                                                <input class="custom-control-input branch-checkbox" type="checkbox" name="branch_id[]" value="{{ $branch->id }}" id="branch_{{ $branch->id }}" {{ in_array($branch->id, old('branch_id', $selectedBranchIds->toArray() ?? [])) ? 'checked' : '' }}>
+                                                <label class="custom-control-label" for="branch_{{ $branch->id }}">{{ $branch->name }}</label>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <div class="text-danger" style="font-size: 11px;">
+                                        {{ $errors->has('branch_id') ? $errors->first('branch_id') : '' }}
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            {{-- 3. PRICING & COSTING CARD --}}
+            <div class="pos-modern-card">
+                <div class="pos-modern-card-header">
+                    <span class="pos-card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <i class="feather icon-dollar-sign"></i>
+                    </span>
+                    <h5>{{ __('Pricing & Costing') }}</h5>
+                </div>
+                <div class="pos-modern-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3 mb-3">
+                            <label for="purchase_price" class="field-label">{{ __('Purchase / Cost Price *') }}</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control font-weight-bold" name="purchase_price" id="purchase_price" value="{{ $data->purchase_price }}" required>
+                                <div class="input-group-append">
+                                    <span class="input-group-text bg-light text-muted" style="border-radius: 0 8px 8px 0; font-size: 11px;">Tk</span>
+                                </div>
+                            </div>
+                            <div class="errors text-danger" style="font-size: 11px;">{{ $errors->has('purchase_price') ? $errors->first('purchase_price') : '' }}</div>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="field-label">{{ __('Regular Selling Price *') }}</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control font-weight-bold" name="dis_selling_price" id="selling_price" value="{{ $data->dis_selling_price ?? 0 }}" required>
+                                <div class="input-group-append">
+                                    <span class="input-group-text bg-light text-muted" style="border-radius: 0 8px 8px 0; font-size: 11px;">Tk</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="field-label">{{ __('Discount') }}</label>
+                            <input type="text" class="form-control" value="{{ $data->discount ?? 0 }}" name="discount" id="discount" placeholder="e.g. 10 or 10%">
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="field-label">{{ __('Final Net Sale Price *') }}</label>
+                            <div class="input-group">
+                                <input type="number" step="any" class="form-control font-weight-bold bg-light" value="{{ $data->selling_price ?? 0 }}" name="selling_price" id="discount_price" readonly>
+                                <div class="input-group-append">
+                                    <span class="input-group-text bg-light text-muted" style="border-radius: 0 8px 8px 0; font-size: 11px;">Tk</span>
+                                </div>
+                            </div>
+                            <div id="price_error" class="text-danger font-weight-bold mt-1" style="display:none; font-size: 11.5px;">
+                                <i class="fa fa-exclamation-triangle mr-1"></i> {{ __('Sale price cannot be below purchase price') }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 4. WARRANTY COVERAGE --}}
+            @if(is_warranty_enabled())
+            <div class="pos-modern-card">
+                <div class="pos-modern-card-header">
+                    <span class="pos-card-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                        <i class="feather icon-shield"></i>
+                    </span>
+                    <h5>{{ __('Warranty Coverage') }}</h5>
+                </div>
+                <div class="pos-modern-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4 mb-3">
+                            <label class="field-label">{{ __('Warranty Preset / Type') }}</label>
+                            <select class="form-control select2" name="warranty_id" id="product_warranty_id">
+                                <option value="">{{ __('No Warranty / Custom') }}</option>
+                                @foreach ($warranties ?? [] as $w)
+                                    <option value="{{ $w->id }}" data-duration="{{ $w->duration }}" data-period="{{ $w->period }}" {{ ($data->warranty_id == $w->id || ($data->warranty_value == $w->duration && $data->warranty_unit == $w->period)) ? 'selected' : '' }}>{{ $w->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="field-label">{{ __('Warranty Duration (Value)') }}</label>
+                            <input type="number" name="warranty_value" id="product_warranty_value" class="form-control" placeholder="e.g. 1, 6, 12" min="0" value="{{ $data->warranty_value }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="field-label">{{ __('Warranty Unit') }}</label>
+                            <select name="warranty_unit" id="product_warranty_unit" class="form-control select2">
+                                <option value="Day" {{ ($data->warranty_unit ?? '') == 'Day' ? 'selected' : '' }}>{{ __('Day') }}</option>
+                                <option value="Month" {{ ($data->warranty_unit ?? 'Month') == 'Month' ? 'selected' : '' }}>{{ __('Month') }}</option>
+                                <option value="Year" {{ ($data->warranty_unit ?? '') == 'Year' ? 'selected' : '' }}>{{ __('Year') }}</option>
+                                <option value="Lifetime" {{ ($data->warranty_unit ?? '') == 'Lifetime' ? 'selected' : '' }}>{{ __('Lifetime') }}</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            {{-- 5. MEDIA & DESCRIPTION --}}
+            <div class="pos-modern-card">
+                <div class="pos-modern-card-header">
+                    <span class="pos-card-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">
+                        <i class="feather icon-image"></i>
+                    </span>
+                    <h5>{{ __('Product Media & Description') }}</h5>
+                </div>
+                <div class="pos-modern-card-body">
+                    <div class="row g-3">
+                        <div class="col-md-12 mb-3">
+                            <label class="field-label">{{ __('Product Image') }}</label>
+                            <div class="image-dropzone-box">
+                                <input class="form-control image-uploadify" type="file" name="images" accept="image/*" onchange="readURL(this);" style="border: none !important; background: transparent !important;">
+                                <div class="text-center">
+                                    <img id="image" style="border-radius: 8px; object-fit: cover; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.1);" src="{{ !empty($data->images) ? asset('public/uploads/products/' . $data->images) : asset('backend/images/no_images.png') }}" width="100px" height="75px" />
+                                    <input type="hidden" name="old_image" value="{{ $data->images }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label for="description" class="field-label">{{ __('Product Description / Specs') }}</label>
+                            <textarea class="form-control summernote" id="description" name="description" rows="4">{!! $data->description !!}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 6. ACTION SUBMIT BAR --}}
+            <div class="text-center mb-5">
+                <button type="reset" class="btn btn-secondary mr-2" style="border-radius: 10px; padding: 11px 24px; font-weight: 600;">
+                    <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
+                </button>
+                <button id="submitBtn" class="btn btn-product-submit" type="submit">
+                    <i class="feather icon-check-circle"></i> {{ __('Update Product') }}
+                </button>
+            </div>
+        </form>
     </div>
 
     <div class="modal fade" id="addSizeModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
