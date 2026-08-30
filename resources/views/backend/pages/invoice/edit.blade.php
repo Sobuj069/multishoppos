@@ -1,5 +1,5 @@
 @extends('backend.layouts.master')
-@section('page-title', 'Invoice Edit')
+@section('page-title', 'Invoice Edit & Exchange')
 
 @push('css')
     <style>
@@ -206,7 +206,7 @@
                                 <div class="row align-items-center">
                                     <div class="col-md-4 mb-3">
                                         <label style="font-weight: 600; font-size: 11px; margin-bottom: 4px; color: #475569;">{{ __('Invoice Date') }}</label>
-                                        <input type="date" class="form-control" id="date" value="{{ $invoice->date }}" name="date" max="{{ date('Y-m-d') }}" required>
+                                        <input type="date" class="form-control" id="date" value="{{ date('Y-m-d') }}" name="date" max="{{ date('Y-m-d') }}" required>
                                     </div>
                                     <div class="col-md-4 mb-3">
                                         <label style="font-weight: 600; font-size: 11px; margin-bottom: 4px; color: #475569;">{{ __('Customer Name') }}</label>

@@ -290,11 +290,11 @@
                                                      @if (check_permission('invoice.edit'))
                                                          @if ($return_tbl?->invoice_id == $data->id)
                                                              <a class="dropdown-item text-muted disabled" href="#" onclick="alert('{{ __('This invoice has returns and cannot be edited. Please delete the return first.') }}'); return false;">
-                                                                 <i class="feather icon-edit"></i> {{ __('Edit') }} <small class="badge badge-warning">{{ __('Returned') }}</small>
+                                                                 <i class="feather icon-edit"></i> {{ __('Edit & Exchange') }} <small class="badge badge-warning">{{ __('Returned') }}</small>
                                                              </a>
                                                          @else
                                                              <a class="dropdown-item text-primary" href="{{ route('inv.edit', $data->id) }}">
-                                                                 <i class="feather icon-edit"></i> {{ __('Edit') }}
+                                                                 <i class="feather icon-edit"></i> {{ __('Edit & Exchange') }}
                                                              </a>
                                                          @endif
                                                      @endif

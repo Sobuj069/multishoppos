@@ -446,12 +446,12 @@
                                                      {{-- @if (check_permission('invoice.edit')) --}}
                                                      @if ($hasReturns)
                                                          <a href="#" class="dropdown-item text-muted disabled" onclick="alert('{{ __('This invoice has returns and cannot be edited. Please delete the return first.') }}'); return false;">
-                                                             <i class="fa fa-pencil-square-o"></i> Edit <small class="badge badge-warning">{{ __('Returned') }}</small>
+                                                             <i class="fa fa-pencil-square-o"></i> {{ __('Edit & Exchange') }} <small class="badge badge-warning">{{ __('Returned') }}</small>
                                                          </a>
                                                      @else
                                                          <a href="{{ route('inv.edit', $data->id) }}" class="dropdown-item"
                                                              class="btn btn-danger-rgba">
-                                                             <i class="fa fa-pencil-square-o"></i> Edit
+                                                             <i class="fa fa-pencil-square-o"></i> {{ __('Edit & Exchange') }}
                                                          </a>
                                                      @endif
                                                     {{-- @endif --}}

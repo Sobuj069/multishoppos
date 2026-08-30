@@ -1011,7 +1011,27 @@ class InvoiceController extends Controller
             return redirect()->back();
         }
 
-        $invoiceItem = InvoiceItem::where('invoice_id', $id)->get();
+        $rawItems = InvoiceItem::where('invoice_id', $id)->with(['product.unit.related_unit', 'product.product_variations'])->get();
+        $groupedItems = collect();
+
+        foreach ($rawItems->groupBy(fn($i) => $i->product_id . '_' . ($i->product_variation_id ?? 0)) as $group) {
+            $first = clone $group->first();
+            $first->main_qty = $group->sum('main_qty');
+            $first->sub_qty = $group->sum('sub_qty');
+            $first->product_discount = $group->sum('product_discount');
+            $first->subtotal = $group->sum('subtotal');
+            $first->inv_subtotal = $group->sum('inv_subtotal');
+            $first->pur_subtotal = $group->sum('pur_subtotal');
+            
+            $allImeis = $group->pluck('imei')->filter()->map(fn($im) => trim($im))->filter()->values();
+            if ($allImeis->isNotEmpty()) {
+                $first->imei = implode("\n", $allImeis->toArray());
+            }
+
+            $groupedItems->push($first);
+        }
+
+        $invoiceItem = $groupedItems;
 
         $previousDue = 0;
         $totalCustomerDue = 0;
@@ -1075,20 +1095,27 @@ class InvoiceController extends Controller
             }
             $fullName = ($product?->name ?? 'Product') . $varName;
 
-            $oldItemsMap[$key] = [
-                'product_id'   => $oldItem->product_id,
-                'name'         => $fullName,
-                'qty'          => $oldUnits,
-                'main_qty'     => $oldItem->main_qty,
-                'sub_qty'      => $oldItem->sub_qty ?? 0,
-                'rate'         => $oldItem->rate,
-                'discount'     => $oldItem->product_discount ?? 0,
-                'subtotal'     => $oldItem->subtotal,
-                'date'         => $oldItem->date ?: $invoice->date,
-                'imei'         => $oldItem->imei,
-                'warranty_value' => $oldItem->warranty_value,
-                'warranty_unit'  => $oldItem->warranty_unit,
-            ];
+            if (isset($oldItemsMap[$key])) {
+                $oldItemsMap[$key]['qty'] += $oldUnits;
+                $oldItemsMap[$key]['main_qty'] += $oldItem->main_qty;
+                $oldItemsMap[$key]['sub_qty'] += ($oldItem->sub_qty ?? 0);
+                $oldItemsMap[$key]['subtotal'] += $oldItem->subtotal;
+            } else {
+                $oldItemsMap[$key] = [
+                    'product_id'   => $oldItem->product_id,
+                    'name'         => $fullName,
+                    'qty'          => $oldUnits,
+                    'main_qty'     => $oldItem->main_qty,
+                    'sub_qty'      => $oldItem->sub_qty ?? 0,
+                    'rate'         => $oldItem->rate,
+                    'discount'     => $oldItem->product_discount ?? 0,
+                    'subtotal'     => $oldItem->subtotal,
+                    'date'         => $oldItem->date ?: $invoice->date,
+                    'imei'         => $oldItem->imei,
+                    'warranty_value' => $oldItem->warranty_value,
+                    'warranty_unit'  => $oldItem->warranty_unit,
+                ];
+            }
         }
 
         $newProductIds = $request->input('product_id', []);
