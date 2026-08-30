@@ -24,7 +24,7 @@ class DashboardController extends Controller
     {
 
         $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $filterBranchId = session('branch_filter_id', null);
 
         if ($userBranchId == 1) {
             if ($filterBranchId) {
@@ -191,7 +191,7 @@ public static function getRealSum($query, $column)
 
         $dateRange = [$sdate, $edate];
         $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $filterBranchId = session('branch_filter_id', null);
 
         $total_sale_today = 0;
         $totalpurchase = 0;
@@ -230,7 +230,7 @@ public static function getRealSum($query, $column)
     private function calculateProfit($dateRange)
     {
         $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $filterBranchId = session('branch_filter_id', null);
 
         if ($userBranchId == 1) {
             if ($filterBranchId) {
@@ -320,8 +320,8 @@ public static function getRealSum($query, $column)
         $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug)), ['salesman', 'sales-person', 'sales_man', 'staff']);
 
         $userBranchId = $authUser->branch_id;
-        $filterBranchId = session('branch_filter_id', $authUser->branch_id);
-        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $filterBranchId = session('branch_filter_id', null);
+        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
 
         $itemsQuery = InvoiceItem::with(['product'])
             ->whereBetween('date', [$sdate, $edate]);
@@ -472,8 +472,8 @@ public static function getRealSum($query, $column)
         $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug)), ['salesman', 'sales-person', 'sales_man', 'staff']);
 
         $userBranchId = $authUser->branch_id;
-        $filterBranchId = session('branch_filter_id', $authUser->branch_id);
-        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $filterBranchId = session('branch_filter_id', null);
+        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
 
         $itemsQuery = InvoiceItem::with(['product'])
             ->whereBetween('date', [$sdate, $edate]);
@@ -553,7 +553,7 @@ public static function getRealSum($query, $column)
             return $b['total_sale'] <=> $a['total_sale'];
         });
 
-        $branch = \App\Models\Branch::find($branchId);
+        $branch = $branchId ? \App\Models\Branch::find($branchId) : null;
 
         return view('backend.pages.dashboard.summary_print', compact(
             'summary', 'sdate', 'edate', 
@@ -608,8 +608,8 @@ public static function getRealSum($query, $column)
         $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug)), ['salesman', 'sales-person', 'sales_man', 'staff']);
 
         $userBranchId = $authUser->branch_id;
-        $filterBranchId = session('branch_filter_id', $authUser->branch_id);
-        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $filterBranchId = session('branch_filter_id', null);
+        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
 
         $itemsQuery = InvoiceItem::with(['product'])
             ->whereBetween('date', [$sdate, $edate]);
@@ -689,7 +689,7 @@ public static function getRealSum($query, $column)
             return $b['total_sale'] <=> $a['total_sale'];
         });
 
-        $branch = \App\Models\Branch::find($branchId);
+        $branch = $branchId ? \App\Models\Branch::find($branchId) : null;
 
         $pdf = Pdf::loadView('backend.pages.dashboard.summary_pdf', compact(
             'summary', 'sdate', 'edate', 

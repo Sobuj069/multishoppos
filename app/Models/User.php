@@ -52,13 +52,26 @@ class User extends Authenticatable
 
     public function isSuperAdmin()
     {
-        return $this->role && in_array($this->role->slug, ['superadmin', 'super-admin']);
+        return $this->role_id == 2 || ($this->role && in_array(strtolower(trim($this->role->slug)), ['superadmin', 'super-admin', 'super_admin']));
+    }
+
+    public function isAdmin()
+    {
+        return $this->role_id == 1 || ($this->role && in_array(strtolower(trim($this->role->slug)), ['admin']));
+    }
+
+    public function isAdminOrSuperAdmin()
+    {
+        return $this->isSuperAdmin() || $this->isAdmin();
     }
 
     public function getBranchIdAttribute($value)
     {
+        if ($this->isSuperAdmin()) {
+            return 1;
+        }
         if (auth()->check() && auth()->id() === $this->id) {
-            if (is_branch_switch_enabled() && ($this->isSuperAdmin() || (function_exists('check_permission') && check_permission('switch.branch')))) {
+            if (is_branch_switch_enabled() && ($this->isAdminOrSuperAdmin() || (function_exists('check_permission') && check_permission('switch.branch')))) {
                 return 1;
             }
         }

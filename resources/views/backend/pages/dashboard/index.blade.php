@@ -36,8 +36,8 @@
 @section('content')
     @php
         $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-        $branchIdForQuery = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $filterBranchId = session('branch_filter_id', null);
+        $branchIdForQuery = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
 
         $invoiceQuery = App\Models\Invoice::query();
         $total_return_query = App\Models\ReturnTbl::query();
