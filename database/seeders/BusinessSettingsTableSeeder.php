@@ -54,7 +54,7 @@ class BusinessSettingsTableSeeder extends Seeder
             array(
                 'id' => 6,
                 'type' => 'com_name',
-                'value' => 'Fast iT',
+                'value' => 'POS',
                 'created_at' => '2023-12-19 18:37:48',
                 'updated_at' => '2023-12-19 18:37:48',
             ),
@@ -62,7 +62,7 @@ class BusinessSettingsTableSeeder extends Seeder
             array(
                 'id' => 7,
                 'type' => 'com_email',
-                'value' => 'fastit.com.bd@gmail.com',
+                'value' => 'info@pos.com',
                 'created_at' => '2023-12-19 18:37:48',
                 'updated_at' => '2023-12-19 18:37:48',
             ),

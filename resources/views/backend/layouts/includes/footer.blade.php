@@ -17,7 +17,7 @@
 <footer class="hidden md:block border-t shadow-xl border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 mt-auto">
     <div class="px-4 py-1 text-center">
         <p class="text-[11px] text-slate-400 dark:text-slate-500 font-bold tracking-widest uppercase mb-0">
-            © {{ date('Y') }} <a href="https://fastit.com.bd/" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:text-blue-600 transition-colors">FastIT</a> . {{ __('All Rights Reserved') }}
+            © {{ date('Y') }} {{ get_setting('com_name') ?: config('app.name', 'POS') }} . {{ __('All Rights Reserved') }}
         </p>
     </div>
 </footer>

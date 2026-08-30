@@ -268,27 +268,27 @@
                                 <address class="col-12">
                                     <div class="logo_n_name">
                                         @if (get_setting('inv_logo') == 'logo')
-                                            <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg') }}"
+                                            <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/no_images.png') }}"
                                                 style="width: 150px; height: 50px;" alt="logo">
                                         @elseif (get_setting('inv_logo') == 'name')
                                             <h2 style="font-weight: bold; margin-bottom:0">
-                                                {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}
+                                                {{ empty(get_setting('com_name')) ? config('app.name', 'POS') : get_setting('com_name') }}
                                             </h2>
                                         @else
-                                            <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg') }}"
+                                            <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/no_images.png') }}"
                                                 style="width: 150px; height: 50px;" alt="logo">
                                             <h2 style="font-weight: bold; margin-bottom:0">
-                                                {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}
+                                                {{ empty(get_setting('com_name')) ? config('app.name', 'POS') : get_setting('com_name') }}
                                             </h2>
                                         @endif
                                     </div>
                                     {{ __('Address') }} :
-                                    {{ empty(get_setting('com_address')) ? 'Suite: 807,Shah Ali Plaza, Mirpur-10, Dhaka-1216.' : get_setting('com_address') }}
+                                    {{ empty(get_setting('com_address')) ? '' : get_setting('com_address') }}
                                     <br>
                                     {{ __('Phone') }} :
-                                    {{ empty(get_setting('com_phone')) ? '01784-159071' : get_setting('com_phone') }}
+                                    {{ empty(get_setting('com_phone')) ? '' : get_setting('com_phone') }}
                                     {{ __('Email') }} :
-                                    {{ empty(get_setting('com_email')) ? 'fastitbd00@gamil.com' : get_setting('com_email') }}
+                                    {{ empty(get_setting('com_email')) ? '' : get_setting('com_email') }}
                                     <br />
                                 </address>
                             </div>

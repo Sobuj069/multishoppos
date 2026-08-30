@@ -361,7 +361,7 @@
                                     @endphp
                                     <div class="logo-area">
                                         @php
-                                            $sysLogo = ($branch && !empty($branch->logo)) ? asset('uploads/logo/' . $branch->logo) : (!empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg'));
+                                            $sysLogo = ($branch && !empty($branch->logo)) ? asset('uploads/logo/' . $branch->logo) : (!empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/no_images.png'));
                                         @endphp
                                         @if (get_setting('inv_logo') == 'logo')
                                             <img src="{{ $sysLogo }}" style="width:150px; height:50px;" alt="logo">
@@ -387,26 +387,25 @@
                                 @else
                                     <div class="logo-area">
                                         @php
-                                            $sysLogo = !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg');
+                                            $sysLogo = !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/no_images.png');
                                         @endphp
                                         @if (get_setting('inv_logo') == 'logo')
                                             <img src="{{ $sysLogo }}" style="width:150px; height:50px;" alt="logo">
                                         @elseif (get_setting('inv_logo') == 'name')
                                             <h2 style="font-weight: bold; margin-bottom:0;">
-                                                {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h2>
+                                                {{ empty(get_setting('com_name')) ? config('app.name', 'POS') : get_setting('com_name') }}</h2>
                                         @else
                                             <img src="{{ $sysLogo }}" style="width:150px; height:50px;" alt="logo">
                                             <h2 style="font-weight: bold; margin-bottom:0">
-                                                {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h2>
+                                                {{ empty(get_setting('com_name')) ? config('app.name', 'POS') : get_setting('com_name') }}</h2>
                                         @endif
                                     </div>
                                     <address>
-                                        <strong>{{ empty(get_setting('com_address')) ? 'Suite: 807,Shah Ali Plaza, Mirpur-10, Dhaka-1216.' : get_setting('com_address') }}</strong>
-                                        <br> Mobile:
-                                        <strong> +88
-                                            {{ empty(get_setting('com_phone')) ? '01784-159071' : get_setting('com_phone') }}</strong>
-                                        <br> Email :
-                                        <strong>{{ empty(get_setting('com_email')) ? 'fastitbd00@gmail.com' : get_setting('com_email') }}</strong>
+                                        <strong>{{ empty(get_setting('com_address')) ? '' : get_setting('com_address') }}</strong>
+                                        <br>
+                                        {{ empty(get_setting('com_phone')) ? '' : 'Mobile: +88 ' . get_setting('com_phone') }}
+                                        <br>
+                                        {{ empty(get_setting('com_email')) ? '' : 'Email : ' . get_setting('com_email') }}
                                         <br>
                                     </address>
                                 @endif
@@ -617,10 +616,7 @@
                                 <strong> ***** The Product should be change within 7 days.Don't remove the tag can not be
                                     change ***** </strong>
                             </p>
-                            <h6 class="text-center">Thank you for Shopping at
-                                {{ (get_setting('inv_details') == 'branch' && isset($branch) && $branch) ? $branch->shop_name : (empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name')) }}</h6>
-                            {{-- <h6 class="text-center">Thank you for Shopping at
-                                {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h6> --}}
+                            <h6 class="text-center">Thank you for Shopping with Us</h6>
                         </div>
                         <hr>
                         <button class="btn btn-secondary btn-block print_hidden" onclick="print_receipt('print-area')"> <i

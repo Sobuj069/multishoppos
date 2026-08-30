@@ -1730,8 +1730,9 @@ function invoiceSMS($customer_id, $invoice_id)
         $contacts = $customer->phone;
         $formattedDate = date_format($invoice->created_at, "d-m-Y");
         $formattedTime = date_format($invoice->created_at, 'h:i:s A');
-        $paid = $invoice->total_paid;
-        $message = "Dear {$customer->name}, Thanks for shopping at Civvy Square at $formattedTime on $formattedDate. Total Paid: $paid, Invoice No: $invoice->invoice_no, Details: https://civvy-square.fastitbd.com/customer/invoice/copy/$invoice->unique_id";
+        $comName = get_setting('com_name') ?: config('app.name', 'Shop');
+        $copyUrl = url("/customer/invoice/copy/{$invoice->unique_id}");
+        $message = "Dear {$customer->name}, Thanks for shopping at {$comName} at {$formattedTime} on {$formattedDate}. Total Paid: {$paid}, Invoice No: {$invoice->invoice_no}, Details: {$copyUrl}";
 
         sendPromotionalSMS($contacts, $message);
     }

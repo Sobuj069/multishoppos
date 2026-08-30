@@ -2345,7 +2345,7 @@
             font-weight: 900 !important;
         }
 
-        /* FAST IT Brand Highlight colors for POS Summary Banner (Alternating Orange and Blue) */
+        /* POS Brand Highlight colors for POS Summary Banner (Alternating Orange and Blue) */
         .pos-summary-banner-item:nth-child(odd) {
             background-color: #FF6700 !important;
         }

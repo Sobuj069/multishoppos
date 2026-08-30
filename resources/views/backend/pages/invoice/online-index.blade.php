@@ -1009,7 +1009,7 @@
                 <div class="logo_part text-center" style="margin-top: 0px">
                     <span class=" text-black"><strong>
                             <h5 class="text-center mt-2" style="font-size:22px; font-weight:800;">
-                                {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h5>
+                                {{ empty(get_setting('com_name')) ? config('app.name', 'POS') : get_setting('com_name') }}</h5>
                         </strong></span>
                 </div>
                 <div class="mt-1 text-right text-black container" style="margin-top: 0px;">

@@ -483,12 +483,12 @@
 
         /* ── Company details ── */
         $branch = App\Models\Branch::where('id', $quotation->branch_id)->first();
-        $shopName    = ($branch && !empty($branch->shop_name)) ? $branch->shop_name : (get_setting('com_name')    ?: 'Fast IT');
+        $shopName    = ($branch && !empty($branch->shop_name)) ? $branch->shop_name : (get_setting('com_name')    ?: config('app.name', 'POS'));
         $branchAddress = ($branch && !empty($branch->address) && strtolower(trim($branch->address)) !== 'all address') ? $branch->address : null;
-        $shopAddress = $branchAddress ?: (get_setting('com_address') ?: 'Suite: 807, Shah Ali Plaza, Mirpur-10, Dhaka-1216.');
-        $shopPhone   = ($branch && !empty($branch->phone))  ? $branch->phone  : (get_setting('com_phone')   ?: '01784-159071');
-        $shopEmail   = ($branch && !empty($branch->email))  ? $branch->email  : (get_setting('com_email')   ?: 'fastit.com.bd@gmail.com');
-        $shopLogo    = !empty(get_setting('system_logo')) ? url('uploads/logo/'.get_setting('system_logo')) : url('backend/images/fastLogo.jpeg');
+        $shopAddress = $branchAddress ?: (get_setting('com_address') ?: '');
+        $shopPhone   = ($branch && !empty($branch->phone))  ? $branch->phone  : (get_setting('com_phone')   ?: '');
+        $shopEmail   = ($branch && !empty($branch->email))  ? $branch->email  : (get_setting('com_email')   ?: '');
+        $shopLogo    = !empty(get_setting('system_logo')) ? url('uploads/logo/'.get_setting('system_logo')) : url('backend/images/no_images.png');
 
         $currency = get_setting('com_currency') ?: 'Tk.';
     @endphp

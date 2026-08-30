@@ -40,7 +40,7 @@
             <a href="{{ url('/') }}" class="block">
                 <img
                     class="h-16 w-auto object-contain"
-                    src="{{ (!empty(get_setting('system_logo')))?url('uploads/logo/'.get_setting('system_logo')):url('backend/images/fastLogo.jpeg') }}"
+                    src="{{ (!empty(get_setting('system_logo')))?url('uploads/logo/'.get_setting('system_logo')):url('backend/images/no_images.png') }}"
                     alt="{{ get_setting('com_name') ?? 'Logo' }}"
                 >
             </a>

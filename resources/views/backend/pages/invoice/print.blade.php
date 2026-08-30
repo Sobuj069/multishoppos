@@ -532,11 +532,11 @@
         if (get_setting('inv_details') == 'branch') {
             $branch = App\Models\Branch::where('id', $invoice->branch_id)->first();
         }
-        $shopName    = $branch ? $branch->shop_name    : (get_setting('com_name')    ?: 'Fast IT');
-        $shopAddress = $branch ? $branch->address      : (get_setting('com_address') ?: 'Suite: 807, Shah Ali Plaza, Mirpur-10, Dhaka-1216.');
-        $shopPhone   = $branch ? $branch->phone        : (get_setting('com_phone')   ?: '01784-159071');
-        $shopEmail   = $branch ? $branch->email        : (get_setting('com_email')   ?: 'fastit.com.bd@gmail.com');
-        $shopLogo    = ($branch && !empty($branch->logo)) ? asset('uploads/logo/'.$branch->logo) : (!empty(get_setting('system_logo')) ? url('uploads/logo/'.get_setting('system_logo')) : url('backend/images/fastLogo.jpeg'));
+        $shopName    = $branch ? $branch->shop_name    : (get_setting('com_name')    ?: config('app.name', 'POS'));
+        $shopAddress = $branch ? $branch->address      : (get_setting('com_address') ?: '');
+        $shopPhone   = $branch ? $branch->phone        : (get_setting('com_phone')   ?: '');
+        $shopEmail   = $branch ? $branch->email        : (get_setting('com_email')   ?: '');
+        $shopLogo    = ($branch && !empty($branch->logo)) ? asset('uploads/logo/'.$branch->logo) : (!empty(get_setting('system_logo')) ? url('uploads/logo/'.get_setting('system_logo')) : url('backend/images/no_images.png'));
 
         $currency = get_setting('com_currency') ?: 'Tk.';
     @endphp
@@ -564,9 +564,9 @@
                                 <div>
                                     <div class="head-office-title" style="text-align: left;">Head Office</div>
                                     <div class="head-office-details" style="text-align: left;">
-                                        {!! nl2br(e(get_setting('com_address') ?: 'Suite: 807, Shah Ali Plaza, Mirpur-10, Dhaka-1216.')) !!}<br>
-                                        Phone: {{ get_setting('com_phone') ?: '01784-159071' }}<br>
-                                        Email: {{ get_setting('com_email') ?: 'fastit.com.bd@gmail.com' }}
+                                        {!! nl2br(e(get_setting('com_address') ?: '')) !!}<br>
+                                        {{ get_setting('com_phone') ? 'Phone: ' . get_setting('com_phone') : '' }}<br>
+                                        {{ get_setting('com_email') ? 'Email: ' . get_setting('com_email') : '' }}
                                     </div>
                                 </div>
                                 <div>
@@ -974,12 +974,12 @@
                         </div>
                         <div class="footer-right-bank">
                             <div class="bank-box">
-                                <div class="bank-support-title">Support: 01901166585</div>
+                                <div class="bank-support-title">{{ get_setting('com_phone') ? 'Support: '.get_setting('com_phone') : 'Payment Info' }}</div>
                                 <div class="bank-details-content">
-                                    <strong>Bank Name:</strong> NRB BANK<br>
-                                    <strong>A/C Name:</strong> FAST IT<br>
-                                    <strong>A/C No:</strong> 1212010039418<br>
-                                    <strong>Branch:</strong> Mirpur Branch
+                                    <strong>Bank Name:</strong> {{ get_setting('bank_name') ?: 'Bank Account' }}<br>
+                                    <strong>A/C Name:</strong> {{ get_setting('com_name') ?: 'Account' }}<br>
+                                    <strong>A/C No:</strong> {{ get_setting('bank_ac_no') ?: '-' }}<br>
+                                    <strong>Branch:</strong> {{ get_setting('bank_branch') ?: '-' }}
                                 </div>
                             </div>
                         </div>
@@ -989,7 +989,7 @@
                     @if(is_invoice_qr_enabled() && env('APP_ZATCA') === 'yes')
                         <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px;">
                             @php
-                                $sellerName = $shopName ?? (get_setting('com_name') ?: 'Fast IT');
+                                $sellerName = $shopName ?? (get_setting('com_name') ?: config('app.name', 'POS'));
                                 $vatNumber  = get_setting('vat_no') ?: (get_setting('com_vat') ?: '300000000000003');
                                 $zatcaQrBase64 = zatca_qr_code(
                                     $sellerName,

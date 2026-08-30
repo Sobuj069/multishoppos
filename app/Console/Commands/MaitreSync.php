@@ -38,9 +38,11 @@ class MaitreSync extends Command
      */
     public function handle()
     {
-        $baseUrl = env('MAITRE_API_URL', 'https://mait-re.fastitbd.com/api');
-        // Normalize double slashes to single slash (except after http/https protocol)
-        $baseUrl = preg_replace('/([^:])(\/{2,})/', '$1/', $baseUrl);
+        $baseUrl = env('MAITRE_API_URL', 'https://api.mait-re.com/api');
+        if (empty($baseUrl)) {
+            $this->error("MAITRE_API_URL is not set in .env");
+            return 1;
+        }
 
         $this->info("=== Maitre API Sync System ===");
         $this->info("Remote URL: $baseUrl");

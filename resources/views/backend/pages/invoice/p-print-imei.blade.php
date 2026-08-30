@@ -354,33 +354,7 @@
                     <div class="col-md-7 card card-body print">
                         <div id="print-area">
                             <div class="invoice-header mt-3">
-                                {{-- @php
-                                    $branch = App\Models\Branch::where('id', $invoice->branch_id)->first();
-                                    // dd($branch);
-                                @endphp --}}
-                                {{-- <div class="logo-area">
-                                    @if (get_setting('inv_logo') == 'logo')
-                                        <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg') }}"
-                                            style="width: 150px; height: 50px;" alt="logo">
-                                    @elseif (get_setting('inv_logo') == 'name')
-                                        <h2 style="font-weight: bold; margin-bottom:0;">
-                                            {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h2>
-                                    @else
-                                        <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg') }}"
-                                            style="width: 150px; height: 50px;" alt="logo">
-                                        <h2 style="font-weight: bold; margin-bottom:0">
-                                            {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h2>
-                                    @endif
-                                </div>
-                                <address>
-                                    <strong>{{ empty(get_setting('com_address')) ? 'Suite: 807,Shah Ali Plaza, Mirpur-10, Dhaka-1216.' : get_setting('com_address') }}</strong>
-                                    <br> Mobile:
-                                    <strong> +88
-                                        {{ empty(get_setting('com_phone')) ? '01784-159071' : get_setting('com_phone') }}</strong>
-                                    <br> Email :
-                                    <strong>{{ empty(get_setting('com_email')) ? 'fastitbd00@gmail.com' : get_setting('com_email') }}</strong>
-                                    
-                                </address> --}}
+
 
                                 @if (get_setting('inv_details') == 'branch')
                                     @php
@@ -390,7 +364,7 @@
                                     <address class="col-12">
                                         <div class="logo_n_name" style="text-align: center; width: 100%;">
                                             @php
-                                                $sysLogo = ($branch && !empty($branch->logo)) ? asset('uploads/logo/' . $branch->logo) : (!empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg'));
+                                                $sysLogo = ($branch && !empty($branch->logo)) ? asset('uploads/logo/' . $branch->logo) : (!empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/no_images.png'));
                                             @endphp
                                             @if (get_setting('inv_logo') == 'logo')
                                                 <img src="{{ $sysLogo }}" style="width:150px; height:50px; margin: 0 auto; display: inline-block;" alt="logo">
@@ -418,28 +392,26 @@
                                     <address class="col-12">
                                         <div class="logo_n_name" style="text-align: center; width: 100%;">
                                             @php
-                                                $sysLogo = !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg');
+                                                $sysLogo = !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/no_images.png');
                                             @endphp
                                             @if (get_setting('inv_logo') == 'logo')
                                                 <img src="{{ $sysLogo }}" style="width:150px; height:50px; margin: 0 auto; display: inline-block;" alt="logo">
                                             @elseif (get_setting('inv_logo') == 'name')
                                                 <h2 style="font-weight: bold; margin-bottom:0; font-size: 18px;">
-                                                    {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}
+                                                    {{ empty(get_setting('com_name')) ? config('app.name', 'POS') : get_setting('com_name') }}
                                                 </h2>
                                             @else
                                                 <img src="{{ $sysLogo }}" style="width:150px; height:50px; margin: 0 auto; display: inline-block;" alt="logo">
                                                 <h2 style="font-weight: bold; margin-bottom:0; font-size: 18px;">
-                                                    {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}
+                                                    {{ empty(get_setting('com_name')) ? config('app.name', 'POS') : get_setting('com_name') }}
                                                 </h2>
                                             @endif
                                         </div>
                                         Address :
-                                        {{ empty(get_setting('com_address')) ? 'Suite: 807,Shah Ali Plaza, Mirpur-10, Dhaka-1216.' : get_setting('com_address') }}
+                                        {{ empty(get_setting('com_address')) ? '' : get_setting('com_address') }}
                                         <br>
-                                        Phone :
-                                        {{ empty(get_setting('com_phone')) ? '01784-159071' : get_setting('com_phone') }}
-                                        Email :
-                                        {{ empty(get_setting('com_email')) ? 'fastitbd00@gamil.com' : get_setting('com_email') }}
+                                        {{ empty(get_setting('com_phone')) ? '' : 'Phone : ' . get_setting('com_phone') }}
+                                        {{ empty(get_setting('com_email')) ? '' : 'Email : ' . get_setting('com_email') }}
                                         <br />
                                     </address>
                                 @endif
@@ -795,7 +767,7 @@
                             @if(is_invoice_qr_enabled() && env('APP_ZATCA') === 'yes')
                                 {{-- ZATCA Phase-1 QR Code Section --}}
                                 @php
-                                    $sellerName = $branch->shop_name ?? (get_setting('com_name') ?: 'Fast IT');
+                                    $sellerName = $branch->shop_name ?? (get_setting('com_name') ?: config('app.name', 'POS'));
                                     $vatNumber  = $branch->vat_no ?? (get_setting('vat_no') ?: '300000000000003');
                                     $zatcaQrBase64 = zatca_qr_code(
                                         $sellerName,
@@ -828,10 +800,7 @@
                                 <strong> ***** The Product should be change within 7 days.Don't remove the tag can not be
                                     change ***** </strong>
                             </p>
-                            <h6 class="text-center">Thank you for Shopping at
-                                {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h6>
-                            {{-- <h6 class="text-center">Thank you for Shopping at
-                                {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h6> --}}
+                            <h6 class="text-center">Thank you for Shopping with Us</h6>
                         </div>
                         <hr>
                         <button class="btn btn-secondary btn-block print_hidden" onclick="print_receipt('print-area')"> <i

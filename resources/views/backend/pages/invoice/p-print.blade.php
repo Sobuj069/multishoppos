@@ -380,33 +380,7 @@
                     <div class="col-md-7 card card-body print">
                         <div id="print-area">
                             <div class="invoice-header mt-0">
-                                {{-- @php
-                                    $branch = App\Models\Branch::where('id', $invoice->branch_id)->first();
-                                    // dd($branch);
-                                @endphp --}}
-                                {{-- <div class="logo-area">
-                                    @if (get_setting('inv_logo') == 'logo')
-                                        <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg') }}"
-                                            style="width: 150px; height: 50px;" alt="logo">
-                                    @elseif (get_setting('inv_logo') == 'name')
-                                        <h2 style="font-weight: bold; margin-bottom:0;">
-                                            {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h2>
-                                    @else
-                                        <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/fastLogo.jpeg') }}"
-                                            style="width: 150px; height: 50px;" alt="logo">
-                                        <h2 style="font-weight: bold; margin-bottom:0">
-                                            {{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</h2>
-                                    @endif
-                                </div>
-                                <address>
-                                    <strong>{{ empty(get_setting('com_address')) ? 'Suite: 807,Shah Ali Plaza, Mirpur-10, Dhaka-1216.' : get_setting('com_address') }}</strong>
-                                    <br> Mobile:
-                                    <strong> +88
-                                        {{ empty(get_setting('com_phone')) ? '01784-159071' : get_setting('com_phone') }}</strong>
-                                    <br> Email :
-                                    <strong>{{ empty(get_setting('com_email')) ? 'fastitbd00@gmail.com' : get_setting('com_email') }}</strong>
-                                    
-                                </address> --}}
+
 
                                 @if (get_setting('inv_details') == 'branch')
                                     @php
@@ -777,11 +751,11 @@
                                     if (get_setting('inv_details') == 'branch' && $invoice->branch_id) {
                                         $branch = App\Models\Branch::where('id', $invoice->branch_id)->first();
                                         $contactNumber = $branch ? $branch->phone : get_setting('com_phone');
-                                        $sellerName    = $branch->shop_name ?? (get_setting('com_name') ?: 'Fast IT');
+                                        $sellerName    = $branch->shop_name ?? (get_setting('com_name') ?: config('app.name', 'POS'));
                                         $vatNumber     = $branch->vat_no ?? (get_setting('vat_no') ?: '300000000000003');
                                     } else {
-                                        $contactNumber = empty(get_setting('com_phone')) ? '012335346456' : get_setting('com_phone');
-                                        $sellerName    = get_setting('com_name') ?: 'Fast IT';
+                                        $contactNumber = empty(get_setting('com_phone')) ? '' : get_setting('com_phone');
+                                        $sellerName    = get_setting('com_name') ?: config('app.name', 'POS');
                                         $vatNumber     = get_setting('vat_no') ?: '300000000000003';
                                     }
                                 @endphp
@@ -815,11 +789,6 @@
                                         </div>
                                     </div>
                                 @endif
-
-
-                                <div class="mt-3 text-center" style="font-size: 12px; font-weight: 900;">
-                                    Develop by Fast IT LTD
-                                </div>
                             </div> 
 
                         </div>

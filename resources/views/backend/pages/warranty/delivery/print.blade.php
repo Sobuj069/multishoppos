@@ -78,7 +78,7 @@
     
     <div id="print-area" class="receipt-container">
         <div class="receipt-header">
-            <div class="company-name">{{ empty(get_setting('com_name')) ? 'Fast IT' : get_setting('com_name') }}</div>
+            <div class="company-name">{{ empty(get_setting('com_name')) ? config('app.name', 'POS') : get_setting('com_name') }}</div>
             <div>{{ empty(get_setting('com_address')) ? '' : get_setting('com_address') }}</div>
             <div>{{ __('Phone:') }} {{ empty(get_setting('com_phone')) ? '' : get_setting('com_phone') }}</div>
             <div class="receipt-title">{{ __('Warranty Delivery Receipt') }}</div>

@@ -40,7 +40,7 @@
             <a href="{{ url('/') }}" class="block">
                 <img
                     class="h-16 w-auto object-contain"
-                    src="{{ (!empty(get_setting('system_logo')))?url('uploads/logo/'.get_setting('system_logo')):url('backend/images/fastLogo.jpeg') }}"
+                    src="{{ (!empty(get_setting('system_logo')))?url('uploads/logo/'.get_setting('system_logo')):url('backend/images/no_images.png') }}"
                     alt="{{ get_setting('com_name') ?? 'Logo' }}"
                 >
             </a>
@@ -73,7 +73,7 @@
                         type="email"
                         name="email"
                         id="email"
-                        value="{{ env('APP_MODE') == 'demo' ? 'admin@fastit.com' : old('email') }}"
+                        value="{{ env('APP_MODE') == 'demo' ? 'admin@pos.com' : old('email') }}"
                         placeholder="{{ __('Enter your email') }}"
                         required
                         autofocus
@@ -88,7 +88,7 @@
                 <div class="relative group">
                     <span class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                         </svg>
                     </span>
@@ -97,46 +97,33 @@
                         name="password"
                         id="passwordInput"
                         value="{{ env('APP_MODE') == 'demo' ? '12345678' : '' }}"
-                        placeholder="••••••••"
+                        placeholder="{{ __('Enter your password') }}"
                         required
                         class="w-full pl-12 pr-12 py-3 bg-gray-50 border border-gray-200 rounded-full text-gray-800 placeholder-gray-400 outline-none focus:outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 focus:ring-offset-0 transition-all duration-300 ease-in-out text-sm"
                     >
-                    <button type="button" onclick="togglePassword()" class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-orange-500 transition-colors focus:outline-none cursor-pointer">
-                        <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-eye">
-                            <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0z"/>
-                            <circle cx="12" cy="12" r="3"/>
+                    <button
+                        type="button"
+                        id="togglePassword"
+                        class="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                    >
+                        <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <svg id="eyeOffIcon" class="hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                            <line x1="1" y1="1" x2="23" y2="23"></line>
                         </svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Remember Me + Forgot Password -->
-            <div class="flex items-center justify-between px-4">
-                <div class="flex items-center space-x-2 cursor-pointer group">
-                    <input
-                        type="checkbox"
-                        id="remember"
-                        name="remember"
-                        class="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-0 focus:ring-offset-0 cursor-pointer"
-                    >
-                    <label for="remember" class="text-[12px] text-gray-500 cursor-pointer group-hover:text-gray-700">{{ __('Remember me') }}</label>
-                </div>
-                <a href="https://wa.me/8801901166585" target="_blank" class="text-orange-600 font-semibold text-[12px] hover:text-orange-500 transition-colors">{{ __('Forgot password?') }}</a>
-            </div>
-
             <!-- Submit Button -->
             <button
                 type="submit"
-                id="loginBtn"
-                class="w-full py-3 bg-[#FF5C00] hover:bg-[#e65300] text-white text-sm font-bold rounded-full shadow-lg shadow-orange-500/30 transform active:scale-95 transition-all duration-300 ease-in-out mt-2 cursor-pointer flex items-center justify-center space-x-2"
+                class="w-full py-3.5 px-6 text-white font-semibold rounded-full bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 hover:from-orange-600 hover:via-orange-700 hover:to-amber-600 focus:ring-4 focus:ring-orange-500/20 shadow-lg shadow-orange-500/25 active:scale-[0.98] transition-all duration-300 ease-in-out text-sm uppercase tracking-wider mt-4"
             >
-                <span id="btnText">{{ __('Log In to Dashboard') }}</span>
-                <div id="btnLoader" class="hidden">
-                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                </div>
+                {{ __('Sign In to Admin') }}
             </button>
         </form>
 
@@ -152,7 +139,7 @@
             <div class="flex items-center justify-center space-x-2 sm:space-x-4 pt-3">
 
                 <!-- WhatsApp -->
-                <a href="https://wa.me/8801901166585" target="_blank"
+                <a href="#" target="_blank"
                     class="px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-green-50 text-green-600 flex items-center justify-center space-x-1 sm:space-x-2 font-semibold text-[11px] sm:text-[14px] hover:bg-green-500 hover:text-white transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-green-500/30 whitespace-nowrap"
                     title="{{ __('WhatsApp Support') }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -162,7 +149,7 @@
                 </a>
 
                 <!-- Facebook -->
-                <a href="https://www.facebook.com/fastit.com.bd" target="_blank"
+                <a href="#" target="_blank"
                     class="px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center space-x-1 sm:space-x-2 font-semibold text-[11px] sm:text-[14px] hover:bg-blue-600 hover:text-white transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-blue-500/30 whitespace-nowrap"
                     title="{{ __('Facebook Page') }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -172,7 +159,7 @@
                 </a>
 
                 <!-- Website -->
-                <a href="https://fastit.com.bd/" target="_blank"
+                <a href="#" target="_blank"
                     class="px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center space-x-1 sm:space-x-2 font-semibold text-[11px] sm:text-[14px] hover:bg-[#FF5C00] hover:text-white transition-all duration-300 transform hover:-translate-y-1 shadow-sm hover:shadow-orange-500/30 whitespace-nowrap"
                     title="{{ __('Visit Website') }}">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
