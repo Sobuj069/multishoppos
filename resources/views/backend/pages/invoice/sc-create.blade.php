@@ -4444,7 +4444,7 @@
                                                     <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('FULL DUE (F9)') }}
                                                 </button>
                                                 <button type="button" class="btn-pos-action btn-checkout" id="checkout" title="Shortcut: F12">
-                                                    <i class="fa-solid fa-check-double mr-1"></i> {{ __('CHECKOUT (F12)') }}
+                                                    <i class="fa-solid fa-check-double mr-1"></i> {{ __('PAY NOW (F12)') }}
                                                 </button>
                                                 @endif
                                             </div>
@@ -5038,7 +5038,7 @@
                                                     <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('FULL DUE (F9)') }}
                                                 </button>
                                                 <button type="button" class="btn-pos-action btn-checkout" id="checkout" title="Shortcut: F12">
-                                                    <i class="fa-solid fa-check-double mr-1"></i> {{ __('CHECKOUT (F12)') }}
+                                                    <i class="fa-solid fa-check-double mr-1"></i> {{ __('PAY NOW (F12)') }}
                                                 </button>
                                                 @endif
                                             </div>
@@ -9299,7 +9299,7 @@ $(document).on('input change', '.inst_last_due_date', function() {
             $btn.prop('disabled', true).html('<i class="feather icon-loader mr-2"></i> {{ __("Processing...") }}');
 
             setTimeout(function() {
-                $btn.prop('disabled', false).html('<i class="feather icon-check-circle mr-2"></i> {{ __("Checkout") }}');
+                $btn.prop('disabled', false).html('<i class="fa-solid fa-check-double mr-1"></i> {{ __("PAY NOW (F12)") }}');
             }, 5000);
 
             // Submit the form
@@ -9456,7 +9456,7 @@ $(document).on('input change', '.inst_last_due_date', function() {
                 e.preventDefault();
                 // Restore Checkout button state if it was disabled/processing
                 let checkoutBtn = $('#checkout');
-                checkoutBtn.prop('disabled', false).html('<i class="fa-solid fa-check-double mr-1"></i> {{ __("Checkout") }} (F12)');
+                checkoutBtn.prop('disabled', false).html('<i class="fa-solid fa-check-double mr-1"></i> {{ __("PAY NOW (F12)") }}');
                 return false;
             }
         });
