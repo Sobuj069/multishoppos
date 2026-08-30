@@ -12,8 +12,8 @@
     <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 mb-2">
         <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}" data-value="{{ $product->id }}" style="position:relative; cursor:pointer;">
             @if ($is_out_of_stock)
-                <div class="stock-badge" style="position: absolute; top: 6px; right: 6px; z-index: 2;">
-                    <span class="badge badge-danger" style="font-size:9px; padding: 3px 6px;">{{ __('Out of Stock') }}</span>
+                <div class="product-out-of-stock-circle" title="{{ __('Out of Stock') }}">
+                    <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
                 </div>
             @endif
             <div class="product-head text-center" style="position: relative; overflow: hidden; border-radius: 8px;">

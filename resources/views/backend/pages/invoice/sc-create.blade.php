@@ -249,13 +249,51 @@
             border-color: rgba(255, 107, 0, 0.25);
         }
 
+        /* Circular Out of Stock Badge on Top-Right Corner */
+        .product-out-of-stock-circle {
+            position: absolute !important;
+            top: 5px !important;
+            right: 5px !important;
+            width: 36px !important;
+            height: 36px !important;
+            border-radius: 50% !important;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-align: center !important;
+            font-size: 7.2px !important;
+            font-weight: 900 !important;
+            line-height: 1.05 !important;
+            letter-spacing: 0.1px !important;
+            text-transform: uppercase !important;
+            border: 2px solid #ffffff !important;
+            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.45) !important;
+            z-index: 10 !important;
+            pointer-events: none !important;
+        }
+
+        .product-out-of-stock-circle span {
+            display: block !important;
+        }
+
+        .product-bar.productcss.out-of-stock {
+            border-color: #fecdd3 !important;
+        }
+
+        .product-bar.productcss.out-of-stock .product-head img {
+            filter: grayscale(35%) !important;
+            opacity: 0.8 !important;
+        }
+
         .pos-summary-panel {
             background: #f8fafc !important;
             border: 1.5px solid #e2e8f0 !important;
             border-radius: 12px !important;
-            padding: 8px 10px !important;
-            margin-top: 6px !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+            padding: 8px !important;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
+            margin-top: 4px !important;
         }
 
         .dark-theme .pos-summary-panel {
@@ -303,16 +341,22 @@
             transform: translateY(-2px) !important;
         }
 
-        .btn-pos-action.btn-full-due {
-            background: #ef4444 !important;
+        .btn-pos-action.btn-pre-order-submit {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
             color: #ffffff !important;
-            box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3) !important;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35) !important;
+        }
+
+        .btn-pos-action.btn-full-due {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 3px 10px rgba(239, 68, 68, 0.35) !important;
         }
 
         .btn-pos-action.btn-checkout {
-            background: linear-gradient(135deg, #7c3aed 0%, #ff6b00 100%) !important;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
             color: #ffffff !important;
-            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4) !important;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45) !important;
             font-weight: 800 !important;
             padding: 0 20px !important;
         }
@@ -406,30 +450,33 @@
         }
 
         .pos-summary-banner-item.item-qty {
-            background: #f5f3ff !important;
-            border: 1.5px solid #ddd6fe !important;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+            border: none !important;
+            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25) !important;
         }
-        .pos-summary-banner-item.item-qty .banner-label { color: #7c3aed !important; }
-        .pos-summary-banner-item.item-qty .banner-value { color: #6d28d9 !important; }
+        .pos-summary-banner-item.item-qty .banner-label { color: rgba(255, 255, 255, 0.85) !important; }
+        .pos-summary-banner-item.item-qty .banner-value { color: #ffffff !important; }
 
         .pos-summary-banner-item.item-gross {
-            background: #f8fafc !important;
-            border: 1.5px solid #e2e8f0 !important;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+            border: none !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25) !important;
         }
-        .pos-summary-banner-item.item-gross .banner-label { color: #475569 !important; }
-        .pos-summary-banner-item.item-gross .banner-value { color: #0f172a !important; }
+        .pos-summary-banner-item.item-gross .banner-label { color: rgba(255, 255, 255, 0.85) !important; }
+        .pos-summary-banner-item.item-gross .banner-value { color: #ffffff !important; }
 
         .pos-summary-banner-item.item-disc {
-            background: #fff7ed !important;
-            border: 1.5px solid #fed7aa !important;
+            background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%) !important;
+            border: none !important;
+            box-shadow: 0 2px 6px rgba(255, 107, 0, 0.25) !important;
         }
-        .pos-summary-banner-item.item-disc .banner-label { color: #ea580c !important; }
-        .pos-summary-banner-item.item-disc .banner-value { color: #c2410c !important; }
+        .pos-summary-banner-item.item-disc .banner-label { color: rgba(255, 255, 255, 0.85) !important; }
+        .pos-summary-banner-item.item-disc .banner-value { color: #ffffff !important; }
 
         .pos-summary-banner-item.item-net {
-            background: linear-gradient(135deg, #7c3aed 0%, #ff6b00 100%) !important;
+            background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%) !important;
             border: none !important;
-            box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25) !important;
+            box-shadow: 0 3px 10px rgba(124, 58, 237, 0.35) !important;
         }
         .pos-summary-banner-item.item-net .banner-label { color: rgba(255, 255, 255, 0.9) !important; }
         .pos-summary-banner-item.item-net .banner-value { color: #ffffff !important; }
@@ -2915,27 +2962,6 @@
             font-weight: 900 !important;
         }
 
-        /* POS Brand Highlight colors for POS Summary Banner (Alternating Orange and Blue) */
-        .pos-summary-banner-item:nth-child(odd) {
-            background-color: #FF6700 !important;
-        }
-        .pos-summary-banner-item:nth-child(odd) .banner-label {
-            color: rgba(255, 255, 255, 0.9) !important;
-        }
-        .pos-summary-banner-item:nth-child(odd) .banner-value {
-            color: #ffffff !important;
-        }
-
-        .pos-summary-banner-item:nth-child(even) {
-            background-color: #000CE2 !important;
-        }
-        .pos-summary-banner-item:nth-child(even) .banner-label {
-            color: rgba(255, 255, 255, 0.9) !important;
-        }
-        .pos-summary-banner-item:nth-child(even) .banner-value {
-            color: #ffffff !important;
-        }
-
         /* Hide vertical dividers to keep highlighted blocks solid and clean */
         .pos-summary-banner-item::after {
             display: none !important;
@@ -4402,12 +4428,12 @@
                                             <!-- RIGHT COLUMN: Stacked Big Action Buttons (Pre-Order, Full Due, Checkout) -->
                                             <div class="pos-action-buttons-col">
                                                 @if(isset($preOrder) && !request('convert_mode'))
-                                                <button type="button" class="btn-pos-action btn-warning text-white font-weight-bold btn-pre-order-submit" style="background: #f59e0b; border: none;" title="{{ __('Update Pre-Order') }}">
+                                                <button type="button" class="btn-pos-action btn-pre-order-submit font-weight-bold" title="{{ __('Update Pre-Order') }}">
                                                     <i class="fa-solid fa-save mr-1"></i> {{ __('Update Pre-Order') }}
                                                 </button>
                                                 @else
                                                 @if(env('APP_ONLINE') == 'yes' && !request('convert_mode'))
-                                                <button type="button" class="btn-pos-action btn-warning text-white font-weight-bold btn-pre-order-submit" style="background: #f59e0b; border: none;" title="{{ __('Place Pre-Order without stock deduction') }}">
+                                                <button type="button" class="btn-pos-action btn-pre-order-submit font-weight-bold" title="{{ __('Place Pre-Order without stock deduction') }}">
                                                     <i class="fa-solid fa-clock mr-1"></i> {{ __('PRE-ORDER') }}
                                                 </button>
                                                 @endif
@@ -4545,8 +4571,8 @@
                                                     <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}"
                                                         data-value="{{ $product->id }}">
                                                         @if ($is_out_of_stock)
-                                                            <div class="stock-badge" style="position: absolute; top: 6px; right: 6px; z-index: 2;">
-                                                                <span class="badge badge-danger" style="font-size: 9px; padding: 3px 6px;">{{ __('Out of Stock') }}</span>
+                                                            <div class="product-out-of-stock-circle" title="{{ __('Out of Stock') }}">
+                                                                <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
                                                             </div>
                                                         @endif
                                                         <div class="product-head text-center" style="position: relative; overflow: hidden; border-radius: 8px;">
@@ -4996,12 +5022,12 @@
                                             <!-- RIGHT COLUMN: Stacked Big Action Buttons (Pre-Order, Full Due, Checkout) -->
                                             <div class="pos-action-buttons-col">
                                                 @if(isset($preOrder) && !request('convert_mode'))
-                                                <button type="button" class="btn-pos-action btn-warning text-white font-weight-bold btn-pre-order-submit" style="background: #f59e0b; border: none;" title="{{ __('Update Pre-Order') }}">
+                                                <button type="button" class="btn-pos-action btn-pre-order-submit font-weight-bold" title="{{ __('Update Pre-Order') }}">
                                                     <i class="fa-solid fa-save mr-1"></i> {{ __('Update Pre-Order') }}
                                                 </button>
                                                 @else
                                                 @if(env('APP_ONLINE') == 'yes' && !request('convert_mode'))
-                                                <button type="button" class="btn-pos-action btn-warning text-white font-weight-bold btn-pre-order-submit" style="background: #f59e0b; border: none;" title="{{ __('Place Pre-Order without stock deduction') }}">
+                                                <button type="button" class="btn-pos-action btn-pre-order-submit font-weight-bold" title="{{ __('Place Pre-Order without stock deduction') }}">
                                                     <i class="fa-solid fa-clock mr-1"></i> {{ __('PRE-ORDER') }}
                                                 </button>
                                                 @endif
@@ -5139,8 +5165,8 @@
                                                 <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}"
                                                     data-value="{{ $product->id }}">
                                                     @if ($is_out_of_stock)
-                                                        <div class="stock-badge" style="position: absolute; top: 6px; right: 6px; z-index: 2;">
-                                                            <span class="badge badge-danger" style="font-size: 9px; padding: 3px 6px;">{{ __('Out of Stock') }}</span>
+                                                        <div class="product-out-of-stock-circle" title="{{ __('Out of Stock') }}">
+                                                            <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
                                                         </div>
                                                     @endif
                                                     <div class="product-head text-center" style="position: relative; overflow: hidden; border-radius: 8px;">
