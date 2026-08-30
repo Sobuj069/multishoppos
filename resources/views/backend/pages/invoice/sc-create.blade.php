@@ -81,8 +81,8 @@
         .main-pos-col .table-responsive {
             flex: 1 1 auto !important;
             overflow-y: auto !important;
-            min-height: 80px !important;
-            max-height: calc(100vh - 460px) !important;
+            min-height: 180px !important;
+            max-height: calc(100vh - 280px) !important;
         }
 
         /* Summary panel: fixed at bottom */

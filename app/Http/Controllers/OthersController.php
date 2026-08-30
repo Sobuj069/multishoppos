@@ -574,8 +574,11 @@ public function scproductSearchDetails($my_id)
         $query = Product::where('status', 1)
             ->where('is_service', 0)
             ->whereIn('id', $productIds)
-            ->where('category_id', $request->cat_id)
             ->with('unit:id,name,related_unit_id,related_value', 'unit.related_unit:id,name');
+
+        if (!empty($request->cat_id)) {
+            $query->where('category_id', $request->cat_id);
+        }
 
         if (!$showImei) {
             $query->where(function ($q) {
@@ -583,7 +586,7 @@ public function scproductSearchDetails($my_id)
             });
         }
 
-        $data['products'] = $query->orderBy('name', 'ASC')->paginate(12);
+        $data['products'] = $query->orderBy('name', 'ASC')->paginate(16);
 
         return view('backend.pages.invoice.scat-products', $data);
     }
