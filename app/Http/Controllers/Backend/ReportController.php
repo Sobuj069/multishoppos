@@ -128,49 +128,66 @@ class ReportController extends Controller
         // grand totals
         $grand_purchase   = 0;
         $grand_sale       = 0;
+        $grand_transfer   = 0;
+        $grand_receive    = 0;
         $grand_sale_ret   = 0;
         $grand_pur_ret    = 0;
         $grand_damage     = 0;
         $grand_stock_qty  = 0;
         $grand_adjust_in_total = 0;
         $grand_adjust_out_total = 0;
+        $grand_purchase_value = 0;
+        $grand_mrp_value = 0;
+
+        $branchIdForStock = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
 
         foreach ($allProducts as $product) {
             $purchase = (float) purchased_qty($product);
             $sale     = (float) invoiced_qty($product);
+            $transfer = (float) stock_transfer_qty($product);
+            $receive  = (float) stock_receive_qty($product);
             $sale_ret = (float) returned_qty($product);
             $pur_ret  = (float) return_pur_qty($product);
             $damage   = (float) damaged_qty($product);
             $adjust_in_total = (float) adjust_in($product);
-            $adjust_out_total = (float)adjust_out($product);
+            $adjust_out_total = (float) adjust_out($product);
 
             $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
             if ($factor <= 0) $factor = 1;
-            $stock = product_fake_stock_val($product) / $factor;
+            $fakeStockQty = product_fake_stock_val($product, $branchIdForStock);
+            $stock = $fakeStockQty / $factor;
+
+            $unitCost = product_purchase_unit_cost($product, $branchIdForStock);
+            $sellingPriceUnit = ((float) ($product->selling_price ?: $product->dis_selling_price)) / $factor;
 
             $grand_purchase  += $purchase;
             $grand_sale      += $sale;
+            $grand_transfer  += $transfer;
+            $grand_receive   += $receive;
             $grand_sale_ret  += $sale_ret;
             $grand_pur_ret   += $pur_ret;
             $grand_damage    += $damage;
             $grand_stock_qty += $stock;
             $grand_adjust_in_total += $adjust_in_total;
             $grand_adjust_out_total += $adjust_out_total;
+
+            $grand_purchase_value += ($fakeStockQty * $unitCost);
+            $grand_mrp_value += ($fakeStockQty * $sellingPriceUnit);
         }
-
-
-
-
 
         return view('backend.pages.report.sc_stock', $data, compact(
             'grand_purchase',
             'grand_sale',
+            'grand_transfer',
+            'grand_receive',
             'grand_sale_ret',
             'grand_pur_ret',
             'grand_damage',
             'grand_adjust_in_total',
             'grand_adjust_out_total',
-            'grand_stock_qty'
+            'grand_stock_qty',
+            'grand_purchase_value',
+            'grand_mrp_value'
         ));
     }
 
