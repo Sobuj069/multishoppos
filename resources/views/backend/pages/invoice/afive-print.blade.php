@@ -359,13 +359,35 @@
 @push('js')
     <script>
         localStorage.removeItem('pos-items');
+
+        let hasPrinted = false;
+
         function print_receipt(divName) {
+            hasPrinted = true;
             let printDoc = $('#' + divName).html();
             let originalContents = $('body').html();
             $("body").html(printDoc);
             window.print();
             $('body').html(originalContents);
         }
+
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Enter' || e.keyCode === 13) {
+                e.preventDefault();
+                if (!hasPrinted) {
+                    print_receipt('print-area');
+                } else {
+                    window.location.href = "{{ route('invoice.create') }}";
+                }
+            } else if (e.key === 'Escape' || e.keyCode === 27) {
+                window.location.href = "{{ route('invoice.create') }}";
+            }
+        });
+
+        window.onafterprint = function() {
+            hasPrinted = true;
+        };
+
         @if(env('APP_AUTO_PRINT') == 'yes')
         $(document).ready(function() {
             print_receipt('print-area');

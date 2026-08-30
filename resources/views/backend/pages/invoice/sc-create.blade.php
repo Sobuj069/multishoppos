@@ -6400,6 +6400,7 @@
         function clearCart() {
             localStorage.removeItem('pos-items');
             localData = [];
+            window.isFullDueManual = false;
             $("#tbody").html('');
             estimatedAmount();
         }
@@ -7229,6 +7230,15 @@
             // Update COD amount field if online sale is checked
             if ($('.online-sale-toggle-chk').is(':checked')) {
                 $('.cod-amount-input').val(total_amount.toFixed(2));
+            }
+
+            // Direct Paid Amount: By default, automatically populate pay_amount with the net payable amount
+            if (!window.isFullDueManual && !$('#is_installment').is(':checked')) {
+                let payPoint = parseFloat($('.pay_point').val()) || 0;
+                let pointTkValue = Math.min(total_amount, payPoint * 0.75);
+                let needed = total_amount - pointTkValue;
+                let finalNeeded = needed > 0 ? needed : 0;
+                $('.pay_amount').val(finalNeeded > 0 ? finalNeeded.toFixed(2) : (total_amount > 0 ? total_amount.toFixed(2) : '0.00'));
             }
 
             if (typeof updateInlineAmounts === 'function') {
@@ -8412,7 +8422,11 @@
         }
 
         // Trigger update on pay_amount / pay_point change
-        $(document).on('input', '.pay_amount, .pay_point', updateInlineAmounts);
+        $(document).on('input', '.pay_amount', function() {
+            window.isFullDueManual = true;
+            updateInlineAmounts();
+        });
+        $(document).on('input', '.pay_point', updateInlineAmounts);
 
         // If Multiple Account payment mode is active, clicking pay_amount input re-opens modal for breakdown
         $(document).on('focus click', '.pay_amount', function(e) {
@@ -8430,11 +8444,13 @@
                 total += parseFloat($(this).val()) || 0;
             });
             $('.pay_amount').val(total.toFixed(2));
+            window.isFullDueManual = true;
             updateInlineAmounts();
         });
 
         // 5. Full Paid shortcut
         $(document).on('click', '.full_pay_btn', function() {
+            window.isFullDueManual = false;
             var payable = parseFloat($('#payable_amount').val()) || 0;
             var payPoint = parseFloat($('.pay_point').val()) || 0;
             var pointTkValue = Math.min(payable, payPoint * 0.75);
@@ -8457,7 +8473,8 @@
 
         // 6. Full Due shortcut (pay nothing, all due)
         $(document).on('click', '.full_due_btn', function() {
-            $('.pay_amount').val('0');
+            window.isFullDueManual = true;
+            $('.pay_amount').val('0.00');
             $('.pay_point').val('0');
             if ($('#inlineMultiAccountCompact').is(':checked')) {
                 $('.bank-amount-input, .bank-modal-amount-input').val('0');
@@ -8847,6 +8864,22 @@ $(document).on('input change', '.inst_last_due_date', function() {
             if (event.key === 'F12') {
                 event.preventDefault();
                 $('#checkout').click();
+            }
+
+            // 1st Enter: Trigger Checkout on POS screen
+            if (event.key === 'Enter' || event.keyCode === 13) {
+                if ($('.modal.show, .modal.in, .select2-container--open').length > 0) return;
+                if ($(event.target).is('textarea')) return;
+                if ($('.ui-autocomplete:visible').length > 0) return;
+                if ($(event.target).is('.product_search, #barcode, #product_search_scale') && $(event.target).val().trim() !== '') {
+                    return;
+                }
+
+                let hasItems = $("#tbody tr.item-row, #tbody tr#tbody_tr").length > 0 || $("#tbody tr").length > 0;
+                if (hasItems) {
+                    event.preventDefault();
+                    $('#checkout').click();
+                }
             }
         });
 
