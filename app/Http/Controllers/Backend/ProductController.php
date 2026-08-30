@@ -12,6 +12,8 @@ use App\Models\Purchase;
 use App\Models\Supplier;
 use App\Models\Variation;
 use App\Models\BranchBrand;
+use App\Models\Rack;
+use App\Models\BranchRack;
 use App\Models\ProductSize;
 use App\Models\ProductColor;
 use App\Models\PurchaseItem;
@@ -364,6 +366,7 @@ class ProductController extends Controller
 
         $data['data'] = Product::with(['brand', 'category', 'unit.related_unit', 'warranty'])->where('id', $id)->first();
         $data['warranties'] = \App\Models\Warranty::where('status', 1)->orderBy('id', 'asc')->get();
+
         return view('backend.pages.product.edit', $data);
     }
 
@@ -649,6 +652,21 @@ class ProductController extends Controller
 
         session()->flash('success', __('Product update successfully!'));
         return Redirect()->route('product.index');
+    }
+
+    public function updateRacks(Request $request, $id)
+    {
+        $product = Product::with('racks')->findOrFail($id);
+        $rackIds = $request->rack_ids ?? [];
+        $product->racks()->sync($rackIds);
+        $updatedRacks = $product->racks()->get(['racks.id', 'racks.name']);
+
+        return response()->json([
+            'success' => true,
+            'message' => __('Rack updated successfully for :name', ['name' => $product->name]),
+            'product_id' => $product->id,
+            'racks' => $updatedRacks,
+        ]);
     }
 
     public function destroy(string $id)

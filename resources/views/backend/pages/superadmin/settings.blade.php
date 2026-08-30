@@ -310,6 +310,18 @@
                             <span class="toggle-slider"></span>
                         </label>
                     </div>
+
+                    {{-- APP_RACK --}}
+                    <div class="flex items-center justify-between p-3 bg-slate-800/10 rounded-xl border border-slate-700/10 mt-3">
+                        <div>
+                            <span class="font-semibold text-sm d-block">{{ __('Rack Management System (APP_RACK)') }}</span>
+                            <small class="text-slate-500">{{ __('Enable multi-rack management in Sidebar, product purchases, and stock report tracking.') }}</small>
+                        </div>
+                        <label class="custom-toggle">
+                            <input type="checkbox" name="APP_RACK" value="yes" {{ is_rack_enabled() ? 'checked' : '' }}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
                 </div>
 
 
@@ -344,6 +356,7 @@
                         'transfer' => __('Transfer'),
                         'unit' => __('Unit'),
                         'product' => __('Product'),
+                        'rack' => __('Rack Management'),
                         'service' => __('Service'),
                         'warranty_management' => __('Warranty Management'),
                         'category' => __('Category'),

@@ -26,6 +26,8 @@ use App\Models\TransferItem;
 use Illuminate\Http\Request;
 use App\Models\BranchProduct;
 use App\Models\BranchCategory;
+use App\Models\Rack;
+use App\Models\BranchRack;
 use Illuminate\Support\Carbon;
 use App\Models\BankTransaction;
 use App\Http\Controllers\Controller;
@@ -45,38 +47,43 @@ class ReportController extends Controller
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', null);
 
-        $query = Product::with(['unit.related_unit', 'subCategory'])->where('is_service', 0);
+        $query = Product::with(['unit.related_unit', 'subCategory', 'racks'])->where('is_service', 0);
 
         if ($userBranchId == 1) {
             if ($filterBranchId) {
                 $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
                 $categoryIds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
                 $brandIds = BranchBrand::where('branch_id', $filterBranchId)->pluck('brand_id');
-                $data['produc'] = Product::whereIn('id', $productIds)->with('unit.related_unit')
+                $rackIds = BranchRack::where('branch_id', $filterBranchId)->pluck('rack_id');
+                $data['produc'] = Product::whereIn('id', $productIds)->with(['unit.related_unit', 'racks'])
                     ->where('is_service', 0)
                     ->orderBy('created_at', 'DESC')
                     ->get();
                 $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get();
                 $data['brands'] = Brand::whereIn('id', $brandIds)->orderBy('id', 'desc')->get();
+                $data['racks'] = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
                 $query->whereIn('id', $productIds);
             } else {
-                $data['produc'] = Product::with('unit.related_unit')
+                $data['produc'] = Product::with(['unit.related_unit', 'racks'])
                     ->where('is_service', 0)
                     ->orderBy('created_at', 'DESC')
                     ->get();
                 $data['categories'] = Category::orderBy('id', 'desc')->get();
                 $data['brands'] = Brand::orderBy('id', 'desc')->get();
+                $data['racks'] = Rack::orderBy('name', 'asc')->get();
             }
         } else {
             $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
             $categoryIds = BranchCategory::where('branch_id', $userBranchId)->pluck('category_id');
             $brandIds = BranchBrand::where('branch_id', $userBranchId)->pluck('brand_id');
-            $data['produc'] = Product::whereIn('id', $productIds)->with('unit.related_unit')
+            $rackIds = BranchRack::where('branch_id', $userBranchId)->pluck('rack_id');
+            $data['produc'] = Product::whereIn('id', $productIds)->with(['unit.related_unit', 'racks'])
                 ->where('is_service', 0)
                 ->orderBy('created_at', 'DESC')
                 ->get();
             $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get();
             $data['brands'] = Brand::whereIn('id', $brandIds)->orderBy('id', 'desc')->get();
+            $data['racks'] = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
             $query->whereIn('id', $productIds);
         }
 

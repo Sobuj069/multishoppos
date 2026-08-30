@@ -629,6 +629,33 @@
                                                     </button>
                                                 @endif
                                             @endif
+
+                                            @if (is_rack_enabled())
+                                            {{-- Rack Badges & Quick Change Button --}}
+                                            <div class="mt-2 d-flex flex-wrap align-items-center justify-content-center" id="rack-container-{{ $data->id }}">
+                                                <div id="rack-badges-{{ $data->id }}" class="d-inline-flex flex-wrap align-items-center">
+                                                    @if ($data->racks->count() > 0)
+                                                        @foreach ($data->racks as $rk)
+                                                            <span class="badge badge-warning text-dark font-weight-bold mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;">
+                                                                <i class="feather icon-layers"></i> {{ $rk->name }}
+                                                            </span>
+                                                        @endforeach
+                                                    @else
+                                                        <span class="badge badge-light text-muted font-italic mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;">
+                                                            {{ __('No Rack') }}
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                                <button type="button" class="btn btn-xs btn-outline-primary btn-edit-rack mb-1" 
+                                                        data-product-id="{{ $data->id }}" 
+                                                        data-product-name="{{ $data->name }} - {{ $data->barcode }}" 
+                                                        data-rack-ids="{{ json_encode($data->racks->pluck('id')) }}" 
+                                                        title="{{ __('Change Rack') }}" 
+                                                        style="padding: 2px 6px; font-size: 10px; border-radius: 4px;">
+                                                    <i class="feather icon-edit"></i> {{ __('Rack') }}
+                                                </button>
+                                            </div>
+                                            @endif
                                         </td>
                                     </tr>
                                 @empty
@@ -768,6 +795,45 @@
         </div>
     </div>
 
+    @if (is_rack_enabled())
+    <!-- Change Rack Modal -->
+    <div class="modal fade" id="changeRackModal" tabindex="-1" role="dialog" aria-labelledby="changeRackModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content card_style">
+                <form id="changeRackForm">
+                    @csrf
+                    <input type="hidden" id="changeRackProductId" name="product_id">
+                    <div class="modal-header">
+                        <h5 class="modal-title font-weight-bold" id="changeRackModalLabel">{{ __('Assign / Change Rack') }}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body text-left">
+                        <div class="form-group">
+                            <label class="font-weight-bold mb-1">{{ __('Product:') }}</label>
+                            <p id="changeRackProductName" class="text-primary mb-3" style="font-size: 14px; font-weight: 600;"></p>
+                        </div>
+                        <div class="form-group">
+                            <label class="font-weight-bold mb-1">{{ __('Select Rack(s):') }}</label>
+                            <select name="rack_ids[]" id="changeRackSelect" class="form-control select2" multiple style="width: 100%" data-placeholder="{{ __('Select Rack(s)') }}">
+                                @foreach ($racks ?? [] as $rackItem)
+                                    <option value="{{ $rackItem->id }}">{{ $rackItem->name }}</option>
+                                @endforeach
+                            </select>
+                            <small class="text-muted">{{ __('You can select multiple racks for this product.') }}</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal" style="border-radius: 8px;">{{ __('Cancel') }}</button>
+                        <button type="submit" class="btn btn-primary" id="btnSaveRack" style="border-radius: 8px;">{{ __('Save Changes') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    @endif
+
     <script>
         // $(doucment).ready(function(){
         $('#resetBtn').click(function() {
@@ -829,5 +895,69 @@
             $('#viewCategoryName').text(categoryName);
             $('#viewCategoryModal').modal('show');
         });
+
+        @if (is_rack_enabled())
+        $(document).on('click', '.btn-edit-rack', function() {
+            let productId = $(this).data('product-id');
+            let productName = $(this).data('product-name');
+            let rackIds = $(this).data('rack-ids') || [];
+            
+            $('#changeRackProductId').val(productId);
+            $('#changeRackProductName').text(productName);
+            $('#changeRackSelect').val(rackIds).trigger('change');
+            $('#changeRackModal').modal('show');
+        });
+
+        $('#changeRackForm').on('submit', function(e) {
+            e.preventDefault();
+            let productId = $('#changeRackProductId').val();
+            let url = "{{ url('product') }}/" + productId + "/update-racks";
+            let formData = $(this).serialize();
+            let btn = $('#btnSaveRack');
+            btn.prop('disabled', true).text('{{ __("Saving...") }}');
+
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: formData,
+                success: function(response) {
+                    btn.prop('disabled', false).text('{{ __("Save Changes") }}');
+                    $('#changeRackModal').modal('hide');
+                    if (response.success) {
+                        let badgesHtml = '';
+                        let updatedRackIds = [];
+                        if (response.racks && response.racks.length > 0) {
+                            response.racks.forEach(function(rk) {
+                                updatedRackIds.push(rk.id);
+                                badgesHtml += '<span class="badge badge-warning text-dark font-weight-bold mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;"><i class="feather icon-layers"></i> ' + rk.name + '</span>';
+                            });
+                        } else {
+                            badgesHtml = '<span class="badge badge-light text-muted font-italic mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;">{{ __("No Rack") }}</span>';
+                        }
+                        $('#rack-badges-' + productId).html(badgesHtml);
+                        $('.btn-edit-rack[data-product-id="' + productId + '"]').data('rack-ids', updatedRackIds);
+
+                        if (typeof iziToast !== 'undefined') {
+                            iziToast.success({
+                                title: '{{ __("Success") }}',
+                                message: response.message,
+                                position: 'topRight'
+                            });
+                        }
+                    }
+                },
+                error: function(xhr) {
+                    btn.prop('disabled', false).text('{{ __("Save Changes") }}');
+                    if (typeof iziToast !== 'undefined') {
+                        iziToast.error({
+                            title: '{{ __("Error") }}',
+                            message: '{{ __("Failed to update rack!") }}',
+                            position: 'topRight'
+                        });
+                    }
+                }
+            });
+        });
+        @endif
     </script>
 @endsection

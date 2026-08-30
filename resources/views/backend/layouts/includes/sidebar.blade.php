@@ -885,6 +885,23 @@
         @endif
         @endif
 
+        {{-- Rack --}}
+        @if (is_rack_enabled())
+        @if(!in_array('rack', $hiddenModules))
+        @if (check_permission('rack.index'))
+            <a href="{{ route('rack.index') }}"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 mb-0.5 {{ $currentRoute === 'rack.index' ? 'active' : 'text-slate-300 hover:bg-slate-700/60 hover:text-white' }}">
+                <span class="flex-shrink-0 w-[22px] h-[22px]">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5M5.25 3.75v16.5m13.5-16.5v16.5" />
+                    </svg>
+                </span>
+                <span class="sidebar-label">{{ __('Rack') }}</span>
+            </a>
+        @endif
+        @endif
+        @endif
+
         {{-- Platform --}}
         @if (env('APP_ONLINE') == 'yes')
             <a href="{{ route('platform.index') }}"

@@ -474,8 +474,9 @@ public function scproductSearchDetails($my_id)
     }
 
     $data['product'] = Product::where('id', $my_id)
-        ->with('unit.related_unit')
+        ->with(['unit.related_unit', 'racks'])
         ->first();
+    $data['rack_ids'] = $data['product'] ? $data['product']->racks->pluck('id')->toArray() : [];
 
     $data['stock_qty'] = product_stock_check($data['product']);
     $data['pure_stock'] = product_fake_stock_val($data['product']);

@@ -13,6 +13,7 @@ use App\Http\Controllers\Backend\UnitController;
 use App\Http\Controllers\Backend\UsedController;
 use App\Http\Controllers\Backend\UserController;
 use App\Http\Controllers\Backend\BrandController;
+use App\Http\Controllers\Backend\RackController;
 use App\Http\Controllers\Backend\PlatformController;
 use App\Http\Controllers\Backend\MarketingController;
 use App\Http\Controllers\Backend\ColorController;
@@ -305,6 +306,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
 
     // --------------------> brands <--------------------
     Route::resource('brand', BrandController::class)->except(['show', 'edit', 'create']);
+
+    // --------------------> rack --------------------
+    Route::resource('rack', RackController::class)->except(['show', 'edit', 'create']);
+    Route::post('/rack/ajax-store', [RackController::class, 'ajaxStore'])->name('rack.ajaxStore');
+    Route::post('/product/{id}/update-racks', [ProductController::class, 'updateRacks'])->name('product.update-racks');
 
     // --------------------> platforms <--------------------
     Route::resource('platform', PlatformController::class)->except(['show', 'edit', 'create']);

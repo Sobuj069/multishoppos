@@ -85,117 +85,123 @@
                                 <div class="row">
                                     <div class="col-md-12 col-12 table-responsive">
                                         <table class="table table-bordered text-center table-sm">
-                                            <thead>
-                                                <tr class="header_bg container-fluid">
-                                                    <th class="header_style_left" width="5%">{{ __('#SL') }}</th>
-                                                    <th width="25%">{{ __('Product') }}</th>
-                                                    @if (env('APP_IMEI') == 'yes')
-                                                        <th width="15%">{{ __('IMEI') }}</th>
-                                                    @endif
-                                                    @if (env('APP_SC') == 'yes')
-                                                        <th width="20%">{{ __('Variation') }}</th>
-                                                    @else
-                                                        <th width="2%"></th>
-                                                    @endif
-                                                    <th width="20%">{{ __('Rate') }}</th>
-                                                    <th width="15%">{{ __('Qty') }}</th>
-                                                    @if (env('APP_WARRANTY') == 'yes')
-                                                    <th width="15%">{{ __('Warranty') }}</th>
-                                                    @endif
-                                                    <th width="10%">{{ __('Sub Total') }}</th>
-                                                    <th class="header_style_right" width="5%">
-                                                        <i class="fa fa-trash"></i>
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="table_body">
-                                            </tbody>
-                                            <tfoot>
-                                                <tr>
-                                                    <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('Grand Total') }}</td>
-                                                    <td colspan="1">
-                                                        <input type="number" step="any" style="min-width:100px"
-                                                            name="estimated_amount" value="0" class="form-control"
-                                                            readonly>
-                                                    </td>
-                                                    <td class="text-right"></td>
-                                                </tr>
-                                                {{-- Discount --}}
-                                                <tr>
-                                                    <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('Discount') }}</td>
-                                                    <td colspan="1">
-                                                        <input type="text" name="discount_input"
-                                                            class="form-control discount_input" placeholder="10 or 10%">
+                                             <thead>
+                                                 <tr class="header_bg container-fluid">
+                                                     <th class="header_style_left" width="4%">{{ __('#SL') }}</th>
+                                                     <th width="20%">{{ __('Product') }}</th>
+                                                     @if (env('APP_IMEI') == 'yes')
+                                                         <th width="12%">{{ __('IMEI') }}</th>
+                                                     @endif
+                                                     @if (env('APP_SC') == 'yes')
+                                                         <th width="15%">{{ __('Variation') }}</th>
+                                                     @else
+                                                         <th width="2%"></th>
+                                                     @endif
+                                                     @if (is_rack_enabled())
+                                                         <th width="15%">{{ __('Rack') }}</th>
+                                                     @endif
+                                                     <th width="12%">{{ __('Rate') }}</th>
+                                                     <th width="14%">{{ __('Qty') }}</th>
+                                                     @if (env('APP_WARRANTY') == 'yes')
+                                                     <th width="10%">{{ __('Warranty') }}</th>
+                                                     @endif
+                                                     <th width="8%">{{ __('Sub Total') }}</th>
+                                                     <th class="header_style_right" width="5%">
+                                                         <i class="fa fa-trash"></i>
+                                                     </th>
+                                                 </tr>
+                                             </thead>
+                                             <tbody id="table_body">
+                                             </tbody>
+                                             @php
+                                                 $footerColspan = 4 + (env('APP_IMEI') == 'yes' ? 1 : 0) + (env('APP_WARRANTY') == 'yes' ? 1 : 0) + (is_rack_enabled() ? 1 : 0);
+                                             @endphp
+                                             <tfoot>
+                                                 <tr>
+                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Grand Total') }}</td>
+                                                     <td colspan="1">
+                                                         <input type="number" step="any" style="min-width:100px"
+                                                             name="estimated_amount" value="0" class="form-control"
+                                                             readonly>
+                                                     </td>
+                                                     <td class="text-right"></td>
+                                                 </tr>
+                                                 {{-- Discount --}}
+                                                 <tr>
+                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Discount') }}</td>
+                                                     <td colspan="1">
+                                                         <input type="text" name="discount_input"
+                                                             class="form-control discount_input" placeholder="10 or 10%">
 
-                                                        <input type="hidden" name="discount" class="discount_percent">
-                                                        <input type="hidden" name="discount_amount"
-                                                            class="discount_amount">
-                                                    </td>
-                                                    <td></td>
-                                                </tr>
-                                                {{-- VAT --}}
-                                                @if (is_vat_enabled())
-                                                <tr>
-                                                    <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('VAT') }}</td>
-                                                    <td colspan="1">
-                                                        <input type="text" name="vat_input"
-                                                            class="form-control vat_input" placeholder="5 or 5%">
+                                                         <input type="hidden" name="discount" class="discount_percent">
+                                                         <input type="hidden" name="discount_amount"
+                                                             class="discount_amount">
+                                                     </td>
+                                                     <td></td>
+                                                 </tr>
+                                                 {{-- VAT --}}
+                                                 @if (is_vat_enabled())
+                                                 <tr>
+                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('VAT') }}</td>
+                                                     <td colspan="1">
+                                                         <input type="text" name="vat_input"
+                                                             class="form-control vat_input" placeholder="5 or 5%">
 
-                                                        <input type="hidden" name="vat_percent" class="vat_percent">
-                                                        <input type="hidden" name="vat_amount" class="vat_amount">
-                                                    </td>
-                                                    <td></td>
-                                                </tr>
-                                                @else
-                                                <input type="hidden" name="vat_input" class="vat_input" value="0">
-                                                <input type="hidden" name="vat_percent" class="vat_percent" value="0">
-                                                <input type="hidden" name="vat_amount" class="vat_amount" value="0">
-                                                @endif
-                                                {{-- Total Amount --}}
-                                                <tr>
-                                                    <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('Payable Amount') }}</td>
-                                                    <td colspan="1">
-                                                        <input type="number" step="any" name="total_amount"
-                                                            min="0" value="0"
-                                                            class="form-control total_amount" readonly>
-                                                    </td>
-                                                    <td class="text-right"></td>
-                                                </tr>
-                                                {{-- Payment Method --}}
-                                                <tr>
-                                                    <td colspan="{{ env('APP_IMEI') == 'yes' ? 6 : 5 }}" class="text-right fw-bold text-black">{{ __('Bank Account') }}
-                                                    </td>
-                                                    <td colspan="1">
-                                                        <select class="select2" name="bank_id" required>
-                                                            @foreach ($bank_accounts as $bank_account)
-                                                                <option value="{{ $bank_account->id }}">
-                                                                    {{ $bank_account->bank_name }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </td>
-                                                    <td class="text-right"></td>
-                                                </tr>
-                                                {{-- Paid Amount --}}
-                                                <tr>
-                                                    <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold text-black">{{ __('Paid Amount') }}</td>
-                                                    <td colspan="1">
-                                                        <input type="number" step="any" name="paid_amount"
-                                                            min="0" value="0"
-                                                            class="form-control paid_amount" required>
-                                                    </td>
-                                                    <td class="text-right"></td>
-                                                </tr>
-                                                {{-- Due Amount in --}}
-                                                <tr class="bg-light-danger due_amount">
-                                                    <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('Due Amount') }}</td>
-                                                    <td colspan="1">
-                                                        <input type="number" step="any" name="due_amount"
-                                                            min="0" value="0" class="form-control due_amount"
-                                                            readonly>
-                                                    </td>
-                                                    <td class="text-right"></td>
-                                                </tr>
-                                            </tfoot>
+                                                         <input type="hidden" name="vat_percent" class="vat_percent">
+                                                         <input type="hidden" name="vat_amount" class="vat_amount">
+                                                     </td>
+                                                     <td></td>
+                                                 </tr>
+                                                 @else
+                                                 <input type="hidden" name="vat_input" class="vat_input" value="0">
+                                                 <input type="hidden" name="vat_percent" class="vat_percent" value="0">
+                                                 <input type="hidden" name="vat_amount" class="vat_amount" value="0">
+                                                 @endif
+                                                 {{-- Total Amount --}}
+                                                 <tr>
+                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Payable Amount') }}</td>
+                                                     <td colspan="1">
+                                                         <input type="number" step="any" name="total_amount"
+                                                             min="0" value="0"
+                                                             class="form-control total_amount" readonly>
+                                                     </td>
+                                                     <td class="text-right"></td>
+                                                 </tr>
+                                                 {{-- Payment Method --}}
+                                                 <tr>
+                                                     <td colspan="{{ $footerColspan - 1 }}" class="text-right fw-bold text-black">{{ __('Bank Account') }}
+                                                     </td>
+                                                     <td colspan="1">
+                                                         <select class="select2" name="bank_id" required>
+                                                             @foreach ($bank_accounts as $bank_account)
+                                                                 <option value="{{ $bank_account->id }}">
+                                                                     {{ $bank_account->bank_name }}</option>
+                                                             @endforeach
+                                                         </select>
+                                                     </td>
+                                                     <td class="text-right"></td>
+                                                 </tr>
+                                                 {{-- Paid Amount --}}
+                                                 <tr>
+                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-black">{{ __('Paid Amount') }}</td>
+                                                     <td colspan="1">
+                                                         <input type="number" step="any" name="paid_amount"
+                                                             min="0" value="0"
+                                                             class="form-control paid_amount" required>
+                                                     </td>
+                                                     <td class="text-right"></td>
+                                                 </tr>
+                                                 {{-- Due Amount in --}}
+                                                 <tr class="bg-light-danger due_amount">
+                                                     <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Due Amount') }}</td>
+                                                     <td colspan="1">
+                                                         <input type="number" step="any" name="due_amount"
+                                                             min="0" value="0" class="form-control due_amount"
+                                                             readonly>
+                                                     </td>
+                                                     <td class="text-right"></td>
+                                                 </tr>
+                                             </tfoot>
                                         </table>
                                         {{-- Submit & Reset Button --}}
                                         <div class="row submitAndReset" style="display: none;">
@@ -314,7 +320,10 @@
                                                 @if (env('APP_SC') == 'yes')
                                                     <th width="20%">{{ __('Variation') }}</th>
                                                 @else
-                                                    <th width="20%"></th>
+                                                    <th width="2%"></th>
+                                                @endif
+                                                @if (is_rack_enabled())
+                                                    <th width="15%">{{ __('Rack') }}</th>
                                                 @endif
                                                 <th width="20%">{{ __('Rate') }}</th>
                                                 <th width="15%">{{ __('Qty') }}</th>
@@ -332,7 +341,7 @@
                                         </tbody>
                                         <tfoot>
                                             <tr>
-                                                <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('Grand Total') }}</td>
+                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Grand Total') }}</td>
                                                 <td colspan="1">
                                                     <input type="number" step="any" style="min-width:100px"
                                                         name="estimated_amount" value="0" class="form-control"
@@ -342,7 +351,7 @@
                                             </tr>
                                             {{-- Discount --}}
                                             <tr>
-                                                <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('Discount') }}</td>
+                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Discount') }}</td>
                                                 <td colspan="1">
                                                     <input type="text" name="discount_input"
                                                         class="form-control discount_input" placeholder="10 or 10%">
@@ -355,7 +364,7 @@
                                             {{-- VAT --}}
                                             @if (is_vat_enabled())
                                             <tr>
-                                                <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('VAT') }}</td>
+                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('VAT') }}</td>
                                                 <td colspan="1">
                                                     <input type="text" name="vat_input"
                                                         class="form-control vat_input" placeholder="5 or 5%">
@@ -372,7 +381,7 @@
                                             @endif
                                             {{-- Total Amount --}}
                                             <tr>
-                                                <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('Payable Amount') }}</td>
+                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Payable Amount') }}</td>
                                                 <td colspan="1">
                                                     <input type="number" step="any" name="total_amount"
                                                         min="0" value="0" class="form-control total_amount"
@@ -382,7 +391,7 @@
                                             </tr>
                                             {{-- Payment Method --}}
                                             <tr>
-                                                <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold text-black">{{ __('Bank Account') }}</td>
+                                                <td colspan="{{ $footerColspan - 1 }}" class="text-right fw-bold text-black">{{ __('Bank Account') }}</td>
                                                 <td colspan="1">
                                                     <select class="select2" name="bank_id" required>
                                                         @foreach ($bank_accounts as $bank_account)
@@ -395,7 +404,7 @@
                                             </tr>
                                             {{-- Paid Amount --}}
                                             <tr>
-                                                <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold text-black">{{ __('Paid Amount') }}</td>
+                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold text-black">{{ __('Paid Amount') }}</td>
                                                 <td colspan="1">
                                                     <input type="number" step="any" name="paid_amount"
                                                         min="0" value="0" class="form-control paid_amount"
@@ -405,7 +414,7 @@
                                             </tr>
                                             {{-- Due Amount in --}}
                                             <tr class="bg-light-danger due_amount">
-                                                <td colspan="{{ (env('APP_IMEI') == 'yes' ? 6 : 5) + 1 }}" class="text-right fw-bold">{{ __('Due Amount') }}</td>
+                                                <td colspan="{{ $footerColspan }}" class="text-right fw-bold">{{ __('Due Amount') }}</td>
                                                 <td colspan="1">
                                                     <input type="number" step="any" name="due_amount"
                                                         min="0" value="0" class="form-control due_amount"
@@ -529,6 +538,18 @@
         $(document).ready(function() {
             let count = 0;
             let db_pid_array = [];
+            var allAvailableRacks = @json($racks ?? []);
+
+            function buildPurchaseRackOptions(selectedIds = []) {
+                let html = '';
+                if (allAvailableRacks && allAvailableRacks.length > 0) {
+                    allAvailableRacks.forEach(function(r) {
+                        let isSelected = (selectedIds.map(String).indexOf(String(r.id)) !== -1) ? 'selected' : '';
+                        html += `<option value="${r.id}" ${isSelected}>${r.name}</option>`;
+                    });
+                }
+                return html;
+            }
 
             function toggleSubmitAndResetButtons() {
                 if ($("#table_body tr").length > 0) {
@@ -662,6 +683,13 @@
                                             @else 
                                             <td></td>
                                             @endif
+                                            @if (is_rack_enabled())
+                                            <td>
+                                                <select name="new_rack_ids[${index}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
+                                                    ${buildPurchaseRackOptions(data.rack_ids || [])}
+                                                </select>
+                                            </td>
+                                            @endif
                                             <td>
                                                 <div class="form-row text-center" style="width:100px">
                                                     <input type="number" value="${data.product.purchase_price}" 
@@ -720,15 +748,15 @@
                                                     <button class="btn btn-outline-secondary btn-decrease" type="button" ${disabled}>-</button>
                                                     <input type="number" 
                                                             class="form-control main_qty" 
-                                                            value="" 
-                                                            min="1"
-                                                            name="new_main_qty[${data.product.id}]"  data-related="${data.product.unit.related_value}" 
-                                                            ${readonly}
-                                                            onkeydown="return event.keyCode !== 190">
-                                                    <button class="btn btn-outline-secondary btn-increase" type="button" ${disabled}>+</button>
-                                                </div>
-                                        <label class="mr-2 ml-4" style="padding-top: 8px;">${data.product.unit.related_unit.name}:</label>
-                                        <input type="number" value="0" class="form-control sub_qty" style="width: 80px; flex: none;" name="new_sub_qty[${data.product.id}]"  onkeydown="return event.keyCode !== 190" min="0">`;
+                                                             value="" 
+                                                             min="1"
+                                                             name="new_main_qty[${data.product.id}]"  data-related="${data.product.unit.related_value}" 
+                                                             ${readonly}
+                                                             onkeydown="return event.keyCode !== 190">
+                                                     <button class="btn btn-outline-secondary btn-increase" type="button" ${disabled}>+</button>
+                                                 </div>
+                                         <label class="mr-2 ml-4" style="padding-top: 8px;">${data.product.unit.related_unit.name}:</label>
+                                         <input type="number" value="0" class="form-control sub_qty" style="width: 80px; flex: none;" name="new_sub_qty[${data.product.id}]"  onkeydown="return event.keyCode !== 190" min="0">`;
                             }
                             let row = `
                                 <tr>
@@ -751,6 +779,13 @@
                                     <td>{{ __('No Variation') }}</td>
                                     @else
                                     <td></td>
+                                    @endif
+                                    @if (is_rack_enabled())
+                                    <td>
+                                        <select name="new_rack_ids[${data.product.id}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
+                                            ${buildPurchaseRackOptions(data.rack_ids || [])}
+                                        </select>
+                                    </td>
                                     @endif
                                     <td>
                                         <div class="form-row text-center" style="width:100px">
@@ -785,6 +820,7 @@
                             $("#table_body").append(row);
                         }
 
+                        $('.select2-rack').select2({ placeholder: "{{ __('Select Rack') }}", width: '100%' });
                         db_pid_array.push(String(ui.item.id));
                         toggleSubmitAndResetButtons(); // Show buttons after adding a product
                     });

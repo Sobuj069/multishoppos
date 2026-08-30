@@ -2773,6 +2773,18 @@ if (!function_exists('is_branch_switch_enabled')) {
     }
 }
 
+if (!function_exists('is_rack_enabled')) {
+    /**
+     * Check if Rack Management System is enabled globally
+     *
+     * @return bool
+     */
+    function is_rack_enabled()
+    {
+        return strtolower(trim((string)env('APP_RACK', 'no'))) === 'yes';
+    }
+}
+
 if (!function_exists('isImeiRepurchased')) {
     /**
      * Check if a sold IMEI for a product has been repurchased.

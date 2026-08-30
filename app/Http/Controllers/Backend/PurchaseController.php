@@ -11,6 +11,8 @@ use App\Models\BankAccount;
 use App\Models\Transaction;
 use App\Models\PurchaseItem;
 use App\Models\SerialNumber;
+use App\Models\Rack;
+use App\Models\BranchRack;
 use Illuminate\Http\Request;
 use App\Models\ActualPayment;
 use App\Models\BranchProduct;
@@ -118,33 +120,30 @@ class PurchaseController extends Controller
                 $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
                 $categories = Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get();
                 $products = Product::whereIn('id', $productIds)->orderBy('name', 'asc')->get();
+                $rackIds = BranchRack::where('branch_id', $filterBranchId)->pluck('rack_id');
+                $racks = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
             } else {
                 $suppliers = Supplier::where('status', 1)->get();
                 $categories = Category::orderBy('name', 'asc')->get();
                 $products = Product::orderBy('name', 'asc')->get();
+                $racks = Rack::orderBy('name', 'asc')->get();
             }
         } else {
             $suppliers = Supplier::where('branch_id', $userBranchId)->where('status', 1)->get();
             $categoryIds = BranchCategory::where('branch_id', $userBranchId)->pluck('category_id');
             $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
+            $rackIds = BranchRack::where('branch_id', $userBranchId)->pluck('rack_id');
             $categories = Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get();
             $products = Product::whereIn('id', $productIds)->orderBy('name', 'asc')->get();
+            $racks = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
         }
 
         $variations = ProductVariation::with('size')
             ->get();
         $bank_accounts = BankAccount::where('status', 1)->get();
         $allBranch = Branch::get();
-        // $purchase = Purchase::orderBy('id', 'desc')->select('purchase_no')->first();
 
-        // if ($purchase == null) {
-        //     $purchase_no = "PUR0000001";
-        // } else {
-        //     $purchase_no = $purchase->purchase_no;
-        //     $purchase_no++;
-        // }
-
-        return view('backend.pages.purchase.create', compact('suppliers', 'filterBranchId', 'categories', 'products', 'bank_accounts', 'allBranch'));
+        return view('backend.pages.purchase.create', compact('suppliers', 'filterBranchId', 'categories', 'products', 'bank_accounts', 'allBranch', 'racks'));
     }
 
     public function store(Request $request)
@@ -329,6 +328,11 @@ class PurchaseController extends Controller
                             $sn->save();
                         }
                     }
+
+                    // ✅ Sync / Attach selected racks to product
+                    if (isset($request->new_rack_ids[$key]) && is_array($request->new_rack_ids[$key]) && !empty($request->new_rack_ids[$key])) {
+                        $find_unit_id->racks()->syncWithoutDetaching($request->new_rack_ids[$key]);
+                    }
                 }
 
                 // create purchase log
@@ -366,8 +370,19 @@ class PurchaseController extends Controller
     {
         $supplier = Supplier::where('status', 1)->get();
         $bank_accounts = BankAccount::where('status', 1)->get();
-        $purchase = Purchase::where('id', $id)->with('purchaseItems')->first();
-        return view('backend.pages.purchase.edit', compact('purchase', 'supplier', 'bank_accounts'));
+        $purchase = Purchase::where('id', $id)->with(['purchaseItems.product.racks'])->first();
+
+        $userBranchId = auth()->user()->branch_id;
+        $filterBranchId = session('branch_filter_id', $purchase->branch_id ?? auth()->user()->branch_id);
+        $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
+        if ($branchId) {
+            $rackIds = BranchRack::where('branch_id', $branchId)->pluck('rack_id');
+            $racks = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
+        } else {
+            $racks = Rack::orderBy('name', 'asc')->get();
+        }
+
+        return view('backend.pages.purchase.edit', compact('purchase', 'supplier', 'bank_accounts', 'racks'));
     }
 
     public function purchaseUpdate(Request $request, $id)
@@ -688,6 +703,11 @@ class PurchaseController extends Controller
                         $sn->warranty_unit = $request->new_warranty_unit[$key] ?? null;
                         $sn->save();
                     }
+                }
+
+                // ✅ Sync / Attach selected racks to product
+                if (isset($request->new_rack_ids[$key]) && is_array($request->new_rack_ids[$key]) && !empty($request->new_rack_ids[$key])) {
+                    $product->racks()->syncWithoutDetaching($request->new_rack_ids[$key]);
                 }
             }
 
