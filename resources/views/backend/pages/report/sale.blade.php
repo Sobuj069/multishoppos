@@ -1,282 +1,431 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Report'))
-@section('page-title', __('Sale Report'))
+@section('page-title', __('Sales Report & Revenue Analytics'))
 
 @push('css')
     <style>
+        .report-filter-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .filter-quick-btn {
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            transition: all 0.2s ease;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .filter-quick-btn:hover, .filter-quick-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+        }
+
+        /* ── HERO KPI BENTO CARDS ── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .kpi-blue::before { background: #3b82f6; }
+        .kpi-green::before { background: #10b981; }
+        .kpi-indigo::before { background: #6366f1; }
+        .kpi-amber::before { background: #f59e0b; }
+
+        .kpi-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .kpi-val {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            font-family: monospace;
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-blue .kpi-val { color: #1d4ed8; }
+        .kpi-green .kpi-val { color: #047857; }
+        .kpi-indigo .kpi-val { color: #4338ca; }
+        .kpi-amber .kpi-val { color: #b45309; }
+
+        .kpi-sub {
+            font-size: 11.5px;
+            color: #94a3b8;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* ── TABLE CARD ── */
+        .report-table-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+
+        .report-table-header {
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .report-table thead th {
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 10px 14px;
+            border: none;
+        }
+
+        .report-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+            font-size: 12.5px;
+            vertical-align: middle;
+        }
+
         @media print {
-
-            table,
-            table th,
-            table td {
-                color: black !important;
+            .h-hide, .app-sidebar, .app-topbar, .footer, .btn, .filter-quick-btn {
+                display: none !important;
             }
-
-            #h-hide {
-                display: none;
+            .kpi-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
             }
+            .report-table-card {
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 576px) {
+            .kpi-grid { grid-template-columns: 1fr; }
         }
     </style>
 @endpush
 
 @section('content')
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card card-body card_style mb-2" style="margin-top: -5px;" id="h-hide">
-                <form action="{{ route('report.sale') }}">
-                    <div class="form-row align-items-end">
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Category') }}</label>
-                            <select class="select2" name="category_id">
-                                <option selected value="">{{ __('Select Category') }}</option>
-                                @foreach ($categories as $category)
-                                    <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        @if (env('APP_SUB_CATEGORY') == 'yes')
-                            <div class="col-md-2 col-12 mb-3">
-                                <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Sub Category') }}</label>
-                                <select class="select2" name="sub_category_id">
-                                    <option selected value="">{{ __('Select Sub Category') }}</option>
-                                    @foreach ($subCategories ?? [] as $subCat)
-                                        <option value="{{ $subCat->id }}" {{ request('sub_category_id') == $subCat->id ? 'selected' : '' }}>
-                                            {{ $subCat->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        @endif
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Product') }}</label>
-                            <select class="select2" name="product_id">
-                                <option selected value="">{{ __('Select Product') }}</option>
-                                @foreach ($products as $product)
-                                    <option value="{{ $product->id }}"
-                                        @isset($oneProduct) @if ($product->id == $oneProduct->id) selected @endif @endisset>
-                                        {{ $product->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Start Date') }}</label>
-                            <input type="date" name="start_date" class="form-control" style="height: 38px !important;"
-                                value="{{ isset($sdate) ? date('Y-m-d', strtotime($sdate)) : '' }}">
-                        </div>
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('End Date') }}</label>
-                            <input type="date" name="end_date" class="form-control" style="height: 38px !important;"
-                                value="{{ isset($edate) ? date('Y-m-d', strtotime($edate)) : '' }}">
-                        </div>
-                        <div class="col-md-4 col-12 mb-3">
-                            <div class="d-flex align-items-center" style="gap: 5px;">
-                                <button type="submit" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                                </button>
-                                <a href="{{ route('report.sale') }}" class="btn add_list_btn_reset flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
-                                    <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
-                                </a>
-                                <a href="#" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;" onclick="window.print()">
-                                    <i class="feather icon-printer mr-1"></i> {{ __('Print') }}
-                                </a>
-                            </div>
+@php
+    $currency = get_setting('com_currency') ?: 'Tk.';
+    $sdateStr = isset($sdate) ? date('Y-m-d', strtotime($sdate)) : date('Y-m-01');
+    $edateStr = isset($edate) ? date('Y-m-d', strtotime($edate)) : date('Y-m-d');
+@endphp
+
+<div class="row">
+    <div class="col-12">
+
+        {{-- ══ FILTER CARD ══ --}}
+        <div class="report-filter-card h-hide" id="h-hide">
+            <form action="{{ route('report.sale') }}" method="GET">
+                <div class="form-row align-items-end">
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Category') }}</label>
+                        <select class="select2 form-control" name="category_id">
+                            <option value="">{{ __('All Categories') }}</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    @if (env('APP_SUB_CATEGORY') == 'yes')
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Sub Category') }}</label>
+                        <select class="select2 form-control" name="sub_category_id">
+                            <option value="">{{ __('All Sub Categories') }}</option>
+                            @foreach ($subCategories ?? [] as $subCat)
+                                <option value="{{ $subCat->id }}" {{ request('sub_category_id') == $subCat->id ? 'selected' : '' }}>{{ $subCat->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @endif
+
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Product') }}</label>
+                        <select class="select2 form-control" name="product_id">
+                            <option value="">{{ __('All Products') }}</option>
+                            @foreach ($products as $product)
+                                <option value="{{ $product->id }}" {{ request('product_id') == $product->id ? 'selected' : '' }}>{{ $product->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Start Date') }}</label>
+                        <input type="date" name="start_date" class="form-control" style="height: 38px !important;" value="{{ $sdateStr }}">
+                    </div>
+
+                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('End Date') }}</label>
+                        <input type="date" name="end_date" class="form-control" style="height: 38px !important;" value="{{ $edateStr }}">
+                    </div>
+
+                    <div class="col-lg-2 col-md-6 col-12 mb-3">
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1 font-weight-bold" style="height: 38px;">
+                                <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
+                            </button>
+                            <a href="{{ route('report.sale') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">
+                                <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
+                            </a>
+                            <button type="button" class="btn btn-dark btn-sm flex-grow-1 font-weight-bold" style="height: 38px;" onclick="window.print()">
+                                <i class="feather icon-printer"></i>
+                            </button>
                         </div>
                     </div>
-                </form>
+                </div>
+
+                <!-- Quick Date Presets -->
+                <div class="d-flex align-items-center flex-wrap gap-2 pt-2 border-top">
+                    <span class="text-xs font-weight-bold text-muted text-uppercase mr-2">{{ __('Quick Range:') }}</span>
+                    <a href="{{ route('report.sale', ['start_date' => date('Y-m-d'), 'end_date' => date('Y-m-d')]) }}" 
+                       class="filter-quick-btn {{ $sdateStr == date('Y-m-d') && $edateStr == date('Y-m-d') ? 'active' : '' }}">
+                        {{ __('Today') }}
+                    </a>
+                    <a href="{{ route('report.sale', ['start_date' => date('Y-m-d', strtotime('-7 days')), 'end_date' => date('Y-m-d')]) }}" 
+                       class="filter-quick-btn {{ $sdateStr == date('Y-m-d', strtotime('-7 days')) ? 'active' : '' }}">
+                        {{ __('Last 7 Days') }}
+                    </a>
+                    <a href="{{ route('report.sale', ['start_date' => date('Y-m-01'), 'end_date' => date('Y-m-d')]) }}" 
+                       class="filter-quick-btn {{ $sdateStr == date('Y-m-01') && $edateStr == date('Y-m-d') ? 'active' : '' }}">
+                        {{ __('This Month') }}
+                    </a>
+                    <a href="{{ route('report.sale', ['start_date' => date('Y-m-01', strtotime('-1 month')), 'end_date' => date('Y-m-t', strtotime('-1 month'))]) }}" 
+                       class="filter-quick-btn {{ $sdateStr == date('Y-m-01', strtotime('-1 month')) ? 'active' : '' }}">
+                        {{ __('Last Month') }}
+                    </a>
+                    <a href="{{ route('report.sale', ['start_date' => date('Y-01-01'), 'end_date' => date('Y-m-d')]) }}" 
+                       class="filter-quick-btn {{ $sdateStr == date('Y-01-01') ? 'active' : '' }}">
+                        {{ __('This Year') }}
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        @php
+            $kpi_sub_total = 0;
+            $kpi_total_sale = 0;
+            $kpi_total_goods = 0;
+            $kpi_total_discount = 0;
+            $kpi_total_profit = 0;
+            $kpi_total_qty = 0;
+
+            if (isset($invoiceItem)) {
+                foreach ($invoiceItem as $inv) {
+                    $iQuery = App\Models\InvoiceItem::where('invoice_id', $inv->id);
+                    if ($sdateStr && $edateStr) {
+                        $iQuery->whereBetween('date', [$sdateStr, $edateStr]);
+                    }
+                    $items = $iQuery->get();
+                    $sAmt = 0;
+                    $gCost = 0;
+                    foreach ($items as $it) {
+                        $netSale = $it->inv_subtotal - $it->rtn_total;
+                        $sAmt += $netSale;
+                        $uCost = $it->main_qty > 0 ? $it->pur_subtotal / $it->main_qty : 0;
+                        $retCost = $uCost * $it->rtn_main;
+                        $gCost += ($it->pur_subtotal - $retCost);
+                        $kpi_total_qty += $it->main_qty;
+                    }
+                    $kpi_total_sale += $sAmt;
+                    $kpi_total_goods += $gCost;
+                    $kpi_total_discount += $inv->discount_amount;
+                    $kpi_total_profit += ($sAmt - $gCost - $inv->discount_amount + $inv->delivery_charge);
+                }
+            }
+        @endphp
+
+        {{-- ══ KPI 4-CARD HERO BENTO ══ --}}
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-blue">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-shopping-cart mr-1"></i> {{ __('Total Gross Sales') }}</div>
+                    <div class="kpi-val">{{ number_format($kpi_total_sale, 2) }}</div>
+                </div>
+                <div class="kpi-sub">{{ __('Total invoiced volume') }}</div>
             </div>
-            <div class="card m-b-30 print_area card_style">
-                <div class="card-header">
-                    <h4 style="text-align: center; font-weight:bold; margin-top:25px;font-size:30px">{{ __('Sale Report') }}
-                        ({{ isset($sdate) ? date('m-d-Y', strtotime($sdate)) : '' }} -
-                        {{ isset($edate) ? date('m-d-Y', strtotime($edate)) : '' }})</h4>
+
+            <div class="kpi-card kpi-green">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-line-chart mr-1"></i> {{ __('Gross Profit Earned') }}</div>
+                    <div class="kpi-val">+{{ number_format($kpi_total_profit, 2) }}</div>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        @if (isset($invoiceItem))
-                            <table class="table">
-                                <thead>
-                                    <tr class="header_bg">
-                                        <th class="header_style_left">{{ __('SL.') }}</th>
-                                        <th>{{ __('Date') }}</th>
-                                        <th>{{ __('Invoice No') }}</th>
-                                        <th>{{ __('Product') }}</th>
-                                        <th>{{ __('Quantity') }}</th>
-                                        <th>{{ __('Unit Price') }}</th>
-                                        <th>{{ __('Sub Total') }}</th>
-                                        <th>{{ __('Discount') }}</th>
-                                        <th class="header_style_right">{{ __('Total') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @php
-                                        $sub_total = 0;
-                                        $total_sale = 0;
-                                        $total_goods = 0;
-                                        $total_discount = 0;
-                                        $total_delivery_charge = 0;
-                                        $total_profit = 0;
-                                        $total_amount = 0;
-                                        $service_amount = 0;
-                                        $total_qty = 0;
-                                    @endphp
-                                    @forelse($invoiceItem as $key => $data)
-                                        @php
-                                            $itemsQuery = App\Models\InvoiceItem::where('invoice_id', $data->id);
-                                            if (isset($sdate) && isset($edate)) {
-                                                $itemsQuery->whereBetween('date', [$sdate, $edate]);
-                                            }
-                                            $items = $itemsQuery->get();
-                                            $saleAmt = 0;
-                                            $goodCost = 0;
-                                            foreach ($items as $item) {
-                                                // Sale subtotal থেকে return বাদ
-                                                $netSale = $item->inv_subtotal - $item->rtn_total;
-                                                $saleAmt += $netSale;
-                                                // Purchase subtotal থেকে return বাদ
-                                                $unitCost =
-                                                    $item->main_qty > 0 ? $item->pur_subtotal / $item->main_qty : 0;
-                                                $returnCost = $unitCost * $item->rtn_main;
-                                                $netPurchase = $item->pur_subtotal - $returnCost;
-                                                $goodCost += $netPurchase;
-                                                if (($item->product?->is_service ?? 0) == 1) {
-                                                    $service_amount += $item->subtotal;
-                                                }
-                                                $total_qty += $item->main_qty;
-                                            }
-                                            $rowSubtotal = $items->sum('subtotal');
-                                            $sub_total += $rowSubtotal;
-                                            $grossProfit =
-                                                $saleAmt - $goodCost - $data->discount_amount + $data->delivery_charge;
-                                            $total_sale += $saleAmt;
-                                            $total_goods += $goodCost;
-                                            $total_discount += $data->discount_amount;
-                                            $total_delivery_charge += $data->delivery_charge;
-                                            $total_profit += $grossProfit;
-                                            $total_amount += $rowSubtotal;
-                                        @endphp
-                                        @if ($items->count() > 0)
-                                            <tr>
-                                                <td class="table_data_style_left">{{ $key + 1 }}</td>
-                                                <td>{{ date('m-d-Y', strtotime($items->first()?->date ?? $data->date)) }}</td>
-                                                <td>{{ $data->invoice_no }}</td>
-                                                <td>
-                                                    @foreach ($items as $item)
-                                                        <ul>
-                                                            <li>
-                                                                {{ $item->product?->name }}
-                                                                @if (env('APP_IMEI') == 'yes' && !empty($item->imei))
-                                                                    <br>
-                                                                    IMEI: {{ str_replace(',', ', ', $item->imei) }}
-                                                                @endif
-                                                                @php
-                                                                    $itemNetSale = $item->inv_subtotal - $item->rtn_total;
-                                                                    $itemUnitCost = $item->main_qty > 0 ? $item->pur_subtotal / $item->main_qty : 0;
-                                                                    $itemReturnCost = $itemUnitCost * $item->rtn_main;
-                                                                    $itemNetPurchase = $item->pur_subtotal - $itemReturnCost;
-                                                                    
-                                                                    $total_inv_sub = $items->sum('inv_subtotal');
-                                                                    $prop_discount = $total_inv_sub > 0 ? ($item->inv_subtotal / $total_inv_sub) * $data->discount_amount : 0;
-                                                                    
-                                                                    $itemProfit = $itemNetSale - $itemNetPurchase;
-                                                                @endphp
-                                                                <br><small class="text-success font-weight-bold">{{ __('Profit:') }} {{ number_format($itemProfit, 2) }}</small>
-                                                            </li>
-                                                        </ul>
-                                                    @endforeach
-                                                </td>
-                                                <td>
-                                                    @foreach ($items as $item)
-                                                        @php
-                                                            
-                                                            $main_qty = $item->main_qty - $item->rtn_main;
-                                                            $sub_qty = $item->sub_qty - $item->rtn_sub;
-                                                        @endphp
-                                                        @if ($item->product->unit?->related_unit == null)
-                                                            <ul>
-                                                                <li>{{ $main_qty . ' ' . $item->product->unit?->name }}
-                                                                </li>
-                                                            </ul>
-                                                        @else
-                                                            <ul>
-                                                                <li>{{ $main_qty . ' ' . $item->product->unit->name . ' ' . $sub_qty . ' ' . $item->product->unit->related_unit->name }}
-                                                                </li>
-                                                            </ul>
-                                                        @endif
-                                                    @endforeach
-                                                </td>
-                                                <td>
-                                                    @foreach ($items as $item)
-                                                        <ul>
-                                                            <li>{{ $item->rate }}
-                                                            </li>
-                                                        </ul>
-                                                    @endforeach
-                                                </td>
-                                                <td>
-                                                    @foreach ($items as $item)
-                                                        <ul>
-                                                            <li>{{ $item->subtotal }}
-                                                            </li>
-                                                        </ul>
-                                                    @endforeach
-                                                </td>
-                                                <td>{{ number_format($data->discount_amount, 2) }}
-                                                    {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
-                                                </td>
-                                                <td class="table_data_style_right">
-                                                    {{ number_format($rowSubtotal, 2) }}
-                                                    {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
-                                                </td>
-                                            </tr>
-                                        @endif
-                                    @empty
-                                        <tr>
-                                            <td colspan="9" class="text-center text-danger no_data_style">{{ __('No Data Found') }}
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                                <tfoot>
-                                        <tr class="header_bg" style="font-size: 16px; font-weight: 700; font-family:sans-serif">
-                                            <td class="header_style_left" colspan="4"><strong class="text-white">{{ __('Total:') }}</strong></td>
-                                            <td class="text-white">{{ $total_qty }} pcs</td>
-                                            <td></td>
-                                            <td class="text-white">{{ number_format($total_sale, 2) }}</td>
-                                            <td class="text-white"><strong>{{ number_format($total_discount, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong></td>
-                                            <td class="header_style_right text-white"><strong>{{ number_format($total_amount, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong></td>
-                                        </tr>
-                                        <tr style="background: #1e293b; color: white; font-size: 15px; font-weight: 600;">
-                                            <td colspan="3" class="text-left text-white py-2" style="border-top: 1px solid rgba(255,255,255,0.2);">
-                                                {{ __('Total Return:') }} <strong class="text-danger">{{ number_format($total_return_amount ?? 0, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
-                                            </td>
-                                            <td colspan="3" class="text-center text-white py-2" style="border-top: 1px solid rgba(255,255,255,0.2);">
-                                                {{ __('Net Sale:') }} <strong class="text-primary">{{ number_format(max(0, $total_amount - ($total_return_amount ?? 0)), 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
-                                            </td>
-                                            <td colspan="3" class="text-right text-white py-2" style="border-top: 1px solid rgba(255,255,255,0.2);">
-                                                {{ __('Overall Profit:') }} <strong class="text-success">{{ number_format($total_profit, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
-                                            </td>
-                                        </tr>
-                                    </tfoot>
-                            </table>
-                            @if (env('APP_SERVICE') == 'yes')
-                            {{-- <div>
-                                @php
-                                    $product_amount = $total_amount - $service_amount;
-                                @endphp
-                                <h4 class="text-right">Total Service Amount : {{ $service_amount }}
-                                    {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</h4>
-                                <h4 class="text-right">Total Product Amount : {{ $product_amount }}
-                                    {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</h4>
-                            </div> --}}
-                            @endif
-                        @else
-                            <div class="col-md-12" style="padding-bottom: 30px;">
-                                <div class="alert alert-danger text-right" role="alert"> {{ __('Please Select Start and End Month') }}</div>
-                            </div>
-                        @endif
-                    </div>
+                <div class="kpi-sub text-success">{{ __('Sales − Purchase COGS') }}</div>
+            </div>
+
+            <div class="kpi-card kpi-amber">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-tag mr-1"></i> {{ __('Total Discounts Given') }}</div>
+                    <div class="kpi-val">-{{ number_format($kpi_total_discount, 2) }}</div>
                 </div>
+                <div class="kpi-sub text-warning">{{ __('Invoice level discounts') }}</div>
+            </div>
+
+            <div class="kpi-card kpi-indigo">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-cubes mr-1"></i> {{ __('Total Units Sold') }}</div>
+                    <div class="kpi-val">{{ number_format($kpi_total_qty, 0) }}</div>
+                </div>
+                <div class="kpi-sub font-weight-bold text-primary">{{ __('Product quantity delivered') }}</div>
             </div>
         </div>
+
+        {{-- ══ DATA TABLE CARD ══ --}}
+        <div class="report-table-card print_area">
+            <div class="report-table-header">
+                <h5 class="m-0 font-weight-bold text-dark">
+                    <i class="feather icon-file-text mr-1 text-primary"></i> 
+                    {{ __('Sales Transactions') }} 
+                    <span class="badge badge-light border text-muted ml-2 font-weight-normal">{{ date('d M, Y', strtotime($sdateStr)) }} — {{ date('d M, Y', strtotime($edateStr)) }}</span>
+                </h5>
+                <div class="text-muted text-xs font-weight-bold">
+                    {{ __('Showing') }} {{ isset($invoiceItem) ? $invoiceItem->count() : 0 }} {{ __('Invoices') }}
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table report-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 45px; text-align: center;">#</th>
+                            <th>{{ __('Date') }}</th>
+                            <th>{{ __('Invoice No') }}</th>
+                            <th>{{ __('Item Details') }}</th>
+                            <th style="text-align: center;">{{ __('Quantity') }}</th>
+                            <th style="text-align: right;">{{ __('Rate') }}</th>
+                            <th style="text-align: right;">{{ __('Discount') }}</th>
+                            <th style="text-align: right;">{{ __('Total') }}</th>
+                            <th style="text-align: right;">{{ __('Profit') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if(isset($invoiceItem) && $invoiceItem->count() > 0)
+                            @foreach($invoiceItem as $key => $data)
+                                @php
+                                    $itemsQuery = App\Models\InvoiceItem::where('invoice_id', $data->id);
+                                    if ($sdateStr && $edateStr) {
+                                        $itemsQuery->whereBetween('date', [$sdateStr, $edateStr]);
+                                    }
+                                    $items = $itemsQuery->get();
+                                    $rowSale = 0;
+                                    $rowCost = 0;
+                                    foreach ($items as $item) {
+                                        $netSale = $item->inv_subtotal - $item->rtn_total;
+                                        $rowSale += $netSale;
+                                        $unitCost = $item->main_qty > 0 ? $item->pur_subtotal / $item->main_qty : 0;
+                                        $rowCost += ($item->pur_subtotal - ($unitCost * $item->rtn_main));
+                                    }
+                                    $rowProfit = $rowSale - $rowCost - $data->discount_amount + $data->delivery_charge;
+                                @endphp
+                                <tr>
+                                    <td style="text-align: center; color: #64748b; font-weight: 600;">{{ $key + 1 }}</td>
+                                    <td style="white-space: nowrap;">{{ date('d M, Y', strtotime($data->date)) }}</td>
+                                    <td>
+                                        <a href="{{ route('invoice.show', $data->id) }}" class="font-weight-bold text-primary">
+                                            #{{ $data->invoice_no }}
+                                        </a>
+                                        @if($data->customer)
+                                            <br><small class="text-muted">{{ $data->customer->name }}</small>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @foreach ($items as $item)
+                                            <div class="py-1">
+                                                <strong>{{ $item->product?->name }}</strong>
+                                                @if(env('APP_IMEI') == 'yes' && !empty($item->imei))
+                                                    <br><span class="badge badge-light border text-xs">IMEI: {{ $item->imei }}</span>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </td>
+                                    <td style="text-align: center; font-weight: 700;">
+                                        @foreach ($items as $item)
+                                            <div>{{ number_format($item->main_qty - $item->rtn_main, 2) }} {{ $item->product?->unit?->name }}</div>
+                                        @endforeach
+                                    </td>
+                                    <td style="text-align: right; font-family: monospace;">
+                                        @foreach ($items as $item)
+                                            <div>{{ number_format($item->rate, 2) }}</div>
+                                        @endforeach
+                                    </td>
+                                    <td style="text-align: right; font-family: monospace; color: #dc2626;">
+                                        {{ number_format($data->discount_amount, 2) }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 700; font-family: monospace; color: #0f172a;">
+                                        {{ number_format($data->total_amount, 2) }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 700; font-family: monospace; color: {{ $rowProfit >= 0 ? '#16a34a' : '#dc2626' }};">
+                                        {{ $rowProfit >= 0 ? '+' : '' }}{{ number_format($rowProfit, 2) }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        @else
+                            <tr>
+                                <td colspan="9" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="feather icon-inbox fa-3x mb-3 d-block text-slate-400"></i>
+                                        <h6>{{ __('No sales records found for the selected filter range.') }}</h6>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
+</div>
 @endsection

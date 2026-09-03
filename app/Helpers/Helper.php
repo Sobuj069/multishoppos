@@ -137,7 +137,7 @@ function check_permission($routeName)
         'expense-category', 'user-role', 'otp', 'branch', 'switch',
         'customer_quick_history', 'product-search', 'search-product-id',
         'sc-product-search', 'sc-search-product-id', 'sc-pos-product-id',
-        'posProducts', 'barcode'
+        'posProducts', 'barcode', 'financial'
     ];
 
     if (in_array($module, $publicModules)) {

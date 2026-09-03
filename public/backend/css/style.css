@@ -27252,13 +27252,13 @@ mark {
     color:black;
 }
 .filter_design ul li a:hover{
-    background: #000ce2;
-    border: 1px solid #000ce2;
+    background: #0f172a;
+    border: 1px solid #0f172a;
     color: white;
 }
 .filter_design ul li a.active{
-    background: #000ce2;
-    border: 1px solid #000ce2;
+    background: #0f172a;
+    border: 1px solid #0f172a;
     color: white;
 }
 
@@ -28554,39 +28554,39 @@ body{
 
 .btn-secondary {
     color: #ffffff;
-    background-color: #000ce2;
-    border-color: #000ce2;
+    background-color: #334155;
+    border-color: #334155;
     box-shadow: none;
-    border-radius: 25px;
+    border-radius: 8px;
 }
 
 .btn-secondary .disabled {
     color: #ffffff;
-    background-color: #000ce2;
-    border-color: #000ce2;
+    background-color: #334155;
+    border-color: #334155;
 }
 
 .btn-secondary:disabled {
     color: #ffffff;
-    background-color: #000ce2;
-    border-color: #000ce2;
+    background-color: #334155;
+    border-color: #334155;
 }
 
 .btn-secondary:active {
-    background-color: #000ce2;
-    border-color: #000ce2;
+    background-color: #0f172a;
+    border-color: #0f172a;
 }
 
 .btn-secondary:hover {
-    background-color: #000ce2;
-    border-color: #000ce2;
+    background-color: #0f172a;
+    border-color: #0f172a;
 }
 
 .btn-secondary.focus {
     color: #ffffff;
-    background-color: #000ce2;
-    border-color: #81a7cd;
-    box-shadow: 0 0 0 0.2rem #a5c1db;
+    background-color: #0f172a;
+    border-color: #0f172a;
+    box-shadow: 0 0 0 0.2rem rgba(15, 23, 42, 0.25);
 }
 
 .btn-secondary:focus {
@@ -28684,9 +28684,9 @@ body{
 }
 
 .show>.btn-secondary.dropdown-toggle {
-    background-color: #000ce2;
-    border-color: #000ce2;
-    border-radius: 25px;
+    background-color: #0f172a;
+    border-color: #0f172a;
+    border-radius: 8px;
 }
 
 .show>.btn-secondary.dropdown-toggle:focus {
@@ -30029,10 +30029,10 @@ body{
     width: 80%;
     margin-left: 10%;
     height: 2px;
-    background: #000ce2;
+    background: #334155;
     margin-bottom: 10px;
     text-align: center;
-    }
+}
 .before_work_orange::before {
     content: "";
     display: block;
@@ -37045,60 +37045,78 @@ table.focus-on tfoot tr.focused td {
 }
 
 .add_list_btn{
-    background: #000ce2 !important;
-    color: white;
+    background: #0f172a !important;
+    color: white !important;
     border-radius: 8px !important;
+    font-weight: 700 !important;
+    border: 1px solid #334155 !important;
+    transition: all 0.2s ease !important;
 }
 .add_list_btn_reset{
-    background: #f04438 !important;
-    color: white;
+    background: #ef4444 !important;
+    color: white !important;
     border-radius: 8px !important;
+    font-weight: 700 !important;
+    border: 1px solid #dc2626 !important;
 }
 .add_list_btn:hover{
-    background: #ff6708 !important;
-    color: white;
+    background: #1e293b !important;
+    color: white !important;
+    transform: translateY(-1px);
 }
 .header_style_left{
-    border-radius: 0px !important;
+    border-radius: 8px 0 0 0 !important;
     padding: 10px; 
-    background: #000ce2;
+    background: #0f172a !important;
+    border: 1px solid #334155 !important;
 }
 .header_bg{
-    background: #000ce2;
-    border:none;
-    color:white;
+    background: #0f172a !important;
+    border: 1px solid #334155 !important;
+    color: #ffffff !important;
 }
 .header_style_right{
-    border-radius: 0px !important; 
+    border-radius: 0 8px 0 0 !important; 
     padding: 10px; 
-    background: #000ce2;
+    background: #0f172a !important;
+    border: 1px solid #334155 !important;
 }
 .table_data_style_left{
     border-radius: 0px !important;
     padding: 10px; 
+    border: 1px solid #cbd5e1 !important;
 }
 .table_data_style_right{
     border-radius: 0px !important; 
     padding: 10px; 
+    border: 1px solid #cbd5e1 !important;
 }
 tbody tr {
-    background: #f2f4f7 !important;
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+}
+.dark-theme tbody tr {
+    background: #130f2e !important;
+    border-color: #334155 !important;
 }
 .card_top{
-    border-top-left-radius: 0px !important; 
-    border-top-right-radius: 0px !important; 
+    border-top-left-radius: 8px !important; 
+    border-top-right-radius: 8px !important; 
 }
 .barcod_style{
     border-top-left-radius: 0px !important;
     border-bottom-left-radius: 0px !important;
-    background:#000ce2;
-    color:white;
+    background: #0f172a !important;
+    color: white !important;
+    border: 1px solid #334155 !important;
 }
 .card_style{
     margin: 0px 0px;
     margin-top: -25px;
     margin-bottom:70px;
     padding-top:10px;
+    border: 1.5px solid #94a3b8 !important;
+    border-radius: 10px !important;
 } 
 .cancel_btn{
     padding: 3px 20px; 
@@ -37142,7 +37160,7 @@ tbody tr {
     width: 38px !important;
     padding: 0 !important;
     margin-top: 0 !important;
-    background: #2563eb !important;
+    background: #334155 !important;
     color:white !important;
     font-size:16px !important;
     border-radius: 8px !important;
@@ -37169,21 +37187,48 @@ tbody tr {
     margin-top: 5px;
 }
 .extra_btn:hover{
-    background: #1d4ed8 !important;
+    background: #0f172a !important;
     color:white !important;
     transform: translateY(-1px);
 }
 body.dark-theme .extra_btn {
-    background: #3b82f6 !important;
+    background: #334155 !important;
 }
 .no_data_style{
     border-radius: 0px !important;
-    color: red;
+    color: #ef4444 !important;
+    font-weight: 700 !important;
+    border: 1px solid #cbd5e1 !important;
+    padding: 16px !important;
 }
 .footer_style{
-    background: #000ce2 !important;
-    color:white;
-    border-radius: 0px !important;
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border-radius: 0 0 8px 8px !important;
+    border: 1px solid #334155 !important;
+    font-weight: 800 !important;
+}
+.footer_style td {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    border: 1px solid #334155 !important;
+}
+.footer_style td strong,
+.header_bg td strong,
+tfoot td strong,
+tfoot th strong {
+    color: #34d399 !important;
+    font-weight: 800 !important;
+    font-size: 14.5px !important;
+}
+tfoot,
+tfoot tr,
+tfoot td,
+tfoot th {
+    background: #0f172a !important;
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+    border: 1px solid #334155 !important;
 }
 .modal_round{
     border-radius: 0px !important;

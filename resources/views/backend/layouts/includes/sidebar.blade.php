@@ -396,6 +396,84 @@
             <span class="sidebar-label">{{ __('Overview Dashboard') }}</span>
         </a>
 
+        {{-- ===== CRM SUITE ===== --}}
+        <div class="sidebar-category-label px-3 pt-3 pb-1 mt-2 border-t border-slate-800/80">
+            <p class="sidebar-label text-[11px] font-bold uppercase tracking-wider text-purple-400"><span class="mr-1 opacity-60">●</span>{{ __('CRM Suite') }}</p>
+        </div>
+
+        <div class="has-submenu {{ str_starts_with($currentUrl, 'crm') ? 'open' : '' }} mb-0.5">
+            <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 cursor-pointer {{ str_starts_with($currentUrl, 'crm') ? 'bg-slate-800/80 text-white' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
+                <span class="flex-shrink-0 w-[22px] h-[22px] sidebar-line-icon text-purple-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+                    </svg>
+                </span>
+                <span class="sidebar-label flex-1">{{ __('CRM & Relations') }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-slate-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+            <div class="sidebar-submenu">
+                <a href="{{ route('crm.dashboard') }}" class="{{ $currentRoute === 'crm.dashboard' ? 'active-sub' : '' }}">
+                    <i class="feather icon-activity"></i>
+                    <span>{{ __('CRM Analytics') }}</span>
+                </a>
+                <a href="{{ route('crm.leads.index') }}" class="{{ str_starts_with($currentRoute, 'crm.leads') ? 'active-sub' : '' }}">
+                    <i class="feather icon-filter"></i>
+                    <span>{{ __('Leads & Pipeline') }}</span>
+                </a>
+                <a href="{{ route('crm.deals.index') }}" class="{{ str_starts_with($currentRoute, 'crm.deals') ? 'active-sub' : '' }}">
+                    <i class="feather icon-briefcase"></i>
+                    <span>{{ __('Deals & Opportunities') }}</span>
+                </a>
+                <a href="{{ route('crm.activities.index') }}" class="{{ str_starts_with($currentRoute, 'crm.activities') ? 'active-sub' : '' }}">
+                    <i class="feather icon-clock"></i>
+                    <span>{{ __('Interactions & Follow-ups') }}</span>
+                </a>
+                <a href="{{ route('crm.tickets.index') }}" class="{{ str_starts_with($currentRoute, 'crm.tickets') ? 'active-sub' : '' }}">
+                    <i class="feather icon-headphones"></i>
+                    <span>{{ __('Support & Tickets') }}</span>
+                </a>
+                <a href="{{ route('crm.segments.index') }}" class="{{ str_starts_with($currentRoute, 'crm.segments') ? 'active-sub' : '' }}">
+                    <i class="feather icon-pie-chart"></i>
+                    <span>{{ __('Customer Segments (RFM)') }}</span>
+                </a>
+                <a href="{{ route('crm.loyalty.index') }}" class="{{ str_starts_with($currentRoute, 'crm.loyalty') ? 'active-sub' : '' }}">
+                    <i class="fa fa-gift"></i>
+                    <span>{{ __('Loyalty & Rewards') }}</span>
+                </a>
+                <a href="{{ route('crm.greetings.index') }}" class="{{ str_starts_with($currentRoute, 'crm.greetings') ? 'active-sub' : '' }}">
+                    <i class="fa fa-birthday-cake"></i>
+                    <span>{{ __('Birthday & Wishes') }}</span>
+                </a>
+                <a href="{{ route('crm.whatsapp.index') }}" class="{{ str_starts_with($currentRoute, 'crm.whatsapp') ? 'active-sub' : '' }}">
+                    <i class="fa fa-whatsapp"></i>
+                    <span>{{ __('WhatsApp Templates') }}</span>
+                </a>
+                <a href="{{ route('crm.due_recovery.index') }}" class="{{ str_starts_with($currentRoute, 'crm.due_recovery') ? 'active-sub' : '' }}">
+                    <i class="fa fa-money"></i>
+                    <span>{{ __('Due & Debt Recovery') }}</span>
+                </a>
+                <a href="{{ route('crm.feedback.index') }}" class="{{ str_starts_with($currentRoute, 'crm.feedback') ? 'active-sub' : '' }}">
+                    <i class="feather icon-star"></i>
+                    <span>{{ __('Feedback & NPS') }}</span>
+                </a>
+                <a href="{{ route('crm.sales_targets.index') }}" class="{{ str_starts_with($currentRoute, 'crm.sales_targets') ? 'active-sub' : '' }}">
+                    <i class="feather icon-award"></i>
+                    <span>{{ __('Sales Targets & Quotas') }}</span>
+                </a>
+                <a href="{{ route('crm.clv.index') }}" class="{{ str_starts_with($currentRoute, 'crm.clv') ? 'active-sub' : '' }}">
+                    <i class="feather icon-trending-up"></i>
+                    <span>{{ __('Lifetime Value (CLV)') }}</span>
+                </a>
+                <a href="{{ route('crm.campaign_roi.index') }}" class="{{ str_starts_with($currentRoute, 'crm.campaign_roi') ? 'active-sub' : '' }}">
+                    <i class="feather icon-pie-chart"></i>
+                    <span>{{ __('Campaign ROI') }}</span>
+                </a>
+            </div>
+        </div>
+
         {{-- ===== SALES & PROCUREMENT ===== --}}
         <div class="sidebar-category-label px-3 pt-3 pb-1 mt-2 border-t border-slate-800/80">
             <p class="sidebar-label text-[11px] font-bold uppercase tracking-wider text-indigo-400"><span class="mr-1 opacity-60">●</span>{{ __('Sales & Procurement') }}</p>
@@ -414,6 +492,43 @@
             <span class="sidebar-label">{{ __('POS Terminal') }}</span>
         </a>
         @endif
+
+        {{-- Smart Retail & Promotions Dropdown --}}
+        @php
+            $isRetailActive = str_starts_with($currentUrl, 'retail') || str_starts_with($currentRoute, 'retail.');
+        @endphp
+        <div class="has-submenu {{ $isRetailActive ? 'open' : '' }} mb-0.5">
+            <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 cursor-pointer {{ $isRetailActive ? 'bg-slate-800/80 text-white' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
+                <span class="flex-shrink-0 w-[22px] h-[22px] sidebar-line-icon text-emerald-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.25A2.25 2.25 0 010 18.75V5.25A2.25 2.25 0 012.25 3h19.5A2.25 2.25 0 0124 5.25v13.5A2.25 2.25 0 0121.75 21H18m-4.5 0V9.75A2.25 2.25 0 0011.25 7.5H4.5A2.25 2.25 0 002.25 9.75V21" />
+                    </svg>
+                </span>
+                <span class="sidebar-label flex-1">{{ __('Retail & Promotions') }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-slate-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+            <div class="sidebar-submenu">
+                <a href="{{ route('retail.promotions.index') }}" class="{{ str_starts_with($currentRoute, 'retail.promotions') ? 'active-sub' : '' }}">
+                    <i class="feather icon-gift"></i>
+                    <span>{{ __('Deals & BOGO Offers') }}</span>
+                </a>
+                <a href="{{ route('retail.coupons.index') }}" class="{{ str_starts_with($currentRoute, 'retail.coupons') ? 'active-sub' : '' }}">
+                    <i class="feather icon-tag"></i>
+                    <span>{{ __('Vouchers & Coupons') }}</span>
+                </a>
+                <a href="{{ route('retail.shifts.index') }}" class="{{ str_starts_with($currentRoute, 'retail.shifts') ? 'active-sub' : '' }}">
+                    <i class="feather icon-clock"></i>
+                    <span>{{ __('Cashier Shifts (X/Z)') }}</span>
+                </a>
+                <a href="{{ route('retail.requisitions.index') }}" class="{{ str_starts_with($currentRoute, 'retail.requisitions') ? 'active-sub' : '' }}">
+                    <i class="feather icon-clipboard"></i>
+                    <span>{{ __('Low-Stock Requisitions') }}</span>
+                </a>
+            </div>
+        </div>
 
         {{-- Sales History --}}
         @if(!in_array('sale_list', $hiddenModules))
@@ -1180,7 +1295,7 @@
             <p class="sidebar-label text-xs font-bold uppercase tracking-wider text-green-400/80">{{ __('Finance Management') }}</p>
         </div>
 
-        <div class="has-submenu mb-0.5">
+        <div class="has-submenu {{ str_starts_with($currentUrl, 'financial') ? 'open' : '' }} mb-0.5">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 cursor-pointer text-slate-300 hover:bg-slate-800/80 hover:text-white">
                 <span class="flex-shrink-0 w-[22px] h-[22px] sidebar-line-icon text-emerald-400">
@@ -1194,19 +1309,19 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
-                <a href="#" class="">
+                <a href="{{ route('financial.chart-of-accounts') }}" class="{{ $currentUrl == 'financial/chart-of-accounts' ? 'active-link' : '' }}">
                     <i class="feather icon-book"></i> {{ __('Chart of Accounts') }}
                 </a>
-                <a href="#" class="">
+                <a href="{{ route('financial.profit-loss') }}" class="{{ $currentUrl == 'financial/profit-loss' ? 'active-link' : '' }}">
                     <i class="feather icon-trending-up"></i> {{ __('Profit & Loss Statement') }}
                 </a>
-                <a href="#" class="">
+                <a href="{{ route('financial.trial-balance') }}" class="{{ $currentUrl == 'financial/trial-balance' ? 'active-link' : '' }}">
                     <i class="feather icon-layers"></i> {{ __('Trial Balance') }}
                 </a>
-                <a href="#" class="">
+                <a href="{{ route('financial.balance-sheet') }}" class="{{ $currentUrl == 'financial/balance-sheet' ? 'active-link' : '' }}">
                     <i class="feather icon-file-text"></i> {{ __('Balance Sheet') }}
                 </a>
-                <a href="#" class="">
+                <a href="{{ route('financial.analytics') }}" class="{{ $currentUrl == 'financial/analytics' ? 'active-link' : '' }}">
                     <i class="feather icon-activity"></i> {{ __('Financial Analytics') }}
                 </a>
             </div>

@@ -2,491 +2,323 @@
 @section('page-title', 'Invoice Print')
 @push('css')
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&family=Hind+Siliguri:wght@400;600;700&display=swap');
 
         .invoice-contentbar {
-            margin: 60px 5px 0 5px;
-            padding: 20px;
-            margin-bottom: 60px;
-            font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-            color: #000;
+            margin: 30px auto;
+            padding: 10px;
+            max-width: 850px;
+            font-family: 'Roboto', 'Hind Siliguri', Arial, sans-serif;
+            color: #111827;
+            font-size: 13px;
+            line-height: 1.4;
         }
 
         .invoice-wrapper {
-            max-width: 800px;
-            margin: 0 auto;
-            background: #fff;
-            padding: 30px;
-            border: 1px solid #ccc;
+            background: #ffffff;
+            padding: 30px 35px;
+            border: 1px solid #d1d5db;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+            box-sizing: border-box;
         }
 
-        .inv-header {
+        /* ── HEADER ── */
+        .rokomari-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #000;
-            position: relative;
+            padding-bottom: 12px;
+            border-bottom: 1.5px solid #111827;
         }
 
-        .header-logo-left {
+        .header-brand-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
             flex: 1;
         }
 
-        .header-company-center {
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            text-align: center;
+        .header-logo-container {
+            max-width: 140px;
+            display: flex;
+            align-items: center;
         }
 
-        .header-info-right {
-            flex: 1;
+        .header-logo-container img {
+            max-height: 55px;
+            max-width: 135px;
+            object-fit: contain;
+        }
+
+        .header-brand-name-text {
+            font-size: 22px;
+            font-weight: 900;
+            color: #0f172a;
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        .header-divider-line {
+            width: 1px;
+            height: 45px;
+            background: #cbd5e1;
+            margin: 0 5px;
+        }
+
+        .header-company-address {
+            font-size: 12px;
+            color: #374151;
+            line-height: 1.4;
+            max-width: 400px;
+        }
+
+        .header-company-address a {
+            color: #111827;
+            text-decoration: none;
+        }
+
+        .header-invoice-tag-box {
             text-align: right;
+            flex-shrink: 0;
+        }
+
+        .header-invoice-small-label {
             font-size: 13px;
+            color: #6b7280;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .header-invoice-id-number {
+            font-size: 17px;
+            font-weight: 900;
+            color: #000000;
+            font-family: 'Roboto', monospace;
+            letter-spacing: -0.3px;
+        }
+
+        /* ── 2-COLUMN ORDER & DELIVERY INFO ── */
+        .order-meta-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 25px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            font-size: 12.5px;
+        }
+
+        .meta-column-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 8px;
+        }
+
+        .meta-line {
+            margin-bottom: 4px;
+            color: #4b5563;
             line-height: 1.4;
         }
 
-        .header-company-center .company-name {
-            font-size: 22px;
+        .meta-line strong {
+            color: #111827;
+            font-weight: 700;
+        }
+
+        .meta-line-hero-id {
             font-weight: 800;
-            color: #000;
-            margin: 0;
-            line-height: 1.2;
+            color: #000000;
+            font-size: 13.5px;
         }
 
-        .header-company-center .company-tagline {
-            font-size: 11px;
-            color: #555;
-            margin-top: 3px;
-        }
-
-        .head-office-title {
-            font-weight: bold;
-            text-decoration: underline;
-            font-size: 15px;
-            margin-bottom: 4px;
-            text-transform: uppercase;
-        }
-
-        .head-office-details {
-            color: #000;
-        }
-
-        /* ── DETAILS GRID ── */
-        .customer-info-section {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 20px;
-            margin-bottom: 20px;
-        }
-
-        .customer-info-left {
-            width: 50%;
-        }
-
-        .customer-info-right {
-            width: 40%;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-        }
-
-        .customer-info-left table, .customer-info-right table {
+        /* ── PRODUCTS TABLE ── */
+        .rokomari-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 13px;
+            font-size: 12px;
+            margin-top: 10px;
+            border: 1px solid #d1d5db;
         }
 
-        .customer-info-left td, .customer-info-right td {
-            padding: 4px 0;
-            vertical-align: top;
-        }
-
-        .customer-info-left td:first-child {
-            width: 100px;
-            font-weight: bold;
-        }
-
-        .customer-info-right td:first-child {
-            width: 80px;
-            font-weight: bold;
-        }
-
-        .bill-title-box {
-            border: 2px solid #000;
-            padding: 6px 20px;
-            font-weight: bold;
-            font-size: 16px;
+        .rokomari-table thead th {
+            background-color: #c0c0c0;
+            color: #000000;
+            font-weight: 800;
+            padding: 6px 10px;
+            border: 1px solid #9ca3af;
             text-align: center;
-            margin-bottom: 10px;
-            width: 100%;
-            max-width: 200px;
+            font-size: 12px;
         }
 
-        /* ── PRODUCT TABLE ── */
-        .inv-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-            margin-top: 15px;
-        }
-
-        .inv-table th, .inv-table td {
-            border: 1px solid #000;
-            padding: 8px 10px;
+        .rokomari-table tbody td {
+            padding: 6px 10px;
+            border: 1px solid #d1d5db;
+            color: #111827;
             vertical-align: middle;
         }
 
-        .inv-table th {
-            font-weight: bold;
-            background-color: #ffffff;
-            color: #000;
+        .rokomari-table tbody tr:hover {
+            background-color: #fafafa;
         }
 
-        .inv-table .desc-col {
+        .product-name-cell {
             text-align: left;
+            font-size: 12.5px;
+            line-height: 1.35;
         }
 
-        /* ── BOTTOM SECTION ── */
-        .inv-totals-container {
+        .product-name-title {
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .item-badge-detail {
+            font-size: 10.5px;
+            color: #4b5563;
+            display: inline-block;
+            margin-top: 2px;
+        }
+
+        /* ── FINANCIAL SUMMARY TABLE ── */
+        .totals-summary-container {
             display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-top: 15px;
+            justify-content: flex-end;
+            margin-top: 8px;
         }
 
-        .inv-inwords-section {
-            flex: 1;
-            font-size: 13px;
-            font-weight: bold;
-            text-transform: uppercase;
-            padding-top: 10px;
-            padding-right: 20px;
-        }
-
-        .inv-totals-section {
+        .rokomari-totals-table {
             width: 320px;
-            min-width: 220px;
-        }
-
-        .inv-totals-table {
-            width: 100%;
             border-collapse: collapse;
-            font-size: 13px;
+            font-size: 12.5px;
+            border: 1px solid #d1d5db;
         }
 
-        .inv-totals-table td {
-            padding: 5px 10px;
-            text-align: right;
+        .rokomari-totals-table td {
+            padding: 5px 12px;
+            border: 1px solid #d1d5db;
+            vertical-align: middle;
         }
 
-        .inv-totals-table td:first-child {
-            font-weight: bold;
-            color: #000;
-        }
-
-        .inv-totals-table td:last-child {
-            width: 120px;
-            color: #000;
-        }
-
-        .inv-totals-table tr.grand-total-row td {
-            font-weight: bold;
-            font-size: 14px;
-            border-top: 1.5px solid #000;
-            border-bottom: 1.5px solid #000;
-            padding: 6px 10px;
-        }
-
-        .inv-totals-table tr.total-due-row td {
-            font-weight: bold;
-            border-top: 1px solid #000;
-            padding-top: 6px;
-        }
-
-        /* ── FOOTER SECTION ── */
-        .inv-footer-section {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-top: 30px;
-        }
-
-        .footer-left-terms {
+        .rokomari-totals-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+            color: #374151;
             width: 55%;
-            font-size: 12px;
+        }
+
+        .rokomari-totals-table td:last-child {
+            text-align: right;
+            font-weight: 700;
+            color: #000000;
+            font-family: monospace;
+            font-size: 13px;
+            width: 45%;
+        }
+
+        .rokomari-totals-table tr.payable-highlight-row td {
+            background-color: #c0c0c0 !important;
+            font-weight: 900 !important;
+            color: #000000 !important;
+            font-size: 13.5px !important;
+            border: 1px solid #9ca3af !important;
+        }
+
+        /* ── FOOTER & DISCLAIMER ── */
+        .rokomari-footer {
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 11.5px;
+            color: #374151;
             line-height: 1.5;
         }
 
-        .terms-title {
-            font-weight: bold;
-            margin-bottom: 5px;
-            text-decoration: underline;
+        .care-contact-text {
+            font-size: 11px;
+            font-weight: 700;
+            color: #1f2937;
+            text-transform: uppercase;
         }
 
-        .terms-list {
-            padding-left: 0;
-            margin: 0;
-            list-style: none;
+        .thank-you-text {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #000000;
+            margin-top: 4px;
         }
 
-        .terms-list li {
-            position: relative;
-            padding-left: 12px;
-            margin-bottom: 4px;
-        }
-
-        .terms-list li::before {
-            content: "*";
-            position: absolute;
-            left: 0;
-            top: 2px;
-        }
-
-        .footer-right-bank {
-            width: 40%;
-        }
-
-        .bank-box {
-            border: 2px solid #000;
-            padding: 10px;
-            font-size: 12px;
-            line-height: 1.4;
-        }
-
-        .bank-support-title {
-            font-weight: bold;
-            text-align: center;
-            border-bottom: 1px solid #000;
-            padding-bottom: 6px;
-            margin-bottom: 8px;
-            font-size: 13px;
-        }
-
-        .bank-details-content {
-            padding-left: 5px;
-        }
-
-        /* ── SIGNATURES ── */
         .inv-signatures-section {
             display: flex;
             justify-content: space-between;
-            margin-top: 70px;
-            margin-bottom: 20px;
+            align-items: flex-end;
+            margin-top: 40px;
+            padding-top: 10px;
         }
 
         .signature-block {
             text-align: center;
-            width: 200px;
+            width: 180px;
         }
 
         .signature-line {
-            border-top: 2.5px solid #000;
-            margin-bottom: 6px;
+            border-top: 1.5px solid #111827;
+            margin-bottom: 5px;
         }
 
         .signature-label {
-            font-size: 13px;
-            font-weight: bold;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #374151;
+            text-transform: uppercase;
         }
 
-        .print-btn {
+        .print-btn-floating {
             display: block;
             margin: 20px auto;
             max-width: 200px;
+            font-weight: 700;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
         /* ── PRINT MEDIA ── */
         @media print {
-            .print-btn { display: none !important; }
-            .invoice-contentbar { margin: 0 !important; padding: 5px !important; }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .print_hidden, .print-btn-floating, .app-sidebar, .app-topbar, .footer {
+                display: none !important;
+            }
+            .invoice-contentbar {
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
             .invoice-wrapper {
                 border: none !important;
+                box-shadow: none !important;
                 padding: 10px !important;
                 margin: 0 !important;
-                max-width: 100% !important;
                 width: 100% !important;
+            }
+            .rokomari-table thead th, .rokomari-totals-table tr.payable-highlight-row td {
+                background-color: #c0c0c0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
         }
 
-        /* ── MOBILE RESPONSIVE ── */
-        @media screen and (max-width: 768px) {
-            .invoice-contentbar {
-                margin: 10px 0 0 0 !important;
-                padding: 8px !important;
-            }
-
-            .invoice-wrapper {
-                padding: 12px !important;
-                border-radius: 0;
-                width: 100% !important;
-                box-sizing: border-box;
-            }
-
-            /* Header: stack logo and address */
-            .inv-header {
-                flex-direction: column !important;
-                gap: 10px;
-            }
-
-            .header-logo-left {
-                text-align: center;
-            }
-
-            .header-logo-left img {
-                max-height: 55px !important;
-            }
-
-            .header-info-right {
-                text-align: center !important;
-                font-size: 11px !important;
-                width: 100%;
-            }
-
-            .head-office-title {
-                font-size: 13px !important;
-            }
-
-            /* Customer info: stack */
-            .customer-info-section {
-                flex-direction: column !important;
-                gap: 10px;
-            }
-
-            .customer-info-left,
-            .customer-info-right {
-                width: 100% !important;
-                align-items: flex-start !important;
-            }
-
-            .customer-info-left table,
-            .customer-info-right table {
-                font-size: 11px !important;
-            }
-
-            .customer-info-left td:first-child {
-                width: 80px !important;
-            }
-
-            .customer-info-right td:first-child {
-                width: 70px !important;
-            }
-
-            .bill-title-box {
-                max-width: 100% !important;
-                font-size: 14px !important;
-                padding: 5px 10px !important;
-            }
-
-            /* Product table */
-            .inv-table {
-                font-size: 11px !important;
-            }
-
-            .inv-table th,
-            .inv-table td {
-                padding: 5px 5px !important;
-            }
-
-            /* Totals: stack in-words above totals */
-            .inv-totals-container {
-                flex-direction: column !important;
-                gap: 10px;
-            }
-
-            .inv-inwords-section {
-                padding-right: 0 !important;
-                font-size: 11px !important;
-                width: 100%;
-            }
-
-            .inv-totals-section {
-                width: 100% !important;
-                min-width: 0 !important;
-            }
-
-            .inv-totals-table {
-                font-size: 12px !important;
-            }
-
-            .inv-totals-table td {
-                padding: 4px 6px !important;
-            }
-
-            /* Footer: stack terms and bank */
-            .inv-footer-section {
-                flex-direction: column !important;
-                gap: 12px;
-            }
-
-            .footer-left-terms,
-            .footer-right-bank {
-                width: 100% !important;
-                font-size: 11px !important;
-            }
-
-            /* Signatures: smaller gap */
-            .inv-signatures-section {
-                margin-top: 40px !important;
-                gap: 10px;
-            }
-
-            .signature-block {
-                width: auto !important;
-                flex: 1;
-                min-width: 80px;
-            }
-
-            .signature-label {
-                font-size: 11px !important;
-            }
-
-            /* Print button */
-            .print-btn {
-                width: 90% !important;
-                max-width: none !important;
-                margin: 15px auto !important;
-                font-size: 14px !important;
-                padding: 10px !important;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .invoice-wrapper {
-                padding: 8px !important;
-            }
-
-            .inv-table {
-                font-size: 10px !important;
-            }
-
-            .inv-table th,
-            .inv-table td {
-                padding: 4px 3px !important;
-            }
-
-            .inv-totals-table td {
-                padding: 3px 4px !important;
-                font-size: 11px !important;
-            }
-
-            .inv-totals-table tr.grand-total-row td {
-                font-size: 12px !important;
-            }
-
-            .customer-info-left table,
-            .customer-info-right table {
-                font-size: 10px !important;
-            }
-
-            .head-office-title {
-                font-size: 12px !important;
-            }
-
-            .header-info-right {
-                font-size: 10px !important;
-            }
+        @media (max-width: 768px) {
+            .invoice-wrapper { padding: 15px !important; }
+            .rokomari-header { flex-direction: column !important; align-items: flex-start !important; gap: 10px; }
+            .header-invoice-tag-box { text-align: left !important; }
+            .order-meta-grid { grid-template-columns: 1fr !important; gap: 12px; }
+            .totals-summary-container { justify-content: stretch !important; }
+            .rokomari-totals-table { width: 100% !important; }
+            .inv-signatures-section { flex-direction: column !important; align-items: center !important; gap: 25px !important; }
         }
     </style>
 @endpush
@@ -495,38 +327,11 @@
     @if(empty($invoice))
         <div class="container mt-5">
             <div class="alert alert-danger text-center">
-                <h4>Invoice not found or invalid.</h4>
+                <h4>{{ __('Invoice not found or invalid.') }}</h4>
             </div>
         </div>
     @else
     @php
-        /* ── Amount in Words ── */
-        $ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine',
-                 'Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen',
-                 'Seventeen','Eighteen','Nineteen'];
-        $tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
-
-        $cvtH = function(int $n) use ($ones, $tens): string {
-            $r = '';
-            if ($n >= 100) { $r .= $ones[intval($n/100)].' Hundred '; $n %= 100; }
-            if ($n >= 20)  { $r .= $tens[intval($n/10)].' '; $n %= 10; }
-            if ($n > 0)    { $r .= $ones[$n].' '; }
-            return $r;
-        };
-
-        $num = (int) $invoice->total_amount;
-        $inWords = '';
-        if ($num == 0) {
-            $inWords = 'Zero';
-        } else {
-            $t = $num;
-            if ($t >= 10000000) { $inWords .= $cvtH(intval($t/10000000)).'Crore '; $t %= 10000000; }
-            if ($t >= 100000)   { $inWords .= $cvtH(intval($t/100000)).'Lakh '; $t %= 100000; }
-            if ($t >= 1000)     { $inWords .= $cvtH(intval($t/1000)).'Thousand '; $t %= 1000; }
-            if ($t > 0)         { $inWords .= $cvtH($t); }
-        }
-        $inWords = strtoupper(trim($inWords)).' TAKA ONLY';
-
         /* ── Branch info ── */
         $branch = null;
         if (get_setting('inv_details') == 'branch') {
@@ -535,530 +340,303 @@
         $shopName    = $branch ? $branch->shop_name    : (get_setting('com_name')    ?: config('app.name', 'POS'));
         $shopAddress = $branch ? $branch->address      : (get_setting('com_address') ?: '');
         $shopPhone   = $branch ? $branch->phone        : (get_setting('com_phone')   ?: '');
-        $shopEmail   = $branch ? $branch->email        : (get_setting('com_email')   ?: '');
+        $shopEmail   = $branch ? $branch->email        : (get_setting('com_email')   ?: 'admin@'.strtolower(str_replace(' ', '', $shopName)).'.com');
         $shopLogo    = ($branch && !empty($branch->logo)) ? asset('uploads/logo/'.$branch->logo) : (!empty(get_setting('system_logo')) ? url('uploads/logo/'.get_setting('system_logo')) : url('backend/images/no_images.png'));
 
-        $currency = get_setting('com_currency') ?: 'Tk.';
+        $currency = 'Tk.';
+
+        /* ── Payments List ── */
+        $invoicePayments = \App\Models\BankTransaction::where('invoice_id', $invoice->id)->with('bank_account')->orderBy('date', 'asc')->get();
+        $payMethodName = $invoicePayments->first()?->bank_account?->bank_name ?? 'Cash';
+        if ((float)$invoice->total_due <= 0) {
+            $paymentStatusText = $payMethodName . ':Paid';
+        } elseif ((float)$invoice->total_paid > 0) {
+            $paymentStatusText = $payMethodName . ':Partial Paid';
+        } else {
+            $paymentStatusText = 'COD:Not Paid';
+        }
+
+        /* ── Group Items ── */
+        $groupedItems = $invoice->invoiceItems->groupBy(function($item) {
+            return $item->product_id . '_' . ($item->product_variation_id ?? 0);
+        });
+
+        $regularItems = [];
+        $serviceItems = [];
+        $hasProductDiscount = false;
+
+        foreach ($groupedItems as $group) {
+            $item = $group->first();
+            $comb_main = $group->sum('actual_main');
+            $comb_sub = $group->sum('actual_sub');
+            $comb_subtotal = $group->sum('subtotal');
+            
+            $displayItem = clone $item;
+            $displayItem->main_qty = $comb_main;
+            $displayItem->actual_main = $comb_main;
+            $displayItem->sub_qty = $comb_sub;
+            $displayItem->actual_sub = $comb_sub;
+            $displayItem->subtotal = $comb_subtotal;
+
+            if (!empty($item->product_discount) && ((float)$item->product_discount > 0 || str_contains($item->product_discount, '%'))) {
+                $hasProductDiscount = true;
+            }
+            if ($item->product?->is_service == 1) {
+                $serviceItems[] = $displayItem;
+            } else {
+                $regularItems[] = $displayItem;
+            }
+        }
+        $allItems = array_merge($regularItems, $serviceItems);
+        $totalItemCount = count($allItems);
+        $sl = 1;
     @endphp
 
     <div class="invoice-contentbar">
         <div class="row justify-content-center">
-            <div class="col-md-10">
+            <div class="col-12">
                 <div id="print-area" class="invoice-wrapper">
 
-                    {{-- ══ HEADER ══ --}}
-                    <div class="inv-header">
-                        <div class="header-logo-left">
-                            @if (get_setting('inv_logo') == 'logo')
-                                <img src="{{ $shopLogo }}" alt="logo" style="max-height: 70px; width: auto;">
-                            @elseif (get_setting('inv_logo') == 'name')
-                                <div class="company-name" style="font-size: 22px; font-weight: 800; color: #000; text-align: left;">{{ $shopName }}</div>
-                            @else
-                                <img src="{{ $shopLogo }}" alt="logo" style="max-height: 70px; width: auto;">
-                                <div class="company-name" style="font-size: 18px; font-weight: 800; color: #000; margin-top: 5px; text-align: left;">{{ $shopName }}</div>
+                    {{-- ══ ROKOMARI STYLE HEADER ══ --}}
+                    <div class="rokomari-header">
+                        <div class="header-brand-group">
+                            <div class="header-logo-container">
+                                @if (get_setting('inv_logo') == 'name')
+                                    <h2 class="header-brand-name-text">{{ $shopName }}</h2>
+                                @else
+                                    <img src="{{ $shopLogo }}" alt="{{ $shopName }}">
+                                @endif
+                            </div>
+
+                            <div class="header-divider-line"></div>
+
+                            <div class="header-company-address">
+                                <strong>{{ $shopName }}</strong>, {!! nl2br(e($shopAddress ?: 'Dhaka, Bangladesh')) !!}
+                                @if($shopPhone)<br>Phone: {{ $shopPhone }}@endif
+                                @if($shopEmail)<br>Email: {{ $shopEmail }}@endif
+                            </div>
+                        </div>
+
+                        <div class="header-invoice-tag-box">
+                            <div class="header-invoice-small-label">Invoice</div>
+                            <div class="header-invoice-id-number">ID #{{ $invoice->invoice_no }}</div>
+                        </div>
+                    </div>
+
+                    {{-- ══ 2-COLUMN ORDER INFO & DELIVERY ADDRESS ══ --}}
+                    <div class="order-meta-grid">
+                        <!-- Left: Order Info -->
+                        <div>
+                            <div class="meta-column-title">{{ __('Order Info:') }}</div>
+                            <div class="meta-line">
+                                <span>Order ID:</span> <span class="meta-line-hero-id">{{ $invoice->invoice_no }}</span>
+                            </div>
+                            <div class="meta-line">
+                                <span>Placed:</span> <strong>{{ date('d M Y, h:i A', strtotime($invoice->created_at ?: $invoice->date)) }}</strong>
+                            </div>
+                            <div class="meta-line">
+                                <span>Payment Method:</span> <strong>{{ $paymentStatusText }}</strong>
+                            </div>
+                            <div class="meta-line">
+                                <span>Total Product:</span> <strong>{{ $totalItemCount }} {{ $totalItemCount > 1 ? 'Items' : 'Item' }}</strong>
+                            </div>
+                            <div class="meta-line">
+                                <span>Sold By / Delivery:</span> <strong>{{ $invoice->user->name ?? 'Sales Officer' }}</strong>
+                            </div>
+                            @if(!empty($invoice->note))
+                            <div class="meta-line">
+                                <span>Note:</span> <strong>{{ $invoice->note }}</strong>
+                            </div>
                             @endif
                         </div>
-                        <div class="header-info-right" style="display: flex; gap: 30px; text-align: left; justify-content: flex-end;">
 
-                            @if($branch)
-                                <div>
-                                    <div class="head-office-title" style="text-align: left;">Head Office</div>
-                                    <div class="head-office-details" style="text-align: left;">
-                                        {!! nl2br(e(get_setting('com_address') ?: '')) !!}<br>
-                                        {{ get_setting('com_phone') ? 'Phone: ' . get_setting('com_phone') : '' }}<br>
-                                        {{ get_setting('com_email') ? 'Email: ' . get_setting('com_email') : '' }}
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="head-office-title" style="text-align: left;">Branch Office</div>
-                                    <div class="head-office-details" style="text-align: left;">
-                                        {!! nl2br(e($branch->address)) !!}<br>
-                                        Phone: {{ $branch->phone }}<br>
-                                        Email: {{ $branch->email }}
-                                    </div>
-                                </div>
-                            @else
-                                <div style="text-align: right;">
-                                    <div class="head-office-title">Head Office</div>
-                                    <div class="head-office-details">
-                                        {!! nl2br(e($shopAddress)) !!}<br>
-                                        Phone: {{ $shopPhone }}<br>
-                                        Email: {{ $shopEmail }}
-                                    </div>
-                                </div>
+                        <!-- Right: Delivery Address -->
+                        <div>
+                            <div class="meta-column-title">{{ __('Delivery Address:') }}</div>
+                            <div class="meta-line">
+                                <span>Name:</span> <strong>{{ $invoice->customer->name }}</strong>
+                            </div>
+                            <div class="meta-line">
+                                <span>Address:</span> {{ $invoice->customer->address ?: 'Default Address' }}
+                            </div>
+                            <div class="meta-line">
+                                <span>Phone:</span> {{ $invoice->customer->phone }}
+                            </div>
+                            @if(!empty($invoice->customer->email))
+                            <div class="meta-line">
+                                <span>Email:</span> {{ $invoice->customer->email }}
+                            </div>
+                            @endif
+                            @if(env('APP_AUTOMOBILE') == 'yes' && !empty($invoice->vehicle_reg_no))
+                            <div class="meta-line">
+                                <span>Reg No:</span> <strong>{{ $invoice->vehicle_reg_no }}</strong>
+                            </div>
                             @endif
                         </div>
                     </div>
 
-                    {{-- ══ CUSTOMER DETAILS GRID ══ --}}
-                    <div class="customer-info-section">
-                        <div class="customer-info-left">
-                            <table>
-                                <tr>
-                                    <td>Invoice No</td>
-                                    <td>: {{ $invoice->invoice_no }} @if($invoice->is_edited == 1 || $invoice->edit_status == 'edited') <span style="color:#0284c7;font-weight:bold;font-size:12px;">(Edited)</span> @elseif($invoice->is_edited == 2 || $invoice->edit_status == 'exchange') <span style="color:#2563eb;font-weight:bold;font-size:12px;">(Exchange)</span> @endif</td>
-                                </tr>
-                                <tr>
-                                    <td>Customer</td>
-                                    <td>: {{ $invoice->customer->name }}</td>
-                                </tr>
-                                <tr>
-                                    <td>Address</td>
-                                    <td>: {{ $invoice->customer->address }}</td>
-                                </tr>
-                                <tr>
-                                    <td>Mobile</td>
-                                    <td>: {{ $invoice->customer->phone }}</td>
-                                </tr>
-                                @if(env('APP_AUTOMOBILE') == 'yes')
-                                @if(!empty($invoice->vehicle_reg_no))
-                                <tr>
-                                    <td>Reg No</td>
-                                    <td>: <strong>{{ $invoice->vehicle_reg_no }}</strong></td>
-                                </tr>
-                                @endif
-                                @endif
-                            </table>
-                        </div>
-                        <div class="customer-info-right">
-                            <div class="bill-title-box">Invoice / Bill</div>
-                            <table>
-                                <tr>
-                                    <td>Date</td>
-                                    <td>: {{ date('Y-m-d', strtotime($invoice->date)) }}</td>
-                                </tr>
-                                @if(env('APP_REF_INV') == 'yes')
-                                <tr>
-                                    <td>Ref Inv</td>
-                                    <td>: {{ $invoice->ref_no }}</td>
-                                </tr>
-                                @endif
-                                <tr>
-                                    <td>Sold By</td>
-                                    <td>: {{ $invoice->user->name }}</td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-
-                    @php
-                        $groupedItems = $invoice->invoiceItems->groupBy(function($item) {
-                            return $item->product_id . '_' . ($item->product_variation_id ?? 0);
-                        });
-
-                        $regularItems = [];
-                        $serviceItems = [];
-                        $hasProductDiscount = false;
-
-                        foreach ($groupedItems as $group) {
-                            $item = $group->first();
-                            $comb_main = $group->sum('actual_main');
-                            $comb_sub = $group->sum('actual_sub');
-                            $comb_subtotal = $group->sum('subtotal');
-                            
-                            $displayItem = clone $item;
-                            $displayItem->main_qty = $comb_main;
-                            $displayItem->actual_main = $comb_main;
-                            $displayItem->sub_qty = $comb_sub;
-                            $displayItem->actual_sub = $comb_sub;
-                            $displayItem->subtotal = $comb_subtotal;
-
-                            if (!empty($item->product_discount) && ((float)$item->product_discount > 0 || str_contains($item->product_discount, '%'))) {
-                                $hasProductDiscount = true;
-                            }
-                            if ($item->product?->is_service == 1) {
-                                $serviceItems[] = $displayItem;
-                            } else {
-                                $regularItems[] = $displayItem;
-                            }
-                        }
-                        $showSectionHeaders = (count($regularItems) > 0 && count($serviceItems) > 0);
-                        $tableCols = $hasProductDiscount ? 5 : 4;
-                    @endphp
-                    <table class="inv-table">
+                    {{-- ══ PRODUCTS TABLE ══ --}}
+                    <table class="rokomari-table">
                         <thead>
                             <tr>
-                                <th class="desc-col">{{ __('Description') }}</th>
-                                <th width="{{ $hasProductDiscount ? '12%' : '15%' }}" style="text-align: right;">Qty</th>
-                                <th width="{{ $hasProductDiscount ? '14%' : '15%' }}" style="text-align: right;">Rate</th>
-                                @if($hasProductDiscount)
-                                    <th width="14%" style="text-align: right;">Discount</th>
-                                @endif
-                                <th width="15%" style="text-align: right;">Total</th>
+                                <th style="width: 35px;">Sl</th>
+                                <th style="width: 70px;">Id</th>
+                                <th style="text-align: left;">Product</th>
+                                <th style="width: 65px;">Quantity</th>
+                                <th style="width: 95px; text-align: right;">Price(TK.)</th>
+                                <th style="width: 95px; text-align: right;">Total(TK.)</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @if(count($regularItems) > 0)
-                                @if($showSectionHeaders)
-                                    <tr style="background-color: #eaeaea; font-weight: bold;">
-                                        <td colspan="{{ $tableCols }}" style="text-align: left; padding: 6px 10px; font-size: 12px; text-transform: uppercase;">Items</td>
-                                    </tr>
-                                @endif
-                                @foreach ($regularItems as $item)
-                                    @php
-                                        $product = App\Models\Product::where('id', $item->product_id)->with('unit.related_unit')->first();
-                                        if ($product && $product->unit) {
-                                            if ($product->unit->name == 'pcs' || $product->unit->name == 'Pcs') {
-                                                $qtyStr = number_format($item->main_qty, 2, '.', '');
-                                            } elseif ($product->unit->related_unit == null) {
-                                                $qtyStr = number_format($item->main_qty, 2, '.', '') . ' ' . $product->unit->name;
-                                            } else {
-                                                $sub_qty = $item->sub_qty ?? 0;
-                                                $qtyStr = number_format($item->main_qty, 2, '.', '').' '.$product->unit->name.' '.number_format($sub_qty, 2, '.', '').' '.$product->unit->related_unit->name;
-                                            }
+                            @foreach ($allItems as $item)
+                                @php
+                                    $product = App\Models\Product::where('id', $item->product_id)->with('unit.related_unit')->first();
+                                    $itemCode = $product->barcode ?: ($product->id ?? '-');
+                                    $qtyVal = (float)$item->main_qty;
+                                    $rateVal = (float)$item->rate;
+                                    $subtotalVal = (float)$item->subtotal;
+                                    
+                                    // Original price before item discount if available
+                                    $hasDiscount = (!empty($item->product_discount) && ((float)$item->product_discount > 0 || str_contains($item->product_discount, '%')));
+                                    $origRate = $rateVal;
+                                    if ($hasDiscount) {
+                                        if (str_contains($item->product_discount, '%')) {
+                                            $pct = (float) str_replace('%', '', $item->product_discount);
+                                            $origRate = ($pct < 100) ? ($rateVal / (1 - ($pct/100))) : $rateVal;
                                         } else {
-                                            $qtyStr = number_format($item->main_qty, 2, '.', '');
+                                            $origRate = $rateVal + ((float)$item->product_discount / max(1, $qtyVal));
                                         }
-                                    @endphp
-                                    <tr>
-                                        <td class="desc-col">
-                                            {{ $item->product?->name }}
-                                            @if($item->is_return == 1)
-                                                <span style="background:#dc3545;color:#fff;font-size:10px;padding:1px 4px;border-radius:3px;">Return</span>
-                                            @endif
-                                            @if(env('APP_SC') == 'yes' && $item->product_variation_id != null)
-                                                ({{ $item->product_variation?->size?->size }}-{{ $item->product_variation?->color?->color }})
-                                            @endif
-                                            @if(env('APP_IMEI') == 'yes' && !empty($item->imei))
-                                                <br><small><strong>IMEI:</strong> {{ str_replace("\n", ", ", $item->imei) }}</small>
-                                            @endif
-                                            @if($item->warranty_value)
-                                                <br><small><strong>Warranty:</strong> {{ $item->warranty_value }} {{ $item->warranty_unit }}{{ $item->warranty_value > 1 ? 's' : '' }}</small>
-                                            @endif
-                                        </td>
-                                        <td style="text-align: right;">{{ $qtyStr }}</td>
-                                        <td style="text-align: right;">{{ number_format($item->rate, 2) }}</td>
-                                        @if($hasProductDiscount)
-                                            <td style="text-align: right;">
-                                                @if(!empty($item->product_discount) && ((float)$item->product_discount > 0 || str_contains($item->product_discount, '%')))
-                                                    {{ str_contains($item->product_discount, '%') ? $item->product_discount : number_format((float)$item->product_discount, 2) }}
-                                                @else
-                                                    0.00
-                                                @endif
-                                            </td>
-                                        @endif
-                                        <td style="text-align: right;">{{ number_format($item->subtotal, 2) }}</td>
-                                    </tr>
-                                @endforeach
-                            @endif
-
-                            @if(count($serviceItems) > 0)
-                                @if($showSectionHeaders)
-                                    <tr style="background-color: #eaeaea; font-weight: bold;">
-                                        <td colspan="{{ $tableCols }}" style="text-align: left; padding: 6px 10px; font-size: 12px; text-transform: uppercase;">Services</td>
-                                    </tr>
-                                @endif
-                                @foreach ($serviceItems as $item)
-                                    @php
-                                        $product = App\Models\Product::where('id', $item->product_id)->with('unit.related_unit')->first();
-                                        if ($product && $product->unit) {
-                                            if ($product->unit->name == 'pcs' || $product->unit->name == 'Pcs') {
-                                                $qtyStr = number_format($item->main_qty, 2, '.', '');
-                                            } elseif ($product->unit->related_unit == null) {
-                                                $qtyStr = number_format($item->main_qty, 2, '.', '') . ' ' . $product->unit->name;
-                                            } else {
-                                                $sub_qty = $item->sub_qty ?? 0;
-                                                $qtyStr = number_format($item->main_qty, 2, '.', '').' '.$product->unit->name.' '.number_format($sub_qty, 2, '.', '').' '.$product->unit->related_unit->name;
-                                            }
-                                        } else {
-                                            $qtyStr = number_format($item->main_qty, 2, '.', '');
-                                        }
-                                    @endphp
-                                    <tr>
-                                        <td class="desc-col">
-                                            {{ $item->product?->name }}
-                                            @if($item->is_return == 1)
-                                                <span style="background:#dc3545;color:#fff;font-size:10px;padding:1px 4px;border-radius:3px;">Return</span>
-                                            @endif
-                                            @if(env('APP_SC') == 'yes' && $item->product_variation_id != null)
-                                                ({{ $item->product_variation?->size?->size }}-{{ $item->product_variation?->color?->color }})
-                                            @endif
-                                            @if(env('APP_IMEI') == 'yes' && !empty($item->imei))
-                                                <br><small><strong>IMEI:</strong> {{ str_replace("\n", ", ", $item->imei) }}</small>
-                                            @endif
-                                            @if($item->warranty_value)
-                                                <br><small><strong>Warranty:</strong> {{ $item->warranty_value }} {{ $item->warranty_unit }}{{ $item->warranty_value > 1 ? 's' : '' }}</small>
-                                            @endif
-                                        </td>
-                                        <td style="text-align: right;">{{ $qtyStr }}</td>
-                                        <td style="text-align: right;">{{ number_format($item->rate, 2) }}</td>
-                                        @if($hasProductDiscount)
-                                            <td style="text-align: right;">
-                                                @if(!empty($item->product_discount) && ((float)$item->product_discount > 0 || str_contains($item->product_discount, '%')))
-                                                    {{ str_contains($item->product_discount, '%') ? $item->product_discount : number_format((float)$item->product_discount, 2) }}
-                                                @else
-                                                    0.00
-                                                @endif
-                                            </td>
-                                        @endif
-                                        <td style="text-align: right;">{{ number_format($item->subtotal, 2) }}</td>
-                                    </tr>
-                                @endforeach
-                            @endif
-                        </tbody>
-                    </table>
-
-                    {{-- ══ INWORDS + TOTALS ══ --}}
-                    <div class="inv-totals-container">
-                        <div class="inv-inwords-section">
-                            IN WORD : {{ $inWords }}
-                            @if($invoice->note)
-                                <br><br><span style="text-transform: none; font-style: italic; font-weight: normal;">Note: {{ $invoice->note }}</span>
-                            @endif
-
-                            @if (env('APP_LOYALTY') == 'yes' && $invoice->customer_id != 1 && ((float)($invoice->inv_point ?? 0) > 0 || (float)($invoice->pay_point ?? 0) > 0 || (float)($invoice->total_point ?? $invoice->customer?->total_point ?? 0) > 0))
-                                @php
-                                    $usedPts = (float)($invoice->pay_point ?? 0);
-                                    $earnedPts = (float)($invoice->inv_point ?? 0);
-                                    $remPts = (float)($invoice->total_point ?? $invoice->customer?->total_point ?? 0);
-                                    $prevPts = max(0, $remPts + $usedPts - $earnedPts);
-                                    $usedTk = round($usedPts * 0.75, 2);
-                                    $remTk = round($remPts * 0.75, 2);
-                                @endphp
-                                <div style="border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; margin-top: 15px; padding: 8px 12px; font-size: 11px; width: 100%; box-sizing: border-box;">
-                                    <div style="font-weight: bold; text-transform: uppercase; font-size: 11px; color: #1e293b; margin-bottom: 4px; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px;">
-                                        ⭐ {{ __('REWARD POINTS SUMMARY') }}
-                                    </div>
-                                    <table style="width: 100%; font-size: 11px; border: none; margin: 0;">
-                                        <tr>
-                                            <td style="padding: 2px 0; border: none; text-transform: none;">Previous Points:</td>
-                                            <td style="padding: 2px 0; text-align: right; font-weight: bold; border: none;">{{ number_format($prevPts, 0) }} pts</td>
-                                        </tr>
-                                        @if($usedPts > 0)
-                                        <tr>
-                                            <td style="padding: 2px 0; border: none; text-transform: none;">Points Used (Redeemed):</td>
-                                            <td style="padding: 2px 0; text-align: right; font-weight: bold; color: #dc2626; border: none;">-{{ number_format($usedPts, 0) }} pts (৳{{ number_format($usedTk, 2) }})</td>
-                                        </tr>
-                                        @endif
-                                        @if($earnedPts > 0)
-                                        <tr>
-                                            <td style="padding: 2px 0; border: none; text-transform: none;">Points Earned:</td>
-                                            <td style="padding: 2px 0; text-align: right; font-weight: bold; color: #16a34a; border: none;">+{{ number_format($earnedPts, 0) }} pts</td>
-                                        </tr>
-                                        @endif
-                                        <tr style="border-top: 1px dotted #cbd5e1;">
-                                            <td style="padding: 3px 0 0 0; font-weight: bold; border: none; text-transform: none;">Remaining Points Balance:</td>
-                                            <td style="padding: 3px 0 0 0; text-align: right; font-weight: bold; color: #2563eb; border: none;">{{ number_format($remPts, 0) }} pts (৳{{ number_format($remTk, 2) }})</td>
-                                        </tr>
-                                    </table>
-                                </div>
-                            @endif
-                        </div>
-                        <div class="inv-totals-section">
-                            <table class="inv-totals-table">
-                                <tr>
-                                    <td>Total</td>
-                                    <td>{{ number_format($invoice->estimated_amount, 2) }}</td>
-                                </tr>
-                                <tr>
-                                    <td>Discount</td>
-                                    <td>{{ number_format($invoice->discount_amount, 2) }}</td>
-                                </tr>
-                                <tr class="grand-total-row">
-                                    <td>Grand Total</td>
-                                    <td>{{ number_format($invoice->total_amount, 2) }}</td>
-                                </tr>
-                                <tr>
-                                    <td>Paid</td>
-                                    <td>{{ number_format($invoice->total_paid, 2) }}</td>
-                                </tr>
-                                @php
-                                    $invoicePayments = \App\Models\BankTransaction::where('invoice_id', $invoice->id)->with('bank_account')->orderBy('date', 'asc')->get();
-                                @endphp
-                                @if($invoicePayments->count() > 0)
-                                    @foreach($invoicePayments as $pay)
-                                        <tr style="font-size: 11px; color: #444;">
-                                            <td style="text-align: right; font-style: italic; padding-right: 5px;">
-                                                - Paid ({{ $pay->date ?: date('Y-m-d', strtotime($invoice->created_at)) }}) [{{ $pay->bank_account?->bank_name ?? 'Cash' }}]:
-                                            </td>
-                                            <td>
-                                                {{ $pay->trans_type == 'withdraw' ? '-' : '' }}{{ number_format($pay->amount, 2) }}
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                @endif
-                                <tr>
-                                    <td>Due</td>
-                                    <td>{{ number_format($invoice->total_due, 2) }}</td>
-                                </tr>
-                                @php
-                                    $displayPreviousDue = (float) $invoice->previous_due;
-                                    if ($displayPreviousDue <= 0 && $invoice->customer_id && $invoice->customer_id != 1) {
-                                        $priorInvDue = (float) \App\Models\Invoice::where('customer_id', $invoice->customer_id)
-                                            ->where('id', '<', $invoice->id)
-                                            ->sum('total_due');
-                                        $custObj = \App\Models\Customer::find($invoice->customer_id);
-                                        $openBal = $custObj ? open_balance_customer($invoice->customer_id, $custObj->due_amount) : 0;
-                                        $displayPreviousDue = $priorInvDue + $openBal;
                                     }
                                 @endphp
                                 <tr>
-                                    <td>Previous Due</td>
-                                    <td>{{ number_format($displayPreviousDue, 2) }}</td>
+                                    <td style="text-align: center;">{{ $sl++ }}</td>
+                                    <td style="text-align: center; font-family: monospace; font-size: 11px;">{{ $itemCode }}</td>
+                                    <td class="product-name-cell">
+                                        <span class="product-name-title">{{ $item->product?->name }}</span>
+                                        @if(env('APP_SC') == 'yes' && $item->product_variation_id != null)
+                                            <br><span class="item-badge-detail">({{ $item->product_variation?->size?->size }}-{{ $item->product_variation?->color?->color }})</span>
+                                        @endif
+                                        @if(env('APP_IMEI') == 'yes' && !empty($item->imei))
+                                            <br><span class="item-badge-detail">IMEI: {{ str_replace("\n", ", ", $item->imei) }}</span>
+                                        @endif
+                                        @if($item->warranty_value)
+                                            <br><span class="item-badge-detail">Warranty: {{ $item->warranty_value }} {{ $item->warranty_unit }}{{ $item->warranty_value > 1 ? 's' : '' }}</span>
+                                        @endif
+                                    </td>
+                                    <td style="text-align: center; font-weight: 700;">{{ number_format($qtyVal, 0) }}</td>
+                                    <td style="text-align: right; font-family: monospace;">
+                                        @if($hasDiscount && $origRate > $rateVal)
+                                            <span style="text-decoration: line-through; color: #9ca3af; font-size: 11px; margin-right: 4px;">{{ number_format($origRate, 0) }}</span>
+                                        @endif
+                                        <strong>{{ number_format($rateVal, 0) }}</strong>
+                                    </td>
+                                    <td style="text-align: right; font-weight: 700; font-family: monospace;">
+                                        {{ number_format($subtotalVal, 0) }}
+                                    </td>
                                 </tr>
-                                <tr class="total-due-row">
-                                    <td>Total Due</td>
-                                    <td>{{ number_format($invoice->total_due + $displayPreviousDue, 2) }}</td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
+                            @endforeach
+                        </tbody>
+                    </table>
 
-                                        @if ($invoice->installment)
-                        <div style="margin-top: 30px; border-top: 2px solid #000; padding-top: 15px;">
-                            <h4 style="font-weight: bold; font-size: 15px; text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid #000; padding-bottom: 5px;">Installment Sale Agreement</h4>
-                            <table style="width: 100%; font-size: 13px; margin-bottom: 15px; border-collapse: collapse;">
-                                <tr>
-                                    <td style="padding: 4px 0; font-weight: bold; width: 25%;">Agreement Status:</td>
-                                    <td style="padding: 4px 0; width: 25%;">{{ strtoupper($invoice->installment->status) }}</td>
-                                    <td style="padding: 4px 0; font-weight: bold; width: 25%;">Advance Pay:</td>
-                                    <td style="padding: 4px 0; width: 25%;">Tk {{ number_format($invoice->installment->advance_pay, 2) }}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 4px 0; font-weight: bold;">Principal Remaining:</td>
-                                    <td>Tk {{ number_format($invoice->installment->remaining_amount, 2) }}</td>
-                                    <td style="padding: 4px 0; font-weight: bold;">Interest:</td>
-                                    <td>{{ $invoice->installment->interest_percentage }}% (Tk {{ number_format($invoice->installment->interest_amount, 2) }})</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 4px 0; font-weight: bold;">Total with Interest:</td>
-                                    <td style="color: red; font-weight: bold;">Tk {{ number_format($invoice->installment->total_with_interest, 2) }}</td>
-                                    <td style="padding: 4px 0; font-weight: bold;">Per Installment:</td>
-                                    <td style="color: blue; font-weight: bold;">Tk {{ number_format($invoice->installment->per_installment_amount, 2) }}</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 4px 0; font-weight: bold;">Installments Count:</td>
-                                    <td>{{ $invoice->installment->total_installments }} (Every {{ $invoice->installment->interval_days }} days)</td>
-                                    <td style="padding: 4px 0; font-weight: bold;">Due Range:</td>
-                                    <td>{{ $invoice->installment->first_due_date }} to {{ $invoice->installment->last_due_date }}</td>
-                                </tr>
-                            </table>
-
-                            <h4 style="font-weight: bold; font-size: 14px; text-transform: uppercase; margin-bottom: 8px; border-bottom: 1px solid #000; padding-bottom: 3px;">Payment Schedule</h4>
-                            <table style="width: 100%; border-collapse: collapse; font-size: 12px;" class="table-bordered text-center">
-                                <thead>
-                                    <tr style="background-color: #f8f9fa;">
-                                        <th style="border: 1px solid #000; padding: 6px; font-weight: bold;">Installment #</th>
-                                        <th style="border: 1px solid #000; padding: 6px; font-weight: bold;">Due Date</th>
-                                        <th style="border: 1px solid #000; padding: 6px; font-weight: bold;">Scheduled Amount</th>
-                                        <th style="border: 1px solid #000; padding: 6px; font-weight: bold;">Paid Amount</th>
-                                        <th style="border: 1px solid #000; padding: 6px; font-weight: bold;">Paid Date</th>
-                                        <th style="border: 1px solid #000; padding: 6px; font-weight: bold;">Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach ($invoice->installment->schedules as $sched)
-                                        <tr>
-                                            <td style="border: 1px solid #000; padding: 6px; font-weight: bold;">#{{ $sched->installment_no }}</td>
-                                            <td style="border: 1px solid #000; padding: 6px;">{{ $sched->due_date }}</td>
-                                            <td style="border: 1px solid #000; padding: 6px;">Tk {{ number_format($sched->amount, 2) }}</td>
-                                            <td style="border: 1px solid #000; padding: 6px;">{{ $sched->status == 'paid' ? 'Tk '.number_format($sched->paid_amount, 2) : '-' }}</td>
-                                            <td style="border: 1px solid #000; padding: 6px;">{{ $sched->paid_date ?? '-' }}</td>
-                                            <td style="border: 1px solid #000; padding: 6px; font-weight: bold;">{{ strtoupper($sched->status) }}</td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
-
-{{-- ══ TERMS & BANK DETAILS ══ --}}
-                    <div class="inv-footer-section" style="display: none;">
-                        <div class="footer-left-terms">
-                            <div class="terms-title">Terms & Conditions:</div>
-                            <ul class="terms-list">
-                                <li>Goods sold and once received or accepted by the customer are not returnable</li>
-                                <li>Warranty will void of all Products if sticker is removed</li>
-                                <li>No warranty for Printhead, ribbon and kind of physical damage</li>
-                            </ul>
-                        </div>
-                        <div class="footer-right-bank">
-                            <div class="bank-box">
-                                <div class="bank-support-title">{{ get_setting('com_phone') ? 'Support: '.get_setting('com_phone') : 'Payment Info' }}</div>
-                                <div class="bank-details-content">
-                                    <strong>Bank Name:</strong> {{ get_setting('bank_name') ?: 'Bank Account' }}<br>
-                                    <strong>A/C Name:</strong> {{ get_setting('com_name') ?: 'Account' }}<br>
-                                    <strong>A/C No:</strong> {{ get_setting('bank_ac_no') ?: '-' }}<br>
-                                    <strong>Branch:</strong> {{ get_setting('bank_branch') ?: '-' }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- ══ QR CODE & SIGNATURES ══ --}}
-                    @if(is_invoice_qr_enabled() && env('APP_ZATCA') === 'yes')
-                        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px;">
+                    {{-- ══ FINANCIAL SUMMARY TABLE ══ --}}
+                    <div class="totals-summary-container">
+                        <table class="rokomari-totals-table">
+                            <tr>
+                                <td>Subtotal</td>
+                                <td>{{ number_format($invoice->estimated_amount, 0) }} Tk.</td>
+                            </tr>
+                            @if((float)$invoice->discount_amount > 0)
+                            <tr>
+                                <td><em>Discount</em></td>
+                                <td style="color: #dc2626;">({{ number_format($invoice->discount_amount, 0) }}) Tk.</td>
+                            </tr>
+                            @endif
+                            @if((float)$invoice->delivery_charge > 0)
+                            <tr>
+                                <td>Delivery Charge</td>
+                                <td>{{ number_format($invoice->delivery_charge, 0) }} Tk.</td>
+                            </tr>
+                            @endif
+                            @if((float)$invoice->vat_amount > 0)
+                            <tr>
+                                <td>VAT / Tax</td>
+                                <td>{{ number_format($invoice->vat_amount, 0) }} Tk.</td>
+                            </tr>
+                            @endif
+                            <tr>
+                                <td><strong>Total</strong></td>
+                                <td><strong>{{ number_format($invoice->total_amount, 0) }} Tk.</strong></td>
+                            </tr>
+                            @if((float)$invoice->total_paid > 0)
+                            <tr>
+                                <td>Paid</td>
+                                <td style="color: #16a34a;">{{ number_format($invoice->total_paid, 0) }} Tk.</td>
+                            </tr>
+                            @endif
+                            <!-- Customer Payable / Due Highlight Row -->
+                            <tr class="payable-highlight-row">
+                                <td>{{ (float)$invoice->total_due <= 0 ? 'Customer Paid' : 'Customer Payable' }}</td>
+                                <td>{{ number_format((float)$invoice->total_due <= 0 ? $invoice->total_amount : $invoice->total_due, 0) }} Tk.</td>
+                            </tr>
                             @php
-                                $sellerName = $shopName ?? (get_setting('com_name') ?: config('app.name', 'POS'));
-                                $vatNumber  = get_setting('vat_no') ?: (get_setting('com_vat') ?: '300000000000003');
-                                $zatcaQrBase64 = zatca_qr_code(
-                                    $sellerName,
-                                    $vatNumber,
-                                    $invoice->created_at ?? $invoice->date ?? now(),
-                                    $invoice->total_amount ?? 0,
-                                    $invoice->vat_amount ?? 0
-                                );
+                                $displayPreviousDue = (float) $invoice->previous_due;
+                                if ($displayPreviousDue <= 0 && $invoice->customer_id && $invoice->customer_id != 1) {
+                                    $priorInvDue = (float) \App\Models\Invoice::where('customer_id', $invoice->customer_id)
+                                        ->where('id', '<', $invoice->id)
+                                        ->sum('total_due');
+                                    $custObj = \App\Models\Customer::find($invoice->customer_id);
+                                    $openBal = $custObj ? open_balance_customer($invoice->customer_id, $custObj->due_amount) : 0;
+                                    $displayPreviousDue = $priorInvDue + $openBal;
+                                }
                             @endphp
-                            <div style="text-align: center;">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode($zatcaQrBase64) }}" 
-                                     alt="ZATCA QR Code" 
-                                     style="width: 110px; height: 110px; border: 1px solid #ddd; padding: 3px;" />
-                                <div style="font-size: 10px; font-weight: bold; margin-top: 4px; font-family: monospace;">ZATCA E-Invoice QR</div>
-                            </div>
+                            @if($displayPreviousDue > 0)
+                            <tr>
+                                <td>Previous Due</td>
+                                <td style="color: #dc2626;">{{ number_format($displayPreviousDue, 0) }} Tk.</td>
+                            </tr>
+                            <tr style="background-color: #fef2f2;">
+                                <td><strong>Total Outstanding</strong></td>
+                                <td style="color: #dc2626;"><strong>{{ number_format($invoice->total_due + $displayPreviousDue, 0) }} Tk.</strong></td>
+                            </tr>
+                            @endif
+                        </table>
+                    </div>
 
-                            <div class="inv-signatures-section" style="flex: 1; display: flex; justify-content: space-around; margin-top: 0;">
-                                <div class="signature-block">
-                                    <div class="signature-line"></div>
-                                    <div class="signature-label">Customer Signature</div>
-                                </div>
-                                <div class="signature-block">
-                                    <div class="signature-line"></div>
-                                    <div class="signature-label">Authorized Signature</div>
-                                </div>
-                            </div>
+                    {{-- ══ FOOTER CARE DISCLAIMER ══ --}}
+                    <div class="rokomari-footer">
+                        <div class="care-contact-text">
+                            IF YOU HAVE ANY QUESTION CONCERNING THIS INVOICE, CONTACT OUR CARE DEPARTMENT AT {{ strtoupper($shopEmail ?: 'SUPPORT@POS.COM') }}
                         </div>
-                    @elseif(is_invoice_qr_enabled())
+                        <div class="thank-you-text">
+                            Thank you for your order.
+                        </div>
+                    </div>
+
+                    {{-- ══ SIGNATURES & QR CODE ══ --}}
+                    <div class="inv-signatures-section">
+                        <div class="signature-block">
+                            <div class="signature-line"></div>
+                            <div class="signature-label">{{ __('Customer Signature') }}</div>
+                        </div>
+
                         @php
                             $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
                         @endphp
-                        <div class="inv-signatures-section" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 35px; margin-bottom: 20px;">
-                            <div class="signature-block">
-                                <div class="signature-line"></div>
-                                <div class="signature-label">Customer Signature</div>
-                            </div>
-
-                            <div style="text-align: center; margin: 0 15px; align-self: center;">
-                                <div style="display: inline-block; padding: 6px; background: #fff; border: 1.5px solid #1e293b; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.06);">
-                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ urlencode($qrInvoiceData) }}" 
-                                         alt="Invoice QR Code" 
-                                         style="width: 110px; height: 110px; display: block;" />
-                                </div>
-                            </div>
-
-                            <div class="signature-block">
-                                <div class="signature-line"></div>
-                                <div class="signature-label">Authorized Signature</div>
-                            </div>
+                        <div style="text-align: center;">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=70x70&data={{ urlencode($qrInvoiceData) }}" 
+                                 alt="QR" style="width: 60px; height: 60px; border: 1px solid #d1d5db; padding: 2px;" />
                         </div>
-                    @else
-                        <div class="inv-signatures-section" style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 50px; margin-bottom: 20px;">
-                            <div class="signature-block">
-                                <div class="signature-line"></div>
-                                <div class="signature-label">Customer Signature</div>
-                            </div>
-                            <div class="signature-block">
-                                <div class="signature-line"></div>
-                                <div class="signature-label">Authorized Signature</div>
-                            </div>
+
+                        <div class="signature-block">
+                            <div class="signature-line"></div>
+                            <div class="signature-label">{{ __('Authorized Signature') }}</div>
                         </div>
-                    @endif
+                    </div>
 
                 </div>{{-- /invoice-wrapper --}}
 
-
-
-                <button class="btn btn-secondary print-btn print_hidden" onclick="print_receipt('print-area')">
-                    <i class="fa fa-print"></i> Print
+                <button class="btn btn-primary print-btn-floating print_hidden" onclick="print_receipt('print-area')">
+                    <i class="fa fa-print mr-1"></i> {{ __('Print Invoice') }}
                 </button>
             </div>
         </div>

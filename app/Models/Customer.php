@@ -24,4 +24,24 @@ class Customer extends Model
     {
         return $this->belongsTo(DiscountGroup::class, 'discount_group_id');
     }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class, 'customer_id');
+    }
+
+    public function deals()
+    {
+        return $this->hasMany(CrmDeal::class, 'customer_id');
+    }
+
+    public function activities()
+    {
+        return $this->hasMany(CrmActivity::class, 'customer_id');
+    }
+
+    public function tickets()
+    {
+        return $this->hasMany(CrmTicket::class, 'customer_id');
+    }
 }

@@ -319,12 +319,12 @@
                                 @endforelse
                             </tbody>
                             <tfoot>
-                                <tr class="text-right header_bg">
-                                    <td colspan="4" class="header_style_left text-white "><strong>{{ __('Total') }}: </strong></td>
-                                    <td> <strong class="text-white ">{{ number_format($total_amt, 2) }} </strong></td>
-                                    <td> <strong class="text-white ">{{ number_format($total_paid, 2) }} </strong></td>
-                                    <td> <strong class="text-white ">{{ number_format($total_due, 2) }} </strong></td>
-                                    <td colspan="2" class="header_style_right"></td>
+                                <tr class="text-right table-footer-row">
+                                    <td colspan="4" class="text-right text-white"><strong>{{ __('Total') }}: </strong></td>
+                                    <td><strong class="total-val">{{ number_format($total_amt, 2) }}</strong></td>
+                                    <td><strong class="total-val">{{ number_format($total_paid, 2) }}</strong></td>
+                                    <td><strong class="total-val text-warning">{{ number_format($total_due, 2) }}</strong></td>
+                                    <td colspan="2"></td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -359,152 +359,7 @@
                             </form>
 
                             {{-- Details Modal --}}
-                            <div class="modal fade" id="detailsModal-{{ $data->id }}" tabindex="-1" role="dialog" aria-labelledby="detailsModalLabel-{{ $data->id }}" aria-hidden="true">
-                                <div class="modal-dialog modal-xl" role="document">
-                                    <div class="modal-content" style="border-radius: 12px; overflow: hidden;">
-                                        <div class="modal-header bg-primary text-white d-flex align-items-center justify-content-between">
-                                            <h5 class="modal-title text-white" id="detailsModalLabel-{{ $data->id }}">
-                                                <i class="feather icon-eye mr-2"></i>{{ __('Purchase Details') }} - {{ $data->purchase_no }}
-                                            </h5>
-                                            <button type="button" class="close text-white close_modal_btn" data-dismiss="modal" aria-label="Close" style="border: none; background: transparent; font-size: 24px; line-height: 1;">
-                                                <span aria-hidden="true">&times;</span>
-                                            </button>
-                                        </div>
-                                        <div class="modal-body text-left">
-                                            <div class="row">
-                                                <!-- Overview -->
-                                                <div class="col-md-6 mb-3">
-                                                    <h6 class="font-weight-bold text-primary border-bottom pb-2 mb-2"><i class="feather icon-info mr-1"></i> {{ __('Overview') }}</h6>
-                                                    <div class="row">
-                                                        <div class="col-6 mb-2">
-                                                            <div class="text-muted small modal-detail-label">{{ __('Purchase No') }}</div>
-                                                            <div class="font-weight-bold text-primary modal-detail-value">{{ $data->purchase_no }}</div>
-                                                        </div>
-                                                        <div class="col-6 mb-2">
-                                                            <div class="text-muted small modal-detail-label">{{ __('Date') }}</div>
-                                                            <div class="font-weight-bold modal-detail-value">{{ $data->date }}</div>
-                                                        </div>
-                                                        <div class="col-6 mb-2">
-                                                            <div class="text-muted small modal-detail-label">{{ __('Supplier') }}</div>
-                                                            <div class="font-weight-bold modal-detail-value">{{ $data->supplier?->name }} ({{ $data->supplier?->phone ?? 'N/A' }})</div>
-                                                        </div>
-                                                        <div class="col-6 mb-2">
-                                                            <div class="text-muted small modal-detail-label">{{ __('Branch') }}</div>
-                                                            <div class="font-weight-bold modal-detail-value">{{ $data->branch?->name ?? 'N/A' }}</div>
-                                                        </div>
-                                                        <div class="col-6 mb-2">
-                                                            <div class="text-muted small modal-detail-label">{{ __('Creator') }}</div>
-                                                            <div class="font-weight-bold modal-detail-value">{{ $data->user?->name ?? 'N/A' }}</div>
-                                                        </div>
-                                                        <div class="col-6 mb-2">
-                                                            <div class="text-muted small modal-detail-label">{{ __('Status') }}</div>
-                                                            <div>
-                                                                @if ($data->status == 2)
-                                                                    <span class="badge badge-danger">{{ __('Returned') }}</span>
-                                                                @elseif ($data->status == 1 || $display_due <= 0)
-                                                                    <span class="badge badge-success">{{ __('Paid') }}</span>
-                                                                @else
-                                                                    <span class="badge badge-warning">{{ __('Due') }}</span>
-                                                                @endif
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Financial Summary -->
-                                                <div class="col-md-6 mb-3">
-                                                    <h6 class="font-weight-bold text-primary border-bottom pb-2 mb-2"><i class="feather icon-credit-card mr-1"></i> {{ __('Financials') }}</h6>
-                                                    <div class="summary-box-modal">
-                                                        <div class="d-flex justify-content-between mb-2">
-                                                            <span class="text-muted small modal-detail-label">{{ __('Sub Total') }}</span>
-                                                            <span class="font-weight-bold modal-detail-value">{{ number_format($data->estimated_amount, 2) }}</span>
-                                                        </div>
-                                                        <div class="d-flex justify-content-between mb-2">
-                                                            <span class="text-muted small modal-detail-label">{{ __('Discount') }} {{ str_contains($data->discount, '%') ? "({$data->discount})" : '' }}</span>
-                                                            <span class="font-weight-bold text-danger">-{{ number_format($data->discount_amount, 2) }}</span>
-                                                        </div>
-                                                        @if ($data->vat_amount > 0)
-                                                            <div class="d-flex justify-content-between mb-2">
-                                                                <span class="text-muted small modal-detail-label">{{ __('VAT') }} {{ str_contains($data->vat, '%') ? "({$data->vat})" : '' }}</span>
-                                                                <span class="font-weight-bold modal-detail-value">+{{ number_format($data->vat_amount, 2) }}</span>
-                                                            </div>
-                                                        @endif
-                                                        <hr class="my-2">
-                                                        <div class="d-flex justify-content-between mb-2">
-                                                            <span class="font-weight-bold text-primary modal-detail-label">{{ __('Grand Total') }}</span>
-                                                            <span class="font-weight-bold text-primary modal-detail-value" style="font-size: 15px;">{{ number_format($display_total, 2) }}</span>
-                                                        </div>
-                                                        <div class="d-flex justify-content-between mb-2">
-                                                            <span class="text-muted small modal-detail-label">{{ __('Total Paid') }}</span>
-                                                            <span class="font-weight-bold text-success">{{ number_format($display_paid, 2) }}</span>
-                                                        </div>
-                                                        <div class="d-flex justify-content-between">
-                                                            <span class="text-muted small modal-detail-label">{{ __('Total Due') }}</span>
-                                                            <span class="font-weight-bold text-danger">{{ number_format($display_due, 2) }}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <!-- Product items table -->
-                                            <h6 class="font-weight-bold text-primary border-bottom pb-2 mb-2"><i class="feather icon-box mr-1"></i> {{ __('Items Purchased') }}</h6>
-                                            <div class="table-responsive mb-3">
-                                                <table class="table table-bordered table-striped table-sm">
-                                                    <thead class="bg-light">
-                                                        <tr>
-                                                            <th>#</th>
-                                                            <th>{{ __('Item Name') }}</th>
-                                                            <th>{{ __('Qty') }}</th>
-                                                            <th>{{ __('Rate') }}</th>
-                                                            <th>{{ __('Subtotal') }}</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        @foreach ($purchase_items as $m_idx => $m_item)
-                                                            @php
-                                                                $product = App\Models\Product::where('id', $m_item->product_id)->with('unit.related_unit')->first();
-                                                                if ($product->unit->related_unit == null) {
-                                                                    $qty_str = $m_item->actual_main . ' ' . $product->unit->name;
-                                                                } else {
-                                                                    $sub_qty = $m_item->actual_sub == null ? 0 : $m_item->actual_sub;
-                                                                    $qty_str = $m_item->actual_main . ' ' . $product->unit->name . ' ' . $sub_qty . ' ' . $product->unit->related_unit->name;
-                                                                }
-                                                            @endphp
-                                                            <tr>
-                                                                <td>{{ $m_idx + 1 }}</td>
-                                                                <td>
-                                                                    <strong>{{ $m_item->product?->name }}</strong>
-                                                                    @if ($m_item->is_return == 1)
-                                                                        <span class="badge badge-danger ml-1">{{ __('Return') }}</span>
-                                                                    @endif
-                                                                    @if ($m_item->product_variation_id != null)
-                                                                        <br><small class="text-muted">Variation: {{ $m_item->product_variation?->size?->size }}-{{ $m_item->product_variation?->color?->color }}</small>
-                                                                    @endif
-                                                                    @if (!empty($m_item->imei))
-                                                                        <br><small class="text-muted">IMEI: {{ str_replace("\n", ", ", $m_item->imei) }}</small>
-                                                                    @endif
-                                                                    @if($m_item->warranty_value)
-                                                                        <br><small class="text-muted">Warranty: {{ $m_item->warranty_value }} {{ $m_item->warranty_unit }}</small>
-                                                                    @endif
-                                                                </td>
-                                                                <td>{{ $qty_str }}</td>
-                                                                <td>{{ number_format($m_item->rate, 2) }}</td>
-                                                                <td>{{ number_format($m_item->subtotal, 2) }}</td>
-                                                            </tr>
-                                                        @endforeach
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button>
-                                            <a href="{{ route('purchase.print', $data->id) }}" class="btn btn-success">
-                                                <i class="feather icon-printer"></i> {{ __('Print') }}
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            @include('backend.pages.purchase.details-modal', ['data' => $data])
                         @endforeach
 
                         {{ $purchases->onEachSide(1)->links() }}

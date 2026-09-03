@@ -464,89 +464,85 @@ class ReportController extends Controller
 
     public function daily(Request $request)
     {
-        if ($request->all() != NULL) {
-            $data['sdate'] = Carbon::createFromDate($request->start_date)->toDateString();
-            $ssdate = Carbon::createFromDate('2023-09-01')->toDateString();
-            $sdate = Carbon::createFromDate($request->start_date)->toDateString();
-            $data['bankAcc'] = BankAccount::where('status', 1)->orderBy('id', 'asc')->first();
+        $sdate = $request->filled('start_date') ? Carbon::parse($request->start_date)->toDateString() : Carbon::today()->toDateString();
+        $data['sdate'] = $sdate;
+        $ssdate = Carbon::createFromDate('2023-09-01')->toDateString();
+        $data['bankAcc'] = BankAccount::where('status', 1)->orderBy('id', 'asc')->first();
 
-            $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', null);
+        $userBranchId = auth()->user()->branch_id;
+        $filterBranchId = session('branch_filter_id', null);
 
-            if ($userBranchId == 1) {
-                if ($filterBranchId) {
-                    $data['invoices'] = Invoice::filterByFakeSale(Invoice::with('invoiceItems')->where('branch_id', $filterBranchId)->where(function($q) use ($sdate) {
-                        $q->where('date', $sdate)
-                          ->orWhereHas('invoiceItems', fn($iq) => $iq->where('date', $sdate))
-                          ->orWhereHas('bankTransactions', fn($bq) => $bq->where('date', $sdate));
-                    })->get());
-                    $data['bankTrans'] = BankTransaction::filterByFakeSale(BankTransaction::where('date', $sdate)->where('branch_id', $filterBranchId)->where('pay_type', 'duepay'));
-                    $data['bankTransdue'] = BankTransaction::getFakeSum(BankTransaction::where('date', $sdate)->where('branch_id', $filterBranchId)->where('pay_type', 'duepay'), 'amount');
-                    $previous_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $filterBranchId), 'inv_subtotal') - ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
-                    $today_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::where('date', $sdate)->where('branch_id', $filterBranchId), 'inv_subtotal') - ReturnItem::where('branch_id', $filterBranchId)->where('date', $sdate)->sum('subtotal'));
-                    $privious_sale = ($previous_total_sale - $today_total_sale);
-                    $today_sale_amount = $today_total_sale;
-                    $total_expense = Expense::where('date', $sdate)->where('branch_id', $filterBranchId)->get();
-                } else {
-                    $data['invoices'] = Invoice::filterByFakeSale(Invoice::with('invoiceItems')->where(function($q) use ($sdate) {
-                        $q->where('date', $sdate)
-                          ->orWhereHas('invoiceItems', fn($iq) => $iq->where('date', $sdate))
-                          ->orWhereHas('bankTransactions', fn($bq) => $bq->where('date', $sdate));
-                    })->get());
-                    $data['bankTrans'] = BankTransaction::filterByFakeSale(BankTransaction::where('date', $sdate)->where('pay_type', 'duepay'));
-                    $data['bankTransdue'] = BankTransaction::getFakeSum(BankTransaction::where('date', $sdate)->where('pay_type', 'duepay'), 'amount');
-                    $previous_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', [$ssdate, $sdate]), 'inv_subtotal') - ReturnItem::whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
-                    $today_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::where('date', $sdate), 'inv_subtotal') - ReturnItem::where('date', $sdate)->sum('subtotal'));
-                    $privious_sale = ($previous_total_sale - $today_total_sale);
-                    $today_sale_amount = $today_total_sale;
-                    $total_expense = Expense::where('date', $sdate)->get();
-                }
-            } else {
-                $invoiceQuery = Invoice::with('invoiceItems')->where('branch_id', $userBranchId)->where(function($q) use ($sdate) {
+        if ($userBranchId == 1) {
+            if ($filterBranchId) {
+                $data['invoices'] = Invoice::filterByFakeSale(Invoice::with('invoiceItems')->where('branch_id', $filterBranchId)->where(function($q) use ($sdate) {
                     $q->where('date', $sdate)
                       ->orWhereHas('invoiceItems', fn($iq) => $iq->where('date', $sdate))
                       ->orWhereHas('bankTransactions', fn($bq) => $bq->where('date', $sdate));
-                });
-                if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                    $invoiceQuery->where('branch_id', auth()->user()->branch_id);
-                }
-                $data['invoices'] = Invoice::filterByFakeSale($invoiceQuery->get());
-
-                $bankTransQuery = BankTransaction::where('date', $sdate)->where('branch_id', $userBranchId)->where('pay_type', 'duepay');
-                if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                    $bankTransQuery->where('branch_id', auth()->user()->branch_id);
-                }
-                $data['bankTrans'] = BankTransaction::filterByFakeSale($bankTransQuery);
-
-                $bankTransDueQuery = BankTransaction::where('date', $sdate)->where('branch_id', $userBranchId)->where('pay_type', 'duepay');
-                if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                    $bankTransDueQuery->where('branch_id', auth()->user()->branch_id);
-                }
-                $data['bankTransdue'] = BankTransaction::getFakeSum($bankTransDueQuery, 'amount');
-
-                $prevSaleQuery = InvoiceItem::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $userBranchId);
-                if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                    $prevSaleQuery->where('branch_id', auth()->user()->branch_id);
-                }
-                $previous_total_sale = max(0, InvoiceItem::getFakeSum($prevSaleQuery, 'inv_subtotal') - ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
-
-                $todayTotalSaleQuery = InvoiceItem::where('date', $sdate)->where('branch_id', $userBranchId);
-                if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                    $todayTotalSaleQuery->where('branch_id', auth()->user()->branch_id);
-                }
-                $today_total_sale = max(0, InvoiceItem::getFakeSum($todayTotalSaleQuery, 'inv_subtotal') - ReturnItem::where('branch_id', $userBranchId)->where('date', $sdate)->sum('subtotal'));
-
+                })->get());
+                $data['bankTrans'] = BankTransaction::filterByFakeSale(BankTransaction::where('date', $sdate)->where('branch_id', $filterBranchId)->where('pay_type', 'duepay'));
+                $data['bankTransdue'] = BankTransaction::getFakeSum(BankTransaction::where('date', $sdate)->where('branch_id', $filterBranchId)->where('pay_type', 'duepay'), 'amount');
+                $previous_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $filterBranchId), 'inv_subtotal') - ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
+                $today_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::where('date', $sdate)->where('branch_id', $filterBranchId), 'inv_subtotal') - ReturnItem::where('branch_id', $filterBranchId)->where('date', $sdate)->sum('subtotal'));
                 $privious_sale = ($previous_total_sale - $today_total_sale);
-
                 $today_sale_amount = $today_total_sale;
-
-                $total_expense = Expense::where('date', $sdate)->where('branch_id', $userBranchId)->get();
+                $total_expense = Expense::where('date', $sdate)->where('branch_id', $filterBranchId)->get();
+            } else {
+                $data['invoices'] = Invoice::filterByFakeSale(Invoice::with('invoiceItems')->where(function($q) use ($sdate) {
+                    $q->where('date', $sdate)
+                      ->orWhereHas('invoiceItems', fn($iq) => $iq->where('date', $sdate))
+                      ->orWhereHas('bankTransactions', fn($bq) => $bq->where('date', $sdate));
+                })->get());
+                $data['bankTrans'] = BankTransaction::filterByFakeSale(BankTransaction::where('date', $sdate)->where('pay_type', 'duepay'));
+                $data['bankTransdue'] = BankTransaction::getFakeSum(BankTransaction::where('date', $sdate)->where('pay_type', 'duepay'), 'amount');
+                $previous_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', [$ssdate, $sdate]), 'inv_subtotal') - ReturnItem::whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
+                $today_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::where('date', $sdate), 'inv_subtotal') - ReturnItem::where('date', $sdate)->sum('subtotal'));
+                $privious_sale = ($previous_total_sale - $today_total_sale);
+                $today_sale_amount = $today_total_sale;
+                $total_expense = Expense::where('date', $sdate)->get();
             }
-
-            return view('backend.pages.report.daily', $data, compact('today_sale_amount', 'total_expense', 'privious_sale', 'previous_total_sale'));
         } else {
-            return view('backend.pages.report.daily');
+            $invoiceQuery = Invoice::with('invoiceItems')->where('branch_id', $userBranchId)->where(function($q) use ($sdate) {
+                $q->where('date', $sdate)
+                  ->orWhereHas('invoiceItems', fn($iq) => $iq->where('date', $sdate))
+                  ->orWhereHas('bankTransactions', fn($bq) => $bq->where('date', $sdate));
+            });
+            if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
+                $invoiceQuery->where('branch_id', auth()->user()->branch_id);
+            }
+            $data['invoices'] = Invoice::filterByFakeSale($invoiceQuery->get());
+
+            $bankTransQuery = BankTransaction::where('date', $sdate)->where('branch_id', $userBranchId)->where('pay_type', 'duepay');
+            if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
+                $bankTransQuery->where('branch_id', auth()->user()->branch_id);
+            }
+            $data['bankTrans'] = BankTransaction::filterByFakeSale($bankTransQuery);
+
+            $bankTransDueQuery = BankTransaction::where('date', $sdate)->where('branch_id', $userBranchId)->where('pay_type', 'duepay');
+            if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
+                $bankTransDueQuery->where('branch_id', auth()->user()->branch_id);
+            }
+            $data['bankTransdue'] = BankTransaction::getFakeSum($bankTransDueQuery, 'amount');
+
+            $prevSaleQuery = InvoiceItem::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $userBranchId);
+            if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
+                $prevSaleQuery->where('branch_id', auth()->user()->branch_id);
+            }
+            $previous_total_sale = max(0, InvoiceItem::getFakeSum($prevSaleQuery, 'inv_subtotal') - ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
+
+            $todayTotalSaleQuery = InvoiceItem::where('date', $sdate)->where('branch_id', $userBranchId);
+            if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
+                $todayTotalSaleQuery->where('branch_id', auth()->user()->branch_id);
+            }
+            $today_total_sale = max(0, InvoiceItem::getFakeSum($todayTotalSaleQuery, 'inv_subtotal') - ReturnItem::where('branch_id', $userBranchId)->where('date', $sdate)->sum('subtotal'));
+
+            $privious_sale = ($previous_total_sale - $today_total_sale);
+
+            $today_sale_amount = $today_total_sale;
+
+            $total_expense = Expense::where('date', $sdate)->where('branch_id', $userBranchId)->get();
         }
+
+        return view('backend.pages.report.daily', $data, compact('today_sale_amount', 'total_expense', 'privious_sale', 'previous_total_sale'));
     }
 
 
@@ -747,93 +743,90 @@ class ReportController extends Controller
         $data['categories'] = Category::orderBy('created_at', 'DESC')->get();
         $data['subCategories'] = $request->category_id ? SubCategory::where('category_id', $request->category_id)->orderBy('name', 'asc')->get() : SubCategory::orderBy('name', 'asc')->get();
 
-        if ($request->filled('start_date') && $request->filled('end_date')) {
+        $data['sdate'] = $request->filled('start_date') ? Carbon::parse($request->start_date)->toDateString() : Carbon::now()->startOfMonth()->toDateString();
+        $data['edate'] = $request->filled('end_date') ? Carbon::parse($request->end_date)->toDateString() : Carbon::now()->toDateString();
 
-            $data['sdate'] = Carbon::parse($request->start_date)->toDateString();
-            $data['edate'] = Carbon::parse($request->end_date)->toDateString();
+        $sdate = $data['sdate'];
+        $edate = $data['edate'];
 
-            $sdate = $data['sdate'];
-            $edate = $data['edate'];
+        // Branch Logic
+        if ($userBranchId == 1) {
+            $branchId = $filterBranchId;
+        } else {
+            $branchId = $userBranchId;
+        }
 
-            // Branch Logic
-            if ($userBranchId == 1) {
-                $branchId = $filterBranchId;
-            } else {
-                $branchId = $userBranchId;
+        // Product + Category filter by branch
+        if ($branchId) {
+            $productIds = BranchProduct::where('branch_id', $branchId)->pluck('product_id');
+            $categoryIds = BranchCategory::where('branch_id', $branchId)->pluck('category_id');
+
+            $data['products'] = Product::whereIn('id', $productIds)->latest()->get();
+            $data['categories'] = Category::whereIn('id', $categoryIds)->latest()->get();
+        }
+
+        // Main Query (IMPORTANT FIX)
+        $invoiceQuery = Invoice::with(['invoiceItems' => function ($q) use ($request, $sdate, $edate) {
+
+            $q->whereBetween('date', [$sdate, $edate]);
+
+            // Product filter
+            if ($request->filled('product_id')) {
+                $q->where('product_id', $request->product_id);
             }
 
-            // Product + Category filter by branch
-            if ($branchId) {
-                $productIds = BranchProduct::where('branch_id', $branchId)->pluck('product_id');
-                $categoryIds = BranchCategory::where('branch_id', $branchId)->pluck('category_id');
-
-                $data['products'] = Product::whereIn('id', $productIds)->latest()->get();
-                $data['categories'] = Category::whereIn('id', $categoryIds)->latest()->get();
-            }
-
-            // Main Query (IMPORTANT FIX)
-            $invoiceQuery = Invoice::with(['invoiceItems' => function ($q) use ($request, $sdate, $edate) {
-
-                $q->whereBetween('date', [$sdate, $edate]);
-
-                // Product filter
-                if ($request->filled('product_id')) {
-                    $q->where('product_id', $request->product_id);
-                }
-
-                // Category filter
-                if ($request->filled('category_id')) {
-                    $q->whereHas('product', function ($sub) use ($request) {
-                        $sub->where('category_id', $request->category_id);
-                    });
-                }
-
-                // Sub Category filter
-                if ($request->filled('sub_category_id')) {
-                    $q->whereHas('product', function ($sub) use ($request) {
-                        $sub->where('sub_category_id', $request->sub_category_id);
-                    });
-                }
-            }, 'invoiceItems.product.unit.related_unit'])
-                ->where(function($mainQ) use ($sdate, $edate) {
-                    $mainQ->whereBetween('date', [$sdate, $edate])
-                          ->orWhereHas('invoiceItems', fn($iq) => $iq->whereBetween('date', [$sdate, $edate]));
+            // Category filter
+            if ($request->filled('category_id')) {
+                $q->whereHas('product', function ($sub) use ($request) {
+                    $sub->where('category_id', $request->category_id);
                 });
-
-            // Add role-based filter to match InvoiceController
-            if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                $invoiceQuery->where('branch_id', auth()->user()->branch_id);
             }
 
-            // Branch condition
-            if ($branchId) {
-                $invoiceQuery->where('branch_id', $branchId);
+            // Sub Category filter
+            if ($request->filled('sub_category_id')) {
+                $q->whereHas('product', function ($sub) use ($request) {
+                    $sub->where('sub_category_id', $request->sub_category_id);
+                });
             }
-
-            // Filter only invoices that have matching items
-            $invoiceQuery->whereHas('invoiceItems', function ($q) use ($request, $sdate, $edate) {
-                $q->whereBetween('date', [$sdate, $edate]);
-
-                if ($request->filled('product_id')) {
-                    $q->where('product_id', $request->product_id);
-                }
-
-                if ($request->filled('category_id')) {
-                    $q->whereHas('product', function ($sub) use ($request) {
-                        $sub->where('category_id', $request->category_id);
-                    });
-                }
-
-                if ($request->filled('sub_category_id')) {
-                    $q->whereHas('product', function ($sub) use ($request) {
-                        $sub->where('sub_category_id', $request->sub_category_id);
-                    });
-                }
+        }, 'invoiceItems.product.unit.related_unit'])
+            ->where(function($mainQ) use ($sdate, $edate) {
+                $mainQ->whereBetween('date', [$sdate, $edate])
+                      ->orWhereHas('invoiceItems', fn($iq) => $iq->whereBetween('date', [$sdate, $edate]));
             });
 
-            $data['invoiceItem'] = Invoice::filterByFakeSale($invoiceQuery);
-            $data['total_return_amount'] = ReturnItem::whereBetween('date', [$sdate, $edate])->when($branchId, fn($q) => $q->where('branch_id', $branchId))->sum('subtotal');
+        // Add role-based filter to match InvoiceController
+        if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
+            $invoiceQuery->where('branch_id', auth()->user()->branch_id);
         }
+
+        // Branch condition
+        if ($branchId) {
+            $invoiceQuery->where('branch_id', $branchId);
+        }
+
+        // Filter only invoices that have matching items
+        $invoiceQuery->whereHas('invoiceItems', function ($q) use ($request, $sdate, $edate) {
+            $q->whereBetween('date', [$sdate, $edate]);
+
+            if ($request->filled('product_id')) {
+                $q->where('product_id', $request->product_id);
+            }
+
+            if ($request->filled('category_id')) {
+                $q->whereHas('product', function ($sub) use ($request) {
+                    $sub->where('category_id', $request->category_id);
+                });
+            }
+
+            if ($request->filled('sub_category_id')) {
+                $q->whereHas('product', function ($sub) use ($request) {
+                    $sub->where('sub_category_id', $request->sub_category_id);
+                });
+            }
+        });
+
+        $data['invoiceItem'] = Invoice::filterByFakeSale($invoiceQuery);
+        $data['total_return_amount'] = ReturnItem::whereBetween('date', [$sdate, $edate])->when($branchId, fn($q) => $q->where('branch_id', $branchId))->sum('subtotal');
 
         return view('backend.pages.report.sale', $data);
     }
@@ -862,110 +855,107 @@ class ReportController extends Controller
             $data['categories'] = Category::whereIn('id', $categoryIds)->latest()->get();
         }
 
-        if ($request->all() != null) {
+        $data['sdate'] = $request->filled('start_date') ? Carbon::parse($request->start_date)->toDateString() : Carbon::now()->startOfMonth()->toDateString();
+        $data['edate'] = $request->filled('end_date') ? Carbon::parse($request->end_date)->toDateString() : Carbon::now()->toDateString();
 
-            $data['sdate'] = Carbon::parse($request->start_date)->toDateString();
-            $data['edate'] = Carbon::parse($request->end_date)->toDateString();
+        $sdate = $data['sdate'];
+        $edate = $data['edate'];
 
-            $sdate = $data['sdate'];
-            $edate = $data['edate'];
+        $invoiceItemQuery = InvoiceItem::with(['invoice', 'product'])
+            ->whereBetween('date', [$sdate, $edate])
+            ->whereHas('invoice', function ($q) use ($userBranchId, $filterBranchId) {
+                // Add role-based filter to match InvoiceController
+                if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
+                    $q->where('branch_id', auth()->user()->branch_id);
+                }
 
-            $invoiceItemQuery = InvoiceItem::with(['invoice', 'product'])
-                ->whereBetween('date', [$sdate, $edate])
-                ->whereHas('invoice', function ($q) use ($userBranchId, $filterBranchId) {
-                    // Add role-based filter to match InvoiceController
-                    if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                        $q->where('branch_id', auth()->user()->branch_id);
+                if ($userBranchId == 1) {
+                    if ($filterBranchId) {
+                        $q->where('branch_id', $filterBranchId);
                     }
+                } else {
+                    $q->where('branch_id', $userBranchId);
+                }
+            });
 
-                    if ($userBranchId == 1) {
-                        if ($filterBranchId) {
-                            $q->where('branch_id', $filterBranchId);
-                        }
-                    } else {
-                        $q->where('branch_id', $userBranchId);
-                    }
-                });
-
-            // Barcode / Product Keyword filter
-            if (!empty($request->barcode)) {
-                $barcode = trim($request->barcode);
-                $invoiceItemQuery->whereHas('product', function ($q) use ($barcode) {
-                    $q->where('barcode', $barcode)
-                      ->orWhere('barcode', 'like', "%{$barcode}%")
-                      ->orWhere('name', 'like', "%{$barcode}%")
-                      ->orWhereHas('product_variations', function($vq) use ($barcode) {
-                          $vq->where('barcode', 'like', "%{$barcode}%");
-                      });
-                });
-            }
-
-            // Product filter
-            if (!empty($request->product_id)) {
-                $invoiceItemQuery->where('product_id', $request->product_id);
-            }
-
-            // Category filter
-            if (!empty($request->category_id)) {
-                $invoiceItemQuery->whereHas('product', function ($q) use ($request) {
-                    $q->where('category_id', $request->category_id);
-                });
-            }
-
-            // Sub Category filter
-            if (!empty($request->sub_category_id)) {
-                $invoiceItemQuery->whereHas('product', function ($q) use ($request) {
-                    $q->where('sub_category_id', $request->sub_category_id);
-                });
-            }
-
-            $data['invoiceItem'] = InvoiceItem::filterByFakeSale($invoiceItemQuery);
-
-            $returnItemQuery = ReturnItem::with(['invoice', 'product.category', 'product.unit.related_unit', 'return'])
-                ->whereBetween('date', [$sdate, $edate])
-                ->where(function ($q) use ($userBranchId, $filterBranchId) {
-                    if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                        $q->where('branch_id', auth()->user()->branch_id);
-                    }
-                    if ($userBranchId == 1) {
-                        if ($filterBranchId) {
-                            $q->where('branch_id', $filterBranchId);
-                        }
-                    } else {
-                        $q->where('branch_id', $userBranchId);
-                    }
-                });
-
-            if (!empty($request->barcode)) {
-                $barcode = trim($request->barcode);
-                $returnItemQuery->whereHas('product', function ($q) use ($barcode) {
-                    $q->where('barcode', $barcode)
-                      ->orWhere('barcode', 'like', "%{$barcode}%")
-                      ->orWhere('name', 'like', "%{$barcode}%")
-                      ->orWhereHas('product_variations', function($vq) use ($barcode) {
-                          $vq->where('barcode', 'like', "%{$barcode}%");
-                      });
-                });
-            }
-
-            if (!empty($request->product_id)) {
-                $returnItemQuery->where('product_id', $request->product_id);
-            }
-
-            if (!empty($request->category_id)) {
-                $returnItemQuery->whereHas('product', function ($q) use ($request) {
-                    $q->where('category_id', $request->category_id);
-                });
-            }
-
-            if (!empty($request->sub_category_id)) {
-                $returnItemQuery->whereHas('product', function ($q) use ($request) {
-                    $q->where('sub_category_id', $request->sub_category_id);
-                });
-            }
-
-            $data['returnItems'] = ReturnItem::filterByFakeSale($returnItemQuery);
+        // Barcode / Product Keyword filter
+        if (!empty($request->barcode)) {
+            $barcode = trim($request->barcode);
+            $invoiceItemQuery->whereHas('product', function ($q) use ($barcode) {
+                $q->where('barcode', $barcode)
+                  ->orWhere('barcode', 'like', "%{$barcode}%")
+                  ->orWhere('name', 'like', "%{$barcode}%")
+                  ->orWhereHas('product_variations', function($vq) use ($barcode) {
+                      $vq->where('barcode', 'like', "%{$barcode}%");
+                  });
+            });
         }
+
+        // Product filter
+        if (!empty($request->product_id)) {
+            $invoiceItemQuery->where('product_id', $request->product_id);
+        }
+
+        // Category filter
+        if (!empty($request->category_id)) {
+            $invoiceItemQuery->whereHas('product', function ($q) use ($request) {
+                $q->where('category_id', $request->category_id);
+            });
+        }
+
+        // Sub Category filter
+        if (!empty($request->sub_category_id)) {
+            $invoiceItemQuery->whereHas('product', function ($q) use ($request) {
+                $q->where('sub_category_id', $request->sub_category_id);
+            });
+        }
+
+        $data['invoiceItem'] = InvoiceItem::filterByFakeSale($invoiceItemQuery);
+
+        $returnItemQuery = ReturnItem::with(['invoice', 'product.category', 'product.unit.related_unit', 'return'])
+            ->whereBetween('date', [$sdate, $edate])
+            ->where(function ($q) use ($userBranchId, $filterBranchId) {
+                if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
+                    $q->where('branch_id', auth()->user()->branch_id);
+                }
+                if ($userBranchId == 1) {
+                    if ($filterBranchId) {
+                        $q->where('branch_id', $filterBranchId);
+                    }
+                } else {
+                    $q->where('branch_id', $userBranchId);
+                }
+            });
+
+        if (!empty($request->barcode)) {
+            $barcode = trim($request->barcode);
+            $returnItemQuery->whereHas('product', function ($q) use ($barcode) {
+                $q->where('barcode', $barcode)
+                  ->orWhere('barcode', 'like', "%{$barcode}%")
+                  ->orWhere('name', 'like', "%{$barcode}%")
+                  ->orWhereHas('product_variations', function($vq) use ($barcode) {
+                      $vq->where('barcode', 'like', "%{$barcode}%");
+                  });
+            });
+        }
+
+        if (!empty($request->product_id)) {
+            $returnItemQuery->where('product_id', $request->product_id);
+        }
+
+        if (!empty($request->category_id)) {
+            $returnItemQuery->whereHas('product', function ($q) use ($request) {
+                $q->where('category_id', $request->category_id);
+            });
+        }
+
+        if (!empty($request->sub_category_id)) {
+            $returnItemQuery->whereHas('product', function ($q) use ($request) {
+                $q->where('sub_category_id', $request->sub_category_id);
+            });
+        }
+
+        $data['returnItems'] = ReturnItem::filterByFakeSale($returnItemQuery);
 
         return view('backend.pages.report.item_sale', $data);
     }

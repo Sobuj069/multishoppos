@@ -227,39 +227,18 @@
     }
 </style>
 
-<!-- Desktop Footer -->
+<!-- Desktop Simple Minimal Footer -->
 <footer class="app-desktop-footer">
-    <!-- Left: Brand & Status -->
-    <div class="footer-side-section" style="justify-content: flex-start; gap: 12px;">
-        <div class="footer-status-pill">
-            <span class="footer-pulse-dot"></span>
-            <span>{{ __('Cloud Active') }}</span>
-        </div>
-        <span class="font-bold text-slate-800 dark:text-white" style="font-size: 0.82rem;">{{ get_setting('com_name') ?: config('app.name', 'MultiShop POS') }}</span>
-        <span style="opacity: 0.3;">|</span>
-        <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">{{ __('Enterprise v3.2') }}</span>
-    </div>
-
-    <!-- Center: Copyright & Brand Credential (PERFECTLY CENTERED) -->
-    <div class="footer-center-section">
-        <p class="font-semibold text-xs text-slate-500 dark:text-slate-400 m-0" style="letter-spacing: 0.2px;">
-            © {{ date('Y') }} <span class="text-indigo-600 dark:text-indigo-400 font-bold">{{ get_setting('com_name') ?: config('app.name', 'MultiShop POS') }}</span>. {{ __('All Rights Reserved.') }}
+    <div class="d-flex justify-content-between align-items-center w-100" style="width: 100%;">
+        <p class="m-0 text-muted" style="font-size: 13px; font-weight: 500;">
+            © {{ date('Y') }} <strong class="text-dark">{{ get_setting('com_name') ?: config('app.name', 'MultiShop POS') }}</strong>. {{ __('All Rights Reserved.') }}
         </p>
-    </div>
-
-    <!-- Right: Security Badge & Telemetry -->
-    <div class="footer-side-section" style="justify-content: flex-end; gap: 10px;">
-        <div class="footer-badge-tag">
-            <i class="fas fa-lock text-emerald-500"></i>
-            <span>{{ __('256-Bit SSL') }}</span>
+        <div class="d-flex align-items-center" style="gap: 12px;">
+            <span class="text-muted font-monospace" style="font-size: 12px;">{{ get_setting('com_name') ?: 'MultiShop' }} v3.4</span>
+            <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'});" class="footer-scroll-top" title="{{ __('Scroll to Top') }}">
+                <i class="fas fa-arrow-up" style="font-size: 11px;"></i>
+            </button>
         </div>
-        <div class="footer-badge-tag">
-            <i class="fas fa-bolt text-amber-500"></i>
-            <span>{{ __('< 25ms Sync') }}</span>
-        </div>
-        <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'});" class="footer-scroll-top" title="{{ __('Scroll to Top') }}">
-            <i class="fas fa-arrow-up text-xs"></i>
-        </button>
     </div>
 </footer>
 

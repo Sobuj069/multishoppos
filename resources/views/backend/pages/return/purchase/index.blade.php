@@ -1,53 +1,142 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Return'))
 @section('page-title', __('Return Purchase List'))
-{{-- @if (check_permission('product.create'))
-    @section('action-button')
-        <a href="#" data-toggle="modal" data-target="#addModal" class="btn btn-primary-rgba">
-            <i class="mr-2 feather icon-plus"></i>
-            Search Return
-        </a>
-    @endsection
-@endif --}}
+
 @push('css')
 <style>
-    @media print {
-        @page {
-        size: auto;
-        }
-
-        body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            font-family: Roboto,sans-serif;
-        }
-
-        .print_area {
-            position: absolute;
-            top: 0;
-            width: 100%;
-        }
-
-        .print_area * {
-            visibility: visible !important;
-        }
+    .filter-card {
+        background: #ffffff;
+        border: 1.5px solid #94a3b8;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+        margin-bottom: 20px;
+        padding: 18px;
+    }
+    .dark-theme .filter-card {
+        background: #130f2e;
+        border-color: #334155;
+    }
+    .list-table-card {
+        background: #ffffff;
+        border: 1.5px solid #94a3b8;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+        overflow: hidden;
+        margin-bottom: 50px;
+    }
+    .dark-theme .list-table-card {
+        background: #130f2e;
+        border-color: #334155;
+    }
+    .modern-table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        border: 1.5px solid #64748b !important;
+    }
+    .modern-table thead th {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        font-weight: 800 !important;
+        font-size: 12px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        border: 1px solid #334155 !important;
+        padding: 11px 8px !important;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+    .modern-table tbody td {
+        border: 1px solid #cbd5e1 !important;
+        vertical-align: middle !important;
+        padding: 9px 8px !important;
+        font-size: 13px !important;
+    }
+    .dark-theme .modern-table tbody td {
+        border: 1px solid #334155 !important;
+        color: #e2e8f0 !important;
+    }
+    .modern-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+    .dark-theme .modern-table tbody tr:hover {
+        background-color: #1e293b;
+    }
+    .table-footer-row {
+        background: #0f172a !important;
+        color: #ffffff !important;
+    }
+    .table-footer-row td {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        border: 1px solid #334155 !important;
+        font-size: 15px !important;
+        font-weight: 800 !important;
+        padding: 12px 10px !important;
+    }
+    .table-footer-row .total-val {
+        color: #10b981 !important;
+        font-size: 18px !important;
+    }
+    .btn-filter-action {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        font-weight: 700;
+        border-radius: 8px;
+        padding: 8px 18px;
+        border: 1px solid #334155;
+        transition: all 0.2s ease;
+    }
+    .btn-filter-action:hover {
+        background: #1e293b !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+    }
+    .btn-reset-action {
+        background: #ef4444 !important;
+        color: #ffffff !important;
+        font-weight: 700;
+        border-radius: 8px;
+        padding: 8px 18px;
+        border: 1px solid #dc2626;
+        transition: all 0.2s ease;
+    }
+    .btn-reset-action:hover {
+        background: #dc2626 !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+    }
+    .btn-print-action {
+        background: #334155 !important;
+        color: #ffffff !important;
+        font-weight: 700;
+        border-radius: 8px;
+        padding: 8px 20px;
+        border: 1px solid #475569;
+        transition: all 0.2s ease;
+    }
+    .btn-print-action:hover {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
     }
 </style>
 @endpush
+
 @section('content')
     <div class="row">
         <div class="col-lg-12">
-            <div class="card card-body card_style mb-2" style="margin-top: -3px" id="h-hide">
+            {{-- Filter Card --}}
+            <div class="filter-card" id="h-hide">
                 <form action="{{ url('rtnPurchase')}}">
                     <div class="form-row">
                         <div class="form-group col-md-3">
-                            <input type="text" name="barcode" class="form-control barcode-filter-input" data-barcode-input
-                                placeholder="{{ __('Scan Barcode / Purchase / Product') }}" value="{{ $barcode ?? '' }}">
+                            <label class="font-weight-bold mb-1" style="font-size: 12.5px;">{{ __('Barcode / Product / Purchase') }}</label>
+                            <input type="text" name="barcode" class="form-control barcode-filter-input font-weight-bold" data-barcode-input
+                                placeholder="{{ __('Scan Barcode / Purchase / Product') }}" value="{{ $barcode ?? '' }}" style="border-radius: 8px; border: 1.5px solid #94a3b8;">
                         </div>
                         <div class="form-group col-md-3">
-                            <select class="select2" name="supplier_id">
+                            <label class="font-weight-bold mb-1" style="font-size: 12.5px;">{{ __('Supplier') }}</label>
+                            <select class="select2 form-control" name="supplier_id" style="width: 100%;">
                                 <option selected value="">{{ __('Select Supplier') }}</option>
                                 @foreach ($suppliers as $supplier)
                                     <option value="{{ $supplier->id }}" {{ ($supplier->id == ($supplier_id ?? '')) ? 'selected' : '' }}>{{ $supplier->name }}</option>
@@ -55,39 +144,45 @@
                             </select>
                         </div>
                         <div class="form-group col-md-3">
-                            <input type="date" name="startDate" class="form-control" value="{{ $startDate ?? '' }}">
+                            <label class="font-weight-bold mb-1" style="font-size: 12.5px;">{{ __('Start Date') }}</label>
+                            <input type="date" name="startDate" class="form-control font-weight-bold" value="{{ $startDate ?? '' }}" style="border-radius: 8px; border: 1.5px solid #94a3b8;">
                         </div>
                         <div class="form-group col-md-3">
-                            <input type="date" name="endDate" class="form-control" value="{{ $endDate ?? '' }}">
+                            <label class="font-weight-bold mb-1" style="font-size: 12.5px;">{{ __('End Date') }}</label>
+                            <input type="date" name="endDate" class="form-control font-weight-bold" value="{{ $endDate ?? '' }}" style="border-radius: 8px; border: 1.5px solid #94a3b8;">
                         </div>
                     </div>
-                    <div class="form-row mt-2">
-                        <div class="form-group col-12">
-                            <button class="btn add_list_btn" type="submit">
-                                    <i class="fa fa-sliders"></i> {{ __('Filter') }}
+                    <div class="d-flex align-items-center justify-content-between mt-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-filter-action" type="submit">
+                                <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
                             </button>
-                            <a href="{{ url('rtnPurchase') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
-                            <a href="" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>
+                            <a href="{{ url('rtnPurchase') }}" class="btn btn-reset-action ml-2">{{ __('Reset') }}</a>
                         </div>
+                        <a href="javascript:void(0)" class="btn btn-print-action" onclick="window.print()">
+                            <i class="feather icon-printer mr-1"></i> {{ __('Print') }}
+                        </a>
                     </div>
                 </form>
             </div>
-            <div class="card m-b-30 card_style">
-                <div class="card-body">
+
+            {{-- Table Card --}}
+            <div class="list-table-card">
+                <div class="p-3">
                     <div class="table-responsive">
-                        <table id="datatable-buttons" class="table table-striped">
-                            <thead class="header_bg">
+                        <table id="datatable-buttons" class="table modern-table table-striped text-center">
+                            <thead>
                                 <tr>
-                                    <th class="header_style_left">{{ __('#SL') }}</th>
-                                    <th>{{ __('Date') }}</th>
-                                    <th>{{ __('Purchase No') }}</th>
-                                    <th>{{ __('Branch') }}</th>
-                                    <th>{{ __('Product') }}</th>
-                                    <th>{{ __('Qty') }}</th>
-                                    <th>{{ __('Return By') }}</th>
-                                    <th>{{ __('Supplier') }}</th>
-                                    <th>{{ __('Price') }}</th>
-                                    <th class="header_style_right">{{ __('Action') }}</th>
+                                    <th width="4%">{{ __('#SL') }}</th>
+                                    <th width="10%">{{ __('Date') }}</th>
+                                    <th width="12%">{{ __('Purchase No') }}</th>
+                                    <th width="10%">{{ __('Branch') }}</th>
+                                    <th class="text-left" width="22%">{{ __('Product') }}</th>
+                                    <th width="12%">{{ __('Qty') }}</th>
+                                    <th width="10%">{{ __('Return By') }}</th>
+                                    <th width="10%">{{ __('Supplier') }}</th>
+                                    <th width="10%">{{ __('Price') }}</th>
+                                    <th width="5%">{{ __('Action') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -97,52 +192,52 @@
                                 @forelse ($returns as $key=> $item)
                                     @php
                                         $returnItems= App\Models\ReturnPurchaseItem::where('rtnPurchase_id',$item->id)->get();
-                                        // $product = App\Models\Product::where('id',$item->product_id)->first();
                                         $total_amt += $item->total_return;
                                     @endphp
                                     <tr>
-                                        <td class="table_data_style_left">{{ $key+1 }}</td>
-                                        <td>{{ date('Y-m-d',strtotime($item->date))  }}</td>
-                                        <td>{{ $item->purchase?->purchase_no ?? 'Deleted' }}</td>
+                                        <td><strong>{{ $key+1 }}</strong></td>
+                                        <td>{{ date('Y-m-d', strtotime($item->date)) }}</td>
+                                        <td><strong>{{ $item->purchase?->purchase_no ?? 'Deleted' }}</strong></td>
                                         <td>{{ $item->branch?->name }}</td>
-                                        <td>
+                                        <td class="text-left">
                                             @foreach ($returnItems as $rtn)
-                                                <ul>
-                                                    <li>{{ $rtn->product?->name }} @if($rtn->product_variation_id != null) ({{ $rtn->product_variation?->size?->size}} - {{ $rtn->product_variation?->color?->color}}) @endif</li>
-                                                </ul>
+                                                <div class="font-weight-bold text-dark">{{ $rtn->product?->name }}</div>
+                                                @if($rtn->product_variation_id != null)
+                                                    <span class="badge badge-light border text-muted" style="font-size: 11px;">
+                                                        {{ $rtn->product_variation?->size?->size }} - {{ $rtn->product_variation?->color?->color }}
+                                                    </span>
+                                                @endif
                                             @endforeach
                                         </td>
                                         <td>
                                             @foreach ($returnItems as $rtn)
-                                                <ul>
-                                                    <li>
-                                                        @if ($rtn->product?->unit?->related_unit == null)
-                                                            {{ $rtn->main_qty }} {{ $rtn->product?->unit?->name }}
-                                                        @else
-                                                            {{ $rtn->main_qty }} {{ $rtn->product?->unit?->name }} - 
-                                                            {{ $rtn->sub_qty }} {{ $rtn->product?->unit?->related_unit?->name }}
-                                                        @endif
-                                                        @if (!empty($rtn->imei))
-                                                            <br><small class="text-muted">{{ str_replace("\n", ", ", $rtn->imei) }}</small>
-                                                        @endif
-                                                    </li>
-                                                </ul>
+                                                <div>
+                                                    @if ($rtn->product?->unit?->related_unit == null)
+                                                        <strong>{{ $rtn->main_qty }}</strong> <small class="text-muted">{{ $rtn->product?->unit?->name }}</small>
+                                                    @else
+                                                        <strong>{{ $rtn->main_qty }}</strong> <small class="text-muted">{{ $rtn->product?->unit?->name }}</small> - 
+                                                        <strong>{{ $rtn->sub_qty }}</strong> <small class="text-muted">{{ $rtn->product?->unit?->related_unit?->name }}</small>
+                                                    @endif
+                                                    @if (!empty($rtn->imei))
+                                                        <br><small class="text-muted"><i class="fa fa-barcode mr-1"></i>{{ str_replace("\n", ", ", $rtn->imei) }}</small>
+                                                    @endif
+                                                </div>
                                             @endforeach
                                         </td>
                                         <td>{{ $item->user?->name }}</td>
                                         <td>{{ $item->supplier?->name }}</td>
-                                        <td>{{ $item->total_return }}</td>
-                                        <td class="table_data_style_right">
+                                        <td class="font-weight-bold">৳ {{ number_format($item->total_return, 2) }}</td>
+                                        <td>
                                             <div class="dropdown">
-                                                <button class="btn add_list_btn btn-sm dropdown-toggle" type="button"
-                                                    id="dropdownMenuButton" data-toggle="dropdown">
+                                                <button class="btn btn-sm btn-outline-dark dropdown-toggle font-weight-bold py-1 px-2" type="button"
+                                                    id="dropdownMenuButton" data-toggle="dropdown" style="border-radius: 6px;">
                                                     {{ __('Action') }}
                                                 </button>
-                                                <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
                                                     @if (check_permission('purchase.destroy'))
-                                                        <a class="dropdown-item text-danger" href="#" data-toggle="modal"
+                                                        <a class="dropdown-item text-danger font-weight-bold" href="#" data-toggle="modal"
                                                             data-target="#deleteModal-{{$item->id}}">
-                                                            <i class="feather icon-trash"></i> {{ __('Delete') }}
+                                                            <i class="feather icon-trash mr-1"></i> {{ __('Delete') }}
                                                         </a>
                                                     @endif
                                                 </div>
@@ -151,131 +246,33 @@
                                             <form action="{{ route('return.purchase.delete', $item->id) }}" method="GET">
                                                 @csrf
                                                 <x-delete-modal title="{{ __('Return') }}" id="{{ $item->id }}" />
-                                                    
-                                                    <input type="hidden" name="return_id" id="" value="{{$item->id}}">
+                                                <input type="hidden" name="return_id" value="{{$item->id}}">
                                             </form>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="100%" class="text-center text-danger no_data_style">{{ __('No Data Available') }}</td>
+                                        <td colspan="10" class="text-center py-4 text-muted font-weight-bold">
+                                            <i class="feather icon-inbox mr-1"></i> {{ __('No Return Purchase Records Found') }}
+                                        </td>
                                     </tr>
                                 @endforelse
                             </tbody>
                             <tfoot>
-                                <tr class="text-dark text-right footer_style">
-                                    <td colspan="7" class="table_data_style_left text-white"><strong>{{ __('Total') }}: </strong></td>
-                                    <td colspan="2" class="text-white"> <strong>{{ number_format($total_amt,2) }} {{ empty(get_setting('com_currency')) ? : get_setting('com_currency') }}</strong></td>
-                                    <td colspan="1" class="table_data_style_right"></td>
+                                <tr class="table-footer-row text-right">
+                                    <td colspan="7" class="text-right text-white">
+                                        {{ __('Total Return Amount') }}:
+                                    </td>
+                                    <td colspan="2" class="text-left">
+                                        <span class="total-val">৳ {{ number_format($total_amt, 2) }}</span>
+                                    </td>
+                                    <td></td>
                                 </tr>
                             </tfoot>
                         </table>
-                        {{-- {{ $returns->onEachSide(1)->links() }} --}}
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-    <div class="modal fade" id="bar_code_modal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-body" id="barcode-page">
-
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" data-dismiss="modal">{{ __('Cancel') }}</button>
-                    <button type="submit" class="btn btn-success delete" onclick="print_barcode()"><i class="fa fa-print"></i>
-                        {{ __('Print') }}</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    {{-- Add Modal --}}
-    {{-- <form action="{{ route('return.search') }}" method="get">
-        <x-add-modal title="Search Invoice" sizeClass="modal-lg">
-            <x-input label="Invoice" type="text" name="invoice" placeholder="Enter Invoice No" required md="12" />
-        </x-add-modal>
-    </form> --}}
 @endsection
-
-@push('js')
-    <script>
-        $(document).on('click', '.generated_barcode', function() {
-            let name = $(this).attr('data-name');
-            let code = $(this).attr('data-code');
-            let price = $(this).attr('data-price');
-
-            let pro_barcode = "{{ get_setting('pro_barcode') }}";
-
-            let url = "{{ route('product-barcode', 'value') }}".replace('value', code);
-
-            $.get(url, (data) => {
-                let company = "{{ config('app.name') }}";
-                
-                let barcode = '';
-                if (pro_barcode == 'a4') {
-                    barcode += `<div class="text-center p-4 print_area" id="barcode">
-                        <table class="table table-bordered">`;
-                            for ($i = 0; $i < 10; $i++) {
-                                barcode += `<tr>`;
-
-                                for ($j = 0; $j < 3; $j++) {
-                                    barcode +=
-                                    `<td>
-                                        <p style="margin-bottom:2px; line-height:9px; margin-top:10px; font-size: 9px; color:black;"><strong>${company}</strong></p>
-                                        ${data}
-                                        <p style="margin-bottom:2px; line-height:9px; margin-top:3px; font-size: 9px; color:black;"><strong>${name}</strong></p>
-                                        <p style="margin-bottom:2px; line-height:9px; margin-top:3px; font-size: 9px; color:black;"><strong>${price} {{ empty(get_setting('com_currency')) ? : get_setting('com_currency') }}</strong></p>
-                                    </td>`;
-                                }
-
-                                barcode += `</tr>`;
-                            }
-                        barcode += `
-                        </table>
-                    </div>`;
-                } else {
-                    barcode += `<div class="text-center p-4 print_area" id="barcode" style="padding:0 !important">
-                        <table class="table" style="margin-bottom:0 !important;">
-                            <tr>
-                                <td style="border-top:0 !important;padding:0;">
-                                <p style="margin-bottom:2px; line-height:9px; margin-top:10px; font-size: 9px; color:black;"><strong>${company}</strong></p>
-
-                                ${data}
-
-                                <p style="margin-bottom:2px; line-height:9px; margin-top:2px; font-size: 9px; color:black;">${code}</p>
-
-                                <p style="margin-bottom:2px; line-height:9px; margin-top:-2px; font-size: 9px; color:black;"><strong>${name}</strong></p>
-
-                                <p style="margin-bottom:2px; line-height:9px; margin-top:0px; font-size: 12px; color:black;"><strong>${price} {{ empty(get_setting('com_currency')) ? : get_setting('com_currency') }}</strong></p>
-                                </td>
-                            </tr>
-                        </table>
-                    </div>`;
-                }
-
-                $("#barcode-page").html(barcode);
-            });
-
-            $("#bar_code_modal").modal('show');
-        });
-
-    </script>
-
-    <script>
-        //  Print Barcode
-        function print_barcode(id) {
-            $("#bar_code_modal").modal('hide');
-            $(".modal-backdrop").remove();
-            $(".modal").css('display', 'none');
-
-            let mainDocBody = $('.main-container').html();
-            let printDoc = $("#barcode-page").html();
-            $(".main-container").html(printDoc);
-            $("body").attr('style', '');
-            window.print();
-            $(".main-container").html(mainDocBody);
-        }
-    </script>
-@endpush

@@ -66,6 +66,26 @@ use App\Http\Controllers\Backend\LeaveApplicationController;
 use App\Http\Controllers\Backend\AttendanceController;
 use App\Http\Controllers\Backend\SuperAdminSettingsController;
 use App\Http\Controllers\Backend\PreOrderController;
+use App\Http\Controllers\Backend\CRM\CrmDashboardController;
+use App\Http\Controllers\Backend\CRM\CrmLeadController;
+use App\Http\Controllers\Backend\CRM\CrmDealController;
+use App\Http\Controllers\Backend\CRM\CrmActivityController;
+use App\Http\Controllers\Backend\CRM\CrmTicketController;
+use App\Http\Controllers\Backend\CRM\CrmSegmentController;
+use App\Http\Controllers\Backend\CRM\CrmLoyaltyController;
+use App\Http\Controllers\Backend\CRM\CrmGreetingController;
+use App\Http\Controllers\Backend\CRM\CrmWhatsappController;
+use App\Http\Controllers\Backend\CRM\CrmDueRecoveryController;
+use App\Http\Controllers\Backend\CRM\CrmFeedbackController;
+use App\Http\Controllers\Backend\CRM\CrmSalesTargetController;
+use App\Http\Controllers\Backend\CRM\CrmClvController;
+use App\Http\Controllers\Backend\CRM\CrmCampaignRoiController;
+use App\Http\Controllers\Backend\Retail\PromotionController;
+use App\Http\Controllers\Backend\Retail\CouponController;
+use App\Http\Controllers\Backend\Retail\CashierShiftController;
+use App\Http\Controllers\Backend\Retail\PurchaseRequisitionController;
+use App\Http\Controllers\Frontend\DigitalReceiptController;
+use App\Http\Controllers\Backend\FinancialStatementController;
 
 
 Route::get('/', function () {
@@ -439,6 +459,15 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('/discount', 'discount')->name('discount');
         Route::get('/top-selling', 'topSelling')->name('top-selling');
     });
+    // --------------------> Financial Statements --------------------
+    Route::controller(FinancialStatementController::class)->prefix('financial')->name('financial.')->group(function () {
+        Route::get('/chart-of-accounts', 'chartOfAccounts')->name('chart-of-accounts');
+        Route::get('/profit-loss', 'profitLoss')->name('profit-loss');
+        Route::get('/trial-balance', 'trialBalance')->name('trial-balance');
+        Route::get('/balance-sheet', 'balanceSheet')->name('balance-sheet');
+        Route::get('/analytics', 'analytics')->name('analytics');
+    });
+
     //------------------------- pdf ------------------
     Route::controller(PDFController::class)->prefix('report')->name('report.')->group(function () {
         Route::get('/stock/pdf', 'stock_pdf')->name('stock.pdf');
@@ -563,7 +592,94 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::post('damage/create/submit', 'insert')->name('damage.insert');
         Route::post('damage/delete/{id}', 'softDelete')->name('damage.delete');
     });
+
+    // ----------------------- CRM Suite ---------------------
+    Route::prefix('crm')->name('crm.')->group(function () {
+        Route::get('/dashboard', [CrmDashboardController::class, 'index'])->name('dashboard');
+
+        // Leads & Pipeline
+        Route::resource('leads', CrmLeadController::class);
+        Route::post('/leads/update-status/{id}', [CrmLeadController::class, 'updateStatus'])->name('leads.status');
+        Route::post('/leads/convert/{id}', [CrmLeadController::class, 'convertToCustomer'])->name('leads.convert');
+
+        // Deals & Opportunities
+        Route::resource('deals', CrmDealController::class);
+
+        // Customer Interactions & Follow-ups
+        Route::resource('activities', CrmActivityController::class);
+        Route::post('/activities/toggle/{id}', [CrmActivityController::class, 'toggleComplete'])->name('activities.toggle');
+
+        // Support Tickets & Complaint Desk
+        Route::resource('tickets', CrmTicketController::class);
+        Route::post('/tickets/status/{id}', [CrmTicketController::class, 'updateStatus'])->name('tickets.updateStatus');
+
+        // RFM Customer Segments
+        Route::get('/segments', [CrmSegmentController::class, 'index'])->name('segments.index');
+
+        // Loyalty Points & Rewards
+        Route::get('/loyalty', [CrmLoyaltyController::class, 'index'])->name('loyalty.index');
+        Route::post('/loyalty/adjust/{id}', [CrmLoyaltyController::class, 'adjust'])->name('loyalty.adjust');
+
+        // Birthday & Anniversary Greetings
+        Route::get('/greetings', [CrmGreetingController::class, 'index'])->name('greetings.index');
+
+        // 1-Click WhatsApp Quick Templates & Chat Dispatcher
+        Route::get('/whatsapp', [CrmWhatsappController::class, 'index'])->name('whatsapp.index');
+        Route::post('/whatsapp', [CrmWhatsappController::class, 'store'])->name('whatsapp.store');
+        Route::put('/whatsapp/{id}', [CrmWhatsappController::class, 'update'])->name('whatsapp.update');
+        Route::delete('/whatsapp/{id}', [CrmWhatsappController::class, 'destroy'])->name('whatsapp.destroy');
+
+        // Due & Credit Recovery Manager
+        Route::get('/due-recovery', [CrmDueRecoveryController::class, 'index'])->name('due_recovery.index');
+
+        // Customer Feedback & NPS Service Quality
+        Route::get('/feedback', [CrmFeedbackController::class, 'index'])->name('feedback.index');
+        Route::post('/feedback', [CrmFeedbackController::class, 'store'])->name('feedback.store');
+        Route::delete('/feedback/{id}', [CrmFeedbackController::class, 'destroy'])->name('feedback.destroy');
+
+        // Sales Rep Targets & Leaderboard
+        Route::get('/sales-targets', [CrmSalesTargetController::class, 'index'])->name('sales_targets.index');
+        Route::post('/sales-targets', [CrmSalesTargetController::class, 'store'])->name('sales_targets.store');
+
+        // Customer Lifetime Value (CLV) & Cross-sell Intelligence
+        Route::get('/clv', [CrmClvController::class, 'index'])->name('clv.index');
+
+        // Marketing Campaign & Lead Source ROI
+        Route::get('/campaign-roi', [CrmCampaignRoiController::class, 'index'])->name('campaign_roi.index');
+    });
+
+    // ----------------------- Smart Retail & Supershop Suite ---------------------
+    Route::prefix('retail')->name('retail.')->group(function () {
+        // Promotions (BOGO, Combos, Flash Deals)
+        Route::get('/promotions', [PromotionController::class, 'index'])->name('promotions.index');
+        Route::post('/promotions', [PromotionController::class, 'store'])->name('promotions.store');
+        Route::post('/promotions/toggle/{id}', [PromotionController::class, 'toggle'])->name('promotions.toggle');
+        Route::delete('/promotions/{id}', [PromotionController::class, 'destroy'])->name('promotions.destroy');
+
+        // Discount Coupons & Promo Vouchers
+        Route::get('/coupons', [CouponController::class, 'index'])->name('coupons.index');
+        Route::post('/coupons', [CouponController::class, 'store'])->name('coupons.store');
+        Route::delete('/coupons/{id}', [CouponController::class, 'destroy'])->name('coupons.destroy');
+        Route::post('/coupons/apply', [CouponController::class, 'applyCoupon'])->name('coupons.apply');
+
+        // Cashier Shift & Cash Drawer Control (X/Z Reports)
+        Route::get('/shifts', [CashierShiftController::class, 'index'])->name('shifts.index');
+        Route::post('/shifts/start', [CashierShiftController::class, 'startShift'])->name('shifts.start');
+        Route::post('/shifts/close/{id}', [CashierShiftController::class, 'closeShift'])->name('shifts.close');
+        Route::get('/shifts/x-report/{id}', [CashierShiftController::class, 'xReport'])->name('shifts.x_report');
+        Route::get('/shifts/z-report/{id}', [CashierShiftController::class, 'zReport'])->name('shifts.z_report');
+
+        // Low-Stock Auto Purchase Requisitions
+        Route::get('/requisitions', [PurchaseRequisitionController::class, 'index'])->name('requisitions.index');
+        Route::post('/requisitions/auto', [PurchaseRequisitionController::class, 'generateAutoRequisition'])->name('requisitions.auto');
+        Route::get('/requisitions/{id}', [PurchaseRequisitionController::class, 'show'])->name('requisitions.show');
+        Route::post('/requisitions/status/{id}', [PurchaseRequisitionController::class, 'updateStatus'])->name('requisitions.status');
+        Route::delete('/requisitions/{id}', [PurchaseRequisitionController::class, 'destroy'])->name('requisitions.destroy');
+    });
 });
 Route::get('/customer/invoice/copy/{id}', [InvoiceController::class,'customerPrintInvoice'])->name('printNewInvoice');
+
+// Public Contactless Digital E-Receipt via QR Code
+Route::get('/receipt/{invoice_no}', [DigitalReceiptController::class, 'show'])->name('receipt.digital');
 
 Route::get('lang/{lang}', [App\Http\Controllers\LanguageController::class, 'switchLang']);

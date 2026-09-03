@@ -148,50 +148,38 @@
         gap: 8px;
     }
 
-    /* Date Range Filter Box */
-    .date-range-box {
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        padding: 3px 6px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-    .dark-theme .date-range-box {
-        background: #130f2e;
-        border-color: #231d4d;
-    }
-    .date-input-field {
-        border: none !important;
-        background: transparent !important;
-        font-size: 0.78rem !important;
-        font-weight: 600 !important;
-        color: var(--dash-text-dark) !important;
-        padding: 4px 6px !important;
-        outline: none !important;
-        width: 115px;
-    }
-
-    .btn-summary-report {
-        background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
-        color: #ffffff !important;
+    /* Summary Report Modal Trigger Button */
+    .btn-summary-modal-trigger {
+        background: #ffffff !important;
+        color: #1e293b !important;
         font-weight: 700 !important;
-        font-size: 0.78rem !important;
-        padding: 0.4rem 0.85rem !important;
-        border-radius: 8px !important;
-        border: none !important;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        white-space: nowrap;
-        box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
-        transition: all 0.2s ease;
+        font-size: 0.82rem !important;
+        padding: 0.45rem 0.95rem !important;
+        border-radius: 9px !important;
+        border: 1.5px solid #e2e8f0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        cursor: pointer !important;
     }
-    .btn-summary-report:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+    .btn-summary-modal-trigger:hover {
+        background: #f0fdf4 !important;
+        border-color: #10b981 !important;
+        color: #047857 !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2) !important;
+    }
+    .dark-theme .btn-summary-modal-trigger {
+        background: #130f2e !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #f1f5f9 !important;
+    }
+    .dark-theme .btn-summary-modal-trigger:hover {
+        background: rgba(16, 185, 129, 0.15) !important;
+        border-color: #10b981 !important;
+        color: #34d399 !important;
     }
 
     /* Segmented Filter Pills */
@@ -897,16 +885,11 @@
             </div>
 
             <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
-                {{-- Date Range & Summary Report Pill Box --}}
-                <div class="date-range-box">
-                    <i class="far fa-calendar text-muted ml-1" style="font-size: 0.85rem;"></i>
-                    <input type="date" id="dashStartDate" value="{{ date('Y-m-d') }}" class="date-input-field">
-                    <span class="text-muted font-weight-bold">-</span>
-                    <input type="date" id="dashEndDate" value="{{ date('Y-m-d') }}" class="date-input-field">
-                    <button type="button" id="btnGenCustomSummary" class="btn-summary-report">
-                        <i class="fas fa-file-invoice"></i> {{ __('Summary Report') }}
-                    </button>
-                </div>
+                {{-- Summary Report Trigger Button --}}
+                <button type="button" class="btn-summary-modal-trigger" data-toggle="modal" data-target="#summaryReportModal">
+                    <i class="fas fa-file-invoice text-success"></i>
+                    <span>{{ __('Summary Report') }}</span>
+                </button>
 
                 {{-- Direct POS Button --}}
                 <a href="{{ route('invoice.create') }}" class="btn-pos-quick">
@@ -1660,6 +1643,66 @@
     </div>
     @endif
 
+    <!-- Sales Summary Report Modal -->
+    <div class="modal fade" id="summaryReportModal" tabindex="-1" role="dialog" aria-labelledby="summaryReportModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+                <div class="modal-header text-white p-3 px-4 border-0" style="background: linear-gradient(135deg, #0c0a1f 0%, #1e1b4b 100%);">
+                    <div class="d-flex align-items-center" style="gap: 12px;">
+                        <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(16, 185, 129, 0.2); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
+                            <i class="fas fa-file-invoice"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title font-weight-bold text-white m-0" id="summaryReportModalLabel" style="font-size: 1.05rem;">
+                                {{ __('Sales & Profit Summary Report') }}
+                            </h5>
+                            <small class="text-slate-400" style="opacity: 0.8;">{{ __('Select date range to generate detailed summary report') }}</small>
+                        </div>
+                    </div>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.8; outline: none;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-4 bg-white dark:bg-slate-900">
+                    <!-- Quick Date Presets -->
+                    <label class="font-weight-bold text-muted text-uppercase mb-2 d-block" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        {{ __('Quick Presets') }}
+                    </label>
+                    <div class="d-flex flex-wrap mb-3" style="gap: 6px;">
+                        <button type="button" class="btn btn-sm btn-primary font-weight-bold preset-date-btn" data-preset="today">{{ __('Today') }}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold preset-date-btn" data-preset="yesterday">{{ __('Yesterday') }}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold preset-date-btn" data-preset="this_week">{{ __('This Week') }}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold preset-date-btn" data-preset="this_month">{{ __('This Month') }}</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold preset-date-btn" data-preset="last_30">{{ __('Last 30 Days') }}</button>
+                    </div>
+
+                    <!-- Date Range Selection -->
+                    <div class="form-row">
+                        <div class="form-group col-6 mb-3">
+                            <label class="font-weight-bold text-muted text-uppercase" style="font-size: 0.72rem;">{{ __('Start Date') }}</label>
+                            <input type="date" id="dashStartDate" value="{{ date('Y-m-d') }}" class="form-control font-weight-bold" style="height: 40px !important;">
+                        </div>
+                        <div class="form-group col-6 mb-3">
+                            <label class="font-weight-bold text-muted text-uppercase" style="font-size: 0.72rem;">{{ __('End Date') }}</label>
+                            <input type="date" id="dashEndDate" value="{{ date('Y-m-d') }}" class="form-control font-weight-bold" style="height: 40px !important;">
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-lg bg-light border text-xs text-muted mb-1" style="border-radius: 10px;">
+                        <i class="fas fa-info-circle text-primary mr-1"></i>
+                        {{ __('Includes total sales volume, category breakdown, cash/bank payments, item quantities, and net profit margins.') }}
+                    </div>
+                </div>
+                <div class="modal-footer p-3 bg-light border-top">
+                    <button type="button" class="btn btn-light font-weight-bold px-3" data-dismiss="modal">{{ __('Cancel') }}</button>
+                    <button type="button" id="btnGenCustomSummary" class="btn btn-success font-weight-bold px-4 shadow-sm" style="background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;">
+                        <i class="fas fa-print mr-1"></i> {{ __('Generate & Print Report') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
 @endsection
 
@@ -1873,6 +1916,47 @@
                     console.error('Filter error:', xhr);
                 }
             });
+        });
+
+        // Date Presets Handler for Summary Report Modal
+        $('.preset-date-btn').click(function() {
+            $('.preset-date-btn').removeClass('btn-primary').addClass('btn-outline-secondary');
+            $(this).removeClass('btn-outline-secondary').addClass('btn-primary');
+
+            const preset = $(this).data('preset');
+            const today = new Date();
+            const formatDate = (d) => {
+                const year = d.getFullYear();
+                const month = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+
+            let sDate = new Date();
+            let eDate = new Date();
+
+            if (preset === 'today') {
+                sDate = today;
+                eDate = today;
+            } else if (preset === 'yesterday') {
+                sDate.setDate(today.getDate() - 1);
+                eDate = new Date(sDate);
+            } else if (preset === 'this_week') {
+                const day = today.getDay();
+                const diff = today.getDate() - day + (day === 0 ? -6 : 1); // Monday
+                sDate = new Date(today.getFullYear(), today.getMonth(), diff);
+                eDate = new Date();
+            } else if (preset === 'this_month') {
+                sDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                eDate = new Date();
+            } else if (preset === 'last_30') {
+                sDate = new Date();
+                sDate.setDate(today.getDate() - 30);
+                eDate = new Date();
+            }
+
+            $('#dashStartDate').val(formatDate(sDate));
+            $('#dashEndDate').val(formatDate(eDate));
         });
 
         // Open Sales Summary Report directly in a new page/tab

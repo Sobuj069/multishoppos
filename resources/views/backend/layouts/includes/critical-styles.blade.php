@@ -12,6 +12,595 @@
         visibility: visible !important;
     }
 
+    /* =========================================================
+       SYSTEM-WIDE MODERN DESIGN SYSTEM & HIGH-CONTRAST BORDERS
+       ========================================================= */
+
+    /* 1. Global Tables & DataTables - Darker High-Contrast Borders */
+    table.table,
+    .table-bordered,
+    .table-hover,
+    .table-striped,
+    .pos-table,
+    .return-table,
+    .modern-table,
+    .purchase-table,
+    table.dataTable,
+    .dataTable-table {
+        border: 1.5px solid #64748b !important;
+        border-collapse: collapse !important;
+    }
+
+    /* Table Headers */
+    table.table thead th,
+    .table-bordered thead th,
+    .table-bordered th,
+    .pos-table thead th,
+    .return-table thead th,
+    .modern-table thead th,
+    .purchase-table thead th,
+    table.dataTable thead th,
+    .dataTable-table thead th,
+    .header_bg,
+    .header_bg th,
+    .header_style_left,
+    .table_header_style_left,
+    .header_style_right {
+        background: #0f172a !important;
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        font-weight: 800 !important;
+        font-size: 12px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        border: 1px solid #334155 !important;
+        padding: 10px 8px !important;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    /* Table Cells */
+    table.table tbody td,
+    .table-bordered tbody td,
+    .table-bordered td,
+    .pos-table tbody td,
+    .return-table tbody td,
+    .modern-table tbody td,
+    .purchase-table tbody td,
+    table.dataTable tbody td,
+    .dataTable-table tbody td,
+    .table_data_style,
+    .table_data_style_left,
+    .table_data_style_right {
+        border: 1px solid #cbd5e1 !important;
+        vertical-align: middle !important;
+        padding: 8px 8px !important;
+        font-size: 13px !important;
+        color: #0f172a !important;
+        font-weight: 600 !important;
+    }
+
+    /* Table Footer (tfoot) - Ultra Visibility and High Contrast Total Row */
+    table tfoot,
+    table.dataTable tfoot,
+    .table-bordered tfoot,
+    .table tfoot,
+    .tfoot_style,
+    .footer_style {
+        background: #0f172a !important;
+        background-color: #0f172a !important;
+        border-top: 2px solid #334155 !important;
+    }
+
+    table tfoot tr,
+    table.dataTable tfoot tr,
+    .table-bordered tfoot tr,
+    .table tfoot tr,
+    .table-footer-row {
+        background: #0f172a !important;
+        background-color: #0f172a !important;
+    }
+
+    table tfoot td,
+    table tfoot th,
+    table.dataTable tfoot td,
+    table.dataTable tfoot th,
+    .table-bordered tfoot td,
+    .table-bordered tfoot th,
+    .table tfoot td,
+    .table tfoot th,
+    .table-footer-row td,
+    .table-footer-row th {
+        background: #0f172a !important;
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+        font-size: 13.5px !important;
+        font-weight: 800 !important;
+        border: 1px solid #334155 !important;
+        vertical-align: middle !important;
+        padding: 10px 8px !important;
+    }
+
+    table tfoot td strong,
+    table tfoot th strong,
+    table.dataTable tfoot td strong,
+    table.dataTable tfoot th strong,
+    .table-bordered tfoot td strong,
+    .table-bordered tfoot th strong,
+    .table tfoot td strong,
+    .table tfoot th strong,
+    .total-val {
+        color: #34d399 !important; /* High-Visibility Vivid Emerald for totals */
+        font-weight: 800 !important;
+        font-size: 14.5px !important;
+    }
+
+    table tfoot td.text-white,
+    table tfoot th.text-white,
+    table.dataTable tfoot td.text-white,
+    table.dataTable tfoot th.text-white,
+    .table tfoot td.text-white,
+    .table tfoot th.text-white {
+        color: #ffffff !important;
+    }
+
+    table tfoot td .text-warning,
+    table.dataTable tfoot td .text-warning,
+    table tfoot td.text-warning {
+        color: #fbbf24 !important; /* Amber for Due amounts */
+    }
+
+    /* Dark Theme Table Overrides */
+    .dark-theme table.table,
+    .dark-theme .table-bordered,
+    .dark-theme .pos-table,
+    .dark-theme .return-table,
+    .dark-theme .modern-table,
+    .dark-theme table.dataTable {
+        border-color: #475569 !important;
+    }
+
+    .dark-theme table.table tbody td,
+    .dark-theme .table-bordered tbody td,
+    .dark-theme .pos-table tbody td,
+    .dark-theme .return-table tbody td,
+    .dark-theme .modern-table tbody td,
+    .dark-theme table.dataTable tbody td {
+        border: 1px solid #334155 !important;
+        color: #e2e8f0 !important;
+    }
+
+    /* 2. Global Removal of Legacy Harsh Blue & Replacement with Modern Palette */
+    .footerpos .footerpos_left,
+    .footerpos_left {
+        background: #0f172a !important;
+        background-color: #0f172a !important;
+        border: 1px solid #334155 !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2) !important;
+    }
+
+    .footerpos .footerpos_left div,
+    .footerpos_left div {
+        color: #ffffff !important;
+    }
+
+    .footerpos_right {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+        background-color: #059669 !important;
+        border: 1px solid #047857 !important;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+    }
+
+    .footerpos_right div {
+        color: #ffffff !important;
+    }
+
+    .bg-light-primary {
+        background-color: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+
+    /* 3. Global Card & Form Controls Darker Borders */
+    .card,
+    .pos-modern-card,
+    .summary-card,
+    .modern-card,
+    .card_style,
+    .card_top {
+        border: 1.5px solid #94a3b8 !important;
+        border-radius: 10px !important;
+    }
+
+    .card-header,
+    .pos-modern-card-header,
+    .modern-card-header {
+        border-bottom: 1.5px solid #94a3b8 !important;
+        background: #f1f5f9 !important;
+    }
+
+    .dark-theme .card-header,
+    .dark-theme .pos-modern-card-header,
+    .dark-theme .modern-card-header {
+        border-bottom-color: #334155 !important;
+        background: #171338 !important;
+    }
+
+    .form-control,
+    .select2-container--default .select2-selection--single,
+    .select2-container--default .select2-selection--multiple {
+        border: 1.5px solid #94a3b8 !important;
+        border-radius: 6px !important;
+    }
+
+    .form-control:focus {
+        border-color: #0f172a !important;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.15) !important;
+    }
+
+    .dark-theme .form-control {
+        border-color: #475569 !important;
+        background-color: #171338 !important;
+        color: #ffffff !important;
+    }
+
+    /* =========================================================
+       UNIVERSAL MOBILE RESPONSIVE ENGINE (ALL SCREENS & PAGES)
+       ========================================================= */
+    @media (max-width: 991px) {
+        .contentbar {
+            padding: 12px 10px !important;
+        }
+        .main-container,
+        #containerbar {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        .rightbar {
+            margin-left: 0 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        /* General Body & Root */
+        body {
+            overflow-x: hidden;
+            font-size: 13.5px;
+        }
+        
+        .contentbar {
+            padding: 10px 8px !important;
+        }
+
+        /* Topbar & Breadcrumbs on Mobile */
+        .app-topbar {
+            padding: 0 10px !important;
+            height: 56px !important;
+        }
+        .topbar-wrapper {
+            gap: 6px !important;
+        }
+        .breadcrumb-action-area {
+            width: 100%;
+            justify-content: flex-start !important;
+            margin-top: 6px;
+        }
+
+        /* Cards and Bento containers */
+        .card,
+        .card_style,
+        .card_top,
+        .pos-modern-card,
+        .summary-card,
+        .gen-bento-card,
+        .role-modern-card {
+            border-radius: 12px !important;
+            margin-bottom: 14px !important;
+        }
+        .card-body,
+        .gen-bento-body,
+        .matrix-role-header,
+        .master-hub-header,
+        .gen-settings-header {
+            padding: 14px 12px !important;
+            border-radius: 14px !important;
+        }
+
+        /* Form Grids on Mobile */
+        .row.g-3,
+        .row.g-2 {
+            margin-right: -4px;
+            margin-left: -4px;
+        }
+        .row.g-3 > [class*="col-"],
+        .row.g-2 > [class*="col-"] {
+            padding-right: 4px;
+            padding-left: 4px;
+        }
+
+        /* Universal Modals Optimization for Mobile */
+        .modal {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        .modal-dialog {
+            margin: 8px auto !important;
+            width: calc(100vw - 16px) !important;
+            max-width: calc(100vw - 16px) !important;
+        }
+        .modal-content {
+            border-radius: 14px !important;
+            max-height: calc(100vh - 20px) !important;
+            overflow: hidden !important;
+        }
+        .modal-header {
+            padding: 12px 14px !important;
+        }
+        .modal-body {
+            padding: 12px 12px !important;
+            max-height: calc(100vh - 130px) !important;
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+        }
+        .modal-footer {
+            padding: 10px 14px !important;
+            flex-wrap: wrap !important;
+            gap: 8px !important;
+        }
+
+        /* DataTables and Table Responsiveness */
+        .table-responsive {
+            border-radius: 8px !important;
+            -webkit-overflow-scrolling: touch !important;
+            margin-bottom: 12px !important;
+        }
+        table.table th,
+        table.table td {
+            padding: 7px 6px !important;
+            font-size: 12px !important;
+            white-space: normal;
+        }
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter {
+            text-align: left !important;
+            margin-bottom: 8px !important;
+            width: 100% !important;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            width: 100% !important;
+            margin-left: 0 !important;
+            margin-top: 4px !important;
+        }
+        .dataTables_wrapper .dataTables_paginate {
+            text-align: center !important;
+            margin-top: 10px !important;
+            width: 100% !important;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        /* Sticky Action Bars on Mobile (Settings, Roles, Master Hub) */
+        .gen-save-bar,
+        .matrix-save-bar,
+        .master-save-bar {
+            position: sticky !important;
+            bottom: 8px !important;
+            left: 0 !important;
+            right: 0 !important;
+            margin: 14px 0 0 0 !important;
+            padding: 10px 14px !important;
+            border-radius: 12px !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 8px !important;
+        }
+        .gen-save-bar button,
+        .matrix-save-bar button,
+        .matrix-save-bar a,
+        .master-save-bar button {
+            width: 100% !important;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* Tabs and Filter strips on Mobile */
+        .gen-tabs-wrap,
+        .master-tabs-wrap {
+            gap: 6px !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            flex-wrap: nowrap !important;
+            padding-bottom: 8px !important;
+        }
+        .gen-tab-btn,
+        .master-tab-btn {
+            padding: 8px 14px !important;
+            font-size: 12.5px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+
+        /* Feature Toggles & Bento Cards */
+        .feat-toggle-card {
+            padding: 12px 14px !important;
+        }
+        .matrix-toolbar {
+            position: static !important;
+            padding: 12px 14px !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+        }
+        .matrix-search-box {
+            max-width: 100% !important;
+        }
+        .matrix-role-header {
+            margin-bottom: 14px !important;
+        }
+        .matrix-counter-badge {
+            width: 100%;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        /* Form Inputs on Mobile */
+        .form-control,
+        .gen-form-control,
+        .gen-form-select,
+        .matrix-role-input {
+            font-size: 14px !important;
+        }
+
+        /* Universal POS Layout Mobile 2-Step Workflow */
+        @media (max-width: 991.98px) {
+            .pos-mobile-nav-bar {
+                display: flex !important;
+            }
+            .pos-layout-row {
+                display: flex !important;
+                flex-direction: column !important;
+                flex-wrap: wrap !important;
+                gap: 10px !important;
+                width: 100% !important;
+            }
+            /* Step 1: Default on mobile -> Products catalog visible, Cart hidden */
+            .pos-layout-row:not(.show-mobile-cart) .main-pos-col {
+                display: none !important;
+            }
+            .pos-layout-row:not(.show-mobile-cart) .sidebar-pos-col {
+                display: flex !important;
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            /* Step 2: Cart active on mobile -> Cart & Checkout visible, Products hidden */
+            .pos-layout-row.show-mobile-cart .sidebar-pos-col {
+                display: none !important;
+            }
+            .pos-layout-row.show-mobile-cart .main-pos-col {
+                display: flex !important;
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+
+            .main-pos-col .card.card_top,
+            .sidebar-pos-col .card.card_top {
+                height: auto !important;
+                min-height: auto !important;
+            }
+            .pos-checkout-master-flex {
+                flex-direction: column !important;
+                gap: 8px !important;
+            }
+            .pos-billing-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 6px !important;
+            }
+            .pos-action-buttons-col {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+            }
+            .pos-action-buttons-col .btn-pos-action {
+                flex: 1 1 calc(50% - 3px) !important;
+                min-height: 40px !important;
+            }
+            .pos-action-buttons-col .btn-pos-action.btn-checkout {
+                flex: 1 1 100% !important;
+                min-height: 44px !important;
+            }
+            .invoice-contentbar {
+                padding: 4px 6px 14px 6px !important;
+                min-height: auto !important;
+            }
+
+            /* Product Grid: 2 Columns on Mobile */
+            #products .row,
+            #products_alt .row {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 8px !important;
+                margin: 0 !important;
+                padding: 4px 0 !important;
+            }
+            #products .row > div,
+            #products_alt .row > div {
+                flex: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .productcss {
+                padding: 8px 6px !important;
+                border-radius: 12px !important;
+                height: 100% !important;
+                min-height: 155px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                background: #ffffff !important;
+                border: 1.5px solid #e2e8f0 !important;
+                box-sizing: border-box !important;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
+            }
+            .productcss .product-head {
+                height: 65px !important;
+                background: #f8fafc !important;
+                border-radius: 8px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                overflow: hidden !important;
+                position: relative !important;
+            }
+            .productcss .product-head img {
+                max-height: 55px !important;
+                width: 100% !important;
+                object-fit: contain !important;
+            }
+            .productcss .product-name {
+                font-size: 11.5px !important;
+                font-weight: 700 !important;
+                line-height: 1.25 !important;
+                height: 29px !important;
+                overflow: hidden !important;
+                display: -webkit-box !important;
+                -webkit-line-clamp: 2 !important;
+                -webkit-box-orient: vertical !important;
+                margin-bottom: 2px !important;
+            }
+        }
+
+    @media (max-width: 480px) {
+        /* Extra small devices (phones in portrait) */
+        .role-hero-kpi,
+        .inv-kpi-card,
+        .pur-kpi-card {
+            padding: 12px !important;
+            border-radius: 10px !important;
+        }
+        .role-kpi-val,
+        .inv-kpi-value,
+        .pur-kpi-value {
+            font-size: 1.1rem !important;
+        }
+        .inv-kpi-label,
+        .pur-kpi-label {
+            font-size: 10px !important;
+        }
+    }
+
     /* Global Print Layout Optimization Styles */
     @media print {
         .modern-sidebar,

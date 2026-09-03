@@ -777,16 +777,17 @@
                                              style="width: 120px; height: 120px; display: inline-block;" />
                                         <div style="font-size: 10px; font-weight: bold; margin-top: 4px; font-family: monospace;">ZATCA E-Invoice QR</div>
                                     </div>
-                                @elseif(is_invoice_qr_enabled())
+                                @else
                                     @php
-                                        $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
+                                        $digitalReceiptUrl = url('/receipt/' . ($invoice->invoice_no ?: $invoice->id));
                                     @endphp
-                                    <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 15px; text-align: center;">
-                                        <div style="display: inline-block; padding: 5px; background: #fff; border: 1.5px solid #000; border-radius: 6px;">
-                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($qrInvoiceData) }}" 
-                                                 alt="Invoice QR Code" 
-                                                 style="width: 105px; height: 105px; display: block;" />
+                                    <div class="text-center my-3" style="margin-top: 12px; margin-bottom: 12px; text-align: center;">
+                                        <div style="display: inline-block; padding: 4px; background: #fff; border: 1px solid #000; border-radius: 4px;">
+                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode($digitalReceiptUrl) }}" 
+                                                 alt="Digital Receipt QR" 
+                                                 style="width: 95px; height: 95px; display: block;" />
                                         </div>
+                                        <div style="font-size: 9px; font-weight: bold; margin-top: 3px; font-family: monospace;">📱 Scan for Digital E-Receipt</div>
                                     </div>
                                 @endif
                             </div> 

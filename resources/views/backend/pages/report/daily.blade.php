@@ -1,936 +1,580 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Report'))
-@section('page-title', __('Daily Report'))
+@section('page-title', __('Daily Report & Petty Cash'))
 
 @push('css')
     <style>
-        @media print {
-
-            table,
-            table th,
-            table td {
-                color: black !important;
-            }
-
-            .h-hide {
-                display: none;
-            }
+        .report-header-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 18px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
         }
 
-        .font_size {
-            font-size: 13px;
+        .filter-quick-btn {
+            padding: 6px 14px;
+            font-size: 12.5px;
             font-weight: 700;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            transition: all 0.2s ease;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
         }
 
-        .font-size_td {
-            font-size: 11px;
+        .filter-quick-btn:hover, .filter-quick-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+        }
+
+        /* ── HERO KPI BENTO CARDS ── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .kpi-blue::before { background: #3b82f6; }
+        .kpi-green::before { background: #10b981; }
+        .kpi-red::before { background: #ef4444; }
+        .kpi-indigo::before { background: #6366f1; }
+
+        .kpi-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .kpi-val {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            font-family: monospace;
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-blue .kpi-val { color: #1d4ed8; }
+        .kpi-green .kpi-val { color: #047857; }
+        .kpi-red .kpi-val { color: #b91c1c; }
+        .kpi-indigo .kpi-val { color: #4338ca; }
+
+        .kpi-sub {
+            font-size: 11.5px;
+            color: #94a3b8;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* ── 2-COLUMN ACCOUNTING BENTO ── */
+        .accounting-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .accounting-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+
+        .accounting-card-header {
+            padding: 14px 20px;
+            font-weight: 800;
+            font-size: 13.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .inflow-header {
+            background: #f0fdf4;
+            color: #166534;
+            border-bottom: 1px solid #bbf7d0;
+        }
+
+        .outflow-header {
+            background: #fef2f2;
+            color: #991b1b;
+            border-bottom: 1px solid #fecaca;
+        }
+
+        .account-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13px;
+        }
+
+        .account-item-row:last-child {
+            border-bottom: none;
+        }
+
+        .account-item-row:hover {
+            background: #fafafa;
+        }
+
+        .account-label-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .account-item-name {
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .account-method-tags {
+            font-size: 11.5px;
+            color: #64748b;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .account-val {
+            font-weight: 800;
+            font-family: monospace;
+            font-size: 14px;
+        }
+
+        .accounting-card-total {
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            font-size: 14.5px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .inflow-total {
+            background: #dcfce7;
+            color: #14532d;
+        }
+
+        .outflow-total {
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+
+        /* ── BANK BREAKDOWN SECTION ── */
+        .bank-summary-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            margin-bottom: 24px;
+        }
+
+        .bank-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* ── PRINT MEDIA ── */
+        @media print {
+            .h-hide, .app-sidebar, .app-topbar, .footer, .btn, .filter-quick-btn {
+                display: none !important;
+            }
+            .kpi-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
+            }
+            .accounting-grid {
+                grid-template-columns: 1fr 1fr !important;
+            }
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .accounting-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 @endpush
 
 @section('content')
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card card-body card_style mb-2 h-hide" style="margin-top: -5px" id="h-hide">
-                <form action="{{ route('report.daily') }}">
-                    <div class="form-row">
-                        <div class="form-group col-md-6">
-                            <input type="date" name="start_date" class="form-control"
-                                value="{{ isset($sdate) ? date('Y-m-d', strtotime($sdate)) : '' }}">
-                        </div>
-                        <div class="form-group col-6 text-right">
-                            <button class="btn add_list_btn" type="submit">
-                                <i class="fa fa-sliders"></i> {{ __('Filter') }}
-                            </button>
-                            <a href="{{ route('report.daily') }}" class="btn add_list_btn_reset mr-3">{{ __('Reset') }}</a>
-                            <a href="" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>
-                        </div>
-                        {{-- <div class="form-group col-md-6">
-                        <input type="date" name="end_date" class="form-control" value="{{ (isset($edate))?date('Y-m-d', strtotime($edate)):''; }}">
-                        </div> --}}
+@php
+    $currency = get_setting('com_currency') ?: 'Tk.';
+    $selectedDateStr = isset($sdate) ? date('Y-m-d', strtotime($sdate)) : date('Y-m-d');
+    $formattedDate = date('d M, Y (l)', strtotime($selectedDateStr));
+    $bankAccount = App\Models\BankAccount::where('status', 1)->get();
+    $firstBank = App\Models\BankAccount::first();
+    $prevBal = $firstBank ? previous_balance($firstBank->id, $selectedDateStr) : 0;
+
+    $userBranchId = auth()->user()->branch_id;
+    $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+
+    if ($userBranchId == 1) {
+        if ($filterBranchId) {
+            $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $filterBranchId)->whereIn('pay_type', ['invpay', 'invpay_edit'])->where('date', $selectedDateStr), 'amount');
+            $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $filterBranchId)->where('date', $selectedDateStr), 'total_due');
+            $today_due_coll = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'duepay')->where('date', $selectedDateStr), 'amount');
+            $today_deposit = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'ownpay')->where('date', $selectedDateStr)->sum('amount');
+            $today_expense = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'expense')->where('date', $selectedDateStr)->sum('amount');
+            $today_purchase = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'purchase')->where('date', $selectedDateStr)->sum('amount');
+            $today_pur_due_pay = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'purdue')->where('date', $selectedDateStr)->sum('amount');
+            $today_transfer = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'transfer')->where('date', $selectedDateStr)->sum('amount');
+            $today_withdraw = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'ownwith')->where('date', $selectedDateStr)->sum('amount');
+            $today_total_point_pay = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $filterBranchId)->where('date', $selectedDateStr), 'pay_point');
+            $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'rtn_pay')->where('date', $selectedDateStr)->sum('amount');
+        } else {
+            $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn('pay_type', ['invpay', 'invpay_edit'])->where('date', $selectedDateStr), 'amount');
+            $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('date', $selectedDateStr), 'total_due');
+            $today_due_coll = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('pay_type', 'duepay')->where('date', $selectedDateStr), 'amount');
+            $today_deposit = App\Models\BankTransaction::where('pay_type', 'ownpay')->where('date', $selectedDateStr)->sum('amount');
+            $today_expense = App\Models\BankTransaction::where('pay_type', 'expense')->where('date', $selectedDateStr)->sum('amount');
+            $today_purchase = App\Models\BankTransaction::where('pay_type', 'purchase')->where('date', $selectedDateStr)->sum('amount');
+            $today_pur_due_pay = App\Models\BankTransaction::where('pay_type', 'purdue')->where('date', $selectedDateStr)->sum('amount');
+            $today_transfer = App\Models\BankTransaction::where('pay_type', 'transfer')->where('date', $selectedDateStr)->sum('amount');
+            $today_withdraw = App\Models\BankTransaction::where('pay_type', 'ownwith')->where('date', $selectedDateStr)->sum('amount');
+            $today_total_point_pay = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('date', $selectedDateStr), 'pay_point');
+            $today_rtn_pay = App\Models\BankTransaction::where('pay_type', 'rtn_pay')->where('date', $selectedDateStr)->sum('amount');
+        }
+    } else {
+        $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $userBranchId)->whereIn('pay_type', ['invpay', 'invpay_edit'])->where('date', $selectedDateStr), 'amount');
+        $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $userBranchId)->where('date', $selectedDateStr), 'total_due');
+        $today_due_coll = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'duepay')->where('date', $selectedDateStr), 'amount');
+        $today_deposit = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'ownpay')->where('date', $selectedDateStr)->sum('amount');
+        $today_expense = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'expense')->where('date', $selectedDateStr)->sum('amount');
+        $today_purchase = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'purchase')->where('date', $selectedDateStr)->sum('amount');
+        $today_pur_due_pay = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'purdue')->where('date', $selectedDateStr)->sum('amount');
+        $today_transfer = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'transfer')->where('date', $selectedDateStr)->sum('amount');
+        $today_withdraw = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'ownwith')->where('date', $selectedDateStr)->sum('amount');
+        $today_total_point_pay = App\Models\Invoice::where('branch_id', $userBranchId)->where('date', $selectedDateStr)->sum('pay_point');
+        $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'rtn_pay')->where('date', $selectedDateStr)->sum('amount');
+    }
+
+    $today_total_inc = $today_sale + $today_due_coll + $today_deposit;
+    $today_total_exp = $today_expense + $today_purchase + $today_pur_due_pay + $today_withdraw + $today_rtn_pay;
+    $today_balance = $today_total_inc - $today_total_exp;
+    $closing_balance = (float)$prevBal + $today_balance;
+@endphp
+
+<div class="row">
+    <div class="col-12">
+
+        {{-- ══ TOP HEADER & DATE FILTER ══ --}}
+        <div class="report-header-card h-hide">
+            <form action="{{ route('report.daily') }}" method="GET" class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center bg-light px-3 py-1 rounded border">
+                        <i class="feather icon-calendar text-primary mr-2"></i>
+                        <input type="date" name="start_date" class="form-control form-control-sm border-0 bg-transparent font-weight-bold" 
+                               value="{{ $selectedDateStr }}" onchange="this.form.submit()" style="width: 140px; cursor: pointer;">
                     </div>
-                    {{-- <div class="form-row mt-2">
-                        
-                    </div> --}}
-                </form>
+
+                    <a href="{{ route('report.daily', ['start_date' => date('Y-m-d')]) }}" 
+                       class="filter-quick-btn {{ $selectedDateStr == date('Y-m-d') ? 'active' : '' }}">
+                        <i class="fa fa-clock-o mr-1"></i> {{ __('Today') }}
+                    </a>
+                    <a href="{{ route('report.daily', ['start_date' => date('Y-m-d', strtotime('-1 day'))]) }}" 
+                       class="filter-quick-btn {{ $selectedDateStr == date('Y-m-d', strtotime('-1 day')) ? 'active' : '' }}">
+                        <i class="fa fa-history mr-1"></i> {{ __('Yesterday') }}
+                    </a>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm px-3 shadow-sm font-weight-bold">
+                        <i class="fa fa-filter mr-1"></i> {{ __('Filter') }}
+                    </button>
+                    <a href="{{ route('report.daily') }}" class="btn btn-light btn-sm px-3 border font-weight-bold">
+                        <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
+                    </a>
+                    <button type="button" class="btn btn-dark btn-sm px-3 shadow-sm font-weight-bold" onclick="window.print()">
+                        <i class="feather icon-printer mr-1"></i> {{ __('Print Report') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {{-- ══ HERO KPI 4-CARD BENTO GRID ══ --}}
+        <div class="kpi-grid">
+            <!-- Card 1: Previous Balance -->
+            <div class="kpi-card kpi-blue">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-archive mr-1"></i> {{ __('Opening Cash (Previous)') }}</div>
+                    <div class="kpi-val">{{ number_format((float)$prevBal, 2) }}</div>
+                </div>
+                <div class="kpi-sub">{{ __('Balance carried forward') }}</div>
             </div>
-            <div class="card card_style m-b-30 print_area">
-                <div class="card-header">
-                    <h4 style="text-align: center; font-weight:bold; margin-top:30px;">{{ __('Petty Cash') }}
-                        ({{ isset($sdate) ? date('m-d-Y', strtotime($sdate)) : '' }})</h4>
 
+            <!-- Card 2: Total Inflow -->
+            <div class="kpi-card kpi-green">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-arrow-down mr-1"></i> {{ __('Total Cash In (Inflow)') }}</div>
+                    <div class="kpi-val">+{{ number_format($today_total_inc, 2) }}</div>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        @if (isset($invoices))
-                            {{-- @dd($sdate) --}}
-                            <div class="col-12">
-                                @php
-                                    $data = App\Models\BankAccount::first();
-                                    $previous_balance = previous_balance($data->id, $sdate);
-                                    // ? number_format(previous_balance($data->id, $sdate), 2)
-                                    // : number_format(previous_balance($data->id, $sdate), 2);
-                                @endphp
-                                <h3 class=" text-center py-2" style="border-radius: 25px; background:#000ce2;color:white;">
-                                    {{ __('Previous Balance') }} : {{ $previous_balance }}</h3>
-                            </div>
-                            <div class="col-12">
-                                @php
-                                    $total_today_sales = 0;
-                                    $today_sales_bank_amount = 0;
-                                    $today_total_due = 0;
-                                    $total_sale = 0;
-                                    $bank_amount_sal = 0;
-                                    $amount = 0;
-                                @endphp
-                                <table class="table">
-                                    <tbody>
-                                        @php
+                <div class="kpi-sub text-success">{{ __('Sales + Due Collections') }}</div>
+            </div>
 
-                                            $bankAccount = App\Models\BankAccount::where('status', 1)->get();
-                                            $userBranchId = auth()->user()->branch_id;
-                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
-                                            if ($userBranchId == 1) {
-                                                if ($filterBranchId) {
-                                                    $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->whereIn('pay_type', ['invpay', 'invpay_edit'])
-                                                        ->where('date', $sdate), 'amount');
-                                                    $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->where('date', $sdate), 'total_due');
-                                                    $today_due_coll = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->where('pay_type', 'duepay')
-                                                        ->where('date', $sdate), 'amount');
-                                                    $today_deposit = App\Models\BankTransaction::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->where('pay_type', 'ownpay')
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_expense = App\Models\BankTransaction::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->where('pay_type', 'expense')
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_purchase = App\Models\BankTransaction::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->where('pay_type', 'purchase')
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_pur_due_pay = App\Models\BankTransaction::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->where('pay_type', 'purdue')
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_transfer = App\Models\BankTransaction::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->where('pay_type', 'transfer')
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_withdraw = App\Models\BankTransaction::where(
-                                                        'branch_id',
-                                                        $filterBranchId,
-                                                    )
-                                                        ->where('pay_type', 'ownwith')
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_total_point_pay = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $filterBranchId)
-                                                    ->where('date', $sdate), 'pay_point');
-                                                    $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $filterBranchId)
-                                                        ->where('pay_type', 'rtn_pay')
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                } else {
-                                                    $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn(
-                                                        'pay_type',
-                                                        ['invpay', 'invpay_edit'],
-                                                    )
-                                                        ->where('date', $sdate), 'amount');
-                                                    $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('date', $sdate), 'total_due');
-                                                    $today_due_coll = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
-                                                        'pay_type',
-                                                        'duepay',
-                                                    )
-                                                        ->where('date', $sdate), 'amount');
-                                                    $today_deposit = App\Models\BankTransaction::where(
-                                                        'pay_type',
-                                                        'ownpay',
-                                                    )
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_expense = App\Models\BankTransaction::where(
-                                                        'pay_type',
-                                                        'expense',
-                                                        )
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_purchase = App\Models\BankTransaction::where(
-                                                        'pay_type',
-                                                        'purchase',
-                                                    )
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_pur_due_pay = App\Models\BankTransaction::where(
-                                                        'pay_type',
-                                                        'purdue',
-                                                    )
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_transfer = App\Models\BankTransaction::where(
-                                                        'pay_type',
-                                                        'transfer',
-                                                    )
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_withdraw = App\Models\BankTransaction::where(
-                                                        'pay_type',
-                                                        'ownwith',
-                                                    )
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                    $today_total_point_pay = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('date', $sdate), 'pay_point');
-                                                    $today_rtn_pay = App\Models\BankTransaction::where('pay_type', 'rtn_pay')
-                                                        ->where('date', $sdate)
-                                                        ->sum('amount');
-                                                }
-                                            } else {
-                                                $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
-                                                    'branch_id',
-                                                    $userBranchId,
-                                                )
-                                                    ->whereIn('pay_type', ['invpay', 'invpay_edit'])
-                                                    ->where('date', $sdate), 'amount');
-                                                $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $userBranchId)
-                                                    ->where('date', $sdate), 'total_due');
-                                                $today_due_coll = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
-                                                    'branch_id',
-                                                    $userBranchId,
-                                                )
-                                                    ->where('pay_type', 'duepay')
-                                                    ->where('date', $sdate), 'amount');
-                                                $today_deposit = App\Models\BankTransaction::where(
-                                                    'branch_id',
-                                                    $userBranchId,
-                                                )
-                                                    ->where('pay_type', 'ownpay')
-                                                    ->where('date', $sdate)
-                                                    ->sum('amount');
-                                                $today_expense = App\Models\BankTransaction::where(
-                                                    'branch_id',
-                                                    $userBranchId,
-                                                )
-                                                    ->where('pay_type', 'expense')
-                                                    ->where('date', $sdate)
-                                                    ->sum('amount');
-                                                $today_purchase = App\Models\BankTransaction::where(
-                                                    'branch_id',
-                                                    $userBranchId,
-                                                )
-                                                    ->where('pay_type', 'purchase')
-                                                    ->where('date', $sdate)
-                                                    ->sum('amount');
-                                                $today_pur_due_pay = App\Models\BankTransaction::where(
-                                                    'branch_id',
-                                                    $userBranchId,
-                                                )
-                                                    ->where('pay_type', 'purdue')
-                                                    ->where('date', $sdate)
-                                                    ->sum('amount');
-                                                $today_transfer = App\Models\BankTransaction::where(
-                                                    'branch_id',
-                                                    $userBranchId,
-                                                )
-                                                    ->where('pay_type', 'transfer')
-                                                    ->where('date', $sdate)
-                                                    ->sum('amount');
-                                                $today_withdraw = App\Models\BankTransaction::where(
-                                                    'branch_id',
-                                                    $userBranchId,
-                                                )
-                                                    ->where('pay_type', 'ownwith')
-                                                    ->where('date', $sdate)
-                                                    ->sum('amount');
-                                                $today_total_point_pay = App\Models\Invoice::where('branch_id', $userBranchId)
-                                                    ->where('date', $sdate)
-                                                    ->sum('pay_point');
-                                                $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $userBranchId)
-                                                    ->where('pay_type', 'rtn_pay')
-                                                    ->where('date', $sdate)
-                                                    ->sum('amount');
-                                            }
-                                            $today_total_inc = $today_sale + $today_due_coll + $today_deposit;
-                                            $today_total_exp =
-                                                $today_expense + $today_purchase + $today_pur_due_pay + $today_withdraw + $today_rtn_pay;
-
-                                            $today_balance = $today_total_inc - $today_total_exp;
-                                            $current_balance = $today_balance + $previous_balance;
-                                        @endphp
-
-                                        {{-- today sales --}}
-
-                                        <tr class="text-center header_bg">
-                                            <th colspan="2" style="border-radius: 25px;">
-                                                <h4 class="text-white">{{ __('Income') }}</h4>
-                                            </th>
-                                        </tr>
-                                        <tr class=" text-center table-striped text-white" style="background: #747be4">
-                                            <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">{{ __('Today Sales') }}</th>
-                                            <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">{{ __('Method') }}</th>
-                                        </tr>
-
-                                        <tr class="text-center">
-                                            <td>{{ $today_sale }}</td>
-                                            <td>
-                                                @foreach ($bankAccount as $cash)
-                                                    @php
-                                                        $userBranchId = auth()->user()->branch_id;
-                                                        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-                                                        if ($userBranchId == 1) {
-                                                            if ($filterBranchId) {
-                                                                $cash_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn(
-                                                                    'pay_type',
-                                                                    ['invpay', 'invpay_edit'],
-                                                                )
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('branch_id', $filterBranchId)
-                                                                    ->where('date', $sdate), 'amount');
-                                                            } else {
-                                                                $cash_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn(
-                                                                    'pay_type',
-                                                                    ['invpay', 'invpay_edit'],
-                                                                )
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('date', $sdate), 'amount');
-                                                            }
-                                                        } else {
-                                                            $cash_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn(
-                                                                'pay_type',
-                                                                ['invpay', 'invpay_edit'],
-                                                            )
-                                                                ->where('bank_id', $cash->id)
-                                                                ->where('branch_id', $userBranchId)
-                                                                ->where('date', $sdate), 'amount');
-                                                        }
-                                                    @endphp
-                                                    @if ($cash_amount)
-                                                        {{ $cash->bank_name }}= {{ $cash_amount }} <br>
-                                                    @endif
-                                                @endforeach
-                                            </td>
-                                        </tr>
-                                        <tr class="text-center">
-                                            <td colspan="2">{{ __('Total Point Pay') }} : {{ $today_total_point_pay }}</td>
-                                        </tr>
-
-                                        {{-- today due --}}
-                                        @if ($today_total_due != 0)
-                                            <tr class="text-center header_bg">
-                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
-                                                    {{ __('Today Due') }}</td>
-                                            </tr>
-                                            <tr class="text-center" style="background: #747be4">
-                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
-                                                    {{ __('Today Due') }}</th>
-                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
-                                                    {{ __('Method') }}</th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>{{ $today_total_due }} </td>
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $due_collect_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'duepay',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate), 'amount');
-                                                                } else {
-                                                                    $due_collect_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'duepay',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('date', $sdate), 'amount');
-                                                                }
-                                                            } else {
-                                                                $due_collect_amount = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where(
-                                                                    'pay_type',
-                                                                    'duepay',
-                                                                )
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate), 'amount');
-                                                            }
-
-                                                        @endphp
-                                                        @if ($due_collect_amount != 0)
-                                                        @endif
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                        @endif
-
-                                        {{-- due collection --}}
-                                        @if ($today_due_coll != 0)
-                                            <tr class="text-center header_bg">
-                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
-                                                    {{ __('Due Collection') }}</td>
-                                            </tr>
-                                            <tr class="text-center" style="background: #747be4">
-                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
-                                                    {{ __('Today Due Collection') }}</th>
-                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
-                                                    {{ __('Method') }}</th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>{{ $today_due_coll }} </td>
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $due_collect_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'duepay',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                } else {
-                                                                    $due_collect_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'duepay',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                }
-                                                            } else {
-                                                                $due_collect_amount = App\Models\BankTransaction::where(
-                                                                    'pay_type',
-                                                                    'duepay',
-                                                                )
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate)
-                                                                    ->sum('amount');
-                                                            }
-                                                        @endphp
-                                                        @if ($due_collect_amount != 0)
-                                                            {{ $cash->bank_name }}= {{ $due_collect_amount }} <br>
-                                                        @endif
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                        @endif
-
-                                        {{-- deposit --}}
-
-                                        @if ($today_deposit != 0)
-                                            <tr class="text-center header_bg">
-                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
-                                                    {{ __('Deposit') }}</td>
-                                            </tr>
-                                            <tr class="text-center" style="background: #747be4">
-                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
-                                                    {{ __('Today Deposit') }}</th>
-                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
-                                                    {{ __('Method') }}</th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>{{ $today_deposit }} </td>
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $deposit_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'ownpay',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                } else {
-                                                                    $deposit_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'ownpay',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                }
-                                                            } else {
-                                                                $deposit_amount = App\Models\BankTransaction::where(
-                                                                    'pay_type',
-                                                                    'ownpay',
-                                                                )
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate)
-                                                                    ->sum('amount');
-                                                            }
-
-                                                        @endphp
-                                                        {{ $cash->bank_name }}= {{ $deposit_amount }} <br>
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                        @endif
-
-                                        @if ($today_withdraw != 0)
-
-                                            <tr class="text-center header_bg">
-                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
-                                                    {{ __('Withdraw') }}</td>
-                                            </tr>
-                                            <tr class="text-center" style="background: #747be4">
-                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
-                                                    {{ __('Today Withdraw') }}</th>
-                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
-                                                    {{ __('Method') }}</th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>{{ $today_withdraw }} </td>
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $deposit_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'ownwith',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                } else {
-                                                                    $deposit_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'ownwith',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                }
-                                                            } else {
-                                                                $deposit_amount = App\Models\BankTransaction::where(
-                                                                    'pay_type',
-                                                                    'ownwith',
-                                                                )
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate)
-                                                                    ->sum('amount');
-                                                            }
-                                                        @endphp
-                                                        {{ $cash->bank_name }}= {{ $deposit_amount }} <br>
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                        @endif
-
-                                        {{-- expenses --}}
-
-                                        @if ($today_expense != 0)
-                                            <tr class="text-center header_bg">
-                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
-                                                    {{ __('Expenses') }}</td>
-                                            </tr>
-                                            <tr class="text-center" style="background: #747be4">
-                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
-                                                    {{ __('Today Expense') }}</th>
-                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
-                                                    {{ __('Method') }}</th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>{{ $today_expense }} </td>
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $expense_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'expense',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                } else {
-                                                                    $expense_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'expense',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                }
-                                                            } else {
-                                                                $expense_amount = App\Models\BankTransaction::where(
-                                                                    'pay_type',
-                                                                    'expense',
-                                                                )
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate)
-                                                                    ->sum('amount');
-                                                            }
-                                                        @endphp
-                                                        @if ($expense_amount != 0)
-                                                            {{ $cash->bank_name }}= {{ $expense_amount }} <br>
-                                                        @endif
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                        @endif
-
-                                        {{-- Purchase --}}
-
-                                        @if ($today_purchase != 0)
-                                            <tr class="text-center header_bg">
-                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
-                                                    {{ __('Purchase') }}</td>
-                                            </tr>
-                                            <tr class="text-center" style="background: #747be4">
-                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
-                                                    {{ __('Today Purchase') }}</th>
-                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
-                                                    {{ __('Method') }}</th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>{{ $today_purchase }} </td>
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $purchase_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'purchase',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                } else {
-                                                                    $purchase_amount = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'purchase',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                }
-                                                            } else {
-                                                                $purchase_amount = App\Models\BankTransaction::where(
-                                                                    'pay_type',
-                                                                    'purchase',
-                                                                )
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate)
-                                                                    ->sum('amount');
-                                                            }
-                                                        @endphp
-                                                        @if ($purchase_amount != 0)
-                                                            {{ $cash->bank_name }}= {{ $purchase_amount }} <br>
-                                                        @endif
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                        @endif
-                                        {{-- Purchase due pay --}}
-
-                                        @if ($today_pur_due_pay != 0)
-                                            <tr class="text-center header_bg">
-                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
-                                                    {{ __('Purchase Due Payment') }}</td>
-                                            </tr>
-                                            <tr class="text-center" style="background: #747be4">
-                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
-                                                    {{ __('Today Purchase Due Payment') }}</th>
-                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
-                                                    {{ __('Method') }}</th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>{{ $today_pur_due_pay }} </td>
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $purchase_due_pay = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'purdue',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                } else {
-                                                                    $purchase_due_pay = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'purdue',
-                                                                    )
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                }
-                                                            } else {
-                                                                $purchase_due_pay = App\Models\BankTransaction::where(
-                                                                    'pay_type',
-                                                                    'purdue',
-                                                                )
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate)
-                                                                    ->sum('amount');
-                                                            }
-
-                                                        @endphp
-                                                        @if ($purchase_due_pay != 0)
-                                                            {{ $cash->bank_name }}= {{ $purchase_due_pay }} <br>
-                                                        @endif
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                        @endif
-
-                                        {{-- Sale Return Refund --}}
-                                        @if ($today_rtn_pay != 0)
-                                            <tr class="text-center header_bg">
-                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
-                                                    {{ __('Sale Return Refund') }}</td>
-                                            </tr>
-                                            <tr class="text-center" style="background: #747be4">
-                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
-                                                    {{ __('Today Return Refund') }}</th>
-                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
-                                                    {{ __('Method') }}</th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>{{ $today_rtn_pay }} </td>
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $rtn_pay_amount = App\Models\BankTransaction::where('pay_type', 'rtn_pay')
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                } else {
-                                                                    $rtn_pay_amount = App\Models\BankTransaction::where('pay_type', 'rtn_pay')
-                                                                        ->where('bank_id', $cash->id)
-                                                                        ->where('date', $sdate)
-                                                                        ->sum('amount');
-                                                                }
-                                                            } else {
-                                                                $rtn_pay_amount = App\Models\BankTransaction::where('pay_type', 'rtn_pay')
-                                                                    ->where('bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate)
-                                                                    ->sum('amount');
-                                                            }
-                                                        @endphp
-                                                        @if ($rtn_pay_amount != 0)
-                                                            {{ $cash->bank_name }}= {{ $rtn_pay_amount }} <br>
-                                                        @endif
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                        @endif
-
-                                        {{-- bank transfar --}}
-                                        @if ($today_transfer != 0)
-                                            <tr class="text-center header_bg">
-                                                <td colspan="2" style="font-size: 16px;border-radius: 25px;color:white;">
-                                                    {{ __('Bank Transfer') }}</td>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <th style="border-top-left-radius: 25px; border-bottom-left-radius:25px">
-                                                    {{ __('Account') }}</th>
-                                                {{-- <th>From Account</th> --}}
-                                                <th style="border-top-right-radius: 25px; border-bottom-right-radius:25px">
-                                                    {{ __('Amount') }}</th>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $purc_due_pay = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'transfer',
-                                                                    )
-                                                                        ->where('from_bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate)
-                                                                        ->get();
-                                                                } else {
-                                                                    $purc_due_pay = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'transfer',
-                                                                    )
-                                                                        ->where('from_bank_id', $cash->id)
-                                                                        ->where('date', $sdate)
-                                                                        ->get();
-                                                                }
-                                                            } else {
-                                                                $purc_due_pay = App\Models\BankTransaction::where(
-                                                                    'pay_type',
-                                                                    'transfer',
-                                                                )
-                                                                    ->where('from_bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate)
-                                                                    ->get();
-                                                            }
-
-                                                        @endphp
-                                                        @foreach ($purc_due_pay as $trans)
-                                                            {{ __('From') }} {{ $trans->from_bank_account->bank_name }} {{ __('Transfer To') }}
-                                                            {{ $trans->to_bank_account->bank_name }} <br>
-                                                        @endforeach
-                                                    @endforeach
-                                                </td>
-                                                <td>
-                                                    @foreach ($bankAccount as $cash)
-                                                        @php
-
-                                                            $userBranchId = auth()->user()->branch_id;
-                                                            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
-                                                            if ($userBranchId == 1) {
-                                                                if ($filterBranchId) {
-                                                                    $purc_due_pay = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'transfer',
-                                                                    )
-                                                                        ->where('from_bank_id', $cash->id)
-                                                                        ->where('branch_id', $filterBranchId)
-                                                                        ->where('date', $sdate)
-                                                                        ->get();
-                                                                } else {
-                                                                    $purc_due_pay = App\Models\BankTransaction::where(
-                                                                        'pay_type',
-                                                                        'transfer',
-                                                                    )
-                                                                        ->where('from_bank_id', $cash->id)
-                                                                        ->where('date', $sdate)
-                                                                        ->get();
-                                                                }
-                                                            } else {
-                                                                $purc_due_pay = App\Models\BankTransaction::where(
-                                                                    'pay_type',
-                                                                    'transfer',
-                                                                )
-                                                                    ->where('from_bank_id', $cash->id)
-                                                                    ->where('branch_id', $userBranchId)
-                                                                    ->where('date', $sdate)
-                                                                    ->get();
-                                                            }
-                                                        @endphp
-                                                        @foreach ($purc_due_pay as $trans)
-                                                            {{ $trans->amount }} <br>
-                                                        @endforeach
-                                                    @endforeach
-                                                </td>
-                                            </tr>
-                                            <tr class="text-center">
-                                                <td>{{ __('Total Transfer') }} </td>
-                                                <td>{{ $today_transfer }}</td>
-                                            </tr>
-                                        @endif
-                                    </tbody>
-
-                                    @php
-                                        $current = 0;
-                                        $current += current_balance($data->id);
-                                    @endphp
-                                    {{-- today balance --}}
-                                    <tr class="header_bg"
-                                        style=" font-size: 20px; font-width: 700; font-family:sans-serif;text-align:center;">
-                                        <td class="text-center text-white header_style_left"> <strong> {{ __('Today Balance') }} :
-                                                {{ $today_balance }} </strong></td>
-                                        <td class="text-white header_style_right">
-                                            @foreach ($bankAccount as $cash)
-                                                {{ $cash->bank_name }}= {{ date_current_balance($cash->id, $sdate) }} <br>
-                                            @endforeach
-                                        </td>
-                                    </tr>
-                                    {{-- current balance --}}
-                                    <tr
-                                        style="background:#747be4;font-size: 20px; font-width: 700; font-family:sans-serif;text-align:center;">
-                                        <td colspan="3" class="text-center" style="border-radius: 25px;color:white">
-                                            <strong> {{ __('Current Balance') }} :
-                                                {{ $today_balance + previous_balance($data->id, $sdate) }}
-                                                {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        @else
-                            <div class="col-md-12" style="padding-bottom: 30px;">
-                                <div class="alert alert-danger text-center" role="alert"> {{ __('Please Select Start and End Month') }}</div>
-                            </div>
-                        @endif
-                    </div>
+            <!-- Card 3: Total Outflow -->
+            <div class="kpi-card kpi-red">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-arrow-up mr-1"></i> {{ __('Total Cash Out (Outflow)') }}</div>
+                    <div class="kpi-val">-{{ number_format($today_total_exp, 2) }}</div>
                 </div>
+                <div class="kpi-sub text-danger">{{ __('Expenses + Purchases + Dues') }}</div>
+            </div>
+
+            <!-- Card 4: Net Closing Petty Cash -->
+            <div class="kpi-card kpi-indigo">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-money mr-1"></i> {{ __('Closing Petty Cash') }}</div>
+                    <div class="kpi-val">{{ number_format($closing_balance, 2) }} {{ $currency }}</div>
+                </div>
+                <div class="kpi-sub font-weight-bold text-primary">{{ __('Net available balance') }}</div>
             </div>
         </div>
+
+        {{-- ══ 2-COLUMN DETAILED ACCOUNTING BENTO ══ --}}
+        <div class="accounting-grid">
+
+            <!-- Left Card: Inflow (Income) -->
+            <div class="accounting-card">
+                <div class="accounting-card-header inflow-header">
+                    <span><i class="fa fa-plus-circle mr-1"></i> {{ __('Cash Inflow (Receipts)') }}</span>
+                    <span class="badge badge-success px-2 py-1">+{{ number_format($today_total_inc, 2) }}</span>
+                </div>
+
+                <div class="accounting-card-body">
+                    <!-- Today Sales -->
+                    <div class="account-item-row">
+                        <div class="account-label-box">
+                            <span class="account-item-name">{{ __('Today Cash & Bank Sales') }}</span>
+                            <div class="account-method-tags">
+                                @foreach ($bankAccount as $cash)
+                                    @php
+                                        $cash_amount = App\Models\BankTransaction::getFakeSum(
+                                            App\Models\BankTransaction::whereIn('pay_type', ['invpay', 'invpay_edit'])
+                                                ->where('bank_id', $cash->id)
+                                                ->when($filterBranchId && $userBranchId == 1, fn($q) => $q->where('branch_id', $filterBranchId))
+                                                ->when($userBranchId != 1, fn($q) => $q->where('branch_id', $userBranchId))
+                                                ->where('date', $selectedDateStr), 
+                                            'amount'
+                                        );
+                                    @endphp
+                                    @if ($cash_amount > 0)
+                                        <span class="badge badge-light border mr-1">🏷️ {{ $cash->bank_name }}: {{ number_format($cash_amount, 2) }}</span>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                        <span class="account-val text-success">{{ number_format($today_sale, 2) }}</span>
+                    </div>
+
+                    <!-- Due Collection -->
+                    @if($today_due_coll > 0)
+                    <div class="account-item-row">
+                        <div class="account-label-box">
+                            <span class="account-item-name">{{ __('Customer Due Collections') }}</span>
+                            <div class="account-method-tags">
+                                @foreach ($bankAccount as $cash)
+                                    @php
+                                        $due_coll_sub = App\Models\BankTransaction::getFakeSum(
+                                            App\Models\BankTransaction::where('pay_type', 'duepay')
+                                                ->where('bank_id', $cash->id)
+                                                ->when($filterBranchId && $userBranchId == 1, fn($q) => $q->where('branch_id', $filterBranchId))
+                                                ->when($userBranchId != 1, fn($q) => $q->where('branch_id', $userBranchId))
+                                                ->where('date', $selectedDateStr), 
+                                            'amount'
+                                        );
+                                    @endphp
+                                    @if ($due_coll_sub > 0)
+                                        <span class="badge badge-light border mr-1">🏷️ {{ $cash->bank_name }}: {{ number_format($due_coll_sub, 2) }}</span>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                        <span class="account-val text-success">{{ number_format($today_due_coll, 2) }}</span>
+                    </div>
+                    @endif
+
+                    <!-- Deposit / Capital -->
+                    @if($today_deposit > 0)
+                    <div class="account-item-row">
+                        <div class="account-label-box">
+                            <span class="account-item-name">{{ __('Owner Capital Deposit') }}</span>
+                        </div>
+                        <span class="account-val text-success">{{ number_format($today_deposit, 2) }}</span>
+                    </div>
+                    @endif
+
+                    <!-- Point Pay -->
+                    @if($today_total_point_pay > 0)
+                    <div class="account-item-row">
+                        <div class="account-label-box">
+                            <span class="account-item-name">{{ __('Reward Points Redeemed') }}</span>
+                        </div>
+                        <span class="account-val text-muted">{{ number_format($today_total_point_pay, 2) }} pts</span>
+                    </div>
+                    @endif
+                </div>
+
+                <div class="accounting-card-total inflow-total">
+                    <span>{{ __('Total Today Inflow') }}</span>
+                    <span>+{{ number_format($today_total_inc, 2) }} {{ $currency }}</span>
+                </div>
+            </div>
+
+            <!-- Right Card: Outflow (Expenses & Disbursements) -->
+            <div class="accounting-card">
+                <div class="accounting-card-header outflow-header">
+                    <span><i class="fa fa-minus-circle mr-1"></i> {{ __('Cash Outflow (Disbursements)') }}</span>
+                    <span class="badge badge-danger px-2 py-1">-{{ number_format($today_total_exp, 2) }}</span>
+                </div>
+
+                <div class="accounting-card-body">
+                    <!-- Expenses -->
+                    <div class="account-item-row">
+                        <div class="account-label-box">
+                            <span class="account-item-name">{{ __('General Operating Expenses') }}</span>
+                            <div class="account-method-tags">
+                                @foreach ($bankAccount as $cash)
+                                    @php
+                                        $exp_sub = App\Models\BankTransaction::where('pay_type', 'expense')
+                                            ->where('bank_id', $cash->id)
+                                            ->when($filterBranchId && $userBranchId == 1, fn($q) => $q->where('branch_id', $filterBranchId))
+                                            ->when($userBranchId != 1, fn($q) => $q->where('branch_id', $userBranchId))
+                                            ->where('date', $selectedDateStr)
+                                            ->sum('amount');
+                                    @endphp
+                                    @if ($exp_sub > 0)
+                                        <span class="badge badge-light border mr-1">🏷️ {{ $cash->bank_name }}: {{ number_format($exp_sub, 2) }}</span>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+                        <span class="account-val text-danger">{{ number_format($today_expense, 2) }}</span>
+                    </div>
+
+                    <!-- Purchases -->
+                    @if($today_purchase > 0)
+                    <div class="account-item-row">
+                        <div class="account-label-box">
+                            <span class="account-item-name">{{ __('Product Purchases Paid') }}</span>
+                        </div>
+                        <span class="account-val text-danger">{{ number_format($today_purchase, 2) }}</span>
+                    </div>
+                    @endif
+
+                    <!-- Supplier Due Payments -->
+                    @if($today_pur_due_pay > 0)
+                    <div class="account-item-row">
+                        <div class="account-label-box">
+                            <span class="account-item-name">{{ __('Supplier Due Payments') }}</span>
+                        </div>
+                        <span class="account-val text-danger">{{ number_format($today_pur_due_pay, 2) }}</span>
+                    </div>
+                    @endif
+
+                    <!-- Return Refunds -->
+                    @if($today_rtn_pay > 0)
+                    <div class="account-item-row">
+                        <div class="account-label-box">
+                            <span class="account-item-name">{{ __('Sales Return Refunds') }}</span>
+                        </div>
+                        <span class="account-val text-danger">{{ number_format($today_rtn_pay, 2) }}</span>
+                    </div>
+                    @endif
+
+                    <!-- Owner Withdrawals -->
+                    @if($today_withdraw > 0)
+                    <div class="account-item-row">
+                        <div class="account-label-box">
+                            <span class="account-item-name">{{ __('Owner Capital Withdrawals') }}</span>
+                        </div>
+                        <span class="account-val text-danger">{{ number_format($today_withdraw, 2) }}</span>
+                    </div>
+                    @endif
+                </div>
+
+                <div class="accounting-card-total outflow-total">
+                    <span>{{ __('Total Today Outflow') }}</span>
+                    <span>-{{ number_format($today_total_exp, 2) }} {{ $currency }}</span>
+                </div>
+            </div>
+
+        </div>
+
+        {{-- ══ BANK & CASH ACCOUNTS CLOSING SUMMARY ══ --}}
+        <div class="bank-summary-card">
+            <h6 class="font-weight-bold text-uppercase text-muted mb-3" style="font-size: 12px; letter-spacing: 0.5px;">
+                <i class="fa fa-university mr-1"></i> {{ __('Bank & Cash Balances on') }} {{ $formattedDate }}
+            </h6>
+            <div class="d-flex flex-wrap">
+                @foreach ($bankAccount as $cash)
+                    @php
+                        $bBal = function_exists('date_current_balance') ? date_current_balance($cash->id, $selectedDateStr) : (function_exists('bank_balance') ? bank_balance($cash->id) : $cash->balance);
+                    @endphp
+                    <div class="bank-pill-badge">
+                        <strong class="text-dark">{{ $cash->bank_name }}:</strong>
+                        <span class="font-weight-bold font-monospace text-primary">{{ number_format((float)$bBal, 2) }} {{ $currency }}</span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
     </div>
+</div>
 @endsection

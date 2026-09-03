@@ -402,11 +402,13 @@
         }
 
         .footerpos .footerpos_left {
-            background-color: #000ce2 !important;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            padding: 8px 10px;
+            background: #0f172a !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            padding: 8px 12px;
             border-top-left-radius: 25px;
             border-bottom-left-radius: 25px;
+            border: 1px solid #334155;
+            border-right: none;
         }
 
         .footerpos .footerpos_left div {
@@ -417,11 +419,13 @@
         }
 
         .footerpos_right {
-            background-color: #00a65a !important;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            padding: 8px 10px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            padding: 8px 12px;
             border-top-right-radius: 25px;
             border-bottom-right-radius: 25px;
+            border: 1px solid #047857;
+            border-left: none;
         }
 
         .footerpos_right div {

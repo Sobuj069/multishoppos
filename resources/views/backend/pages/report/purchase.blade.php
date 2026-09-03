@@ -1,234 +1,380 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Report'))
-@section('page-title', __('Purchase Report'))
+@section('page-title', __('Purchase Report & Supplier Inflow'))
 
 @push('css')
     <style>
+        .report-filter-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .filter-quick-btn {
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            transition: all 0.2s ease;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .filter-quick-btn:hover, .filter-quick-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+        }
+
+        /* ── HERO KPI BENTO CARDS ── */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .kpi-blue::before { background: #3b82f6; }
+        .kpi-green::before { background: #10b981; }
+        .kpi-indigo::before { background: #6366f1; }
+        .kpi-amber::before { background: #f59e0b; }
+
+        .kpi-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .kpi-val {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            font-family: monospace;
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-blue .kpi-val { color: #1d4ed8; }
+        .kpi-green .kpi-val { color: #047857; }
+        .kpi-indigo .kpi-val { color: #4338ca; }
+        .kpi-amber .kpi-val { color: #b45309; }
+
+        .kpi-sub {
+            font-size: 11.5px;
+            color: #94a3b8;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        /* ── TABLE CARD ── */
+        .report-table-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+
+        .report-table-header {
+            padding: 16px 20px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .report-table thead th {
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 10px 14px;
+            border: none;
+        }
+
+        .report-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+            font-size: 12.5px;
+            vertical-align: middle;
+        }
+
         @media print {
-
-            table,
-            table th,
-            table td {
-                color: black !important;
+            .h-hide, .app-sidebar, .app-topbar, .footer, .btn, .filter-quick-btn {
+                display: none !important;
             }
-
-            #h-hide {
-                display: none;
+            .kpi-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
             }
+            .report-table-card {
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 576px) {
+            .kpi-grid { grid-template-columns: 1fr; }
         }
     </style>
 @endpush
 
 @section('content')
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card card-body card_style mb-2" style="margin-top: -5px;" id="h-hide">
-                <form action="{{ route('report.purchase') }}">
-                    <div class="form-row align-items-end">
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Supplier') }}</label>
-                            <select class="select2" name="supplier_id">
-                                <option value="">{{ __('Select Supplier') }}</option>
-                                @foreach ($suppliers as $supplier)
-                                    <option value="{{ $supplier->id }}"
-                                        {{ (isset($supplier_id) && $supplier_id == $supplier->id) ? 'selected' : '' }}>
-                                        {{ $supplier->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Product') }}</label>
-                            <select class="select2" name="product_id">
-                                <option selected value="">{{ __('Select Product') }}</option>
-                                @foreach ($products as $product)
-                                    <option value="{{ $product->id }}"
-                                        {{ (isset($product_id) && $product_id == $product->id) ? 'selected' : '' }}>
-                                        {{ $product->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Start Date') }}</label>
-                            <input type="date" name="start_date" class="form-control" style="height: 38px !important;"
-                                value="{{ isset($sdate) ? date('Y-m-d', strtotime($sdate)) : '' }}">
-                        </div>
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('End Date') }}</label>
-                            <input type="date" name="end_date" class="form-control" style="height: 38px !important;"
-                                value="{{ isset($edate) ? date('Y-m-d', strtotime($edate)) : '' }}">
-                        </div>
-                        <div class="col-md-4 col-12 mb-3">
-                            <div class="d-flex align-items-center" style="gap: 5px;">
-                                <button type="submit" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                                </button>
-                                <a href="{{ route('report.purchase') }}" class="btn add_list_btn_reset flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
-                                    <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
-                                </a>
-                                <a href="#" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;" onclick="window.print()">
-                                    <i class="feather icon-printer mr-1"></i> {{ __('Print') }}
-                                </a>
-                            </div>
+@php
+    $currency = get_setting('com_currency') ?: 'Tk.';
+    $sdateStr = isset($sdate) ? date('Y-m-d', strtotime($sdate)) : date('Y-m-01');
+    $edateStr = isset($edate) ? date('Y-m-d', strtotime($edate)) : date('Y-m-d');
+@endphp
+
+<div class="row">
+    <div class="col-12">
+
+        {{-- ══ FILTER CARD ══ --}}
+        <div class="report-filter-card h-hide" id="h-hide">
+            <form action="{{ route('report.purchase') }}" method="GET">
+                <div class="form-row align-items-end">
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Supplier') }}</label>
+                        <select class="select2 form-control" name="supplier_id">
+                            <option value="">{{ __('All Suppliers') }}</option>
+                            @foreach ($suppliers as $supplier)
+                                <option value="{{ $supplier->id }}" {{ (isset($supplier_id) && $supplier_id == $supplier->id) ? 'selected' : '' }}>
+                                    {{ $supplier->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Product') }}</label>
+                        <select class="select2 form-control" name="product_id">
+                            <option value="">{{ __('All Products') }}</option>
+                            @foreach ($products as $product)
+                                <option value="{{ $product->id }}" {{ (isset($product_id) && $product_id == $product->id) ? 'selected' : '' }}>
+                                    {{ $product->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Start Date') }}</label>
+                        <input type="date" name="start_date" class="form-control" style="height: 38px !important;" value="{{ $sdateStr }}">
+                    </div>
+
+                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('End Date') }}</label>
+                        <input type="date" name="end_date" class="form-control" style="height: 38px !important;" value="{{ $edateStr }}">
+                    </div>
+
+                    <div class="col-lg-2 col-md-6 col-12 mb-3">
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1 font-weight-bold" style="height: 38px;">
+                                <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
+                            </button>
+                            <a href="{{ route('report.purchase') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">
+                                <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
+                            </a>
+                            <button type="button" class="btn btn-dark btn-sm flex-grow-1 font-weight-bold" style="height: 38px;" onclick="window.print()">
+                                <i class="feather icon-printer"></i>
+                            </button>
                         </div>
                     </div>
-                </form>
+                </div>
+
+                <!-- Quick Presets -->
+                <div class="d-flex align-items-center flex-wrap gap-2 pt-2 border-top">
+                    <span class="text-xs font-weight-bold text-muted text-uppercase mr-2">{{ __('Quick Range:') }}</span>
+                    <a href="{{ route('report.purchase', ['start_date' => date('Y-m-d'), 'end_date' => date('Y-m-d')]) }}" 
+                       class="filter-quick-btn {{ $sdateStr == date('Y-m-d') && $edateStr == date('Y-m-d') ? 'active' : '' }}">
+                        {{ __('Today') }}
+                    </a>
+                    <a href="{{ route('report.purchase', ['start_date' => date('Y-m-01'), 'end_date' => date('Y-m-d')]) }}" 
+                       class="filter-quick-btn {{ $sdateStr == date('Y-m-01') && $edateStr == date('Y-m-d') ? 'active' : '' }}">
+                        {{ __('This Month') }}
+                    </a>
+                    <a href="{{ route('report.purchase', ['start_date' => date('Y-m-01', strtotime('-1 month')), 'end_date' => date('Y-m-t', strtotime('-1 month'))]) }}" 
+                       class="filter-quick-btn {{ $sdateStr == date('Y-m-01', strtotime('-1 month')) ? 'active' : '' }}">
+                        {{ __('Last Month') }}
+                    </a>
+                    <a href="{{ route('report.purchase', ['start_date' => date('Y-01-01'), 'end_date' => date('Y-m-d')]) }}" 
+                       class="filter-quick-btn {{ $sdateStr == date('Y-01-01') ? 'active' : '' }}">
+                        {{ __('This Year') }}
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        @php
+            $kpi_total_purchase = 0;
+            $kpi_total_qty = 0;
+            $kpi_total_return = 0;
+            $kpi_supplier_ids = [];
+
+            if (isset($purchaseItem)) {
+                foreach ($purchaseItem as $pItem) {
+                    $kpi_total_purchase += (float)$pItem->subtotal;
+                    $kpi_total_qty += (float)$pItem->main_qty;
+                    $kpi_total_return += (float)($pItem->return_qty ?? 0);
+                    if ($pItem->purchase?->supplier_id) {
+                        $kpi_supplier_ids[$pItem->purchase->supplier_id] = true;
+                    }
+                }
+            }
+        @endphp
+
+        {{-- ══ KPI 4-CARD HERO BENTO ══ --}}
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-blue">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-truck mr-1"></i> {{ __('Total Purchase Value') }}</div>
+                    <div class="kpi-val">{{ number_format($kpi_total_purchase, 2) }}</div>
+                </div>
+                <div class="kpi-sub">{{ __('Stock procurement amount') }}</div>
             </div>
-            <div class="card m-b-30 print_area card_style">
-                <div class="card-header">
-                    <h4 style="text-align: center; font-weight:bold; margin-top:25px;font-size:30px">{{ __('Purchase Report') }}
-                        ({{ isset($sdate) ? date('m-d-Y', strtotime($sdate)) : '' }} -
-                        {{ isset($edate) ? date('m-d-Y', strtotime($edate)) : '' }})</h4>
+
+            <div class="kpi-card kpi-indigo">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-cubes mr-1"></i> {{ __('Purchased Quantity') }}</div>
+                    <div class="kpi-val">{{ number_format($kpi_total_qty, 0) }}</div>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        @if (isset($purchaseItem))
-                            <table class="table">
-                                <thead>
-                                    <tr class="header_bg">
-                                        <th class="header_style_left">{{ __('SL.') }}</th>
-                                        <th>{{ __('Date') }}</th>
-                                        <th>{{ __('Purchase No') }}</th>
-                                        <th>{{ __('Supplier') }}</th>
-                                        <th>{{ __('Product') }}</th>
-                                        <th>{{ __('Quantity') }}</th>
-                                        <th>{{ __('Return Qty') }}</th>
-                                        <th>{{ __('Unit Price') }}</th>
-                                        <th class="header_style_right">{{ __('Sub Total') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @php
-                                        $sub_total = 0;
-                                        $total_qty = 0;
-                                        $total_rtn_qty = 0;
-                                    @endphp
-                                    @forelse($purchaseItem as $key => $data)
-                                        @php
-                                            if ($data->product->unit->related_unit == null) {
-                                                // Purchase qty
-                                                $qty = $data->main_qty . ' ' . $data->product->unit->name;
+                <div class="kpi-sub font-weight-bold text-primary">{{ __('Total units received') }}</div>
+            </div>
 
-                                                // Return qty
-                                                $rtn_qty = $data->rtn_main . ' ' . $data->product->unit->name;
-                                            } else {
-                                                // Purchase qty convert
-                                                $main_qty = $data->main_qty;
-                                                $pur_total_main = $main_qty * $data->product->unit->related_value;
-                                                $sub_qty = $data->sub_qty ?? 0;
-
-                                                $pur_total_qty = $pur_total_main + $sub_qty;
-
-                                                $check = $pur_total_qty / $data->product->unit->related_value;
-
-                                                if (is_integer($check)) {
-                                                    $qty =
-                                                        $check .
-                                                        ' ' .
-                                                        $data->product->unit->name .
-                                                        ' 0 ' .
-                                                        $data->product->unit->related_unit->name;
-                                                } else {
-                                                    $main_value = floor($check) * $data->product->unit->related_value;
-                                                    $sub_value = $pur_total_qty - $main_value;
-
-                                                    $qty =
-                                                        floor($check) .
-                                                        ' ' .
-                                                        $data->product->unit->name .
-                                                        ' ' .
-                                                        $sub_value .
-                                                        ' ' .
-                                                        $data->product->unit->related_unit->name;
-                                                }
-
-                                                // 🔹 Return qty convert
-                                                $rtn_main = $data->rtn_main ?? 0;
-                                                $rtn_sub = $data->rtn_sub ?? 0;
-
-                                                $rtn_total_main = $rtn_main * $data->product->unit->related_value;
-                                                $rtn_total_qty = $rtn_total_main + $rtn_sub;
-
-                                                $rtn_check = $rtn_total_qty / $data->product->unit->related_value;
-
-                                                if (is_integer($rtn_check)) {
-                                                    $rtn_qty =
-                                                        $rtn_check .
-                                                        ' ' .
-                                                        $data->product->unit->name .
-                                                        ' 0 ' .
-                                                        $data->product->unit->related_unit->name;
-                                                } else {
-                                                    $rtn_main_value =
-                                                        floor($rtn_check) * $data->product->unit->related_value;
-                                                    $rtn_sub_value = $rtn_total_qty - $rtn_main_value;
-
-                                                    $rtn_qty =
-                                                        floor($rtn_check) .
-                                                        ' ' .
-                                                        $data->product->unit->name .
-                                                        ' ' .
-                                                        $rtn_sub_value .
-                                                        ' ' .
-                                                        $data->product->unit->related_unit->name;
-                                                }
-                                            }
-
-                                            $sub_total += $data->subtotal;
-                                            $total_qty += $data->main_qty;
-                                            $total_rtn_qty += ($data->rtn_main ?? 0);
-                                        @endphp
-                                        <tr>
-                                            <td class="table_data_style_left">{{ $key + 1 }}</td>
-                                            <td>{{ date('m-d-Y', strtotime($data->purchase->date)) }}</td>
-                                            <td>{{ $data->purchase->purchase_no }}</td>
-                                            <td>{{ $data->purchase->supplier?->name ?? '-' }}</td>
-                                            <td>{{ $data->product->name }}</td>
-                                            <td>{{ $qty }}</td>
-                                            <td>{{ $rtn_qty }}</td>
-                                            <td>{{ number_format($data->rate, 2) }}
-                                                {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
-                                            </td>
-                                            <td class="table_data_style_right">{{ number_format($data->subtotal, 2) }}
-                                                {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="9" class="text-center text-danger no_data_style">{{ __('No Data Found') }}
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                                <tfoot>
-                                    <tr class="header_bg text-white" style="font-size: 16px; font-weight: 700; font-family: sans-serif; background: #000ce2 !important; color: #ffffff !important;">
-                                        <td class="header_style_left text-white" colspan="5" style="background: #000ce2 !important; color: #ffffff !important; text-align: right; padding-right: 15px;">
-                                            <strong>{{ __('Total :') }}</strong>
-                                        </td>
-                                        <td class="text-white text-center" style="background: #000ce2 !important; color: #ffffff !important;">
-                                            <strong>{{ $total_qty }}</strong>
-                                        </td>
-                                        <td class="text-white text-center" style="background: #000ce2 !important; color: #ffffff !important;">
-                                            <strong>{{ $total_rtn_qty }}</strong>
-                                        </td>
-                                        <td class="text-white" style="background: #000ce2 !important; color: #ffffff !important;"></td>
-                                        <td class="header_style_right text-white text-right" style="background: #000ce2 !important; color: #ffffff !important;">
-                                            <strong>
-                                                {{ number_format($sub_total, 2) }}
-                                                {{ empty(get_setting('com_currency')) ? '' : get_setting('com_currency') }}
-                                            </strong>
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        @else
-                            <div class="col-md-12" style="padding-bottom: 30px;">
-                                <div class="alert alert-danger text-center" role="alert"> {{ __('Please Select Start and End Month') }}</div>
-                            </div>
-                        @endif
-                    </div>
+            <div class="kpi-card kpi-amber">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-reply mr-1"></i> {{ __('Returned Quantity') }}</div>
+                    <div class="kpi-val">{{ number_format($kpi_total_return, 0) }}</div>
                 </div>
+                <div class="kpi-sub text-warning">{{ __('Supplier return units') }}</div>
+            </div>
+
+            <div class="kpi-card kpi-green">
+                <div>
+                    <div class="kpi-title"><i class="fa fa-users mr-1"></i> {{ __('Suppliers Handled') }}</div>
+                    <div class="kpi-val">{{ count($kpi_supplier_ids) }}</div>
+                </div>
+                <div class="kpi-sub text-success">{{ __('Active vendor accounts') }}</div>
             </div>
         </div>
+
+        {{-- ══ DATA TABLE CARD ══ --}}
+        <div class="report-table-card print_area">
+            <div class="report-table-header">
+                <h5 class="m-0 font-weight-bold text-dark">
+                    <i class="feather icon-shopping-bag mr-1 text-primary"></i> 
+                    {{ __('Purchase History') }} 
+                    <span class="badge badge-light border text-muted ml-2 font-weight-normal">{{ date('d M, Y', strtotime($sdateStr)) }} — {{ date('d M, Y', strtotime($edateStr)) }}</span>
+                </h5>
+                <div class="text-muted text-xs font-weight-bold">
+                    {{ __('Showing') }} {{ isset($purchaseItem) ? $purchaseItem->count() : 0 }} {{ __('Items') }}
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table report-table mb-0">
+                    <thead>
+                        <tr>
+                            <th style="width: 45px; text-align: center;">#</th>
+                            <th>{{ __('Date') }}</th>
+                            <th>{{ __('Purchase No') }}</th>
+                            <th>{{ __('Supplier') }}</th>
+                            <th>{{ __('Product') }}</th>
+                            <th style="text-align: center;">{{ __('Quantity') }}</th>
+                            <th style="text-align: center;">{{ __('Return Qty') }}</th>
+                            <th style="text-align: right;">{{ __('Unit Price') }}</th>
+                            <th style="text-align: right;">{{ __('Sub Total') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if(isset($purchaseItem) && $purchaseItem->count() > 0)
+                            @foreach($purchaseItem as $key => $item)
+                                <tr>
+                                    <td style="text-align: center; color: #64748b; font-weight: 600;">{{ $key + 1 }}</td>
+                                    <td style="white-space: nowrap;">{{ date('d M, Y', strtotime($item->purchase?->date ?? $item->date)) }}</td>
+                                    <td>
+                                        <span class="font-weight-bold text-primary font-monospace">
+                                            #{{ $item->purchase?->purchase_no ?? '-' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <strong>{{ $item->purchase?->supplier?->name ?? 'Direct / Cash' }}</strong>
+                                        @if($item->purchase?->supplier?->phone)
+                                            <br><small class="text-muted">{{ $item->purchase->supplier->phone }}</small>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <strong>{{ $item->product?->name }}</strong>
+                                        @if(env('APP_IMEI') == 'yes' && !empty($item->imei))
+                                            <br><span class="badge badge-light border text-xs">IMEI: {{ $item->imei }}</span>
+                                        @endif
+                                    </td>
+                                    <td style="text-align: center; font-weight: 700;">
+                                        {{ number_format($item->main_qty, 2) }} {{ $item->product?->unit?->name }}
+                                    </td>
+                                    <td style="text-align: center; color: #dc2626; font-weight: 700;">
+                                        {{ number_format($item->return_qty ?? 0, 2) }}
+                                    </td>
+                                    <td style="text-align: right; font-family: monospace;">
+                                        {{ number_format($item->rate, 2) }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 700; font-family: monospace; color: #0f172a;">
+                                        {{ number_format($item->subtotal, 2) }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        @else
+                            <tr>
+                                <td colspan="9" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="feather icon-inbox fa-3x mb-3 d-block text-slate-400"></i>
+                                        <h6>{{ __('No purchase records found for the selected filter range.') }}</h6>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
+</div>
 @endsection

@@ -26,7 +26,7 @@
     #chatbot-bubble {
         width: 58px;
         height: 58px;
-        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        background: linear-gradient(135deg, #06b6d4 0%, #2563eb 50%, #4f46e5 100%);
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -34,13 +34,13 @@
         color: white;
         font-size: 24px;
         cursor: pointer;
-        box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.45);
         transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         position: relative;
     }
     #chatbot-bubble:hover {
         transform: scale(1.08) rotate(5deg);
-        box-shadow: 0 10px 30px rgba(79, 70, 229, 0.55);
+        box-shadow: 0 10px 30px rgba(6, 182, 212, 0.55);
     }
     #chatbot-bubble .online-badge {
         position: absolute;
@@ -188,7 +188,7 @@
         border-color: #6366f1;
     }
     .chatbot-input button {
-        background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+        background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
         color: white;
         border: none;
         width: 38px;
@@ -198,7 +198,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
         transition: transform 0.15s;
     }
     .chatbot-input button:hover {
@@ -278,9 +278,17 @@
             </form>
         </div>
     </div>
-    <div id="chatbot-bubble" title="SMCloudIT AI Assistant">
+    <div id="chatbot-bubble" title="AI Business Assistant">
         <span class="online-badge"></span>
-        <i class="feather icon-message-circle"></i>
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="chatbot-bot-svg">
+            <path d="M12 8V4H8"></path>
+            <rect width="16" height="12" x="4" y="8" rx="3"></rect>
+            <path d="M2 14h2"></path>
+            <path d="M20 14h2"></path>
+            <circle cx="9" cy="13" r="1.2" fill="currentColor"></circle>
+            <circle cx="15" cy="13" r="1.2" fill="currentColor"></circle>
+            <path d="M10 17h4"></path>
+        </svg>
     </div>
 </div>
 

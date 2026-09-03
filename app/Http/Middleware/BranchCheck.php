@@ -20,8 +20,8 @@ class BranchCheck
         if (Auth::check()) {
             $user = Auth::user();
 
-            // If branch switching is globally disabled, lock session to assigned branch
-            if (!is_branch_switch_enabled()) {
+            // Auto-assign branch to session if not present or switching disabled
+            if (!session()->has('branch_id') || !is_branch_switch_enabled()) {
                 $userBranchId = $user->getRawOriginal('branch_id') ?: 1;
                 $branch = \App\Models\Branch::find($userBranchId) ?: \App\Models\Branch::first();
                 if ($branch) {
@@ -31,33 +31,11 @@ class BranchCheck
                         'branch_filter_id' => $branch->id
                     ]);
                 }
-                return $next($request);
             }
 
-            // Check if branch_id is NOT in session
-            if (!session()->has('branch_id')) {
-                
-                // If NOT Admin (Role ID != 1) and NOT Super Admin, auto-select their assigned branch
-                if ($user->role_id != 1 && !$user->isSuperAdmin()) {
-                    $branch = \App\Models\Branch::find($user->getRawOriginal('branch_id'));
-                    if ($branch) {
-                        session([
-                            'branch_id'        => $branch->id,
-                            'branch_name'      => $branch->name,
-                            'branch_filter_id' => $branch->id
-                        ]);
-                        return $next($request);
-                    }
-                }
-
-                // If Admin or branch auto-selection failed, redirect to selection page
-                // Allow branch selection routes and logout route to prevent loops
-                if (!$request->routeIs('branch.select') && 
-                    !$request->routeIs('branch.set') &&
-                    !$request->routeIs('logout')) {
-                    
-                    return redirect()->route('branch.select');
-                }
+            // If user explicitly lands on branch.select, bypass directly to dashboard
+            if ($request->routeIs('branch.select')) {
+                return redirect()->route('dashboard');
             }
         }
 

@@ -121,14 +121,15 @@
             max-width: 100% !important;
         }
 
-        /* Responsive: stack vertically on small screens */
-        @media (max-width: 767.98px) {
+        /* Comprehensive Mobile & Tablet Responsive POS Engine */
+        @media (max-width: 991.98px) {
             .pos-layout-row {
                 flex-direction: column !important;
                 flex-wrap: wrap !important;
+                gap: 12px !important;
             }
-            .main-pos-col,
-            .sidebar-pos-col {
+            .sidebar-pos-col,
+            .main-pos-col {
                 order: initial !important;
                 flex: 0 0 100% !important;
                 width: 100% !important;
@@ -138,10 +139,181 @@
             .main-pos-col .card.card_top,
             .sidebar-pos-col .card.card_top {
                 height: auto !important;
-                min-height: 350px !important;
+                min-height: auto !important;
             }
             .main-pos-col .table-responsive {
-                max-height: 260px !important;
+                max-height: 300px !important;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .invoice-contentbar {
+                padding: 4px 6px 12px 6px !important;
+            }
+
+            /* Customer & Topbar Controls Row */
+            .ecommerce-sortby {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 4px !important;
+                margin-bottom: 8px !important;
+            }
+            .ecommerce-sortby > div {
+                padding: 0 !important;
+            }
+            .ecommerce-sortby .col-auto,
+            .ecommerce-sortby .col {
+                flex: 1 1 auto !important;
+                max-width: 100% !important;
+            }
+            .ecommerce-sortby div:has(#date),
+            .ecommerce-sortby .col-auto[style*="width: 115px"] {
+                flex: 0 0 calc(50% - 2px) !important;
+                width: auto !important;
+                max-width: none !important;
+            }
+            .ecommerce-sortby div:has(#customer_id),
+            .ecommerce-sortby .col:has(.select2) {
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                order: 1 !important;
+            }
+
+            /* Checkout Master Flex */
+            .pos-checkout-master-flex {
+                flex-direction: column !important;
+                gap: 8px !important;
+            }
+
+            /* 2-Column Responsive Billing Grid */
+            .pos-billing-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 6px !important;
+            }
+            .pos-clean-input {
+                height: 34px !important;
+                font-size: 13px !important;
+            }
+            .pos-field-label {
+                font-size: 10px !important;
+            }
+
+            /* Action Buttons (Full Width / Touch Targets) */
+            .pos-action-buttons-col {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+            }
+            .pos-action-buttons-col .btn-pos-action {
+                flex: 1 1 calc(50% - 3px) !important;
+                min-height: 40px !important;
+                font-size: 12.5px !important;
+                border-radius: 8px !important;
+            }
+            .pos-action-buttons-col .btn-pos-action.btn-checkout {
+                flex: 1 1 100% !important;
+                min-height: 44px !important;
+                font-size: 14px !important;
+            }
+
+            /* Mid Toolbar Tools */
+            .checkout-actions-row {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 6px !important;
+            }
+            .payment-button-group {
+                justify-content: space-between !important;
+                width: 100% !important;
+                gap: 4px !important;
+            }
+            .btn-pos-tool {
+                flex: 1 1 auto !important;
+                height: 34px !important;
+                font-size: 11.5px !important;
+            }
+
+            /* Cart Table on Mobile */
+            .main-pos-col .table-responsive {
+                max-height: 220px !important;
+                min-height: 100px !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+            }
+            .main-pos-col .table-responsive table th,
+            .main-pos-col .table-responsive table td {
+                padding: 6px 4px !important;
+                font-size: 11.5px !important;
+            }
+
+            /* Product Grid: 2 Clean Columns on Mobile */
+            #products .row,
+            #products_alt .row {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                margin-left: -3px !important;
+                margin-right: -3px !important;
+            }
+            #products .col-xl-3,
+            #products .col-lg-4,
+            #products .col-md-4,
+            #products .col-6,
+            #products_alt .col-xl-3,
+            #products_alt .col-lg-4,
+            #products_alt .col-md-4,
+            #products_alt .col-6 {
+                flex: 0 0 50% !important;
+                max-width: 50% !important;
+                width: 50% !important;
+                padding-left: 3px !important;
+                padding-right: 3px !important;
+                margin-bottom: 6px !important;
+            }
+            .productcss {
+                padding: 6px 4px !important;
+                min-height: 125px !important;
+            }
+            .productcss .product-head {
+                height: 50px !important;
+            }
+            .productcss .product-name {
+                font-size: 10.5px !important;
+                height: 22px !important;
+            }
+            .product-price-badge {
+                font-size: 0.72rem !important;
+                padding: 1px 6px !important;
+            }
+
+            /* Category Filter Pills on Mobile */
+            .pos-category-pills {
+                padding: 2px 0 6px 0 !important;
+                gap: 4px !important;
+            }
+            .pos-cat-pill {
+                padding: 4px 10px !important;
+                font-size: 11px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pos-summary-banner {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 4px !important;
+            }
+            .pos-billing-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 4px !important;
+            }
+            .pos-clean-input {
+                font-size: 12px !important;
+                height: 32px !important;
+            }
+            .pos-field-label {
+                font-size: 9px !important;
             }
         }
 
@@ -1019,11 +1191,13 @@
         }
 
         .footerpos .footerpos_left {
-            background-color: #000ce2 !important;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            padding: 8px 10px;
+            background: #0f172a !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+            padding: 8px 12px;
             border-top-left-radius: 25px;
             border-bottom-left-radius: 25px;
+            border: 1px solid #334155;
+            border-right: none;
         }
 
         .footerpos .footerpos_left div {
@@ -1034,11 +1208,13 @@
         }
 
         .footerpos_right {
-            background-color: #00a65a !important;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-            padding: 8px 10px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+            padding: 8px 12px;
             border-top-right-radius: 25px;
             border-bottom-right-radius: 25px;
+            border: 1px solid #047857;
+            border-left: none;
         }
 
         .footerpos_right div {
@@ -3902,27 +4078,64 @@
             }
 
             /* Product grid override for mobile */
-            #products .row {
-                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)) !important;
-                gap: 6px !important;
+            #products .row,
+            #products_alt .row {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 8px !important;
+                margin: 0 !important;
+            }
+            #products .row > div,
+            #products_alt .row > div {
+                flex: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .productcss {
+                padding: 6px !important;
+                border-radius: 12px !important;
+                height: 100% !important;
+                min-height: 160px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                box-sizing: border-box !important;
             }
 
             .productcss .product-head {
-                height: 55px !important;
+                height: 65px !important;
+                background: #f8fafc !important;
+                border-radius: 8px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                overflow: hidden !important;
             }
 
             .productcss .product-head img {
-                max-height: 48px !important;
+                max-height: 55px !important;
+                width: 100% !important;
+                object-fit: contain !important;
             }
 
             .productcss .product-name {
-                font-size: 10px !important;
-                height: 20px !important;
+                font-size: 11px !important;
+                font-weight: 700 !important;
+                line-height: 1.25 !important;
+                height: 28px !important;
+                overflow: hidden !important;
+                display: -webkit-box !important;
+                -webkit-line-clamp: 2 !important;
+                -webkit-box-orient: vertical !important;
+                margin-bottom: 2px !important;
             }
 
             .productcss .product-code,
             .productcss .stock-status {
-                font-size: 9px !important;
+                font-size: 9.5px !important;
             }
 
             /* Online sale inline selectors */
@@ -3955,79 +4168,385 @@
             }
         }
 
-        /* Extra-small screens (< 576px) */
-        @media (max-width: 575.98px) {
-            .invoice-contentbar {
-                padding: 5px !important;
+        /* ==========================================================================
+           ULTRA-ROBUST MASTER MOBILE POS RESPONSIVE ENGINE (Highest Specificity)
+           ========================================================================== */
+        @media (max-width: 991.98px) {
+            .pos-mobile-nav-bar {
+                display: flex !important;
+            }
+            .pos-layout-row {
+                display: flex !important;
+                flex-direction: column !important;
+                flex-wrap: wrap !important;
+                gap: 12px !important;
+                width: 100% !important;
+            }
+            /* Step 1: Default on mobile -> Products catalog visible, Cart hidden */
+            .pos-layout-row:not(.show-mobile-cart) .main-pos-col {
+                display: none !important;
+            }
+            .pos-layout-row:not(.show-mobile-cart) .sidebar-pos-col {
+                display: flex !important;
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
             }
 
-            .pos-toggle-container .btn {
-                height: 26px !important;
-                font-size: 10px !important;
-                padding: 0 6px !important;
+            /* Step 2: Cart active on mobile -> Cart & Checkout visible, Products hidden */
+            .pos-layout-row.show-mobile-cart .sidebar-pos-col {
+                display: none !important;
             }
-
-            .pos-toggle-container {
-                gap: 4px !important;
+            .pos-layout-row.show-mobile-cart .main-pos-col {
+                display: flex !important;
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
             }
-
-            /* Stack checkout inputs 1 column */
-            .checkout-input-row {
-                grid-template-columns: 1fr 1fr !important;
-                gap: 5px !important;
+            .main-pos-col .card.card_top,
+            .sidebar-pos-col .card.card_top {
+                height: auto !important;
+                min-height: auto !important;
+                max-height: none !important;
             }
-
-            .banner-value {
+            .main-pos-col .table-responsive {
+                max-height: 280px !important;
+                min-height: 100px !important;
+            }
+            .pos-checkout-master-flex {
+                flex-direction: column !important;
+                gap: 10px !important;
+            }
+            .pos-billing-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 6px !important;
+            }
+            .pos-action-buttons-col {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                gap: 6px !important;
+            }
+            .pos-action-buttons-col .btn-pos-action {
+                flex: 1 1 calc(50% - 3px) !important;
+                min-height: 42px !important;
                 font-size: 13px !important;
             }
+            .pos-action-buttons-col .btn-pos-action.btn-checkout {
+                flex: 1 1 100% !important;
+                min-height: 46px !important;
+                font-size: 14.5px !important;
+            }
+        }
 
-            .banner-label {
-                font-size: 9px !important;
-                letter-spacing: 0 !important;
+        @media (max-width: 767.98px) {
+            .invoice-contentbar {
+                padding: 4px 6px 14px 6px !important;
+                min-height: auto !important;
             }
 
-            .payment-button-group {
-                gap: 4px !important;
+            /* Customer Select & Quick Controls Bar */
+            .ecommerce-sortby {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                gap: 5px !important;
+                margin-bottom: 8px !important;
             }
-
-            body .payment-button-group .btn-pos-action {
-                font-size: 9px !important;
-                height: 36px !important;
-                padding: 0 4px !important;
+            .ecommerce-sortby > div {
+                padding: 0 !important;
+                margin: 0 !important;
             }
-
-            /* product grid very small */
-            #products .row {
-                grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)) !important;
-                gap: 4px !important;
-            }
-
-            .productcss {
-                padding: 4px !important;
-            }
-
-            .productcss .product-head {
-                height: 45px !important;
-            }
-
-            /* Switch label */
-            .pos-toggle-container > span {
-                font-size: 10px !important;
-            }
-
-            #inline-checking-section .col-md-4 {
-                flex: 0 0 100% !important;
+            .ecommerce-sortby .col-auto,
+            .ecommerce-sortby .col {
+                flex: 1 1 auto !important;
                 max-width: 100% !important;
             }
-
-            .table thead th {
-                font-size: 9px !important;
-                padding: 4px 2px !important;
+            .ecommerce-sortby div:has(#date),
+            .ecommerce-sortby .col-auto[style*="width: 115px"] {
+                flex: 0 0 calc(45% - 3px) !important;
+                width: auto !important;
+                max-width: none !important;
+            }
+            .ecommerce-sortby div:has(#customer_id),
+            .ecommerce-sortby .col:has(.select2) {
+                flex: 0 0 100% !important;
+                width: 100% !important;
+                order: 1 !important;
             }
 
+            /* Table Styles on Mobile */
+            .main-pos-col .table-responsive {
+                max-height: 220px !important;
+                min-height: 90px !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch !important;
+                border-radius: 8px !important;
+            }
+            .main-pos-col .table-responsive table {
+                min-width: 480px !important;
+            }
+            .table thead th {
+                font-size: 10.5px !important;
+                padding: 6px 4px !important;
+            }
             .table tbody td {
-                font-size: 10px !important;
-                padding: 4px 2px !important;
+                font-size: 11.5px !important;
+                padding: 6px 4px !important;
+            }
+
+            /* Product Grid: 2 or 3 Columns on Mobile & Tablet */
+            #products .row,
+            #products_alt .row {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 8px !important;
+                margin: 0 !important;
+                padding: 4px 0 !important;
+            }
+            #products .row > div,
+            #products_alt .row > div {
+                flex: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .productcss {
+                padding: 8px 6px !important;
+                border-radius: 12px !important;
+                height: 100% !important;
+                min-height: 155px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                background: #ffffff !important;
+                border: 1.5px solid #e2e8f0 !important;
+                box-sizing: border-box !important;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
+            }
+            .productcss .product-head {
+                height: 65px !important;
+                background: #f8fafc !important;
+                border-radius: 8px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                overflow: hidden !important;
+                position: relative !important;
+            }
+            .productcss .product-head img {
+                max-height: 55px !important;
+                width: 100% !important;
+                object-fit: contain !important;
+            }
+            .productcss .product-name {
+                font-size: 11.5px !important;
+                font-weight: 700 !important;
+                line-height: 1.25 !important;
+                height: 29px !important;
+                overflow: hidden !important;
+                display: -webkit-box !important;
+                -webkit-line-clamp: 2 !important;
+                -webkit-box-orient: vertical !important;
+                margin-bottom: 2px !important;
+            }
+
+            /* Billing Inputs */
+            .pos-clean-input {
+                height: 34px !important;
+                font-size: 12.5px !important;
+            }
+            .pos-field-label {
+                font-size: 9.5px !important;
+            }
+            .pos-grand-total-hero {
+                height: 34px !important;
+            }
+            .pos-hero-amount {
+                font-size: 14px !important;
+            }
+
+            /* Category Pills */
+            .pos-category-pills {
+                padding: 2px 0 6px 0 !important;
+                gap: 4px !important;
+            }
+            .pos-cat-pill {
+                padding: 4px 10px !important;
+                font-size: 11px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .pos-billing-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 4px !important;
+            }
+            .pos-summary-banner {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 4px !important;
+            }
+            .pos-clean-input {
+                font-size: 12px !important;
+                height: 32px !important;
+            }
+            .pos-field-label {
+                font-size: 9px !important;
+            }
+            .pos-action-buttons-col .btn-pos-action {
+                font-size: 11.5px !important;
+                min-height: 38px !important;
+            }
+            .pos-action-buttons-col .btn-pos-action.btn-checkout {
+                font-size: 13.5px !important;
+                min-height: 42px !important;
+            }
+        }
+
+        /* =========================================================
+           MOBILE 2-STEP POS WORKFLOW (Step 1: Products -> Step 2: Cart)
+           ========================================================= */
+        .pos-mobile-nav-bar {
+            display: none;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            gap: 4px;
+        }
+        .dark-theme .pos-mobile-nav-bar {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .pos-mobile-tab-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .pos-mobile-tab-btn.active {
+            background: #4f46e5;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+        .dark-theme .pos-mobile-tab-btn {
+            color: #cbd5e1;
+        }
+        .dark-theme .pos-mobile-tab-btn.active {
+            background: #6366f1;
+            color: #ffffff !important;
+        }
+
+        .mobile-cart-badge {
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+        .pos-mobile-tab-btn.active .mobile-cart-badge {
+            background: #ffffff;
+            color: #4f46e5;
+        }
+
+        /* Floating Sticky Bottom Cart Bar on Mobile */
+        .mobile-floating-cart-bar {
+            display: none;
+            position: fixed;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            z-index: 1050;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            border: 1.5px solid #6366f1;
+            border-radius: 16px;
+            padding: 10px 16px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.45);
+            align-items: center;
+            justify-content: space-between;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .mobile-floating-cart-bar:active {
+            transform: scale(0.98);
+        }
+        .cart-pill-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: #4f46e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #ffffff;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .cart-pill-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #1e1b4b;
+        }
+        .cart-pill-title {
+            font-size: 10.5px;
+            color: #94a3b8;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        .cart-pill-price {
+            font-size: 15px;
+            font-weight: 800;
+            color: #34d399;
+            line-height: 1.2;
+        }
+        .cart-pill-action-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff !important;
+            font-size: 13px;
+            font-weight: 800;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        @media (max-width: 991.98px) {
+            .pos-mobile-nav-bar {
+                display: flex !important;
             }
         }
     </style>
@@ -4043,6 +4562,17 @@
     @if ($userBranchId == 1)
         @if ($filterBranchId != null)
             <div class="invoice-contentbar">
+                <!-- Mobile 2-Step Workflow Navigation Tabs -->
+                <div class="pos-mobile-nav-bar d-flex d-lg-none">
+                    <button type="button" class="pos-mobile-tab-btn active btn-mob-tab-products" onclick="switchMobilePosMode('products')">
+                        <i class="fa fa-boxes-stacked mr-1"></i> {{ __('1. Select Products') }}
+                    </button>
+                    <button type="button" class="pos-mobile-tab-btn btn-mob-tab-cart" onclick="switchMobilePosMode('cart')">
+                        <i class="fa fa-shopping-cart mr-1"></i> {{ __('2. Cart & Pay') }}
+                        <span class="mobile-cart-badge total_item">0</span>
+                    </button>
+                </div>
+
                 <div class="pos-layout-row" id="pos-row-container">
                     <!-- Start col: CART (right) order:2 -->
                     <div class="main-pos-col" id="main-pos-area">
@@ -4050,10 +4580,20 @@
                             <form action="{{ route('invoice.store') }}" id="payment_form" method="POST">
                                 @csrf
 
-        @if(isset($quotation))
+                                @if(isset($quotation))
                                     <input type="hidden" name="quotation_id" value="{{ $quotation->id }}">
                                 @endif
                                 <div class="cart-container">
+                                    <!-- Mobile Back to Products Pill Bar -->
+                                    <div class="d-flex d-lg-none mb-2 justify-content-between align-items-center bg-indigo-50 dark:bg-indigo-950/40 p-2 rounded-xl border border-indigo-200 dark:border-indigo-800/40">
+                                        <button type="button" class="btn btn-sm btn-primary font-weight-bold shadow-sm" onclick="switchMobilePosMode('products')" style="border-radius: 8px; font-size: 12px; padding: 5px 12px;">
+                                            <i class="fa fa-arrow-left mr-1"></i> {{ __('Add More Products') }}
+                                        </button>
+                                        <span class="text-indigo-700 dark:text-indigo-300 font-weight-bold" style="font-size: 12px;">
+                                            <span class="total_item">0</span> {{ __('Items in Cart') }}
+                                        </span>
+                                    </div>
+
                                     <div class="cart-search-header">
                                         @if (auth()->user()->branch_id == 1)
                                             <input type="hidden" name="branch_id" id="branch_id"
@@ -4617,6 +5157,17 @@
         @endif
     @else
         <div class="invoice-contentbar">
+                <!-- Mobile 2-Step Workflow Navigation Tabs -->
+                <div class="pos-mobile-nav-bar d-flex d-lg-none">
+                    <button type="button" class="pos-mobile-tab-btn active btn-mob-tab-products" onclick="switchMobilePosMode('products')">
+                        <i class="fa fa-boxes-stacked mr-1"></i> {{ __('1. Select Products') }}
+                    </button>
+                    <button type="button" class="pos-mobile-tab-btn btn-mob-tab-cart" onclick="switchMobilePosMode('cart')">
+                        <i class="fa fa-shopping-cart mr-1"></i> {{ __('2. Cart & Pay') }}
+                        <span class="mobile-cart-badge total_item">0</span>
+                    </button>
+                </div>
+
                 <div class="pos-layout-row" id="pos-row-container-alt">
                     <!-- Start col: CART (right) order:2 -->
                     <div class="main-pos-col" id="main-pos-area-alt">
@@ -4624,6 +5175,16 @@
                         <form action="{{ route('invoice.store') }}" id="payment_form" method="POST">
                             @csrf
                             <div class="cart-container">
+                                <!-- Mobile Back to Products Pill Bar -->
+                                <div class="d-flex d-lg-none mb-2 justify-content-between align-items-center bg-indigo-50 dark:bg-indigo-950/40 p-2 rounded-xl border border-indigo-200 dark:border-indigo-800/40">
+                                    <button type="button" class="btn btn-sm btn-primary font-weight-bold shadow-sm" onclick="switchMobilePosMode('products')" style="border-radius: 8px; font-size: 12px; padding: 5px 12px;">
+                                        <i class="fa fa-arrow-left mr-1"></i> {{ __('Add More Products') }}
+                                    </button>
+                                    <span class="text-indigo-700 dark:text-indigo-300 font-weight-bold" style="font-size: 12px;">
+                                        <span class="total_item">0</span> {{ __('Items in Cart') }}
+                                    </span>
+                                </div>
+
                                 <div class="cart-search-header">
                                     @if (auth()->user()->branch_id == 1)
                                         <input type="hidden" name="branch_id" id="branch_id"
@@ -5166,6 +5727,24 @@
             </div>
             <!-- End col -->
     @endif
+
+    <!-- Floating Bottom Sticky Cart Bar on Mobile (Step 1 -> Step 2 trigger) -->
+    <div id="mobile-floating-cart-bar" class="mobile-floating-cart-bar d-flex d-lg-none" onclick="switchMobilePosMode('cart')">
+        <div class="d-flex align-items-center">
+            <div class="cart-pill-icon">
+                <i class="fa fa-shopping-bag"></i>
+                <span class="cart-pill-badge total_item">0</span>
+            </div>
+            <div class="ml-2.5">
+                <div class="cart-pill-title">{{ __('Cart Total') }}</div>
+                <div class="cart-pill-price">৳ <span class="payable_amount">0.00</span></div>
+            </div>
+        </div>
+        <button type="button" class="cart-pill-action-btn">
+            {{ __('View Cart & Pay') }} <i class="fa fa-arrow-right ml-1"></i>
+        </button>
+    </div>
+
     {{-- Add Modal --}}
     <form id="customerForm" action="{{ route('customer.store') }}" method="POST">
         @csrf
@@ -7697,6 +8276,9 @@
                     calculateInstallments();
                 }
             }
+            if (typeof updateMobileCartCounters === 'function') {
+                updateMobileCartCounters();
+            }
         }
 
         // ===================order modal===================
@@ -10135,4 +10717,78 @@ $(document).on('input change', '.inst_last_due_date', function() {
         });
     </script>
     @endif
+
+    <!-- Mobile 2-Step POS Mode Controller (1: Products -> 2: Cart & Checkout) -->
+    <script>
+        function updateMobileCartCounters() {
+            var count = parseInt($('.total_item').first().text()) || 0;
+            var payAmt = $('.payable_amount').first().text() || '0.00';
+            $('.mobile-cart-badge, .cart-pill-badge').text(count);
+            
+            if ($(window).width() <= 991) {
+                var isCartOpen = $('#pos-row-container').hasClass('show-mobile-cart') || $('#pos-row-container-alt').hasClass('show-mobile-cart');
+                if (!isCartOpen && count > 0) {
+                    $('#mobile-floating-cart-bar').css('display', 'flex');
+                } else {
+                    $('#mobile-floating-cart-bar').hide();
+                }
+            } else {
+                $('#mobile-floating-cart-bar').hide();
+            }
+        }
+
+        function switchMobilePosMode(mode) {
+            if ($(window).width() > 991) {
+                $('#pos-row-container, #pos-row-container-alt').removeClass('show-mobile-cart');
+                $('#mobile-floating-cart-bar').hide();
+                return;
+            }
+
+            if (mode === 'cart') {
+                $('#pos-row-container, #pos-row-container-alt').addClass('show-mobile-cart');
+                $('.btn-mob-tab-products').removeClass('active');
+                $('.btn-mob-tab-cart').addClass('active');
+                $('#mobile-floating-cart-bar').hide();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                $('#pos-row-container, #pos-row-container-alt').removeClass('show-mobile-cart');
+                $('.btn-mob-tab-cart').removeClass('active');
+                $('.btn-mob-tab-products').addClass('active');
+                updateMobileCartCounters();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        $(document).ready(function() {
+            // Initial setup for mobile POS
+            if ($(window).width() <= 991) {
+                switchMobilePosMode('products');
+            }
+
+            $(window).on('resize', function() {
+                if ($(window).width() > 991) {
+                    $('#pos-row-container, #pos-row-container-alt').removeClass('show-mobile-cart');
+                    $('#mobile-floating-cart-bar').hide();
+                } else {
+                    if ($('.btn-mob-tab-cart').hasClass('active')) {
+                        switchMobilePosMode('cart');
+                    } else {
+                        switchMobilePosMode('products');
+                    }
+                }
+            });
+
+            // Observe cart changes to update floating bar visibility & counters
+            const observer = new MutationObserver(function() {
+                setTimeout(function() {
+                    updateMobileCartCounters();
+                }, 100);
+            });
+
+            const tbodyElem = document.getElementById('tbody');
+            if (tbodyElem) {
+                observer.observe(tbodyElem, { childList: true, subtree: true });
+            }
+        });
+    </script>
 @endpush

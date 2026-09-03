@@ -10,24 +10,24 @@ use Illuminate\Support\Facades\Auth;
 class BranchSelectionController extends Controller
 {
     /**
-     * Show the branch selection interface.
+     * Show the branch selection interface (bypassed to dashboard).
      */
     public function index()
     {
-        // Only allow Admins (Role ID 1) or Super Admins to manually select branches
-        if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-            return redirect()->route('dashboard');
+        $user = Auth::user();
+        if ($user && !session()->has('branch_id')) {
+            $userBranchId = $user->getRawOriginal('branch_id') ?: 1;
+            $branch = Branch::find($userBranchId) ?: Branch::first();
+            if ($branch) {
+                session([
+                    'branch_id'        => $branch->id,
+                    'branch_name'      => $branch->name,
+                    'branch_filter_id' => $branch->id
+                ]);
+            }
         }
 
-        // If user already has a branch selected, redirect to dashboard
-        if (session()->has('branch_id')) {
-            return redirect()->route('dashboard');
-        }
-
-        // Fetch all branches
-        $branches = Branch::all();
-
-        return view('backend.pages.branch.select', compact('branches'));
+        return redirect()->route('dashboard');
     }
 
     /**
@@ -48,8 +48,6 @@ class BranchSelectionController extends Controller
         $branch = Branch::find($request->branch_id);
         session(['branch_id' => $branch->id]);
         session(['branch_name' => $branch->name]);
-        
-        // Also set branch_filter_id if your existing system uses it
         session(['branch_filter_id' => $branch->id]);
 
         return redirect()->route('dashboard')->with('success', 'Branch selected successfully!');

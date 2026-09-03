@@ -1,103 +1,412 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Role Management'))
-@section('page-title', __('Add Role & Permission'))
+@section('page-title', __('Create Role & Permissions'))
+
 @section('action-button')
     <a href="{{ route('roles-permission.index') }}" class="btn add_list_btn">
-        <i class="mr-2 feather icon-list"></i>
-        {{ __('Role & Permission List') }}
+        <i class="mr-2 feather icon-arrow-left"></i>
+        {{ __('Back to Roles') }}
     </a>
-@endsection 
+@endsection
+
+@push('css')
+<style>
+/* =========================================================
+   MODERN PERMISSIONS MATRIX STUDIO STYLES
+   ========================================================= */
+.matrix-role-header {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    margin-bottom: 24px;
+}
+.matrix-role-input {
+    border-radius: 12px !important;
+    border: 1.5px solid #cbd5e1 !important;
+    padding: 12px 18px !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
+    background: #f8fafc !important;
+}
+.matrix-role-input:focus {
+    background: #ffffff !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12) !important;
+}
+
+/* Sticky Control Toolbar */
+.matrix-toolbar {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 20px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    margin-bottom: 24px;
+    position: sticky;
+    top: 75px;
+    z-index: 20;
+    backdrop-filter: blur(8px);
+}
+.matrix-search-box {
+    position: relative;
+    max-width: 320px;
+    width: 100%;
+}
+.matrix-search-box input {
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    padding: 8px 12px 8px 36px;
+    font-size: 13.5px;
+    width: 100%;
+    background: #f8fafc;
+    transition: all 0.2s ease;
+}
+.matrix-search-box input:focus {
+    background: #ffffff;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    outline: none;
+}
+.matrix-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.matrix-counter-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: #eef2ff;
+    color: #4f46e5;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid #c7d2fe;
+}
+
+/* Permission Category Card */
+.perm-cat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    height: 100%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+}
+.perm-cat-card:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+    border-color: #cbd5e1;
+}
+.perm-cat-header {
+    padding: 12px 16px;
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.perm-cat-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0;
+}
+.perm-cat-body {
+    padding: 12px 14px;
+    flex: 1;
+}
+
+/* Permission Row Items */
+.perm-item-label {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin-bottom: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+}
+.perm-item-label:hover {
+    background: #f8fafc;
+    border-color: #e2e8f0;
+}
+.perm-item-label.is-checked {
+    background: #f5f3ff;
+    border-color: #ddd6fe;
+}
+.perm-item-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+    accent-color: #6366f1;
+    margin-right: 10px;
+    cursor: pointer;
+}
+.perm-item-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.3;
+}
+.perm-item-label.is-checked .perm-item-text {
+    color: #4f46e5;
+    font-weight: 700;
+}
+
+/* Custom modern switch for category header */
+.perm-switch {
+    position: relative;
+    display: inline-block;
+    width: 38px;
+    height: 20px;
+}
+.perm-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.perm-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #cbd5e1;
+    transition: .3s;
+    border-radius: 34px;
+}
+.perm-slider:before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    border-radius: 50%;
+}
+.perm-switch input:checked + .perm-slider {
+    background-color: #6366f1;
+}
+.perm-switch input:checked + .perm-slider:before {
+    transform: translateX(18px);
+}
+
+/* Sticky Bottom Footer Bar */
+.matrix-save-bar {
+    position: sticky;
+    bottom: 20px;
+    z-index: 30;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 24px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.matrix-btn-submit {
+    background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 9px 24px;
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    transition: all 0.2s ease;
+}
+.matrix-btn-submit:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+}
+
+/* Dark Mode */
+body.dark-theme .matrix-role-header,
+body.dark-theme .matrix-toolbar,
+body.dark-theme .matrix-save-bar,
+body.dark-theme .perm-cat-card {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+}
+body.dark-theme .matrix-role-input {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+body.dark-theme .matrix-search-box input {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f8fafc;
+}
+body.dark-theme .perm-cat-header {
+    background: #0f172a;
+    border-bottom-color: #334155;
+}
+body.dark-theme .perm-cat-title {
+    color: #f8fafc;
+}
+body.dark-theme .perm-item-text {
+    color: #cbd5e1;
+}
+body.dark-theme .perm-item-label:hover {
+    background: #0f172a;
+    border-color: #334155;
+}
+body.dark-theme .perm-item-label.is-checked {
+    background: #312e81;
+    border-color: #4338ca;
+}
+body.dark-theme .perm-item-label.is-checked .perm-item-text {
+    color: #c7d2fe;
+}
+body.dark-theme .matrix-counter-badge {
+    background: #312e81;
+    color: #c7d2fe;
+    border-color: #4338ca;
+}
+</style>
+@endpush
+
 @section('content')
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card m-b-30 card_style">
-                <div class="card-body">
-                    <form class="needs-validation" action="{{ route('roles-permission.store') }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="row d-flex justify-content-center">
-                            <div class="col-md-3"></div>
-                            <div class="mb-3 col-md-6">
-                                <label for="validationCustom01" class="form-label font-weight-bold">
-                                    {{ __('Role Name *') }}
-                                </label>
-                                <input type="text" class="form-control" id="validationCustom01" placeholder="{{ __('Enter Role Name') }}" name="name" required>
-                            </div>
-                            <div class="col-md-3"></div>
-                        </div>
-                        <div class="card" style="border: 1px solid #000ce2;">
-                            <div class="p-2" style="background: #000ce2;color:white">
-                                <div class="row align-items-center">
-                                    <div class="col-md-6">
-                                        <h4 class="card-title text-white mb-0">{{ __('Permission') }}</h4>
-                                    </div>
-                                    <div class="col-md-6 text-right">
-                                        <div class="custom-control custom-checkbox d-inline-block">
-                                            <input class="custom-control-input cursor-pointer" type="checkbox" id="select_all_permissions">
-                                            <label class="custom-control-label font-weight-bold text-white cursor-pointer" for="select_all_permissions">
-                                                {{ __('Select All Permissions') }}
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    @php
-                                        $sortedRouteList = collect($routeList)->sortByDesc(function ($permissions) {
-                                            return count($permissions);
-                                        });
-                                    @endphp
-                                    @foreach ($sortedRouteList as $key => $value)
-                                        <div class="col-md-3 mb-4">
-                                            <div class="card card_top h-100" style="border: 1px solid #000ce2;">
-                                                <div style="background: #292d75ff;color:white;" class="p-2">
-                                                    <div class="custom-control custom-checkbox">
-                                                        <input class="custom-control-input text-white cursor-pointer group-header-checkbox" style="background: white;color:white;border:white;" type="checkbox"
-                                                            id="{{ $key }}" data-group="{{ $key }}">
-                                                        <label class="custom-control-label font-weight-bold text-white cursor-pointer"
-                                                            for="{{ $key }}">
-                                                            {{ str_replace('-', ' ', str_replace('_', ' ', ucfirst($key))) }}
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                                <div class="card-body">
-                                                    @foreach ($routeList[$key] as $item => $value)
-                                                        <div class="custom-control custom-checkbox">
-                                                            <input class="custom-control-input {{ $key }} cursor-pointer permission_checkbox"
-                                                                type="checkbox" id="{{ $key }}{{ $item }}"
-                                                                name="permission[{{ $key }}][]"
-                                                                value="{{ $item }}"
-                                                                data-group="{{ $key }}">
-                                                            <label class="custom-control-label font-weight-bold cursor-pointer"
-                                                                for="{{ $key }}{{ $item }}">
-                                                                {{ str_replace('-', ' ', str_replace('_', ' ', ucfirst($item))) }}
-                                                            </label>
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-footer mt-3">
-                            <div class="col-md-12 text-center">
-                                <button type="submit" class="btn save_btn">{{ __('Submit') }}</button>
-                            </div>
-                        </div>
-                    </form>
+    <form class="needs-validation" action="{{ route('roles-permission.store') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+
+        <!-- 1. Role Info Header -->
+        <div class="matrix-role-header">
+            <div class="row align-items-center">
+                <div class="col-md-7 mb-3 mb-md-0">
+                    <label for="roleNameInput" class="form-label font-weight-bold text-slate-800 dark:text-slate-100" style="font-size: 14px;">
+                        <i class="feather icon-shield mr-1 text-primary"></i> {{ __('Role Designation Name *') }}
+                    </label>
+                    <input type="text" class="form-control matrix-role-input" id="roleNameInput" 
+                        placeholder="{{ __('e.g. Sales Executive, Branch Manager, Store Accountant') }}" 
+                        name="name" required autofocus>
+                    <small class="text-muted mt-1 d-block">{{ __('Provide a distinct descriptive role name for user assignments') }}</small>
+                </div>
+                <div class="col-md-5 text-md-right">
+                    <div class="matrix-counter-badge">
+                        <i class="feather icon-check-circle"></i>
+                        <span><strong id="live-perm-counter">0</strong> {{ __('of') }} <strong id="live-perm-total">0</strong> {{ __('Permissions Enabled') }}</span>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+
+        <!-- 2. Sticky Control Toolbar -->
+        <div class="matrix-toolbar d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="matrix-search-box">
+                <i class="feather icon-search matrix-search-icon"></i>
+                <input type="text" id="permQuickSearch" placeholder="{{ __('Filter permissions...') }}">
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <label class="d-flex align-items-center gap-2 mb-0 cursor-pointer user-select-none">
+                    <span class="perm-switch">
+                        <input type="checkbox" id="select_all_permissions">
+                        <span class="perm-slider"></span>
+                    </span>
+                    <span class="font-weight-bold text-slate-700 dark:text-slate-200" style="font-size: 13.5px;">
+                        {{ __('Enable All System Privileges') }}
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 3. Permission Category Bento Grid -->
+        @php
+            $sortedRouteList = collect($routeList)->sortByDesc(function ($permissions) {
+                return count($permissions);
+            });
+        @endphp
+
+        <div class="row g-3" id="permMatrixGrid">
+            @foreach ($sortedRouteList as $key => $value)
+                <div class="col-12 col-md-6 col-lg-4 col-xl-3 mb-4 perm-group-card-wrapper" data-group-name="{{ strtolower(str_replace(['-', '_'], ' ', $key)) }}">
+                    <div class="perm-cat-card">
+                        <div class="perm-cat-header">
+                            <div class="d-flex align-items-center">
+                                <div class="w-6 h-6 rounded bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 d-inline-flex align-items-center justify-content-center mr-2" style="font-size: 11px;">
+                                    <i class="feather icon-folder"></i>
+                                </div>
+                                <h6 class="perm-cat-title">
+                                    {{ str_replace('-', ' ', str_replace('_', ' ', ucfirst($key))) }}
+                                </h6>
+                            </div>
+                            <label class="perm-switch mb-0" title="{{ __('Select All in Group') }}">
+                                <input type="checkbox" class="group-header-checkbox" id="{{ $key }}" data-group="{{ $key }}">
+                                <span class="perm-slider"></span>
+                            </label>
+                        </div>
+                        <div class="perm-cat-body">
+                            @foreach ($routeList[$key] as $item => $value)
+                                <label class="perm-item-label" for="{{ $key }}{{ $item }}">
+                                    <input class="permission_checkbox {{ $key }}"
+                                        type="checkbox" id="{{ $key }}{{ $item }}"
+                                        name="permission[{{ $key }}][]"
+                                        value="{{ $item }}"
+                                        data-group="{{ $key }}">
+                                    <span class="perm-item-text">
+                                        {{ str_replace('-', ' ', str_replace('_', ' ', ucfirst($item))) }}
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <!-- 4. Sticky Bottom Save Bar -->
+        <div class="matrix-save-bar">
+            <div class="d-flex align-items-center gap-2">
+                <i class="feather icon-info text-primary"></i>
+                <span class="text-muted small">
+                    {{ __('Changes apply immediately to all assigned users upon submission.') }}
+                </span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ route('roles-permission.index') }}" class="btn btn-light border font-weight-bold" style="border-radius: 10px; font-size: 13.5px;">
+                    {{ __('Cancel') }}
+                </a>
+                <button type="submit" class="matrix-btn-submit">
+                    <i class="feather icon-check mr-1"></i> {{ __('Save Role & Permissions') }}
+                </button>
+            </div>
+        </div>
+    </form>
 @endsection
 
 @push('js')
     <script>
         $(document).ready(function() {
-            function syncAllCheckboxStates() {
-                // Update each group header checkbox
+            function updateCounterAndStyles() {
+                var totalPerms = $('.permission_checkbox').length;
+                var checkedPerms = $('.permission_checkbox:checked').length;
+                
+                $('#live-perm-total').text(totalPerms);
+                $('#live-perm-counter').text(checkedPerms);
+
+                // Update select all switch
+                $('#select_all_permissions').prop('checked', totalPerms > 0 && totalPerms === checkedPerms);
+
+                // Update group switches & label styles
                 $('.group-header-checkbox').each(function() {
                     var groupKey = $(this).data('group');
                     var totalInGroup = $('.' + groupKey).length;
@@ -105,16 +414,23 @@
                     $(this).prop('checked', totalInGroup > 0 && totalInGroup === checkedInGroup);
                 });
 
-                // Update select all checkbox
-                var totalPerms = $('.permission_checkbox').length;
-                var checkedPerms = $('.permission_checkbox:checked').length;
-                $('#select_all_permissions').prop('checked', totalPerms > 0 && totalPerms === checkedPerms);
+                $('.permission_checkbox').each(function() {
+                    if ($(this).is(':checked')) {
+                        $(this).closest('.perm-item-label').addClass('is-checked');
+                    } else {
+                        $(this).closest('.perm-item-label').removeClass('is-checked');
+                    }
+                });
             }
+
+            // Init counters
+            updateCounterAndStyles();
 
             // Select All change
             $('#select_all_permissions').on('change', function() {
                 var isChecked = this.checked;
                 $('.permission_checkbox, .group-header-checkbox').prop('checked', isChecked);
+                updateCounterAndStyles();
             });
 
             // Group header checkbox change
@@ -122,15 +438,43 @@
                 var groupKey = $(this).data('group');
                 var isChecked = this.checked;
                 $('.' + groupKey).prop('checked', isChecked);
-                
-                var totalPerms = $('.permission_checkbox').length;
-                var checkedPerms = $('.permission_checkbox:checked').length;
-                $('#select_all_permissions').prop('checked', totalPerms > 0 && totalPerms === checkedPerms);
+                updateCounterAndStyles();
             });
 
             // Individual permission checkbox change
             $(document).on('change', '.permission_checkbox', function() {
-                syncAllCheckboxStates();
+                updateCounterAndStyles();
+            });
+
+            // Quick live search filter
+            $('#permQuickSearch').on('input', function() {
+                var query = $(this).val().toLowerCase().trim();
+                if (!query) {
+                    $('.perm-group-card-wrapper').show();
+                    $('.perm-item-label').show();
+                    return;
+                }
+
+                $('.perm-group-card-wrapper').each(function() {
+                    var groupName = $(this).data('group-name');
+                    var hasMatchingItem = false;
+
+                    $(this).find('.perm-item-label').each(function() {
+                        var text = $(this).text().toLowerCase();
+                        if (text.indexOf(query) > -1 || groupName.indexOf(query) > -1) {
+                            $(this).show();
+                            hasMatchingItem = true;
+                        } else {
+                            $(this).hide();
+                        }
+                    });
+
+                    if (hasMatchingItem || groupName.indexOf(query) > -1) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
             });
         });
     </script>

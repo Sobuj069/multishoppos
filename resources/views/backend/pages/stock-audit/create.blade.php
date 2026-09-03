@@ -3,220 +3,456 @@
 
 @push('css')
 <style>
-    .audit-container {
-        padding: 20px;
-        background: #f8fafc;
-        min-height: calc(100vh - 100px);
+    .audit-wrapper {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 10px 0 40px 0;
     }
-    .badge-match {
-        background-color: #10b981;
-        color: #fff;
+    .pos-modern-card {
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1.5px solid #94a3b8;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+        margin-bottom: 20px;
+        overflow: hidden;
+        transition: all 0.2s ease;
     }
-    .badge-short {
-        background-color: #ef4444;
-        color: #fff;
+    .dark-theme .pos-modern-card {
+        background: #130f2e !important;
+        border-color: #334155 !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+    .pos-modern-card-header {
+        padding: 14px 20px;
+        background: #f1f5f9;
+        border-bottom: 1.5px solid #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .dark-theme .pos-modern-card-header {
+        background: #171338 !important;
+        border-bottom-color: #334155 !important;
+    }
+    .pos-card-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    /* Stat Cards */
+    .stat-card-box {
+        background: #ffffff;
+        border: 1.5px solid #94a3b8;
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: all 0.2s ease;
+        height: 100%;
+    }
+    .dark-theme .stat-card-box {
+        background: #171338 !important;
+        border-color: #334155 !important;
+    }
+    .stat-icon-wrapper {
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+    .stat-label-text {
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        line-height: 1.2;
+        margin-bottom: 3px;
+        display: block;
+    }
+    .stat-number-val {
+        font-size: 20px;
+        font-weight: 900;
+        line-height: 1;
+        margin: 0;
+    }
+
+    /* Search Container */
+    .scan-search-card {
+        background: #ffffff;
+        border: 1.5px solid #94a3b8;
+        border-radius: 12px;
+        padding: 14px 18px;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+        margin-bottom: 20px;
+    }
+    .dark-theme .scan-search-card {
+        background: #130f2e;
+        border-color: #334155;
+    }
+    .scan-input-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #ffffff;
+        border: 1.5px solid #94a3b8;
+        border-radius: 10px;
+        padding: 4px 14px;
+        transition: all 0.2s ease;
+    }
+    .scan-input-group:focus-within {
+        border-color: #0f172a;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.15);
+    }
+    .dark-theme .scan-input-group {
+        background: #171338;
+        border-color: #475569;
+    }
+    .scan-icon-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #0f172a;
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+    .scan-input-field {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+        padding: 8px 0 !important;
+        width: 100%;
+    }
+    .scan-input-field:focus {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    .dark-theme .scan-input-field {
+        color: #ffffff !important;
+    }
+    .btn-add-scan {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff !important;
+        font-weight: 800;
+        font-size: 14px;
+        padding: 10px 22px;
+        border-radius: 8px;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+    }
+    .btn-add-scan:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Table */
+    .audit-table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        border: 1.5px solid #64748b !important;
+    }
+    .audit-table thead th {
+        background: #0f172a !important;
+        color: #ffffff !important;
+        font-weight: 800 !important;
+        font-size: 12px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        border: 1px solid #334155 !important;
+        padding: 12px 10px !important;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+    .audit-table tbody td {
+        border: 1px solid #cbd5e1 !important;
+        vertical-align: middle !important;
+        padding: 9px 8px !important;
+        font-size: 13px !important;
+    }
+    .dark-theme .audit-table tbody td {
+        border: 1px solid #334155 !important;
+        color: #e2e8f0 !important;
+    }
+    .audit-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+    .dark-theme .audit-table tbody tr:hover {
+        background-color: #1e293b;
+    }
+
+    /* Status Badges */
+    .badge-matched {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1.5px solid #6ee7b7;
+        font-weight: 800;
+        font-size: 11.5px;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }
+    .badge-shortage {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1.5px solid #fca5a5;
+        font-weight: 800;
+        font-size: 11.5px;
+        padding: 4px 8px;
+        border-radius: 6px;
     }
     .badge-surplus {
-        background-color: #3b82f6;
-        color: #fff;
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1.5px solid #86efac;
+        font-weight: 800;
+        font-size: 11.5px;
+        padding: 4px 8px;
+        border-radius: 6px;
     }
-    .scan-box-pulse {
-        animation: pulse-ring 1.5s infinite;
+    .btn-save-audit {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: #ffffff !important;
+        font-weight: 800;
+        font-size: 14px;
+        padding: 9px 24px;
+        border-radius: 8px;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+        transition: all 0.2s ease;
+        cursor: pointer;
     }
-    @keyframes pulse-ring {
-        0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
-        70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    .btn-save-audit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
     }
 </style>
 @endpush
 
 @section('content')
-<div class="audit-container">
+<div class="audit-wrapper">
     <form action="{{ route('stock-audit.store') }}" method="POST" id="auditForm">
         @csrf
         
-        <!-- Header & Action Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-4 mb-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-            <div>
-                <h1 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                    <svg class="w-7 h-7 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    {{ __('Stock Audit') }}
-                </h1>
-                <p class="text-sm text-slate-500 mt-0.5">{{ __('Scan or search products to enter physical stock and compare with system stock') }}</p>
-            </div>
-            
-            <div class="flex items-center gap-3">
-                @if($userBranchId == 1)
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{{ __('Audit Branch') }}</label>
-                    <select name="branch_id" id="branchIdSelect" class="form-select text-sm rounded-xl border-slate-200 focus:border-emerald-500 focus:ring-emerald-500 py-2">
-                        @foreach($branches as $b)
-                            <option value="{{ $b->id }}" {{ $activeBranchId == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                @else
-                <input type="hidden" name="branch_id" id="branchIdSelect" value="{{ $activeBranchId }}">
-                @endif
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{{ __('Audit Date') }}</label>
-                    <input type="date" name="date" value="{{ date('Y-m-d') }}" class="form-input text-sm rounded-xl border-slate-200 focus:border-emerald-500 focus:ring-emerald-500">
+        {{-- Header & Meta Settings Card --}}
+        <div class="pos-modern-card">
+            <div class="pos-modern-card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="pos-card-icon"><i class="feather icon-check-circle"></i></span>
+                    <div>
+                        <h5 class="mb-0 font-weight-bold text-dark">{{ __('Stock Audit (স্টক অডিট)') }}</h5>
+                        <small class="text-muted font-weight-bold">{{ __('Scan or search products to enter physical stock and compare with system stock') }}</small>
+                    </div>
                 </div>
                 
-                <div class="self-end">
-                    <button type="submit" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl transition shadow-md hover:shadow-lg flex items-center gap-2">
-                        <i class="feather icon-save"></i>
-                        {{ __('Save Stock Audit') }}
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Real-time Stats Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3.5 mb-6">
-            <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-xl font-bold flex-shrink-0">
-                    <i class="feather icon-package"></i>
-                </div>
-                <div class="min-w-0">
-                    <span class="text-xs font-semibold uppercase text-slate-400 block truncate">{{ __('Total Items') }}</span>
-                    <h3 class="text-2xl font-black text-slate-800" id="statTotalItems">0</h3>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-indigo-100 shadow-sm flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold flex-shrink-0">
-                    <i class="feather icon-layers"></i>
-                </div>
-                <div class="min-w-0">
-                    <span class="text-xs font-semibold uppercase text-indigo-600 block truncate">{{ __('Total Stock Qty') }}</span>
-                    <h3 class="text-2xl font-black text-indigo-700" id="statTotalSystemStock">0</h3>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-blue-100 shadow-sm flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold flex-shrink-0">
-                    <i class="feather icon-check-square"></i>
-                </div>
-                <div class="min-w-0">
-                    <span class="text-xs font-semibold uppercase text-blue-600 block truncate">{{ __('Total Physical Qty') }}</span>
-                    <h3 class="text-2xl font-black text-blue-700" id="statTotalPhysicalStock">0</h3>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-emerald-100 shadow-sm flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold flex-shrink-0">
-                    <i class="feather icon-check-circle"></i>
-                </div>
-                <div class="min-w-0">
-                    <span class="text-xs font-semibold uppercase text-emerald-600 block truncate">{{ __('Matched Items') }}</span>
-                    <h3 class="text-2xl font-black text-emerald-600" id="statMatchedItems">0</h3>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-red-100 shadow-sm flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xl font-bold flex-shrink-0">
-                    <i class="feather icon-alert-triangle"></i>
-                </div>
-                <div class="min-w-0">
-                    <span class="text-xs font-semibold uppercase text-red-600 block truncate">{{ __('Shortage Items') }}</span>
-                    <h3 class="text-2xl font-black text-red-600" id="statShortItems">0</h3>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-sky-100 shadow-sm flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl font-bold flex-shrink-0">
-                    <i class="feather icon-arrow-up-right"></i>
-                </div>
-                <div class="min-w-0">
-                    <span class="text-xs font-semibold uppercase text-sky-600 block truncate">{{ __('Surplus Items') }}</span>
-                    <h3 class="text-2xl font-black text-sky-600" id="statSurplusItems">0</h3>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-amber-100 shadow-sm flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold flex-shrink-0">
-                    <i class="feather icon-hash"></i>
-                </div>
-                <div class="min-w-0">
-                    <span class="text-xs font-semibold uppercase text-amber-600 block truncate">{{ __('Total Deficit Qty') }}</span>
-                    <h3 class="text-2xl font-black text-amber-600" id="statTotalDeficitQty">0</h3>
-                </div>
-            </div>
-        </div>
-
-        <!-- Scanner & Search Box -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-6">
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-emerald-600 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    {{ __('Scan barcode, IMEI, size/color variation barcode or type product name/code') }}
-                </label>
-                <div class="flex items-center gap-2">
-                    <div class="relative flex-1">
-                        <input type="text" id="barcodeScanner" placeholder="{{ __('Scan barcode, IMEI, size/color barcode or type product name and press Enter...') }}" 
-                            class="w-full pl-12 pr-4 py-3.5 text-lg rounded-xl border-2 border-emerald-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 scan-box-pulse transition">
-                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                            <i class="feather icon-maximize text-xl"></i>
-                        </span>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    @if($userBranchId == 1)
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="mb-0 text-xs font-weight-bold text-dark text-uppercase">{{ __('Audit Branch') }}:</label>
+                        <select name="branch_id" id="branchIdSelect" class="form-control form-control-sm font-weight-bold" style="border: 1.5px solid #94a3b8; border-radius: 6px; width: 140px;">
+                            @foreach($branches as $b)
+                                <option value="{{ $b->id }}" {{ $activeBranchId == $b->id ? 'selected' : '' }}>{{ $b->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
-                    <button type="button" id="btnManualScan" class="px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl transition shadow flex items-center gap-1.5 whitespace-nowrap">
-                        <i class="feather icon-plus"></i> {{ __('Add') }}
+                    @else
+                    <input type="hidden" name="branch_id" id="branchIdSelect" value="{{ $activeBranchId }}">
+                    @endif
+
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="mb-0 text-xs font-weight-bold text-dark text-uppercase">{{ __('Audit Date') }}:</label>
+                        <input type="date" name="date" value="{{ date('Y-m-d') }}" class="form-control form-control-sm font-weight-bold" style="border: 1.5px solid #94a3b8; border-radius: 6px; width: 150px;">
+                    </div>
+                    
+                    <button type="submit" class="btn-save-audit">
+                        <i class="feather icon-save"></i>
+                        <span>{{ __('Save Stock Audit') }}</span>
                     </button>
                 </div>
-                <div id="scanFeedbackMsg" class="mt-2 text-sm font-semibold hidden"></div>
             </div>
         </div>
 
-        <!-- Audit Items Table -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-6">
-            <div class="p-4 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between">
-                <h3 class="font-bold text-slate-800 flex items-center gap-2">
-                    <i class="feather icon-list text-emerald-600"></i>
-                    {{ __('Audit Item Table') }}
-                </h3>
-                <button type="button" id="btnClearAll" class="text-xs text-red-600 hover:text-red-700 font-semibold flex items-center gap-1">
-                    <i class="feather icon-trash-2"></i> {{ __('Clear Table') }}
+        {{-- 7 Stat Cards in Balanced High-Contrast Grid --}}
+        <div class="row mb-3">
+            <div class="col-xl col-md-4 col-sm-6 mb-2">
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrapper" style="background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;">
+                        <i class="feather icon-package"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="stat-label-text text-muted">{{ __('Total Items') }}</span>
+                        <h3 class="stat-number-val text-dark" id="statTotalItems">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-sm-6 mb-2">
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrapper" style="background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe;">
+                        <i class="feather icon-layers"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="stat-label-text" style="color: #4f46e5;">{{ __('System Stock') }}</span>
+                        <h3 class="stat-number-val" style="color: #3730a3;" id="statTotalSystemStock">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-sm-6 mb-2">
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrapper" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;">
+                        <i class="feather icon-check-square"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="stat-label-text" style="color: #16a34a;">{{ __('Physical Qty') }}</span>
+                        <h3 class="stat-number-val" style="color: #15803d;" id="statTotalPhysicalStock">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-sm-6 mb-2">
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrapper" style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">
+                        <i class="feather icon-check-circle"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="stat-label-text" style="color: #059669;">{{ __('Matched') }}</span>
+                        <h3 class="stat-number-val" style="color: #047857;" id="statMatchedItems">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-sm-6 mb-2">
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrapper" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;">
+                        <i class="feather icon-alert-triangle"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="stat-label-text text-danger">{{ __('Shortage') }}</span>
+                        <h3 class="stat-number-val text-danger" id="statShortItems">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-sm-6 mb-2">
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrapper" style="background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd;">
+                        <i class="feather icon-arrow-up-right"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="stat-label-text" style="color: #0284c7;">{{ __('Surplus') }}</span>
+                        <h3 class="stat-number-val" style="color: #0369a1;" id="statSurplusItems">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl col-md-4 col-sm-6 mb-2">
+                <div class="stat-card-box">
+                    <div class="stat-icon-wrapper" style="background: #fffbeb; color: #d97706; border: 1px solid #fde68a;">
+                        <i class="feather icon-hash"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <span class="stat-label-text" style="color: #d97706;">{{ __('Total Deficit') }}</span>
+                        <h3 class="stat-number-val" style="color: #b45309;" id="statTotalDeficitQty">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Barcode Scanner Card --}}
+        <div class="scan-search-card">
+            <label class="font-weight-bold text-dark mb-2 d-flex align-items-center gap-2" style="font-size: 13px;">
+                <i class="fa fa-barcode text-primary"></i>
+                {{ __('Scan Barcode, IMEI, Variation Barcode or Type Product Name/Code') }}:
+            </label>
+            <div class="scan-input-group">
+                <div class="scan-icon-badge">
+                    <i class="fa fa-barcode"></i>
+                </div>
+                <input type="text" id="barcodeScanner" placeholder="{{ __('Scan barcode, IMEI, variation or type product name and press Enter...') }}" class="scan-input-field" autocomplete="off">
+                <button type="button" id="btnManualScan" class="btn-add-scan">
+                    <i class="feather icon-plus"></i>
+                    <span>{{ __('Add Item') }}</span>
+                </button>
+            </div>
+            <div id="scanFeedbackMsg" class="mt-2 font-weight-bold" style="display: none; font-size: 13px;"></div>
+        </div>
+
+        {{-- Audit Items Table Card --}}
+        <div class="pos-modern-card">
+            <div class="pos-modern-card-header">
+                <h5 class="mb-0 font-weight-bold text-dark">
+                    <i class="feather icon-list mr-1"></i>
+                    {{ __('Audit Items Table') }}
+                </h5>
+                <button type="button" id="btnClearAll" class="btn btn-sm btn-outline-danger font-weight-bold px-3 py-1" style="border-radius: 6px;">
+                    <i class="feather icon-trash-2 mr-1"></i> {{ __('Clear Table') }}
                 </button>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse" id="auditTable">
-                    <thead>
-                        <tr class="bg-slate-100/70 text-slate-600 uppercase text-[11px] font-bold tracking-wider">
-                            <th class="py-3.5 px-4">#</th>
-                            <th class="py-3.5 px-4">{{ __('Product Name & Code') }}</th>
-                            <th class="py-3.5 px-4 text-center">{{ __('Unit') }}</th>
-                            <th class="py-3.5 px-4 text-center">{{ __('System Qty') }}</th>
-                            <th class="py-3.5 px-4 text-center">{{ __('Scanned Qty') }}</th>
-                            <th class="py-3.5 px-4 text-center min-w-[140px]">{{ __('Physical Qty') }}</th>
-                            <th class="py-3.5 px-4 text-center">{{ __('Variance / Diff') }}</th>
-                            <th class="py-3.5 px-4 text-center">{{ __('Status') }}</th>
-                            <th class="py-3.5 px-4 text-center">{{ __('Action') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody id="auditTableBody" class="divide-y divide-slate-100 text-sm">
-                        <tr id="emptyRow">
-                            <td colspan="9" class="py-12 text-center text-slate-400">
-                                <i class="feather icon-inbox text-4xl mb-2 block"></i>
-                                {{ __('No products scanned yet. Please scan barcode above.') }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="p-3">
+                <div class="table-responsive">
+                    <table class="table audit-table text-center" id="auditTable">
+                        <thead>
+                            <tr>
+                                <th width="4%">#</th>
+                                <th class="text-left" width="28%">{{ __('Product Name & Code') }}</th>
+                                <th width="10%">{{ __('Unit') }}</th>
+                                <th width="10%">{{ __('System Qty') }}</th>
+                                <th width="10%">{{ __('Scanned Qty') }}</th>
+                                <th width="14%">{{ __('Physical Qty') }}</th>
+                                <th width="12%">{{ __('Variance / Diff') }}</th>
+                                <th width="8%">{{ __('Status') }}</th>
+                                <th width="4%">{{ __('Action') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTableBody">
+                            <tr id="emptyRow">
+                                <td colspan="9" class="py-5 text-center text-muted font-weight-bold">
+                                    <i class="feather icon-inbox fa-2x mb-2 d-block"></i>
+                                    {{ __('No products scanned yet. Please scan barcode above.') }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        <!-- Note Section -->
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-            <label class="block text-sm font-semibold text-slate-700 mb-1">{{ __('Audit Note (Optional)') }}</label>
-            <textarea name="note" rows="2" placeholder="{{ __('Type any note regarding this audit...') }}" class="w-full form-textarea rounded-xl border-slate-200 text-sm focus:border-emerald-500 focus:ring-emerald-500"></textarea>
+        {{-- Note Section Card --}}
+        <div class="pos-modern-card p-3">
+            <label class="font-weight-bold text-dark mb-1" style="font-size: 13px;">
+                <i class="feather icon-file-text mr-1"></i>
+                {{ __('Audit Note (Optional)') }}
+            </label>
+            <textarea name="note" rows="2" placeholder="{{ __('Type any note regarding this stock audit...') }}" class="form-control font-weight-bold" style="border: 1.5px solid #94a3b8; border-radius: 8px; font-size: 13px;"></textarea>
         </div>
 
     </form>
@@ -231,15 +467,12 @@
         const emptyRow = document.getElementById('emptyRow');
         const btnClearAll = document.getElementById('btnClearAll');
 
-        // Auto focus scanner on page load
         if (scannerInput) {
             scannerInput.focus();
         }
 
-        // Object map to store rows: productId -> row element
         const auditItems = {};
 
-        // Scanner input enter event
         if (scannerInput) {
             scannerInput.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
@@ -256,7 +489,6 @@
         const btnManualScan = document.getElementById('btnManualScan');
         const scanFeedbackMsg = document.getElementById('scanFeedbackMsg');
 
-        // Button scan click
         if (btnManualScan && scannerInput) {
             btnManualScan.addEventListener('click', function () {
                 const query = scannerInput.value.trim();
@@ -269,15 +501,14 @@
 
         function showFeedback(msg, isSuccess = true) {
             if (!scanFeedbackMsg) return;
-            scanFeedbackMsg.classList.remove('hidden', 'text-emerald-600', 'text-red-600');
-            scanFeedbackMsg.classList.add(isSuccess ? 'text-emerald-600' : 'text-red-600');
-            scanFeedbackMsg.innerHTML = isSuccess ? `✅ ${msg}` : `❌ ${msg}`;
+            scanFeedbackMsg.style.display = 'block';
+            scanFeedbackMsg.className = isSuccess ? 'mt-2 font-weight-bold text-success' : 'mt-2 font-weight-bold text-danger';
+            scanFeedbackMsg.innerHTML = isSuccess ? `<i class="feather icon-check-circle mr-1"></i> ${msg}` : `<i class="feather icon-alert-circle mr-1"></i> ${msg}`;
             setTimeout(() => {
-                scanFeedbackMsg.classList.add('hidden');
+                scanFeedbackMsg.style.display = 'none';
             }, 4000);
         }
 
-        // Scan API Request
         function processScan(query) {
             const branchSelect = document.getElementById('branchIdSelect');
             const branchId = branchSelect ? branchSelect.value : '';
@@ -300,237 +531,240 @@
                 });
         }
 
-        // Add or Update product in audit table
-        function addProductToAudit(product, scanIncrement = 1) {
-            if (emptyRow) {
-                emptyRow.style.display = 'none';
+        function addProductToAudit(product, addScannedCount = 1) {
+            const key = product.variation_id ? `${product.id}_${product.variation_id}` : `${product.id}`;
+
+            if (emptyRow && emptyRow.parentNode) {
+                emptyRow.remove();
             }
 
-            const pId = product.id;
+            if (auditItems[key]) {
+                const item = auditItems[key];
+                item.scannedQty += addScannedCount;
+                item.physicalQty += addScannedCount;
 
-            if (auditItems[pId]) {
-                // Product already in table
-                const item = auditItems[pId];
-                item.scanned += scanIncrement;
-                
-                if (scanIncrement > 0) {
-                    if (!item.isManuallyEdited) {
-                        item.physical = item.scanned;
-                    } else {
-                        item.physical += scanIncrement;
-                    }
+                const row = document.getElementById(`audit_row_${key}`);
+                if (row) {
+                    row.querySelector('.scanned-qty-val').textContent = item.scannedQty;
+                    row.querySelector('.physical-qty-input').value = item.physicalQty;
+                    updateRowVariance(key);
                 }
-
-                updateRowDisplay(pId);
             } else {
-                // New Product
-                auditItems[pId] = {
-                    id: pId,
+                auditItems[key] = {
+                    productId: product.id,
+                    variationId: product.variation_id || '',
                     name: product.name,
-                    code: product.code || product.barcode || 'N/A',
-                    unit: product.unit_name || '',
+                    code: product.code || '',
+                    barcode: product.barcode || '',
+                    variationTitle: product.variation_title || '',
+                    unitName: product.unit_name || 'Pcs',
                     systemQty: parseFloat(product.system_qty) || 0,
                     systemQtyFormatted: product.system_qty_formatted || (product.system_qty + ' ' + (product.unit_name || '')),
-                    scanned: scanIncrement,
-                    physical: scanIncrement,
-                    isManuallyEdited: false
+                    scannedQty: addScannedCount,
+                    physicalQty: addScannedCount,
                 };
 
-                renderNewRow(pId);
+                renderRow(key);
             }
 
-            updateSummaryStats();
+            recalculateAllStats();
         }
 
-        // Render new row HTML
-        function renderNewRow(pId) {
-            const item = auditItems[pId];
+        function renderRow(key) {
+            const item = auditItems[key];
+            const tr = document.createElement('tr');
+            tr.id = `audit_row_${key}`;
+            tr.className = 'font-weight-bold';
+
             const rowCount = Object.keys(auditItems).length;
 
-            const tr = document.createElement('tr');
-            tr.id = `audit-row-${pId}`;
-            tr.className = "hover:bg-slate-50 transition";
-
             tr.innerHTML = `
-                <td class="py-3 px-4 font-semibold text-slate-400 row-index">${rowCount}</td>
-                <td class="py-3 px-4">
-                    <input type="hidden" name="product_id[]" value="${item.id}">
-                    <input type="hidden" name="system_qty[]" value="${item.systemQty}" id="sysQtyInput-${pId}">
-                    <input type="hidden" name="scanned_qty[]" value="${item.scanned}" id="scannedQtyInput-${pId}">
-                    
-                    <div class="font-bold text-slate-800">${item.name}</div>
-                    <div class="text-xs text-slate-400">code/barcode: ${item.code}</div>
+                <td>${rowCount}</td>
+                <td class="text-left">
+                    <div class="font-weight-bold text-dark" style="font-size: 13.5px;">${item.name}</div>
+                    <div class="d-flex align-items-center gap-1 mt-1">
+                        ${item.code ? `<span class="badge badge-light border text-muted" style="font-size: 11px;">#${item.code}</span>` : ''}
+                        ${item.barcode ? `<span class="badge badge-light border text-muted" style="font-size: 11px;"><i class="fa fa-barcode mr-1"></i>${item.barcode}</span>` : ''}
+                        ${item.variationTitle ? `<span class="badge badge-light border font-weight-bold" style="font-size: 11px; color: #4f46e5;">${item.variationTitle}</span>` : ''}
+                    </div>
+                    <input type="hidden" name="items[${key}][product_id]" value="${item.productId}">
+                    <input type="hidden" name="items[${key}][variation_id]" value="${item.variationId}">
+                    <input type="hidden" name="items[${key}][system_qty]" value="${item.systemQty}">
                 </td>
-                <td class="py-3 px-4 text-center font-medium text-slate-600">${item.unit}</td>
-                <td class="py-3 px-4 text-center">
-                    <span class="px-3 py-1 bg-slate-100 text-slate-800 font-bold rounded-lg" title="Stock Report Qty">${item.systemQtyFormatted || item.systemQty}</span>
+                <td>
+                    <span class="badge badge-light border font-weight-bold text-dark px-2 py-1">${item.unitName}</span>
                 </td>
-                <td class="py-3 px-4 text-center">
-                    <span class="px-3 py-1 bg-emerald-50 text-emerald-700 font-extrabold rounded-lg" id="scannedDisplay-${pId}">${item.scanned}</span>
+                <td>
+                    <strong style="color: #4f46e5; font-size: 14px;">${item.systemQtyFormatted}</strong>
                 </td>
-                <td class="py-3 px-4 text-center">
-                    <input type="number" step="any" name="physical_qty[]" value="${item.physical}" id="physicalInput-${pId}" 
-                        class="w-24 text-center font-bold form-input text-base rounded-lg border-slate-300 focus:border-emerald-500 focus:ring-emerald-500 physical-input"
-                        data-id="${pId}">
+                <td>
+                    <span class="scanned-qty-val font-weight-bold text-dark" style="font-size: 14px;">${item.scannedQty}</span>
                 </td>
-                <td class="py-3 px-4 text-center font-black text-base" id="diffDisplay-${pId}">0</td>
-                <td class="py-3 px-4 text-center" id="statusBadge-${pId}"></td>
-                <td class="py-3 px-4 text-center">
-                    <button type="button" class="text-red-500 hover:text-red-700 font-bold p-1 rounded-lg hover:bg-red-50 btn-remove-row" data-id="${pId}">
-                        <i class="feather icon-x text-lg"></i>
+                <td>
+                    <div class="d-flex align-items-center justify-content-center gap-1">
+                        <button type="button" class="btn btn-sm btn-light border px-2 font-weight-bold btn-qty-minus" data-key="${key}">-</button>
+                        <input type="number" step="any" min="0" 
+                            name="items[${key}][physical_qty]" 
+                            value="${item.physicalQty}" 
+                            class="form-control form-control-sm text-center font-weight-bold physical-qty-input" 
+                            data-key="${key}" style="width: 75px; border: 1.5px solid #94a3b8; border-radius: 6px;">
+                        <button type="button" class="btn btn-sm btn-light border px-2 font-weight-bold btn-qty-plus" data-key="${key}">+</button>
+                    </div>
+                </td>
+                <td>
+                    <span class="variance-val font-weight-bold" style="font-size: 14px;">0</span>
+                </td>
+                <td>
+                    <span class="status-badge-val badge-matched">MATCHED</span>
+                </td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-remove-row p-1" data-key="${key}" title="Remove" style="border-radius: 6px; width: 30px; height: 30px;">
+                        <i class="feather icon-trash-2"></i>
                     </button>
                 </td>
             `;
 
             auditTableBody.appendChild(tr);
-
-            // Bind input change listener
-            const physInput = tr.querySelector('.physical-input');
-            physInput.addEventListener('input', function () {
-                const val = parseFloat(this.value);
-                auditItems[pId].physical = isNaN(val) ? 0 : val;
-                auditItems[pId].isManuallyEdited = true;
-                updateRowDisplay(pId);
-                updateSummaryStats();
-            });
-
-            // Bind remove button listener
-            tr.querySelector('.btn-remove-row').addEventListener('click', function () {
-                delete auditItems[pId];
-                tr.remove();
-                if (Object.keys(auditItems).length === 0 && emptyRow) {
-                    emptyRow.style.display = '';
-                }
-                reindexRows();
-                updateSummaryStats();
-            });
-
-            updateRowDisplay(pId);
+            updateRowVariance(key);
         }
 
-        // Update single row calculations & badges
-        function updateRowDisplay(pId) {
-            const item = auditItems[pId];
-            const diff = item.physical - item.systemQty;
+        function updateRowVariance(key) {
+            const item = auditItems[key];
+            if (!item) return;
 
-            const scannedInput = document.getElementById(`scannedQtyInput-${pId}`);
-            if (scannedInput) scannedInput.value = item.scanned;
+            const row = document.getElementById(`audit_row_${key}`);
+            if (!row) return;
 
-            const scannedDisp = document.getElementById(`scannedDisplay-${pId}`);
-            if (scannedDisp) scannedDisp.innerText = item.scanned;
+            const variance = item.physicalQty - item.systemQty;
+            const varianceElem = row.querySelector('.variance-val');
+            const statusElem = row.querySelector('.status-badge-val');
 
-            const physInput = document.getElementById(`physicalInput-${pId}`);
-            if (physInput && document.activeElement !== physInput) {
-                physInput.value = item.physical;
-            }
-
-            const diffDisplay = document.getElementById(`diffDisplay-${pId}`);
-            const statusBadge = document.getElementById(`statusBadge-${pId}`);
-
-            if (Math.abs(diff) < 0.001) {
-                if (diffDisplay) {
-                    diffDisplay.innerText = "0";
-                    diffDisplay.className = "py-3 px-4 text-center font-black text-emerald-600";
-                }
-                if (statusBadge) {
-                    statusBadge.innerHTML = `<span class="px-2.5 py-1 text-xs font-bold rounded-full badge-match"><i class="feather icon-check"></i> Match</span>`;
-                }
-            } else if (diff < 0) {
-                if (diffDisplay) {
-                    diffDisplay.innerText = diff.toFixed(2);
-                    diffDisplay.className = "py-3 px-4 text-center font-black text-red-600";
-                }
-                if (statusBadge) {
-                    statusBadge.innerHTML = `<span class="px-2.5 py-1 text-xs font-bold rounded-full badge-short"><i class="feather icon-minus"></i> Short (${Math.abs(diff)})</span>`;
-                }
+            if (variance === 0) {
+                varianceElem.textContent = '0';
+                varianceElem.className = 'variance-val font-weight-bold text-success';
+                statusElem.textContent = 'MATCHED';
+                statusElem.className = 'status-badge-val badge-matched';
+            } else if (variance < 0) {
+                varianceElem.textContent = `${variance.toFixed(2)}`;
+                varianceElem.className = 'variance-val font-weight-bold text-danger';
+                statusElem.textContent = 'SHORTAGE';
+                statusElem.className = 'status-badge-val badge-shortage';
             } else {
-                if (diffDisplay) {
-                    diffDisplay.innerText = `+${diff.toFixed(2)}`;
-                    diffDisplay.className = "py-3 px-4 text-center font-black text-blue-600";
-                }
-                if (statusBadge) {
-                    statusBadge.innerHTML = `<span class="px-2.5 py-1 text-xs font-bold rounded-full badge-surplus"><i class="feather icon-plus"></i> Surplus (+${diff})</span>`;
-                }
+                varianceElem.textContent = `+${variance.toFixed(2)}`;
+                varianceElem.className = 'variance-val font-weight-bold text-success';
+                statusElem.textContent = 'SURPLUS';
+                statusElem.className = 'status-badge-val badge-surplus';
             }
+
+            recalculateAllStats();
         }
 
-        // Reindex row numbers
-        function reindexRows() {
-            const rows = auditTableBody.querySelectorAll('tr:not(#emptyRow)');
-            rows.forEach((row, idx) => {
-                const indexCell = row.querySelector('.row-index');
-                if (indexCell) indexCell.innerText = idx + 1;
-            });
-        }
-
-        // Update overall stats counters
-        function updateSummaryStats() {
-            let total = 0;
-            let totalSystemQty = 0;
-            let totalPhysicalQty = 0;
-            let matched = 0;
-            let short = 0;
-            let surplus = 0;
-            let totalDeficitQty = 0;
-
-            Object.values(auditItems).forEach(item => {
-                total++;
-                totalSystemQty += (parseFloat(item.systemQty) || 0);
-                totalPhysicalQty += (parseFloat(item.physical) || 0);
-
-                const diff = item.physical - item.systemQty;
-                if (Math.abs(diff) < 0.001) {
-                    matched++;
-                } else if (diff < 0) {
-                    short++;
-                    totalDeficitQty += Math.abs(diff);
-                } else {
-                    surplus++;
+        // Stepper buttons
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('.btn-qty-plus')) {
+                const btn = e.target.closest('.btn-qty-plus');
+                const key = btn.dataset.key;
+                if (auditItems[key]) {
+                    auditItems[key].physicalQty += 1;
+                    const input = document.querySelector(`#audit_row_${key} .physical-qty-input`);
+                    if (input) input.value = auditItems[key].physicalQty;
+                    updateRowVariance(key);
                 }
-            });
+            } else if (e.target.closest('.btn-qty-minus')) {
+                const btn = e.target.closest('.btn-qty-minus');
+                const key = btn.dataset.key;
+                if (auditItems[key] && auditItems[key].physicalQty > 0) {
+                    auditItems[key].physicalQty -= 1;
+                    const input = document.querySelector(`#audit_row_${key} .physical-qty-input`);
+                    if (input) input.value = auditItems[key].physicalQty;
+                    updateRowVariance(key);
+                }
+            } else if (e.target.closest('.btn-remove-row')) {
+                const btn = e.target.closest('.btn-remove-row');
+                const key = btn.dataset.key;
+                delete auditItems[key];
+                const row = document.getElementById(`audit_row_${key}`);
+                if (row) row.remove();
 
-            const elTotal = document.getElementById('statTotalItems');
-            if (elTotal) elTotal.innerText = total;
+                if (Object.keys(auditItems).length === 0) {
+                    auditTableBody.innerHTML = `
+                        <tr id="emptyRow">
+                            <td colspan="9" class="py-5 text-center text-muted font-weight-bold">
+                                <i class="feather icon-inbox fa-2x mb-2 d-block"></i>
+                                {{ __('No products scanned yet. Please scan barcode above.') }}
+                            </td>
+                        </tr>
+                    `;
+                }
 
-            const elTotalSys = document.getElementById('statTotalSystemStock');
-            if (elTotalSys) {
-                // If integer, show integer, else 2 decimal places
-                elTotalSys.innerText = Number.isInteger(totalSystemQty) ? totalSystemQty : totalSystemQty.toFixed(2);
+                recalculateAllStats();
             }
+        });
 
-            const elTotalPhys = document.getElementById('statTotalPhysicalStock');
-            if (elTotalPhys) {
-                elTotalPhys.innerText = Number.isInteger(totalPhysicalQty) ? totalPhysicalQty : totalPhysicalQty.toFixed(2);
+        // Manual Physical Qty Input Change
+        document.addEventListener('input', function (e) {
+            if (e.target.classList.contains('physical-qty-input')) {
+                const key = e.target.dataset.key;
+                const val = parseFloat(e.target.value) || 0;
+                if (auditItems[key]) {
+                    auditItems[key].physicalQty = val;
+                    updateRowVariance(key);
+                }
             }
+        });
 
-            const elMatched = document.getElementById('statMatchedItems');
-            if (elMatched) elMatched.innerText = matched;
-
-            const elShort = document.getElementById('statShortItems');
-            if (elShort) elShort.innerText = short;
-
-            const elSurplus = document.getElementById('statSurplusItems');
-            if (elSurplus) elSurplus.innerText = surplus;
-
-            const elDeficit = document.getElementById('statTotalDeficitQty');
-            if (elDeficit) {
-                elDeficit.innerText = Number.isInteger(totalDeficitQty) ? totalDeficitQty : totalDeficitQty.toFixed(2);
-            }
-        }
-
-        // Clear all
+        // Clear All button
         if (btnClearAll) {
             btnClearAll.addEventListener('click', function () {
-                if (confirm('Are you sure you want to clear all items from the audit list?')) {
-                    Object.keys(auditItems).forEach(k => delete auditItems[k]);
-                    auditTableBody.innerHTML = '';
-                    if (emptyRow) {
-                        auditTableBody.appendChild(emptyRow);
-                        emptyRow.style.display = '';
-                    }
-                    updateSummaryStats();
+                if (confirm('Are you sure you want to clear all items from the audit table?')) {
+                    for (let k in auditItems) delete auditItems[k];
+                    auditTableBody.innerHTML = `
+                        <tr id="emptyRow">
+                            <td colspan="9" class="py-5 text-center text-muted font-weight-bold">
+                                <i class="feather icon-inbox fa-2x mb-2 d-block"></i>
+                                {{ __('No products scanned yet. Please scan barcode above.') }}
+                            </td>
+                        </tr>
+                    `;
+                    recalculateAllStats();
                 }
             });
+        }
+
+        // Summary Calculations
+        function recalculateAllStats() {
+            let totalItems = 0;
+            let totalSystemStock = 0;
+            let totalPhysicalStock = 0;
+            let matchedItems = 0;
+            let shortItems = 0;
+            let surplusItems = 0;
+            let totalDeficitQty = 0;
+
+            for (let key in auditItems) {
+                const item = auditItems[key];
+                totalItems++;
+                totalSystemStock += item.systemQty;
+                totalPhysicalStock += item.physicalQty;
+
+                const diff = item.physicalQty - item.systemQty;
+                if (diff === 0) {
+                    matchedItems++;
+                } else if (diff < 0) {
+                    shortItems++;
+                    totalDeficitQty += Math.abs(diff);
+                } else {
+                    surplusItems++;
+                }
+            }
+
+            document.getElementById('statTotalItems').textContent = totalItems;
+            document.getElementById('statTotalSystemStock').textContent = totalSystemStock.toFixed(2);
+            document.getElementById('statTotalPhysicalStock').textContent = totalPhysicalStock.toFixed(2);
+            document.getElementById('statMatchedItems').textContent = matchedItems;
+            document.getElementById('statShortItems').textContent = shortItems;
+            document.getElementById('statSurplusItems').textContent = surplusItems;
+            document.getElementById('statTotalDeficitQty').textContent = totalDeficitQty.toFixed(2);
         }
     });
 </script>

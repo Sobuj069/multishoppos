@@ -1,213 +1,340 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Report'))
-@section('page-title', __('Supplier Ledger'))
+@section('page-title', __('Supplier Ledger Statement'))
 
 @push('css')
-<style>
-    table th, table td{
-        padding:5px !important;
-    }
-
-    .invoice-header {
-        width: 100%;
-        display: block;
-        box-sizing: border-box;
-        overflow: hidden;
-    }
-
-    .invoice-header table {
-        width: 50%;
-        float: left;
-        padding: 5px;
-    }
-
-    .logo-area img {
-        width: 40%;
-        display: inline;
-        float: left;
-    }
-
-    .logo-area h1 {
-        display: inline;
-        float: left;
-        font-size: 17px;
-        padding-left: 8px;
-    }
-
-    .logo-area h4{
-        font-weight: bold;
-        margin-top:5px;
-    }
-
-    .invoice-header .logo-area {
-        width: 50%;
-        float: left;
-        padding: 5px;
-    }
-
-</style>
-
-<style>
-    @media print{
-        table,table th,table td {
-            color:black !important;
+    <style>
+        .report-filter-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
         }
 
-        #h-hide {
-            display: none;
+        .filter-quick-btn {
+            padding: 5px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            transition: all 0.2s ease;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
         }
-    }
-</style>
+
+        .filter-quick-btn:hover, .filter-quick-btn.active {
+            background: #4f46e5;
+            color: #ffffff;
+            border-color: #4f46e5;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+
+        .kpi-blue::before { background: #3b82f6; }
+        .kpi-amber::before { background: #f59e0b; }
+        .kpi-green::before { background: #10b981; }
+        .kpi-red::before { background: #ef4444; }
+
+        .kpi-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .kpi-val {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+            font-family: monospace;
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-blue .kpi-val { color: #1d4ed8; }
+        .kpi-amber .kpi-val { color: #b45309; }
+        .kpi-green .kpi-val { color: #047857; }
+        .kpi-red .kpi-val { color: #dc2626; }
+
+        .kpi-sub {
+            font-size: 11.5px;
+            color: #94a3b8;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .report-table-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            overflow: hidden;
+        }
+
+        .report-table thead th {
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 10px 14px;
+            border: none;
+        }
+
+        .report-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1e293b;
+            font-size: 12.5px;
+            vertical-align: middle;
+        }
+
+        @media print {
+            .h-hide, .app-sidebar, .app-topbar, .footer, .btn, .filter-quick-btn {
+                display: none !important;
+            }
+            .kpi-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
+            }
+            .report-table-card {
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 576px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 @endpush
 
 @section('content')
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card card-body card_style mb-2" style="margin-top: -5px" id="h-hide">
-                <form action="{{ route('report.supplier-ledger') }}">
-                    <div class="form-row align-items-end">
-                        <div class="col-md-3 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Supplier') }}</label>
-                            <select class="select2" id="supplier" name="supplier_id" required>
-                                <option selected value="">{{ __('Select Supplier') }}</option>
-                                @foreach ($suppliers as $supplier)
-                                    <option value="{{ $supplier->id }}"  @isset($oneSupplier) @if($supplier->id == $oneSupplier->id) selected @endif @endisset>{{ $supplier->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Start Date') }}</label>
-                            <input type="date" name="start_date" class="form-control" style="height: 38px !important;" value="{{ (isset($sdate))?date('Y-m-d', strtotime($sdate)):''; }}">
-                        </div>
-                        <div class="col-md-2 col-12 mb-3">
-                            <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('End Date') }}</label>
-                            <input type="date" name="end_date" class="form-control" style="height: 38px !important;" value="{{ (isset($edate))?date('Y-m-d', strtotime($edate)):''; }}">
-                        </div>
-                        <div class="col-md-5 col-12 mb-3">
-                            <div class="d-flex align-items-center" style="gap: 5px;">
-                                <button type="submit" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
-                                    <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                                </button>
-                                <a href="{{ route('report.supplier-ledger') }}" class="btn add_list_btn_reset flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
-                                    <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
-                                </a>
-                                <a href="#" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;" onclick="window.print()">
-                                    <i class="feather icon-printer mr-1"></i> {{ __('Print') }}
-                                </a>
-                            </div>
+@php
+    $currency = get_setting('com_currency') ?: 'Tk.';
+    $sdateStr = isset($sdate) ? date('Y-m-d', strtotime($sdate)) : date('Y-m-01');
+    $edateStr = isset($edate) ? date('Y-m-d', strtotime($edate)) : date('Y-m-d');
+
+    $prevBal = $previous_balance ?? 0;
+    $totDebit = isset($transaction) ? $transaction->sum('debit') : 0;
+    $totCredit = isset($transaction) ? $transaction->sum('credit') : 0;
+    $closingBal = $prevBal + $totDebit - $totCredit;
+@endphp
+
+<div class="row">
+    <div class="col-12">
+
+        {{-- ══ FILTER CARD ══ --}}
+        <div class="report-filter-card h-hide" id="h-hide">
+            <form action="{{ route('report.supplier-ledger') }}" method="GET">
+                <div class="form-row align-items-end">
+                    <div class="col-lg-4 col-md-5 col-12 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Select Supplier *') }}</label>
+                        <select class="select2 form-control" id="supplier" name="supplier_id" required>
+                            <option value="">{{ __('Select Supplier') }}</option>
+                            @foreach ($suppliers as $supplier)
+                                <option value="{{ $supplier->id }}"
+                                    @isset($oneSupplier) @if ($supplier->id == $oneSupplier->id) selected @endif @endisset>
+                                    {{ $supplier->name }}{{ $supplier->phone ? ' (' . $supplier->phone . ')' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3 col-md-3 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Start Date') }}</label>
+                        <input type="date" name="start_date" class="form-control" style="height: 38px !important;" value="{{ $sdateStr }}">
+                    </div>
+
+                    <div class="col-lg-3 col-md-3 col-sm-6 mb-3">
+                        <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('End Date') }}</label>
+                        <input type="date" name="end_date" class="form-control" style="height: 38px !important;" value="{{ $edateStr }}">
+                    </div>
+
+                    <div class="col-lg-2 col-md-6 col-12 mb-3">
+                        <div class="d-flex align-items-center gap-1">
+                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1 font-weight-bold" style="height: 38px;">
+                                <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
+                            </button>
+                            <a href="{{ route('report.supplier-ledger') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">
+                                <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
+                            </a>
+                            <button type="button" class="btn btn-dark btn-sm flex-grow-1 font-weight-bold" style="height: 38px;" onclick="window.print()">
+                                <i class="feather icon-printer"></i>
+                            </button>
                         </div>
                     </div>
-                </form>
-            </div>
-            <div class="card col-lg-12 card_style print_area m-b-30">
-                <div class="card-body">
-                  <div class="table-responsive">
-                    <div class="invoice-header">
-                      <div class="logo-area">
-                        <img src="{{ (!empty(get_setting('system_logo')))?asset('public/uploads/logo/'.get_setting('system_logo')):asset('backend/images/logo.png') }}" class="img-fluid" alt="logo">
-                      </div>
-                      <table class="table">
-                        <tbody>
-                          <tr>
-                            <th style="width:15%;">{{ __('Phone') }}</th>
-                            <th style="width:2%;">:</th>
-                            <th>{{ (empty(get_setting('com_phone'))?'----':get_setting('com_phone')) }}</th>
-                        </tr>
-                        <tr>
-                            <th>{{ __('Email') }}</th>
-                            <th style="width:2%;">:</th>
-                            <th>{{ (empty(get_setting('com_phone'))?'----':get_setting('com_address')) }}</th>
-                        </tr>
-                        <tr>
-                            <th>{{ __('Address:') }}</th>
-                            <th style="width:2%;">:</th>
-                            <th>{{ (empty(get_setting('com_email'))?'----':get_setting('com_email')) }}</th>
-                        </tr>
-                        </tbody>
-                      </table>
+                </div>
+            </form>
+        </div>
+
+        @if(isset($oneSupplier))
+            {{-- ══ KPI 4-CARD HERO BENTO ══ --}}
+            <div class="kpi-grid">
+                <div class="kpi-card kpi-blue">
+                    <div>
+                        <div class="kpi-title"><i class="fa fa-archive mr-1"></i> {{ __('Opening Balance') }}</div>
+                        <div class="kpi-val">{{ number_format($prevBal, 2) }}</div>
                     </div>
-                    @if (isset($oneSupplier))
-                    <table class="table">
-                      <tbody>
-                        <tr>
-                          <th style="width:25%;">{{ __('Name') }}</th>
-                          <th style="width:2%;">:</th>
-                          <th>{{ $oneSupplier->name }}</th>
-                        </tr>
-                        <tr>
-                        <th>{{ __('Phone') }}</th>
-                        <th style="width:2%;">:</th>
-                        <th>{{ $oneSupplier->phone }}</th>
-                        </tr>
-                        <tr>
-                          <th>{{ __('Address') }}</th>
-                          <th style="width:2%;">:</th>
-                          <th>{{ ($oneSupplier->address == NULL)?'NULL':$oneSupplier->address; }}</th>
-                        </tr>
-                      </tbody>
-                    </table>
-                    <h4 style="text-align: center; font-weight:bold; margin-top:50px;">{{ __('Supplier Ledger') }}</h4>
-                    <table class="table">
-                      <thead>
-                        <tr class="header_bg">
-                          <th class="header_style_left">{{ __('Date') }}</th>
-                          <th>{{ __('Particulars') }}</th>
-                          <th>{{ __('Debit') }}</th>
-                          <th>{{ __('Credit') }}</th>
-                          <th class="header_style_right">{{ __('Balance') }}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @php
-                            $balance = $previous_balance ?? 0;
-                        @endphp
-                        @if(isset($previous_balance))
-                          <tr>
-                            <td></td>
-                            <td><strong>{{ __('Previous Balance') }}</strong></td>
-                            <td>-</td>
-                            <td>-</td>
-                            <td>{{ $balance >= 0 ? number_format($balance,2) : '('.number_format(abs($balance), 2).')' }}</td>
-                          </tr>
-                        @endif
-                        @forelse($transaction as $key => $data)
-                        @php
-                        $balances = $balance + $data->debit - $data->credit;
-                            $balance = $balance + $data->debit - $data->credit;
-                        @endphp
-                        <tr>
-                          <td >{{ date('Y-m-d', strtotime($data->date)) }}</td>
-                          <td>
-                            @if ($data->transaction_type == 'Purchase')
-                            {{ $data->transaction_type.' ('.$data->purchase->purchase_no.')' }}
-                            @elseif ($data->transaction_type == 'Paid to Supplier')
-                            {{ $data->transaction_type.' ('.$data->purchase->purchase_no.')' }}
-                            @else
-                            {{ $data->transaction_type }}
-                            @endif
-                          </td>
-                          <td>{{ $data->debit }}</td>
-                          <td>{{ $data->credit }}</td>
-                          <td>{{ $balances >= 0 ? number_format($balances,2) : '('.number_format(abs($balances), 2).')' }}</td>
-                        </tr>
-                        @empty
-                            <tr>
-                                <td colspan="10" class="text-center text-danger no_data_style">{{ __('No Data Found') }}</td>
-                            </tr>
-                        @endforelse
-                      </tbody>
-                    </table>
-                    <div class="col-12 text-right py-2">
-                      <h4 style="text-decoration-line: underline;text-decoration-style: double;"> <strong>{{ __('Closing Balance :') }} {{ $closeing_balance >= 0 ? number_format($closeing_balance,2) : '('.number_format(abs($closeing_balance), 2).')' }} </strong></h4>
+                    <div class="kpi-sub">{{ __('Payable before period') }}</div>
+                </div>
+
+                <div class="kpi-card kpi-amber">
+                    <div>
+                        <div class="kpi-title"><i class="fa fa-plus-circle mr-1"></i> {{ __('Total Debits (Purchases)') }}</div>
+                        <div class="kpi-val">+{{ number_format($totDebit, 2) }}</div>
                     </div>
-                    @else
-                    <div class="col-md-12" style="padding-bottom: 30px;">
-                        <div class="alert alert-danger text-center" role="alert"> {{ __('Please Select a Supplier') }}</div>
+                    <div class="kpi-sub text-warning">{{ __('Procurement billed') }}</div>
+                </div>
+
+                <div class="kpi-card kpi-green">
+                    <div>
+                        <div class="kpi-title"><i class="fa fa-minus-circle mr-1"></i> {{ __('Total Credits (Paid)') }}</div>
+                        <div class="kpi-val">-{{ number_format($totCredit, 2) }}</div>
                     </div>
-                    @endif
-                  </div>
+                    <div class="kpi-sub text-success">{{ __('Payments disbursed') }}</div>
+                </div>
+
+                <div class="kpi-card kpi-red">
+                    <div>
+                        <div class="kpi-title"><i class="fa fa-balance-scale mr-1"></i> {{ __('Closing Outstanding Balance') }}</div>
+                        <div class="kpi-val">{{ number_format($closingBal, 2) }} {{ $currency }}</div>
+                    </div>
+                    <div class="kpi-sub font-weight-bold text-danger">{{ __('Net debt to pay') }}</div>
                 </div>
             </div>
-        </div>
+
+            {{-- ══ DATA TABLE CARD ══ --}}
+            <div class="report-table-card print_area">
+                <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-light">
+                    <div>
+                        <h5 class="m-0 font-weight-bold text-dark">
+                            <i class="feather icon-book mr-1 text-primary"></i> 
+                            {{ $oneSupplier->name }}
+                        </h5>
+                        <small class="text-muted">
+                            <i class="fa fa-phone mr-1"></i>{{ $oneSupplier->phone ?: 'N/A' }} | 
+                            <i class="fa fa-map-marker mr-1"></i>{{ $oneSupplier->address ?: 'N/A' }}
+                        </small>
+                    </div>
+                    <span class="badge badge-light border text-muted ml-2 font-weight-normal">{{ date('d M, Y', strtotime($sdateStr)) }} — {{ date('d M, Y', strtotime($edateStr)) }}</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table report-table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 45px; text-align: center;">#</th>
+                                <th>{{ __('Date') }}</th>
+                                <th>{{ __('Particulars') }}</th>
+                                <th style="text-align: right;">{{ __('Debit (Purchased)') }}</th>
+                                <th style="text-align: right;">{{ __('Credit (Paid)') }}</th>
+                                <th style="text-align: right;">{{ __('Running Balance') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $running = $prevBal;
+                                $rowSl = 1;
+                            @endphp
+                            <!-- Opening Balance Row -->
+                            <tr style="background-color: #f8fafc;">
+                                <td style="text-align: center; color: #64748b; font-weight: 600;">-</td>
+                                <td>{{ date('d M, Y', strtotime($sdateStr)) }}</td>
+                                <td><strong>{{ __('Opening Balance Carried Forward') }}</strong></td>
+                                <td style="text-align: right; font-family: monospace;">-</td>
+                                <td style="text-align: right; font-family: monospace;">-</td>
+                                <td style="text-align: right; font-weight: 800; font-family: monospace; color: #0f172a;">
+                                    {{ number_format($running, 2) }}
+                                </td>
+                            </tr>
+
+                            @forelse($transaction as $data)
+                                @php
+                                    $debit = (float)$data->debit;
+                                    $credit = (float)$data->credit;
+                                    $running = $running + $debit - $credit;
+                                @endphp
+                                <tr>
+                                    <td style="text-align: center; color: #64748b; font-weight: 600;">{{ $rowSl++ }}</td>
+                                    <td style="white-space: nowrap;">{{ date('d M, Y', strtotime($data->date)) }}</td>
+                                    <td>
+                                        @if ($data->transaction_type == 'Purchase')
+                                            <span class="badge badge-light border text-dark font-weight-bold">
+                                                Purchase #{{ $data->purchase?->purchase_no }}
+                                            </span>
+                                        @elseif ($data->transaction_type == 'Paid to Supplier')
+                                            <span class="badge badge-success px-2 py-1">
+                                                <i class="fa fa-arrow-up mr-1"></i>Disbursed to Supplier
+                                            </span>
+                                        @else
+                                            {{ $data->transaction_type }}
+                                        @endif
+                                    </td>
+                                    <td style="text-align: right; font-family: monospace; color: #b45309;">
+                                        {{ $debit > 0 ? number_format($debit, 2) : '-' }}
+                                    </td>
+                                    <td style="text-align: right; font-family: monospace; color: #16a34a;">
+                                        {{ $credit > 0 ? number_format($credit, 2) : '-' }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 800; font-family: monospace; color: {{ $running >= 0 ? '#dc2626' : '#16a34a' }};">
+                                        {{ number_format($running, 2) }}
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        {{ __('No transactions found in this period.') }}
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @else
+            <div class="report-table-card p-5 text-center text-muted">
+                <i class="feather icon-truck fa-3x mb-3 d-block text-slate-400"></i>
+                <h6>{{ __('Please select a supplier from the dropdown above to generate their ledger statement.') }}</h6>
+            </div>
+        @endif
+
     </div>
+</div>
 @endsection
