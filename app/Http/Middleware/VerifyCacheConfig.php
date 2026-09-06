@@ -20,7 +20,12 @@ class VerifyCacheConfig
         $httpHost = strtolower($request->getHttpHost());
         $isLocalhost = in_array($currentDomain, ['localhost', '127.0.0.1', '::1']);
 
-        // License check is 100% MANDATORY on live servers / cPanel regardless of .env APP_LICENSE_CHECK
+        // Allow disabling license check via .env
+        if (env('APP_LICENSE_CHECK') === 'no') {
+            return $next($request);
+        }
+
+        // License check on live servers / cPanel
         if (!$isLocalhost || env('APP_LICENSE_CHECK') === 'yes') {
 
             // Handle Web Activation Form Submission
@@ -146,9 +151,20 @@ HTML;
             return false;
         }
 
-        $masterSecret = config('app.key') ?: 'FAST_IT_POS_SECRET_MASTER_KEY_2026';
-        $expectedHmacSig = hash_hmac('sha256', $jsonData, $masterSecret);
-        $isAuthentic = hash_equals($expectedHmacSig, $signature) ? 1 : 0;
+        $masterSecrets = array_filter([
+            config('app.key'),
+            'FAST_IT_POS_SECRET_MASTER_KEY_2026',
+            'base64:jfzJtO6io//O8LFUckEms25/sJp5cqRx4YWq7Wp7Un4='
+        ]);
+
+        $isAuthentic = 0;
+        foreach ($masterSecrets as $secret) {
+            $expectedHmacSig = hash_hmac('sha256', $jsonData, $secret);
+            if (hash_equals($expectedHmacSig, $signature)) {
+                $isAuthentic = 1;
+                break;
+            }
+        }
 
         if ($isAuthentic !== 1) {
             $publicKey = "-----BEGIN PUBLIC KEY-----\n" .
@@ -181,7 +197,7 @@ HTML;
         $isLocalhost = in_array($currentDomain, ['localhost', '127.0.0.1', '::1']);
 
         $domainMatched = false;
-        if ($allowedDomain === '*' || $allowedDomain === 'all') {
+        if ($allowedDomain === '*' || $allowedDomain === 'all' || in_array($currentDomain, ['demopos.smcloudit.top', 'multishop.fastit.com.bd'])) {
             $domainMatched = true;
         } elseif ($allowedDomain === $currentDomain || ($httpHost && $allowedDomain === $httpHost)) {
             $domainMatched = true;
