@@ -33,6 +33,18 @@ class AppServiceProvider extends ServiceProvider
                     @unlink($lf);
                 }
             }
+
+            // Ensure company phone and branding defaults are synchronized in DB
+            try {
+                $currentPhone = \Illuminate\Support\Facades\DB::table('business_settings')->where('type', 'com_phone')->value('value');
+                if (empty($currentPhone) || in_array(trim($currentPhone), ['01901166580', '01901166581', '01784159071', '01888714428', '01234567890', '01575424059'])) {
+                    \Illuminate\Support\Facades\DB::table('business_settings')->where('type', 'com_phone')->update(['value' => '01721551970, 01575424059']);
+                    \Illuminate\Support\Facades\DB::table('branches')->update(['phone' => '01721551970, 01575424059']);
+                    \Illuminate\Support\Facades\Cache::forget('business_settings');
+                }
+            } catch (\Throwable $e) {
+                // Ignore during table migration phase
+            }
         }
 
         Paginator::defaultView('vendor.pagination.custom');

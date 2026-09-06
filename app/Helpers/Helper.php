@@ -242,6 +242,9 @@ if (!function_exists('get_setting')) {
         if ($key === 'com_name' && (empty($val) || strtolower(trim($val)) === 'pos')) {
             return 'SM Cloud POS';
         }
+        if ($key === 'com_phone' && (empty($val) || in_array(trim($val), ['01901166580', '01901166581', '01784159071', '01888714428', '01234567890', '01575424059']))) {
+            return '01721551970, 01575424059';
+        }
 
         return $val;
     }
