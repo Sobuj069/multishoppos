@@ -107,19 +107,25 @@ class InstallmentController extends Controller
             'bank_id' => 'required|exists:bank_accounts,id',
             'paid_amount' => 'required|numeric|min:0.01',
             'paid_date' => 'required|date',
+            'note' => 'nullable|string|max:500',
         ]);
 
         $schedule = InstallmentSchedule::with('installment.invoice')->findOrFail($scheduleId);
 
         if ($schedule->status === 'paid') {
-            return redirect()->back()->with('error', 'This installment is already paid!');
+            return redirect()->back()->with('error', __('This installment is already paid!'));
         }
 
         DB::transaction(function () use ($request, $schedule) {
             $installment = $schedule->installment;
             $invoice = $installment->invoice;
 
-            // 1. Update Schedule Item
+            // 1. Update Schedule Item & Generate Receipt No
+            $receiptNo = 'INS-' . ($invoice->invoice_no ?? $installment->id) . '-#' . $schedule->installment_no;
+            $schedule->receipt_no = $receiptNo;
+            $schedule->bank_id = $request->bank_id;
+            $schedule->received_by = auth()->id();
+            $schedule->note = $request->note ?? null;
             $schedule->paid_amount = $request->paid_amount;
             $schedule->paid_date = $request->paid_date;
             $schedule->status = 'paid';
@@ -154,6 +160,9 @@ class InstallmentController extends Controller
                                 $futureSchedule->status = 'paid';
                                 $futureSchedule->paid_date = $request->paid_date;
                                 $futureSchedule->paid_amount = 0.00;
+                                $futureSchedule->bank_id = $request->bank_id;
+                                $futureSchedule->received_by = auth()->id();
+                                $futureSchedule->receipt_no = 'INS-' . ($invoice->invoice_no ?? $installment->id) . '-#' . $futureSchedule->installment_no;
                             }
                             $futureSchedule->save();
                             $adjustment = 0;
@@ -164,6 +173,9 @@ class InstallmentController extends Controller
                             $futureSchedule->status = 'paid';
                             $futureSchedule->paid_date = $request->paid_date;
                             $futureSchedule->paid_amount = 0.00;
+                            $futureSchedule->bank_id = $request->bank_id;
+                            $futureSchedule->received_by = auth()->id();
+                            $futureSchedule->receipt_no = 'INS-' . ($invoice->invoice_no ?? $installment->id) . '-#' . $futureSchedule->installment_no;
                             $futureSchedule->save();
                             $adjustment = $newAmount; // still negative
                         }
@@ -216,6 +228,57 @@ class InstallmentController extends Controller
             }
         });
 
-        return redirect()->back()->with('success', 'Installment payment collected successfully!');
+        session()->flash('success', __('Installment payment collected and invoice/receipt generated successfully!'));
+        return redirect()->route('installments.receipt.print', $schedule->id);
+    }
+
+    public function printReceipt($scheduleId)
+    {
+        $schedule = InstallmentSchedule::with([
+            'installment.customer',
+            'installment.invoice.branch',
+            'installment.invoice.user',
+            'installment.invoice.invoiceItems.product',
+            'installment.schedules',
+            'bankAccount',
+            'receiver'
+        ])->findOrFail($scheduleId);
+
+        $installment = $schedule->installment;
+        $invoice = $installment->invoice;
+        $customer = $installment->customer;
+        $branch = $invoice?->branch ?? (auth()->user()->branch ?? null);
+
+        // Financial calculations
+        $totalAgreementAmount = $installment->total_with_interest + $installment->advance_pay;
+        
+        // Sum of all payments received up to and including this schedule
+        $priorPaid = $installment->advance_pay + $installment->schedules
+            ->where('status', 'paid')
+            ->where('id', '!=', $schedule->id)
+            ->where('installment_no', '<', $schedule->installment_no)
+            ->sum('paid_amount');
+            
+        $currentPaid = (float) $schedule->paid_amount;
+        $totalPaidSoFar = $priorPaid + $currentPaid;
+        $remainingDue = max(0, $totalAgreementAmount - $totalPaidSoFar);
+
+        $remainingInstallmentsCount = $installment->schedules->where('status', 'pending')->count();
+        $nextSchedule = $installment->schedules->where('status', 'pending')->sortBy('installment_no')->first();
+
+        return view('backend.pages.installment.receipt', compact(
+            'schedule',
+            'installment',
+            'invoice',
+            'customer',
+            'branch',
+            'totalAgreementAmount',
+            'priorPaid',
+            'currentPaid',
+            'totalPaidSoFar',
+            'remainingDue',
+            'remainingInstallmentsCount',
+            'nextSchedule'
+        ));
     }
 }

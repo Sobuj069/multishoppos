@@ -37,8 +37,11 @@
                                         <td class="text-success font-weight-bold">TK {{ number_format($sched->paid_amount, 2) }}</td>
                                         <td>{{ $sched->paid_date }}</td>
                                         <td>
-                                            <a href="{{ route('installments.show', $sched->installment_id) }}" class="btn btn-sm btn-info">
-                                                <i class="feather icon-eye mr-1"></i> {{ __('View Details') }}
+                                            <a href="{{ route('installments.receipt.print', $sched->id) }}" class="btn btn-sm btn-success" target="_blank" title="{{ __('Print Invoice / Receipt') }}">
+                                                <i class="feather icon-printer mr-1"></i> {{ __('Receipt') }}
+                                            </a>
+                                            <a href="{{ route('installments.show', $sched->installment_id) }}" class="btn btn-sm btn-info ml-1">
+                                                <i class="feather icon-eye mr-1"></i> {{ __('Details') }}
                                             </a>
                                         </td>
                                     </tr>

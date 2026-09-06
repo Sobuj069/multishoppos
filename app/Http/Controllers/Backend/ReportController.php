@@ -1917,4 +1917,138 @@ class ReportController extends Controller
             'totalProfit'
         ));
     }
+
+    /**
+     * Sales & Product Profit Summary Report
+     */
+    public function summary(Request $request)
+    {
+        $sdate = $request->start_date;
+        $edate = $request->end_date;
+        $filter = $request->filter;
+
+        if ($filter) {
+            switch ($filter) {
+                case 'Today':
+                    $sdate = Carbon::today()->toDateString();
+                    $edate = Carbon::today()->toDateString();
+                    break;
+                case 'Yesterday':
+                    $sdate = Carbon::yesterday()->toDateString();
+                    $edate = Carbon::yesterday()->toDateString();
+                    break;
+                case 'This-week':
+                    $sdate = Carbon::now()->startOfWeek()->toDateString();
+                    $edate = Carbon::now()->endOfWeek()->toDateString();
+                    break;
+                case 'This-month':
+                    $sdate = Carbon::now()->startOfMonth()->toDateString();
+                    $edate = Carbon::now()->endOfMonth()->toDateString();
+                    break;
+                case 'This-year':
+                    $sdate = Carbon::now()->startOfYear()->toDateString();
+                    $edate = Carbon::now()->endOfYear()->toDateString();
+                    break;
+            }
+        }
+
+        if (!$sdate) {
+            $sdate = Carbon::today()->toDateString();
+            $edate = Carbon::today()->toDateString();
+        }
+
+        $userBranchId = auth()->user()->branch_id;
+        $filterBranchId = session('branch_filter_id', null);
+        $authUser = auth()->user();
+        $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug ?? '')), ['salesman', 'sales-person', 'sales_man', 'staff']);
+        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
+
+        $itemsQuery = InvoiceItem::with(['product'])
+            ->whereBetween('date', [$sdate, $edate]);
+
+        $returnsQuery = ReturnItem::with(['product'])
+            ->whereBetween('date', [$sdate, $edate]);
+
+        $invDiscountQuery = Invoice::query()->whereBetween('date', [$sdate, $edate]);
+
+        if ($isSalesman) {
+            $itemsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
+            $returnsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
+            $invDiscountQuery->where('created_by', $authUser->id);
+        } else {
+            if ($branchId) {
+                $itemsQuery->where('branch_id', $branchId);
+                $returnsQuery->where('branch_id', $branchId);
+                $invDiscountQuery->where('branch_id', $branchId);
+            }
+        }
+
+        $allInvoiceItems = InvoiceItem::filterByFakeSale($itemsQuery);
+        $allReturnItems = ReturnItem::filterByFakeSale($returnsQuery);
+        $grandTotalDiscount = (float) Invoice::getFakeSum($invDiscountQuery, 'discount_amount');
+
+        $salesGrouped = $allInvoiceItems->groupBy('product_id');
+        $returnsGrouped = $allReturnItems->groupBy('product_id');
+        $allProductIds = $salesGrouped->keys()->concat($returnsGrouped->keys())->unique();
+
+        $summary = [];
+        $grandTotalQty = 0;
+        $grandTotalReturnQty = 0;
+        $grandTotalReturnAmount = 0;
+        $grandTotalSaleAmount = 0;
+        $grandTotalCostAmount = 0;
+        $grandTotalProfit = 0;
+
+        foreach ($allProductIds as $productId) {
+            $items = $salesGrouped->get($productId, collect());
+            $retItems = $returnsGrouped->get($productId, collect());
+
+            $product = $items->first()?->product ?? $retItems->first()?->product;
+            if (!$product) continue;
+
+            $totalQty = (float)$items->sum('main_qty');
+            $returnQty = (float)$retItems->sum('main_qty');
+            $totalSale = (float)$items->sum('inv_subtotal');
+            $returnSale = (float)$retItems->sum('subtotal');
+            $totalCost = (float)$items->sum('pur_subtotal');
+            $returnCost = (float)$retItems->sum('pur_subtotal');
+
+            $netSale = $totalSale - $returnSale;
+            $netCost = $totalCost - $returnCost;
+            $totalProfit = $netSale - $netCost;
+
+            $summary[] = [
+                'product_id' => $productId,
+                'name' => $product->name,
+                'code' => $product->barcode ?: $product->id,
+                'return_qty' => $returnQty,
+                'return_amount' => $returnSale,
+                'total_qty' => $totalQty,
+                'total_sale' => $totalSale,
+                'total_cost' => $totalCost,
+                'total_profit' => $totalProfit,
+            ];
+
+            $grandTotalQty += $totalQty;
+            $grandTotalReturnQty += $returnQty;
+            $grandTotalReturnAmount += $returnSale;
+            $grandTotalSaleAmount += $totalSale;
+            $grandTotalCostAmount += $totalCost;
+            $grandTotalProfit += $totalProfit;
+        }
+
+        usort($summary, function($a, $b) {
+            return $b['total_sale'] <=> $a['total_sale'];
+        });
+
+        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $branch = $activeBranchId ? \App\Models\Branch::find($activeBranchId) : null;
+
+        return view('backend.pages.report.summary', compact(
+            'summary', 'sdate', 'edate', 'filter',
+            'grandTotalQty', 'grandTotalReturnQty', 'grandTotalReturnAmount',
+            'grandTotalSaleAmount', 'grandTotalCostAmount', 'grandTotalProfit',
+            'grandTotalDiscount', 'branch', 'isSalesman', 'authUser'
+        ));
+    }
 }

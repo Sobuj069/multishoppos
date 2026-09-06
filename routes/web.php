@@ -216,6 +216,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('/installments/completed', 'completed')->name('installments.completed');
         Route::get('/installments/{id}', 'show')->name('installments.show');
         Route::post('/installments/schedule/{id}/collect', 'collectPayment')->name('installments.collect');
+        Route::get('/installments/receipt/{scheduleId}', 'printReceipt')->name('installments.receipt.print');
     });
 
 
@@ -458,6 +459,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('/vat', 'vat')->name('vat');
         Route::get('/discount', 'discount')->name('discount');
         Route::get('/top-selling', 'topSelling')->name('top-selling');
+        Route::get('/summary', 'summary')->name('summary');
     });
     // --------------------> Financial Statements --------------------
     Route::controller(FinancialStatementController::class)->prefix('financial')->name('financial.')->group(function () {

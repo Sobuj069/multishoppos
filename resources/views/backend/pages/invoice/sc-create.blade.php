@@ -272,16 +272,24 @@
                 padding-right: 3px !important;
                 margin-bottom: 6px !important;
             }
-            .productcss {
-                padding: 6px 4px !important;
-                min-height: 125px !important;
+            .productcss,
+            .product-bar.productcss {
+                padding: 0 !important;
+                min-height: 135px !important;
             }
-            .productcss .product-head {
-                height: 50px !important;
+            .productcss .product-head,
+            .product-bar.productcss .product-head {
+                height: 65px !important;
+                min-height: 65px !important;
             }
-            .productcss .product-name {
+            .productcss .product-body,
+            .product-bar.productcss .product-body {
+                padding: 4px 6px 6px 6px !important;
+            }
+            .productcss .product-name,
+            .product-bar.productcss .product-name {
                 font-size: 10.5px !important;
-                height: 22px !important;
+                height: 24px !important;
             }
             .product-price-badge {
                 font-size: 0.72rem !important;
@@ -373,12 +381,13 @@
             color: #ffffff !important;
         }
 
-        /* Modern Product Card */
-        .product-bar.productcss {
+        /* Modern Product Card (Full-Cover Edge-to-Edge Image) */
+        .product-bar.productcss,
+        .productcss {
             background: #ffffff !important;
             border: 1px solid #e2e8f0 !important;
             border-radius: 12px !important;
-            padding: 8px !important;
+            padding: 0 !important;
             transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
             position: relative !important;
@@ -386,23 +395,87 @@
             overflow: hidden !important;
             display: flex !important;
             flex-direction: column !important;
+            justify-content: space-between !important;
             height: 100% !important;
+            min-height: 160px !important;
+            box-sizing: border-box !important;
         }
-        .product-bar.productcss:hover {
+        .product-bar.productcss:hover,
+        .productcss:hover {
             transform: translateY(-3px) !important;
             border-color: #ff6b00 !important;
             box-shadow: 0 6px 16px rgba(255, 107, 0, 0.18) !important;
         }
-        .product-bar.productcss:active {
+        .product-bar.productcss:active,
+        .productcss:active {
             transform: scale(0.97) !important;
         }
-        .dark-theme .product-bar.productcss {
+        .dark-theme .product-bar.productcss,
+        body.dark-theme .productcss {
             background: #130f2e !important;
             border-color: #231d4d !important;
         }
-        .dark-theme .product-bar.productcss:hover {
+        .dark-theme .product-bar.productcss:hover,
+        body.dark-theme .productcss:hover {
             border-color: #ff6b00 !important;
             box-shadow: 0 8px 22px rgba(255, 107, 0, 0.28) !important;
+        }
+
+        .product-bar.productcss .product-head,
+        .productcss .product-head {
+            width: 100% !important;
+            height: 85px !important;
+            min-height: 85px !important;
+            max-height: 85px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            border-top-left-radius: 11px !important;
+            border-top-right-radius: 11px !important;
+            border-bottom-left-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+            background: #f8fafc !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            position: relative !important;
+        }
+        .dark-theme .product-bar.productcss .product-head,
+        body.dark-theme .productcss .product-head {
+            background: #0c0a1f !important;
+        }
+
+        .product-bar.productcss .product-head img,
+        .productcss .product-head img,
+        .product-bar.productcss .product-head .img-fluid,
+        .productcss .product-head .img-fluid {
+            width: 100% !important;
+            height: 100% !important;
+            min-width: 100% !important;
+            min-height: 100% !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+            object-fit: cover !important;
+            display: block !important;
+            border-top-left-radius: 11px !important;
+            border-top-right-radius: 11px !important;
+            border-bottom-left-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+        }
+
+        .product-bar.productcss .product-body,
+        .productcss .product-body {
+            padding: 6px 8px 8px 8px !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            flex: 1 1 auto !important;
+            text-align: center !important;
         }
 
         .product-price-badge {
@@ -424,10 +497,10 @@
         /* Circular Out of Stock Badge on Top-Right Corner */
         .product-out-of-stock-circle {
             position: absolute !important;
-            top: 5px !important;
-            right: 5px !important;
-            width: 36px !important;
-            height: 36px !important;
+            top: 6px !important;
+            right: 6px !important;
+            width: 34px !important;
+            height: 34px !important;
             border-radius: 50% !important;
             background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
             color: #ffffff !important;
@@ -435,7 +508,7 @@
             align-items: center !important;
             justify-content: center !important;
             text-align: center !important;
-            font-size: 7.2px !important;
+            font-size: 7px !important;
             font-weight: 900 !important;
             line-height: 1.05 !important;
             letter-spacing: 0.1px !important;
@@ -450,13 +523,15 @@
             display: block !important;
         }
 
-        .product-bar.productcss.out-of-stock {
+        .product-bar.productcss.out-of-stock,
+        .productcss.out-of-stock {
             border-color: #fecdd3 !important;
         }
 
-        .product-bar.productcss.out-of-stock .product-head img {
+        .product-bar.productcss.out-of-stock .product-head img,
+        .productcss.out-of-stock .product-head img {
             filter: grayscale(35%) !important;
-            opacity: 0.8 !important;
+            opacity: 0.85 !important;
         }
 
         .pos-summary-panel {
@@ -4848,62 +4923,42 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Installment payment fields - displayed only when installment check is active -->
-                                                <div id="installment-fields-container" class="installment-fields-container" style="display:none; margin-bottom: 10px; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; background-color: #ffffff;">
-                                                    <input type="hidden" name="inst_interest_amount" class="inst_interest_amount_val" id="inst_interest_amount_val">
-                                                    <input type="hidden" name="inst_remaining" class="inst_remaining_val" id="inst_remaining_val">
-                                                    <input type="hidden" name="inst_total_with_interest" class="inst_total_with_interest_val" id="inst_total_with_interest_val">
-                                                    <input type="hidden" name="inst_per_installment" class="inst_per_installment_val" id="inst_per_installment_val">
-                                                    <h6 style="color: #f97316; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">
-                                                         <i class="fa-solid fa-calculator mr-1"></i>{{ __('Installment Calculator') }}
-                                                     </h6>
-                                                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 15px;">
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Advance Pay') }}</label>
-                                                             <input type="number" step="any" id="inst_advance_pay" name="inst_advance_pay" class="form-control form-control-sm inst_advance_pay" value="0.00" min="0">
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Remaining') }}</label>
-                                                             <div id="inst_remaining" class="form-control form-control-sm bg-light inst_remaining font-weight-bold">0.00</div>
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Total Duration (Days)') }}</label>
-                                                             <input type="number" id="inst_total_duration" name="inst_total_duration" class="form-control form-control-sm inst_total_duration" placeholder="120" min="1">
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Interval (Days)') }}</label>
-                                                             <input type="number" id="inst_interval_days" name="inst_interval_days" class="form-control form-control-sm inst_interval_days" placeholder="30" value="30" min="1">
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Total Installments') }}</label>
-                                                             <input type="number" id="inst_total_installments" name="inst_total_installments" class="form-control form-control-sm inst_total_installments" value="1" min="1">
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Per Installment') }}</label>
-                                                             <input type="number" step="any" id="inst_per_installment" name="inst_per_installment" class="form-control form-control-sm inst_per_installment" placeholder="0.00" min="0">
-                                                         </div>
-                                                     </div>
+                                                <!-- Hidden installment values holder -->
+                                                <div class="installment-hidden-holder" style="display: none;">
+                                                    <input type="hidden" name="inst_advance_pay" class="inst_advance_pay_val" value="0.00">
+                                                    <input type="hidden" name="inst_remaining" class="inst_remaining_val" value="0.00">
+                                                    <input type="hidden" name="inst_total_installments" class="inst_total_installments_val" value="1">
+                                                    <input type="hidden" name="inst_interval_days" class="inst_interval_days_val" value="30">
+                                                    <input type="hidden" name="inst_total_duration" class="inst_total_duration_val" value="30">
+                                                    <input type="hidden" name="inst_interest_percent" class="inst_interest_percent_val" value="0">
+                                                    <input type="hidden" name="inst_interest_amount" class="inst_interest_amount_val" value="0.00">
+                                                    <input type="hidden" name="inst_per_installment" class="inst_per_installment_val" value="0.00">
+                                                    <input type="hidden" name="inst_total_with_interest" class="inst_total_with_interest_val" value="0.00">
+                                                    <input type="hidden" name="inst_first_due_date" class="inst_first_due_date_val" value="">
                                                 </div>
 
                                                 <!-- Bottom Tool Controls in Left Column -->
                                                 <div class="checkout-actions-tools d-flex align-items-center justify-content-between flex-wrap gap-2 pt-1" style="border-top: 1px dashed #e2e8f0;">
                                                     <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
                                                         <label class="mr-2 mb-0" style="display: none !important;">
-                                                            <input type="radio" id="inlineOneAccountCompact" name="payment_type" value="pos" checked>
-                                                            <span>{{ __('Single Account') }}</span>
-                                                        </label>
-                                                        <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px; font-size: 11px; font-weight: 600; color: #475569;">
-                                                            <input type="radio" id="inlineMultiAccountCompact" name="payment_type" value="checking" style="width: 13px; height: 13px;">
-                                                            <span>{{ __('Multiple Account') }}</span>
-                                                        </label>
-                                                        @if(env('APP_INSTALLMENT') == 'yes')
-                                                        <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;">
-                                                            <input type="checkbox" id="is_installment" class="is_installment_toggle" name="is_installment" value="1" style="width: 13px; height: 13px;">
-                                                            <span class="font-weight-bold" style="font-size: 11px; color: #f97316;">{{ __('Installment') }}</span>
-                                                        </label>
-                                                        @endif
-                                                        <input type="hidden" name="sale_type" class="sale-type-hidden-val" value="Outlet">
-                                                        @if (env('APP_ONLINE') == 'yes')
+                                                             <input type="radio" id="inlineOneAccountCompact" name="payment_type" value="pos" checked>
+                                                             <span>{{ __('Single Account') }}</span>
+                                                         </label>
+                                                         <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px; font-size: 11px; font-weight: 600; color: #475569;">
+                                                             <input type="radio" id="inlineMultiAccountCompact" name="payment_type" value="checking" style="width: 13px; height: 13px;">
+                                                             <span>{{ __('Multiple Account') }}</span>
+                                                         </label>
+                                                         @if(env('APP_INSTALLMENT') == 'yes')
+                                                         <div class="d-inline-flex align-items-center">
+                                                             <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;" title="{{ __('Click to configure Installment Plan') }}">
+                                                                 <input type="checkbox" id="is_installment" class="is_installment_toggle" name="is_installment" value="1" style="width: 13px; height: 13px; cursor: pointer;">
+                                                                 <span class="font-weight-bold" style="font-size: 11px; color: #ea580c;"><i class="fa-solid fa-calculator mr-1"></i>{{ __('Installment') }}</span>
+                                                                 <span class="badge installment-details-badge ml-1" style="display: none; font-size: 9.5px; padding: 2px 7px; border-radius: 6px; background-color: #ea580c; color: #fff; cursor: pointer; font-weight: 700;" title="{{ __('Click to edit installment plan') }}"></span>
+                                                             </label>
+                                                         </div>
+                                                         @endif
+                                                         <input type="hidden" name="sale_type" class="sale-type-hidden-val" value="Outlet">
+                                                         @if (env('APP_ONLINE') == 'yes')
                                                         <div class="d-inline-flex align-items-center">
                                                             <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;" title="{{ __('Click to configure Online Order details') }}">
                                                                 <input type="checkbox" class="online-sale-toggle-chk" style="width: 13px; height: 13px; cursor: pointer;">
@@ -5080,11 +5135,11 @@
                                                                 <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
                                                             </div>
                                                         @endif
-                                                        <div class="product-head text-center" style="position: relative; overflow: hidden; border-radius: 8px;">
+                                                        <div class="product-head text-center">
                                                             <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
-                                                                class="img-fluid" style="height: 75px; width: 100%; object-fit: cover; border-radius: 8px;" alt="product">
+                                                                class="img-fluid" alt="{{ $product->name }}">
                                                         </div>
-                                                        <div class="product-body pt-2 text-center">
+                                                        <div class="product-body text-center">
                                                             <div class="product-name font-weight-bold" style="font-size: 11px; line-height: 1.25; height: 28px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">{{ $product->name }}</div>
                                                             <div class="product-price-badge my-1">
                                                                 {{ $product->selling_price }} {{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}
@@ -5428,62 +5483,42 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Installment payment fields - displayed only when installment check is active -->
-                                                <div id="installment-fields-container" class="installment-fields-container" style="display:none; margin-bottom: 10px; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; background-color: #ffffff;">
-                                                    <input type="hidden" name="inst_interest_amount" class="inst_interest_amount_val" id="inst_interest_amount_val">
-                                                    <input type="hidden" name="inst_remaining" class="inst_remaining_val" id="inst_remaining_val">
-                                                    <input type="hidden" name="inst_total_with_interest" class="inst_total_with_interest_val" id="inst_total_with_interest_val">
-                                                    <input type="hidden" name="inst_per_installment" class="inst_per_installment_val" id="inst_per_installment_val">
-                                                    <h6 style="color: #f97316; font-weight: 800; font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">
-                                                         <i class="fa-solid fa-calculator mr-1"></i>{{ __('Installment Calculator') }}
-                                                     </h6>
-                                                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px 15px;">
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Advance Pay') }}</label>
-                                                             <input type="number" step="any" id="inst_advance_pay" name="inst_advance_pay" class="form-control form-control-sm inst_advance_pay" value="0.00" min="0">
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Remaining') }}</label>
-                                                             <div id="inst_remaining" class="form-control form-control-sm bg-light inst_remaining font-weight-bold">0.00</div>
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Total Duration (Days)') }}</label>
-                                                             <input type="number" id="inst_total_duration" name="inst_total_duration" class="form-control form-control-sm inst_total_duration" placeholder="120" min="1">
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Interval (Days)') }}</label>
-                                                             <input type="number" id="inst_interval_days" name="inst_interval_days" class="form-control form-control-sm inst_interval_days" placeholder="30" value="30" min="1">
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Total Installments') }}</label>
-                                                             <input type="number" id="inst_total_installments" name="inst_total_installments" class="form-control form-control-sm inst_total_installments" value="1" min="1">
-                                                         </div>
-                                                         <div>
-                                                             <label class="inst-label" style="font-size: 11px;">{{ __('Per Installment') }}</label>
-                                                             <input type="number" step="any" id="inst_per_installment" name="inst_per_installment" class="form-control form-control-sm inst_per_installment" placeholder="0.00" min="0">
-                                                         </div>
-                                                     </div>
+                                                <!-- Hidden installment values holder -->
+                                                <div class="installment-hidden-holder" style="display: none;">
+                                                    <input type="hidden" name="inst_advance_pay" class="inst_advance_pay_val" value="0.00">
+                                                    <input type="hidden" name="inst_remaining" class="inst_remaining_val" value="0.00">
+                                                    <input type="hidden" name="inst_total_installments" class="inst_total_installments_val" value="1">
+                                                    <input type="hidden" name="inst_interval_days" class="inst_interval_days_val" value="30">
+                                                    <input type="hidden" name="inst_total_duration" class="inst_total_duration_val" value="30">
+                                                    <input type="hidden" name="inst_interest_percent" class="inst_interest_percent_val" value="0">
+                                                    <input type="hidden" name="inst_interest_amount" class="inst_interest_amount_val" value="0.00">
+                                                    <input type="hidden" name="inst_per_installment" class="inst_per_installment_val" value="0.00">
+                                                    <input type="hidden" name="inst_total_with_interest" class="inst_total_with_interest_val" value="0.00">
+                                                    <input type="hidden" name="inst_first_due_date" class="inst_first_due_date_val" value="">
                                                 </div>
 
                                                 <!-- Bottom Tool Controls in Left Column -->
                                                 <div class="checkout-actions-tools d-flex align-items-center justify-content-between flex-wrap gap-2 pt-1" style="border-top: 1px dashed #e2e8f0;">
                                                     <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
                                                         <label class="mr-2 mb-0" style="display: none !important;">
-                                                            <input type="radio" id="inlineOneAccountCompact" name="payment_type" value="pos" checked>
-                                                            <span>{{ __('Single Account') }}</span>
-                                                        </label>
-                                                        <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px; font-size: 11px; font-weight: 600; color: #475569;">
-                                                            <input type="radio" id="inlineMultiAccountCompact" name="payment_type" value="checking" style="width: 13px; height: 13px;">
-                                                            <span>{{ __('Multiple Account') }}</span>
-                                                        </label>
-                                                        @if(env('APP_INSTALLMENT') == 'yes')
-                                                        <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;">
-                                                            <input type="checkbox" id="is_installment" class="is_installment_toggle" name="is_installment" value="1" style="width: 13px; height: 13px;">
-                                                            <span class="font-weight-bold" style="font-size: 11px; color: #f97316;">{{ __('Installment') }}</span>
-                                                        </label>
-                                                        @endif
-                                                        <input type="hidden" name="sale_type" class="sale-type-hidden-val" value="Outlet">
-                                                        @if (env('APP_ONLINE') == 'yes')
+                                                             <input type="radio" id="inlineOneAccountCompact" name="payment_type" value="pos" checked>
+                                                             <span>{{ __('Single Account') }}</span>
+                                                         </label>
+                                                         <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px; font-size: 11px; font-weight: 600; color: #475569;">
+                                                             <input type="radio" id="inlineMultiAccountCompact" name="payment_type" value="checking" style="width: 13px; height: 13px;">
+                                                             <span>{{ __('Multiple Account') }}</span>
+                                                         </label>
+                                                         @if(env('APP_INSTALLMENT') == 'yes')
+                                                         <div class="d-inline-flex align-items-center">
+                                                             <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;" title="{{ __('Click to configure Installment Plan') }}">
+                                                                 <input type="checkbox" id="is_installment" class="is_installment_toggle" name="is_installment" value="1" style="width: 13px; height: 13px; cursor: pointer;">
+                                                                 <span class="font-weight-bold" style="font-size: 11px; color: #ea580c;"><i class="fa-solid fa-calculator mr-1"></i>{{ __('Installment') }}</span>
+                                                                 <span class="badge installment-details-badge ml-1" style="display: none; font-size: 9.5px; padding: 2px 7px; border-radius: 6px; background-color: #ea580c; color: #fff; cursor: pointer; font-weight: 700;" title="{{ __('Click to edit installment plan') }}"></span>
+                                                             </label>
+                                                         </div>
+                                                         @endif
+                                                         <input type="hidden" name="sale_type" class="sale-type-hidden-val" value="Outlet">
+                                                         @if (env('APP_ONLINE') == 'yes')
                                                         <div class="d-inline-flex align-items-center">
                                                             <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px;" title="{{ __('Click to configure Online Order details') }}">
                                                                 <input type="checkbox" class="online-sale-toggle-chk" style="width: 13px; height: 13px; cursor: pointer;">
@@ -5661,11 +5696,11 @@
                                                             <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
                                                         </div>
                                                     @endif
-                                                    <div class="product-head text-center" style="position: relative; overflow: hidden; border-radius: 8px;">
+                                                    <div class="product-head text-center">
                                                         <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
-                                                            class="img-fluid" style="height: 75px; width: 100%; object-fit: cover; border-radius: 8px;" alt="product">
+                                                            class="img-fluid" alt="{{ $product->name }}">
                                                     </div>
-                                                    <div class="product-body pt-2 text-center">
+                                                    <div class="product-body text-center">
                                                         <div class="product-name font-weight-bold" style="font-size: 11px; line-height: 1.25; height: 28px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">{{ $product->name }}</div>
                                                         <div class="product-price-badge my-1">
                                                             {{ $product->selling_price }} {{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}
@@ -5960,6 +5995,132 @@
                     </button>
                     <button type="button" class="btn btn-primary btn-sm font-weight-bold" id="btn_save_online_sale" style="border-radius: 6px; padding: 6px 20px; font-size: 13px; background: #2563eb; border: none; box-shadow: 0 2px 5px rgba(37,99,235,0.3);">
                         <i class="fa fa-check mr-1"></i> {{ __('Apply Online Sale') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POS Installment (EMI) Plan Setup Modal -->
+    <div class="modal fade" id="posInstallmentModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 520px; width: 94%; margin: 1.75rem auto;">
+            <div class="modal-content" style="border-radius: 14px; overflow: hidden; border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.25);">
+                <div class="modal-header text-white" style="border-bottom: none; padding: 14px 20px; background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;">
+                    <h5 class="modal-title text-white font-weight-bold d-flex align-items-center mb-0" style="color: #ffffff !important; font-size: 16px;">
+                        <i class="fa-solid fa-calculator mr-2 text-warning"></i>
+                        <span style="color: #ffffff !important;">{{ __('Installment (EMI) Plan Setup') }}</span>
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.9; text-shadow: none; outline: none; color: #ffffff !important;">
+                        <span aria-hidden="true" style="font-size: 24px; color: #ffffff !important;">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="padding: 16px 18px; background: #f8fafc;">
+                    <!-- Cart Summary Banner -->
+                    <div class="p-3 mb-3" style="background: #ffffff; border: 1px solid #fed7aa; border-radius: 10px; box-shadow: 0 2px 4px rgba(234, 88, 12, 0.06);">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div style="font-size: 11px; color: #78716c; font-weight: 600; text-transform: uppercase;">{{ __('Total Net Bill') }}</div>
+                                <div style="font-size: 19px; font-weight: 800; color: #1e293b;">৳ <span id="modal_inst_bill_amount">0.00</span></div>
+                            </div>
+                            <div class="text-right">
+                                <div style="font-size: 11px; color: #ea580c; font-weight: 600; text-transform: uppercase;">{{ __('Remaining to Pay') }}</div>
+                                <div style="font-size: 19px; font-weight: 800; color: #ea580c;">৳ <span id="modal_inst_remaining_display">0.00</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Preset Plans -->
+                    <div class="mb-3">
+                        <label class="font-weight-bold text-dark mb-1 d-flex align-items-center justify-content-between" style="font-size: 11.5px;">
+                            <span><i class="fa-solid fa-bolt mr-1 text-warning"></i>{{ __('Quick Preset Plan') }}</span>
+                            <small class="text-muted">{{ __('Click to auto-apply') }}</small>
+                        </label>
+                        <div class="d-flex flex-wrap" style="gap: 6px;">
+                            <button type="button" class="btn btn-sm btn-outline-secondary inst-modal-preset-btn" data-installments="2" data-interval="15" data-duration="15" style="border-radius: 6px; font-size: 11px; font-weight: 600; padding: 4px 8px;">
+                                15 Days (2x)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary inst-modal-preset-btn" data-installments="3" data-interval="30" data-duration="60" style="border-radius: 6px; font-size: 11px; font-weight: 600; padding: 4px 8px;">
+                                3 Months (3x)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary inst-modal-preset-btn" data-installments="6" data-interval="30" data-duration="150" style="border-radius: 6px; font-size: 11px; font-weight: 600; padding: 4px 8px;">
+                                6 Months (6x)
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary inst-modal-preset-btn" data-installments="12" data-interval="30" data-duration="330" style="border-radius: 6px; font-size: 11px; font-weight: 600; padding: 4px 8px;">
+                                12 Months (12x)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Form Inputs Grid -->
+                    <div class="row" style="margin-left: -5px; margin-right: -5px;">
+                        <!-- Advance Pay -->
+                        <div class="col-6 px-1 mb-2">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 11px;">
+                                <i class="fa-solid fa-hand-holding-dollar mr-1 text-success"></i>{{ __('Advance Pay (৳)') }}
+                            </label>
+                            <input type="number" step="any" min="0" id="modal_inst_advance_pay" class="form-control form-control-sm font-weight-bold" placeholder="0.00" value="0.00" style="border-radius: 6px; font-size: 13px; height: 36px;">
+                        </div>
+
+                        <!-- Total Installments (Kisti count) -->
+                        <div class="col-6 px-1 mb-2">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 11px;">
+                                <i class="fa-solid fa-list-ol mr-1 text-primary"></i>{{ __('Total Installments (Kisti)') }}
+                            </label>
+                            <input type="number" min="1" id="modal_inst_total_installments" class="form-control form-control-sm font-weight-bold" placeholder="1" value="1" style="border-radius: 6px; font-size: 13px; height: 36px;">
+                        </div>
+
+                        <!-- Interval (Days) -->
+                        <div class="col-6 px-1 mb-2">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 11px;">
+                                <i class="fa-solid fa-calendar-days mr-1 text-info"></i>{{ __('Interval (Days)') }}
+                            </label>
+                            <input type="number" min="1" id="modal_inst_interval_days" class="form-control form-control-sm" placeholder="30" value="30" style="border-radius: 6px; font-size: 13px; height: 36px;">
+                        </div>
+
+                        <!-- Total Duration (Days) -->
+                        <div class="col-6 px-1 mb-2">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 11px;">
+                                <i class="fa-solid fa-hourglass-half mr-1 text-secondary"></i>{{ __('Total Duration (Days)') }}
+                            </label>
+                            <input type="number" min="1" id="modal_inst_total_duration" class="form-control form-control-sm" placeholder="30" value="30" style="border-radius: 6px; font-size: 13px; height: 36px;">
+                        </div>
+
+                        <!-- Interest % -->
+                        <div class="col-6 px-1 mb-2">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 11px;">
+                                <i class="fa-solid fa-percent mr-1 text-warning"></i>{{ __('Interest / Extra (%)') }}
+                            </label>
+                            <input type="number" step="any" min="0" id="modal_inst_interest_percent" class="form-control form-control-sm" placeholder="0" value="0" style="border-radius: 6px; font-size: 13px; height: 36px;">
+                        </div>
+
+                        <!-- First Due Date -->
+                        <div class="col-6 px-1 mb-2">
+                            <label class="font-weight-bold text-dark mb-1" style="font-size: 11px;">
+                                <i class="fa-solid fa-calendar-check mr-1 text-danger"></i>{{ __('First Due Date') }}
+                            </label>
+                            <input type="date" id="modal_inst_first_due_date" class="form-control form-control-sm" style="border-radius: 6px; font-size: 12px; height: 36px;">
+                        </div>
+                    </div>
+
+                    <!-- Per Installment Highlight Card -->
+                    <div class="p-3 mt-2" style="background: #fff7ed; border: 1.5px dashed #f97316; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 11px; font-weight: 700; color: #c2410c; text-transform: uppercase; letter-spacing: 0.5px;">
+                            {{ __('Calculated Installment Plan') }}
+                        </div>
+                        <div class="my-1" style="font-size: 22px; font-weight: 900; color: #ea580c;">
+                            ৳ <span id="modal_inst_per_installment_display">0.00</span> <small style="font-size: 12px; font-weight: 700; color: #78716c;">/ {{ __('installment') }}</small>
+                        </div>
+                        <div id="modal_inst_schedule_summary_text" style="font-size: 11.5px; color: #475569; font-weight: 600;">
+                            1 Installment of ৳0.00
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between" style="padding: 12px 18px; background: #f1f5f9; border-top: 1px solid #e2e8f0;">
+                    <button type="button" class="btn btn-outline-danger btn-sm font-weight-bold" id="btn_clear_pos_installment" style="border-radius: 6px; padding: 6px 14px; font-size: 12px;">
+                        <i class="fa fa-times mr-1"></i> {{ __('Cancel / Disable') }}
+                    </button>
+                    <button type="button" class="btn btn-sm font-weight-bold text-white" id="btn_apply_pos_installment" style="border-radius: 6px; padding: 6px 20px; font-size: 13px; background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%); border: none; box-shadow: 0 2px 6px rgba(234,88,12,0.35);">
+                        <i class="fa fa-check mr-1"></i> {{ __('Apply Installment Plan') }}
                     </button>
                 </div>
             </div>
@@ -9541,262 +9702,309 @@
             updateInlineAmounts();
         });
 
-        // 6.1 Installment System Handlers
-        $(document).on('change', '.is_installment_toggle', function() {
-            let panel = $(this).closest('.pos-summary-panel');
-            let container = panel.find('.installment-fields-container');
-            let payAmount = panel.find('.pay_amount');
-            let inlineOneAccount = panel.find('#inlineOneAccountCompact');
-            let inlineMultiAccount = panel.find('#inlineMultiAccountCompact');
-            let fullPayBtn = panel.find('.full_pay_btn');
-            let fullDueBtn = panel.find('.full_due_btn');
-            
-            if ($(this).is(':checked')) {
-                container.slideDown();
-                payAmount.prop('readonly', true);
-                
-                // Switch payment type to single account ('pos')
-                inlineOneAccount.prop('checked', true).trigger('change');
-                inlineMultiAccount.prop('disabled', true);
-                
-                // Lock and fade Full Paid and Full Due buttons
-                fullPayBtn.prop('disabled', true).css('opacity', '0.5');
-                fullDueBtn.prop('disabled', true).css('opacity', '0.5');
+        // =============================================
+        // 6.1 MODAL-DRIVEN INSTALLMENT (EMI) SYSTEM
+        // =============================================
 
-                // Set default first due date if not set (30 days from now)
-                let firstDueDateInput = container.find('.inst_first_due_date');
-                if (!firstDueDateInput.val()) {
-                    let defaultDate = new Date();
-                    defaultDate.setDate(defaultDate.getDate() + 30);
-                    let yyyy = defaultDate.getFullYear();
-                    let mm = String(defaultDate.getMonth() + 1).padStart(2, '0');
-                    let dd = String(defaultDate.getDate()).padStart(2, '0');
-                    firstDueDateInput.val(`${yyyy}-${mm}-${dd}`);
-                }
-                
-                calculateInstallmentsForPanel(panel);
+        // Helper to get raw Cart Net Total without installment interest
+        function getPosCartNetTotal() {
+            let estimatedVal = parseFloat($("input[name='estimated_amount']").val()) || 0;
+            let discountVal = $(".discount_amount").first().val() || '0';
+            let discountAmount = 0;
+            if (discountVal.includes("%")) {
+                let percent = parseFloat(discountVal.replace('%', '')) || 0;
+                discountAmount = Math.round(estimatedVal * (percent / 100));
             } else {
-                container.slideUp();
-                payAmount.prop('readonly', false);
-                inlineMultiAccount.prop('disabled', false);
-                
-                // Unlock and restore Full Paid and Full Due buttons
-                fullPayBtn.prop('disabled', false).css('opacity', '1');
-                fullDueBtn.prop('disabled', false).css('opacity', '1');
+                discountAmount = parseFloat(discountVal) || 0;
+            }
+            if (discountAmount > estimatedVal) discountAmount = estimatedVal;
 
-                totalCalculate();
+            let vatVal = $(".vat").first().val() || '0';
+            let vatAmount = 0;
+            if (vatVal.includes("%")) {
+                let percent = parseFloat(vatVal.replace('%', '')) || 0;
+                vatAmount = Math.round(estimatedVal * (percent / 100));
+            } else {
+                vatAmount = parseFloat(vatVal) || 0;
+            }
+
+            let delivery = parseFloat($("input[name='delivery_charge']").first().val()) || 0;
+            let net = estimatedVal - discountAmount + vatAmount + delivery;
+            return Math.max(0, net);
+        }
+
+        // Live calculation inside #posInstallmentModal
+        function calculateModalInstallments(source) {
+            let cartTotal = getPosCartNetTotal();
+            $('#modal_inst_bill_amount').text(cartTotal.toFixed(2));
+
+            let advancePayInput = $('#modal_inst_advance_pay');
+            let advancePay = parseFloat(advancePayInput.val()) || 0;
+            if (advancePay > cartTotal) {
+                advancePay = cartTotal;
+                advancePayInput.val(advancePay.toFixed(2));
+            }
+            if (advancePay < 0) {
+                advancePay = 0;
+                advancePayInput.val('0.00');
+            }
+
+            let remaining = Math.max(0, cartTotal - advancePay);
+            $('#modal_inst_remaining_display').text(remaining.toFixed(2));
+
+            let interestPercent = parseFloat($('#modal_inst_interest_percent').val()) || 0;
+            if (interestPercent < 0) interestPercent = 0;
+            let interestAmount = remaining * (interestPercent / 100);
+            let totalWithInterest = remaining + interestAmount;
+
+            let intervalDaysInput = $('#modal_inst_interval_days');
+            let intervalDays = parseInt(intervalDaysInput.val()) || 30;
+            if (intervalDays < 1) {
+                intervalDays = 1;
+                intervalDaysInput.val(1);
+            }
+
+            let totalInstallmentsInput = $('#modal_inst_total_installments');
+            let totalDurationInput = $('#modal_inst_total_duration');
+            let totalInstallments = parseInt(totalInstallmentsInput.val()) || 1;
+            if (totalInstallments < 1) {
+                totalInstallments = 1;
+                totalInstallmentsInput.val(1);
+            }
+
+            if (source === 'duration') {
+                let duration = parseInt(totalDurationInput.val()) || 0;
+                if (duration > 0) {
+                    totalInstallments = Math.max(1, Math.round(duration / intervalDays) || 1);
+                    totalInstallmentsInput.val(totalInstallments);
+                }
+            } else if (source === 'installments' || source === 'interval') {
+                let calculatedDuration = (totalInstallments - 1) * intervalDays;
+                totalDurationInput.val(calculatedDuration > 0 ? calculatedDuration : intervalDays);
+            }
+
+            let perInstallment = totalInstallments > 0 ? (totalWithInterest / totalInstallments) : 0;
+            $('#modal_inst_per_installment_display').text(perInstallment.toFixed(2));
+
+            let firstDueVal = $('#modal_inst_first_due_date').val();
+            let scheduleSummary = totalInstallments + " {{ __('Installment(s)') }} × ৳" + perInstallment.toFixed(2) + " {{ __('every') }} " + intervalDays + " {{ __('days') }}";
+            if (interestAmount > 0) {
+                scheduleSummary += " (+" + interestPercent + "% {{ __('extra') }}: ৳" + interestAmount.toFixed(2) + ")";
+            }
+            $('#modal_inst_schedule_summary_text').text(scheduleSummary);
+
+            return {
+                cartTotal: cartTotal,
+                advancePay: advancePay,
+                remaining: remaining,
+                interestPercent: interestPercent,
+                interestAmount: interestAmount,
+                totalWithInterest: totalWithInterest,
+                intervalDays: intervalDays,
+                totalDuration: parseInt(totalDurationInput.val()) || intervalDays,
+                totalInstallments: totalInstallments,
+                perInstallment: perInstallment,
+                firstDueDate: firstDueVal
+            };
+        }
+
+        // Real-time calculation triggers in modal
+        $(document).on('input change', '#modal_inst_advance_pay', function() {
+            calculateModalInstallments('advance');
+        });
+        $(document).on('input change', '#modal_inst_total_installments', function() {
+            calculateModalInstallments('installments');
+        });
+        $(document).on('input change', '#modal_inst_interval_days', function() {
+            calculateModalInstallments('interval');
+        });
+        $(document).on('input change', '#modal_inst_total_duration', function() {
+            calculateModalInstallments('duration');
+        });
+        $(document).on('input change', '#modal_inst_interest_percent', function() {
+            calculateModalInstallments('interest');
+        });
+        $(document).on('input change', '#modal_inst_first_due_date', function() {
+            calculateModalInstallments('date');
+        });
+
+        // Preset button clicks inside modal
+        $(document).on('click', '.inst-modal-preset-btn', function(e) {
+            e.preventDefault();
+            let installments = $(this).data('installments');
+            let interval = $(this).data('interval');
+            let duration = $(this).data('duration');
+
+            $('#modal_inst_total_installments').val(installments);
+            $('#modal_inst_interval_days').val(interval);
+            $('#modal_inst_total_duration').val(duration);
+
+            calculateModalInstallments('installments');
+        });
+
+        // Open Installment Modal Function
+        function openPosInstallmentModal() {
+            let cartTotal = getPosCartNetTotal();
+            if (cartTotal <= 0) {
+                triggerPosToast("{{ __('Please add products to cart before setting up installment plan.') }}", 'warning');
+                $('.is_installment_toggle').prop('checked', false);
+                return;
+            }
+
+            // Set default date if empty (+30 days)
+            let firstDueInput = $('#modal_inst_first_due_date');
+            if (!firstDueInput.val()) {
+                let defaultDate = new Date();
+                defaultDate.setDate(defaultDate.getDate() + 30);
+                let yyyy = defaultDate.getFullYear();
+                let mm = String(defaultDate.getMonth() + 1).padStart(2, '0');
+                let dd = String(defaultDate.getDate()).padStart(2, '0');
+                firstDueInput.val(`${yyyy}-${mm}-${dd}`);
+            }
+
+            // Load existing values from hidden fields if active
+            let isCurrentActive = $('.is_installment_toggle').is(':checked');
+            if (isCurrentActive) {
+                let currentAdv = parseFloat($('.inst_advance_pay_val').first().val()) || 0;
+                let currentInst = parseInt($('.inst_total_installments_val').first().val()) || 1;
+                let currentInt = parseInt($('.inst_interval_days_val').first().val()) || 30;
+                let currentDur = parseInt($('.inst_total_duration_val').first().val()) || 30;
+                let currentInterest = parseFloat($('.inst_interest_percent_val').first().val()) || 0;
+                let currentDate = $('.inst_first_due_date_val').first().val();
+
+                $('#modal_inst_advance_pay').val(currentAdv > 0 ? currentAdv.toFixed(2) : '0.00');
+                $('#modal_inst_total_installments').val(currentInst > 0 ? currentInst : 1);
+                $('#modal_inst_interval_days').val(currentInt > 0 ? currentInt : 30);
+                $('#modal_inst_total_duration').val(currentDur > 0 ? currentDur : 30);
+                $('#modal_inst_interest_percent').val(currentInterest);
+                if (currentDate) $('#modal_inst_first_due_date').val(currentDate);
+            }
+
+            calculateModalInstallments();
+            $('#posInstallmentModal').modal('show');
+        }
+
+        // Installment checkbox toggle handler
+        $(document).on('change', '.is_installment_toggle', function() {
+            if ($(this).is(':checked')) {
+                openPosInstallmentModal();
+            } else {
+                disablePosInstallmentMode();
             }
         });
 
-function calculateInstallments() {
-    let checked = false;
-    let activePanel = null;
-    
-    // Check if any installment toggle is checked
-    $('.is_installment_toggle').each(function() {
-        if ($(this).is(':checked')) {
-            checked = true;
-            activePanel = $(this).closest('.pos-summary-panel');
+        // Clicking on installment badge re-opens modal to edit
+        $(document).on('click', '.installment-details-badge', function(e) {
+            e.stopPropagation();
+            openPosInstallmentModal();
+        });
+
+        // Apply Installment Plan from Modal
+        $(document).on('click', '#btn_apply_pos_installment', function() {
+            let res = calculateModalInstallments();
+
+            // Sync values to hidden inputs in both summary panels
+            $('.inst_advance_pay_val').val(res.advancePay.toFixed(2));
+            $('.inst_remaining_val').val(res.remaining.toFixed(2));
+            $('.inst_total_installments_val').val(res.totalInstallments);
+            $('.inst_interval_days_val').val(res.intervalDays);
+            $('.inst_total_duration_val').val(res.totalDuration);
+            $('.inst_interest_percent_val').val(res.interestPercent);
+            $('.inst_interest_amount_val').val(res.interestAmount.toFixed(2));
+            $('.inst_per_installment_val').val(res.perInstallment.toFixed(2));
+            $('.inst_total_with_interest_val').val(res.totalWithInterest.toFixed(2));
+            $('.inst_first_due_date_val').val(res.firstDueDate);
+
+            // Mark checkboxes checked
+            $('.is_installment_toggle').prop('checked', true);
+
+            // Lock Single account & pay_amount
+            $('#inlineOneAccountCompact').prop('checked', true).trigger('change');
+            $('#inlineMultiAccountCompact').prop('disabled', true);
+            $('.full_pay_btn, .full_due_btn').prop('disabled', true).css('opacity', '0.5');
+
+            // Set pay_amount to advance payment and make readonly
+            $('.pay_amount').val(res.advancePay.toFixed(2)).prop('readonly', true);
+
+            // If extra interest, reflect in payable amount
+            let netPayable = res.cartTotal + res.interestAmount;
+            $('.payable_amount').text(netPayable.toFixed(2));
+            $('#payable_amount').val(netPayable.toFixed(2));
+
+            // Badge text summary
+            let badgeText = res.totalInstallments + 'x @ ৳' + Math.round(res.perInstallment) + ' (' + res.intervalDays + 'd)';
+            $('.installment-details-badge').text(badgeText).show();
+
+            updateInlineAmounts();
+            $('#posInstallmentModal').modal('hide');
+            triggerPosToast("{{ __('Installment plan configured successfully!') }}", 'success');
+        });
+
+        // Clear / Disable Installment Mode
+        function disablePosInstallmentMode() {
+            $('.is_installment_toggle').prop('checked', false);
+            $('.installment-details-badge').hide().text('');
+
+            // Reset hidden inputs
+            $('.inst_advance_pay_val').val('0.00');
+            $('.inst_remaining_val').val('0.00');
+            $('.inst_total_installments_val').val('1');
+            $('.inst_interval_days_val').val('30');
+            $('.inst_total_duration_val').val('30');
+            $('.inst_interest_percent_val').val('0');
+            $('.inst_interest_amount_val').val('0.00');
+            $('.inst_per_installment_val').val('0.00');
+            $('.inst_total_with_interest_val').val('0.00');
+            $('.inst_first_due_date_val').val('');
+
+            // Unlock controls
+            $('.pay_amount').prop('readonly', false);
+            $('#inlineMultiAccountCompact').prop('disabled', false);
+            $('.full_pay_btn, .full_due_btn').prop('disabled', false).css('opacity', '1');
+
+            $('#posInstallmentModal').modal('hide');
+            totalCalculate();
+            triggerPosToast("{{ __('Installment mode disabled.') }}", 'info');
         }
-    });
-    
-    if (checked && activePanel) {
-        calculateInstallmentsForPanel(activePanel);
-    }
-}
 
-function calculateInstallmentsForPanel(panel, source) {
-    let container = panel.find('.installment-fields-container');
-    
-    let estimatedVal = parseFloat(panel.find('input[name="estimated_amount"]').val()) || 0;
+        $(document).on('click', '#btn_clear_pos_installment', function() {
+            disablePosInstallmentMode();
+        });
 
-    let discountVal = panel.find('.discount_amount').val() || '0';
-    let discountAmount = 0;
-    if (discountVal.includes("%")) {
-        let percent = parseFloat(discountVal.replace('%', '')) || 0;
-        discountAmount = Math.round(estimatedVal * (percent / 100));
-    } else {
-        discountAmount = parseFloat(discountVal) || 0;
-    }
-    if (discountAmount > estimatedVal) discountAmount = estimatedVal;
+        // Recalculate installment when cart items change
+        function calculateInstallments() {
+            if ($('.is_installment_toggle').is(':checked')) {
+                let cartTotal = getPosCartNetTotal();
+                let adv = parseFloat($('.inst_advance_pay_val').first().val()) || 0;
+                if (adv > cartTotal) adv = cartTotal;
 
-    let vatVal = panel.find('.vat').val() || '0';
-    let vatAmount = 0;
-    if (vatVal.includes("%")) {
-        let percent = parseFloat(vatVal.replace('%', '')) || 0;
-        vatAmount = Math.round(estimatedVal * (percent / 100));
-    } else {
-        vatAmount = parseFloat(vatVal) || 0;
-    }
+                let remaining = Math.max(0, cartTotal - adv);
+                let interestPercent = parseFloat($('.inst_interest_percent_val').first().val()) || 0;
+                let interestAmount = remaining * (interestPercent / 100);
+                let totalWithInterest = remaining + interestAmount;
+                let totalInstallments = parseInt($('.inst_total_installments_val').first().val()) || 1;
+                let intervalDays = parseInt($('.inst_interval_days_val').first().val()) || 30;
+                let perInstallment = totalInstallments > 0 ? (totalWithInterest / totalInstallments) : 0;
 
-    let delivery = parseFloat(panel.find('input[name="delivery_charge"]').val()) || 0;
-    let cartTotal = estimatedVal - discountAmount + vatAmount + delivery;
+                $('.inst_advance_pay_val').val(adv.toFixed(2));
+                $('.inst_remaining_val').val(remaining.toFixed(2));
+                $('.inst_interest_amount_val').val(interestAmount.toFixed(2));
+                $('.inst_total_with_interest_val').val(totalWithInterest.toFixed(2));
+                $('.inst_per_installment_val').val(perInstallment.toFixed(2));
 
-    let advancePayInput = container.find('.inst_advance_pay');
-    let advancePay = parseFloat(advancePayInput.val()) || 0;
-    if (advancePay > cartTotal) {
-        advancePay = cartTotal;
-        advancePayInput.val(advancePay.toFixed(2));
-    }
+                let netPayable = cartTotal + interestAmount;
+                $('.payable_amount').text(netPayable.toFixed(2));
+                $('#payable_amount').val(netPayable.toFixed(2));
+                $('.pay_amount').val(adv.toFixed(2));
 
-    let remaining = cartTotal - advancePay;
-    container.find('.inst_remaining').text(remaining.toFixed(2));
+                let badgeText = totalInstallments + 'x @ ৳' + Math.round(perInstallment) + ' (' + intervalDays + 'd)';
+                $('.installment-details-badge').text(badgeText).show();
 
-    let interestPercent = parseFloat(container.find('.inst_interest_percent').val()) || 0;
-    let interestAmount = remaining * (interestPercent / 100);
-    container.find('.inst_interest_amount').text(interestAmount.toFixed(2));
-
-    let totalWithInterest = remaining + interestAmount;
-    container.find('.inst_total_with_interest').text(totalWithInterest.toFixed(2));
-
-    let intervalDaysInput = container.find('.inst_interval_days');
-    let intervalDays = parseInt(intervalDaysInput.val()) || 30;
-    if (intervalDays < 1) {
-        intervalDays = 1;
-        intervalDaysInput.val(1);
-    }
-
-    let totalDurationInput = container.find('.inst_total_duration');
-    let totalInstallmentsInput = container.find('.inst_total_installments');
-    let perInstallmentInput = container.find('.inst_per_installment');
-    let firstDueDateInput = container.find('.inst_first_due_date');
-    let lastDueDateInput = container.find('.inst_last_due_date');
-
-    let firstDueVal = firstDueDateInput.val();
-    let firstDueDate = firstDueVal ? new Date(firstDueVal) : new Date();
-
-    let totalInstallments = parseInt(totalInstallmentsInput.val()) || 1;
-
-    // Trigger calculation based on source
-    if (source === 'duration') {
-        let totalDuration = parseInt(totalDurationInput.val()) || 0;
-        if (totalDuration > 0) {
-            totalInstallments = Math.max(1, Math.round(totalDuration / intervalDays));
-            totalInstallmentsInput.val(totalInstallments);
-        }
-    } else if (source === 'per_installment') {
-        let perInstVal = parseFloat(perInstallmentInput.val()) || 0;
-        if (perInstVal > 0 && totalWithInterest > 0) {
-            totalInstallments = Math.max(1, Math.ceil(totalWithInterest / perInstVal));
-            totalInstallmentsInput.val(totalInstallments);
-            let totalDuration = (totalInstallments - 1) * intervalDays;
-            totalDurationInput.val(totalDuration > 0 ? totalDuration : intervalDays);
-        }
-    } else if (source === 'last_due_date') {
-        let lastDueVal = lastDueDateInput.val();
-        if (lastDueVal && firstDueVal) {
-            let lastDate = new Date(lastDueVal);
-            let diffTime = lastDate.getTime() - firstDueDate.getTime();
-            let diffDays = Math.round(diffTime / (1000 * 3600 * 24));
-            if (diffDays >= 0) {
-                totalInstallments = Math.max(1, Math.round(diffDays / intervalDays) + 1);
-                totalInstallmentsInput.val(totalInstallments);
-                totalDurationInput.val(diffDays);
+                if (typeof updateInlineAmounts === 'function') {
+                    updateInlineAmounts();
+                }
             }
         }
-    } else if (source === 'interval') {
-        let totalDuration = parseInt(totalDurationInput.val()) || 0;
-        if (totalDuration > 0) {
-            totalInstallments = Math.max(1, Math.round(totalDuration / intervalDays));
-            totalInstallmentsInput.val(totalInstallments);
-        } else {
-            totalDuration = (totalInstallments - 1) * intervalDays;
-            totalDurationInput.val(totalDuration > 0 ? totalDuration : intervalDays);
-        }
-    } else {
-        // source === 'installments' or default
-        if (totalInstallments < 1) {
-            totalInstallments = 1;
-            totalInstallmentsInput.val(1);
-        }
-        let totalDuration = (totalInstallments - 1) * intervalDays;
-        totalDurationInput.val(totalDuration > 0 ? totalDuration : intervalDays);
-    }
-
-    if (totalInstallments < 1) {
-        totalInstallments = 1;
-        totalInstallmentsInput.val(1);
-    }
-
-    let perInstallment = totalWithInterest / totalInstallments;
-    if (source !== 'per_installment') {
-        perInstallmentInput.val(perInstallment.toFixed(2));
-    }
-
-    // Calculate Last Due Date
-    if (firstDueVal && source !== 'last_due_date') {
-        let lastDate = new Date(firstDueVal);
-        let daysToAdd = (totalInstallments - 1) * intervalDays;
-        lastDate.setDate(lastDate.getDate() + daysToAdd);
-
-        let yyyy = lastDate.getFullYear();
-        let mm = String(lastDate.getMonth() + 1).padStart(2, '0');
-        let dd = String(lastDate.getDate()).padStart(2, '0');
-        lastDueDateInput.val(`${yyyy}-${mm}-${dd}`);
-    }
-
-    let actualPayable = cartTotal + interestAmount;
-    
-    // Update hidden form inputs for backend
-    container.find('.inst_interest_amount_val').val(interestAmount.toFixed(2));
-    container.find('.inst_remaining_val').val(remaining.toFixed(2));
-    container.find('.inst_total_with_interest_val').val(totalWithInterest.toFixed(2));
-    container.find('.inst_per_installment_val').val(perInstallment.toFixed(2));
-
-    panel.find('.payable_amount').text(actualPayable.toFixed(2));
-    panel.find('#payable_amount').val(actualPayable.toFixed(2));
-    panel.find('.pay_amount').val(advancePay.toFixed(2));
-    
-    updateInlineAmounts();
-}
-
-$(document).on('input change', '.inst_advance_pay', function() {
-    let panel = $(this).closest('.pos-summary-panel');
-    calculateInstallmentsForPanel(panel, 'advance_pay');
-});
-
-$(document).on('input change', '.inst_total_duration', function() {
-    let panel = $(this).closest('.pos-summary-panel');
-    calculateInstallmentsForPanel(panel, 'duration');
-});
-
-$(document).on('input change', '.inst_interval_days', function() {
-    let panel = $(this).closest('.pos-summary-panel');
-    calculateInstallmentsForPanel(panel, 'interval');
-});
-
-$(document).on('click', '.inst-interval-preset', function(e) {
-    e.preventDefault();
-    let days = $(this).data('days');
-    let panel = $(this).closest('.pos-summary-panel');
-    panel.find('.inst_interval_days').val(days);
-    calculateInstallmentsForPanel(panel, 'interval');
-});
-
-$(document).on('input change', '.inst_total_installments', function() {
-    let panel = $(this).closest('.pos-summary-panel');
-    calculateInstallmentsForPanel(panel, 'installments');
-});
-
-$(document).on('input change', '.inst_interest_percent', function() {
-    let panel = $(this).closest('.pos-summary-panel');
-    calculateInstallmentsForPanel(panel, 'interest');
-});
-
-$(document).on('input change', '.inst_per_installment', function() {
-    let panel = $(this).closest('.pos-summary-panel');
-    calculateInstallmentsForPanel(panel, 'per_installment');
-});
-
-$(document).on('input change', '.inst_first_due_date', function() {
-    let panel = $(this).closest('.pos-summary-panel');
-    calculateInstallmentsForPanel(panel, 'first_due_date');
-});
-
-$(document).on('input change', '.inst_last_due_date', function() {
-    let panel = $(this).closest('.pos-summary-panel');
-    calculateInstallmentsForPanel(panel, 'last_due_date');
-});
 
 
         // Vehicle database mapped by customer ID

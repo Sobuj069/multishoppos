@@ -227,27 +227,23 @@
 
         <!-- Top Brand Header -->
         <div class="relative z-10">
-            <div class="flex items-center gap-4 mb-6 anim-fade-up">
-                <div class="h-12 w-12 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 p-[1px] shadow-lg shadow-indigo-500/20 hover:scale-105 transition-transform duration-300">
-                    <div class="h-full w-full bg-slate-900 rounded-[11px] flex items-center justify-center p-1.5 overflow-hidden">
-                        @if(!empty(get_setting('system_logo')))
-                            <img src="{{ $systemLogo }}" alt="Logo" class="h-full w-full object-contain">
-                        @else
-                            <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
-                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
-                                <path d="M3 6h18"></path>
-                                <path d="M16 10a4 4 0 0 1-8 0"></path>
-                            </svg>
-                        @endif
+            <div class="mb-8 anim-fade-up">
+                @if(!empty(get_setting('system_logo')))
+                    <img src="{{ $systemLogo }}" alt="{{ $comName }}" class="h-14 max-w-[240px] object-contain">
+                @else
+                    <div class="flex items-center gap-3">
+                        <div class="h-12 w-12 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 p-[1px] shadow-lg shadow-indigo-500/20">
+                            <div class="h-full w-full bg-slate-900 rounded-[11px] flex items-center justify-center p-1.5">
+                                <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                                    <path d="M3 6h18"></path>
+                                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <h1 class="text-2xl font-bold tracking-tight text-white">{{ $comName }}</h1>
                     </div>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2.5">
-                        <h1 class="text-xl font-bold tracking-tight text-white">{{ $comName }}</h1>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Enterprise</span>
-                    </div>
-                    <p class="text-xs text-slate-400 font-medium tracking-wide uppercase mt-0.5">Cloud Retail Architecture</p>
-                </div>
+                @endif
             </div>
 
             <!-- Tag badge -->
@@ -270,52 +266,8 @@
             </div>
         </div>
 
-        <!-- Center Visual Card (POS Hardware Snapshot) -->
-        <div class="relative z-10 my-8 max-w-2xl anim-fade-up anim-delay-300">
-            <div class="flex flex-wrap gap-3 mb-4">
-                <span class="interactive-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-950/80 text-indigo-300 border border-indigo-500/30 backdrop-blur-md shadow-lg">
-                    <svg class="w-4 h-4 text-indigo-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                    </svg>
-                    Sub-second Barcode Processing
-                </span>
-                <span class="interactive-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-950/80 text-emerald-300 border border-emerald-500/30 backdrop-blur-md shadow-lg">
-                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                    </svg>
-                    Dual Display Support
-                </span>
-            </div>
-            
-            <div class="grid sm:grid-cols-2 gap-3">
-                <div class="interactive-card p-3.5 rounded-xl border border-slate-700/60 bg-slate-950/80 backdrop-blur-md hover:bg-slate-900/90 flex items-start gap-3 shadow-lg">
-                    <div class="w-8 h-8 rounded-lg bg-indigo-600/20 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5 border border-indigo-500/20 group-hover:rotate-6 transition-transform">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h4 class="text-xs font-semibold text-white">Instant POS &amp; Offline Billing</h4>
-                        <p class="text-[11px] text-slate-300 mt-0.5 leading-normal">Seamless cash register resilience with offline transactional queuing.</p>
-                    </div>
-                </div>
-
-                <div class="interactive-card p-3.5 rounded-xl border border-slate-700/60 bg-slate-950/80 backdrop-blur-md hover:bg-slate-900/90 flex items-start gap-3 shadow-lg">
-                    <div class="w-8 h-8 rounded-lg bg-emerald-600/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-500/20 group-hover:rotate-6 transition-transform">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h4 class="text-xs font-semibold text-white">Multi-Branch Live Stock Sync</h4>
-                        <p class="text-[11px] text-slate-300 mt-0.5 leading-normal">Inter-branch transfers, warehouse audits, and auto replenishment.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <!-- Bottom Platform Status Bar -->
-        <div class="relative z-10 flex items-center justify-between pt-4 border-t border-slate-800/80 text-xs text-slate-400 anim-fade-up anim-delay-400">
+        <div class="relative z-10 flex items-center justify-between pt-4 border-t border-slate-800/80 text-xs text-slate-400 anim-fade-up anim-delay-400 mt-auto">
             <div class="flex items-center gap-2">
                 <span class="relative flex h-2 w-2">
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>

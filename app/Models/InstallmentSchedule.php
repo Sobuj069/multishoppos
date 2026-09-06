@@ -15,4 +15,14 @@ class InstallmentSchedule extends Model
     {
         return $this->belongsTo(Installment::class);
     }
+
+    public function bankAccount()
+    {
+        return $this->belongsTo(BankAccount::class, 'bank_id');
+    }
+
+    public function receiver()
+    {
+        return $this->belongsTo(User::class, 'received_by');
+    }
 }

@@ -16,13 +16,12 @@
                     <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
                 </div>
             @endif
-            <div class="product-head text-center" style="position: relative; overflow: hidden; border-radius: 8px;">
+            <div class="product-head text-center">
                 <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
                     class="img-fluid"
-                    style="height: 75px; width: 100%; object-fit: cover; border-radius: 8px;"
                     alt="{{ $product->name }}">
             </div>
-            <div class="product-body pt-2 text-center">
+            <div class="product-body text-center">
                 <div class="product-name font-weight-bold" style="font-size: 11px; line-height: 1.25; height: 28px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">{{ $product->name }}</div>
                 <div class="product-price-badge my-1">
                     {{ $product->selling_price }} {{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}

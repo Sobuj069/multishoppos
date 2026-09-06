@@ -185,7 +185,9 @@
                                                     <i class="feather icon-check mr-1"></i> {{ __('Collect Payment') }}
                                                 </button>
                                             @else
-                                                <span class="text-success font-weight-bold"><i class="feather icon-check-circle"></i> {{ __('Received') }}</span>
+                                                <a href="{{ route('installments.receipt.print', $sched->id) }}" class="btn btn-sm btn-outline-success font-weight-bold" target="_blank" title="{{ __('Print Installment Payment Invoice / Receipt') }}">
+                                                    <i class="feather icon-printer mr-1"></i> {{ __('Invoice / Receipt') }}
+                                                </a>
                                             @endif
                                         </td>
                                     </tr>
@@ -227,6 +229,10 @@
                         <div class="form-group">
                             <label for="paid_date">{{ __('Payment Date') }} <span class="text-danger">*</span></label>
                             <input type="date" name="paid_date" id="paid_date" class="form-control" value="{{ date('Y-m-d') }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="modal_payment_note">{{ __('Payment Note / Reference') }} <small class="text-muted">({{ __('Optional') }})</small></label>
+                            <input type="text" name="note" id="modal_payment_note" class="form-control" placeholder="{{ __('e.g. Trx ID, Cheque No, Note') }}">
                         </div>
                     </div>
                     <div class="modal-footer">

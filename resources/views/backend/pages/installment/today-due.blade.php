@@ -112,6 +112,10 @@
                             <label for="paid_date">{{ __('Payment Date') }} <span class="text-danger">*</span></label>
                             <input type="date" name="paid_date" id="paid_date" class="form-control" value="{{ date('Y-m-d') }}" required>
                         </div>
+                        <div class="form-group">
+                            <label for="modal_payment_note">{{ __('Payment Note / Reference') }} <small class="text-muted">({{ __('Optional') }})</small></label>
+                            <input type="text" name="note" id="modal_payment_note" class="form-control" placeholder="{{ __('e.g. Trx ID, Cheque No, Note') }}">
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button>

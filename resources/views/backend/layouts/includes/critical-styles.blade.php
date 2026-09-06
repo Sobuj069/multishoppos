@@ -542,7 +542,7 @@
                 margin: 0 !important;
             }
             .productcss {
-                padding: 8px 6px !important;
+                padding: 0 !important;
                 border-radius: 12px !important;
                 height: 100% !important;
                 min-height: 155px !important;
@@ -553,21 +553,36 @@
                 border: 1.5px solid #e2e8f0 !important;
                 box-sizing: border-box !important;
                 box-shadow: 0 2px 6px rgba(0,0,0,0.03) !important;
+                overflow: hidden !important;
             }
             .productcss .product-head {
-                height: 65px !important;
+                height: 80px !important;
+                width: 100% !important;
                 background: #f8fafc !important;
-                border-radius: 8px !important;
+                border-top-left-radius: 11px !important;
+                border-top-right-radius: 11px !important;
+                border-bottom-left-radius: 0 !important;
+                border-bottom-right-radius: 0 !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 overflow: hidden !important;
                 position: relative !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
             .productcss .product-head img {
-                max-height: 55px !important;
+                height: 100% !important;
+                max-height: 100% !important;
                 width: 100% !important;
-                object-fit: contain !important;
+                object-fit: cover !important;
+                display: block !important;
+                border-top-left-radius: 11px !important;
+                border-top-right-radius: 11px !important;
+                border-bottom-left-radius: 0 !important;
+                border-bottom-right-radius: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
             .productcss .product-name {
                 font-size: 11.5px !important;

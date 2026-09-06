@@ -1,6 +1,6 @@
 @php
-    $currentRoute = Route::currentRouteName();
-    $currentUrl = request()->path();
+    $currentRoute = Route::currentRouteName() ?? '';
+    $currentUrl = request()->path() ?? '';
     $hiddenModules = json_decode(get_setting('hidden_sidebar_modules'), true) ?: [];
 
     if (!function_exists('sidebarLink')) {
@@ -397,6 +397,7 @@
         </a>
 
         {{-- ===== CRM SUITE ===== --}}
+        @if(!in_array('crm', $hiddenModules))
         <div class="sidebar-category-label px-3 pt-3 pb-1 mt-2 border-t border-slate-800/80">
             <p class="sidebar-label text-[11px] font-bold uppercase tracking-wider text-purple-400"><span class="mr-1 opacity-60">●</span>{{ __('CRM Suite') }}</p>
         </div>
@@ -473,6 +474,7 @@
                 </a>
             </div>
         </div>
+        @endif
 
         {{-- ===== SALES & PROCUREMENT ===== --}}
         <div class="sidebar-category-label px-3 pt-3 pb-1 mt-2 border-t border-slate-800/80">
@@ -494,6 +496,7 @@
         @endif
 
         {{-- Smart Retail & Promotions Dropdown --}}
+        @if(!in_array('retail', $hiddenModules))
         @php
             $isRetailActive = str_starts_with($currentUrl, 'retail') || str_starts_with($currentRoute, 'retail.');
         @endphp
@@ -529,6 +532,7 @@
                 </a>
             </div>
         </div>
+        @endif
 
         {{-- Sales History --}}
         @if(!in_array('sale_list', $hiddenModules))
@@ -1399,6 +1403,9 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
+                <a href="{{ route('report.summary') }}" class="{{ Route::is('report.summary') ? 'active-sub' : '' }}">
+                    <i class="feather icon-file-text"></i> {{ __('Sales & Profit Summary') }}
+                </a>
                 @if (check_permission('report.daily.stock'))
                     <a href="{{ route('report.daily.stock') }}" class="{{ Route::is('report.daily.stock') ? 'active-sub' : '' }}"><i class="feather icon-calendar"></i> {{ __('Daily Stock') }}</a>
                 @endif

@@ -73,170 +73,279 @@
         padding: 1.25rem;
     }
 
-    /* Hero Command Header */
-    .hero-dash-header {
-        background: var(--dash-card-bg);
+    /* ==========================================================================
+       SPLIT-COCKPIT EXECUTIVE HERO COMMAND SECTION
+       ========================================================================== */
+    .exec-pulse-card {
+        background: #ffffff;
         border: 1px solid var(--dash-card-border);
-        border-radius: 14px;
-        box-shadow: 0 2px 10px rgba(124, 58, 237, 0.04);
-        margin-bottom: 1.5rem;
+        border-radius: 16px;
+        padding: 1.15rem 1.35rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        position: relative;
         overflow: hidden;
-        border-left: 4px solid #7c3aed;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .hero-dash-top {
-        padding: 1.25rem 1.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 1rem;
-        border-bottom: 1px solid var(--dash-card-border);
-    }
-    .hero-dash-bottom {
-        padding: 0.75rem 1.5rem;
-        background: #f8fafc;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-    }
-    .dark-theme .hero-dash-bottom {
+    .dark-theme .exec-pulse-card {
         background: #0c0a1f;
+        border-color: #1e1b4b;
     }
-    
-    .hero-user-badge {
-        width: 46px;
-        height: 46px;
-        border-radius: 12px;
-        background: #f5f3ff;
-        color: #7c3aed;
+    .exec-pulse-card:hover {
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .exec-avatar-ring {
+        position: relative;
+        flex-shrink: 0;
+    }
+    .exec-avatar-inner {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.25rem;
-        margin-right: 14px;
-        flex-shrink: 0;
-        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+        font-size: 1.35rem;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
     }
-    .dark-theme .hero-user-badge {
-        background: rgba(139, 92, 246, 0.15);
-        color: #a78bfa;
+    .dark-theme .exec-avatar-inner {
+        background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%);
+        box-shadow: 0 4px 14px rgba(255, 107, 0, 0.35);
+    }
+    .exec-online-ping {
+        position: absolute;
+        bottom: -2px;
+        right: -2px;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #10b981;
+        border: 2px solid #ffffff;
+    }
+    .dark-theme .exec-online-ping {
+        border-color: #0c0a1f;
     }
 
-    .hero-title {
-        font-size: 1.2rem;
+    .exec-greeting-chip {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #ff6b00;
+        background: #fff7ed;
+        padding: 0.15rem 0.55rem;
+        border-radius: 6px;
+        border: 1px solid #ffedd5;
+    }
+    .dark-theme .exec-greeting-chip {
+        background: rgba(255, 107, 0, 0.15);
+        color: #fdba74;
+        border-color: rgba(255, 107, 0, 0.3);
+    }
+
+    .exec-branch-chip {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.15rem 0.55rem;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #e2e8f0;
+    }
+    .dark-theme .exec-branch-chip {
+        background: #1e1b4b;
+        color: #cbd5e1;
+        border-color: #312e81;
+    }
+
+    .exec-title {
+        font-size: 1.25rem;
         font-weight: 800;
-        margin: 0;
         line-height: 1.2;
-        color: var(--dash-text-dark);
+        color: #0f172a;
+        letter-spacing: -0.3px;
     }
-    .hero-title span {
-        color: #7c3aed;
+    .dark-theme .exec-title {
+        color: #f8fafc;
     }
-    .dark-theme .hero-title span {
-        color: #a78bfa;
-    }
-    .hero-subtitle {
-        font-size: 0.8rem;
-        font-weight: 500;
+
+    .exec-subtext {
+        font-size: 0.76rem;
+        font-weight: 600;
         color: var(--dash-text-muted);
-        margin-top: 3px;
         display: flex;
         align-items: center;
         flex-wrap: wrap;
         gap: 8px;
     }
-
-    /* Summary Report Modal Trigger Button */
-    .btn-summary-modal-trigger {
-        background: #ffffff !important;
-        color: #1e293b !important;
-        font-weight: 700 !important;
-        font-size: 0.82rem !important;
-        padding: 0.45rem 0.95rem !important;
-        border-radius: 9px !important;
-        border: 1.5px solid #e2e8f0 !important;
-        display: inline-flex !important;
-        align-items: center !important;
-        gap: 6px !important;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04) !important;
-        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
-        cursor: pointer !important;
+    .exec-sep {
+        color: #cbd5e1;
     }
-    .btn-summary-modal-trigger:hover {
-        background: #f0fdf4 !important;
-        border-color: #10b981 !important;
-        color: #047857 !important;
-        transform: translateY(-2px) !important;
-        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2) !important;
-    }
-    .dark-theme .btn-summary-modal-trigger {
-        background: #130f2e !important;
-        border-color: rgba(255, 255, 255, 0.1) !important;
-        color: #f1f5f9 !important;
-    }
-    .dark-theme .btn-summary-modal-trigger:hover {
-        background: rgba(16, 185, 129, 0.15) !important;
-        border-color: #10b981 !important;
-        color: #34d399 !important;
+    .dark-theme .exec-sep {
+        color: #334155;
     }
 
-    /* Segmented Filter Pills */
-    .segmented-filter-nav {
-        display: inline-flex;
-        background: #f1f5f9;
-        padding: 3px;
+    .exec-stat-badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.25rem 0.55rem;
         border-radius: 8px;
-        gap: 2px;
+        background: #f8fafc;
+        border: 1px solid var(--dash-card-border);
+        color: var(--dash-text-dark);
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
     }
-    .dark-theme .segmented-filter-nav {
+    .dark-theme .exec-stat-badge {
         background: #130f2e;
     }
-    .segmented-filter-btn {
-        font-size: 0.78rem;
+
+    .exec-bg-watermark {
+        position: absolute;
+        right: -10px;
+        bottom: -20px;
+        font-size: 5.5rem;
+        color: rgba(15, 23, 42, 0.03);
+        pointer-events: none;
+        user-select: none;
+        transform: rotate(-10deg);
+    }
+    .dark-theme .exec-bg-watermark {
+        color: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Right Card: Control Deck */
+    .exec-control-deck {
+        background: #ffffff;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 16px;
+        padding: 1.1rem 1.25rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        position: relative;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dark-theme .exec-control-deck {
+        background: #0c0a1f;
+        border-color: #1e1b4b;
+    }
+    .exec-control-deck:hover {
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+    }
+
+    .exec-deck-label {
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--dash-text-muted);
+    }
+    .exec-deck-badge {
+        font-size: 0.72rem;
         font-weight: 700;
         color: var(--dash-text-muted);
-        padding: 0.35rem 0.85rem;
-        border-radius: 6px;
+    }
+
+    .filter-deck-pills {
+        display: flex;
+        background: #f1f5f9;
+        padding: 4px;
+        border-radius: 12px;
+        gap: 3px;
+        border: 1px solid var(--dash-card-border);
+        width: 100%;
+    }
+    .dark-theme .filter-deck-pills {
+        background: #130f2e;
+    }
+
+    .filter-deck-tab {
+        flex: 1;
+        text-align: center;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--dash-text-muted);
+        padding: 0.38rem 0.2rem;
+        border-radius: 8px;
         text-decoration: none !important;
         transition: all 0.2s ease;
         white-space: nowrap;
-        display: inline-block;
-    }
-    .segmented-filter-btn:hover {
-        color: #7c3aed;
-        background: rgba(255, 255, 255, 0.8);
-    }
-    .segmented-filter-btn.active {
-        background: #7c3aed !important;
-        color: #ffffff !important;
-        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
-    }
-    .dark-theme .segmented-filter-btn.active {
-        background: #8b5cf6 !important;
-        color: #ffffff !important;
-    }
-
-    /* Quick Action Button */
-    .btn-pos-quick {
-        background: linear-gradient(135deg, #7c3aed 0%, #ff6b00 100%) !important;
-        color: #ffffff !important;
-        font-weight: 700;
-        font-size: 0.8rem;
-        padding: 0.55rem 1.15rem;
-        border-radius: 8px;
-        border: none;
-        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
-        text-decoration: none !important;
-        transition: all 0.2s ease;
+        justify-content: center;
     }
-    .btn-pos-quick:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(255, 107, 0, 0.4);
+    .filter-deck-tab:hover {
+        color: #0f172a;
+        background: #ffffff;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .dark-theme .filter-deck-tab:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.1);
+    }
+    .filter-deck-tab.active {
+        background: #ff6b00 !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(255, 107, 0, 0.35);
+    }
+
+    /* POS Launch Card Button */
+    .btn-exec-pos-launch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%) !important;
+        color: #ffffff !important;
+        padding: 0.65rem 1rem;
+        border-radius: 12px;
+        text-decoration: none !important;
+        box-shadow: 0 4px 16px rgba(255, 107, 0, 0.3);
+        transition: all 0.25s ease;
+        border: none;
+    }
+    .btn-exec-pos-launch:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 22px rgba(255, 107, 0, 0.45);
+        color: #ffffff !important;
+    }
+    .pos-btn-icon-box {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        color: #ffffff;
+    }
+    .pos-btn-main-text {
+        font-size: 0.88rem;
+        font-weight: 800;
+        line-height: 1.15;
+    }
+    .pos-btn-sub-text {
+        font-size: 0.68rem;
+        font-weight: 600;
+        opacity: 0.9;
+    }
+    .pos-btn-arrow {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        transition: transform 0.2s ease;
+    }
+    .btn-exec-pos-launch:hover .pos-btn-arrow {
+        transform: translateX(4px);
+        background: rgba(255, 255, 255, 0.35);
     }
 
     /* Dual-tier Hero KPI Cards */
@@ -424,7 +533,125 @@
         color: #fdba74;
     }
 
-    /* Summary & Operations 10-Grid Cards */
+    /* Summary & Operations Modern Intelligence Hub */
+    .sum-view-btn {
+        background: #f8fafc;
+        border: 1px solid var(--dash-card-border);
+        padding: 0.35rem 0.85rem;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--dash-text-muted);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+    }
+    .dark-theme .sum-view-btn {
+        background: #0c0a1f;
+        color: #94a3b8;
+    }
+    .sum-view-btn:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+    }
+    .sum-view-btn.active {
+        background: #7c3aed;
+        color: #ffffff !important;
+        border-color: #7c3aed;
+        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+    }
+    .dark-theme .sum-view-btn.active {
+        background: #ff6b00;
+        border-color: #ff6b00;
+        box-shadow: 0 2px 8px rgba(255, 107, 0, 0.25);
+    }
+    .pulse-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #10b981;
+        margin-right: 5px;
+        box-shadow: 0 0 0 rgba(16, 185, 129, 0.7);
+        animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+        0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+        70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .sum-chart-box {
+        background: #f8fafc;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 14px;
+        padding: 1.15rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .dark-theme .sum-chart-box { background: #0c0a1f; }
+
+    .sum-gauge-card {
+        background: #ffffff;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 10px;
+        padding: 0.65rem 0.85rem;
+        margin-top: 0.55rem;
+        transition: all 0.2s ease;
+    }
+    .dark-theme .sum-gauge-card { background: #161233; }
+    .sum-gauge-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .sum-metric-group {
+        background: #f8fafc;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 14px;
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.85rem;
+    }
+    .dark-theme .sum-metric-group { background: #0c0a1f; }
+    .sum-group-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.65rem;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px dashed var(--dash-card-border);
+    }
+    .sum-group-title {
+        font-size: 0.72rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--dash-text-muted);
+    }
+
+    .modern-op-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.75rem 0.9rem;
+        background: #ffffff;
+        border: 1px solid var(--dash-card-border);
+        border-radius: 11px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+        height: 100%;
+    }
+    .dark-theme .modern-op-card { background: #161233; }
+    .modern-op-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+        border-color: #cbd5e1;
+    }
+    .dark-theme .modern-op-card:hover { border-color: #4338ca; }
+
     .summary-op-card {
         display: flex;
         align-items: center;
@@ -445,14 +672,14 @@
         border-color: #ddd6fe;
     }
     .summary-op-icon {
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.15rem;
-        margin-right: 12px;
+        font-size: 1.1rem;
+        margin-right: 11px;
         flex-shrink: 0;
     }
     .summary-op-icon.red { background: #fef2f2; color: #dc2626; }
@@ -460,19 +687,19 @@
     .summary-op-icon.orange { background: #fff7ed; color: #ff6b00; }
     .summary-op-icon.green { background: #ecfdf5; color: #059669; }
     .summary-op-icon.purple { background: #f5f3ff; color: #7c3aed; }
-    .summary-op-icon.indigo { background: #f5f3ff; color: #7c3aed; }
-    .summary-op-icon.amber { background: #fff7ed; color: #ff6b00; }
+    .summary-op-icon.indigo { background: #eef2ff; color: #4f46e5; }
+    .summary-op-icon.amber { background: #fffbeb; color: #d97706; }
     .summary-op-icon.fuchsia { background: #fae8ff; color: #c026d3; }
     .summary-op-icon.cyan { background: #f0f9ff; color: #0284c7; }
     .summary-op-icon.slate { background: #f1f5f9; color: #1e1b4b; }
 
     .summary-op-label {
-        font-size: 0.78rem;
+        font-size: 0.75rem;
         font-weight: 600;
         color: var(--dash-text-muted);
     }
     .summary-op-val {
-        font-size: 1.15rem;
+        font-size: 1.12rem;
         font-weight: 800;
         margin-top: 0.15rem;
         line-height: 1.2;
@@ -482,9 +709,26 @@
         color: #94a3b8;
         transition: transform 0.2s ease;
     }
-    .summary-op-card:hover .summary-op-arrow {
+    .summary-op-card:hover .summary-op-arrow,
+    .modern-op-card:hover .summary-op-arrow {
         transform: translateX(4px);
         color: #7c3aed;
+    }
+
+    .mini-progress-strip {
+        height: 6px;
+        border-radius: 4px;
+        background: #e2e8f0;
+        overflow: hidden;
+        margin-top: 5px;
+    }
+    .dark-theme .mini-progress-strip {
+        background: #1e1b4b;
+    }
+    .mini-progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.8s ease;
     }
 
     /* Top Categories Item */
@@ -583,20 +827,8 @@
        MOBILE RESPONSIVENESS & ADAPTIVE LAYOUT (< 992px, < 768px, < 576px)
        ========================================================================== */
     @media (max-width: 991px) {
-        .hero-dash-top {
-            flex-direction: column;
-            align-items: stretch !important;
-            gap: 1rem;
-            padding: 1.1rem 1.25rem;
-        }
-        .hero-dash-top > .d-flex:last-child {
-            width: 100%;
-            justify-content: space-between;
-        }
-        .date-range-box {
-            flex: 1;
-            min-width: 0;
-            justify-content: space-between;
+        .exec-pulse-card, .exec-control-deck {
+            margin-bottom: 0.85rem;
         }
     }
 
@@ -604,80 +836,38 @@
         .pos-dash-wrapper {
             padding-bottom: 4.5rem;
         }
-        .hero-dash-header {
+        .exec-pulse-card {
+            padding: 1rem;
+        }
+        .exec-avatar-inner {
+            width: 42px;
+            height: 42px;
+            font-size: 1.15rem;
             border-radius: 12px;
-            margin-bottom: 1rem;
         }
-        .hero-dash-top {
-            padding: 0.9rem;
-            gap: 0.85rem;
+        .exec-title {
+            font-size: 1.1rem;
         }
-        .hero-user-badge {
-            width: 40px;
-            height: 40px;
-            font-size: 1.05rem;
-            margin-right: 10px;
-            border-radius: 10px;
+        .exec-control-deck {
+            padding: 1rem;
         }
-        .hero-title {
-            font-size: 1.05rem;
-        }
-        .hero-subtitle {
-            font-size: 0.72rem;
-            gap: 6px;
-        }
-        .hero-dash-top > .d-flex:last-child {
-            flex-direction: column;
-            gap: 8px;
-            width: 100%;
-        }
-        .date-range-box {
-            width: 100%;
-            flex-wrap: wrap;
-            padding: 6px 8px;
-            gap: 4px;
-        }
-        .date-input-field {
-            width: calc(50% - 15px) !important;
-            min-width: 80px;
-            font-size: 0.74rem !important;
-            padding: 3px !important;
-        }
-        .btn-summary-report {
-            width: 100%;
-            justify-content: center;
-            margin-top: 4px;
-            padding: 0.45rem 0.75rem !important;
-            font-size: 0.75rem !important;
-        }
-        .btn-pos-quick {
-            width: 100%;
-            justify-content: center;
-            padding: 0.5rem 1rem !important;
-            font-size: 0.78rem !important;
-        }
-        .hero-dash-bottom {
-            padding: 0.65rem 0.85rem;
-            flex-direction: column;
-            align-items: stretch !important;
-            gap: 0.65rem;
-        }
-        .segmented-filter-nav {
-            width: 100%;
+        .filter-deck-pills {
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
-            padding: 3px;
-            display: flex;
-            justify-content: flex-start;
         }
-        .segmented-filter-nav::-webkit-scrollbar {
+        .filter-deck-pills::-webkit-scrollbar {
             display: none;
         }
-        .segmented-filter-btn {
-            flex-shrink: 0;
-            padding: 0.35rem 0.65rem;
-            font-size: 0.72rem;
+        .filter-deck-tab {
+            font-size: 0.7rem;
+            padding: 0.35rem 0.4rem;
+        }
+        .btn-exec-pos-launch {
+            padding: 0.55rem 0.85rem;
+        }
+        .pos-btn-main-text {
+            font-size: 0.82rem;
         }
         .modern-card {
             margin-bottom: 1rem;
@@ -857,87 +1047,120 @@
 
 <div class="pos-dash-wrapper">
 
-    {{-- ══ TOP HERO COMMAND HEADER (ORANGE ACCENT / NO BLUE) ══ --}}
-    <div class="hero-dash-header">
-        {{-- Top Level: User Greeting & Quick Action Controls --}}
-        <div class="hero-dash-top">
-            <div class="d-flex align-items-center">
-                <div class="hero-user-badge">
-                    <i class="fas fa-store"></i>
-                </div>
-                <div>
-                    @php
-                        $hour = date('H');
-                        $greeting = ($hour >= 5 && $hour < 12) ? 'Good Morning' : (($hour >= 12 && $hour < 17) ? 'Good Afternoon' : (($hour >= 17 && $hour < 21) ? 'Good Evening' : 'Welcome back'));
-                    @endphp
-                    <h3 class="hero-title">
-                        {{ __($greeting) }}, <span>{{ Auth::user()->name ?? __('Admin') }}</span>
-                    </h3>
-                    <div class="hero-subtitle">
-                        <span><i class="far fa-calendar-alt text-warning mr-1"></i> {{ date('l, d F Y') }}</span>
-                        @if(session('branch_name'))
-                            <span class="badge badge-pill badge-warning px-2.5 py-1" style="font-size: 0.72rem; font-weight: 800; background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5;">
-                                <i class="fas fa-code-branch mr-1"></i> {{ session('branch_name') }}
-                            </span>
-                        @endif
+    {{-- ══ EXECUTIVE COMMAND DECK (SPLIT COCKPIT: IDENTITY & STORE PULSE + ANALYTICS FILTER STATION) ══ --}}
+    <div class="row mb-3">
+        {{-- Left 7 Cols: Executive Identity & Store Pulse --}}
+        <div class="col-xl-7 col-lg-7 mb-3 mb-lg-0">
+            <div class="exec-pulse-card h-100">
+                <div class="d-flex align-items-center justify-content-between h-100 flex-wrap" style="gap: 1rem;">
+                    <div class="d-flex align-items-center">
+                        <div class="exec-avatar-ring">
+                            <div class="exec-avatar-inner">
+                                <i class="fas fa-store"></i>
+                            </div>
+                            <span class="exec-online-ping"></span>
+                        </div>
+                        <div class="ml-3">
+                            @php
+                                $hour = date('H');
+                                $greeting = ($hour >= 5 && $hour < 12) ? 'Good Morning' : (($hour >= 12 && $hour < 17) ? 'Good Afternoon' : (($hour >= 17 && $hour < 21) ? 'Good Evening' : 'Welcome back'));
+                            @endphp
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
+                                <span class="exec-greeting-chip">{{ __($greeting) }}</span>
+                                @if(session('branch_name'))
+                                    <span class="exec-branch-chip">
+                                        <i class="fas fa-code-branch mr-1 text-warning"></i> {{ session('branch_name') }}
+                                    </span>
+                                @endif
+                            </div>
+                            <h3 class="exec-title mb-1 mt-1">
+                                {{ Auth::user()->name ?? __('Admin') }}
+                            </h3>
+                            <div class="exec-subtext">
+                                <span><i class="far fa-calendar-alt text-warning mr-1"></i> {{ date('l, d M Y') }}</span>
+                                <span class="exec-sep">•</span>
+                                <span class="text-success font-weight-bold"><span class="pulse-dot"></span> {{ __('Live Sync') }}</span>
+                                @if(!empty($low_stock_products) && count($low_stock_products) > 0)
+                                    <span class="exec-sep">•</span>
+                                    <a href="{{ route('report.stock') }}" class="badge badge-pill badge-danger px-2 py-0.5" style="font-size: 0.7rem; font-weight: 700; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; text-decoration: none;">
+                                        <i class="fas fa-triangle-exclamation mr-1"></i> {{ count($low_stock_products) }} {{ __('Low Stock') }} &rarr;
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Quick operational status badges --}}
+                    <div class="d-flex flex-column align-items-start align-items-sm-end" style="gap: 6px;">
+                        <span class="exec-stat-badge">
+                            <i class="fas fa-shield-alt text-success mr-1"></i> {{ __('POS Engine Online') }}
+                        </span>
+                        <span class="exec-stat-badge">
+                            <i class="fas fa-bolt text-warning mr-1"></i> {{ __('Real-Time Cloud') }}
+                        </span>
                     </div>
                 </div>
-            </div>
-
-            <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
-                {{-- Summary Report Trigger Button --}}
-                <button type="button" class="btn-summary-modal-trigger" data-toggle="modal" data-target="#summaryReportModal">
-                    <i class="fas fa-file-invoice text-success"></i>
-                    <span>{{ __('Summary Report') }}</span>
-                </button>
-
-                {{-- Direct POS Button --}}
-                <a href="{{ route('invoice.create') }}" class="btn-pos-quick">
-                    <i class="fas fa-cash-register"></i> {{ __('POS Screen') }}
-                </a>
+                
+                {{-- Background watermark icon --}}
+                <div class="exec-bg-watermark">
+                    <i class="fas fa-store-alt"></i>
+                </div>
             </div>
         </div>
 
-        {{-- Bottom Level: Filter Time Periods & Live Status Strip --}}
-        <div class="hero-dash-bottom">
-            <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
-                <span class="text-muted font-weight-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
-                    <i class="fas fa-filter text-warning mr-1"></i> {{ __('Filter Period:') }}
-                </span>
-                <div class="segmented-filter-nav" id="filterNav">
-                    <a href="#" class="segmented-filter-btn active" data-filter="Today">{{ __('Today') }}</a>
-                    <a href="#" class="segmented-filter-btn" data-filter="Yesterday">{{ __('Yesterday') }}</a>
-                    <a href="#" class="segmented-filter-btn" data-filter="This-week">{{ __('This Week') }}</a>
-                    <a href="#" class="segmented-filter-btn" data-filter="This-month">{{ __('This Month') }}</a>
-                    <a href="#" class="segmented-filter-btn" data-filter="This-year">{{ __('This Year') }}</a>
-                </div>
-            </div>
+        {{-- Right 5 Cols: Interactive Filter Controller & POS Launcher Deck --}}
+        <div class="col-xl-5 col-lg-5">
+            <div class="exec-control-deck h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="exec-deck-label">
+                            <i class="fas fa-sliders-h text-warning mr-1"></i> {{ __('Period Analytics') }}
+                        </span>
+                        <span class="exec-deck-badge">
+                            {{ __('Showing') }}: <strong class="filterName text-warning">{{ __('Today') }}</strong>
+                        </span>
+                    </div>
 
-            <div class="d-flex align-items-center flex-wrap" style="font-size: 0.75rem; font-weight: 700; color: var(--dash-text-muted); gap: 14px;">
-                <span class="d-flex align-items-center text-success">
-                    <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10B981; margin-right: 6px; box-shadow: 0 0 8px #10B981;"></span>
-                    {{ __('Live Store Sync') }}
-                </span>
-                @if(!empty($low_stock_products) && count($low_stock_products) > 0)
-                    <a href="{{ route('report.stock') }}" class="d-flex align-items-center text-warning font-weight-bold" style="text-decoration: none;">
-                        <i class="fas fa-triangle-exclamation mr-1.5"></i>
-                        {{ count($low_stock_products) }} {{ __('Low Stock Items') }} →
+                    {{-- Segmented Filter Pills --}}
+                    <div class="filter-deck-pills" id="filterNav">
+                        <a href="#" class="filter-deck-tab active" data-filter="Today">
+                            <span>{{ __('Today') }}</span>
+                        </a>
+                        <a href="#" class="filter-deck-tab" data-filter="Yesterday">
+                            <span>{{ __('Yesterday') }}</span>
+                        </a>
+                        <a href="#" class="filter-deck-tab" data-filter="This-week">
+                            <span>{{ __('This Week') }}</span>
+                        </a>
+                        <a href="#" class="filter-deck-tab" data-filter="This-month">
+                            <span>{{ __('This Month') }}</span>
+                        </a>
+                        <a href="#" class="filter-deck-tab" data-filter="This-year">
+                            <span>{{ __('This Year') }}</span>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- POS Launcher Button --}}
+                <div class="mt-2.5">
+                    <a href="{{ route('invoice.create') }}" class="btn-exec-pos-launch">
+                        <div class="d-flex align-items-center">
+                            <div class="pos-btn-icon-box">
+                                <i class="fas fa-cash-register"></i>
+                            </div>
+                            <div class="text-left ml-2.5">
+                                <div class="pos-btn-main-text">{{ __('Open POS Terminal') }}</div>
+                                <div class="pos-btn-sub-text">{{ __('Instant Checkout & Counter Billing') }}</div>
+                            </div>
+                        </div>
+                        <div class="pos-btn-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
                     </a>
-                @endif
+                </div>
             </div>
         </div>
     </div>
-
-    {{-- Alert Notification Strip --}}
-    @if(!empty($low_stock_products) && count($low_stock_products) > 0)
-        <div class="dash-alert-strip">
-            <div>
-                <i class="fas fa-triangle-exclamation mr-2"></i>
-                <strong>{{ __('Low Product Alert:') }}</strong> {{ count($low_stock_products) }} {{ __('products are currently running low on stock. Please review and restock.') }}
-            </div>
-            <a href="{{ route('report.stock') }}" class="font-weight-bold" style="color: inherit; text-decoration: underline;">{{ __('View Stock') }} →</a>
-        </div>
-    @endif
 
     {{-- ══ TOP 4 HERO DUAL-TIER KPI CARDS (NO BLUE) ══ --}}
     <div class="row">
@@ -1105,177 +1328,474 @@
         </div>
     </div>
 
-    {{-- ══ SUMMARY & OPERATIONS (ALL 10 FINANCIAL & INVENTORY METRIC CARDS WITH FULL AMOUNTS) ══ --}}
-    <div class="modern-card">
+    {{-- ══ SUMMARY & OPERATIONS INTELLIGENCE HUB (DUAL-VIEW: MODERN GRAPH & FLOW + 10-METRIC MATRIX) ══ --}}
+    @php
+        $totalSalesVal = (float)($total_sale ?? $total_invoice ?? 0);
+        $totalSalesDueVal = (float)($total_sale_due ?? 0);
+        $totalPurchaseVal = (float)($total_pur_amount ?? $total_purchase ?? 0);
+        $totalPurchaseDueVal = (float)($total_pur_due ?? 0);
+        $stockCostVal = (float)($totalPrice ?? 0);
+        $stockSaleVal = (float)($available_stock_sale_val ?? 0);
+        $salesReturnVal = (float)($total_return_amount ?? 0);
+        $invoicesCountVal = (int)($total_invoice_count ?? 0);
+        $productsCountVal = (int)($total_product ?? 0);
+        $customersCountVal = (int)($total_customer ?? 0);
+
+        // Calculated Executive Insights
+        $salesCollectedVal = max(0, $totalSalesVal - $totalSalesDueVal);
+        $salesCollectionRate = $totalSalesVal > 0 ? round(($salesCollectedVal / $totalSalesVal) * 100, 1) : 0;
+        $salesDueRate = $totalSalesVal > 0 ? round(($totalSalesDueVal / $totalSalesVal) * 100, 1) : 0;
+
+        $purchasePaidVal = max(0, $totalPurchaseVal - $totalPurchaseDueVal);
+        $purchasePaidRate = $totalPurchaseVal > 0 ? round(($purchasePaidVal / $totalPurchaseVal) * 100, 1) : 0;
+        $purchaseDueRate = $totalPurchaseVal > 0 ? round(($totalPurchaseDueVal / $totalPurchaseVal) * 100, 1) : 0;
+
+        $potentialStockProfit = max(0, $stockSaleVal - $stockCostVal);
+        $stockMarkupRate = $stockCostVal > 0 ? round(($potentialStockProfit / $stockCostVal) * 100, 1) : 0;
+
+        $aovVal = $invoicesCountVal > 0 ? round($totalSalesVal / $invoicesCountVal, 0) : 0;
+        $returnRate = $totalSalesVal > 0 ? round(($salesReturnVal / $totalSalesVal) * 100, 1) : 0;
+    @endphp
+
+    <div class="modern-card mb-4">
         <div class="modern-card-header">
             <div>
                 <h5 class="modern-card-title">
-                    <i class="fas fa-chart-pie text-warning"></i> {{ __('Summary & Operations') }}
+                    <i class="fas fa-chart-pie text-warning"></i> {{ __('Summary & Operations Intelligence') }}
                 </h5>
-                <p class="modern-card-subtitle">{{ __('Comprehensive overview of sales, procurement, dues, and inventory valuation') }}</p>
+                <p class="modern-card-subtitle">{{ __('Interactive visual flow of sales, procurement, dues recovery & inventory valuation') }}</p>
             </div>
-            <span class="dash-pill dash-pill-orange"><i class="fas fa-sync-alt mr-1"></i> {{ __('Live Financials') }}</span>
+            <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
+                <div class="btn-group" role="group">
+                    <button type="button" class="sum-view-btn active" id="btnSumAnalytics" onclick="switchSummaryView('analytics')">
+                        <i class="fas fa-chart-line mr-1.5"></i> {{ __('Analytics & Flow') }}
+                    </button>
+                    <button type="button" class="sum-view-btn" id="btnSumGrid" onclick="switchSummaryView('grid')">
+                        <i class="fas fa-th-large mr-1.5"></i> {{ __('10-Metric Matrix') }}
+                    </button>
+                </div>
+                <span class="dash-pill dash-pill-green">
+                    <span class="pulse-dot"></span> {{ __('Live Sync') }}
+                </span>
+            </div>
         </div>
+
         <div class="modern-card-body">
-            <div class="row">
-                {{-- 1. Total Purchase Due --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('report.supplier-due') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon red">
-                                <i class="fas fa-history"></i>
-                            </div>
+            {{-- 1. ANALYTICS & GRAPH VIEW (DEFAULT MODERN HUB) --}}
+            <div id="summaryViewAnalytics">
+                <div class="row">
+                    {{-- Left 5 Cols: Financial Flow & Valuation Chart + Progress Gauges --}}
+                    <div class="col-xl-5 col-lg-5 mb-3">
+                        <div class="sum-chart-box">
                             <div>
-                                <div class="summary-op-label">{{ __('Total Purchase Due') }}</div>
-                                <div class="summary-op-val text-danger">{{ $currency }} {{ number_format($total_pur_due, 0) }}</div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="sum-group-title"><i class="fas fa-balance-scale text-warning mr-1"></i> {{ __('Financial Equilibrium') }}</span>
+                                    <span class="badge badge-light border text-muted" style="font-size: 0.68rem; font-weight: 700;">{{ __('Flow Comparison') }}</span>
+                                </div>
+                                <div style="height: 220px; position: relative;">
+                                    <canvas id="summaryOperationsChart"></canvas>
+                                </div>
                             </div>
-                        </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
-                </div>
 
-                {{-- 2. Total Sales Due --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('report.customer-due') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon rose">
-                                <i class="fas fa-hand-holding-usd"></i>
-                            </div>
-                            <div>
-                                <div class="summary-op-label">{{ __('Total Sales Due') }}</div>
-                                <div class="summary-op-val text-danger">{{ $currency }} {{ number_format($total_sale_due, 0) }}</div>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
-                </div>
+                            {{-- 3 Executive Progress Gauges --}}
+                            <div class="mt-2">
+                                {{-- Gauge 1: Sales Cash Recovery --}}
+                                <div class="sum-gauge-card">
+                                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.73rem;">
+                                        <span class="font-weight-bold text-dark"><i class="fas fa-sack-dollar text-success mr-1"></i> {{ __('Sales Realized') }} ({{ $currency }}{{ number_format($salesCollectedVal, 0) }})</span>
+                                        <span class="font-weight-bold text-success">{{ $salesCollectionRate }}%</span>
+                                    </div>
+                                    <div class="mini-progress-strip">
+                                        <div class="mini-progress-fill" style="width: {{ min(100, $salesCollectionRate) }}%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+                                    </div>
+                                </div>
 
-                {{-- 3. Total Purchase Amount --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('purchase.index') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon slate">
-                                <i class="fas fa-shopping-cart"></i>
-                            </div>
-                            <div>
-                                <div class="summary-op-label">{{ __('Total Purchase Amount') }}</div>
-                                <div class="summary-op-val text-dark">{{ $currency }} {{ number_format($total_pur_amount, 0) }}</div>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
-                </div>
+                                {{-- Gauge 2: Supplier Payment Clearance --}}
+                                <div class="sum-gauge-card">
+                                    <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.73rem;">
+                                        <span class="font-weight-bold text-dark"><i class="fas fa-truck text-dark mr-1"></i> {{ __('Supplier Paid') }} ({{ $currency }}{{ number_format($purchasePaidVal, 0) }})</span>
+                                        <span class="font-weight-bold text-dark">{{ $purchasePaidRate }}%</span>
+                                    </div>
+                                    <div class="mini-progress-strip">
+                                        <div class="mini-progress-fill" style="width: {{ min(100, $purchasePaidRate) }}%; background: linear-gradient(90deg, #3b82f6, #1d4ed8);"></div>
+                                    </div>
+                                </div>
 
-                {{-- 4. Total Sale Amount --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('invoice.index') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon green">
-                                <i class="fas fa-sack-dollar"></i>
-                            </div>
-                            <div>
-                                <div class="summary-op-label">{{ __('Total Sale Amount') }}</div>
-                                <div class="summary-op-val text-success">{{ $currency }} {{ number_format($total_sale, 0) }}</div>
+                                {{-- Gauge 3: Stock Potential Gross Margin --}}
+                                <div class="sum-gauge-card" style="border-left: 3px solid #7c3aed;">
+                                    <div class="d-flex justify-content-between align-items-center" style="font-size: 0.73rem;">
+                                        <div>
+                                            <span class="font-weight-bold" style="color: #7c3aed;"><i class="fas fa-gem mr-1"></i> {{ __('Potential Stock Gross Profit') }}</span>
+                                            <div class="text-muted" style="font-size: 0.65rem;">{{ __('Margin locked in current warehouse') }}</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-weight-bold" style="font-size: 0.88rem; color: #7c3aed;">+{{ $currency }}{{ number_format($potentialStockProfit, 0) }}</div>
+                                            <span class="badge badge-pill badge-primary" style="font-size: 0.65rem; background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe;">+{{ $stockMarkupRate }}% Markup</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
-                </div>
+                    </div>
 
-                {{-- 5. Available Stock Amount (Purchase Rate) --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('report.stock') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon purple">
-                                <i class="fas fa-layer-group"></i>
+                    {{-- Right 7 Cols: Structured Thematic Smart Modules --}}
+                    <div class="col-xl-7 col-lg-7">
+                        {{-- Group 1: Revenue, Procurement & Dues Flow --}}
+                        <div class="sum-metric-group">
+                            <div class="sum-group-header">
+                                <span class="sum-group-title"><i class="fas fa-money-bill-wave text-success mr-1"></i> {{ __('Cash & Dues Flow') }}</span>
+                                <span class="text-muted small" style="font-size: 0.68rem; font-weight: 700;">{{ __('Inflow vs Outflow') }}</span>
                             </div>
-                            <div>
-                                <div class="summary-op-label">{{ __('Available Stock Amount (Purchase Rate)') }}</div>
-                                <div class="summary-op-val" style="color: #9333ea;">{{ $currency }} {{ number_format($totalPrice, 0) }}</div>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
-                </div>
+                            <div class="row">
+                                {{-- Total Sales --}}
+                                <div class="col-md-6 mb-2.5">
+                                    <a href="{{ route('invoice.index') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-2">
+                                            <div class="summary-op-icon green">
+                                                <i class="fas fa-sack-dollar"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label">{{ __('Total Sale Amount') }}</div>
+                                                <div class="summary-op-val text-success">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</div>
+                                                <div class="text-muted" style="font-size: 0.67rem;">{{ $invoicesCountVal }} Invoices • AOV: {{ $currency }}{{ number_format($aovVal, 0) }}</div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                                    </a>
+                                </div>
 
-                {{-- 6. Available Stock Amount (Sale Rate) --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('report.stock') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon indigo">
-                                <i class="fas fa-boxes"></i>
-                            </div>
-                            <div>
-                                <div class="summary-op-label">{{ __('Available Stock Amount (Sale Rate)') }}</div>
-                                <div class="summary-op-val" style="color: #4f46e5;">{{ $currency }} {{ number_format($available_stock_sale_val ?? 0, 0) }}</div>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
-                </div>
+                                {{-- Total Sales Due --}}
+                                <div class="col-md-6 mb-2.5">
+                                    <a href="{{ route('report.customer-due') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-2">
+                                            <div class="summary-op-icon rose">
+                                                <i class="fas fa-hand-holding-usd"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label">{{ __('Total Sales Due') }}</div>
+                                                <div class="summary-op-val text-danger">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</div>
+                                                <div class="text-muted" style="font-size: 0.67rem;">{{ $salesDueRate }}% Uncollected Customer Due</div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                                    </a>
+                                </div>
 
-                {{-- 7. Total Sales Return --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('return.sale') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon amber">
-                                <i class="fas fa-undo"></i>
-                            </div>
-                            <div>
-                                <div class="summary-op-label">{{ __('Total Sales Return') }}</div>
-                                <div class="summary-op-val text-warning">{{ $currency }} {{ number_format($total_return_amount, 0) }}</div>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
-                </div>
+                                {{-- Total Purchase --}}
+                                <div class="col-md-6 mb-2">
+                                    <a href="{{ route('purchase.index') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-2">
+                                            <div class="summary-op-icon slate">
+                                                <i class="fas fa-shopping-cart"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label">{{ __('Total Purchase Amount') }}</div>
+                                                <div class="summary-op-val text-dark">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</div>
+                                                <div class="text-muted" style="font-size: 0.67rem;">{{ __('Procurement Cost') }}</div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                                    </a>
+                                </div>
 
-                {{-- 8. Total Sale Qty / Invoices --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('invoice.index') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon fuchsia">
-                                <i class="fas fa-file-invoice"></i>
-                            </div>
-                            <div>
-                                <div class="summary-op-label">{{ __('Total Sale Invoices / Qty') }}</div>
-                                <div class="summary-op-val text-dark">{{ number_format($total_invoice_count, 0) }}</div>
+                                {{-- Total Purchase Due --}}
+                                <div class="col-md-6 mb-2">
+                                    <a href="{{ route('report.supplier-due') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-2">
+                                            <div class="summary-op-icon red">
+                                                <i class="fas fa-history"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label">{{ __('Total Purchase Due') }}</div>
+                                                <div class="summary-op-val text-danger">{{ $currency }} {{ number_format($totalPurchaseDueVal, 0) }}</div>
+                                                <div class="text-muted" style="font-size: 0.67rem;">{{ $purchaseDueRate }}% Supplier Payable</div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
-                </div>
 
-                {{-- 9. Total Products --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('product.index') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon cyan">
-                                <i class="fas fa-box-open"></i>
+                        {{-- Group 2: Inventory Valuation & Returns --}}
+                        <div class="sum-metric-group">
+                            <div class="sum-group-header">
+                                <span class="sum-group-title"><i class="fas fa-boxes text-purple mr-1" style="color: #7c3aed;"></i> {{ __('Inventory Valuation & Returns') }}</span>
+                                <span class="text-muted small" style="font-size: 0.68rem; font-weight: 700;">{{ __('Asset Status') }}</span>
                             </div>
-                            <div>
-                                <div class="summary-op-label">{{ __('Total Products') }}</div>
-                                <div class="summary-op-val text-dark">{{ number_format($total_product, 0) }}</div>
-                            </div>
-                        </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
-                </div>
+                            <div class="row">
+                                {{-- Stock at Cost --}}
+                                <div class="col-md-4 col-sm-6 mb-2">
+                                    <a href="{{ route('report.stock') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-1">
+                                            <div class="summary-op-icon purple" style="width: 34px; height: 34px; font-size: 0.95rem;">
+                                                <i class="fas fa-layer-group"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label" style="font-size: 0.7rem;">{{ __('Stock (Cost)') }}</div>
+                                                <div class="summary-op-val font-weight-bold" style="font-size: 0.95rem; color: #7c3aed;">{{ $currency }}{{ number_format($stockCostVal, 0) }}</div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow" style="font-size: 0.75rem;"></i>
+                                    </a>
+                                </div>
 
-                {{-- 10. Total Active Customers --}}
-                <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
-                    <a href="{{ route('customer.index') }}" class="summary-op-card">
-                        <div class="d-flex align-items-center">
-                            <div class="summary-op-icon orange">
-                                <i class="fas fa-users"></i>
-                            </div>
-                            <div>
-                                <div class="summary-op-label">{{ __('Total Active Customers') }}</div>
-                                <div class="summary-op-val" style="color: #FF6700;">{{ number_format($total_customer, 0) }}</div>
+                                {{-- Stock at Sale --}}
+                                <div class="col-md-4 col-sm-6 mb-2">
+                                    <a href="{{ route('report.stock') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-1">
+                                            <div class="summary-op-icon indigo" style="width: 34px; height: 34px; font-size: 0.95rem;">
+                                                <i class="fas fa-tags"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label" style="font-size: 0.7rem;">{{ __('Stock (Sale)') }}</div>
+                                                <div class="summary-op-val font-weight-bold" style="font-size: 0.95rem; color: #4f46e5;">{{ $currency }}{{ number_format($stockSaleVal, 0) }}</div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow" style="font-size: 0.75rem;"></i>
+                                    </a>
+                                </div>
+
+                                {{-- Sales Return --}}
+                                <div class="col-md-4 col-sm-6 mb-2">
+                                    <a href="{{ route('return.sale') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-1">
+                                            <div class="summary-op-icon amber" style="width: 34px; height: 34px; font-size: 0.95rem;">
+                                                <i class="fas fa-undo"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label" style="font-size: 0.7rem;">{{ __('Sales Return') }}</div>
+                                                <div class="summary-op-val font-weight-bold text-warning" style="font-size: 0.95rem;">{{ $currency }}{{ number_format($salesReturnVal, 0) }}</div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow" style="font-size: 0.75rem;"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                        <i class="fas fa-chevron-right summary-op-arrow"></i>
-                    </a>
+
+                        {{-- Group 3: Scale & Network Counters --}}
+                        <div class="sum-metric-group mb-0">
+                            <div class="sum-group-header">
+                                <span class="sum-group-title"><i class="fas fa-network-wired text-info mr-1"></i> {{ __('Store Scale & Network') }}</span>
+                                <span class="text-muted small" style="font-size: 0.68rem; font-weight: 700;">{{ __('Activity Scale') }}</span>
+                            </div>
+                            <div class="row">
+                                {{-- Products --}}
+                                <div class="col-md-4 col-sm-6 mb-2">
+                                    <a href="{{ route('product.index') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-1">
+                                            <div class="summary-op-icon cyan" style="width: 34px; height: 34px; font-size: 0.95rem;">
+                                                <i class="fas fa-box-open"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label" style="font-size: 0.7rem;">{{ __('Total Products') }}</div>
+                                                <div class="summary-op-val font-weight-bold text-dark" style="font-size: 0.95rem;">{{ number_format($productsCountVal, 0) }} <small class="text-muted" style="font-size: 0.65rem;">Items</small></div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow" style="font-size: 0.75rem;"></i>
+                                    </a>
+                                </div>
+
+                                {{-- Active Customers --}}
+                                <div class="col-md-4 col-sm-6 mb-2">
+                                    <a href="{{ route('customer.index') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-1">
+                                            <div class="summary-op-icon orange" style="width: 34px; height: 34px; font-size: 0.95rem;">
+                                                <i class="fas fa-users"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label" style="font-size: 0.7rem;">{{ __('Active Customers') }}</div>
+                                                <div class="summary-op-val font-weight-bold" style="font-size: 0.95rem; color: #ff6b00;">{{ number_format($customersCountVal, 0) }} <small class="text-muted" style="font-size: 0.65rem;">Buyers</small></div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow" style="font-size: 0.75rem;"></i>
+                                    </a>
+                                </div>
+
+                                {{-- Sale Invoices --}}
+                                <div class="col-md-4 col-sm-6 mb-2">
+                                    <a href="{{ route('invoice.index') }}" class="modern-op-card">
+                                        <div class="d-flex align-items-center overflow-hidden mr-1">
+                                            <div class="summary-op-icon fuchsia" style="width: 34px; height: 34px; font-size: 0.95rem;">
+                                                <i class="fas fa-file-invoice"></i>
+                                            </div>
+                                            <div class="text-truncate">
+                                                <div class="summary-op-label" style="font-size: 0.7rem;">{{ __('Sale Invoices') }}</div>
+                                                <div class="summary-op-val font-weight-bold text-dark" style="font-size: 0.95rem;">{{ number_format($invoicesCountVal, 0) }} <small class="text-muted" style="font-size: 0.65rem;">Orders</small></div>
+                                            </div>
+                                        </div>
+                                        <i class="fas fa-chevron-right summary-op-arrow" style="font-size: 0.75rem;"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 2. FULL 10-METRIC MATRIX GRID VIEW (TOGGLEABLE) --}}
+            <div id="summaryViewGrid" style="display: none;">
+                <div class="row">
+                    {{-- 1. Total Purchase Due --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('report.supplier-due') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon red">
+                                    <i class="fas fa-history"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Total Purchase Due') }}</div>
+                                    <div class="summary-op-val text-danger">{{ $currency }} {{ number_format($totalPurchaseDueVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
+
+                    {{-- 2. Total Sales Due --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('report.customer-due') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon rose">
+                                    <i class="fas fa-hand-holding-usd"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Total Sales Due') }}</div>
+                                    <div class="summary-op-val text-danger">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
+
+                    {{-- 3. Total Purchase Amount --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('purchase.index') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon slate">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Total Purchase Amount') }}</div>
+                                    <div class="summary-op-val text-dark">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
+
+                    {{-- 4. Total Sale Amount --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('invoice.index') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon green">
+                                    <i class="fas fa-sack-dollar"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Total Sale Amount') }}</div>
+                                    <div class="summary-op-val text-success">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
+
+                    {{-- 5. Available Stock Amount (Purchase Rate) --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('report.stock') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon purple">
+                                    <i class="fas fa-layer-group"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Available Stock Amount (Purchase Rate)') }}</div>
+                                    <div class="summary-op-val" style="color: #7c3aed;">{{ $currency }} {{ number_format($stockCostVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
+
+                    {{-- 6. Available Stock Amount (Sale Rate) --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('report.stock') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon indigo">
+                                    <i class="fas fa-boxes"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Available Stock Amount (Sale Rate)') }}</div>
+                                    <div class="summary-op-val" style="color: #4f46e5;">{{ $currency }} {{ number_format($stockSaleVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
+
+                    {{-- 7. Total Sales Return --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('return.sale') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon amber">
+                                    <i class="fas fa-undo"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Total Sales Return') }}</div>
+                                    <div class="summary-op-val text-warning">{{ $currency }} {{ number_format($salesReturnVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
+
+                    {{-- 8. Total Sale Qty / Invoices --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('invoice.index') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon fuchsia">
+                                    <i class="fas fa-file-invoice"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Total Sale Invoices / Qty') }}</div>
+                                    <div class="summary-op-val text-dark">{{ number_format($invoicesCountVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
+
+                    {{-- 9. Total Products --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('product.index') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon cyan">
+                                    <i class="fas fa-box-open"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Total Products') }}</div>
+                                    <div class="summary-op-val text-dark">{{ number_format($productsCountVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
+
+                    {{-- 10. Total Active Customers --}}
+                    <div class="col-xl-6 col-lg-6 col-md-6 mb-3">
+                        <a href="{{ route('customer.index') }}" class="summary-op-card">
+                            <div class="d-flex align-items-center">
+                                <div class="summary-op-icon orange">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div>
+                                    <div class="summary-op-label">{{ __('Total Active Customers') }}</div>
+                                    <div class="summary-op-val" style="color: #FF6700;">{{ number_format($customersCountVal, 0) }}</div>
+                                </div>
+                            </div>
+                            <i class="fas fa-chevron-right summary-op-arrow"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1643,66 +2163,6 @@
     </div>
     @endif
 
-    <!-- Sales Summary Report Modal -->
-    <div class="modal fade" id="summaryReportModal" tabindex="-1" role="dialog" aria-labelledby="summaryReportModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
-                <div class="modal-header text-white p-3 px-4 border-0" style="background: linear-gradient(135deg, #0c0a1f 0%, #1e1b4b 100%);">
-                    <div class="d-flex align-items-center" style="gap: 12px;">
-                        <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(16, 185, 129, 0.2); color: #34d399; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;">
-                            <i class="fas fa-file-invoice"></i>
-                        </div>
-                        <div>
-                            <h5 class="modal-title font-weight-bold text-white m-0" id="summaryReportModalLabel" style="font-size: 1.05rem;">
-                                {{ __('Sales & Profit Summary Report') }}
-                            </h5>
-                            <small class="text-slate-400" style="opacity: 0.8;">{{ __('Select date range to generate detailed summary report') }}</small>
-                        </div>
-                    </div>
-                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.8; outline: none;">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body p-4 bg-white dark:bg-slate-900">
-                    <!-- Quick Date Presets -->
-                    <label class="font-weight-bold text-muted text-uppercase mb-2 d-block" style="font-size: 0.72rem; letter-spacing: 0.5px;">
-                        {{ __('Quick Presets') }}
-                    </label>
-                    <div class="d-flex flex-wrap mb-3" style="gap: 6px;">
-                        <button type="button" class="btn btn-sm btn-primary font-weight-bold preset-date-btn" data-preset="today">{{ __('Today') }}</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold preset-date-btn" data-preset="yesterday">{{ __('Yesterday') }}</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold preset-date-btn" data-preset="this_week">{{ __('This Week') }}</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold preset-date-btn" data-preset="this_month">{{ __('This Month') }}</button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold preset-date-btn" data-preset="last_30">{{ __('Last 30 Days') }}</button>
-                    </div>
-
-                    <!-- Date Range Selection -->
-                    <div class="form-row">
-                        <div class="form-group col-6 mb-3">
-                            <label class="font-weight-bold text-muted text-uppercase" style="font-size: 0.72rem;">{{ __('Start Date') }}</label>
-                            <input type="date" id="dashStartDate" value="{{ date('Y-m-d') }}" class="form-control font-weight-bold" style="height: 40px !important;">
-                        </div>
-                        <div class="form-group col-6 mb-3">
-                            <label class="font-weight-bold text-muted text-uppercase" style="font-size: 0.72rem;">{{ __('End Date') }}</label>
-                            <input type="date" id="dashEndDate" value="{{ date('Y-m-d') }}" class="form-control font-weight-bold" style="height: 40px !important;">
-                        </div>
-                    </div>
-
-                    <div class="p-3 rounded-lg bg-light border text-xs text-muted mb-1" style="border-radius: 10px;">
-                        <i class="fas fa-info-circle text-primary mr-1"></i>
-                        {{ __('Includes total sales volume, category breakdown, cash/bank payments, item quantities, and net profit margins.') }}
-                    </div>
-                </div>
-                <div class="modal-footer p-3 bg-light border-top">
-                    <button type="button" class="btn btn-light font-weight-bold px-3" data-dismiss="modal">{{ __('Cancel') }}</button>
-                    <button type="button" id="btnGenCustomSummary" class="btn btn-success font-weight-bold px-4 shadow-sm" style="background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;">
-                        <i class="fas fa-print mr-1"></i> {{ __('Generate & Print Report') }}
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
 </div>
 @endsection
 
@@ -1881,7 +2341,99 @@
                 }
             });
         }
+
+        // 4. Summary & Operations Intelligence Chart (Horizontal Bar Comparison)
+        const summaryOpCanvas = document.getElementById('summaryOperationsChart');
+        if (summaryOpCanvas) {
+            new Chart(summaryOpCanvas.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: [
+                        "{{ __('Sales') }}",
+                        "{{ __('Purchase') }}",
+                        "{{ __('Stock (Sale)') }}",
+                        "{{ __('Stock (Cost)') }}",
+                        "{{ __('Sales Due') }}",
+                        "{{ __('Purchase Due') }}"
+                    ],
+                    datasets: [{
+                        label: "{{ __('Amount') }}",
+                        data: [
+                            {{ $totalSalesVal }},
+                            {{ $totalPurchaseVal }},
+                            {{ $stockSaleVal }},
+                            {{ $stockCostVal }},
+                            {{ $totalSalesDueVal }},
+                            {{ $totalPurchaseDueVal }}
+                        ],
+                        backgroundColor: [
+                            '#059669', // Sales: Emerald
+                            '#1e293b', // Purchase: Dark Slate
+                            '#4f46e5', // Stock Sale: Indigo
+                            '#7c3aed', // Stock Cost: Purple
+                            '#e11d48', // Sales Due: Rose
+                            '#dc2626'  // Purchase Due: Red
+                        ],
+                        borderRadius: 5,
+                        barPercentage: 0.68,
+                        categoryPercentage: 0.8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0c0a1f',
+                            padding: 10,
+                            titleFont: { size: 12, weight: 'bold' },
+                            bodyFont: { size: 11 },
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(c) {
+                                    return 'Value: ৳' + Number(c.raw || 0).toLocaleString();
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(226, 232, 240, 0.6)', drawBorder: false },
+                            ticks: {
+                                font: { size: 9, weight: 'bold' },
+                                color: '#94a3b8',
+                                callback: function(val) {
+                                    return val >= 1000 ? '৳' + (val / 1000) + 'k' : '৳' + val;
+                                }
+                            }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { size: 10, weight: 'bold' }, color: '#475569' }
+                        }
+                    }
+                }
+            });
+        }
     });
+
+    // Toggle between Analytics & Flow and Metric Matrix
+    function switchSummaryView(mode) {
+        if (mode === 'grid') {
+            $('#summaryViewAnalytics').hide();
+            $('#summaryViewGrid').fadeIn(200);
+            $('#btnSumGrid').addClass('active');
+            $('#btnSumAnalytics').removeClass('active');
+        } else {
+            $('#summaryViewGrid').hide();
+            $('#summaryViewAnalytics').fadeIn(200);
+            $('#btnSumAnalytics').addClass('active');
+            $('#btnSumGrid').removeClass('active');
+        }
+    }
 
     $(document).ready(function() {
         // Handle filter button clicks (AJAX Preservation)
@@ -1916,59 +2468,6 @@
                     console.error('Filter error:', xhr);
                 }
             });
-        });
-
-        // Date Presets Handler for Summary Report Modal
-        $('.preset-date-btn').click(function() {
-            $('.preset-date-btn').removeClass('btn-primary').addClass('btn-outline-secondary');
-            $(this).removeClass('btn-outline-secondary').addClass('btn-primary');
-
-            const preset = $(this).data('preset');
-            const today = new Date();
-            const formatDate = (d) => {
-                const year = d.getFullYear();
-                const month = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
-                return `${year}-${month}-${day}`;
-            };
-
-            let sDate = new Date();
-            let eDate = new Date();
-
-            if (preset === 'today') {
-                sDate = today;
-                eDate = today;
-            } else if (preset === 'yesterday') {
-                sDate.setDate(today.getDate() - 1);
-                eDate = new Date(sDate);
-            } else if (preset === 'this_week') {
-                const day = today.getDay();
-                const diff = today.getDate() - day + (day === 0 ? -6 : 1); // Monday
-                sDate = new Date(today.getFullYear(), today.getMonth(), diff);
-                eDate = new Date();
-            } else if (preset === 'this_month') {
-                sDate = new Date(today.getFullYear(), today.getMonth(), 1);
-                eDate = new Date();
-            } else if (preset === 'last_30') {
-                sDate = new Date();
-                sDate.setDate(today.getDate() - 30);
-                eDate = new Date();
-            }
-
-            $('#dashStartDate').val(formatDate(sDate));
-            $('#dashEndDate').val(formatDate(eDate));
-        });
-
-        // Open Sales Summary Report directly in a new page/tab
-        $('#btnGenCustomSummary').click(function() {
-            const sDate = $('#dashStartDate').val();
-            const eDate = $('#dashEndDate').val();
-            if(!sDate || !eDate) {
-                alert('দয়া করে তারিখ নির্বাচন করুন!');
-                return;
-            }
-            const printUrl = `{{ route('dashboard.product-sales-summary.print') }}?start_date=${encodeURIComponent(sDate)}&end_date=${encodeURIComponent(eDate)}`;
-            window.open(printUrl, '_blank');
         });
     });
 </script>
