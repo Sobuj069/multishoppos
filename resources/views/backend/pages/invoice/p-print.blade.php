@@ -393,9 +393,9 @@
                                 @else
                                     @php
                                         $sysLogo = !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : null;
-                                        $shopName = empty(get_setting('com_name')) ? 'CAR SPARES' : get_setting('com_name');
-                                        $shopAddress = empty(get_setting('com_address')) ? '111JAN SMUTS AVENUE GREENFIELDS, EAST LONDON' : get_setting('com_address');
-                                        $shopPhone = empty(get_setting('com_phone')) ? '0609735953' : get_setting('com_phone');
+                                        $shopName = empty(get_setting('com_name')) ? 'SM Cloud POS' : get_setting('com_name');
+                                        $shopAddress = empty(get_setting('com_address')) ? 'Dhaka, Bangladesh' : get_setting('com_address');
+                                        $shopPhone = empty(get_setting('com_phone')) ? '01575424059' : get_setting('com_phone');
                                     @endphp
                                 @endif
                                 <div style="text-align: center; margin-bottom: 15px; line-height: 1.4;">

@@ -70,7 +70,7 @@ class BusinessSettingsTableSeeder extends Seeder
             array(
                 'id' => 8,
                 'type' => 'com_phone',
-                'value' => '01784159071',
+                'value' => '01575424059',
                 'created_at' => now(),
                 'updated_at' => now(),
             ),

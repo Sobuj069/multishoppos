@@ -289,7 +289,7 @@
 <body>
 
     @php
-        $comPhone = get_setting('com_phone') ?: get_setting('phone') ?: '01888714428';
+        $comPhone = get_setting('com_phone') ?: get_setting('phone') ?: '01575424059';
         $cleanPhone = preg_replace('/[^0-9]/', '', $comPhone);
         if (str_starts_with($cleanPhone, '0')) {
             $cleanPhone = '88' . $cleanPhone;

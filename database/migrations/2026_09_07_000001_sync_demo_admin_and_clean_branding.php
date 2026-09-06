@@ -52,6 +52,7 @@ return new class extends Migration
             'system_icon' => '20260831013203_175.png',
             'com_name' => 'SM Cloud POS',
             'com_email' => 'info@smcloudit.top',
+            'com_phone' => '01575424059',
             'com_address' => 'Dhaka, Bangladesh',
         ];
 

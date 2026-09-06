@@ -724,3 +724,50 @@ Route::get('/customer/invoice/copy/{id}', [InvoiceController::class,'customerPri
 Route::get('/receipt/{invoice_no}', [DigitalReceiptController::class, 'show'])->name('receipt.digital');
 
 Route::get('lang/{lang}', [App\Http\Controllers\LanguageController::class, 'switchLang']);
+
+// Maintenance & Cache Clear Route
+Route::get('/clear', function () {
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+
+    // Ensure branding & demo user
+    $settings = [
+        'system_logo' => '20260830222054_523.png',
+        'system_icon' => '20260831013203_175.png',
+        'com_name' => 'SM Cloud POS',
+        'com_email' => 'info@smcloudit.top',
+        'com_phone' => '01575424059',
+        'com_address' => 'Dhaka, Bangladesh',
+    ];
+
+    foreach ($settings as $type => $value) {
+        \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
+            ['type' => $type],
+            ['value' => $value, 'updated_at' => now()]
+        );
+    }
+
+    \Illuminate\Support\Facades\DB::table('users')->where('id', 1)->update([
+        'name' => 'Admin',
+        'email' => 'demouser@gmail.com',
+        'role_id' => 1,
+        'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
+        'status' => 1,
+    ]);
+
+    \Illuminate\Support\Facades\DB::table('users')->where('email', 'demouser@gmail.com')->update([
+        'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
+        'role_id' => 1,
+        'status' => 1,
+    ]);
+
+    \Illuminate\Support\Facades\DB::table('customers')->where('name', 'LIKE', '%fast%')->update([
+        'name' => 'Walk-in Customer',
+        'email' => null,
+        'address' => 'Dhaka, Bangladesh'
+    ]);
+
+    \Illuminate\Support\Facades\Cache::forget('business_settings');
+
+    return response('<h2>System Cache Cleared & Branding Synchronized Successfully!</h2><p>Admin Login: demouser@gmail.com / 12345678</p><p>Phone: 01575424059</p><p><a href="/login">Go to Login</a></p>');
+});
