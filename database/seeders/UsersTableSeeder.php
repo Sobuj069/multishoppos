@@ -47,7 +47,7 @@ class UsersTableSeeder extends Seeder
                 'role_id' => 1,
                 'name' => 'Admin',
                 'branch_id' => 1,
-                'email' => 'johirulsobuj10@gmail.com',
+                'email' => 'demouser@gmail.com',
                 'phone' => NULL,
                 'address' => NULL,
                 'email_verified_at' => NULL,

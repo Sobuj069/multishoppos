@@ -51,25 +51,16 @@ class RolesPermissionController extends Controller
     {
         $role = Role::findOrFail($id);
         $routeList = get_route_list();
-        $isAdminRole = ($role->id == 1 || strtolower(trim($role->name)) == 'admin' || strtolower(trim($role->slug ?? '')) == 'admin');
-
         $savedPerms = json_decode($role->permission, true) ?: [];
 
         foreach ($routeList as $key => $value) {
             foreach ($value as $k => $v) {
-                if ($isAdminRole) {
-                    $routeList[$key][$k] = true;
-                } elseif (isset($savedPerms[$key]) && array_key_exists($k, $savedPerms[$key])) {
+                if (isset($savedPerms[$key]) && array_key_exists($k, $savedPerms[$key])) {
                     $routeList[$key][$k] = (bool) $savedPerms[$key][$k];
                 } else {
                     $routeList[$key][$k] = false;
                 }
             }
-        }
-
-        if ($isAdminRole && $role->permission !== json_encode($routeList)) {
-            $role->permission = json_encode($routeList);
-            $role->save();
         }
 
         return view('backend.pages.roles-permission.edit', compact('role', 'routeList'));
@@ -78,16 +69,12 @@ class RolesPermissionController extends Controller
     public function update(Request $request, $id)
     {
         $userRole = Role::findOrFail($id);
-        $isAdminRole = ($userRole->id == 1 || strtolower(trim($userRole->name)) == 'admin' || strtolower(trim($userRole->slug ?? '')) == 'admin');
-
         $routeList = get_route_list();
         $list = $request->permission ?? [];
 
         foreach ($routeList as $key => $value) {
             foreach ($value as $k => $route) {
-                if ($isAdminRole) {
-                    $routeList[$key][$k] = true;
-                } elseif (isset($list[$key]) && is_array($list[$key]) && in_array($k, $list[$key])) {
+                if (isset($list[$key]) && is_array($list[$key]) && in_array($k, $list[$key])) {
                     $routeList[$key][$k] = true;
                 } else {
                     $routeList[$key][$k] = false;

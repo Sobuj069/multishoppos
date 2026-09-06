@@ -114,8 +114,8 @@ function check_permission($routeName)
         }
     }
 
-    // Super Admin or Admin role always has full permissions
-    if ($user->isSuperAdmin() || ($user->role && in_array(strtolower(trim($user->role->name)), ['admin', 'super admin', 'superadmin']))) {
+    // Only Super Admin has unconditional bypass
+    if ($user->isSuperAdmin()) {
         return true;
     }
 
@@ -192,7 +192,7 @@ function main_menu_permission($menuName)
     }
 
     $user = auth()->user();
-    if ($user->isSuperAdmin() || ($user->role && in_array(strtolower(trim($user->role->name)), ['admin', 'super admin', 'superadmin']))) {
+    if ($user->isSuperAdmin()) {
         return true;
     }
 
