@@ -323,11 +323,11 @@
                         <input class="block w-full rounded-xl bg-slate-950/80 border border-slate-700/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:bg-slate-950 transition-all duration-300 tracking-normal" 
                                id="email-input" 
                                name="email"
-                               placeholder="admin@multishop.com" 
+                               placeholder="demopos@smcloud.com" 
                                required="" 
                                autofocus
                                type="text" 
-                               value="{{ env('APP_MODE') == 'demo' ? 'johirulsobuj03@gmail.com' : old('email') }}">
+                               value="{{ env('APP_MODE') == 'demo' ? (old('email') ?: 'demopos@smcloud.com') : old('email') }}">
                     </div>
                 </div>
 

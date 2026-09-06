@@ -751,21 +751,46 @@ Route::get('/clear', function () {
         'phone' => '01721551970, 01575424059'
     ]);
 
+    $demoEmails = [
+        'demopos@smcloud.com',
+        'demouser@gmail.com',
+        'dreampos@smcloud.com',
+        'admin@smcloud.com',
+        'demopos@smcloudit.top',
+    ];
+
     \Illuminate\Support\Facades\DB::table('users')->where('id', 1)->update([
         'name' => 'Admin',
-        'email' => 'demouser@gmail.com',
+        'email' => 'demopos@smcloud.com',
         'role_id' => 1,
         'phone' => '01721551970',
         'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
         'status' => 1,
     ]);
 
-    \Illuminate\Support\Facades\DB::table('users')->where('email', 'demouser@gmail.com')->update([
-        'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
-        'role_id' => 1,
-        'phone' => '01721551970',
-        'status' => 1,
-    ]);
+    foreach ($demoEmails as $email) {
+        $existing = \Illuminate\Support\Facades\DB::table('users')->where('email', $email)->first();
+        if ($existing) {
+            \Illuminate\Support\Facades\DB::table('users')->where('email', $email)->update([
+                'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
+                'role_id' => 1,
+                'status' => 1,
+                'phone' => '01721551970',
+            ]);
+        } else {
+            \Illuminate\Support\Facades\DB::table('users')->insert([
+                'name' => 'Admin',
+                'email' => $email,
+                'role_id' => 1,
+                'branch_id' => 1,
+                'phone' => '01721551970',
+                'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
+                'status' => 1,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+    }
 
     \Illuminate\Support\Facades\DB::table('users')->where('id', '!=', 1)->whereNotNull('phone')->where('phone', '!=', '')->update([
         'phone' => '01575424059'
@@ -779,5 +804,5 @@ Route::get('/clear', function () {
 
     \Illuminate\Support\Facades\Cache::forget('business_settings');
 
-    return response('<h2>System Cache Cleared & Branding Synchronized Successfully!</h2><p>Admin Login: demouser@gmail.com / 12345678</p><p>Phone: 01721551970, 01575424059</p><p><a href="/login">Go to Login</a></p>');
+    return response('<h2>System Cache Cleared & Branding Synchronized Successfully!</h2><p>Admin Login: <b>demopos@smcloud.com</b> / <b>12345678</b></p><p>(Also supports: demouser@gmail.com, dreampos@smcloud.com)</p><p>Phone: 01721551970, 01575424059</p><p><a href="/login">Go to Login</a></p>');
 });
