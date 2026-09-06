@@ -6,7 +6,7 @@
     <title>{{ get_setting('com_name') ?: 'MultiShop POS' }} — Enterprise Sign In Portal</title>
     
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')))?url('uploads/logo/'.get_setting('system_icon')):url('backend/images/no_images.png') }}">
+    <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')) && file_exists(public_path('uploads/logo/'.get_setting('system_icon')))) ? url('uploads/logo/'.get_setting('system_icon')) : url('favicon.ico') }}">
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -206,9 +206,14 @@
 <body class="h-full font-sans antialiased text-slate-100 bg-slate-950 selection:bg-indigo-500 selection:text-white overflow-x-hidden">
 
 @php
-    $systemLogo = (!empty(get_setting('system_logo')))?url('uploads/logo/'.get_setting('system_logo')):url('backend/images/no_images.png');
-    $showcaseBg = !empty(get_setting('login_bg')) ? url('uploads/logo/' . get_setting('login_bg')) : asset('backend/images/stitch_pos_bg.jpg');
-    $comName = get_setting('com_name') ?: 'MultiShop POS';
+    $sysLogo = get_setting('system_logo');
+    $systemLogo = (!empty($sysLogo) && file_exists(public_path('uploads/logo/' . $sysLogo))) 
+        ? url('uploads/logo/' . $sysLogo) 
+        : url('backend/images/logo.png');
+    $showcaseBg = (!empty(get_setting('login_bg')) && file_exists(public_path('uploads/logo/' . get_setting('login_bg')))) 
+        ? url('uploads/logo/' . get_setting('login_bg')) 
+        : asset('backend/images/stitch_pos_bg.jpg');
+    $comName = get_setting('com_name') ?: 'SM Cloud POS';
 @endphp
 
 <!-- BEGIN: MasterLayout -->
@@ -228,22 +233,7 @@
         <!-- Top Brand Header -->
         <div class="relative z-10">
             <div class="mb-8 anim-fade-up">
-                @if(!empty(get_setting('system_logo')))
-                    <img src="{{ $systemLogo }}" alt="{{ $comName }}" class="h-14 max-w-[240px] object-contain">
-                @else
-                    <div class="flex items-center gap-3">
-                        <div class="h-12 w-12 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-purple-500 p-[1px] shadow-lg shadow-indigo-500/20">
-                            <div class="h-full w-full bg-slate-900 rounded-[11px] flex items-center justify-center p-1.5">
-                                <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
-                                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
-                                    <path d="M3 6h18"></path>
-                                    <path d="M16 10a4 4 0 0 1-8 0"></path>
-                                </svg>
-                            </div>
-                        </div>
-                        <h1 class="text-2xl font-bold tracking-tight text-white">{{ $comName }}</h1>
-                    </div>
-                @endif
+                <img src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;" alt="{{ $comName }}" class="h-14 max-w-[240px] object-contain">
             </div>
 
             <!-- Tag badge -->

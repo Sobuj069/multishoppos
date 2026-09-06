@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <title>{{ get_setting('com_name') }} | Verify OTP</title>
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')))?url('uploads/logo/'.get_setting('system_icon')):url('backend/images/no_images.png') }}">
+    <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')) && file_exists(public_path('uploads/logo/'.get_setting('system_icon')))) ? url('uploads/logo/'.get_setting('system_icon')) : url('favicon.ico') }}">
 
     <!-- Tailwind & Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -24,7 +24,7 @@
     <!-- Background Image -->
     <div class="fixed inset-0 z-0">
         <img
-            src="{{ (!empty(get_setting('login_bg')))?url('uploads/logo/'.get_setting('login_bg')):url('backend/images/multishop_bg.png') }}"
+            src="{{ (!empty(get_setting('login_bg')) && file_exists(public_path('uploads/logo/'.get_setting('login_bg')))) ? url('uploads/logo/'.get_setting('login_bg')) : url('backend/images/stitch_pos_bg.jpg') }}"
             alt="MultiShop POS & Inventory Background"
             class="w-full h-full object-cover"
             style="filter: blur(1.5px); transform: scale(1.02);"
@@ -40,7 +40,8 @@
             <a href="{{ url('/') }}" class="block">
                 <img
                     class="h-16 w-auto object-contain"
-                    src="{{ (!empty(get_setting('system_logo')))?url('uploads/logo/'.get_setting('system_logo')):url('backend/images/no_images.png') }}"
+                    src="{{ (!empty(get_setting('system_logo')) && file_exists(public_path('uploads/logo/'.get_setting('system_logo')))) ? url('uploads/logo/'.get_setting('system_logo')) : url('backend/images/logo.png') }}"
+                    onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;"
                     alt="{{ get_setting('com_name') ?? 'Logo' }}"
                 >
             </a>
