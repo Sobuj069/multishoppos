@@ -289,11 +289,9 @@
 <body>
 
     @php
-        $comPhone = get_setting('com_phone') ?: get_setting('phone') ?: '01575424059';
-        $cleanPhone = preg_replace('/[^0-9]/', '', $comPhone);
-        if (str_starts_with($cleanPhone, '0')) {
-            $cleanPhone = '88' . $cleanPhone;
-        }
+        $comPhone = get_setting('com_phone') ?: get_setting('phone') ?: '01721551970, 01575424059';
+        preg_match('/01[3-9]\d{8}/', $comPhone, $phoneMatch);
+        $cleanPhone = !empty($phoneMatch[0]) ? '88' . $phoneMatch[0] : '8801721551970';
         
         $companyName = empty(get_setting('com_name')) ? (get_setting('site_title') ?: 'Lotus Bloem') : get_setting('com_name');
         $startDateStr = \Carbon\Carbon::parse($sdate)->format('d M, Y');

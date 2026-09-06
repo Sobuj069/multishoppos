@@ -159,8 +159,9 @@
 <body>
 
     @php
-        $comPhone = get_setting('com_phone') ?: get_setting('phone') ?: '01575424059';
-        $companyName = empty(get_setting('com_name')) ? (get_setting('site_title') ?: 'Lotus Bloem') : get_setting('com_name');
+        $comPhone = get_setting('com_phone') ?: get_setting('phone') ?: '01721551970, 01575424059';
+        preg_match('/01[3-9]\d{8}/', $comPhone, $phoneMatch);
+        $cleanPhone = !empty($phoneMatch[0]) ? '88' . $phoneMatch[0] : '8801721551970';
         $startDateStr = \Carbon\Carbon::parse($sdate)->format('d M, Y');
         $endDateStr = \Carbon\Carbon::parse($edate)->format('d M, Y');
     @endphp

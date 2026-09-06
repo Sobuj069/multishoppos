@@ -169,7 +169,7 @@
 
                     <div class="col-lg-4 col-md-4 col-12 mb-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Search Phone Number') }}</label>
-                        <input type="text" placeholder="{{ __('e.g. 01700000000') }}" name="phone_no" value="{{ $phone_no }}" class="form-control" style="height: 38px !important;">
+                        <input type="text" placeholder="{{ __('e.g. 01721551970') }}" name="phone_no" value="{{ $phone_no }}" class="form-control" style="height: 38px !important;">
                     </div>
 
                     <div class="col-lg-4 col-md-3 col-12 mb-3">

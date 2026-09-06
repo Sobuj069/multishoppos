@@ -736,7 +736,7 @@ Route::get('/clear', function () {
         'system_icon' => '20260831013203_175.png',
         'com_name' => 'SM Cloud POS',
         'com_email' => 'info@smcloudit.top',
-        'com_phone' => '01575424059',
+        'com_phone' => '01721551970, 01575424059',
         'com_address' => 'Dhaka, Bangladesh',
     ];
 
@@ -747,10 +747,15 @@ Route::get('/clear', function () {
         );
     }
 
+    \Illuminate\Support\Facades\DB::table('branches')->update([
+        'phone' => '01721551970, 01575424059'
+    ]);
+
     \Illuminate\Support\Facades\DB::table('users')->where('id', 1)->update([
         'name' => 'Admin',
         'email' => 'demouser@gmail.com',
         'role_id' => 1,
+        'phone' => '01721551970',
         'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
         'status' => 1,
     ]);
@@ -758,7 +763,12 @@ Route::get('/clear', function () {
     \Illuminate\Support\Facades\DB::table('users')->where('email', 'demouser@gmail.com')->update([
         'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
         'role_id' => 1,
+        'phone' => '01721551970',
         'status' => 1,
+    ]);
+
+    \Illuminate\Support\Facades\DB::table('users')->where('id', '!=', 1)->whereNotNull('phone')->where('phone', '!=', '')->update([
+        'phone' => '01575424059'
     ]);
 
     \Illuminate\Support\Facades\DB::table('customers')->where('name', 'LIKE', '%fast%')->update([
@@ -769,5 +779,5 @@ Route::get('/clear', function () {
 
     \Illuminate\Support\Facades\Cache::forget('business_settings');
 
-    return response('<h2>System Cache Cleared & Branding Synchronized Successfully!</h2><p>Admin Login: demouser@gmail.com / 12345678</p><p>Phone: 01575424059</p><p><a href="/login">Go to Login</a></p>');
+    return response('<h2>System Cache Cleared & Branding Synchronized Successfully!</h2><p>Admin Login: demouser@gmail.com / 12345678</p><p>Phone: 01721551970, 01575424059</p><p><a href="/login">Go to Login</a></p>');
 });

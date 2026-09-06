@@ -483,7 +483,7 @@ body.dark-theme .gen-save-bar {
                             <div class="gen-input-wrap">
                                 <i class="feather icon-phone gen-input-icon"></i>
                                 <input type="hidden" name="types[]" value="com_phone">
-                                <input type="text" name="com_phone" class="gen-form-control" value="{{ get_setting('com_phone') }}" placeholder="{{ __('+880 17XXXXXXXX') }}">
+                                <input type="text" name="com_phone" class="gen-form-control" value="{{ get_setting('com_phone') }}" placeholder="{{ __('01721551970, 01575424059') }}">
                             </div>
                         </div>
 

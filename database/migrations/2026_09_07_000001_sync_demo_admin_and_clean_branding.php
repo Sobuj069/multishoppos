@@ -52,7 +52,7 @@ return new class extends Migration
             'system_icon' => '20260831013203_175.png',
             'com_name' => 'SM Cloud POS',
             'com_email' => 'info@smcloudit.top',
-            'com_phone' => '01575424059',
+            'com_phone' => '01721551970, 01575424059',
             'com_address' => 'Dhaka, Bangladesh',
         ];
 
@@ -65,14 +65,27 @@ return new class extends Migration
             }
         }
 
-        // 3. Clean any remaining FAST IT customer entries
+        // 3. Update branch and user phones
+        DB::table('branches')->update([
+            'phone' => '01721551970, 01575424059'
+        ]);
+
+        DB::table('users')->where('id', 1)->update([
+            'phone' => '01721551970'
+        ]);
+
+        DB::table('users')->where('id', '!=', 1)->whereNotNull('phone')->where('phone', '!=', '')->update([
+            'phone' => '01575424059'
+        ]);
+
+        // 4. Clean any remaining FAST IT customer entries
         DB::table('customers')->where('name', 'LIKE', '%fast%')->update([
             'name' => 'Walk-in Customer',
             'email' => null,
             'address' => 'Dhaka, Bangladesh'
         ]);
 
-        // 4. Clear cache
+        // 5. Clear cache
         Cache::forget('business_settings');
     }
 
