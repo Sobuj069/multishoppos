@@ -14,81 +14,81 @@ class BusinessSettingsTableSeeder extends Seeder
             array(
                 'id' => 1,
                 'type' => 'system_icon',
-                'value' => '20260416102540_454.png',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'value' => '20260831013203_175.png',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
             1 =>
             array(
                 'id' => 2,
                 'type' => 'system_logo',
-                'value' => '20260713003518_826.jpg',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'value' => '20260830222054_523.png',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
             2 =>
             array(
                 'id' => 3,
                 'type' => 'pro_barcode',
                 'value' => 'single',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
             3 =>
             array(
                 'id' => 4,
                 'type' => 'inv_logo',
-                'value' => '20260713003518_826.jpg',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'value' => 'logo',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
             4 =>
             array(
                 'id' => 5,
                 'type' => 'inv_design',
-                'value' => '',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'value' => 'a4',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
             5 =>
             array(
                 'id' => 6,
                 'type' => 'com_name',
-                'value' => 'POS',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'value' => 'SM Cloud POS',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
             6 =>
             array(
                 'id' => 7,
                 'type' => 'com_email',
-                'value' => 'info@pos.com',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'value' => 'info@smcloudit.top',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
             7 =>
             array(
                 'id' => 8,
                 'type' => 'com_phone',
-                'value' => '01901166580',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'value' => '01784159071',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
             8 =>
             array(
                 'id' => 9,
                 'type' => 'com_address',
-                'value' => 'Suite-807, Floor-7th, Shah Ali Plaza, Mirpur-1216, Dhaka, Bangladesh',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'value' => 'Dhaka, Bangladesh',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
             9 =>
             array(
                 'id' => 10,
                 'type' => 'com_currency',
                 'value' => 'BDT',
-                'created_at' => '2023-12-19 18:37:48',
-                'updated_at' => '2023-12-19 18:37:48',
+                'created_at' => now(),
+                'updated_at' => now(),
             ),
         ));
     }
