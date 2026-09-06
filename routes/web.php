@@ -142,9 +142,7 @@ Route::get('/clear', function () {
     return redirect('/')->with('success', 'System cache cleared & branding synced!');
 });
 
-// OTP Verification Routes
-Route::get('/verify-otp', [\App\Http\Controllers\Backend\OtpVerificationController::class, 'show'])->name('otp.verify');
-Route::post('/verify-otp', [\App\Http\Controllers\Backend\OtpVerificationController::class, 'verify']);
+
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
     // Branch Selection Routes

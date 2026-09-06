@@ -134,7 +134,7 @@ function check_permission($routeName)
         'login', 'logout', 'register', 'password', 'verification',
         'user-profile-information', 'user-password', 'two-factor',
         'profile', 'sanctum', 'livewire', 'ignition', 'store', 'get',
-        'expense-category', 'user-role', 'otp', 'branch', 'switch',
+        'expense-category', 'user-role', 'branch', 'switch',
         'customer_quick_history', 'product-search', 'search-product-id',
         'sc-product-search', 'sc-search-product-id', 'sc-pos-product-id',
         'posProducts', 'barcode', 'financial'
