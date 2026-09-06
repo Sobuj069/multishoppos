@@ -6,7 +6,9 @@
     <title>{{ get_setting('com_name') ?: 'MultiShop POS' }} — Enterprise Sign In Portal</title>
     
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')) && file_exists(public_path('uploads/logo/'.get_setting('system_icon')))) ? url('uploads/logo/'.get_setting('system_icon')) : url('favicon.ico') }}">
+    <link rel="shortcut icon" href="{{ url('favicon.ico') }}?v={{ time() }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
+    <link rel="apple-touch-icon" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com" rel="preconnect">

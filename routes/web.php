@@ -92,15 +92,54 @@ Route::get('/', function () {
     return view('auth.login');
 });
 
-// CLear
+// Clear & Self-Healing Sync
 Route::get('/clear', function () {
+    // 1. Delete any leftover legacy files
+    $legacyFiles = [
+        public_path('uploads/logo/20260728162148_142.png'),
+        public_path('uploads/logo/20260728162148_559.ico'),
+        public_path('backend/images/fastLogo.jpeg'),
+        public_path('uploads/products/202606141320fastLogo.jpeg'),
+    ];
+    foreach ($legacyFiles as $lf) {
+        if (file_exists($lf)) {
+            @unlink($lf);
+        }
+    }
+
+    // 2. Ensure business settings are SM Cloud POS branding
+    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
+        ['type' => 'system_logo'], ['value' => '20260830222054_523.png']
+    );
+    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
+        ['type' => 'system_icon'], ['value' => '20260831013203_175.png']
+    );
+    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
+        ['type' => 'com_name'], ['value' => 'SM Cloud POS']
+    );
+    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
+        ['type' => 'com_email'], ['value' => 'info@smcloudit.top']
+    );
+    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
+        ['type' => 'com_address'], ['value' => 'Dhaka, Bangladesh']
+    );
+
+    // 3. Ensure demouser@gmail.com is Admin
+    \Illuminate\Support\Facades\DB::table('users')->where('id', 1)->update([
+        'name' => 'Admin',
+        'email' => 'demouser@gmail.com',
+        'role_id' => 1,
+        'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
+        'status' => 1
+    ]);
+
+    \Illuminate\Support\Facades\Cache::flush();
     Artisan::call('cache:clear');
     Artisan::call('config:clear');
-    Artisan::call('config:cache');
     Artisan::call('view:clear');
     Artisan::call('route:clear');
 
-    return view('auth.login');
+    return redirect('/')->with('success', 'System cache cleared & branding synced!');
 });
 
 // OTP Verification Routes

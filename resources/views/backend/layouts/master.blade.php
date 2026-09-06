@@ -18,7 +18,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <title>{{ get_setting('com_name') ?: 'SM Cloud POS' }} | @yield('page-title')</title>
     <!-- Favicon -->
-    <link rel="shortcut icon" href="{{ (!empty(get_setting('system_icon')) && file_exists(public_path('uploads/logo/'.get_setting('system_icon')))) ? url('uploads/logo/'.get_setting('system_icon')) : url('favicon.ico') }}">
+    <link rel="shortcut icon" href="{{ url('favicon.ico') }}?v={{ time() }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
+    <link rel="apple-touch-icon" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
     
     <!-- Google Font: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

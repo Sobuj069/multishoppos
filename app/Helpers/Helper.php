@@ -226,8 +226,24 @@ if (!function_exists('get_setting')) {
         });
 
         $setting = $settings->where('type', $key)->first();
+        $val = $setting?->value ?? "";
 
-        return $setting?->value ?? "";
+        // Filter out legacy / deleted Fast IT logo files and return SMCloud IT defaults
+        if ($key === 'system_logo') {
+            if (empty($val) || in_array($val, ['20260728162148_142.png', '20260713003518_826.jpg', 'no_images.png']) || !file_exists(public_path('uploads/logo/' . $val))) {
+                return '20260830222054_523.png';
+            }
+        }
+        if ($key === 'system_icon') {
+            if (empty($val) || in_array($val, ['20260728162148_559.ico', '20260416102540_454.png', 'no_images.png']) || !file_exists(public_path('uploads/logo/' . $val))) {
+                return '20260831013203_175.png';
+            }
+        }
+        if ($key === 'com_name' && (empty($val) || strtolower(trim($val)) === 'pos')) {
+            return 'SM Cloud POS';
+        }
+
+        return $val;
     }
 }
 
