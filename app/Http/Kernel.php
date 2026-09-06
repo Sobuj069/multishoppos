@@ -41,7 +41,6 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\Localization::class,
             SetActiveBranch::class,
             \App\Http\Middleware\BranchCheck::class,
-            \App\Http\Middleware\VerifyCacheConfig::class,
         ],
 
         'api' => [

@@ -48,7 +48,6 @@ class FortifyServiceProvider extends ServiceProvider
             return array_filter([
                 config('fortify.limiters.login') ? null : null,
                 \Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable::class,
-                \App\Actions\Fortify\RedirectIfSuperAdminNeedsOtp::class,
                 \Laravel\Fortify\Actions\AttemptToAuthenticate::class,
                 \Laravel\Fortify\Actions\PrepareAuthenticatedSession::class,
             ]);
