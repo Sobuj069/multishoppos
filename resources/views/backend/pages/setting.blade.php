@@ -434,7 +434,7 @@ body.dark-theme .gen-save-bar {
                         <div class="col-12 col-md-4">
                             <div class="asset-upload-card">
                                 <div class="asset-preview-box">
-                                    <img id="image_login_bg" src="{{ !empty(get_setting('login_bg')) ? url('uploads/logo/' . get_setting('login_bg')) : url('backend/images/multishop_bg.png') }}" alt="Login Background">
+                                    <img id="image_login_bg" src="{{ (!empty(get_setting('login_bg')) && file_exists(public_path('uploads/logo/' . get_setting('login_bg')))) ? url('uploads/logo/' . get_setting('login_bg')) . '?v=' . time() : url('backend/images/pos_showcase_boutique.png') . '?v=' . time() }}" alt="Login Background">
                                 </div>
                                 <div class="asset-title">{{ __('Login Screen Wallpaper') }}</div>
                                 <div class="asset-hint">{{ __('1920×1080 Full HD Recommended') }}</div>

@@ -24,8 +24,8 @@
     <!-- Background Image -->
     <div class="fixed inset-0 z-0">
         <img
-            src="{{ (!empty(get_setting('login_bg')) && file_exists(public_path('uploads/logo/'.get_setting('login_bg')))) ? url('uploads/logo/'.get_setting('login_bg')) : url('backend/images/stitch_pos_bg.jpg') }}"
-            alt="MultiShop POS & Inventory Background"
+            src="{{ (!empty(get_setting('login_bg')) && file_exists(public_path('uploads/logo/'.get_setting('login_bg')))) ? url('uploads/logo/'.get_setting('login_bg')) . '?v=' . time() : url('backend/images/pos_showcase_boutique.png') . '?v=' . time() }}"
+            alt="{{ get_setting('com_name') ?: 'SM Cloud POS' }} Background"
             class="w-full h-full object-cover"
             style="filter: blur(1.5px); transform: scale(1.02);"
         />

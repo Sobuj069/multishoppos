@@ -213,8 +213,8 @@
         ? url('uploads/logo/' . $sysLogo) 
         : url('backend/images/logo.png');
     $showcaseBg = (!empty(get_setting('login_bg')) && file_exists(public_path('uploads/logo/' . get_setting('login_bg')))) 
-        ? url('uploads/logo/' . get_setting('login_bg')) 
-        : asset('backend/images/stitch_pos_bg.jpg');
+        ? url('uploads/logo/' . get_setting('login_bg')) . '?v=' . time()
+        : url('backend/images/pos_showcase_boutique.png') . '?v=' . time();
     $comName = get_setting('com_name') ?: 'SM Cloud POS';
 @endphp
 
