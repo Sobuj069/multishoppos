@@ -389,38 +389,7 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                     </svg>
-                </button>
             </form>
-
-            <!-- BEGIN: DemoCredentialsBlock -->
-            @if (env('APP_MODE') == 'demo')
-                <div class="mt-8 pt-6 border-t border-slate-800/80 anim-fade-up anim-delay-300" data-purpose="demo-quick-auth">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Demo Credentials</span>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">
-                            1-Click Login
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <!-- Super Admin Demo Button -->
-                        <button class="interactive-card flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-800/60 text-slate-300 hover:text-white transition-all text-xs font-medium group shadow-sm cursor-pointer" onclick="fillCredentials('johirulsobuj03@gmail.com', '12345678')" type="button">
-                            <svg class="w-3.5 h-3.5 text-indigo-400 group-hover:scale-125 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                            </svg>
-                            <span>Super Admin</span>
-                        </button>
-                        <!-- Branch Manager Demo Button -->
-                        <button class="interactive-card flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-slate-950/70 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-800/60 text-slate-300 hover:text-white transition-all text-xs font-medium group shadow-sm cursor-pointer" onclick="fillCredentials('branch@pos.com', '12345678')" type="button">
-                            <svg class="w-3.5 h-3.5 text-purple-400 group-hover:scale-125 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                            </svg>
-                            <span>Branch Manager</span>
-                        </button>
-                    </div>
-                </div>
-            @endif
-            <!-- END: DemoCredentialsBlock -->
-
         </div>
 
         <!-- Footer & Help Links -->
