@@ -255,6 +255,198 @@
     outline: none;
 }
 
+/* =========================================================
+   INTERACTIVE SYSTEM CONFIGURATION CARDS (PRINT & INVOICING)
+   ========================================================= */
+.cfg-block {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: all 0.2s ease;
+}
+.cfg-block:hover {
+    border-color: #cbd5e1;
+}
+.cfg-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+}
+.cfg-block-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0;
+}
+.cfg-block-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: #4f46e5;
+    background: #eef2ff;
+    padding: 3px 10px;
+    border-radius: 20px;
+}
+.cfg-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+.cfg-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+}
+.cfg-card {
+    position: relative;
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    user-select: none;
+}
+.cfg-card:hover {
+    border-color: #a5b4fc;
+    background: #f1f5f9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.08);
+}
+.cfg-card.is-active {
+    border-color: #4f46e5;
+    background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%);
+    box-shadow: 0 0 0 1px #4f46e5, 0 8px 20px rgba(79, 70, 229, 0.12);
+}
+.cfg-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+.cfg-card-icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #e2e8f0;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all 0.2s ease;
+}
+.cfg-card.is-active .cfg-card-icon-box {
+    background: #4f46e5;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+}
+.cfg-radio-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    background: #ffffff;
+}
+.cfg-radio-check::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: transparent;
+    transition: all 0.2s ease;
+}
+.cfg-card.is-active .cfg-radio-check {
+    border-color: #4f46e5;
+    background: #4f46e5;
+}
+.cfg-card.is-active .cfg-radio-check::after {
+    background: #ffffff;
+}
+.cfg-card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+.cfg-card.is-active .cfg-card-title {
+    color: #4338ca;
+}
+.cfg-card-desc {
+    font-size: 11.5px;
+    color: #64748b;
+    line-height: 1.45;
+    margin-bottom: 8px;
+}
+.cfg-card-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #e2e8f0;
+    color: #475569;
+    width: fit-content;
+}
+.cfg-card.is-active .cfg-card-tag {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+body.dark-theme .cfg-block {
+    background: #1e293b;
+    border-color: #334155;
+}
+body.dark-theme .cfg-block-header {
+    border-bottom-color: #334155;
+}
+body.dark-theme .cfg-block-title {
+    color: #f8fafc;
+}
+body.dark-theme .cfg-card {
+    background: #0f172a;
+    border-color: #334155;
+}
+body.dark-theme .cfg-card:hover {
+    background: #1e293b;
+    border-color: #818cf8;
+}
+body.dark-theme .cfg-card.is-active {
+    background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+    border-color: #818cf8;
+}
+body.dark-theme .cfg-card-title {
+    color: #f8fafc;
+}
+body.dark-theme .cfg-card.is-active .cfg-card-title {
+    color: #a5b4fc;
+}
+body.dark-theme .cfg-card-desc {
+    color: #94a3b8;
+}
+body.dark-theme .cfg-card-icon-box {
+    background: #1e293b;
+    color: #94a3b8;
+}
+
 /* Sticky Bottom Save Bar */
 .gen-save-bar {
     position: sticky;
@@ -511,75 +703,300 @@ body.dark-theme .gen-save-bar {
 
         <!-- TAB 2: PRINT & INVOICING -->
         <div id="settingTab-operational" class="setting-tab-section d-none">
-            <div class="gen-bento-card">
-                <div class="gen-bento-header">
-                    <div class="d-flex align-items-center">
-                        <div class="w-7 h-7 rounded bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 d-inline-flex align-items-center justify-content-center mr-2" style="font-size: 13px;">
-                            <i class="feather icon-printer"></i>
+            
+            <!-- SECTION 1: PRINT FORMAT & THERMAL RECEIPT STYLE -->
+            <div class="cfg-block">
+                <div class="cfg-block-header">
+                    <h6 class="cfg-block-title">
+                        <i class="feather icon-file-text text-primary"></i>
+                        {{ __('1. Invoice Print Format & Layout Template') }}
+                    </h6>
+                    <span class="cfg-block-badge">{{ __('Active Layout') }}</span>
+                </div>
+                <input type="hidden" name="types[]" value="inv_design">
+                <input type="hidden" name="inv_design" id="input_inv_design" value="{{ get_setting('inv_design', 'pos') }}">
+                <div class="cfg-options-group cfg-grid-3">
+                    <!-- Option 1: POS Thermal -->
+                    <div class="cfg-card {{ get_setting('inv_design') == 'pos' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_design', 'pos')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-smartphone"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
                         </div>
-                        <h6 class="gen-bento-title">{{ __('Print, Thermal Receipts & Barcode Layout') }}</h6>
+                        <div>
+                            <div class="cfg-card-title">{{ __('POS Thermal Receipt') }}</div>
+                            <div class="cfg-card-desc">{{ __('Ultra-fast 80mm / 58mm continuous roll for retail POS counters.') }}</div>
+                        </div>
+                        <span class="cfg-card-tag">{{ __('Recommended for POS') }}</span>
+                    </div>
+
+                    <!-- Option 2: Standard A4 -->
+                    <div class="cfg-card {{ get_setting('inv_design', 'a4') == 'a4' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_design', 'a4')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-file"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
+                        </div>
+                        <div>
+                            <div class="cfg-card-title">{{ __('Standard A4 Full Page') }}</div>
+                            <div class="cfg-card-desc">{{ __('Full commercial invoice layout with detailed itemization & warranty breakdown.') }}</div>
+                        </div>
+                        <span class="cfg-card-tag">{{ __('Corporate & Wholesale') }}</span>
+                    </div>
+
+                    <!-- Option 3: Standard A5 -->
+                    <div class="cfg-card {{ get_setting('inv_design') == 'a5' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_design', 'a5')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-layers"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
+                        </div>
+                        <div>
+                            <div class="cfg-card-title">{{ __('Compact A5 Half Page') }}</div>
+                            <div class="cfg-card-desc">{{ __('Eco-friendly two-in-one memo slip format designed for modern shops.') }}</div>
+                        </div>
+                        <span class="cfg-card-tag">{{ __('Eco Half Sheet') }}</span>
                     </div>
                 </div>
-                <div class="gen-bento-body">
-                    <div class="row g-3">
-                        <div class="col-12 col-md-6 mb-3">
-                            <label class="gen-form-label">{{ __('Barcode Sheet Style') }}</label>
-                            <input type="hidden" name="types[]" value="pro_barcode">
-                            <select name="pro_barcode" class="gen-form-select">
-                                <option value="a4" {{ get_setting('pro_barcode') == 'a4' ? 'selected' : '' }}>{{ __('A4 Sheet (Multi Barcode)') }}</option>
-                                <option value="single" {{ get_setting('pro_barcode') == 'single' ? 'selected' : '' }}>{{ __('Single Thermal Roll') }}</option>
-                            </select>
-                        </div>
+            </div>
 
-                        <div class="col-12 col-md-6 mb-3">
-                            <label class="gen-form-label">{{ __('Invoice Header Branding') }}</label>
-                            <input type="hidden" name="types[]" value="inv_logo">
-                            <select name="inv_logo" class="gen-form-select">
-                                <option value="name" {{ get_setting('inv_logo') == 'name' ? 'selected' : '' }}>{{ __('Store Name Only') }}</option>
-                                <option value="logo" {{ get_setting('inv_logo') == 'logo' ? 'selected' : '' }}>{{ __('Company Logo Only') }}</option>
-                                <option value="both" {{ get_setting('inv_logo') == 'both' ? 'selected' : '' }}>{{ __('Both (Logo + Name)') }}</option>
-                            </select>
+            <!-- SECTION 2: INVOICE HEADER BRANDING & LOGO -->
+            <div class="cfg-block">
+                <div class="cfg-block-header">
+                    <h6 class="cfg-block-title">
+                        <i class="feather icon-image text-primary"></i>
+                        {{ __('2. Invoice Header Branding Style') }}
+                    </h6>
+                    <span class="cfg-block-badge">{{ __('Header Visuals') }}</span>
+                </div>
+                <input type="hidden" name="types[]" value="inv_logo">
+                <input type="hidden" name="inv_logo" id="input_inv_logo" value="{{ get_setting('inv_logo', 'both') }}">
+                <div class="cfg-options-group cfg-grid-3">
+                    <!-- Option 1: Both -->
+                    <div class="cfg-card {{ get_setting('inv_logo') == 'both' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_logo', 'both')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-layout"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
                         </div>
-
-                        <div class="col-12 col-md-6 mb-3">
-                            <label class="gen-form-label">{{ __('Invoice Print Format') }}</label>
-                            <input type="hidden" name="types[]" value="inv_design">
-                            <select name="inv_design" class="gen-form-select">
-                                <option value="a4" {{ get_setting('inv_design') == 'a4' ? 'selected' : '' }}>{{ __('Standard A4 Full Page') }}</option>
-                                <option value="a5" {{ get_setting('inv_design') == 'a5' ? 'selected' : '' }}>{{ __('Standard A5 Half Page') }}</option>
-                                <option value="pos" {{ get_setting('inv_design') == 'pos' ? 'selected' : '' }}>{{ __('POS Thermal 80mm Receipt') }}</option>
-                            </select>
+                        <div>
+                            <div class="cfg-card-title">{{ __('Both Logo + Store Title') }}</div>
+                            <div class="cfg-card-desc">{{ __('Displays your official brand logo alongside the stylized business name header.') }}</div>
                         </div>
+                        <span class="cfg-card-tag">{{ __('Most Popular') }}</span>
+                    </div>
 
-                        <div class="col-12 col-md-6 mb-3">
-                            <label class="gen-form-label">{{ __('Inventory Stock Source Mode') }}</label>
-                            <input type="hidden" name="types[]" value="inv_details">
-                            <select name="inv_details" class="gen-form-select">
-                                <option value="single" {{ get_setting('inv_details') == 'single' ? 'selected' : '' }}>{{ __('Single Shop Central Inventory') }}</option>
-                                <option value="branch" {{ get_setting('inv_details') == 'branch' ? 'selected' : '' }}>{{ __('Branch-Wise Isolated Stock') }}</option>
-                            </select>
+                    <!-- Option 2: Logo Only -->
+                    <div class="cfg-card {{ get_setting('inv_logo') == 'logo' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_logo', 'logo')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-shield"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
                         </div>
-
-                        <div class="col-12 col-md-6 mb-3">
-                            <label class="gen-form-label">{{ __('VAT / Tax Status') }}</label>
-                            <input type="hidden" name="types[]" value="vat_include">
-                            <select name="vat_include" class="gen-form-select">
-                                <option value="no" {{ !is_vat_enabled() ? 'selected' : '' }}>{{ __('Exclude / Disabled (Hide VAT)') }}</option>
-                                <option value="yes" {{ is_vat_enabled() ? 'selected' : '' }}>{{ __('Include / Enabled (Show VAT)') }}</option>
-                            </select>
+                        <div>
+                            <div class="cfg-card-title">{{ __('Company Logo Only') }}</div>
+                            <div class="cfg-card-desc">{{ __('Clean graphic-only header highlighting your high-resolution company badge.') }}</div>
                         </div>
+                        <span class="cfg-card-tag">{{ __('Graphic Badge') }}</span>
+                    </div>
 
-                        <div class="col-12 col-md-6 mb-3">
-                            <label class="gen-form-label">{{ __('Invoice QR Code Print') }}</label>
-                            <input type="hidden" name="types[]" value="inv_qr_code">
-                            <select name="inv_qr_code" class="gen-form-select">
-                                <option value="yes" {{ get_setting('inv_qr_code', 'yes') == 'yes' ? 'selected' : '' }}>{{ __('Show QR Code on Invoices') }}</option>
-                                <option value="no" {{ get_setting('inv_qr_code', 'yes') == 'no' ? 'selected' : '' }}>{{ __('Hide QR Code on Invoices') }}</option>
-                            </select>
+                    <!-- Option 3: Name Only -->
+                    <div class="cfg-card {{ get_setting('inv_logo') == 'name' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_logo', 'name')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-type"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
+                        </div>
+                        <div>
+                            <div class="cfg-card-title">{{ __('Store Name Only') }}</div>
+                            <div class="cfg-card-desc">{{ __('Simple text header without graphic logo, optimal for speedy thermal printing.') }}</div>
+                        </div>
+                        <span class="cfg-card-tag">{{ __('Minimal Text') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: BARCODE SHEET STYLE -->
+            <div class="cfg-block">
+                <div class="cfg-block-header">
+                    <h6 class="cfg-block-title">
+                        <i class="feather icon-code text-primary"></i>
+                        {{ __('3. Product Barcode & Label Sheet Format') }}
+                    </h6>
+                    <span class="cfg-block-badge">{{ __('Label Printing') }}</span>
+                </div>
+                <input type="hidden" name="types[]" value="pro_barcode">
+                <input type="hidden" name="pro_barcode" id="input_pro_barcode" value="{{ get_setting('pro_barcode', 'single') }}">
+                <div class="cfg-options-group cfg-grid-2">
+                    <!-- Option 1: Single Roll -->
+                    <div class="cfg-card {{ get_setting('pro_barcode', 'single') == 'single' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'pro_barcode', 'single')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-disc"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
+                        </div>
+                        <div>
+                            <div class="cfg-card-title">{{ __('Single Thermal Sticker Roll') }}</div>
+                            <div class="cfg-card-desc">{{ __('Continuous direct thermal rolls (38x25mm, 50x30mm) for barcode label printers.') }}</div>
+                        </div>
+                        <span class="cfg-card-tag">{{ __('Direct Thermal Roll') }}</span>
+                    </div>
+
+                    <!-- Option 2: A4 Multi-Sheet -->
+                    <div class="cfg-card {{ get_setting('pro_barcode') == 'a4' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'pro_barcode', 'a4')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-grid"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
+                        </div>
+                        <div>
+                            <div class="cfg-card-title">{{ __('A4 Multi-Sticker Sheet Grid') }}</div>
+                            <div class="cfg-card-desc">{{ __('Multi-column sticker sheet for regular office laser and inkjet printers.') }}</div>
+                        </div>
+                        <span class="cfg-card-tag">{{ __('Office Laser / Inkjet') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: INVENTORY STOCK SOURCE ARCHITECTURE -->
+            <div class="cfg-block">
+                <div class="cfg-block-header">
+                    <h6 class="cfg-block-title">
+                        <i class="feather icon-box text-primary"></i>
+                        {{ __('4. Multi-Branch Inventory Stock Architecture') }}
+                    </h6>
+                    <span class="cfg-block-badge">{{ __('Inventory Logic') }}</span>
+                </div>
+                <input type="hidden" name="types[]" value="inv_details">
+                <input type="hidden" name="inv_details" id="input_inv_details" value="{{ get_setting('inv_details', 'single') }}">
+                <div class="cfg-options-group cfg-grid-2">
+                    <!-- Option 1: Central Single -->
+                    <div class="cfg-card {{ get_setting('inv_details', 'single') == 'single' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_details', 'single')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-globe"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
+                        </div>
+                        <div>
+                            <div class="cfg-card-title">{{ __('Unified Central Warehouse Stock') }}</div>
+                            <div class="cfg-card-desc">{{ __('All sales registers and terminal counters deduct from a single central master inventory pool.') }}</div>
+                        </div>
+                        <span class="cfg-card-tag">{{ __('Centralized Operations') }}</span>
+                    </div>
+
+                    <!-- Option 2: Branch Isolated -->
+                    <div class="cfg-card {{ get_setting('inv_details') == 'branch' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_details', 'branch')">
+                        <div class="cfg-card-top">
+                            <div class="cfg-card-icon-box">
+                                <i class="feather icon-git-branch"></i>
+                            </div>
+                            <div class="cfg-radio-check"></div>
+                        </div>
+                        <div>
+                            <div class="cfg-card-title">{{ __('Branch-Wise Isolated Stock') }}</div>
+                            <div class="cfg-card-desc">{{ __('Each outlet branch manages its own dedicated stock quantities with transfer requisition requirements.') }}</div>
+                        </div>
+                        <span class="cfg-card-tag">{{ __('Independent Outlets') }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 5 & 6: TAX & QR CODE DUAL CARDS -->
+            <div class="row">
+                <!-- VAT / Tax Card -->
+                <div class="col-12 col-md-6 mb-3">
+                    <div class="cfg-block h-100 mb-0">
+                        <div class="cfg-block-header">
+                            <h6 class="cfg-block-title">
+                                <i class="feather icon-percent text-primary"></i>
+                                {{ __('5. Fiscal VAT / Tax Calculation') }}
+                            </h6>
+                        </div>
+                        <input type="hidden" name="types[]" value="vat_include">
+                        <input type="hidden" name="vat_include" id="input_vat_include" value="{{ is_vat_enabled() ? 'yes' : 'no' }}">
+                        <div class="cfg-options-group cfg-grid-2">
+                            <div class="cfg-card {{ !is_vat_enabled() ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'vat_include', 'no')">
+                                <div class="cfg-card-top">
+                                    <div class="cfg-card-icon-box">
+                                        <i class="feather icon-slash"></i>
+                                    </div>
+                                    <div class="cfg-radio-check"></div>
+                                </div>
+                                <div>
+                                    <div class="cfg-card-title">{{ __('Hide / Exclude VAT') }}</div>
+                                    <div class="cfg-card-desc">{{ __('Clean prices without fiscal tax.') }}</div>
+                                </div>
+                                <span class="cfg-card-tag">{{ __('Standard Retail') }}</span>
+                            </div>
+                            <div class="cfg-card {{ is_vat_enabled() ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'vat_include', 'yes')">
+                                <div class="cfg-card-top">
+                                    <div class="cfg-card-icon-box">
+                                        <i class="feather icon-check-circle"></i>
+                                    </div>
+                                    <div class="cfg-radio-check"></div>
+                                </div>
+                                <div>
+                                    <div class="cfg-card-title">{{ __('Show / Apply VAT') }}</div>
+                                    <div class="cfg-card-desc">{{ __('Itemized fiscal tax breakdown.') }}</div>
+                                </div>
+                                <span class="cfg-card-tag">{{ __('Tax Compliant') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QR Code Card -->
+                <div class="col-12 col-md-6 mb-3">
+                    <div class="cfg-block h-100 mb-0">
+                        <div class="cfg-block-header">
+                            <h6 class="cfg-block-title">
+                                <i class="feather icon-maximize text-primary"></i>
+                                {{ __('6. Public QR Code E-Receipt') }}
+                            </h6>
+                        </div>
+                        <input type="hidden" name="types[]" value="inv_qr_code">
+                        <input type="hidden" name="inv_qr_code" id="input_inv_qr_code" value="{{ get_setting('inv_qr_code', 'yes') }}">
+                        <div class="cfg-options-group cfg-grid-2">
+                            <div class="cfg-card {{ get_setting('inv_qr_code', 'yes') == 'yes' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_qr_code', 'yes')">
+                                <div class="cfg-card-top">
+                                    <div class="cfg-card-icon-box">
+                                        <i class="feather icon-check"></i>
+                                    </div>
+                                    <div class="cfg-radio-check"></div>
+                                </div>
+                                <div>
+                                    <div class="cfg-card-title">{{ __('Print QR Code') }}</div>
+                                    <div class="cfg-card-desc">{{ __('Customers can scan to verify receipt online.') }}</div>
+                                </div>
+                                <span class="cfg-card-tag">{{ __('Smart POS Feature') }}</span>
+                            </div>
+                            <div class="cfg-card {{ get_setting('inv_qr_code', 'yes') == 'no' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_qr_code', 'no')">
+                                <div class="cfg-card-top">
+                                    <div class="cfg-card-icon-box">
+                                        <i class="feather icon-x-circle"></i>
+                                    </div>
+                                    <div class="cfg-radio-check"></div>
+                                </div>
+                                <div>
+                                    <div class="cfg-card-title">{{ __('Hide QR Code') }}</div>
+                                    <div class="cfg-card-desc">{{ __('Disables digital verification QR.') }}</div>
+                                </div>
+                                <span class="cfg-card-tag">{{ __('Minimal Print') }}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+
         </div>
 
         <!-- TAB 3: COURIER & FRAUD APIS -->
@@ -715,6 +1132,18 @@ body.dark-theme .gen-save-bar {
                 $('#image_logo').attr('src', e.target.result);
             };
             reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function selectConfigCard(cardElement, inputName, val) {
+        const parent = cardElement.closest('.cfg-options-group');
+        if (parent) {
+            parent.querySelectorAll('.cfg-card').forEach(c => c.classList.remove('is-active'));
+            cardElement.classList.add('is-active');
+        }
+        const targetInput = document.getElementById('input_' + inputName);
+        if (targetInput) {
+            targetInput.value = val;
         }
     }
 
