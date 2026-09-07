@@ -725,32 +725,53 @@
     }
 
     /* =========================================================
-       GLOBAL ACTION BUTTONS: DEEP BURNT ORANGE THEME
+       GLOBAL ACTION BUTTONS & TOP BREADCRUMB BUTTONS: DARK ORANGE THEME
        ========================================================= */
+    .add_list_btn,
     .add_list_btn:not(.add_list_btn_reset),
+    a.add_list_btn,
+    button.add_list_btn,
+    .breadcrumb-action-area .btn,
+    .breadcrumb-action-area a,
+    .breadcrumb-action-area button,
     .btn-primary:not(.btn-light):not(.btn-outline-primary),
     .btn-brand,
     .btn-stock,
-    .btn-orange-theme {
+    .btn-orange-theme,
+    .btn-print,
+    .btn-print-theme,
+    a[onclick*="window.print"],
+    button[onclick*="window.print"] {
         background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
         background-color: #872c00 !important;
+        border: 1px solid #872c00 !important;
         border-color: #872c00 !important;
         color: #ffffff !important;
         font-weight: 700 !important;
         box-shadow: 0 2px 6px rgba(135, 44, 0, 0.25) !important;
     }
-    .add_list_btn:not(.add_list_btn_reset):hover,
+    .add_list_btn:hover,
+    a.add_list_btn:hover,
+    button.add_list_btn:hover,
+    .breadcrumb-action-area .btn:hover,
+    .breadcrumb-action-area a:hover,
+    .breadcrumb-action-area button:hover,
     .btn-primary:not(.btn-light):not(.btn-outline-primary):hover,
     .btn-brand:hover,
     .btn-stock:hover,
-    .btn-orange-theme:hover {
+    .btn-orange-theme:hover,
+    .btn-print:hover,
+    .btn-print-theme:hover,
+    a[onclick*="window.print"]:hover,
+    button[onclick*="window.print"]:hover {
         background: #6f2200 !important;
         background-color: #6f2200 !important;
         border-color: #6f2200 !important;
         color: #ffffff !important;
     }
     .btn-primary:focus,
-    .add_list_btn:focus {
+    .add_list_btn:focus,
+    .breadcrumb-action-area .btn:focus {
         border-color: #872c00 !important;
         box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.25) !important;
     }
