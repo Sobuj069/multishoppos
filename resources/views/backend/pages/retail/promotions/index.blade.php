@@ -106,14 +106,13 @@
                     </div>
 
                     <div class="col-lg-8 col-md-7 col-12 mb-3">
-                        <div class="d-flex align-items-center gap-1">
-                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1 font-weight-bold" style="height: 38px;">
-                                <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                            </button>
-                            <a href="{{ route('retail.promotions.index') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">
+                        <div class="d-flex align-items-center justify-content-end gap-2">
+                            @if(request()->filled('type') && request('type') != 'all')
+                            <a href="{{ route('retail.promotions.index') }}" class="btn btn-light border btn-sm font-weight-bold" style="height: 38px; display:inline-flex; align-items:center; justify-content:center; padding: 0 16px;">
                                 <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
                             </a>
-                            <button type="button" class="btn btn-success btn-sm flex-grow-1 font-weight-bold" style="height: 38px;" data-toggle="modal" data-target="#createPromoModal">
+                            @endif
+                            <button type="button" class="btn btn-success btn-sm font-weight-bold" style="height: 38px; display:inline-flex; align-items:center; justify-content:center; padding: 0 18px;" data-toggle="modal" data-target="#createPromoModal">
                                 <i class="feather icon-plus mr-1"></i> {{ __('New Promotion') }}
                             </button>
                         </div>
