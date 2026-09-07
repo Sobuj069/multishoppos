@@ -34,7 +34,7 @@
                                 </select>
                             </div>
                             <div class="col-md-3 mb-2">
-                                <button type="submit" class="btn add_list_btn mr-1"><i class="fa fa-filter mr-1"></i> {{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('warranty.index') }}" class="btn add_list_btn_reset"><i class="feather icon-refresh-cw"></i></a>
                             </div>
                         </div>

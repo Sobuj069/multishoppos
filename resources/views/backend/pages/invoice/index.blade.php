@@ -192,7 +192,7 @@
                             </div>
                             @endif
                             <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-2 d-flex align-items-center">
-                                <button type="submit" class="btn add_list_btn mr-1">{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('invoice.index') }}" class="btn add_list_btn_reset mr-1">{{ __('Reset') }}</a>
                                 <a href="" class="btn add_list_btn ml-auto" onclick="window.print()">{{ __('Print') }}</a>
                             </div>

@@ -21,9 +21,7 @@
                             </select>
                         </div>
                         <div class="col-md-4 mt-4 text-md-right">
-                            <button type="submit" class="btn add_list_btn px-4">
-                                <i class="feather icon-filter mr-2"></i>{{ __('Filter') }}
-                            </button>
+                            
                         </div>
                     </form>
                 </div>

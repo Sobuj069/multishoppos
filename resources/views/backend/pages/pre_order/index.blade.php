@@ -76,7 +76,7 @@
                     </div>
                     <div class="row mt-2 h-hide">
                         <div class="col-md-12">
-                            <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                            
                             <a href="{{ route('pre-orders.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                         </div>
                     </div>

@@ -31,7 +31,7 @@
         border-collapse: collapse !important;
     }
 
-    /* Table Headers */
+    /* Table Headers - Deep Warm Burnt Orange (matching Sidebar Theme) */
     table.table thead th,
     .table-bordered thead th,
     .table-bordered th,
@@ -41,19 +41,20 @@
     .purchase-table thead th,
     table.dataTable thead th,
     .dataTable-table thead th,
+    .report-table thead th,
     .header_bg,
     .header_bg th,
     .header_style_left,
     .table_header_style_left,
     .header_style_right {
-        background: #0f172a !important;
-        background-color: #0f172a !important;
+        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+        background-color: #872c00 !important;
         color: #ffffff !important;
         font-weight: 800 !important;
         font-size: 12px !important;
         text-transform: uppercase !important;
         letter-spacing: 0.5px !important;
-        border: 1px solid #334155 !important;
+        border: 1px solid #6f2200 !important;
         padding: 10px 8px !important;
         vertical-align: middle !important;
         text-align: center;
@@ -76,29 +77,33 @@
         vertical-align: middle !important;
         padding: 8px 8px !important;
         font-size: 13px !important;
-        color: #0f172a !important;
+        color: #1e293b !important;
         font-weight: 600 !important;
     }
 
-    /* Table Footer (tfoot) - Ultra Visibility and High Contrast Total Row */
+    /* Table Footer (tfoot) - Deep Rich Dark Orange Total Row */
     table tfoot,
     table.dataTable tfoot,
     .table-bordered tfoot,
     .table tfoot,
     .tfoot_style,
-    .footer_style {
-        background: #0f172a !important;
-        background-color: #0f172a !important;
-        border-top: 2px solid #334155 !important;
+    .footer_style,
+    tfoot.header_bg,
+    tfoot .header_bg {
+        background: linear-gradient(135deg, #6f2200 0%, #561900 100%) !important;
+        background-color: #6f2200 !important;
+        border-top: 2px solid #561900 !important;
+        border-bottom: 2px solid #561900 !important;
     }
 
     table tfoot tr,
     table.dataTable tfoot tr,
     .table-bordered tfoot tr,
     .table tfoot tr,
-    .table-footer-row {
-        background: #0f172a !important;
-        background-color: #0f172a !important;
+    .table-footer-row,
+    tfoot tr.header_bg {
+        background: linear-gradient(135deg, #6f2200 0%, #561900 100%) !important;
+        background-color: #6f2200 !important;
     }
 
     table tfoot td,
@@ -110,13 +115,15 @@
     .table tfoot td,
     .table tfoot th,
     .table-footer-row td,
-    .table-footer-row th {
-        background: #0f172a !important;
-        background-color: #0f172a !important;
+    .table-footer-row th,
+    tfoot tr.header_bg td,
+    tfoot tr.header_bg th {
+        background: #6f2200 !important;
+        background-color: #6f2200 !important;
         color: #ffffff !important;
         font-size: 13.5px !important;
         font-weight: 800 !important;
-        border: 1px solid #334155 !important;
+        border: 1px solid #561900 !important;
         vertical-align: middle !important;
         padding: 10px 8px !important;
     }
@@ -129,8 +136,9 @@
     .table-bordered tfoot th strong,
     .table tfoot td strong,
     .table tfoot th strong,
+    tfoot tr.header_bg td strong,
     .total-val {
-        color: #34d399 !important; /* High-Visibility Vivid Emerald for totals */
+        color: #fef08a !important; /* Glowing Golden Yellow for crisp readability on dark orange */
         font-weight: 800 !important;
         font-size: 14.5px !important;
     }
@@ -147,7 +155,7 @@
     table tfoot td .text-warning,
     table.dataTable tfoot td .text-warning,
     table tfoot td.text-warning {
-        color: #fbbf24 !important; /* Amber for Due amounts */
+        color: #fde047 !important; /* Bright Yellow for Due amounts on dark orange */
     }
 
     /* Dark Theme Table Overrides */
@@ -717,6 +725,37 @@
     }
 
     /* =========================================================
+       GLOBAL ACTION BUTTONS: DEEP BURNT ORANGE THEME
+       ========================================================= */
+    .add_list_btn:not(.add_list_btn_reset),
+    .btn-primary:not(.btn-light):not(.btn-outline-primary),
+    .btn-brand,
+    .btn-stock,
+    .btn-orange-theme {
+        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+        background-color: #872c00 !important;
+        border-color: #872c00 !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        box-shadow: 0 2px 6px rgba(135, 44, 0, 0.25) !important;
+    }
+    .add_list_btn:not(.add_list_btn_reset):hover,
+    .btn-primary:not(.btn-light):not(.btn-outline-primary):hover,
+    .btn-brand:hover,
+    .btn-stock:hover,
+    .btn-orange-theme:hover {
+        background: #6f2200 !important;
+        background-color: #6f2200 !important;
+        border-color: #6f2200 !important;
+        color: #ffffff !important;
+    }
+    .btn-primary:focus,
+    .add_list_btn:focus {
+        border-color: #872c00 !important;
+        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.25) !important;
+    }
+
+    /* =========================================================
        GLOBAL AUTO-FILTER: HIDE ALL MANUAL "FILTER" BUTTONS
        ========================================================= */
     form[method="GET"] button[type="submit"]:not(.keep-btn):not([data-toggle="modal"]):not([data-target]),
@@ -725,13 +764,23 @@
     form[method="get"] input[type="submit"]:not(.keep-btn),
     form[method="GET"] .add_list_btn[type="submit"]:not(.keep-btn),
     form[method="get"] .add_list_btn[type="submit"]:not(.keep-btn),
+    form[method="GET"] .btn-filter-action,
+    form[method="get"] .btn-filter-action,
     .report-filter-card button[type="submit"]:not([data-toggle="modal"]):not([data-target]):not(.keep-btn),
     .filter-card button[type="submit"]:not([data-toggle="modal"]):not([data-target]):not(.keep-btn),
     .pos-modern-card form[method="GET"] button[type="submit"]:not([data-toggle="modal"]):not([data-target]),
     .pos-modern-card form[method="get"] button[type="submit"]:not([data-toggle="modal"]):not([data-target]),
     .btn-filter-action,
     .btn-filter-submit,
-    .filter-submit-btn {
+    .filter-submit-btn,
+    .btn-filter,
+    .btn_filter {
         display: none !important;
+        visibility: hidden !important;
+        width: 0 !important;
+        height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
     }
 </style>

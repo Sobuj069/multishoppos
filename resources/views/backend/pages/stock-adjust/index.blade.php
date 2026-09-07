@@ -47,7 +47,7 @@
                                 <input type="date" name="endDate" class="form-control" value="{{ $endDate ?? '' }}">
                             </div>
                             <div class="col-md-2 mt-1">
-                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('stock-adjust.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                             </div>
                         </div>

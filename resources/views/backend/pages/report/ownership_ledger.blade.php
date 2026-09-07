@@ -78,9 +78,7 @@
                             <label class="d-none d-md-block">&nbsp;</label>
                             <div class="d-flex flex-wrap justify-content-between align-items-center">
                                 <div class="mb-2 mb-sm-0">
-                                    <button class="btn add_list_btn" type="submit" style="padding-top: 8px !important; padding-bottom: 8px !important;">
-                                        <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                                    </button>
+                                    
                                     <a href="{{ route('ownership.index') }}" class="btn add_list_btn_reset ml-1" style="padding-top: 8px !important; padding-bottom: 8px !important;">{{ __('Reset') }}</a>
                                 </div>
                                 <div class="mb-2 mb-sm-0">

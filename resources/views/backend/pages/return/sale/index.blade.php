@@ -154,9 +154,7 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between mt-2">
                         <div class="d-flex align-items-center gap-2">
-                            <button class="btn btn-filter-action" type="submit">
-                                <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                            </button>
+                            
                             <a href="{{ route('return.sale') }}" class="btn btn-reset-action ml-2">{{ __('Reset') }}</a>
                         </div>
                         <a href="javascript:void(0)" class="btn btn-print-action" onclick="window.print()">

@@ -162,9 +162,7 @@
                             <input type="date" name="start_date" value="{{ $sdate }}" class="form-control form-control-sm font-weight-bold" style="width: 140px;">
                             <span class="text-muted font-weight-bold">-</span>
                             <input type="date" name="end_date" value="{{ $edate }}" class="form-control form-control-sm font-weight-bold" style="width: 140px;">
-                            <button type="submit" class="btn btn-primary btn-sm font-weight-bold px-3">
-                                <i class="feather icon-filter mr-1"></i> {{ __('Filter') }}
-                            </button>
+                            
                         </div>
 
                         {{-- Print & Export Actions --}}

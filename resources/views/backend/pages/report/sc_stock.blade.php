@@ -188,9 +188,7 @@
                             </div>
                             <div class="col-md-4 col-12 mb-3">
                                 <div class="d-flex align-items-center" style="gap: 5px;">
-                                    <button type="submit" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
-                                        <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                                    </button>
+                                    
                                     <a href="{{ route('report.stock') }}" class="btn add_list_btn_reset flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
                                         <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
                                     </a>
@@ -256,8 +254,8 @@
                                 </div>
                             </div>
 
-                            <!-- Purple Divider -->
-                            <div class="kpi-divider d-none d-xl-block" style="width: 4px; height: 45px; background-color: #7c3aed; border-radius: 2px; margin: 0 5px;"></div>
+                            <!-- Brand Orange Divider -->
+                            <div class="kpi-divider d-none d-xl-block" style="width: 4px; height: 45px; background-color: #872c00; border-radius: 2px; margin: 0 5px;"></div>
 
                             <!-- Total Qty -->
                             <div class="kpi-item text-center" style="min-width: 100px;">

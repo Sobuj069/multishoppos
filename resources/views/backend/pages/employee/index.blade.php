@@ -46,9 +46,7 @@
                                 <label>&nbsp;</label>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <button type="submit" class="btn add_list_btn" style="padding-top: 8px !important; padding-bottom: 8px !important;">
-                                            <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                                        </button>
+                                        
                                         <a href="{{ route('employee.index') }}" class="btn add_list_btn_reset ml-1" style="padding-top: 8px !important; padding-bottom: 8px !important;">
                                             {{ __('Reset') }}
                                         </a>

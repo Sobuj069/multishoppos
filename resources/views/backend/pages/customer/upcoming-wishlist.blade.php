@@ -110,7 +110,7 @@
                                 <input type="date" name="end_date" id="end_date" value="{{ $endDate->format('Y-m-d') }}" class="form-control filter-input">
                             </div>
                             <div class="col-lg-3 col-md-12 mb-2 d-flex gap-2">
-                                <button type="submit" class="btn btn-filter flex-fill"><i class="fa fa-filter mr-1"></i>{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('customer.upcoming-wishlist') }}" class="btn btn-reset flex-fill">{{ __('Reset') }}</a>
                             </div>
                         </div>

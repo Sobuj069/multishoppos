@@ -335,9 +335,7 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <button type="submit" class="btn btn-primary btn-sm px-3 shadow-sm font-weight-bold">
-                        <i class="fa fa-filter mr-1"></i> {{ __('Filter') }}
-                    </button>
+                    
                     <a href="{{ route('report.daily') }}" class="btn btn-light btn-sm px-3 border font-weight-bold">
                         <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
                     </a>

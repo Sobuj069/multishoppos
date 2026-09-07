@@ -57,7 +57,7 @@
                                 </select>
                             </div>
                             <div class="col-md-3 mt-3">
-                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('service.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                             </div>
                             <div class="col-md-3 mt-3 text-right">

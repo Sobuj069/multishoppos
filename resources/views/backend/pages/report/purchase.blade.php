@@ -206,9 +206,7 @@
 
                     <div class="col-lg-2 col-md-6 col-12 mb-3">
                         <div class="d-flex align-items-center gap-1">
-                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1 font-weight-bold" style="height: 38px;">
-                                <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                            </button>
+                            
                             <a href="{{ route('report.purchase') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">
                                 <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
                             </a>

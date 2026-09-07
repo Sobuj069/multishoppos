@@ -36,7 +36,7 @@
                                 </select>
                             </div>
                             <div class="form-group col-md-3">
-                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('payroll.salary-sheet.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                             </div>
                         </div>

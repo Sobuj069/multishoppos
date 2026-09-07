@@ -46,9 +46,7 @@
                     </div>
                     <div class="form-row mt-2">
                         <div class="form-group col-12">
-                            <button class="btn add_list_btn" type="submit">
-                                <i class="fa fa-sliders"></i> {{ __('Filter') }}
-                            </button>
+                            
                             <a href="{{ route('report.service') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                             <a href="" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>
                         </div>

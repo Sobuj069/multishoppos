@@ -23,7 +23,7 @@
                                     placeholder="{{ __('Scan Barcode / Search Rack / Shelf') }}" value="{{ request('barcode') ?? request('search') }}">
                             </div>
                             <div class="col-md-3">
-                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('rack.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                             </div>
                         </div>

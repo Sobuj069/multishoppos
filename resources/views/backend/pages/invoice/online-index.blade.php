@@ -214,7 +214,7 @@
                         <div class="row h-hide mb-3" style="margin-top: 5px !important;">
                             <div class="col-md-12 d-flex flex-wrap align-items-center justify-content-between">
                                 <div class="d-flex flex-wrap gap-2 mb-1">
-                                    <button type="submit" class="btn add_list_btn mr-1">{{ __('Filter') }}</button>
+                                    
                                     <a href="{{ route('invoice.online.sale') }}" class="btn add_list_btn_reset mr-1">{{ __('Reset') }}</a>
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center mb-1">

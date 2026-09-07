@@ -150,9 +150,7 @@
                         </div>
                         @endif
                         <div class="col-md-3 col-6 d-flex gap-2">
-                            <button type="submit" class="btn btn-primary btn-sm flex-fill font-weight-bold">
-                                <i class="feather icon-filter mr-1"></i> {{ __('Filter') }}
-                            </button>
+                            
                             <a href="{{ route('financial.chart-of-accounts') }}" class="btn btn-light btn-sm flex-fill font-weight-bold">
                                 <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
                             </a>

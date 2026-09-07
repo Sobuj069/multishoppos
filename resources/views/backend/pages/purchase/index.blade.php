@@ -153,7 +153,7 @@
                         <div class="row mt-4 h-hide">
                             <div class="col-md-12 flex flex-wrap items-center justify-between gap-3">
                                 <div class="flex flex-wrap gap-2">
-                                    <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                    
                                     <a href="{{ route('purchase.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                                 </div>
                                 <div class="flex flex-wrap gap-2">

@@ -69,7 +69,7 @@
                                 </select>
                             </div>
                             <div class="col-md-3 mt-3">
-                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('usedProduct.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                                 <a href="" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>
                             </div>

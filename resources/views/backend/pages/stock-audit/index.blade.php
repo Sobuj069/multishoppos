@@ -112,9 +112,7 @@
                 </div>
 
                 <div class="col-md-3 col-sm-6 d-flex align-items-center gap-2">
-                    <button type="submit" class="btn btn-sm btn-dark font-weight-bold px-3 py-1 flex-grow-1" style="border-radius: 6px; height: 32px; background: #0f172a;">
-                        <i class="feather icon-filter mr-1"></i> {{ __('Filter') }}
-                    </button>
+                    
                     <a href="{{ route('stock-audit.index') }}" class="btn btn-sm btn-outline-secondary font-weight-bold px-3 py-1" style="border-radius: 6px; height: 32px;">
                         {{ __('Reset') }}
                     </a>

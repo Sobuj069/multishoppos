@@ -236,13 +236,14 @@ body.dark-theme .card_style {
 
 /* Primary Action Buttons */
 .add_list_btn {
-    background-color: #7c3aed !important;
-    border-color: #7c3aed !important;
+    background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+    background-color: #872c00 !important;
+    border-color: #872c00 !important;
     color: #ffffff !important;
 }
 .add_list_btn:hover {
-    background-color: #6d28d9 !important;
-    border-color: #6d28d9 !important;
+    background-color: #6f2200 !important;
+    border-color: #6f2200 !important;
     color: #ffffff !important;
 }
 

@@ -72,7 +72,7 @@
                         <div class="row mt-3 h-hide">
                             <div class="col-md-12 col-12 d-flex justify-content-center">
                                 <a href="{{ route('report.stock') }}" class="btn btn-md mx-1 text-light add_list_btn_reset" id="">Reset</a>
-                                <button type="submit" class="btn btn-md add_list_btn mx-1">Filter</button>
+                                
                             </div>
                         </div>
                     </form>

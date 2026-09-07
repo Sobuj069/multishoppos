@@ -93,7 +93,7 @@
                                 </div>
                             @endif
                             <div class="col-md-2 mt-1">
-                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('product.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                                 <a href="" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>
                             </div>

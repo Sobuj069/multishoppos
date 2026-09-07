@@ -62,16 +62,16 @@
             }, 100);
         }
 
-        // Function to hide all manual Filter buttons in GET forms
+        // Function to hide/remove all manual Filter buttons in GET forms
         function hideAllFilterButtons() {
             $('form').each(function () {
                 var $f = $(this);
                 var method = ($f.attr('method') || 'GET').toUpperCase();
                 if (method === 'GET' && !$f.closest('.modal').length && !$f.hasClass('keep-filter-btn')) {
-                    $f.find('button[type="submit"], input[type="submit"], .btn-filter-action, .add_list_btn:not(.add_list_btn_reset)').each(function () {
+                    $f.find('button[type="submit"], input[type="submit"], .btn-filter-action, .btn-filter, .filter-submit-btn, .add_list_btn:not(.add_list_btn_reset)').each(function () {
                         var $btn = $(this);
                         if (!$btn.attr('data-toggle') && !$btn.attr('data-target') && !$btn.hasClass('add_list_btn_reset') && !$btn.hasClass('btn-reset') && !$btn.hasClass('keep-btn')) {
-                            $btn.hide().addClass('d-none');
+                            $btn.remove();
                         }
                     });
                 }

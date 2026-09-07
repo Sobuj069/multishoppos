@@ -54,7 +54,7 @@
                             </div>
                             <div class="col-md-3 mt-2">
                                 <div class="col-md-12 col-12">
-                                    <button type="submit" class="btn add_list_btn" style="margin-left: -10px">{{ __('Filter') }}</button>
+                                    
                                     <a href="{{ route('expense.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                                     <a href="" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>
                                 </div>

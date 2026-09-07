@@ -87,9 +87,7 @@
                             </select>
                         </div>
                         <div class="form-group col-md-1 text-right">
-                            <button class="btn add_list_btn btn-block" type="submit" style="height: 38px !important;">
-                                <i class="fa fa-sliders"></i>
-                            </button>
+                            
                         </div>
                     </div>
                 </form>

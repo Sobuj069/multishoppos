@@ -65,9 +65,7 @@
                             </div>
                             <div class="col-md-4 col-12 mb-3">
                                 <div class="d-flex align-items-center" style="gap: 5px;">
-                                    <button type="submit" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
-                                        <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                                    </button>
+                                    
                                     <a href="{{ route('report.low.stock') }}" class="btn add_list_btn_reset flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
                                         <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
                                     </a>

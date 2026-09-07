@@ -34,7 +34,7 @@
                             <input type="date" class="form-control" name="end_date" value="{{ request('end_date') }}" />
                         </div>
                         <div class="col-md-3 col-12 mt-3 d-flex align-items-end">
-                            <button type="submit" class="btn add_list_btn w-100">{{ __('Filter') }}</button>
+                            
                         </div>
                     </div>
                 </form>

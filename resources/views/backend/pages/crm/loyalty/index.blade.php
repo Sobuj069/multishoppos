@@ -93,13 +93,12 @@
                     </div>
 
                     <div class="col-lg-6 col-md-4 col-12 mb-3">
-                        <div class="d-flex align-items-center gap-1">
-                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1 font-weight-bold" style="height: 38px;">
-                                <i class="fa fa-sliders mr-1"></i> {{ __('Search') }}
-                            </button>
-                            <a href="{{ route('crm.loyalty.index') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">
+                        <div class="d-flex align-items-center justify-content-end gap-1">
+                            @if(request()->filled('search'))
+                            <a href="{{ route('crm.loyalty.index') }}" class="btn btn-light border btn-sm font-weight-bold" style="height: 38px; display:inline-flex; align-items:center; justify-content:center; padding: 0 16px;">
                                 <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
                             </a>
+                            @endif
                         </div>
                     </div>
                 </div>

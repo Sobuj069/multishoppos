@@ -136,9 +136,7 @@
 
                     <div class="col-lg-6 col-md-4 col-12 mb-3">
                         <div class="d-flex align-items-center gap-1">
-                            <button type="submit" class="btn btn-primary btn-sm flex-grow-1 font-weight-bold" style="height: 38px;">
-                                <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                            </button>
+                            
                             <button type="button" class="btn btn-success btn-sm flex-grow-1 font-weight-bold" style="height: 38px;" data-toggle="modal" data-target="#setTargetModal">
                                 <i class="feather icon-plus mr-1"></i> {{ __('Set Rep Target') }}
                             </button>

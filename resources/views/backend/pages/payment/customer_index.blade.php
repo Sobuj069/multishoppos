@@ -38,9 +38,7 @@
                             <label>&nbsp;</label>
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <button class="btn add_list_btn" style="padding-top: 6px !important; padding-bottom: 6px !important;" type="submit">
-                                        <i class="fa fa-sliders mr-1"></i> {{ __('Filter') }}
-                                    </button>
+                                    
                                     <a href="{{ route('payment.pay-customer') }}" class="btn cancel_btn ml-1" style="padding-top: 6px !important; padding-bottom: 6px !important;">{{ __('Reset') }}</a>
                                 </div>
                                 <div>

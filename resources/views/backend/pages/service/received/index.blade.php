@@ -51,7 +51,7 @@
                                 <input type="date" class="form-control" name="end_date" title="{{ __('End Date') }}" value="{{ request('end_date') }}" />
                             </div>
                             <div class="col-md-4 mt-3">
-                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('service-receive.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                             </div>
                         </div>

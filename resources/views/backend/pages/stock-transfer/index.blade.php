@@ -68,7 +68,7 @@
                         </div>
                         <div class="row mt-3 h-hide d-flex justify-content-between">
                             <div class="col-md-12">
-                                <button type="submit" class="btn add_list_btn">{{ __('Filter') }}</button>
+                                
                                 <a href="{{ route('transfer.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                                 <a href="" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>
                             </div>
