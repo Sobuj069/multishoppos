@@ -34,7 +34,6 @@
     <link rel="stylesheet" href="{{ asset('backend') }}/css/all.min.css">
     <link href="{{ asset('backend') }}/plugins/slick/slick-theme.css" rel="stylesheet">
     <link href="{{ asset('backend') }}/plugins/select2/select2.css" rel="stylesheet">
-    @include('backend.layouts.includes.critical-styles')
     <link href="{{ asset('backend') }}/css/bootstrap.min.css" rel="stylesheet" type="text/css">
     <link href="{{ asset('backend') }}/css/bootstrap-fileupload.css" rel="stylesheet" type="text/css">
     <link href="{{ asset('backend') }}/css/icons.css" rel="stylesheet" type="text/css">
@@ -56,6 +55,7 @@
     <!-- End script -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('css')
+    @include('backend.layouts.includes.critical-styles')
 </head>
 
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300 {{ Route::currentRouteName() == 'dashboard' ? 'dashboard-page' : '' }}">

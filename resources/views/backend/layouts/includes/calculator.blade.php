@@ -73,15 +73,15 @@
 .calc-op   { background: #2d2d2d; color: rgba(255,255,255,0.9); font-size: 16px; }
 .calc-op:hover { background: #3c3c3c; }
 
-/* Equals button — pink/purple like Win11 */
+/* Equals button — dark orange theme */
 .calc-equal {
-    background: #8b5cf6 !important;
+    background: #872c00 !important;
     color: #fff !important;
     font-size: 18px;
     font-weight: 400;
 }
-.calc-equal:hover  { background: #7c3aed !important; }
-.calc-equal:active { background: #6d28d9 !important; }
+.calc-equal:hover  { background: #6f2200 !important; }
+.calc-equal:active { background: #561900 !important; }
 
 /* Light mode overrides */
 body:not(.dark-theme) #calc-card {

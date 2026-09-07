@@ -95,14 +95,15 @@ body.dark-theme .table-responsive {
 .table thead td,
 .header_bg th,
 .header_bg td {
-    background-color: #f8fafc !important;
-    color: #475569 !important;
+    background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+    background-color: #872c00 !important;
+    color: #ffffff !important;
     font-size: 0.76rem !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.5px !important;
-    border-bottom: 2px solid #cbd5e1 !important;
-    border-top: none !important;
+    border: 1.5px solid #561900 !important;
+    border-bottom: 2px solid #561900 !important;
 }
 
 .table-striped tbody tr:nth-of-type(odd) {
@@ -132,9 +133,10 @@ body.dark-theme .table td {
 body.dark-theme .table thead th,
 body.dark-theme .table thead td,
 body.dark-theme .header_bg th {
-    background-color: #0f172a !important;
-    border-bottom: 2px solid #334155 !important;
-    color: #94a3b8 !important;
+    background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+    background-color: #872c00 !important;
+    border-bottom: 2px solid #561900 !important;
+    color: #ffffff !important;
 }
 
 body.dark-theme .table-striped tbody tr:nth-of-type(odd) {
@@ -231,7 +233,7 @@ body.dark-theme .card_style {
 
 .btn:focus, .btn:active {
     outline: none !important;
-    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25) !important;
+    box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.25) !important;
 }
 
 /* Primary Action Buttons */
@@ -396,9 +398,9 @@ body.dark-theme .card_style {
 
 /* Dark Theme Tinted Buttons */
 body.dark-theme .btn-primary-rgba {
-    background-color: rgba(139, 92, 246, 0.15) !important;
-    border-color: rgba(139, 92, 246, 0.3) !important;
-    color: #a78bfa !important;
+    background-color: rgba(234, 88, 12, 0.15) !important;
+    border-color: rgba(234, 88, 12, 0.3) !important;
+    color: #fdba74 !important;
 }
 body.dark-theme .btn-success-rgba {
     background-color: rgba(16, 185, 129, 0.15) !important;
@@ -442,9 +444,9 @@ body.dark-theme .btn-info-rgba {
 }
 
 .badge-primary {
-    background-color: #f5f3ff !important;
-    color: #6d28d9 !important;
-    border-color: #ddd6fe !important;
+    background-color: #fff7ed !important;
+    color: #9a3412 !important;
+    border-color: #fed7aa !important;
 }
 
 .badge-success {

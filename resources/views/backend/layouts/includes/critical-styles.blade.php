@@ -32,22 +32,34 @@
         border-collapse: collapse !important;
     }
 
-    /* Table Headers - Deep Warm Burnt Orange with crisp column dividers */
+    /* Table Headers - Deep Warm Burnt Orange with crisp column dividers & pure white text */
+    table thead th,
+    table thead td,
     table.table thead th,
+    table.table thead td,
+    .table thead th,
+    .table thead td,
     .table-bordered thead th,
+    .table-bordered thead td,
     .table-bordered th,
     .pos-table thead th,
     .return-table thead th,
     .modern-table thead th,
     .purchase-table thead th,
     table.dataTable thead th,
+    table.dataTable thead td,
     .dataTable-table thead th,
     .report-table thead th,
     .header_bg,
     .header_bg th,
+    .header_bg td,
+    tr.header_bg th,
+    tr.header_bg td,
     .header_style_left,
     .table_header_style_left,
-    .header_style_right {
+    .header_style_right,
+    thead th,
+    thead td {
         background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
         background-color: #872c00 !important;
         color: #ffffff !important;
@@ -61,6 +73,18 @@
         padding: 10px 8px !important;
         vertical-align: middle !important;
         text-align: center;
+    }
+
+    /* Enforce pure white text for all text and icons inside table headers */
+    table thead th *,
+    table thead td *,
+    table.table thead th *,
+    .table thead th *,
+    .pos-table thead th *,
+    .header_bg *,
+    .header_style_left *,
+    .header_style_right * {
+        color: #ffffff !important;
     }
 
     /* Table Body Cells - High-Contrast Visible Grid Borders between ALL cells */
@@ -771,6 +795,15 @@
         font-weight: 700 !important;
         box-shadow: 0 2px 6px rgba(135, 44, 0, 0.25) !important;
     }
+    .add_list_btn *,
+    a.add_list_btn *,
+    button.add_list_btn *,
+    .breadcrumb-action-area .btn *,
+    .breadcrumb-action-area a *,
+    .breadcrumb-action-area button *,
+    .btn-primary:not(.btn-light):not(.btn-outline-primary) * {
+        color: #ffffff !important;
+    }
     .add_list_btn:hover,
     a.add_list_btn:hover,
     button.add_list_btn:hover,
@@ -784,10 +817,28 @@
     .btn-print:hover,
     .btn-print-theme:hover,
     a[onclick*="window.print"]:hover,
-    button[onclick*="window.print"]:hover {
+    button[onclick*="window.print"]:hover,
+    .breadcrumb-action-area .btn:active,
+    .breadcrumb-action-area a:active,
+    .breadcrumb-action-area button:active,
+    .breadcrumb-action-area .btn:focus,
+    .breadcrumb-action-area a:focus,
+    .breadcrumb-action-area button:focus,
+    a.add_list_btn:active,
+    button.add_list_btn:active {
         background: #6f2200 !important;
         background-color: #6f2200 !important;
         border-color: #6f2200 !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(111, 34, 0, 0.35) !important;
+    }
+    .add_list_btn:hover *,
+    a.add_list_btn:hover *,
+    button.add_list_btn:hover *,
+    .breadcrumb-action-area .btn:hover *,
+    .breadcrumb-action-area a:hover *,
+    .breadcrumb-action-area button:hover * {
         color: #ffffff !important;
     }
     .btn-primary:focus,

@@ -12,7 +12,7 @@
                         <nav class="flex overflow-x-auto custom-scrollbar pb-0.5" aria-label="Breadcrumb">
                             <ol class="flex items-center space-x-2 text-[10px] md:text-xs font-medium tracking-wide text-slate-400 dark:text-slate-500 whitespace-nowrap">
                                 <li class="hidden sm:flex items-center">
-                                    <a href="{{ route('dashboard') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+                                    <a href="{{ route('dashboard') }}" class="hover:text-[#872c00] dark:hover:text-orange-400 transition-colors flex items-center gap-1.5">
                                         <i class="feather icon-home text-xs"></i> {{ __('Home') }}
                                     </a>
                                 </li>
@@ -26,7 +26,7 @@
                                         @if (trim($title) != '')
                                             <li class="hidden sm:flex items-center space-x-2">
                                                 <span class="text-slate-300 dark:text-slate-600 font-light">/</span>
-                                                <a href="javascript:void(0);" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors hover:cursor-default">
+                                                <a href="javascript:void(0);" class="hover:text-[#872c00] dark:hover:text-orange-400 transition-colors hover:cursor-default">
                                                     {{ __(str_replace('_', ' ', $title)) }}
                                                 </a>
                                             </li>
@@ -36,7 +36,7 @@
                                 
                                 <li class="flex items-center space-x-2">
                                     <span class="sm:hidden text-slate-300 dark:text-slate-600 font-light">/</span>
-                                    <span class="text-indigo-600 dark:text-indigo-400 font-semibold">@yield('page-title')</span>
+                                    <span class="text-[#872c00] dark:text-orange-400 font-bold">@yield('page-title')</span>
                                 </li>
                             </ol>
                         </nav>

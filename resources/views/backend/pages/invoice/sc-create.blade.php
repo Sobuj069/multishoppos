@@ -3597,8 +3597,9 @@
             color: #ffffff !important;
         }
         body.dark-theme .header_bg {
-            background: #151c30 !important;
-            color: #94a3b8 !important;
+            background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+            background-color: #872c00 !important;
+            color: #ffffff !important;
         }
 
         /* 2. LIGHT THEME SPECIFIC STYLES */
@@ -3812,13 +3813,15 @@
             color: #0f172a !important;
         }
         body:not(.dark-theme) .header_bg {
-            background: #f8fafc !important;
-            color: #475569 !important;
+            background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+            background-color: #872c00 !important;
+            color: #ffffff !important;
         }
         body:not(.dark-theme) .table thead th {
-            background-color: #f8fafc !important;
-            color: #475569 !important;
-            border-bottom: 2px solid #e2e8f0 !important;
+            background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+            background-color: #872c00 !important;
+            color: #ffffff !important;
+            border-bottom: 2px solid #561900 !important;
         }
 
         /* Multiple Accounts Modal custom styles */

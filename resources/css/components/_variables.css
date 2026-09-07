@@ -61,18 +61,18 @@
     --sp-divider: #e2e8f0;
     
     /* Tables */
-    --sp-table-border: #e2e8f0;
-    --sp-table-header-bg: #f8fafc;
-    --sp-table-header-text: #475569;
+    --sp-table-border: #94a3b8;
+    --sp-table-header-bg: #872c00;
+    --sp-table-header-text: #ffffff;
     --sp-table-stripe-bg: #f8fafc;
-    --sp-table-hover-bg: #f5f3ff;
+    --sp-table-hover-bg: #fff7ed;
     
     /* Radii & Shadows */
     --sp-radius-sm: 6px;
     --sp-radius-md: 10px;
     --sp-radius-lg: 14px;
     --sp-shadow-subtle: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.02);
-    --sp-shadow-md: 0 4px 12px -1px rgba(124, 58, 237, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+    --sp-shadow-md: 0 4px 12px -1px rgba(135, 44, 0, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
 }
 
 /* Dark Theme Overrides */
@@ -89,8 +89,8 @@
     --sp-text-muted: #64748b;
     
     /* Brand & Accent Palette */
-    --sp-primary: #ea580c;
-    --sp-primary-hover: #c2410c;
+    --sp-primary: #872c00;
+    --sp-primary-hover: #6f2200;
     --sp-primary-light: rgba(234, 88, 12, 0.15);
     --sp-primary-border: rgba(234, 88, 12, 0.3);
     
@@ -125,19 +125,19 @@
     /* Form & Input Controls */
     --sp-input-bg: #0c0a1f;
     --sp-input-border: #231d4d;
-    --sp-input-focus: #8b5cf6;
-    --sp-input-focus-border: #a78bfa;
-    --sp-input-focus-ring: rgba(139, 92, 246, 0.2);
+    --sp-input-focus: #ea580c;
+    --sp-input-focus-border: #f97316;
+    --sp-input-focus-ring: rgba(234, 88, 12, 0.2);
     --sp-tab-bg: #0c0a1f;
     --sp-tab-active-bg: #130f2e;
-    --sp-btn-bg: #8b5cf6;
+    --sp-btn-bg: #872c00;
     --sp-btn-text: #ffffff;
     --sp-divider: #231d4d;
     
     /* Tables */
-    --sp-table-border: #231d4d;
-    --sp-table-header-bg: #171338;
-    --sp-table-header-text: #cbd5e1;
+    --sp-table-border: #334155;
+    --sp-table-header-bg: #872c00;
+    --sp-table-header-text: #ffffff;
     --sp-table-stripe-bg: #0f0c26;
     --sp-table-hover-bg: #1a1540;
     

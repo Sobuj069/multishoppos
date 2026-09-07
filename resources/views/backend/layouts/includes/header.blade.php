@@ -16,7 +16,7 @@
     }
     $tickerItems[] = [
         'icon' => 'fas fa-boxes-stacked',
-        'iconColor' => 'text-purple',
+        'iconColor' => 'text-warning',
         'badge' => __('Stock Level'),
         'badgeClass' => 'badge-primary',
         'text' => __('All product inventory tracked in real-time across branches'),
