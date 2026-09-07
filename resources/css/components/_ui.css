@@ -275,13 +275,16 @@ body.dark-theme .card_style {
 
 /* Standard Bootstrap Button Theme Overrides */
 .btn-primary {
-    background-color: #7c3aed !important;
-    border-color: #7c3aed !important;
+    background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+    background-color: #872c00 !important;
+    border-color: #872c00 !important;
     color: #ffffff !important;
 }
 .btn-primary:hover {
-    background-color: #6d28d9 !important;
-    border-color: #6d28d9 !important;
+    background: #6f2200 !important;
+    background-color: #6f2200 !important;
+    border-color: #6f2200 !important;
+    color: #ffffff !important;
 }
 
 .btn-success {
@@ -336,13 +339,14 @@ body.dark-theme .card_style {
 
 /* Subtle RGBA Tinted Action Buttons */
 .btn-primary-rgba {
-    background-color: #f5f3ff !important;
-    border-color: #ddd6fe !important;
-    color: #6d28d9 !important;
+    background-color: #fff7ed !important;
+    border-color: #fed7aa !important;
+    color: #9a3412 !important;
 }
 .btn-primary-rgba:hover {
-    background-color: #7c3aed !important;
-    border-color: #7c3aed !important;
+    background: #9e3602 !important;
+    background-color: #9e3602 !important;
+    border-color: #9e3602 !important;
     color: #ffffff !important;
 }
 

@@ -16,7 +16,7 @@
        SYSTEM-WIDE MODERN DESIGN SYSTEM & HIGH-CONTRAST BORDERS
        ========================================================= */
 
-    /* 1. Global Tables & DataTables - Darker High-Contrast Borders */
+    /* 1. Global Tables & DataTables - Crisp High-Contrast Grid Borders */
     table.table,
     .table-bordered,
     .table-hover,
@@ -25,13 +25,14 @@
     .return-table,
     .modern-table,
     .purchase-table,
+    .report-table,
     table.dataTable,
     .dataTable-table {
-        border: 1.5px solid #64748b !important;
+        border: 2px solid #64748b !important;
         border-collapse: collapse !important;
     }
 
-    /* Table Headers - Deep Warm Burnt Orange (matching Sidebar Theme) */
+    /* Table Headers - Deep Warm Burnt Orange with crisp column dividers */
     table.table thead th,
     .table-bordered thead th,
     .table-bordered th,
@@ -54,34 +55,53 @@
         font-size: 12px !important;
         text-transform: uppercase !important;
         letter-spacing: 0.5px !important;
-        border: 1px solid #6f2200 !important;
+        border: 1.5px solid #561900 !important;
+        border-right: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+        border-left: 1.5px solid rgba(255, 255, 255, 0.15) !important;
         padding: 10px 8px !important;
         vertical-align: middle !important;
         text-align: center;
     }
 
-    /* Table Cells */
+    /* Table Body Cells - High-Contrast Visible Grid Borders between ALL cells */
     table.table tbody td,
+    table.table tbody th,
     .table-bordered tbody td,
     .table-bordered td,
     .pos-table tbody td,
     .return-table tbody td,
     .modern-table tbody td,
     .purchase-table tbody td,
+    .report-table tbody td,
     table.dataTable tbody td,
     .dataTable-table tbody td,
     .table_data_style,
     .table_data_style_left,
     .table_data_style_right {
-        border: 1px solid #cbd5e1 !important;
+        border: 1.5px solid #94a3b8 !important;
         vertical-align: middle !important;
-        padding: 8px 8px !important;
+        padding: 9px 8px !important;
         font-size: 13px !important;
-        color: #1e293b !important;
+        color: #0f172a !important;
         font-weight: 600 !important;
     }
 
-    /* Table Footer (tfoot) - Deep Rich Dark Orange Total Row */
+    /* Clean Crisp Row Striping & Warm Amber Hover (NO PURPLE) */
+    .table-striped tbody tr:nth-of-type(odd) {
+        background-color: #f8fafc !important;
+    }
+    .table-striped tbody tr:nth-of-type(even) {
+        background-color: #ffffff !important;
+    }
+    table.table tbody tr:hover,
+    .table-hover tbody tr:hover,
+    .table-striped tbody tr:hover,
+    .table-bordered tbody tr:hover,
+    table.dataTable tbody tr:hover {
+        background-color: #fff7ed !important; /* Warm Amber Tint on Hover */
+    }
+
+    /* Table Footer (tfoot) - Deep Rich Dark Orange Total Row with Grid Dividers */
     table tfoot,
     table.dataTable tfoot,
     .table-bordered tfoot,
@@ -123,7 +143,8 @@
         color: #ffffff !important;
         font-size: 13.5px !important;
         font-weight: 800 !important;
-        border: 1px solid #561900 !important;
+        border: 1.5px solid #561900 !important;
+        border-right: 1.5px solid rgba(255, 255, 255, 0.2) !important;
         vertical-align: middle !important;
         padding: 10px 8px !important;
     }

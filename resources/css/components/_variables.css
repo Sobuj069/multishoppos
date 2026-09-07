@@ -13,11 +13,11 @@
     --sp-text-secondary: #475569;
     --sp-text-muted: #94a3b8;
     
-    /* Brand Primary (SMCloud Vibrant Purple / Violet) */
-    --sp-primary: #7c3aed;
-    --sp-primary-hover: #6d28d9;
-    --sp-primary-light: #f5f3ff;
-    --sp-primary-border: #ddd6fe;
+    /* Brand Primary (Dark Warm Burnt Orange matching Sidebar Theme) */
+    --sp-primary: #872c00;
+    --sp-primary-hover: #6f2200;
+    --sp-primary-light: #fff7ed;
+    --sp-primary-border: #fed7aa;
     
     /* Brand Accent (SMCloud Orange) */
     --sp-secondary: #ff6b00;
@@ -51,12 +51,12 @@
     /* Form & Input Controls */
     --sp-input-bg: #ffffff;
     --sp-input-border: #cbd5e1;
-    --sp-input-focus: #7c3aed;
-    --sp-input-focus-border: #8b5cf6;
-    --sp-input-focus-ring: rgba(124, 58, 237, 0.15);
+    --sp-input-focus: #872c00;
+    --sp-input-focus-border: #9a3412;
+    --sp-input-focus-ring: rgba(135, 44, 0, 0.2);
     --sp-tab-bg: #f1f5f9;
     --sp-tab-active-bg: #ffffff;
-    --sp-btn-bg: #7c3aed;
+    --sp-btn-bg: #872c00;
     --sp-btn-text: #ffffff;
     --sp-divider: #e2e8f0;
     
@@ -89,10 +89,10 @@
     --sp-text-muted: #64748b;
     
     /* Brand & Accent Palette */
-    --sp-primary: #8b5cf6;
-    --sp-primary-hover: #7c3aed;
-    --sp-primary-light: rgba(139, 92, 246, 0.15);
-    --sp-primary-border: rgba(139, 92, 246, 0.3);
+    --sp-primary: #ea580c;
+    --sp-primary-hover: #c2410c;
+    --sp-primary-light: rgba(234, 88, 12, 0.15);
+    --sp-primary-border: rgba(234, 88, 12, 0.3);
     
     --sp-secondary: #fb923c;
     --sp-secondary-hover: #f97316;

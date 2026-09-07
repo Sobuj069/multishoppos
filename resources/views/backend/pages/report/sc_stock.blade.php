@@ -7,7 +7,6 @@
 @push('css')
     <style>
         @media print {
-
             table,
             table th,
             table td {
@@ -16,108 +15,6 @@
 
             .h-hide {
                 display: none;
-            }
-        }
-
-
-        table .table_vari_bg tr {
-            background: #000ce2 !important;
-            color: rgb(255, 255, 255);
-            font-weight: 800;
-        }
-
-        th,
-        td {
-            /* border: 1px solid black; Border for table cells */
-            /* padding: 10px; */
-            /* text-align: center; */
-        }
-    </style>
-
-    <style>
-        /* Style for the main table rows (striped) */
-        .table-striped tbody tr:nth-child(odd) {
-            background-color: #dcdcdc;
-            /* Light gray for odd rows */
-        }
-
-        .table-striped tbody tr:nth-child(even) {
-            background-color: #ffffff;
-            /* White for even rows */
-        }
-
-        /* Style for the nested variation table */
-        .table-striped tbody tr:nth-child(odd) table tbody tr {
-            background-color: #dcdcdc;
-            /* Match odd row color */
-        }
-
-        .table-striped tbody tr:nth-child(even) table tbody tr {
-            background-color: #ffffff;
-            /* Match even row color */
-        }
-
-        /* Optional: Add borders to differentiate nested table */
-        .table-striped table {
-            width: 100%;
-            border: 1px solid #ddd;
-        }
-
-        .table-striped table th,
-        .table-striped table td {
-            padding: 5px;
-            text-align: left;
-        }
-        /* Stock Summary KPI Bar */
-        .stock-summary-kpi-bar {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 16px 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            margin-bottom: 25px;
-        }
-
-        body.dark-theme .stock-summary-kpi-bar {
-            background: #121829 !important;
-            border-color: #1e293b !important;
-        }
-
-        .kpi-item {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-
-        .kpi-label {
-            font-size: 11px;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 2px;
-        }
-
-        body.dark-theme .kpi-label {
-            color: #94a3b8 !important;
-        }
-
-        .kpi-value {
-            font-size: 22px;
-            font-weight: 800;
-            line-height: 1.2;
-        }
-
-        @media (max-width: 991px) {
-            .stock-summary-kpi-bar .kpi-item {
-                flex: 1 1 calc(33.333% - 15px);
-                margin-bottom: 10px;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .stock-summary-kpi-bar .kpi-item {
-                flex: 1 1 calc(50% - 10px);
             }
         }
     </style>
@@ -202,72 +99,6 @@
 
                 </div>
                 <div class="card-body">
-                    <!-- Stock Summary KPI Bar -->
-                    <div class="stock-summary-kpi-bar">
-                        <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap: 15px;">
-                            
-                            <!-- Total Stock In -->
-                            <div class="kpi-item" style="border-left: 4px solid #10b981; padding-left: 12px; min-width: 90px;">
-                                <div class="kpi-label">{{ __('TOTAL STOCK IN') }}</div>
-                                <div class="kpi-value" style="color: #10b981;">
-                                    {{ number_format($grand_purchase, 0) }}
-                                </div>
-                            </div>
-
-                            <!-- Total Transfer -->
-                            <div class="kpi-item" style="border-left: 4px solid #0284c7; padding-left: 12px; min-width: 90px;">
-                                <div class="kpi-label">{{ __('TOTAL TRANSFER') }}</div>
-                                <div class="kpi-value" style="color: #0284c7;">
-                                    {{ number_format($grand_transfer ?? 0, 0) }}
-                                </div>
-                            </div>
-
-                            <!-- Total Receive -->
-                            <div class="kpi-item" style="border-left: 4px solid #06b6d4; padding-left: 12px; min-width: 90px;">
-                                <div class="kpi-label">{{ __('TOTAL RECEIVE') }}</div>
-                                <div class="kpi-value" style="color: #06b6d4;">
-                                    {{ number_format($grand_receive ?? 0, 0) }}
-                                </div>
-                            </div>
-
-                            <!-- Total Stock Out -->
-                            <div class="kpi-item" style="border-left: 4px solid #ef4444; padding-left: 12px; min-width: 90px;">
-                                <div class="kpi-label">{{ __('TOTAL STOCK OUT') }}</div>
-                                <div class="kpi-value" style="color: #ef4444;">
-                                    {{ number_format($grand_sale, 0) }}
-                                </div>
-                            </div>
-
-                            <!-- Total Return -->
-                            <div class="kpi-item" style="border-left: 4px solid #f59e0b; padding-left: 12px; min-width: 90px;">
-                                <div class="kpi-label">{{ __('TOTAL RETURN') }}</div>
-                                <div class="kpi-value" style="color: #f59e0b;">
-                                    {{ number_format(($grand_sale_ret ?? 0) + ($grand_pur_ret ?? 0), 0) }}
-                                </div>
-                            </div>
-
-                            <!-- Total Damage -->
-                            <div class="kpi-item" style="border-left: 4px solid #64748b; padding-left: 12px; min-width: 90px;">
-                                <div class="kpi-label">{{ __('TOTAL DAMAGE') }}</div>
-                                <div class="kpi-value" style="color: #60a5fa;">
-                                    {{ number_format($grand_damage ?? 0, 0) }}
-                                </div>
-                            </div>
-
-                            <!-- Brand Orange Divider -->
-                            <div class="kpi-divider d-none d-xl-block" style="width: 4px; height: 45px; background-color: #872c00; border-radius: 2px; margin: 0 5px;"></div>
-
-                            <!-- Total Qty -->
-                            <div class="kpi-item text-center" style="min-width: 100px;">
-                                <div class="kpi-label text-muted" style="font-size: 12px; font-weight: 600; text-transform: none;">{{ __('Total Qty:') }}</div>
-                                <div class="kpi-value text-slate-800 dark:text-white" style="color: #1e293b;">
-                                    {{ number_format($grand_stock_qty, 0) }} <span style="font-size: 16px; font-weight: 700;">{{ __('Pcs') }}</span>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
                     <div class="table-responsive">
                         <table class="table table-striped text-center">
                             <thead class="header_bg">
