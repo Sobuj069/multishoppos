@@ -169,7 +169,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 w-full min-h-[600px] lg:min-h-[760px]">
 
             <!-- Left Column: Immersive Brand & Retail Operations (7 cols = ~58%) -->
-            <div class="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-8 xl:p-12 overflow-hidden bg-surface-container-low border-r border-outline-variant/30">
+            <div class="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-8 xl:p-14 overflow-hidden bg-surface-container-low border-r border-outline-variant/30">
                 
                 <!-- Ambient Background Scene with Scrim -->
                 <div class="absolute inset-0 bg-cover bg-center mix-blend-luminosity opacity-40 filter blur-[0.5px]" style="background-image: url('{{ $showcaseBg }}');"></div>
@@ -178,114 +178,41 @@
                 <div class="absolute -bottom-24 right-10 w-80 h-80 rounded-full bg-secondary-container/25 blur-3xl pointer-events-none"></div>
                 <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-low/70 to-transparent pointer-events-none"></div>
 
-                <!-- Top Branding & Telemetry Pill -->
-                <div class="relative z-10 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-lg overflow-hidden flex items-center justify-center shadow-lg shadow-primary-container/20 border border-primary-container/30 bg-surface-container-lowest">
-                            <img src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;" alt="{{ $comName }}" class="w-full h-full object-cover">
-                        </div>
-                        <div>
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-base text-on-surface font-bold tracking-tight">{{ $comName }}</span>
-                                <span class="text-xs text-primary-container font-extrabold uppercase tracking-wider">IT</span>
-                            </div>
-                            <p class="text-[11px] text-outline font-semibold tracking-wider uppercase">Cloud Solutions &amp; POS</p>
+                <!-- Top Spacer for Visual Balance -->
+                <div class="relative z-10"></div>
+
+                <!-- Central Centered Hero Showcase with Centered Brand Logo -->
+                <div class="relative z-10 my-auto py-8 flex flex-col items-center justify-center text-center">
+                    
+                    <!-- Centered Prominent Brand Logo Container with Glow -->
+                    <div class="group relative mb-6">
+                        <div class="absolute -inset-2 bg-gradient-to-r from-[#ff6b00] to-[#ffb783] rounded-3xl blur-xl opacity-35 group-hover:opacity-70 transition duration-500"></div>
+                        <div class="relative w-28 h-28 xl:w-32 xl:h-32 rounded-2xl overflow-hidden p-3 flex items-center justify-center shadow-2xl shadow-[#ff6b00]/30 border border-[#ff6b00]/40 bg-surface-container-lowest ring-1 ring-white/10 backdrop-blur-md">
+                            <img src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;" alt="{{ $comName }}" class="w-full h-full object-contain">
                         </div>
                     </div>
 
-                    <!-- Telemetry Pill -->
-                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high/80 border border-primary-container/30 shadow-sm shadow-primary-container/10 backdrop-blur-md">
-                        <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container"></span>
-                        </span>
-                        <span class="text-[11px] text-secondary font-bold tracking-wider uppercase">Multi-Branch Cloud Architecture</span>
+                    <!-- Centered Brand Title & POS Pill -->
+                    <div class="flex items-center justify-center gap-2 mb-1.5">
+                        <h2 class="text-2xl xl:text-3xl text-on-surface font-extrabold tracking-tight">{{ $comName }}</h2>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#ff6b00]/20 text-[#ffb693] border border-[#ff6b00]/40 font-extrabold uppercase tracking-wider">IT POS</span>
                     </div>
-                </div>
+                    <p class="text-xs text-outline font-semibold tracking-widest uppercase mb-8">Cloud Solutions &amp; Point of Sale System</p>
 
-                <!-- Central Headline & POS Mockup Panel -->
-                <div class="relative z-10 my-auto py-6 flex flex-col gap-5">
-                    <div class="space-y-2 max-w-xl">
+                    <!-- Centered Headline & Description -->
+                    <div class="space-y-3.5 max-w-xl mx-auto">
                         <h1 class="text-3xl xl:text-4xl text-on-surface font-extrabold tracking-tight leading-tight">
                             Smart, Accelerated &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#ff8c3a] via-[#ff6b00] to-secondary">Unified Store Operations.</span>
                         </h1>
-                        <p class="text-sm text-on-surface-variant leading-relaxed">
+                        <p class="text-sm text-on-surface-variant leading-relaxed max-w-lg mx-auto">
                             Real-time multi-terminal inventory sync, rapid touch-first POS checkout, automated fiscal accounting, and multi-branch live intelligence designed for modern retail scales.
                         </p>
                     </div>
 
-                    <!-- Micro Interactive Dashboard Terminal -->
-                    <div class="relative w-full max-w-lg rounded-xl p-4 bg-surface-container/85 border border-primary-container/30 ring-1 ring-primary-container/10 backdrop-blur-xl shadow-xl space-y-3">
-                        <div class="flex items-center justify-between pb-2 border-b border-outline-variant/40">
-                            <div class="flex items-center gap-2">
-                                <span class="material-symbols-outlined text-primary-container text-[20px]">point_of_sale</span>
-                                <span class="text-xs text-on-surface font-semibold">Flagship Terminal Active</span>
-                            </div>
-                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-primary-container/15 text-primary border border-primary-container/30">Live Sync: Node-04</span>
-                        </div>
-
-                        <!-- Micro Stats Strip & Sparkline SVG -->
-                        <div class="grid grid-cols-3 gap-2 items-center">
-                            <div class="p-2.5 rounded-lg bg-surface-container-high border border-outline-variant/30">
-                                <span class="text-[10px] font-semibold text-outline uppercase tracking-wider">Hourly Gross</span>
-                                <p class="text-base text-on-surface font-bold mt-0.5">৳ 4,289.40</p>
-                                <span class="text-[10px] font-semibold text-primary-container flex items-center gap-0.5">
-                                    <span class="material-symbols-outlined text-[14px]">arrow_drop_up</span>+18.4%
-                                </span>
-                            </div>
-                            <div class="p-2.5 rounded-lg bg-surface-container-high border border-outline-variant/30">
-                                <span class="text-[10px] font-semibold text-outline uppercase tracking-wider">Transactions</span>
-                                <p class="text-base text-on-surface font-bold mt-0.5">248</p>
-                                <span class="text-[10px] font-semibold text-secondary flex items-center gap-0.5">
-                                    <span class="material-symbols-outlined text-[14px]">speed</span>0.8s avg
-                                </span>
-                            </div>
-                            <div class="p-2.5 rounded-lg bg-surface-container-high border border-outline-variant/30 flex flex-col justify-between h-full">
-                                <span class="text-[10px] font-semibold text-outline uppercase tracking-wider">Traffic Flow</span>
-                                <!-- Sparkline Graphic -->
-                                <svg class="w-full h-6 text-[#ff6b00] mt-1" fill="none" stroke="currentColor" viewBox="0 0 100 28">
-                                    <path d="M0 22 Q 15 25, 30 14 T 60 8 T 85 18 T 100 4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
-                                    <path d="M0 22 Q 15 25, 30 14 T 60 8 T 85 18 T 100 4 L 100 28 L 0 28 Z" fill="currentColor" fill-opacity="0.15" stroke="none"></path>
-                                </svg>
-                            </div>
-                        </div>
-
-                        <!-- Hardware status pill strip -->
-                        <div class="flex items-center justify-between text-[11px] text-on-surface-variant pt-1">
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
-                                <span>Thermal Receipt: Online</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
-                                <span>Laser Barcode: Ready</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
-                                <span>Cash Drawer: Latched</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Quick Metrics Highlights -->
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-primary-container/20 text-on-surface-variant text-[11px] font-semibold">
-                            <span class="material-symbols-outlined text-sm text-primary-container">bolt</span>
-                            <span>Latency: &lt;12ms</span>
-                        </div>
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-primary-container/20 text-on-surface-variant text-[11px] font-semibold">
-                            <span class="material-symbols-outlined text-sm text-secondary">shield_lock</span>
-                            <span>Encrypted Offline Buffer</span>
-                        </div>
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-primary-container/20 text-on-surface-variant text-[11px] font-semibold">
-                            <span class="material-symbols-outlined text-sm text-primary">sync_saved_locally</span>
-                            <span>Zero Terminal Downtime</span>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Bottom Status & SLA Bar -->
-                <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-outline-variant/30 text-on-surface-variant">
+                <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-outline-variant/30 text-on-surface-variant">
                     <div class="flex items-center gap-2">
                         <span class="h-2 w-2 rounded-full bg-primary-container animate-pulse"></span>
                         <span class="text-xs font-medium text-on-surface">All Branch Gateways Operational</span>
@@ -300,6 +227,14 @@
             <!-- Right Column: High-Precision Login Console (5 cols = ~42% / Full on Mobile) -->
             <div class="col-span-1 lg:col-span-5 flex flex-col justify-between p-5 sm:p-8 lg:p-10 bg-[#18120e] z-20 border-l border-outline-variant/30">
                 
+                <!-- Mobile Centered Brand Logo (Visible only on mobile/tablet) -->
+                <div class="lg:hidden flex flex-col items-center text-center pb-2">
+                    <div class="w-14 h-14 rounded-2xl overflow-hidden p-2 flex items-center justify-center shadow-lg shadow-[#ff6b00]/25 border border-[#ff6b00]/35 bg-surface-container-lowest mb-2">
+                        <img src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;" alt="{{ $comName }}" class="w-full h-full object-contain">
+                    </div>
+                    <span class="text-xs text-primary font-bold tracking-wider uppercase">{{ $comName }}</span>
+                </div>
+
                 <!-- Top Form Header -->
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between">
