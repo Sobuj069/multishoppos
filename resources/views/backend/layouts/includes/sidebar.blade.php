@@ -462,28 +462,8 @@
         </button>
     </div>
 
-    {{-- ===== SEARCH MODULE ===== --}}
-    <div class="sidebar-search-wrapper px-3.5 pt-3.5 pb-2">
-        <div class="relative group flex items-center">
-            <span class="absolute inset-y-0 left-0 flex items-center pointer-events-none text-white/70 group-focus-within:text-white transition-colors pl-3 search-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-            </span>
-            <input type="text" id="sidebarSearch" placeholder="{{ __('Quick find module...') }}" 
-                   class="w-full pl-9 pr-8 py-2 rounded-xl bg-black/15 text-xs text-white placeholder-white/65 border border-white/20 focus:outline-none focus:bg-black/25 focus:border-white focus:ring-2 focus:ring-white/20 transition-all font-medium">
-            <span class="sidebar-label absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] font-mono font-bold text-white bg-white/20 px-1.5 py-0.5 rounded border border-white/25 pointer-events-none">⌘K</span>
-            
-            <div class="search-icon-only hidden text-white hover:text-white/80 transition-colors cursor-pointer">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-            </div>
-        </div>
-    </div>
-
     {{-- ===== NAVIGATION ===== --}}
-    <nav class="sidebar-nav py-2.5">
+    <nav class="sidebar-nav py-3">
 
         {{-- Overview Dashboard (Uniform Style) --}}
         <a href="{{ route('dashboard') }}"
