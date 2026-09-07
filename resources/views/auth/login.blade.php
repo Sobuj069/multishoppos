@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
-    <title>{{ get_setting('com_name') ?: 'SM Cloud POS' }} — Enterprise Sign In Portal</title>
+    <title>{{ get_setting('com_name') ?: 'SM Cloud POS' }} — Portal Sign In</title>
     
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ url('favicon.ico') }}?v={{ time() }}">
@@ -15,54 +15,115 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     
-    <!-- Tailwind CSS with Stitch Warm Charcoal & Vibrant Orange Palette -->
+    <!-- Tailwind CSS with Exact Palette Tokens -->
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script>
+    <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "background": "#18120e",
-                        "surface": "#18120e",
-                        "surface-dim": "#18120e",
-                        "surface-bright": "#3f3833",
-                        "surface-container-lowest": "#130d09",
-                        "surface-container-low": "#211a16",
-                        "surface-container": "#251e1a",
-                        "surface-container-high": "#302924",
-                        "surface-container-highest": "#3b332f",
-                        "surface-variant": "#3b332f",
-                        "on-background": "#ede0d9",
-                        "on-surface": "#ede0d9",
-                        "on-surface-variant": "#e2bfb0",
-                        "primary": "#ffb693",
-                        "primary-container": "#ff6b00",
-                        "primary-fixed": "#ffdbcc",
-                        "primary-fixed-dim": "#ffb693",
-                        "on-primary": "#561f00",
-                        "on-primary-container": "#572000",
-                        "on-primary-fixed-variant": "#7a3000",
                         "secondary": "#ffb783",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "on-tertiary": "#472a00",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "surface-variant": "#3b332f",
+                        "surface-bright": "#3f3833",
+                        "error-container": "#93000a",
+                        "primary-fixed-dim": "#ffb693",
+                        "surface-container-lowest": "#130d09",
+                        "on-secondary-fixed": "#301400",
+                        "on-primary-container": "#572000",
+                        "surface": "#18120e",
+                        "tertiary-container": "#d58800",
+                        "inverse-primary": "#a04100",
                         "secondary-container": "#d97722",
-                        "secondary-fixed": "#ffdcc5",
-                        "secondary-fixed-dim": "#ffb783",
+                        "on-tertiary-container": "#482b00",
+                        "outline": "#a98a7d",
+                        "on-primary-fixed-variant": "#7a3000",
+                        "on-surface": "#ede0d9",
                         "on-secondary": "#4f2500",
                         "on-secondary-container": "#451f00",
-                        "inverse-primary": "#a04100",
-                        "tertiary": "#ffb95f",
-                        "tertiary-container": "#d58800",
+                        "inverse-surface": "#ede0d9",
+                        "on-background": "#ede0d9",
+                        "surface-container-highest": "#3b332f",
+                        "surface-container-high": "#302924",
                         "tertiary-fixed": "#ffddb8",
-                        "tertiary-fixed-dim": "#ffb95f",
-                        "outline": "#a98a7d",
+                        "secondary-fixed-dim": "#ffb783",
+                        "on-error": "#690005",
+                        "on-secondary-fixed-variant": "#713700",
+                        "surface-container": "#251e1a",
+                        "on-tertiary-fixed": "#2a1700",
+                        "on-error-container": "#ffdad6",
+                        "primary-container": "#ff6b00",
+                        "primary": "#ffb693",
+                        "background": "#18120e",
+                        "primary-fixed": "#ffdbcc",
+                        "on-primary": "#561f00",
+                        "surface-tint": "#ffb693",
+                        "inverse-on-surface": "#362f2a",
+                        "on-surface-variant": "#e2bfb0",
                         "outline-variant": "#5a4136",
                         "error": "#ffb4ab",
-                        "error-container": "#93000a"
+                        "tertiary": "#ffb95f",
+                        "secondary-fixed": "#ffdcc5",
+                        "surface-dim": "#18120e",
+                        "on-primary-fixed": "#351000",
+                        "surface-container-low": "#211a16"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "margin-desktop": "2.5rem",
+                        "space-sm": "0.75rem",
+                        "space-2xl": "3rem",
+                        "space-xs": "0.5rem",
+                        "space-lg": "1.5rem",
+                        "margin-tablet": "1.5rem",
+                        "gutter-mobile": "1rem",
+                        "space-md": "1rem",
+                        "gutter-desktop": "1.5rem",
+                        "space-xl": "2rem",
+                        "space-3xl": "4rem",
+                        "margin-mobile": "1rem",
+                        "space-2xs": "0.25rem"
                     },
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        body: ['"Plus Jakarta Sans"', 'sans-serif']
+                        "headline-xl-mobile": ["Plus Jakarta Sans"],
+                        "title-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "headline-xl": ["Plus Jakarta Sans"],
+                        "metric-currency": ["Plus Jakarta Sans"],
+                        "title-lg": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "label-md": ["Plus Jakarta Sans"],
+                        "label-sm": ["Plus Jakarta Sans"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "label-lg": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"]
+                    },
+                    fontSize: {
+                        "headline-xl-mobile": ["26px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+                        "title-md": ["16px", { lineHeight: "24px", fontWeight: "600" }],
+                        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "headline-xl": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "metric-currency": ["32px", { lineHeight: "36px", letterSpacing: "-0.03em", fontWeight: "800" }],
+                        "title-lg": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+                        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }],
+                        "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
+                        "label-sm": ["10px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "700" }],
+                        "display-lg-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }],
+                        "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.01em", fontWeight: "700" }],
+                        "label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+                        "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.03em", fontWeight: "800" }]
                     }
                 }
             }
@@ -81,47 +142,23 @@
             body {
                 overscroll-behavior: none;
             }
-            .pb-safe {
-                padding-bottom: env(safe-area-inset-bottom, 0px);
+            main > :first-child {
+                margin-top: 0 !important;
             }
-            .pt-safe {
-                padding-top: env(safe-area-inset-top, 0px);
+            main > :last-child {
+                margin-bottom: 0 !important;
             }
         }
         ::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #3b332f;
-            border-radius: 9999px;
+            display: none;
         }
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
-        .btn-shimmer {
-            position: relative;
-            overflow: hidden;
-        }
-        .btn-shimmer::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 60%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-            transform: translateX(-150%);
-            animation: btnShimmerAnim 3.5s ease-in-out infinite;
-        }
-        @keyframes btnShimmerAnim {
-            0% { transform: translateX(-150%); }
-            100% { transform: translateX(250%); }
-        }
     </style>
 </head>
 
-<body class="bg-surface text-on-surface font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-[#ff6b00] selection:text-white">
+<body class="bg-surface font-body-md text-on-surface antialiased min-h-screen selection:bg-[#ff6b00] selection:text-white">
 
 @php
     $sysLogo = get_setting('system_logo');
@@ -136,151 +173,154 @@
     $demoPassword = env('APP_MODE') == 'demo' ? '12345678' : '';
 @endphp
 
-<!-- Ambient background glow -->
-<div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-    <div class="absolute inset-0 bg-cover bg-top opacity-30 mix-blend-luminosity filter saturate-50" style="background-image: url('{{ $showcaseBg }}');"></div>
-    <div class="absolute inset-0 bg-gradient-to-b from-[#18120e]/80 via-[#ff6b00]/15 via-40% to-[#130d09]"></div>
-    <div class="absolute -top-20 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-[#ff6b00]/20 blur-[110px]"></div>
-    <div class="absolute -bottom-24 right-10 w-80 h-80 rounded-full bg-secondary-container/25 blur-3xl"></div>
-</div>
-
-<!-- Mobile Header (Visible on small screens) -->
-<header class="lg:hidden fixed top-0 w-full z-50 pt-safe bg-surface/85 backdrop-blur-xl border-b border-outline-variant/30 shadow-[0_1px_8px_rgba(0,0,0,0.3)]">
-    <div class="h-16 px-4 sm:px-6 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-            <img alt="{{ $comName }}" class="h-9 w-auto max-w-[140px] rounded-md object-contain shadow-md shadow-[#ff6b00]/20" src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;">
-            <div class="flex flex-col">
-                <span class="text-sm font-bold text-on-surface tracking-tight leading-none">{{ $comName }}</span>
-                <span class="text-[10px] text-primary-fixed-dim font-semibold tracking-wider uppercase mt-0.5">POS &amp; Retail</span>
-            </div>
-        </div>
-        <div class="flex items-center gap-2">
-            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high/90 border border-outline-variant/40 backdrop-blur-md">
-                <span class="w-2 h-2 rounded-full bg-[#ff6b00] animate-pulse"></span>
-                <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Cloud Sync</span>
-            </div>
-        </div>
-    </div>
-</header>
-
-<!-- Main Master Container -->
-<main class="w-full flex-1 flex items-center justify-center p-3 sm:p-6 lg:p-8 pt-20 lg:pt-8 relative z-10">
-    <div class="w-full max-w-6xl rounded-2xl overflow-hidden shadow-2xl bg-surface-container-lowest border border-outline-variant/30">
-        <div class="grid grid-cols-1 lg:grid-cols-12 w-full min-h-[600px] lg:min-h-[760px]">
+<main class="w-full min-h-screen flex items-center justify-center p-space-sm sm:p-space-lg bg-surface">
+    <div class="flex flex-col w-full max-w-6xl min-h-[921px] lg:h-[860px] rounded-xl overflow-hidden shadow-2xl bg-surface-container-lowest border border-outline-variant/30">
+        <div class="grid grid-cols-1 lg:grid-cols-12 w-full h-full">
 
             <!-- Left Column: Immersive Brand & Retail Operations (7 cols = ~58%) -->
-            <div class="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-8 xl:p-14 overflow-hidden bg-surface-container-low border-r border-outline-variant/30">
+            <div class="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-space-xl lg:p-space-3xl overflow-hidden bg-surface-container-low border-r border-outline-variant/30">
                 
-                <!-- Ambient Background Scene with Scrim -->
-                <div class="absolute inset-0 bg-cover bg-center mix-blend-luminosity opacity-40 filter blur-[0.5px]" style="background-image: url('{{ $showcaseBg }}');"></div>
+                <!-- Ambient Background Scene with Editorial Scrim -->
+                <div class="absolute inset-0 bg-cover bg-center mix-blend-luminosity opacity-40 filter blur-[0.5px]" data-alt="Modern retail boutique POS terminal counter" style="background-image: url('{{ $showcaseBg }}');"></div>
+                
+                <!-- Orange & Warm Charcoal Gradient Overlays -->
                 <div class="absolute inset-0 bg-[linear-gradient(135deg,rgba(24,18,14,0.85)_0%,rgba(255,107,0,0.25)_50%,rgba(19,13,9,0.95)_100%)] pointer-events-none"></div>
                 <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-[#ff6b00]/20 blur-3xl pointer-events-none"></div>
                 <div class="absolute -bottom-24 right-10 w-80 h-80 rounded-full bg-secondary-container/25 blur-3xl pointer-events-none"></div>
                 <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-low/70 to-transparent pointer-events-none"></div>
 
-                <!-- Top Spacer for Visual Balance -->
-                <div class="relative z-10"></div>
-
-                <!-- Central Centered Hero Showcase with Centered Brand Logo -->
-                <div class="relative z-10 my-auto py-8 flex flex-col items-center justify-center text-center">
-                    
-                    <!-- Centered Prominent Brand Logo Container with Glow -->
-                    <div class="group relative mb-6">
-                        <div class="absolute -inset-2 bg-gradient-to-r from-[#ff6b00] to-[#ffb783] rounded-3xl blur-xl opacity-35 group-hover:opacity-70 transition duration-500"></div>
-                        <div class="relative w-28 h-28 xl:w-32 xl:h-32 rounded-2xl overflow-hidden p-3 flex items-center justify-center shadow-2xl shadow-[#ff6b00]/30 border border-[#ff6b00]/40 bg-surface-container-lowest ring-1 ring-white/10 backdrop-blur-md">
-                            <img src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;" alt="{{ $comName }}" class="w-full h-full object-contain">
+                <!-- Top Branding & Telemetry Pill -->
+                <div class="relative z-10 flex flex-wrap items-center justify-between gap-space-md">
+                    <div class="flex items-center gap-space-sm">
+                        <div class="w-11 h-11 rounded-lg overflow-hidden flex items-center justify-center shadow-lg shadow-primary-container/20 border border-primary-container/30 bg-surface-container-lowest">
+                            <img alt="{{ $comName }}" class="w-full h-full object-cover" src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;">
+                        </div>
+                        <div>
+                            <div class="flex items-baseline gap-1">
+                                <span class="font-headline-md text-title-lg text-on-surface font-bold tracking-tight">{{ $comName }}</span>
+                                <span class="font-label-md text-label-md text-primary-container font-extrabold uppercase tracking-wider">IT</span>
+                            </div>
+                            <p class="font-label-sm text-label-sm text-outline tracking-wider uppercase">Cloud Solutions &amp; POS</p>
                         </div>
                     </div>
 
-                    <!-- Centered Brand Title & POS Pill -->
-                    <div class="flex items-center justify-center gap-2 mb-1.5">
-                        <h2 class="text-2xl xl:text-3xl text-on-surface font-extrabold tracking-tight">{{ $comName }}</h2>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#ff6b00]/20 text-[#ffb693] border border-[#ff6b00]/40 font-extrabold uppercase tracking-wider">IT POS</span>
+                    <!-- Telemetry Pill -->
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high/80 backdrop-blur-md border border-primary-container/30 shadow-sm shadow-primary-container/10">
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container"></span>
+                        </span>
+                        <span class="font-label-sm text-label-sm text-on-surface-variant font-bold uppercase tracking-wider">Cloud Sync</span>
                     </div>
-                    <p class="text-xs text-outline font-semibold tracking-widest uppercase mb-8">Cloud Solutions &amp; Point of Sale System</p>
+                </div>
 
-                    <!-- Centered Headline & Description -->
-                    <div class="space-y-3.5 max-w-xl mx-auto">
-                        <h1 class="text-3xl xl:text-4xl text-on-surface font-extrabold tracking-tight leading-tight">
+                <!-- Central Headline & Operations Showcase -->
+                <div class="relative z-10 my-auto py-space-xl flex flex-col gap-space-lg">
+                    <div class="space-y-space-sm max-w-xl">
+                        <h1 class="font-display-lg text-display-lg text-on-surface tracking-tight leading-tight">
                             Smart, Accelerated &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#ff8c3a] via-[#ff6b00] to-secondary">Unified Store Operations.</span>
                         </h1>
-                        <p class="text-sm text-on-surface-variant leading-relaxed max-w-lg mx-auto">
+                        <p class="font-body-md text-body-md text-on-surface-variant max-w-lg leading-relaxed">
                             Real-time multi-terminal inventory sync, rapid touch-first POS checkout, automated fiscal accounting, and multi-branch live intelligence designed for modern retail scales.
                         </p>
                     </div>
 
+                    <!-- Quick Highlights Strip -->
+                    <div class="flex flex-wrap items-center gap-space-xs pt-space-xs">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-primary-container/20 text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                            <span class="material-symbols-outlined text-xs text-[#ff6b00]">bolt</span>
+                            <span>Touch-First POS</span>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-primary-container/20 text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                            <span class="material-symbols-outlined text-xs text-[#ff6b00]">sync_alt</span>
+                            <span>Multi-Branch Sync</span>
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-primary-container/20 text-on-surface-variant font-label-sm text-label-sm font-semibold">
+                            <span class="material-symbols-outlined text-xs text-[#ff6b00]">shield</span>
+                            <span>Secure Ledger</span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Bottom Status & SLA Bar -->
-                <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-outline-variant/30 text-on-surface-variant">
+                <div class="relative z-10 flex flex-wrap items-center justify-between gap-space-sm pt-space-md border-t border-outline-variant/30 text-on-surface-variant">
                     <div class="flex items-center gap-2">
                         <span class="h-2 w-2 rounded-full bg-primary-container animate-pulse"></span>
-                        <span class="text-xs font-medium text-on-surface">All Branch Gateways Operational</span>
+                        <span class="font-label-md text-label-md font-medium text-on-surface">All Branch Gateways Operational</span>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-2">
                         <span class="material-symbols-outlined text-sm text-primary-container">verified</span>
-                        <span class="text-xs font-semibold text-secondary">SLA 99.99% Cloud Uptime</span>
+                        <span class="font-label-md text-label-md font-semibold text-secondary">SLA 99.99% Cloud Uptime</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Right Column: High-Precision Login Console (5 cols = ~42% / Full on Mobile) -->
-            <div class="col-span-1 lg:col-span-5 flex flex-col justify-between p-5 sm:p-8 lg:p-10 bg-[#18120e] z-20 border-l border-outline-variant/30">
+            <!-- Right Column: Sleek High-Precision Login Console (5 cols = ~42% / Full on Mobile) -->
+            <div class="col-span-1 lg:col-span-5 flex flex-col justify-between p-space-lg sm:p-space-xl lg:p-space-2xl bg-[#18120e] z-20 border-l border-outline-variant/30">
                 
-                <!-- Mobile Centered Brand Logo (Visible only on mobile/tablet) -->
-                <div class="lg:hidden flex flex-col items-center text-center pb-2">
-                    <div class="w-14 h-14 rounded-2xl overflow-hidden p-2 flex items-center justify-center shadow-lg shadow-[#ff6b00]/25 border border-[#ff6b00]/35 bg-surface-container-lowest mb-2">
-                        <img src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;" alt="{{ $comName }}" class="w-full h-full object-contain">
+                <!-- Mobile Branding Header (Visible on Mobile) -->
+                <div class="lg:hidden flex items-center justify-between pb-3 border-b border-outline-variant/30 mb-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shadow border border-primary-container/30 bg-surface-container-lowest">
+                            <img alt="{{ $comName }}" class="w-full h-full object-cover" src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;">
+                        </div>
+                        <div>
+                            <span class="font-headline-md text-sm text-on-surface font-bold">{{ $comName }}</span>
+                            <p class="font-label-sm text-[10px] text-outline uppercase tracking-wider">Cloud Solutions &amp; POS</p>
+                        </div>
                     </div>
-                    <span class="text-xs text-primary font-bold tracking-wider uppercase">{{ $comName }}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-primary-container/15 text-secondary font-label-sm text-[10px] font-semibold border border-primary-container/30 flex items-center gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#ff6b00] animate-pulse"></span>
+                        ONLINE
+                    </span>
                 </div>
 
                 <!-- Top Form Header -->
-                <div class="space-y-1.5">
+                <div class="space-y-space-xs">
                     <div class="flex items-center justify-between">
-                        <span class="text-[10px] uppercase tracking-widest text-[#ff6b00] font-bold">Portal Access</span>
-                        <span class="px-2.5 py-0.5 rounded-full bg-primary-container/15 text-secondary text-[10px] font-bold flex items-center gap-1.5 border border-primary-container/30">
+                        <span class="font-label-sm text-label-sm uppercase tracking-widest text-[#ff6b00] font-bold">Portal Access</span>
+                        <span class="hidden lg:flex px-2.5 py-0.5 rounded-full bg-primary-container/15 text-secondary font-label-sm text-label-sm font-semibold items-center gap-1.5 border border-primary-container/30">
                             <span class="w-1.5 h-1.5 rounded-full bg-[#ff6b00] animate-pulse"></span>
                             SYS-ONLINE
                         </span>
                     </div>
-                    <h2 class="text-2xl sm:text-3xl text-on-surface font-extrabold tracking-tight">Sign In to Portal</h2>
-                    <p class="text-xs text-on-surface-variant leading-relaxed">
+                    <h2 class="font-headline-xl text-headline-xl text-on-surface font-bold tracking-tight">Sign In to Portal</h2>
+                    <p class="font-body-md text-body-md text-on-surface-variant">
                         Enter verified administrator credentials to access your branch register and back-office console.
                     </p>
                 </div>
 
                 <!-- Authentication Form -->
-                <form action="{{ route('login') }}" method="POST" id="portal-login-form" class="space-y-4 my-auto py-4">
+                <form action="{{ route('login') }}" method="POST" id="portal-login-form" class="space-y-space-md my-auto py-space-md">
                     @csrf
 
-                    <!-- Field 1: Store / Branch Location -->
+                    <!-- Field 1: Branch ID -->
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <label class="text-xs text-on-surface font-semibold" for="branch-id">Store / Branch Location</label>
-                            <span class="text-[10px] text-[#ff6b00] font-bold flex items-center gap-1 tracking-wider uppercase">
-                                <span class="material-symbols-outlined text-[14px]">check_circle</span> VERIFIED SYNC
+                            <label class="font-label-md text-label-md text-on-surface font-semibold" for="branch-id">Store / Branch Location</label>
+                            <span class="font-label-sm text-label-sm text-[#ff6b00] font-semibold flex items-center gap-1 uppercase tracking-wider">
+                                <span class="material-symbols-outlined text-xs">check_circle</span> VERIFIED SYNC
                             </span>
                         </div>
                         <div class="relative flex items-center rounded-lg bg-surface-container-low border border-outline-variant/40 focus-within:border-[#ff6b00] focus-within:ring-1 focus-within:ring-[#ff6b00] transition-all">
-                            <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">storefront</span>
-                            <input class="w-full h-[46px] pl-11 pr-3 bg-transparent text-on-surface text-sm focus:outline-none placeholder:text-outline/50" 
+                            <span class="material-symbols-outlined absolute left-3.5 text-outline text-body-lg pointer-events-none">storefront</span>
+                            <input class="w-full h-[48px] pl-11 pr-3 bg-transparent text-on-surface font-body-md text-body-md focus:outline-none placeholder:text-outline/50" 
                                    id="branch-id" 
                                    name="branch_id"
-                                   placeholder="Branch code or outlet" 
+                                   placeholder="Branch code or name" 
                                    type="text" 
-                                   value="BR-4092 (Main Outlet)">
+                                   value="BR-4092 (Gulshan Outlet)">
                         </div>
                     </div>
 
-                    <!-- Field 2: Email or Username -->
+                    <!-- Field 2: Email / Username -->
                     <div class="space-y-1.5">
-                        <label class="text-xs text-on-surface font-semibold" for="user-id">Email or Username</label>
+                        <label class="font-label-md text-label-md text-on-surface font-semibold" for="user-id">Email or Username</label>
                         <div class="relative flex items-center rounded-lg bg-surface-container-low border border-outline-variant/40 focus-within:border-[#ff6b00] focus-within:ring-1 focus-within:ring-[#ff6b00] transition-all">
-                            <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">alternate_email</span>
-                            <input class="w-full h-[46px] pl-11 pr-3 bg-transparent text-on-surface text-sm focus:outline-none placeholder:text-outline/50" 
+                            <span class="material-symbols-outlined absolute left-3.5 text-outline text-body-lg pointer-events-none">alternate_email</span>
+                            <input class="w-full h-[48px] pl-11 pr-3 bg-transparent text-on-surface font-body-md text-body-md focus:outline-none placeholder:text-outline/50" 
                                    id="user-id" 
-                                   name="email" 
+                                   name="email"
                                    placeholder="name@smcloud.com" 
                                    required="" 
                                    autofocus
@@ -292,22 +332,24 @@
                     <!-- Field 3: Password -->
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <label class="text-xs text-on-surface font-semibold" for="pass-field">Security Password</label>
+                            <label class="font-label-md text-label-md text-on-surface font-semibold" for="pass-field">Security Password</label>
                             @if (Route::has('password.request'))
-                                <a class="text-xs text-[#ff7a1a] hover:text-[#ffb693] transition-colors font-semibold" href="{{ route('password.request') }}">Forgot Password?</a>
+                                <a class="font-label-sm text-label-sm text-[#ff7a1a] hover:text-[#ffb693] transition-colors font-semibold" href="{{ route('password.request') }}">Forgot Password?</a>
+                            @else
+                                <a class="font-label-sm text-label-sm text-[#ff7a1a] hover:text-[#ffb693] transition-colors font-semibold" href="#">Forgot Password?</a>
                             @endif
                         </div>
                         <div class="relative flex items-center rounded-lg bg-surface-container-low border border-outline-variant/40 focus-within:border-[#ff6b00] focus-within:ring-1 focus-within:ring-[#ff6b00] transition-all">
-                            <span class="material-symbols-outlined absolute left-3.5 text-outline text-[20px] pointer-events-none">lock</span>
-                            <input class="w-full h-[46px] pl-11 pr-11 bg-transparent text-on-surface text-sm tracking-wider focus:outline-none placeholder:text-outline/50" 
+                            <span class="material-symbols-outlined absolute left-3.5 text-outline text-body-lg pointer-events-none">lock</span>
+                            <input class="w-full h-[48px] pl-11 pr-11 bg-transparent text-on-surface font-body-md text-body-md tracking-wider focus:outline-none placeholder:text-outline/50" 
                                    id="pass-field" 
-                                   name="password" 
-                                   placeholder="••••••••••••" 
+                                   name="password"
+                                   placeholder="Enter secure password" 
                                    required="" 
                                    type="password" 
                                    value="{{ $demoPassword }}">
                             <button aria-label="Toggle password visibility" class="absolute right-3.5 text-outline hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer" id="toggle-pwd-btn" type="button">
-                                <span class="material-symbols-outlined text-[20px]" id="pwd-icon">visibility</span>
+                                <span class="material-symbols-outlined text-body-lg" id="pwd-icon">visibility</span>
                             </button>
                         </div>
                     </div>
@@ -316,18 +358,18 @@
                     <div class="flex items-center justify-between pt-1">
                         <label class="flex items-center gap-2 cursor-pointer select-none">
                             <input checked="" name="remember" class="sr-only peer" id="remember-device" type="checkbox">
-                            <div class="w-4 h-4 rounded bg-surface-container-highest border border-outline-variant/40 flex items-center justify-center peer-checked:bg-[#ff6b00] peer-checked:border-[#ff6b00] text-transparent peer-checked:text-white transition-all shadow-sm">
-                                <span class="material-symbols-outlined text-[13px] font-bold">check</span>
+                            <div class="w-5 h-5 rounded bg-surface-container-highest border border-outline-variant/40 flex items-center justify-center peer-checked:bg-[#ff6b00] peer-checked:border-[#ff6b00] text-transparent peer-checked:text-white transition-all shadow-sm">
+                                <span class="material-symbols-outlined text-sm font-bold">check</span>
                             </div>
-                            <span class="text-xs text-on-surface-variant peer-checked:text-on-surface">Remember on this device</span>
+                            <span class="font-body-md text-body-md text-on-surface-variant peer-checked:text-on-surface">Remember on this device</span>
                         </label>
-                        <span class="text-[10px] text-outline px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/30 font-mono uppercase tracking-widest">AES-256</span>
+                        <span class="font-label-sm text-label-sm text-outline px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant/30 font-mono uppercase tracking-widest">AES-256</span>
                     </div>
 
                     <!-- Primary CTA Submit Button -->
-                    <button id="submit-btn" class="btn-shimmer w-full h-[50px] rounded-lg bg-gradient-to-r from-[#ff7a1a] to-[#ea580c] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_10px_25px_-5px_rgba(255,107,0,0.4)] hover:shadow-[0_12px_28px_-4px_rgba(255,107,0,0.55)] hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer" type="submit">
+                    <button class="w-full h-[52px] rounded-lg bg-gradient-to-r from-[#ff7a1a] to-[#ea580c] text-white font-label-lg text-label-lg font-bold flex items-center justify-center gap-2 shadow-[0_10px_25px_-5px_rgba(255,107,0,0.4)] hover:shadow-[0_12px_28px_-4px_rgba(255,107,0,0.55)] hover:brightness-110 active:scale-[0.99] transition-all cursor-pointer" id="submit-btn" type="submit">
                         <span id="btn-text">Sign In to Admin</span>
-                        <span id="btn-arrow" class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>
+                        <span id="btn-arrow" class="material-symbols-outlined text-title-lg">arrow_forward</span>
                         <svg id="btn-loader" class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -335,19 +377,19 @@
                     </button>
 
                     <!-- Alternative Fast Terminal Access -->
-                    <div class="pt-1 space-y-2">
+                    <div class="pt-space-xs space-y-space-xs">
                         <div class="flex items-center gap-2">
                             <div class="h-px bg-outline-variant/30 flex-1"></div>
-                            <span class="text-[10px] uppercase tracking-widest text-outline font-bold">Or Quick Terminal Access</span>
+                            <span class="font-label-sm text-label-sm uppercase tracking-widest text-outline font-semibold">Or Quick Terminal Access</span>
                             <div class="h-px bg-outline-variant/30 flex-1"></div>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" onclick="autoFillDemo()" class="h-[42px] rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 hover:border-primary-container/40 text-on-surface text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95">
-                                <span class="material-symbols-outlined text-[#ff6b00] text-[18px]">fingerprint</span>
+                        <div class="grid grid-cols-2 gap-space-xs">
+                            <button onclick="autoFillDemo()" class="h-[44px] rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 hover:border-primary-container/40 text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95" type="button">
+                                <span class="material-symbols-outlined text-[#ff6b00] text-title-md">fingerprint</span>
                                 <span>Biometric ID</span>
                             </button>
-                            <button type="button" onclick="autoFillDemo()" class="h-[42px] rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 hover:border-primary-container/40 text-on-surface text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95">
-                                <span class="material-symbols-outlined text-secondary text-[18px]">dialpad</span>
+                            <button onclick="autoFillDemo()" class="h-[44px] rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 hover:border-primary-container/40 text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95" type="button">
+                                <span class="material-symbols-outlined text-secondary text-title-md">dialpad</span>
                                 <span>Register PIN</span>
                             </button>
                         </div>
@@ -358,23 +400,23 @@
                         <span class="relative flex h-2 w-2 shrink-0">
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-[#ff6b00]"></span>
                         </span>
-                        <p class="text-[11px] text-on-surface-variant truncate">
+                        <p class="font-label-sm text-label-sm text-on-surface-variant truncate">
                             <span class="text-on-surface font-semibold">Counter Register #01</span> — Receipt Printer • Barcode Scanner Ready
                         </p>
                     </div>
                 </form>
 
                 <!-- Footer Help, Direct Lines & Release Version -->
-                <div class="pt-3 space-y-2 border-t border-outline-variant/30">
-                    <div class="flex flex-wrap items-center justify-between gap-y-1 text-[11px] text-on-surface-variant">
-                        <div class="flex items-center gap-2.5">
+                <div class="pt-space-sm space-y-space-xs border-t border-outline-variant/30">
+                    <div class="flex flex-wrap items-center justify-between gap-y-1 font-label-sm text-label-sm text-on-surface-variant">
+                        <div class="flex items-center gap-3">
                             <a class="flex items-center gap-1 text-on-surface-variant hover:text-[#ff8c3a] transition-colors" href="tel:01721551970">
-                                <span class="material-symbols-outlined text-[14px] text-[#ff6b00]">call</span>
+                                <span class="material-symbols-outlined text-sm text-[#ff6b00]">call</span>
                                 <span>01721551970</span>
                             </a>
                             <span class="text-outline">/</span>
                             <a class="flex items-center gap-1 text-on-surface-variant hover:text-[#ff8c3a] transition-colors" href="https://wa.me/8801575424059" target="_blank" rel="noopener noreferrer">
-                                <span class="material-symbols-outlined text-[14px] text-[#ff6b00]">chat</span>
+                                <span class="material-symbols-outlined text-sm text-[#ff6b00]">chat</span>
                                 <span>01575424059</span>
                             </a>
                         </div>
@@ -384,7 +426,7 @@
                             <a class="hover:text-on-surface transition-colors" href="#">Privacy</a>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between text-outline text-[10px]">
+                    <div class="flex items-center justify-between text-outline font-label-sm text-label-sm">
                         <span>{{ $comName }} ™ Enterprise Edition</span>
                         <span class="font-mono text-primary font-medium">v3.4 Pro</span>
                     </div>
@@ -395,25 +437,44 @@
     </div>
 </main>
 
-<!-- Mobile Bottom Fixed Bar (Only visible on small devices) -->
-<footer class="lg:hidden w-full pb-safe bg-surface/85 backdrop-blur-xl border-t border-outline-variant/30 py-3 px-4 flex items-center justify-between text-xs text-on-surface-variant z-40 shadow-[0_-1px_8px_rgba(0,0,0,0.3)]">
-    <div class="flex items-center gap-1.5">
-        <span class="text-[11px]">v3.4.2 Enterprise</span>
-        <span class="text-outline-variant">•</span>
-        <span class="text-[11px] text-[#ff6b00] font-semibold">Online</span>
-    </div>
-    <a class="flex items-center gap-1 text-on-surface-variant hover:text-primary transition-colors text-xs font-semibold" href="tel:01721551970">
-        <span class="material-symbols-outlined text-[16px] text-[#ff6b00]">support_agent</span>
-        <span>Support Desk</span>
-    </a>
-</footer>
-
 <!-- Scripts -->
 <script src="{{ asset('backend') }}/js/jquery.min.js"></script>
 {!! ToastMagic::scripts() !!}
 
 <script>
-    // Quick Credential Auto Filler
+    (function() {
+        // Interactive Password Visibility Toggle
+        const toggleBtn = document.getElementById('toggle-pwd-btn');
+        const pwdInput = document.getElementById('pass-field');
+        const pwdIcon = document.getElementById('pwd-icon');
+
+        if (toggleBtn && pwdInput && pwdIcon) {
+            toggleBtn.addEventListener('click', function() {
+                const isPassword = pwdInput.getAttribute('type') === 'password';
+                pwdInput.setAttribute('type', isPassword ? 'text' : 'password');
+                pwdIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
+            });
+        }
+
+        // Form Submit Loading Feedback
+        const loginForm = document.getElementById('portal-login-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const btnText = document.getElementById('btn-text');
+        const btnArrow = document.getElementById('btn-arrow');
+        const btnLoader = document.getElementById('btn-loader');
+
+        if (loginForm && submitBtn) {
+            loginForm.addEventListener('submit', function() {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-80', 'cursor-not-allowed', 'brightness-110');
+                if (btnText) btnText.textContent = 'Authenticating...';
+                if (btnArrow) btnArrow.classList.add('hidden');
+                if (btnLoader) btnLoader.classList.remove('hidden');
+            });
+        }
+    })();
+
+    // Quick Credential Auto Filler Helper
     function autoFillDemo() {
         const userInput = document.getElementById('user-id');
         const passInput = document.getElementById('pass-field');
@@ -430,36 +491,7 @@
         }
     }
 
-    // Toggle Password Visibility
-    const toggleBtn = document.getElementById('toggle-pwd-btn');
-    const pwdInput = document.getElementById('pass-field');
-    const pwdIcon = document.getElementById('pwd-icon');
-
-    if (toggleBtn && pwdInput && pwdIcon) {
-        toggleBtn.addEventListener('click', function() {
-            const isPassword = pwdInput.getAttribute('type') === 'password';
-            pwdInput.setAttribute('type', isPassword ? 'text' : 'password');
-            pwdIcon.textContent = isPassword ? 'visibility_off' : 'visibility';
-        });
-    }
-
-    // Submit Animation & Loading State
-    document.getElementById('portal-login-form')?.addEventListener('submit', function() {
-        const submitBtn = document.getElementById('submit-btn');
-        const btnText = document.getElementById('btn-text');
-        const btnArrow = document.getElementById('btn-arrow');
-        const btnLoader = document.getElementById('btn-loader');
-
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
-            if (btnText) btnText.innerText = 'Authenticating...';
-            if (btnArrow) btnArrow.classList.add('hidden');
-            if (btnLoader) btnLoader.classList.remove('hidden');
-        }
-    });
-
-    // Toast Notifications from Laravel Session / Validation
+    // Toast Notifications from Laravel Validation / Session
     @if ((isset($errors) && $errors->any()) || session('success') || session('status') || session('error'))
         document.addEventListener('DOMContentLoaded', function () {
             const toast = new ToastMagic();
