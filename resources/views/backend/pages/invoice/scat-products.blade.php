@@ -9,19 +9,20 @@
         $is_out_of_stock = ($product->is_service == 0 && $pure_stock <= 0);
     @endphp
     <!-- Start col -->
-    <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 mb-2">
-        <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}" data-value="{{ $product->id }}" style="position:relative; cursor:pointer;">
+    <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 mb-2" style="padding: 4px !important;">
+        <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}" data-value="{{ $product->id }}" style="position: relative; cursor: pointer; padding: 0 !important; overflow: hidden !important; border-radius: 12px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; background: #ffffff !important; border: 1.2px solid #e2e8f0 !important;">
             @if ($is_out_of_stock)
                 <div class="product-out-of-stock-circle" title="{{ __('Out of Stock') }}">
                     <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
                 </div>
             @endif
-            <div class="product-head text-center">
+            <div class="product-head text-center" style="width: 100% !important; height: 95px !important; min-height: 95px !important; max-height: 95px !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; border-top-left-radius: 11px !important; border-top-right-radius: 11px !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; display: block !important; background: #f1f5f9 !important;">
                 <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
                     class="img-fluid"
-                    alt="{{ $product->name }}">
+                    alt="{{ $product->name }}"
+                    style="width: 100% !important; height: 100% !important; min-width: 100% !important; min-height: 100% !important; max-width: 100% !important; max-height: 100% !important; object-fit: cover !important; object-position: center center !important; display: block !important; margin: 0 !important; padding: 0 !important; border: none !important; border-top-left-radius: 11px !important; border-top-right-radius: 11px !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important;">
             </div>
-            <div class="product-body text-center">
+            <div class="product-body text-center" style="padding: 6px 6px 8px 6px !important; width: 100% !important; box-sizing: border-box !important;">
                 <div class="product-name font-weight-bold" style="font-size: 11px; line-height: 1.25; height: 28px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">{{ $product->name }}</div>
                 <div class="product-price-badge my-1">
                     {{ $product->selling_price }} {{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}
@@ -47,4 +48,3 @@
 <div class="pagination justify-content-center mt-2">
     {{ $products->onEachSide(0)->links() }}
 </div>
-
