@@ -7,19 +7,24 @@
         function sidebarLink($href, $icon, $label, $active = false) {
             $activeClass = $active
                 ? 'active'
-                : 'text-slate-300 hover:bg-slate-800/80 hover:text-white';
+                : 'text-white hover:bg-white/20 border border-transparent hover:border-white/25';
             return "
-            <a href=\"{$href}\" class=\"flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-200 group mb-1 {$activeClass}\">
-                <span class=\"flex-shrink-0 w-[22px] h-[22px] flex items-center justify-center\">{$icon}</span>
-                <span class=\"sidebar-label\">{$label}</span>
+            <a href=\"{$href}\" class=\"flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 group mb-1 {$activeClass}\">
+                <div class=\"flex items-center gap-3 overflow-hidden\">
+                    <span class=\"sidebar-line-icon\">{$icon}</span>
+                    <span class=\"sidebar-label truncate\">{$label}</span>
+                </div>
+                <i class=\"fas fa-chevron-right text-[10px] text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-transform sidebar-label flex-shrink-0\"></i>
             </a>";
         }
     }
 
     if (!function_exists('sidebarCategory')) {
-        function sidebarCategory($label) {
-            return "<div class=\"sidebar-category-label px-3 pt-3 pb-1 mt-2 border-t border-slate-800/80\">
-                <p class=\"text-[11px] font-bold uppercase tracking-wider text-purple-400 sidebar-label\"><span class=\"mr-1 text-orange-400 opacity-90\">●</span>{$label}</p>
+        function sidebarCategory($label, $badge = null) {
+            $badgeHtml = $badge ? "<span class=\"sidebar-label text-[10px] font-bold text-white bg-white/20 px-2 py-0.5 rounded-full border border-white/30 flex-shrink-0\">{$badge}</span>" : "";
+            return "<div class=\"sidebar-category-label px-2.5 mb-1.5 mt-3 flex items-center justify-between border-t border-white/20 pt-2.5\">
+                <p class=\"text-[11px] font-extrabold tracking-wider uppercase text-white flex items-center gap-1.5 drop-shadow-sm sidebar-label\"><span class=\"w-1.5 h-1.5 rounded-full bg-white shadow-sm flex-shrink-0\"></span>{$label}</p>
+                {$badgeHtml}
             </div>";
         }
     }
@@ -27,13 +32,15 @@
 
 <style>
     /* ==========================================================================
-       SMCLOUD IT OBSIDIAN-VIOLET SIDEBAR (PURPLE & CLOUD ORANGE ACCENTS)
+       SM CLOUD IT - VIBRANT ORANGE SIDEBAR THEME
+       Rich Orange Gradient + Crisp Pure White Typography & Glassmorphism
        ========================================================================== */
+    .sidebar-orange-gradient,
     .modern-sidebar {
-        width: 260px;
+        width: 275px;
         min-height: 100vh;
-        background: #0c0a1f;
-        border-right: 1px solid rgba(255, 255, 255, 0.07);
+        background: linear-gradient(180deg, #FF6B00 0%, #FA5E00 45%, #EA580C 85%, #D94E07 100%) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.25) !important;
         display: flex;
         flex-direction: column;
         position: fixed;
@@ -43,6 +50,8 @@
         z-index: 1100;
         transition: width 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         overflow: hidden;
+        color: #ffffff !important;
+        box-shadow: 4px 0 25px rgba(234, 88, 12, 0.25);
     }
 
     .modern-sidebar.mini {
@@ -51,8 +60,8 @@
 
     /* Hover effect for mini sidebar */
     .modern-sidebar.mini:hover {
-        width: 260px;
-        box-shadow: 10px 0 35px rgba(0, 0, 0, 0.6);
+        width: 275px;
+        box-shadow: 10px 0 35px rgba(0, 0, 0, 0.5);
     }
 
     .modern-sidebar.mini .sidebar-label,
@@ -87,7 +96,7 @@
 
     .modern-sidebar.mini:hover .sidebar-submenu {
         padding-left: 0.75rem !important;
-        border-left: 2px solid rgba(124, 58, 237, 0.35) !important;
+        border-left: 2px solid rgba(255, 255, 255, 0.35) !important;
         margin-left: 1.4rem !important;
     }
 
@@ -98,31 +107,31 @@
 
     .modern-sidebar.mini:hover .sidebar-submenu a {
         justify-content: flex-start !important;
-        font-size: 0.84rem !important;
+        font-size: 0.82rem !important;
     }
 
     .modern-sidebar.mini .sidebar-submenu a i {
-        font-size: 15px !important;
+        font-size: 14px !important;
         margin: 0 !important;
         opacity: 1 !important;
     }
 
     .modern-sidebar.mini:hover .sidebar-submenu a i {
-        font-size: 13px !important;
-        margin-right: 8px !important;
+        font-size: 11px !important;
+        margin-right: 6px !important;
     }
 
     .modern-sidebar.mini .logo-area-wrapper {
         flex-direction: column;
         justify-content: center;
-        gap: 10px;
+        gap: 8px;
         padding: 10px 0;
     }
 
     .modern-sidebar.mini:hover .logo-area-wrapper {
         flex-direction: row;
         justify-content: space-between;
-        padding: 10px 1rem;
+        padding: 12px 1rem;
     }
 
     .modern-sidebar.mini .logo-area-wrapper a {
@@ -144,8 +153,8 @@
     
     .modern-sidebar.mini .sidebar-icon {
         display: block !important;
-        width: 32px;
-        height: 32px;
+        width: 34px;
+        height: 34px;
         margin: 0 auto;
     }
     
@@ -157,26 +166,30 @@
         display: none !important;
     }
 
+    /* Scrollbar */
     .sidebar-nav {
         flex: 1;
         overflow-y: auto;
         overflow-x: hidden;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(255,255,255,0.08) transparent;
-        padding: 0 0.75rem;
+        padding: 0.5rem 0.75rem;
     }
 
     .sidebar-nav::-webkit-scrollbar {
         width: 4px;
+        height: 4px;
     }
 
     .sidebar-nav::-webkit-scrollbar-track {
-        background: transparent;
+        background: rgba(0, 0, 0, 0.1);
     }
 
     .sidebar-nav::-webkit-scrollbar-thumb {
-        background: rgba(255,255,255,0.08);
-        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 9999px;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.55);
     }
 
     /* Submenu Tree Pattern */
@@ -185,111 +198,196 @@
         overflow: hidden;
         transition: max-height 0.35s ease, opacity 0.3s ease, padding 0.3s ease;
         opacity: 0;
-        margin-left: 1.4rem;
-        padding-left: 0.75rem;
-        border-left: 2px solid rgba(124, 58, 237, 0.3);
+        margin-left: 1.25rem !important;
+        padding-left: 0.75rem !important;
+        border-left: 2px solid rgba(255, 255, 255, 0.35) !important;
         padding-top: 0;
         padding-bottom: 0;
     }
 
     .has-submenu.open > .sidebar-submenu {
-        max-height: 800px;
+        max-height: 1200px;
         opacity: 1;
         padding-top: 4px;
-        padding-bottom: 8px;
+        padding-bottom: 6px;
         overflow: visible !important;
     }
 
     .has-submenu > a .chevron {
         transition: transform 0.3s ease;
+        color: rgba(255, 255, 255, 0.75);
     }
 
     .has-submenu.open > a .chevron {
         transform: rotate(90deg);
+        color: #ffffff;
     }
 
     .sidebar-submenu a {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.45rem 0.75rem;
+        padding: 0.42rem 0.7rem;
         border-radius: 8px;
-        font-size: 0.84rem;
-        color: #94a3b8;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9) !important;
         transition: all 0.2s ease;
         margin-bottom: 2px;
+        text-decoration: none !important;
     }
 
     .sidebar-submenu a:hover {
-        background: rgba(255, 255, 255, 0.05);
-        color: #ffffff;
-        transform: translateX(2px);
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+        transform: translateX(3px);
     }
 
     /* Active States */
-    .sidebar-nav a.active {
-        background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%) !important;
+    .sidebar-nav > a.active {
+        background: #ffffff !important;
+        color: #EA580C !important;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18) !important;
+        font-weight: 800 !important;
+        border: 1px solid #ffffff !important;
+    }
+
+    .sidebar-nav > a.active .sidebar-line-icon,
+    .sidebar-nav > a.active .sidebar-icon-box {
+        background: #EA580C !important;
         color: #ffffff !important;
-        box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4) !important;
+        border-color: #EA580C !important;
+        box-shadow: 0 2px 8px rgba(234, 88, 12, 0.4) !important;
+    }
+
+    .sidebar-nav > a.active .sidebar-label {
+        color: #EA580C !important;
     }
 
     .sidebar-submenu a.active-sub {
-        background: rgba(124, 58, 237, 0.18) !important;
-        color: #ddd6fe !important;
-        font-weight: 700;
-        border-left: 3px solid #ff6b00;
-        border-radius: 4px 8px 8px 4px;
+        background: #ffffff !important;
+        color: #EA580C !important;
+        font-weight: 800 !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+        border-radius: 8px !important;
     }
 
-    .sidebar-nav a.active svg,
-    .sidebar-nav a.active i {
+    .sidebar-submenu a.active-sub i,
+    .sidebar-submenu a.active-sub span,
+    .sidebar-submenu a.active-sub svg {
+        color: #EA580C !important;
+    }
+
+    /* Icon Box & Line Icons */
+    .sidebar-line-icon,
+    .sidebar-icon-box {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 8px !important;
+        background: rgba(255, 255, 255, 0.15) !important;
         color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+        transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
     }
 
-    /* Animated Line Icons & Micro-Interactions */
-    .sidebar-line-icon {
-        width: 22px;
-        height: 22px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        color: #94a3b8;
-    }
-    .sidebar-nav a:hover .sidebar-line-icon {
-        color: #ff6b00 !important;
-        transform: scale(1.18) rotate(-4deg);
-        filter: drop-shadow(0 2px 8px rgba(255, 107, 0, 0.45));
-    }
-    .sidebar-nav a.active .sidebar-line-icon {
-        color: #ffffff !important;
-        transform: scale(1.1);
-        filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.4));
-        animation: iconPulseSubtle 3s infinite ease-in-out;
-    }
-    @keyframes iconPulseSubtle {
-        0%, 100% { transform: scale(1.1); }
-        50% { transform: scale(1.22) rotate(3deg); }
+    .sidebar-line-icon svg,
+    .sidebar-icon-box svg {
+        width: 16px !important;
+        height: 16px !important;
     }
 
+    .sidebar-nav a:hover .sidebar-line-icon,
+    .has-submenu a:hover .sidebar-line-icon,
+    .sidebar-nav a:hover .sidebar-icon-box,
+    .has-submenu a:hover .sidebar-icon-box {
+        background: #ffffff !important;
+        color: #EA580C !important;
+        border-color: #ffffff !important;
+        transform: scale(1.08);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .sidebar-nav a:hover .sidebar-line-icon svg,
+    .has-submenu a:hover .sidebar-line-icon svg,
+    .sidebar-nav a:hover .sidebar-line-icon i,
+    .has-submenu a:hover .sidebar-line-icon i {
+        color: #EA580C !important;
+    }
+
+    /* Submenu Icons */
     .sidebar-submenu a i {
-        font-size: 13px;
+        font-size: 11px;
         width: 14px;
         text-align: center;
-        opacity: 0.7;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        opacity: 0.85;
+        color: rgba(255, 255, 255, 0.85);
+        transition: all 0.2s ease;
     }
 
-    .sidebar-submenu a:hover i,
-    .sidebar-submenu a.active-sub i {
+    .sidebar-submenu a:hover i {
         opacity: 1;
-        color: #ff6b00;
-        transform: translateX(2px) scale(1.15);
+        color: #ffffff;
+        transform: scale(1.15);
+    }
+
+    /* Links Default */
+    .sidebar-nav > a:not(.active),
+    .has-submenu > a {
+        color: #ffffff !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+    }
+
+    .sidebar-nav > a:not(.active):hover,
+    .has-submenu > a:hover {
+        background: rgba(255, 255, 255, 0.2) !important;
+        border-color: rgba(255, 255, 255, 0.25) !important;
+        color: #ffffff !important;
+    }
+
+    .has-submenu.open > a {
+        background: rgba(255, 255, 255, 0.25) !important;
+        border-color: rgba(255, 255, 255, 0.35) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .has-submenu.open > a .sidebar-line-icon {
+        background: #ffffff !important;
+        color: #EA580C !important;
+        border-color: #ffffff !important;
+    }
+
+    .has-submenu.open > a .sidebar-line-icon svg,
+    .has-submenu.open > a .sidebar-line-icon i {
+        color: #EA580C !important;
+    }
+
+    /* Category Labels */
+    .sidebar-category-label {
+        padding: 0.6rem 0.5rem 0.25rem 0.5rem;
+        margin-top: 0.6rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.2) !important;
+    }
+
+    .sidebar-category-label p,
+    .sidebar-category-label span {
+        color: #ffffff !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.06em !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     }
 
     /* Main content offset */
     .rightbar {
-        margin-left: 260px;
+        margin-left: 275px;
         transition: margin-left 0.3s ease;
     }
 
@@ -323,9 +421,9 @@
     .modern-sidebar.mini:hover .sidebar-search-wrapper input {
         display: block !important;
         width: 100%;
-        padding-left: 36px !important;
+        padding-left: 34px !important;
         padding-right: 0.75rem;
-        border-color: #334155;
+        border-color: rgba(255,255,255,0.3);
         opacity: 1;
     }
 
@@ -346,35 +444,51 @@
     }
 </style>
 
-<div class="modern-sidebar" id="modernSidebar">
+<div class="modern-sidebar sidebar-orange-gradient" id="modernSidebar">
 
-    {{-- ===== LOGO AREA ===== --}}
-    <div class="logo-area-wrapper flex items-center justify-between px-4 border-b border-slate-800/80 py-2.5 bg-slate-950/40">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 overflow-hidden w-full justify-center">
-            <!-- Full Logo -->
-            <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/logo.png') }}"
-                onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;"
-                class="w-full h-14 rounded-lg object-contain flex-shrink-0 sidebar-logo" alt="logo">
-            <!-- Mini System Icon -->
-            <img src="{{ !empty(get_setting('system_icon')) ? url('uploads/logo/' . get_setting('system_icon')) : url('backend/images/favicon.png') }}"
-                onerror="this.style.display='none';"
-                class="w-8 h-8 rounded-lg object-contain flex-shrink-0 sidebar-icon" alt="icon">
+    {{-- ===== BRAND HEADER ===== --}}
+    <div class="logo-area-wrapper p-3.5 sm:p-4 border-b border-white/20 flex items-center justify-between relative overflow-hidden bg-black/10 backdrop-blur-sm">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 relative z-10 overflow-hidden group">
+            <div class="relative flex-shrink-0">
+                <!-- Full Logo / Stitch Logo -->
+                <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : (file_exists(public_path('backend/images/stitch_orange_logo.png')) ? url('backend/images/stitch_orange_logo.png') : url('backend/images/logo.png')) }}"
+                     onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;"
+                     class="w-10 h-10 rounded-xl p-0.5 object-cover bg-white/20 border-2 border-white/40 shadow-md sidebar-logo" alt="logo">
+                <!-- Mini Icon -->
+                <img src="{{ !empty(get_setting('system_icon')) ? url('uploads/logo/' . get_setting('system_icon')) : url('backend/images/favicon.png') }}"
+                     onerror="this.style.display='none';"
+                     class="w-8 h-8 rounded-lg object-contain flex-shrink-0 sidebar-icon" alt="icon">
+                <!-- Online indicator -->
+                <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-[#EA580C] rounded-full shadow-sm"></span>
+            </div>
+            <div class="sidebar-label overflow-hidden">
+                <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold tracking-tight text-white text-base truncate">{{ get_setting('com_name') ?: 'SM Cloud' }}</span>
+                    <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-white text-[#EA580C] shadow-sm tracking-wider flex-shrink-0">IT POS</span>
+                </div>
+                <p class="text-[11px] text-white/85 font-medium truncate">Enterprise Retail Suite</p>
+            </div>
         </a>
+        <button onclick="toggleSidebar()" class="sidebar-label w-8 h-8 rounded-xl bg-white/15 hover:bg-white/30 border border-white/30 text-white flex items-center justify-center transition-all duration-200 shadow-sm flex-shrink-0 cursor-pointer" title="Toggle Compact Mode" id="toggleIcon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7" />
+            </svg>
+        </button>
     </div>
 
     {{-- ===== SEARCH MODULE ===== --}}
-    <div class="sidebar-search-wrapper px-3 py-2.5 border-b border-slate-800/80">
+    <div class="sidebar-search-wrapper px-3.5 pt-3.5 pb-2">
         <div class="relative group flex items-center">
-            <span class="absolute inset-y-0 left-0 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-400 transition-colors search-icon" style="padding-left: 12px;">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            <span class="absolute inset-y-0 left-0 flex items-center pointer-events-none text-white/75 group-focus-within:text-white transition-colors pl-3 search-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
             </span>
-            <input type="text" id="sidebarSearch" placeholder="{{ __('Search Module...') }}" 
-                   style="padding-left: 36px !important;"
-                   class="block w-full pr-3 py-2 bg-slate-900/90 border border-slate-800 text-slate-200 text-sm rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all placeholder-slate-500">
+            <input type="text" id="sidebarSearch" placeholder="{{ __('Quick find module...') }}" 
+                   class="w-full pl-9 pr-8 py-2 rounded-xl bg-white/15 text-xs text-white placeholder-white/75 border border-white/25 focus:outline-none focus:bg-white/25 focus:border-white focus:ring-2 focus:ring-white/30 transition-all font-medium">
+            <span class="sidebar-label absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] font-mono font-bold text-white bg-white/25 px-1.5 py-0.5 rounded border border-white/35 pointer-events-none">⌘K</span>
             
-            <div class="search-icon-only hidden text-slate-400 hover:text-white transition-colors cursor-pointer">
+            <div class="search-icon-only hidden text-white hover:text-white/80 transition-colors cursor-pointer">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
@@ -383,18 +497,40 @@
     </div>
 
     {{-- ===== NAVIGATION ===== --}}
-    <nav class="sidebar-nav py-3">
+    <nav class="sidebar-nav py-2.5">
 
-        {{-- Dashboard --}}
-        <a href="{{ route('dashboard') }}"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-200 mb-1 {{ $currentRoute === 'dashboard' ? 'active' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
-            <span class="flex-shrink-0 w-[22px] h-[22px] sidebar-line-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                </svg>
-            </span>
-            <span class="sidebar-label">{{ __('Overview Dashboard') }}</span>
+        {{-- Overview Dashboard (Vibrant Highlight Card) --}}
+        @if ($currentRoute === 'dashboard')
+        <a href="{{ route('dashboard') }}" class="bg-white text-[#EA580C] rounded-2xl p-3 flex items-center justify-between transition-all transform hover:-translate-y-0.5 shadow-lg group mb-2.5 active border border-white">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <div class="w-9 h-9 rounded-xl bg-[#EA580C] text-white flex items-center justify-center shadow-md flex-shrink-0 sidebar-icon-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                </div>
+                <div class="sidebar-label overflow-hidden">
+                    <div class="font-extrabold text-xs leading-tight flex items-center gap-1.5 text-[#EA580C]">
+                        {{ __('Overview Dashboard') }}
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#EA580C] animate-ping flex-shrink-0"></span>
+                    </div>
+                    <span class="text-[10px] text-orange-900/80 font-bold block truncate">Real-time Live Metrics</span>
+                </div>
+            </div>
+            <i class="fas fa-arrow-right text-[11px] text-[#EA580C] group-hover:translate-x-1 transition-all sidebar-label flex-shrink-0"></i>
         </a>
+        @else
+        <a href="{{ route('dashboard') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-white hover:bg-white/20 border border-transparent hover:border-white/25 transition-all group mb-1">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <span class="w-8 h-8 rounded-lg bg-white/15 text-white group-hover:bg-white group-hover:text-[#EA580C] flex items-center justify-center transition-all border border-white/25 flex-shrink-0 sidebar-icon-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                </span>
+                <span class="text-xs font-semibold sidebar-label truncate">{{ __('Overview Dashboard') }}</span>
+            </div>
+            <i class="fas fa-chevron-right text-[10px] text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-transform sidebar-label flex-shrink-0"></i>
+        </a>
+        @endif
 
         {{-- ===== CRM SUITE ===== --}}
         @if(!in_array('crm', $hiddenModules))
@@ -1593,19 +1729,30 @@
     </nav>
 
     {{-- Sidebar Bottom: User Profile & Direct Sign Out --}}
-    <div class="p-3 border-t border-slate-800/80 bg-slate-950/60 mt-auto flex items-center justify-between gap-2 flex-shrink-0">
-        <div class="flex items-center gap-2.5 overflow-hidden">
-            <div class="w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center font-bold text-white text-sm" style="background: linear-gradient(135deg, #7c3aed 0%, #ff6b00 100%);">
-                {{ strtoupper(substr(Auth::user()->name ?? 'S', 0, 1)) }}
+    <div class="p-3 border-t border-white/20 bg-black/20 backdrop-blur-md mt-auto flex flex-col gap-2 flex-shrink-0">
+        <div class="flex items-center justify-between p-2 rounded-xl bg-white/15 border border-white/25 hover:bg-white/25 transition-all">
+            <div class="flex items-center gap-2.5 overflow-hidden">
+                <div class="relative flex-shrink-0">
+                    <div class="w-8 h-8 rounded-xl bg-white text-[#EA580C] flex items-center justify-center font-black text-sm shadow-md">
+                        {{ strtoupper(substr(Auth::user()->name ?? 'S', 0, 1)) }}
+                    </div>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full border border-white"></span>
+                </div>
+                <div class="sidebar-label overflow-hidden">
+                    <div class="font-bold text-xs text-white truncate">{{ Auth::user()->name }}</div>
+                    <div class="text-[10px] text-white/80 font-mono truncate">{{ Auth::user()->email ?? (Auth::user()->role->name ?? __('Admin')) }}</div>
+                </div>
             </div>
-            <div class="sidebar-label overflow-hidden">
-                <div class="text-[13px] font-bold text-white truncate">{{ Auth::user()->name }}</div>
-                <div class="text-[11px] text-slate-400 truncate">{{ Auth::user()->role->name ?? __('Admin') }}</div>
-            </div>
+            <button onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="sidebar-label w-7 h-7 rounded-lg bg-white/20 hover:bg-white hover:text-[#EA580C] text-white border border-white/30 flex items-center justify-center transition-all cursor-pointer flex-shrink-0" title="{{ __('Sign Out') }}">
+                <i class="fas fa-arrow-right-from-bracket text-xs"></i>
+            </button>
         </div>
-        <button onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="sidebar-label p-2 rounded-lg text-red-400 hover:text-white hover:bg-red-500/20 transition-all cursor-pointer flex-shrink-0" title="{{ __('Sign Out') }}">
-            <i class="fas fa-arrow-right-from-bracket text-base"></i>
-        </button>
+        <div class="sidebar-label flex items-center justify-between px-1 text-[10px] text-white/80 font-mono font-medium">
+            <span>v3.4.2 Enterprise</span>
+            <a class="hover:text-white flex items-center gap-1 underline underline-offset-2 text-white/90" href="tel:01721551970">
+                <i class="fas fa-headset text-[10px]"></i> Support
+            </a>
+        </div>
     </div>
 
 </div>

@@ -103,5 +103,21 @@
                 }
             });
         }
+        // Keyboard shortcut: Ctrl+K / Cmd+K to focus search
+        window.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                if (searchInput) {
+                    const sidebar = document.getElementById('modernSidebar');
+                    if (sidebar && sidebar.classList.contains('mini')) {
+                        if (typeof toggleSidebar === 'function') {
+                            toggleSidebar();
+                        }
+                    }
+                    searchInput.focus();
+                    searchInput.select();
+                }
+            }
+        });
     });
 </script>
