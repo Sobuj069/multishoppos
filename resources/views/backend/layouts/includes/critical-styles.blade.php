@@ -659,4 +659,60 @@
             color: #000 !important;
         }
     }
+    /* Product Card Full-Cover Edge-to-Edge Image */
+    .productcss,
+    .product-bar.productcss {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        border-radius: 12px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        box-sizing: border-box !important;
+    }
+    .productcss .product-head,
+    .product-bar .product-head {
+        width: 100% !important;
+        height: 90px !important;
+        min-height: 90px !important;
+        max-height: 90px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border-top-left-radius: 11px !important;
+        border-top-right-radius: 11px !important;
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        background: #f1f5f9 !important;
+        display: block !important;
+        position: relative !important;
+    }
+    .productcss .product-head img,
+    .productcss .product-head .img-fluid,
+    .product-bar .product-head img,
+    .product-bar .product-head .img-fluid {
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 100% !important;
+        min-height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        border-top-left-radius: 11px !important;
+        border-top-right-radius: 11px !important;
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+    }
+    .productcss .product-body,
+    .product-bar .product-body {
+        padding: 6px 8px 8px 8px !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
 </style>
