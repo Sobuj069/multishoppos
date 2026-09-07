@@ -443,13 +443,13 @@
 
 <div class="modern-sidebar sidebar-orange-gradient" id="modernSidebar">
 
-    {{-- ===== BRAND HEADER: ONLY LOGO ===== --}}
-    <div class="logo-area-wrapper px-4 py-3.5 border-b border-white/15 flex items-center justify-between relative overflow-hidden bg-black/15 backdrop-blur-sm">
-        <a href="{{ route('dashboard') }}" class="flex items-center justify-center relative z-10 overflow-hidden group flex-1">
-            <!-- Full Logo (centered and clear) -->
+    {{-- ===== BRAND HEADER: FULL SPACE LOGO ===== --}}
+    <div class="logo-area-wrapper px-3.5 py-3 border-b border-white/15 flex items-center justify-between relative overflow-hidden bg-black/20 backdrop-blur-sm w-full">
+        <a href="{{ route('dashboard') }}" class="flex items-center justify-center relative z-10 overflow-hidden group flex-1 h-12">
+            <!-- Full Logo (captures full header area) -->
             <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : (file_exists(public_path('backend/images/stitch_orange_logo.png')) ? url('backend/images/stitch_orange_logo.png') : url('backend/images/logo.png')) }}"
                  onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;"
-                 class="h-10 w-auto max-w-[190px] object-contain sidebar-logo transition-transform duration-200 group-hover:scale-105 filter drop-shadow-sm" alt="logo">
+                 class="w-full h-full object-contain rounded-lg sidebar-logo transition-transform duration-200 group-hover:scale-[1.02] filter drop-shadow-sm" alt="logo">
             <!-- Mini Icon (for compact sidebar mode) -->
             <img src="{{ !empty(get_setting('system_icon')) ? url('uploads/logo/' . get_setting('system_icon')) : url('backend/images/favicon.png') }}"
                  onerror="this.style.display='none';"
@@ -485,38 +485,19 @@
     {{-- ===== NAVIGATION ===== --}}
     <nav class="sidebar-nav py-2.5">
 
-        {{-- Overview Dashboard (Vibrant Highlight Card) --}}
-        @if ($currentRoute === 'dashboard')
-        <a href="{{ route('dashboard') }}" class="bg-white text-[#872c00] rounded-2xl p-3 flex items-center justify-between transition-all transform hover:-translate-y-0.5 shadow-lg group mb-2.5 active border border-white">
+        {{-- Overview Dashboard (Uniform Style) --}}
+        <a href="{{ route('dashboard') }}"
+           class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 group mb-1 {{ $currentRoute === 'dashboard' ? 'active' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
             <div class="flex items-center gap-3 overflow-hidden">
-                <div class="w-9 h-9 rounded-xl bg-[#872c00] text-white flex items-center justify-center shadow-md flex-shrink-0 sidebar-icon-box">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                    </svg>
-                </div>
-                <div class="sidebar-label overflow-hidden">
-                    <div class="font-extrabold text-xs leading-tight flex items-center gap-1.5 text-[#872c00]">
-                        {{ __('Overview Dashboard') }}
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#872c00] animate-ping flex-shrink-0"></span>
-                    </div>
-                    <span class="text-[10px] text-orange-950/80 font-bold block truncate">Real-time Live Metrics</span>
-                </div>
-            </div>
-            <i class="fas fa-arrow-right text-[11px] text-[#872c00] group-hover:translate-x-1 transition-all sidebar-label flex-shrink-0"></i>
-        </a>
-        @else
-        <a href="{{ route('dashboard') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-white hover:bg-white/15 border border-transparent hover:border-white/20 transition-all group mb-1">
-            <div class="flex items-center gap-3 overflow-hidden">
-                <span class="w-8 h-8 rounded-lg bg-white/12 text-white group-hover:bg-white group-hover:text-[#872c00] flex items-center justify-center transition-all border border-white/20 flex-shrink-0 sidebar-icon-box">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                <span class="sidebar-line-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
                     </svg>
                 </span>
-                <span class="text-xs font-semibold sidebar-label truncate">{{ __('Overview Dashboard') }}</span>
+                <span class="sidebar-label truncate">{{ __('Overview Dashboard') }}</span>
             </div>
             <i class="fas fa-chevron-right text-[10px] text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-transform sidebar-label flex-shrink-0"></i>
         </a>
-        @endif
 
         {{-- ===== CRM SUITE ===== --}}
         @if(!in_array('crm', $hiddenModules))
