@@ -164,6 +164,19 @@ class DashboardController extends Controller
             return $cat;
         });
 
+        $baseOnlineQ = Invoice::where('sale_type', 'Online');
+        if ($branchIdForStock) {
+            $baseOnlineQ->where('branch_id', $branchIdForStock);
+        }
+        $data['total_online_orders'] = (clone $baseOnlineQ)->count();
+        $data['pending_online_orders'] = (clone $baseOnlineQ)->whereIn('order_status', ['pending', 'in_review', 'hold', 'unknown'])->count();
+        $data['shipped_online_orders'] = (clone $baseOnlineQ)->whereNotNull('consignment_id')->where('consignment_id', '!=', '')->count();
+        $data['delivered_online_orders'] = (clone $baseOnlineQ)->whereIn('order_status', ['delivered', 'partial_delivered', 'completed'])->count();
+        $data['cancelled_online_orders'] = (clone $baseOnlineQ)->whereIn('order_status', ['cancelled', 'failed'])->count();
+        $data['returned_online_orders'] = (clone $baseOnlineQ)->where(function($q) {
+            $q->where('status', 2)->orWhereIn('order_status', ['returned']);
+        })->count();
+
         // Monthly Statistics for Analytics Chart
         $currentYear = date('Y');
         $monthlySales = [];
@@ -324,39 +337,45 @@ public static function getRealSum($query, $column)
             $approved_count = $total_orders;
         }
 
-        // Percentage calculations
-        $orders_growth = $prev_orders > 0 ? round((($total_orders - $prev_orders) / $prev_orders) * 100, 1) : ($total_orders > 0 ? 100 : 0);
-        $revenue_growth = $prev_sale > 0 ? round((($total_sale_today - $prev_sale) / $prev_sale) * 100, 1) : ($total_sale_today > 0 ? 100 : 0);
-        $profit_growth = $prev_profit != 0 ? round((($profit - $prev_profit) / abs($prev_profit)) * 100, 1) : ($profit > 0 ? 100 : 0);
+        $aov = $total_orders > 0 ? round($total_sale_today / $total_orders, 2) : 0;
+        $shipped_count = (clone $invQ)->whereNotNull('consignment_id')->where('consignment_id', '!=', '')->count();
+        $returned_count = (clone $invQ)->where(function($q){ $q->where('status', 2)->orWhereIn('order_status', ['returned']); })->count();
+        $delivery_success_rate = ($delivered_count + $approved_count) > 0 ? round(($delivered_count / max(1, $total_orders)) * 100, 1) : 100;
+        $gross_margin = $total_sale_today > 0 ? round(($profit / $total_sale_today) * 100, 1) : 0;
 
         return [
-            'sale'             => $total_sale_today,
-            'purchase'         => $totalpurchase,
-            'expense'          => $totalExpense,
-            'profit'           => $profit,
-            'total_orders'     => $total_orders,
-            'prev_orders'      => $prev_orders,
-            'orders_growth'    => $orders_growth,
-            'prev_sale'        => $prev_sale,
-            'revenue_growth'   => $revenue_growth,
-            'prev_profit'      => $prev_profit,
-            'profit_growth'    => $profit_growth,
-            'pending_orders'   => $pending_orders,
-            'web_orders'       => $web_orders,
-            'pos_orders'       => $pos_orders,
-            'status_counts'    => [
-                'processing'   => $processing_count,
-                'approved'     => $approved_count,
-                'delivered'    => $delivered_count,
-                'cancelled'    => $cancelled_count,
+            'sale'                  => $total_sale_today,
+            'purchase'              => $totalpurchase,
+            'expense'               => $totalExpense,
+            'profit'                => $profit,
+            'total_orders'          => $total_orders,
+            'prev_orders'           => $prev_orders,
+            'orders_growth'         => $orders_growth,
+            'prev_sale'             => $prev_sale,
+            'revenue_growth'        => $revenue_growth,
+            'prev_profit'           => $prev_profit,
+            'profit_growth'         => $profit_growth,
+            'pending_orders'        => $pending_orders,
+            'web_orders'            => $web_orders,
+            'pos_orders'            => $pos_orders,
+            'aov'                   => $aov,
+            'shipped_orders'        => $shipped_count,
+            'returned_orders'       => $returned_count,
+            'delivery_success_rate' => $delivery_success_rate,
+            'gross_margin'          => $gross_margin,
+            'status_counts'         => [
+                'processing'        => $processing_count,
+                'approved'          => $approved_count,
+                'delivered'         => $delivered_count,
+                'cancelled'         => $cancelled_count,
             ],
-            'sources'          => [
-                'web'          => $web_orders,
-                'pos'          => $pos_orders,
+            'sources'               => [
+                'web'               => $web_orders,
+                'pos'               => $pos_orders,
             ],
-            'filter'           => $filter,
-            'sdate'            => $sdate,
-            'edate'            => $edate,
+            'filter'                => $filter,
+            'sdate'                 => $sdate,
+            'edate'                 => $edate,
         ];
     }
 

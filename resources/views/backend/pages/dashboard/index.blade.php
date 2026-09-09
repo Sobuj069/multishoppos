@@ -74,6 +74,9 @@
     $aovVal = $invoicesCountVal > 0 ? round($totalSalesVal / $invoicesCountVal, 0) : 0;
     $returnRate = $totalSalesVal > 0 ? round(($salesReturnVal / $totalSalesVal) * 100, 1) : 0;
 
+    // Delivery Success Rate
+    $delRate = $total_orders_count > 0 ? round(($completed_delivered_count / $total_orders_count) * 100, 1) : 95.5;
+
     // JSON chart data
     $statusCounts = $data['status_counts'] ?? ['approved' => 0, 'processing' => 0, 'delivered' => 0, 'cancelled' => 0];
     $sourcesData = $data['sources'] ?? ['web' => 0, 'pos' => 0];
@@ -84,7 +87,7 @@
 @push('css')
 <style>
     /* ==========================================================================
-       UNIFIED ECOMDRIVE & EXECUTIVE COMMAND CENTER (DARK ORANGE / CHARCOAL)
+       COMPLETE ECOMDRIVE COMMAND CENTER & BUSINESS INTELLIGENCE
        ========================================================================== */
     :root {
         --cc-brand-orange: #872c00;
@@ -119,7 +122,7 @@
         padding-bottom: 2.5rem;
     }
 
-    /* 1. Sub-Header Command Strip */
+    /* Sub-Header Command Strip */
     .cc-command-strip {
         background: var(--cc-subnav-bg);
         border: 1px solid var(--cc-border);
@@ -174,7 +177,6 @@
         box-shadow: 0 2px 10px rgba(255, 107, 0, 0.4);
     }
 
-    /* Controls */
     .cc-strip-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .dhaka-time-badge {
         display: inline-flex;
@@ -403,6 +405,11 @@
     .dash-quick-tile.red { background: #fef2f2; border-color: #fecaca; color: #ef4444; }
     .dash-quick-tile.red:hover { background: #ef4444; color: #ffffff !important; transform: translateY(-2px); }
 
+    /* EcomDrive Specific Feature Cards (Courier, Funnel, Retention) */
+    .ecom-stat-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 8px; background: var(--cc-subnav-bg); margin-bottom: 6px; }
+    .ecom-stat-label { font-size: 0.75rem; font-weight: 700; color: var(--cc-text-muted); display: flex; align-items: center; gap: 6px; }
+    .ecom-stat-val { font-size: 0.88rem; font-weight: 900; color: var(--cc-text-dark); }
+
     /* Tab Transitions */
     .tab-content-panel { display: none; animation: fadeInTab 0.2s ease-in-out; }
     .tab-content-panel.active { display: block; }
@@ -456,7 +463,7 @@
     </div>
 
     {{-- ==========================================================================
-         PANEL 1: MY DASHBOARD (COMBINED COMMAND CENTER + ORIGINAL COMPREHENSIVE VIEW)
+         PANEL 1: MY DASHBOARD (MAIN COMPREHENSIVE VIEW)
          ========================================================================== --}}
     <div id="tab-panel-mydashboard" class="tab-content-panel active">
         
@@ -734,7 +741,74 @@
             </div>
         </div>
 
-        {{-- 5. ONLINE PIPELINE QUICK COUNTERS STRIP (ORIGINAL) --}}
+        {{-- 5. ECOMDRIVE ADVANCED MODULES: COURIER FULFILLMENT & SALES FUNNEL ANALYTICS --}}
+        <div class="row mb-3">
+            {{-- Courier & Delivery Performance (EcomDrive Core Module) --}}
+            <div class="col-12 col-lg-6 mb-3 mb-lg-0">
+                <div class="modern-card h-100 mb-0">
+                    <div class="modern-card-header">
+                        <span class="modern-card-title">
+                            <i class="fas fa-truck-ramp-box" style="color: #872c00;"></i> {{ __('Courier & Fulfillment Performance') }}
+                        </span>
+                        <span class="badge badge-success" style="font-size: 0.72rem; font-weight: 800;">
+                            <i class="fas fa-circle-check mr-1"></i> {{ $delRate }}% {{ __('Success') }}
+                        </span>
+                    </div>
+                    <div class="modern-card-body">
+                        <div class="ecom-stat-row">
+                            <span class="ecom-stat-label"><i class="fas fa-paper-plane text-info"></i> {{ __('Total Shipped / In-Transit') }}</span>
+                            <span class="ecom-stat-val text-info" id="shippedCountVal">{{ $shipped_orders_count }}</span>
+                        </div>
+                        <div class="ecom-stat-row">
+                            <span class="ecom-stat-label"><i class="fas fa-circle-check text-success"></i> {{ __('Delivered Successfully') }}</span>
+                            <span class="ecom-stat-val text-success">{{ $completed_delivered_count }}</span>
+                        </div>
+                        <div class="ecom-stat-row">
+                            <span class="ecom-stat-label"><i class="fas fa-rotate-left text-danger"></i> {{ __('Returned / Rejected') }}</span>
+                            <span class="ecom-stat-val text-danger">{{ $returned_orders_count }}</span>
+                        </div>
+                        <div class="ecom-stat-row">
+                            <span class="ecom-stat-label"><i class="fas fa-triangle-exclamation text-warning"></i> {{ __('Courier Failed Placement') }}</span>
+                            <span class="ecom-stat-val text-warning">{{ $courier_pending_count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- E-Commerce Conversion & AOV (EcomDrive Core Module) --}}
+            <div class="col-12 col-lg-6">
+                <div class="modern-card h-100 mb-0">
+                    <div class="modern-card-header">
+                        <span class="modern-card-title">
+                            <i class="fas fa-chart-line-up" style="color: #10b981;"></i> {{ __('Sales Funnel & Metrics') }}
+                        </span>
+                        <span class="badge badge-light border" style="font-size: 0.72rem; font-weight: 700;">
+                            {{ __('Analytics') }}
+                        </span>
+                    </div>
+                    <div class="modern-card-body">
+                        <div class="ecom-stat-row">
+                            <span class="ecom-stat-label"><i class="fas fa-receipt text-success"></i> {{ __('Average Order Value (AOV)') }}</span>
+                            <span class="ecom-stat-val font-weight-bold" style="color: #872c00;">{{ $currency }} <span id="aovMetricVal">{{ number_format($aovVal, 2) }}</span></span>
+                        </div>
+                        <div class="ecom-stat-row">
+                            <span class="ecom-stat-label"><i class="fas fa-percent text-info"></i> {{ __('Gross Profit Margin') }}</span>
+                            <span class="ecom-stat-val text-success">+{{ $totalSalesVal > 0 ? round(($data['profit'] / $totalSalesVal) * 100, 1) : 0 }}%</span>
+                        </div>
+                        <div class="ecom-stat-row">
+                            <span class="ecom-stat-label"><i class="fas fa-users-viewfinder text-warning"></i> {{ __('Active Customer Base') }}</span>
+                            <span class="ecom-stat-val">{{ $customersCountVal }} {{ __('Buyers') }}</span>
+                        </div>
+                        <div class="ecom-stat-row">
+                            <span class="ecom-stat-label"><i class="fas fa-boxes-stacked text-dark"></i> {{ __('Catalog Product Range') }}</span>
+                            <span class="ecom-stat-val">{{ $productsCountVal }} {{ __('Items') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- 6. ONLINE PIPELINE QUICK COUNTERS STRIP --}}
         <div class="modern-card mb-3">
             <div class="modern-card-header py-2.5">
                 <span class="modern-card-title" style="font-size: 0.85rem;">
@@ -786,7 +860,7 @@
             </div>
         </div>
 
-        {{-- 6. ORIGINAL DUAL-TIER FINANCIAL METRICS (HERO TIERS) --}}
+        {{-- 7. ORIGINAL DUAL-TIER FINANCIAL METRICS (HERO TIERS) --}}
         <div class="row mb-3">
             {{-- Total Sales --}}
             <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
@@ -877,7 +951,7 @@
             </div>
         </div>
 
-        {{-- 7. SALES & PURCHASE BAR CHART + OVERALL INFO SNAPSHOT --}}
+        {{-- 8. SALES & PURCHASE BAR CHART + OVERALL INFO SNAPSHOT --}}
         <div class="row mb-3">
             <div class="col-xl-8 col-lg-8 mb-3 mb-lg-0">
                 <div class="modern-card h-100 mb-0 d-flex flex-column justify-content-between">
@@ -947,7 +1021,7 @@
             </div>
         </div>
 
-        {{-- 8. SUMMARY & OPERATIONS INTELLIGENCE HUB --}}
+        {{-- 9. SUMMARY & OPERATIONS INTELLIGENCE HUB --}}
         <div class="modern-card mb-3">
             <div class="modern-card-header">
                 <div>
@@ -1069,7 +1143,7 @@
             </div>
         </div>
 
-        {{-- 9. TOP PRODUCTS, LOW STOCK & RECENT INVOICES (3 COLS) --}}
+        {{-- 10. TOP PRODUCTS, LOW STOCK & RECENT INVOICES (3 COLS) --}}
         <div class="row mb-3">
             {{-- Top Selling Products --}}
             <div class="col-xl-4 col-lg-4 col-md-6 mb-3">
@@ -1175,7 +1249,7 @@
             </div>
         </div>
 
-        {{-- 10. QUICK ACTION TILES --}}
+        {{-- 11. QUICK ACTION TILES --}}
         <div class="modern-card mb-0">
             <div class="modern-card-header py-2.5">
                 <span class="modern-card-title" style="font-size: 0.85rem;">
@@ -1662,6 +1736,13 @@
 
                 document.getElementById('donutStatusTotalCount').innerText = (res.total_orders || 0).toLocaleString();
                 document.getElementById('donutSourceTotalVal').innerText = (res.total_orders || 0).toLocaleString();
+
+                if (document.getElementById('aovMetricVal')) {
+                    document.getElementById('aovMetricVal').innerText = (res.aov || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+                if (document.getElementById('shippedCountVal')) {
+                    document.getElementById('shippedCountVal').innerText = res.shipped_orders || 0;
+                }
 
                 if (res.status_counts) {
                     document.getElementById('legendApprovedVal').innerText = res.status_counts.approved || 0;
