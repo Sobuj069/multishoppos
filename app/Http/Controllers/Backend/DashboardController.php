@@ -343,6 +343,10 @@ public static function getRealSum($query, $column)
         $delivery_success_rate = ($delivered_count + $approved_count) > 0 ? round(($delivered_count / max(1, $total_orders)) * 100, 1) : 100;
         $gross_margin = $total_sale_today > 0 ? round(($profit / $total_sale_today) * 100, 1) : 0;
 
+        $orders_growth = $prev_orders > 0 ? round((($total_orders - $prev_orders) / $prev_orders) * 100, 1) : 0;
+        $revenue_growth = $prev_sale > 0 ? round((($total_sale_today - $prev_sale) / $prev_sale) * 100, 1) : 0;
+        $profit_growth = $prev_profit > 0 ? round((($profit - $prev_profit) / max(1, abs($prev_profit))) * 100, 1) : 0;
+
         return [
             'sale'                  => $total_sale_today,
             'purchase'              => $totalpurchase,
