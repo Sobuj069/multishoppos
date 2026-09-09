@@ -781,6 +781,7 @@
         <button class="ai-send-btn" onclick="sendAIMessage()">
             <i class="fas fa-paper-plane"></i>
         </button>
+    </div>
 </div>
 
 {{-- Universal Global Spotlight Search Modal --}}
