@@ -371,6 +371,33 @@
                             barcode += `</tr>`;
                         }
                         barcode += `</table></div>`;
+                    } else if (pro_barcode === 'double') {
+                        barcode += `<div class="text-center p-2 print_area" id="barcode" style="padding:0 !important">
+                    <table class="table" style="margin-bottom:0 !important; width: 100%;">
+                        <tr>
+                            <td style="border-top:0 !important; padding:4px; width: 50%; border-right: 1px dashed #ccc;">
+                                <p class="b_company" style="font-family: Arial, sans-serif; line-height:9px; margin-bottom:1px; font-size: 11px; margin-top:3px; font-weight: 600; text-transform: uppercase; color: black;"><strong>${company}</strong></p>
+                                <p class="b_category" style="margin-bottom:2px; line-height:9px; margin-top:0px; font-size: 8px; color:black;"><strong>${category}</strong></p>
+                                <div style="text-align: center; margin: 0;">${data}</div>
+                                <p class="b_code" style="margin-bottom:0px; line-height:9px; margin-top:2px; font-size: 9px; color:black;"><strong>${full_code.split('').join(' ')}</strong></p>
+                                <p class="b_name" style="margin-bottom:2px; line-height:9px; margin-top:0px; font-size: 8px; color:black;"><strong>${name}</strong></p>
+                                <p class="b_variation" style="margin-bottom:2px; line-height:9px; margin-top:-2px; font-size: 8px; color:black;"><strong>${variation}</strong></p>
+                                <div class="b_price">${priceHtml}</div>
+                                <p class="b_vat" style="margin-bottom:2px; line-height:9px; margin-top:2px; font-size: 7px; color:black;"><strong>(including VAT)</strong></p>
+                            </td>
+                            <td style="border-top:0 !important; padding:4px; width: 50%;">
+                                <p class="b_company" style="font-family: Arial, sans-serif; line-height:9px; margin-bottom:1px; font-size: 11px; margin-top:3px; font-weight: 600; text-transform: uppercase; color: black;"><strong>${company}</strong></p>
+                                <p class="b_category" style="margin-bottom:2px; line-height:9px; margin-top:0px; font-size: 8px; color:black;"><strong>${category}</strong></p>
+                                <div style="text-align: center; margin: 0;">${data}</div>
+                                <p class="b_code" style="margin-bottom:0px; line-height:9px; margin-top:2px; font-size: 9px; color:black;"><strong>${full_code.split('').join(' ')}</strong></p>
+                                <p class="b_name" style="margin-bottom:2px; line-height:9px; margin-top:0px; font-size: 8px; color:black;"><strong>${name}</strong></p>
+                                <p class="b_variation" style="margin-bottom:2px; line-height:9px; margin-top:-2px; font-size: 8px; color:black;"><strong>${variation}</strong></p>
+                                <div class="b_price">${priceHtml}</div>
+                                <p class="b_vat" style="margin-bottom:2px; line-height:9px; margin-top:2px; font-size: 7px; color:black;"><strong>(including VAT)</strong></p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>`;
                     } else {
                         barcode += `<div class="text-center p-4 print_area" id="barcode" style="padding:0 !important">
                     <table class="table" style="margin-bottom:0 !important;">
