@@ -604,22 +604,32 @@
                 </div>
             </div>
 
-            {{-- Pending Web Orders --}}
+            {{-- Pending Web Orders / Total Invoices --}}
             <div class="col-12 col-sm-6 col-lg-3 mb-3 mb-lg-0">
                 <div class="cc-kpi-card">
-                    <div class="kpi-card-header">
-                        <span class="kpi-card-title"><i class="fas fa-clock mr-1" style="color: #ef4444;"></i> {{ __('Pending Web Orders') }}</span>
-                        <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="Today" selected>{{ __('Today') }}</option>
-                            <option value="Yesterday">{{ __('Yesterday') }}</option>
-                            <option value="7-days">{{ __('7 Days') }}</option>
-                            <option value="This-month">{{ __('Month') }}</option>
-                        </select>
-                    </div>
-                    <div class="kpi-metric-val" id="kpiPendingOrders">{{ number_format($data['pending_orders'] ?? 0) }}</div>
-                    <div class="kpi-growth-row text-muted">
-                        <i class="fas fa-info-circle mr-1" style="color: #872c00;"></i> {{ __('Awaiting fulfillment & confirmation') }}
-                    </div>
+                    @if(is_online_enabled())
+                        <div class="kpi-card-header">
+                            <span class="kpi-card-title"><i class="fas fa-clock mr-1" style="color: #ef4444;"></i> {{ __('Pending Web Orders') }}</span>
+                            <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
+                                <option value="Today" selected>{{ __('Today') }}</option>
+                                <option value="Yesterday">{{ __('Yesterday') }}</option>
+                                <option value="7-days">{{ __('7 Days') }}</option>
+                                <option value="This-month">{{ __('Month') }}</option>
+                            </select>
+                        </div>
+                        <div class="kpi-metric-val" id="kpiPendingOrders">{{ number_format($data['pending_orders'] ?? 0) }}</div>
+                        <div class="kpi-growth-row text-muted">
+                            <i class="fas fa-info-circle mr-1" style="color: #872c00;"></i> {{ __('Awaiting fulfillment & confirmation') }}
+                        </div>
+                    @else
+                        <div class="kpi-card-header">
+                            <span class="kpi-card-title"><i class="fas fa-file-invoice mr-1" style="color: #6366f1;"></i> {{ __('Total Invoices') }}</span>
+                        </div>
+                        <div class="kpi-metric-val">{{ number_format($invoicesCountVal) }}</div>
+                        <div class="kpi-growth-row text-muted">
+                            <i class="fas fa-receipt mr-1" style="color: #872c00;"></i> {{ __('Total store billing orders') }}
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -741,8 +751,9 @@
             </div>
         </div>
 
-        {{-- 5. ECOMDRIVE ADVANCED MODULES: COURIER FULFILLMENT & SALES FUNNEL ANALYTICS --}}
+        {{-- 5. ADVANCED MODULES: COURIER FULFILLMENT & SALES FUNNEL ANALYTICS --}}
         <div class="row mb-3">
+            @if(is_online_enabled())
             {{-- Courier & Delivery Performance (EcomDrive Core Module) --}}
             <div class="col-12 col-lg-6 mb-3 mb-lg-0">
                 <div class="modern-card h-100 mb-0">
@@ -774,9 +785,10 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             {{-- E-Commerce Conversion & AOV (EcomDrive Core Module) --}}
-            <div class="col-12 col-lg-6">
+            <div class="col-12 {{ is_online_enabled() ? 'col-lg-6' : 'col-lg-12' }}">
                 <div class="modern-card h-100 mb-0">
                     <div class="modern-card-header">
                         <span class="modern-card-title">
@@ -809,6 +821,7 @@
         </div>
 
         {{-- 6. ONLINE PIPELINE QUICK COUNTERS STRIP --}}
+        @if(is_online_enabled())
         <div class="modern-card mb-3">
             <div class="modern-card-header py-2.5">
                 <span class="modern-card-title" style="font-size: 0.85rem;">
@@ -859,6 +872,7 @@
                 </div>
             </div>
         </div>
+        @endif
 
         {{-- 7. ORIGINAL DUAL-TIER FINANCIAL METRICS (HERO TIERS) --}}
         <div class="row mb-3">

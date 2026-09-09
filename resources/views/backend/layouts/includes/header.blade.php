@@ -622,7 +622,7 @@
                 </a>
                 @endif
 
-                @if (check_permission('invoice.online.sale') || Route::has('invoice.online.sale'))
+                @if (is_online_enabled() && (check_permission('invoice.online.sale') || Route::has('invoice.online.sale')))
                 <a href="{{ route('invoice.online.sale') }}" class="topbar-action-btn">
                     <i class="fas fa-globe"></i>
                     <span>{{ __('Web Order List') }}</span>

@@ -221,12 +221,15 @@ function main_menu_permission($menuName)
 if (!function_exists('get_setting')) {
     function get_setting($key)
     {
-        $settings = Cache::remember('business_settings', 86400, function () {
-            return BusinessSetting::all();
-        });
-
-        $setting = $settings->where('type', $key)->first();
-        $val = $setting?->value ?? "";
+        try {
+            $settings = Cache::remember('business_settings', 86400, function () {
+                return BusinessSetting::all();
+            });
+            $setting = $settings ? $settings->where('type', $key)->first() : null;
+            $val = $setting?->value ?? "";
+        } catch (\Throwable $e) {
+            $val = "";
+        }
 
         // Filter out legacy / deleted Fast IT logo files and return SMCloud IT defaults
         if ($key === 'system_logo') {
@@ -2767,6 +2770,27 @@ if (!function_exists('is_warranty_enabled')) {
         return in_array(strtolower(trim(env('APP_WARRANTY', 'no'))), ['yes', '1', 'true', 'on']);
     }
 }
+
+if (!function_exists('is_online_enabled')) {
+    /**
+     * Check if Online / E-Commerce Channel is enabled (Business Settings or SuperAdmin .env)
+     *
+     * @return bool
+     */
+    function is_online_enabled()
+    {
+        $env = env('APP_ONLINE');
+        if ($env !== null && $env !== '') {
+            return in_array(strtolower(trim((string)$env)), ['yes', '1', 'true', 'on']);
+        }
+        $setting = function_exists('get_setting') ? get_setting('app_online') : null;
+        if ($setting !== null && $setting !== '') {
+            return in_array(strtolower(trim((string)$setting)), ['yes', '1', 'true', 'on']);
+        }
+        return true;
+    }
+}
+
 
 if (!function_exists('is_hide_customer_dates')) {
     /**

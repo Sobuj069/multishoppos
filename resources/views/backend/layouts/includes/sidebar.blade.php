@@ -529,7 +529,7 @@
                         <span>{{ __('Create Quotation') }}</span>
                     </a>
                 @endif
-                @if(env('APP_ONLINE') == 'yes' && !in_array('online_sale', $hiddenModules))
+                @if(is_online_enabled() && !in_array('online_sale', $hiddenModules))
                     @if (check_permission('invoice.online.sale'))
                         <a href="{{ route('invoice.online.sale') }}" class="{{ $currentRoute === 'invoice.online.sale' ? 'active-sub' : '' }}">
                             <i class="feather icon-globe"></i>
@@ -978,7 +978,7 @@
         @endif
 
         {{-- 11. RTM --}}
-        @if(env('APP_ONLINE') == 'yes' && !in_array('rtm', $hiddenModules) && !in_array('ecomdrive', $hiddenModules))
+        @if(is_online_enabled() && !in_array('rtm', $hiddenModules) && !in_array('ecomdrive', $hiddenModules))
         <div class="has-submenu {{ $isRtmActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isRtmActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">

@@ -360,7 +360,7 @@ body.dark-theme .master-save-bar {
                             'icon' => 'feather icon-globe',
                             'icon_bg' => 'bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600',
                             'desc' => __('Manage multi-channel online sales orders, advance pre-orders, and courier shipping operations.'),
-                            'checked' => (env('APP_ONLINE') == 'yes')
+                            'checked' => (function_exists('is_online_enabled') ? is_online_enabled() : (env('APP_ONLINE') == 'yes'))
                         ],
                         'APP_INSTALLMENT' => [
                             'title' => __('POS Installment & EMI Suite'),
