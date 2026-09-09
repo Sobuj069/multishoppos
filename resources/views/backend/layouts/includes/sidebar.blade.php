@@ -4,6 +4,7 @@
     $hiddenModules = json_decode(get_setting('hidden_sidebar_modules'), true) ?: [];
 
     // Active checker helpers
+    $isPurchaseActive = str_starts_with($currentUrl, 'purchase') || str_starts_with($currentUrl, 'rtnPurchase');
     $isSalesActive = (str_starts_with($currentUrl, 'invoice') && !str_contains($currentRoute, 'create')) 
         || str_starts_with($currentUrl, 'quotation') 
         || str_starts_with($currentUrl, 'return/sale') 

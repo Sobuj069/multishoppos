@@ -50,31 +50,42 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('vendor.pagination.custom');
 
         view()->composer('backend.layouts.includes.sidebar', function ($view) {
-            $today = \Carbon\Carbon::today()->toDateString();
-            
-            $todayDueCount = \App\Models\InstallmentSchedule::where('due_date', $today)
-                ->where('status', 'pending')
-                ->count();
+            $todayDueCount = 0;
+            $todayCollectionCount = 0;
+            $overdueCount = 0;
+            $totalOverdueSum = 0;
+            $totalOverdueCount = 0;
+            $completedCount = 0;
+
+            try {
+                $today = \Carbon\Carbon::today()->toDateString();
                 
-            $todayCollectionCount = \App\Models\InstallmentSchedule::where('paid_date', $today)
-                ->where('status', 'paid')
-                ->count();
-                
-            $overdueCount = \App\Models\InstallmentSchedule::where('due_date', '<', $today)
-                ->where('status', 'pending')
-                ->count();
-                
-            $totalOverdueSum = \App\Models\InstallmentSchedule::where('due_date', '<', $today)
-                ->where('status', 'pending')
-                ->sum(\Illuminate\Support\Facades\DB::raw('amount - paid_amount'));
-                
-            $totalOverdueCount = \App\Models\InstallmentSchedule::where('due_date', '<', $today)
-                ->where('status', 'pending')
-                ->distinct('installment_id')
-                ->count('installment_id');
-                
-            $completedCount = \App\Models\Installment::where('status', 'completed')
-                ->count();
+                $todayDueCount = \App\Models\InstallmentSchedule::where('due_date', $today)
+                    ->where('status', 'pending')
+                    ->count();
+                    
+                $todayCollectionCount = \App\Models\InstallmentSchedule::where('paid_date', $today)
+                    ->where('status', 'paid')
+                    ->count();
+                    
+                $overdueCount = \App\Models\InstallmentSchedule::where('due_date', '<', $today)
+                    ->where('status', 'pending')
+                    ->count();
+                    
+                $totalOverdueSum = \App\Models\InstallmentSchedule::where('due_date', '<', $today)
+                    ->where('status', 'pending')
+                    ->sum(\Illuminate\Support\Facades\DB::raw('amount - paid_amount'));
+                    
+                $totalOverdueCount = \App\Models\InstallmentSchedule::where('due_date', '<', $today)
+                    ->where('status', 'pending')
+                    ->distinct('installment_id')
+                    ->count('installment_id');
+                    
+                $completedCount = \App\Models\Installment::where('status', 'completed')
+                    ->count();
+            } catch (\Throwable $e) {
+                // Safe fallback if DB is not reachable or tables not yet migrated
+            }
                 
             $view->with(compact(
                 'todayDueCount',
