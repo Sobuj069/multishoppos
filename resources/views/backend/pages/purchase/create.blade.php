@@ -18,8 +18,8 @@
         transition: all 0.2s ease;
     }
     .dark-theme .purchase-modern-card {
-        background: #130f2e;
-        border-color: #231d4d;
+        background: #140e0b;
+        border-color: #2b1b14;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     .purchase-card-header {
@@ -31,8 +31,8 @@
         gap: 10px;
     }
     .dark-theme .purchase-card-header {
-        background: #171338;
-        border-bottom-color: #231d4d;
+        background: #18120e;
+        border-bottom-color: #2b1b14;
     }
     .purchase-card-icon {
         width: 32px;
@@ -77,8 +77,8 @@
         transition: all 0.2s ease !important;
     }
     .purchase-modern-card .form-control:focus {
-        border-color: #6366f1 !important;
-        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+        border-color: #872c00 !important;
+        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15) !important;
     }
     .btn-supplier-add {
         height: 38px;
@@ -87,15 +87,15 @@
         align-items: center;
         justify-content: center;
         border-radius: 8px !important;
-        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+        background: linear-gradient(135deg, #872c00 0%, #9e3602 100%) !important;
         color: #ffffff !important;
         border: none !important;
-        box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3) !important;
+        box-shadow: 0 2px 6px rgba(135, 44, 0, 0.3) !important;
         transition: all 0.2s ease !important;
     }
     .btn-supplier-add:hover {
         transform: translateY(-1px);
-        box-shadow: 0 4px 10px rgba(99, 102, 241, 0.4) !important;
+        box-shadow: 0 4px 10px rgba(135, 44, 0, 0.4) !important;
         color: #ffffff !important;
     }
     .purchase-search-bar {
@@ -108,13 +108,13 @@
         transition: all 0.2s ease;
     }
     .purchase-search-bar:focus-within {
-        border-color: #6366f1;
-        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        border-color: #872c00;
+        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15);
         background: #ffffff;
     }
     .dark-theme .purchase-search-bar {
-        background: #171338;
-        border-color: #332b6b;
+        background: #18120e;
+        border-color: #3a261c;
     }
     .purchase-table {
         border-collapse: separate !important;
@@ -124,7 +124,7 @@
         border: 1px solid #e2e8f0 !important;
     }
     .purchase-table thead th {
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%) !important;
         color: #ffffff !important;
         font-weight: 700 !important;
         font-size: 12px !important;
@@ -141,7 +141,7 @@
         background: #f8fafc;
     }
     .dark-theme .purchase-table tfoot td {
-        background: #171338;
+        background: #18120e;
         color: #e2e8f0;
     }
     .purchase-table tbody tr:hover {
@@ -191,8 +191,8 @@
         padding: 24px 20px;
     }
     .dark-theme .purchase-billing-container {
-        background: #130f2e;
-        border-top-color: #231d4d;
+        background: #140e0b;
+        border-top-color: #2b1b14;
     }
     .purchase-summary-card {
         background: #ffffff;
@@ -202,13 +202,13 @@
         overflow: hidden;
     }
     .dark-theme .purchase-summary-card {
-        background: #171338;
+        background: #18120e;
         border-color: #2b245c;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     .purchase-summary-card .summary-header {
         padding: 12px 18px;
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
         color: #ffffff;
         font-weight: 700;
         font-size: 13.5px;
@@ -283,7 +283,7 @@
                     {{-- 1. PURCHASE INFORMATION CARD --}}
                     <div class="purchase-modern-card">
                         <div class="purchase-card-header">
-                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #9e3602 100%);">
                                 <i class="feather icon-shopping-bag"></i>
                             </span>
                             <h5>{{ __('Purchase Information') }}</h5>
@@ -333,7 +333,7 @@
                     {{-- 2. PRODUCT SEARCH BAR CARD --}}
                     <div class="purchase-modern-card">
                         <div class="purchase-card-header">
-                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #b53d00 100%);">
                                 <i class="feather icon-search"></i>
                             </span>
                             <h5>{{ __('Quick Product Search & Barcode Scan') }}</h5>
@@ -499,7 +499,7 @@
                 {{-- 1. PURCHASE INFORMATION CARD --}}
                 <div class="purchase-modern-card">
                     <div class="purchase-card-header">
-                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #9e3602 100%);">
                             <i class="feather icon-shopping-bag"></i>
                         </span>
                         <h5>{{ __('Purchase Information') }}</h5>
@@ -549,7 +549,7 @@
                 {{-- 2. PRODUCT SEARCH BAR CARD --}}
                 <div class="purchase-modern-card">
                     <div class="purchase-card-header">
-                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #b53d00 100%);">
                             <i class="feather icon-search"></i>
                         </span>
                         <h5>{{ __('Quick Product Search & Barcode Scan') }}</h5>

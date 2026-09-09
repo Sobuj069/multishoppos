@@ -24,7 +24,7 @@
             transition: all 0.2s ease;
         }
         .dark-theme .pos-modern-card {
-            background: #130f2e !important;
+            background: #140e0b !important;
             border-color: #334155 !important;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
         }
@@ -39,7 +39,7 @@
             gap: 10px;
         }
         .dark-theme .pos-modern-card-header {
-            background: #171338 !important;
+            background: #18120e !important;
             border-bottom-color: #334155 !important;
         }
         .pos-card-icon {
@@ -199,7 +199,7 @@
             box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.15) !important;
         }
         .dark-theme .pos-table .form-control {
-            background-color: #171338 !important;
+            background-color: #18120e !important;
             border-color: #475569 !important;
             color: #ffffff !important;
         }
@@ -244,7 +244,7 @@
             overflow: hidden;
         }
         .dark-theme .summary-card {
-            background: #171338 !important;
+            background: #18120e !important;
             border-color: #334155 !important;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
         }
@@ -291,7 +291,7 @@
             color: #0f172a;
         }
         .dark-theme .summary-row .form-control {
-            background: #130f2e !important;
+            background: #140e0b !important;
             border-color: #475569 !important;
             color: #ffffff !important;
         }
@@ -309,7 +309,7 @@
             gap: 12px;
         }
         .dark-theme .return-action-bar {
-            background: #130f2e !important;
+            background: #140e0b !important;
             border-color: #334155 !important;
         }
         .total-display-pill {
