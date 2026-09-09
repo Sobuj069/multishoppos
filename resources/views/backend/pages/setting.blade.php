@@ -2241,43 +2241,6 @@ body.dark-theme .gen-save-bar {
             </div>
         </div>
     </div>
-                            </div>
-
-                            <!-- Right: Live Preview Box -->
-                            <div class="col-md-5">
-                                <label class="text-slate-300 font-12 font-weight-bold mb-1">{{ __('Live Interactive Preview') }}</label>
-                                <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800 d-flex justify-content-center">
-                                    <div class="sticker-paper w-100" id="modalLivePreviewPaper" style="min-height: 290px;">
-                                        <div class="st-banner" id="prev_banner">{{ get_setting('com_name') ?: 'EcomDrive Demo Store' }}</div>
-                                        <div class="st-id">ID - SF123456789BD</div>
-                                        <div class="st-cust" id="prev_cust_block">
-                                            <div class="font-weight-bold">Md. Tanvir Rahman Chowdhury</div>
-                                            <div id="prev_phone">01712345678</div>
-                                        </div>
-                                        <div class="st-cod" id="prev_cod">COD - 2580.00</div>
-                                        <div class="st-prods" id="prev_prods">Products: (PNJ-NVY-L-1)+(WLT-BRN-01-2)</div>
-                                        <div class="st-note" id="prev_note">Note - Gift wrap the first item.</div>
-                                        <div class="st-barcode-wrap" id="prev_barcode">
-                                            <div class="st-bars-sm"></div>
-                                            <div class="st-code-txt">INV-10045</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="modal-footer border-t border-slate-800 p-3 d-flex align-items-center justify-content-between">
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">
-                        {{ __('Cancel') }}
-                    </button>
-                    <button type="button" class="btn btn-sm btn-primary px-4 font-weight-bold" onclick="saveTemplateCustomization();">
-                        <i class="feather icon-check mr-1"></i> {{ __('Save & Apply Changes') }}
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Floating Live Toast -->
     <div id="templateSaveToast" class="template-save-toast">
@@ -2323,18 +2286,6 @@ body.dark-theme .gen-save-bar {
                 $('#image_login_bg').attr('src', e.target.result);
             };
             reader.readAsDataURL(input.files[0]);
-        }
-    }
-
-    function selectConfigCard(cardElement, inputName, val) {
-        const parent = cardElement.closest('.cfg-options-group');
-        if (parent) {
-            parent.querySelectorAll('.cfg-card').forEach(c => c.classList.remove('is-active'));
-            cardElement.classList.add('is-active');
-        }
-        const targetInput = document.getElementById('input_' + inputName);
-        if (targetInput) {
-            targetInput.value = val;
         }
     }
 
