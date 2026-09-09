@@ -725,7 +725,7 @@
                     {{-- Purchase Date --}}
                     <div class="col-md-3 mb-2">
                         <label class="ed-field-label"><i class="feather icon-calendar"></i> {{ __('Purchase Date *') }}</label>
-                        <input type="date" class="form-control ed-input-control" value="{{ date('Y-m-d') }}" name="date" required>
+                        <input type="date" class="form-control ed-input-control" value="{{ date('Y-m-d') }}" name="date">
                     </div>
 
                     {{-- Purchase No (Hidden input synced with display) --}}
@@ -1109,7 +1109,7 @@
                                 </td>
                                 @endif
                                 <td class="text-center">
-                                    <input type="number" step="any" value="${data.product.purchase_price}" class="form-control rate-input-box rate" name="new_rate[${index}]" required>
+                                    <input type="number" step="any" value="${data.product.purchase_price}" class="form-control rate-input-box rate" name="new_rate[${index}]">
                                 </td>
                                 <td class="text-center">
                                     <div class="d-flex align-items-center justify-content-center">
@@ -1195,7 +1195,7 @@
                             </td>
                             @endif
                             <td class="text-center">
-                                <input type="number" step="any" value="${data.product.purchase_price}" class="form-control rate-input-box rate" name="new_rate[${index}]" required>
+                                <input type="number" step="any" value="${data.product.purchase_price}" class="form-control rate-input-box rate" name="new_rate[${index}]">
                             </td>
                             <td class="text-center">
                                 <div class="d-flex align-items-center justify-content-center">
@@ -1619,31 +1619,30 @@
             $('#purchaseImeiModal').modal('hide');
         });
 
-        // Robust Form Submission & Button Handling
-        let isSubmitting = false;
+        // Robust Notification & Form Submission
+        function safeNotify(type, title, message) {
+            if (typeof iziToast !== 'undefined') {
+                if (type === 'error') iziToast.error({ title: title, message: message, position: 'topRight' });
+                else iziToast.warning({ title: title, message: message, position: 'topRight' });
+            } else if (window.toastMagic && typeof window.toastMagic[type] === 'function') {
+                window.toastMagic[type](message || title);
+            } else {
+                alert((title ? title + ': ' : '') + (message || ''));
+            }
+        }
 
-        function validateAndSubmitPurchaseForm() {
-            if (isSubmitting) return false;
-
+        function validatePurchaseForm() {
             let supplierId = $("#supplier").val();
             let rowsCount = $("#table_body tr").length;
 
             if (!supplierId) {
-                iziToast.warning({
-                    title: "{{ __('Supplier Required') }}",
-                    message: "{{ __('Please select a supplier for this purchase order.') }}",
-                    position: "topRight"
-                });
+                safeNotify('warning', "{{ __('Supplier Required') }}", "{{ __('Please select a supplier for this purchase order.') }}");
                 try { $("#supplier").select2('open'); } catch(err){}
                 return false;
             }
 
             if (rowsCount === 0) {
-                iziToast.warning({
-                    title: "{{ __('Product Required') }}",
-                    message: "{{ __('Please scan barcode or search to add at least one product.') }}",
-                    position: "topRight"
-                });
+                safeNotify('warning', "{{ __('Product Required') }}", "{{ __('Please scan barcode or search to add at least one product.') }}");
                 $('#product_search').focus();
                 return false;
             }
@@ -1661,11 +1660,7 @@
             });
 
             if (!hasValidQty || invalidQtyFound) {
-                iziToast.warning({
-                    title: "{{ __('Invalid Quantity') }}",
-                    message: "{{ __('All items in the list must have a quantity greater than 0.') }}",
-                    position: "topRight"
-                });
+                safeNotify('warning', "{{ __('Invalid Quantity') }}", "{{ __('All items in the list must have a quantity greater than 0.') }}");
                 return false;
             }
 
@@ -1680,25 +1675,28 @@
                 }
             }
 
-            // Mark as submitting & show spinner
-            isSubmitting = true;
-            $('#btnPostPurchase').prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Posting Purchase...") }}');
-
             return true;
         }
 
         $(document).on('click', '#btnPostPurchase, .btn-post-purchase', function(e) {
             e.preventDefault();
-            if (validateAndSubmitPurchaseForm()) {
-                document.getElementById('purchaseForm').submit();
+            if (validatePurchaseForm()) {
+                let btn = $(this);
+                btn.css({'pointer-events': 'none', 'opacity': '0.75'}).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Posting Purchase...") }}');
+                
+                let form = document.getElementById('purchaseForm');
+                if (form) {
+                    HTMLFormElement.prototype.submit.call(form);
+                }
             }
         });
 
         $('#purchaseForm').on('submit', function(e) {
-            if (!validateAndSubmitPurchaseForm()) {
+            if (!validatePurchaseForm()) {
                 e.preventDefault();
                 return false;
             }
+            $('#btnPostPurchase').css({'pointer-events': 'none', 'opacity': '0.75'}).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Posting Purchase...") }}');
         });
     });
 </script>

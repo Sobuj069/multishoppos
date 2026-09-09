@@ -44,6 +44,8 @@
     <link href="{{ asset('backend') }}/plugins/summernote/summernote-bs4.css" rel="stylesheet">
     <!-- ToastMagic css -->
     {!! ToastMagic::styles() !!}
+    <!-- iziToast css -->
+    <link href="{{ asset('backend') }}/plugins/iziToast/css/iziToast.css" rel="stylesheet">
     <!-- toggle css -->
     <link href="{{ asset('backend') }}/css/bootstrap-toggle.min.css" rel="stylesheet" type="text/css">
     <!-- End css -->
@@ -186,6 +188,8 @@
     <script src="{{ asset('backend') }}/js/bootstrap-toggle.min.js"></script>
     <!-- ToastMagic js -->
     {!! ToastMagic::scripts() !!}
+    <!-- iziToast js -->
+    <script src="{{ asset('backend') }}/plugins/iziToast/js/iziToast.js"></script>
 
     <!-- Toast Notifications Handler -->
     @include('backend.layouts.includes.toasts')

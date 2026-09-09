@@ -600,7 +600,7 @@
                 {{-- Purchase Date --}}
                 <div class="col-md-3 mb-2">
                     <label class="ed-field-label"><i class="feather icon-calendar"></i> {{ __('Purchase Date *') }}</label>
-                    <input type="date" class="form-control ed-input-control" value="{{ $purchase->date }}" name="date" required>
+                    <input type="date" class="form-control ed-input-control" value="{{ $purchase->date }}" name="date">
                 </div>
 
                 {{-- Purchase No (readonly) --}}
@@ -738,19 +738,19 @@
                                         </td>
                                     @endif
                                     <td class="text-center">
-                                        <input type="number" step="any" class="form-control rate-input-box rate" name="new_rate[{{ $key }}]" value="{{ $item->rate }}" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)" />
+                                        <input type="number" step="any" class="form-control rate-input-box rate" name="new_rate[{{ $key }}]" value="{{ $item->rate }}" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)" />
                                     </td>
                                     <td class="text-center">
                                         <div class="d-flex align-items-center justify-content-center">
                                             @if ($item->product && $item->product->unit && $item->product->unit->related_unit == null)
                                                 <input type="text" class="has_sub_unit" hidden value="false">
-                                                <input type="number" value="{{ $item->main_qty }}" class="form-control main_qty text-center font-weight-bold" style="width: 75px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="1" required onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                <input type="number" value="{{ $item->main_qty }}" class="form-control main_qty text-center font-weight-bold" style="width: 75px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="1" onchange="recalcRow(this)" oninput="recalcRow(this)">
                                                 <input type="hidden" value="{{ $item->sub_qty }}" class="sub_qty" name="new_sub_qty[{{ $key }}]">
                                                 <span class="text-muted small ml-1">{{ $item->product->unit->name }}</span>
                                             @elseif ($item->product && $item->product->unit)
                                                 <input type="text" class="has_sub_unit" hidden value="true">
                                                 <input type="text" class="conversion" hidden value="{{ $item->product->unit->related_value }}">
-                                                <input type="number" value="{{ $item->main_qty }}" class="form-control main_qty text-center font-weight-bold mr-1" style="width: 65px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                <input type="number" value="{{ $item->main_qty }}" class="form-control main_qty text-center font-weight-bold mr-1" style="width: 65px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)">
                                                 <input type="number" value="{{ $item->sub_qty }}" class="form-control sub_qty text-center font-weight-bold" style="width: 55px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}" onchange="recalcRow(this)" oninput="recalcRow(this)">
                                             @endif
                                         </div>
@@ -1062,14 +1062,14 @@
                     let relVal = data.product.unit ? data.product.unit.related_value : 1;
                     qtyHtml = `
                         <input type="text" class="has_sub_unit" hidden value="false">
-                        <input type="number" value="1" class="form-control main_qty text-center font-weight-bold" style="width: 75px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190" min="1" required onchange="recalcRow(this)" oninput="recalcRow(this)">
+                        <input type="number" value="1" class="form-control main_qty text-center font-weight-bold" style="width: 75px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190" min="1" onchange="recalcRow(this)" oninput="recalcRow(this)">
                         <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${key}]">
                         <span class="text-muted small ml-1">${uName}</span>`;
                 } else {
                     qtyHtml = `
                         <input type="text" class="has_sub_unit" hidden value="true">
                         <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
-                        <input type="number" value="1" class="form-control main_qty text-center font-weight-bold mr-1" style="width: 65px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)">
+                        <input type="number" value="1" class="form-control main_qty text-center font-weight-bold mr-1" style="width: 65px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)">
                         <input type="number" value="0" class="form-control sub_qty text-center font-weight-bold" style="width: 55px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_sub_qty[${key}]" onkeydown="return event.keyCode !== 190" min="0" max="${data.product.unit.related_value - 1}" onchange="recalcRow(this)" oninput="recalcRow(this)">`;
                 }
 
@@ -1101,7 +1101,7 @@
                         </td>
                         @endif
                         <td class="text-center">
-                            <input type="number" step="any" class="form-control rate-input-box rate" name="new_rate[${key}]" value="${data.product.purchase_price}" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)" />
+                            <input type="number" step="any" class="form-control rate-input-box rate" name="new_rate[${key}]" value="${data.product.purchase_price}" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)" />
                         </td>
                         <td class="text-center">
                             <div class="d-flex align-items-center justify-content-center">
@@ -1290,31 +1290,30 @@
             $('#purchaseImeiModal').modal('hide');
         });
 
-        // Form submission & validation
-        let isSubmitting = false;
+        // Robust Notification & Form submission
+        function safeNotify(type, title, message) {
+            if (typeof iziToast !== 'undefined') {
+                if (type === 'error') iziToast.error({ title: title, message: message, position: 'topRight' });
+                else iziToast.warning({ title: title, message: message, position: 'topRight' });
+            } else if (window.toastMagic && typeof window.toastMagic[type] === 'function') {
+                window.toastMagic[type](message || title);
+            } else {
+                alert((title ? title + ': ' : '') + (message || ''));
+            }
+        }
 
-        function validateAndSubmitEditPurchaseForm() {
-            if (isSubmitting) return false;
-
+        function validateEditPurchaseForm() {
             let supplierId = $("#supplier").val();
             let rowsCount = $("#tbody tr").length;
 
             if (!supplierId) {
-                iziToast.warning({
-                    title: "{{ __('Supplier Required') }}",
-                    message: "{{ __('Please select a supplier for this purchase order.') }}",
-                    position: "topRight"
-                });
+                safeNotify('warning', "{{ __('Supplier Required') }}", "{{ __('Please select a supplier for this purchase order.') }}");
                 try { $("#supplier").select2('open'); } catch(err){}
                 return false;
             }
 
             if (rowsCount === 0) {
-                iziToast.warning({
-                    title: "{{ __('Product Required') }}",
-                    message: "{{ __('Please scan barcode or search to add at least one product.') }}",
-                    position: "topRight"
-                });
+                safeNotify('warning', "{{ __('Product Required') }}", "{{ __('Please scan barcode or search to add at least one product.') }}");
                 $('#product_search').focus();
                 return false;
             }
@@ -1332,31 +1331,31 @@
             });
 
             if (!hasValidQty || invalidQtyFound) {
-                iziToast.warning({
-                    title: "{{ __('Invalid Quantity') }}",
-                    message: "{{ __('All items in the list must have a quantity greater than 0.') }}",
-                    position: "topRight"
-                });
+                safeNotify('warning', "{{ __('Invalid Quantity') }}", "{{ __('All items in the list must have a quantity greater than 0.') }}");
                 return false;
             }
 
-            isSubmitting = true;
-            $('#btnUpdatePurchase').prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Updating Purchase...") }}');
             return true;
         }
 
         $(document).on('click', '#btnUpdatePurchase, .btn-post-purchase', function(e) {
             e.preventDefault();
-            if (validateAndSubmitEditPurchaseForm()) {
-                document.getElementById('purchaseForm').submit();
+            if (validateEditPurchaseForm()) {
+                let btn = $(this);
+                btn.css({'pointer-events': 'none', 'opacity': '0.75'}).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Updating Purchase...") }}');
+                let form = document.getElementById('purchaseForm');
+                if (form) {
+                    HTMLFormElement.prototype.submit.call(form);
+                }
             }
         });
 
         $('#purchaseForm').on('submit', function(e) {
-            if (!validateAndSubmitEditPurchaseForm()) {
+            if (!validateEditPurchaseForm()) {
                 e.preventDefault();
                 return false;
             }
+            $('#btnUpdatePurchase').css({'pointer-events': 'none', 'opacity': '0.75'}).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Updating Purchase...") }}');
         });
 
         recalcTotals();
