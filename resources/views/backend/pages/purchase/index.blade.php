@@ -371,7 +371,7 @@
                         <th class="text-right">{{ __('Total Paid') }}</th>
                         <th class="text-right">{{ __('Due Balance') }}</th>
                         <th class="text-center">{{ __('Payment Status') }}</th>
-                        <th class="text-center" width="130">{{ __('Actions') }}</th>
+                        <th class="text-center" style="min-width: 140px; white-space: nowrap;">{{ __('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -430,18 +430,18 @@
                                     <span class="badge bg-amber-500 text-white px-2 py-1 font-11 uppercase"><i class="feather icon-clock mr-1"></i>{{ __('Due') }}</span>
                                 @endif
                             </td>
-                            <td class="text-center">
-                                <div class="d-flex align-items-center justify-content-center gap-1">
-                                    <button type="button" class="btn btn-xs btn-outline-dark rounded-lg" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Quick View') }}">
+                            <td class="text-center" style="white-space: nowrap;">
+                                <div class="d-inline-flex align-items-center justify-content-center" style="gap: 5px;">
+                                    <button type="button" class="btn btn-info btn-sm rounded-lg" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Quick View') }}" style="padding: 4px 9px; font-size: 13px;">
                                         <i class="feather icon-eye"></i>
                                     </button>
                                     
-                                    <div class="dropdown d-inline-block dropleft">
-                                        <button class="btn btn-xs btn-dark rounded-lg dropdown-toggle" type="button"
-                                            id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <div class="dropdown d-inline-block">
+                                        <button class="btn add_list_btn btn-sm dropdown-toggle rounded-lg" type="button"
+                                            id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false" style="padding: 4px 12px; font-weight: 700; font-size: 13px;">
                                             {{ __('Actions') }}
                                         </button>
-                                        <div class="dropdown-menu shadow-lg border-0 rounded-xl" aria-labelledby="dropdownMenuButton-{{ $data->id }}" style="min-width: 195px; z-index: 1060;">
+                                        <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 rounded-xl" aria-labelledby="dropdownMenuButton-{{ $data->id }}" style="min-width: 200px; z-index: 1060;">
                                             <a class="dropdown-item py-2" href="{{ route('purchase.show', $data->id) }}">
                                                 <i class="feather icon-file-text mr-2 text-primary"></i> {{ __('Full Details View') }}
                                             </a>

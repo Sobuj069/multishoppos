@@ -343,17 +343,17 @@
                                 <td>{{ $item->user?->name }}</td>
                                 <td><strong>{{ $item->supplier?->name }}</strong></td>
                                 <td class="font-weight-bold text-danger">{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }} {{ number_format($item->total_return, 2) }}</td>
-                                <td>
-                                    <div class="dropdown">
-                                        <button class="btn btn-sm btn-outline-dark dropdown-toggle font-weight-bold py-1 px-2" type="button"
-                                            id="dropdownMenuButton" data-toggle="dropdown" style="border-radius: 6px;">
+                                <td class="text-center" style="white-space: nowrap;">
+                                    <div class="dropdown d-inline-block">
+                                        <button class="btn add_list_btn btn-sm dropdown-toggle rounded-lg" type="button"
+                                            id="dropdownMenuButton-{{ $item->id }}" data-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false" style="padding: 4px 12px; font-weight: 700; font-size: 13px;">
                                             {{ __('Action') }}
                                         </button>
-                                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton">
+                                        <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 rounded-xl" aria-labelledby="dropdownMenuButton-{{ $item->id }}" style="min-width: 160px; z-index: 1060;">
                                             @if (check_permission('purchase.destroy'))
-                                                <a class="dropdown-item text-danger font-weight-bold" href="#" data-toggle="modal"
+                                                <a class="dropdown-item py-2 text-danger font-weight-bold" href="#" data-toggle="modal"
                                                     data-target="#deleteModal-{{$item->id}}">
-                                                    <i class="feather icon-trash mr-1"></i> {{ __('Delete') }}
+                                                    <i class="feather icon-trash mr-2"></i> {{ __('Delete') }}
                                                 </a>
                                             @endif
                                         </div>
