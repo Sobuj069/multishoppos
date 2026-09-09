@@ -145,12 +145,17 @@
         border-radius: 14px;
         border: 1px solid #e2e8f0;
         box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
-        overflow: hidden;
         margin-bottom: 25px;
+        position: relative;
     }
     .dark-theme .pur-table-card {
         background: #18120e !important;
         border-color: #2b1b14 !important;
+    }
+    .pur-table-card .table-responsive {
+        min-height: 300px;
+        overflow-x: auto;
+        overflow-y: visible !important;
     }
     .pur-table {
         margin-bottom: 0 !important;
@@ -199,6 +204,26 @@
         background: #140e0b !important;
         border-top-color: #2b1b14 !important;
         color: #ffffff !important;
+    }
+    .pur-table .dropdown-menu {
+        box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08) !important;
+        border-radius: 12px !important;
+        padding: 8px 6px !important;
+        min-width: 195px !important;
+        z-index: 1060 !important;
+    }
+    .pur-table .dropdown-item {
+        border-radius: 8px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        padding: 8px 12px !important;
+        transition: all 0.15s ease;
+    }
+    .pur-table .dropdown-item:hover {
+        background-color: #f1f5f9 !important;
+    }
+    .dark-theme .pur-table .dropdown-item:hover {
+        background-color: #2b1b14 !important;
     }
 </style>
 @endpush
@@ -292,10 +317,10 @@
                 <input type="date" class="form-control form-control-sm" name="endDate" value="{{ $endDate }}" />
             </div>
             <div class="col-md-3 col-12">
-                <label class="font-11 font-weight-bold text-muted mb-1">{{ __('Scan Barcode / Invoice #') }}</label>
+                <label class="font-11 font-weight-bold text-muted mb-1">{{ __('Search Barcode / Invoice # / Product') }}</label>
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-light"><i class="fa fa-barcode text-muted"></i></span>
-                    <input type="text" placeholder="{{ __('Type Invoice # or Scan Barcode...') }}" value="{{ $barcode ?? ($purchase_no ?? '') }}"
+                    <input type="text" placeholder="{{ __('Type Invoice #, Barcode or Product Name...') }}" value="{{ $barcode ?? ($purchase_no ?? '') }}"
                         name="barcode" class="form-control font-mono">
                 </div>
             </div>
@@ -411,12 +436,12 @@
                                         <i class="feather icon-eye"></i>
                                     </button>
                                     
-                                    <div class="dropdown d-inline-block">
+                                    <div class="dropdown d-inline-block dropleft">
                                         <button class="btn btn-xs btn-dark rounded-lg dropdown-toggle" type="button"
                                             id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                             {{ __('Actions') }}
                                         </button>
-                                        <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 rounded-xl" aria-labelledby="dropdownMenuButton-{{ $data->id }}">
+                                        <div class="dropdown-menu shadow-lg border-0 rounded-xl" aria-labelledby="dropdownMenuButton-{{ $data->id }}" style="min-width: 195px; z-index: 1060;">
                                             <a class="dropdown-item py-2" href="{{ route('purchase.show', $data->id) }}">
                                                 <i class="feather icon-file-text mr-2 text-primary"></i> {{ __('Full Details View') }}
                                             </a>

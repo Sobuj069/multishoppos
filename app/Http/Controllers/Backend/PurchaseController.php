@@ -1164,27 +1164,34 @@ class PurchaseController extends Controller
             return response()->json([]);
         }
 
-        // Try to resolve as a variation barcode first
+        // 1. Try to resolve as a variation barcode first
         $resolved = resolveProductAndVariationFromBarcode($query);
-
         if (!empty($resolved['product_id'])) {
-            $products = Product::where('id', $resolved['product_id'])
+            $product = Product::where('id', $resolved['product_id'])
                 ->where('status', 1)
                 ->with(['unit.related_unit', 'brand', 'category', 'product_variations.size', 'product_variations.color'])
-                ->limit(20)
-                ->get();
-        } else {
-            // Search active products by name, barcode, or SKU
-            $products = Product::where('status', 1)
-                ->where(function ($q) use ($query) {
-                    $q->where('name', 'LIKE', '%' . $query . '%')
-                      ->orWhere('barcode', 'LIKE', '%' . $query . '%')
-                      ->orWhere('sku', 'LIKE', '%' . $query . '%');
-                })
-                ->with(['unit.related_unit', 'brand', 'category', 'product_variations.size', 'product_variations.color'])
-                ->limit(25)
-                ->get();
+                ->first();
+            if ($product) {
+                return response()->json([$product]);
+            }
         }
+
+        // 2. Search active products by name, barcode, brand name, category name
+        $products = Product::where('status', 1)
+            ->where(function ($q) use ($query) {
+                $q->where('name', 'LIKE', '%' . $query . '%')
+                  ->orWhere('barcode', 'LIKE', '%' . $query . '%')
+                  ->orWhere('barcode', 'LIKE', $query . '%')
+                  ->orWhereHas('brand', function ($bq) use ($query) {
+                      $bq->where('name', 'LIKE', '%' . $query . '%');
+                  })
+                  ->orWhereHas('category', function ($cq) use ($query) {
+                      $cq->where('name', 'LIKE', '%' . $query . '%');
+                  });
+            })
+            ->with(['unit.related_unit', 'brand', 'category', 'product_variations.size', 'product_variations.color'])
+            ->limit(30)
+            ->get();
 
         return response()->json($products);
     }
