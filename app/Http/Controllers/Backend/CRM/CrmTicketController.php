@@ -111,4 +111,10 @@ class CrmTicketController extends Controller
 
         return redirect()->back()->with('success', __('Ticket deleted successfully!'));
     }
+
+    public function create()
+    {
+        return redirect()->route('crm.tickets.index');
+    }
+
 }

@@ -115,4 +115,10 @@ class CrmDealController extends Controller
 
         return redirect()->back()->with('success', __('Deal deleted successfully!'));
     }
+
+    public function create()
+    {
+        return redirect()->route('crm.deals.index');
+    }
+
 }

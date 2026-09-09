@@ -862,4 +862,10 @@ public static function getRealSum($query, $column)
 
         return $pdf->stream($fileName);
     }
+
+    public function today()
+    {
+        return redirect()->route('dashboard');
+    }
+
 }

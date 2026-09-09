@@ -52,4 +52,10 @@ class AttendanceController extends Controller
         session()->flash('success', __('Attendance recorded successfully'));
         return back();
     }
+
+    public function create()
+    {
+        return redirect()->route('payroll.attendance.index');
+    }
+
 }

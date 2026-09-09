@@ -98,4 +98,10 @@ class DiscountGroupController extends Controller
         session()->flash('success', __('Discount Group deleted successfully'));
         return back();
     }
+
+    public function create()
+    {
+        return redirect()->route('discount-group.index');
+    }
+
 }

@@ -37,4 +37,10 @@ class DepartmentController extends Controller
         session()->flash('success', __('Department deleted successfully'));
         return back();
     }
+
+    public function create()
+    {
+        return redirect()->route('payroll.department.index');
+    }
+
 }

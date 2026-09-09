@@ -171,4 +171,10 @@ class CrmLeadController extends Controller
 
         return redirect()->back()->with('success', __('Lead deleted successfully!'));
     }
+
+    public function create()
+    {
+        return redirect()->route('crm.leads.index');
+    }
+
 }

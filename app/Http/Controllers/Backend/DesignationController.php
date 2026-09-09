@@ -37,4 +37,10 @@ class DesignationController extends Controller
         session()->flash('success', __('Designation deleted successfully'));
         return back();
     }
+
+    public function create()
+    {
+        return redirect()->route('payroll.designation.index');
+    }
+
 }

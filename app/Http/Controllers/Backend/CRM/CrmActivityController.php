@@ -104,4 +104,10 @@ class CrmActivityController extends Controller
 
         return redirect()->back()->with('success', __('Activity deleted successfully!'));
     }
+
+    public function create()
+    {
+        return redirect()->route('crm.activities.index');
+    }
+
 }

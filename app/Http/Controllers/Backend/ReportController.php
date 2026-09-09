@@ -2051,4 +2051,10 @@ class ReportController extends Controller
             'grandTotalDiscount', 'branch', 'isSalesman', 'authUser'
         ));
     }
+
+    public function ownerShipLedger()
+    {
+        return redirect()->route('ownership.index');
+    }
+
 }

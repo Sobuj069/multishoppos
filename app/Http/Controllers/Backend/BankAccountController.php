@@ -46,4 +46,10 @@ class BankAccountController extends Controller
         session()->flash('success', __('Bank Account deleted successfully'));
         return back();
     }
+
+    public function create()
+    {
+        return redirect()->route('bank-account.index');
+    }
+
 }
