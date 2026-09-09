@@ -846,7 +846,7 @@
         body.appendChild(loadingDiv);
         body.scrollTop = body.scrollHeight;
 
-        fetch("{{ route('ai.chat') }}", {
+        fetch("{{ route('ai-chatbot.chat') }}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -866,7 +866,7 @@
     }
 
     function clearAIChat() {
-        fetch("{{ route('ai.clear') }}", {
+        fetch("{{ route('ai-chatbot.clear') }}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

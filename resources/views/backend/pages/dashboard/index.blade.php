@@ -1034,7 +1034,7 @@
                             <div class="font-weight-bold text-success" style="font-size: 0.88rem;">🔥 {{ __('Fast Moving Products') }}</div>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ __('Items with the highest sales velocity this month.') }}</div>
                         </div>
-                        <a href="{{ route('report.product') }}" class="btn btn-sm text-white" style="background: #872c00; border-radius: 6px;">{{ __('Report') }}</a>
+                        <a href="{{ route('report.product.sale') }}" class="btn btn-sm text-white" style="background: #872c00; border-radius: 6px;">{{ __('Report') }}</a>
                     </div>
                 </div>
                 <div class="col-12 col-md-6 mb-3">
