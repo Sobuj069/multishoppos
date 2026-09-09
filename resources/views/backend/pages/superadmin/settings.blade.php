@@ -75,45 +75,42 @@
     box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
 }
 
-/* Section Divider */
+/* Section Header */
 .master-group-title {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     color: #475569;
-    margin: 24px 0 12px 0;
+    margin: 20px 0 12px 0;
     display: flex;
     align-items: center;
-    gap: 8px;
-}
-.master-group-title::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #e2e8f0;
+    justify-content: space-between;
 }
 
 /* Feature Toggle Cards */
 .feat-toggle-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 16px;
+    border-radius: 14px;
     padding: 16px 18px;
     transition: all 0.2s ease;
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: space-between;
-    gap: 16px;
     height: 100%;
 }
 .feat-toggle-card:hover {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
     border-color: #cbd5e1;
 }
+.feat-toggle-card.is-active-flag {
+    border-color: #cbd5e1;
+    background: #ffffff;
+}
 .feat-icon-box {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -122,26 +119,26 @@
     flex-shrink: 0;
 }
 .feat-title {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     color: #0f172a;
-    margin-bottom: 2px;
+    line-height: 1.3;
 }
 .feat-env-tag {
     display: inline-block;
-    padding: 1px 6px;
+    padding: 2px 7px;
     background: #f1f5f9;
-    color: #64748b;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 600;
-    font-family: monospace;
-    margin-left: 6px;
+    color: #475569;
+    border-radius: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    border: 1px solid #e2e8f0;
 }
 .feat-desc {
     font-size: 12px;
     color: #64748b;
-    line-height: 1.4;
+    line-height: 1.45;
     margin-bottom: 0;
 }
 
@@ -152,6 +149,7 @@
     width: 44px;
     height: 24px;
     flex-shrink: 0;
+    margin-bottom: 0;
 }
 .master-switch input {
     opacity: 0;
@@ -163,7 +161,7 @@
     cursor: pointer;
     top: 0; left: 0; right: 0; bottom: 0;
     background-color: #cbd5e1;
-    transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: .25s cubic-bezier(0.4, 0, 0.2, 1);
     border-radius: 34px;
 }
 .master-slider:before {
@@ -174,9 +172,9 @@
     left: 3px;
     bottom: 3px;
     background-color: white;
-    transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: .25s cubic-bezier(0.4, 0, 0.2, 1);
     border-radius: 50%;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
 }
 .master-switch input:checked + .master-slider {
     background-color: #10b981;
@@ -212,6 +210,7 @@
     border: none;
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
     transition: all 0.2s ease;
+    cursor: pointer;
 }
 .master-btn-save:hover {
     transform: translateY(-1px);
@@ -234,9 +233,6 @@ body.dark-theme .master-tab-btn:hover {
 body.dark-theme .master-group-title {
     color: #94a3b8;
 }
-body.dark-theme .master-group-title::after {
-    background: #334155;
-}
 body.dark-theme .feat-toggle-card {
     background: #1e293b;
     border-color: #334155;
@@ -246,6 +242,7 @@ body.dark-theme .feat-title {
 }
 body.dark-theme .feat-env-tag {
     background: #0f172a;
+    border-color: #334155;
     color: #94a3b8;
 }
 body.dark-theme .feat-desc {
@@ -290,392 +287,317 @@ body.dark-theme .master-save-bar {
 
     <!-- 3. Tab Contents -->
 
-    <!-- TAB 1: ENV TOGGLES -->
+    <!-- TAB 1: ENV TOGGLES (Full 27 Flags Categorized) -->
     <div id="masterTab-env" class="master-tab-content">
         <form method="POST" action="{{ route('super-admin.settings.env') }}">
             @csrf
 
-            <!-- Group A: POS & Core Sales Engine -->
-            <div class="master-group-title">
-                <i class="feather icon-shopping-cart text-primary"></i>
-                <span>{{ __('POS, Billing & Inventory Features') }}</span>
-            </div>
-
-            <div class="row g-3">
-                {{-- APP_SC --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 mr-3">
-                                <i class="feather icon-layers"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Variation Engine') }}
-                                    <span class="feat-env-tag">APP_SC</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Enable color, size, and product multi-attribute variation matrix.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_SC" value="yes" {{ env('APP_SC') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
+            <!-- Feature Flags Control Bar -->
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <h6 class="font-bold text-dark dark:text-white mb-0" style="font-size: 14.5px;">
+                        <i class="feather icon-sliders mr-1.5 text-primary"></i>{{ __('Environment Feature Matrix') }}
+                    </h6>
+                    <small class="text-muted">{{ __('Toggle application capabilities, hardware integrations, and workflow engines.') }}</small>
                 </div>
-
-                {{-- APP_IMEI --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 mr-3">
-                                <i class="feather icon-hash"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('IMEI & Serial Tracker') }}
-                                    <span class="feat-env-tag">APP_IMEI</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Track individual product serials/IMEI across purchase, sale, and stock.') }}</p>
-                            </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="input-group input-group-sm" style="width: 240px;">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-white dark:bg-slate-800 border-right-0"><i class="feather icon-search text-muted"></i></span>
                         </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_IMEI" value="yes" {{ env('APP_IMEI') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
+                        <input type="text" id="envFlagSearch" class="form-control form-control-sm border-left-0" placeholder="{{ __('Search feature flag...') }}" onkeyup="filterEnvFlags(this.value)">
                     </div>
-                </div>
-
-                {{-- APP_WARRANTY --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-amber-50 dark:bg-amber-950/50 text-amber-600 mr-3">
-                                <i class="feather icon-shield"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Warranty Claims') }}
-                                    <span class="feat-env-tag">APP_WARRANTY</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Manage product warranty periods, customer claims, and tracking.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_WARRANTY" value="yes" {{ env('APP_WARRANTY') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- APP_VAT --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-blue-50 dark:bg-blue-950/50 text-blue-600 mr-3">
-                                <i class="feather icon-percent"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('VAT / Tax Calculation') }}
-                                    <span class="feat-env-tag">APP_VAT</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Enable VAT/Tax input fields on checkout POS, sales, and purchase orders.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_VAT" value="yes" {{ is_vat_enabled() ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- APP_ONLINE --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600 mr-3">
-                                <i class="feather icon-globe"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Online Sales Channel') }}
-                                    <span class="feat-env-tag">APP_ONLINE</span>
-                                </div>
-                                <p class="feat-desc">{{ __('E-commerce and courier channels synchronization and tracking.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_ONLINE" value="yes" {{ env('APP_ONLINE') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- APP_INSTALLMENT --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-purple-50 dark:bg-purple-950/50 text-purple-600 mr-3">
-                                <i class="feather icon-clock"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('POS Installment System') }}
-                                    <span class="feat-env-tag">APP_INSTALLMENT</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Enable installment sale checkout, EMI registers, and daily collection reports.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_INSTALLMENT" value="yes" {{ env('APP_INSTALLMENT') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- APP_LOYALTY --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-rose-50 dark:bg-rose-950/50 text-rose-600 mr-3">
-                                <i class="feather icon-award"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Loyalty Points Rewards') }}
-                                    <span class="feat-env-tag">APP_LOYALTY</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Customer loyalty points accumulation and checkout redemption.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_LOYALTY" value="yes" {{ env('APP_LOYALTY') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- SHOW_COST_RATE_IN_POS --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-teal-50 dark:bg-teal-950/50 text-teal-600 mr-3">
-                                <i class="feather icon-eye"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Show Cost Price in POS') }}
-                                    <span class="feat-env-tag">SHOW_COST_RATE_IN_POS</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Show product purchase cost alongside selling price in POS screen.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="SHOW_COST_RATE_IN_POS" value="yes" {{ env('SHOW_COST_RATE_IN_POS') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-success font-weight-bold" onclick="$('.env-flag-check').prop('checked', true); updateEnvFlagBadges();">
+                        <i class="feather icon-check-circle mr-1"></i>{{ __('Enable All') }}
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold" onclick="$('.env-flag-check').prop('checked', false); updateEnvFlagBadges();">
+                        <i class="feather icon-slash mr-1"></i>{{ __('Disable All') }}
+                    </button>
+                    <span id="envActiveCounterBadge" class="badge badge-primary px-2.5 py-1.5 font-weight-bold" style="font-size: 11.5px; border-radius: 8px;">
+                        {{ __('Active: 0 / 27') }}
+                    </span>
                 </div>
             </div>
 
-            <!-- Group B: Receipts, Printing & Scanner Engine -->
-            <div class="master-group-title">
-                <i class="feather icon-printer text-primary"></i>
-                <span>{{ __('Receipts, Printing & Scanning') }}</span>
-            </div>
+            @php
+                $envFeatureGroups = [
+                    __('POS, Billing & Inventory Features') => [
+                        'APP_SC' => [
+                            'title' => __('Variation Matrix Engine'),
+                            'tag' => 'APP_SC',
+                            'icon' => 'feather icon-layers',
+                            'icon_bg' => 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600',
+                            'desc' => __('Enable multi-attribute variations including color, size, capacity, and matrix combinations for products.'),
+                            'checked' => (env('APP_SC') == 'yes')
+                        ],
+                        'APP_IMEI' => [
+                            'title' => __('IMEI & Serial Tracker'),
+                            'tag' => 'APP_IMEI',
+                            'icon' => 'feather icon-hash',
+                            'icon_bg' => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600',
+                            'desc' => __('Track individual unique serial numbers and IMEIs across purchases, sales, warranty, and inventory.'),
+                            'checked' => (env('APP_IMEI') == 'yes')
+                        ],
+                        'APP_WARRANTY' => [
+                            'title' => __('Warranty & Claims System'),
+                            'tag' => 'APP_WARRANTY',
+                            'icon' => 'feather icon-shield',
+                            'icon_bg' => 'bg-amber-50 dark:bg-amber-950/50 text-amber-600',
+                            'desc' => __('Manage customer product warranties, warranty period validation, claims processing, and supplier RMA.'),
+                            'checked' => (env('APP_WARRANTY') == 'yes')
+                        ],
+                        'APP_VAT' => [
+                            'title' => __('VAT & Tax Calculations'),
+                            'tag' => 'APP_VAT',
+                            'icon' => 'feather icon-percent',
+                            'icon_bg' => 'bg-blue-50 dark:bg-blue-950/50 text-blue-600',
+                            'desc' => __('Enable VAT, GST, and tax input fields and calculation rules across POS, sales, and purchase workflows.'),
+                            'checked' => (function_exists('is_vat_enabled') ? is_vat_enabled() : (env('APP_VAT') == 'yes'))
+                        ],
+                        'APP_ONLINE' => [
+                            'title' => __('Online & E-Commerce Channel'),
+                            'tag' => 'APP_ONLINE',
+                            'icon' => 'feather icon-globe',
+                            'icon_bg' => 'bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600',
+                            'desc' => __('Manage multi-channel online sales orders, advance pre-orders, and courier shipping operations.'),
+                            'checked' => (env('APP_ONLINE') == 'yes')
+                        ],
+                        'APP_INSTALLMENT' => [
+                            'title' => __('POS Installment & EMI Suite'),
+                            'tag' => 'APP_INSTALLMENT',
+                            'icon' => 'feather icon-calendar',
+                            'icon_bg' => 'bg-purple-50 dark:bg-purple-950/50 text-purple-600',
+                            'desc' => __('Enable hire purchase agreements, EMI repayment schedules, down-payments, and installment registers.'),
+                            'checked' => (env('APP_INSTALLMENT') == 'yes')
+                        ],
+                        'APP_LOYALTY' => [
+                            'title' => __('Customer Loyalty Rewards'),
+                            'tag' => 'APP_LOYALTY',
+                            'icon' => 'feather icon-award',
+                            'icon_bg' => 'bg-rose-50 dark:bg-rose-950/50 text-rose-600',
+                            'desc' => __('Award points on customer purchases and allow point redemption as discounts at the POS checkout.'),
+                            'checked' => (env('APP_LOYALTY') == 'yes')
+                        ],
+                        'SHOW_COST_RATE_IN_POS' => [
+                            'title' => __('Show Purchase Cost in POS'),
+                            'tag' => 'SHOW_COST_RATE_IN_POS',
+                            'icon' => 'feather icon-eye',
+                            'icon_bg' => 'bg-teal-50 dark:bg-teal-950/50 text-teal-600',
+                            'desc' => __('Display product purchase cost rate alongside selling price in POS search and cart for margin visibility.'),
+                            'checked' => (env('SHOW_COST_RATE_IN_POS') == 'yes')
+                        ],
+                        'APP_AUDITOR' => [
+                            'title' => __('AI Stock Auditor ✨'),
+                            'tag' => 'APP_AUDITOR',
+                            'icon' => 'feather icon-cpu',
+                            'icon_bg' => 'bg-violet-50 dark:bg-violet-950/50 text-violet-600',
+                            'desc' => __('Automated artificial intelligence inventory audit to detect stock discrepancies and variance anomalies.'),
+                            'checked' => (env('APP_AUDITOR') == 'yes')
+                        ],
+                        'APP_SUB_CATEGORY' => [
+                            'title' => __('Product Sub-Categories'),
+                            'tag' => 'APP_SUB_CATEGORY',
+                            'icon' => 'feather icon-git-branch',
+                            'icon_bg' => 'bg-sky-50 dark:bg-sky-950/50 text-sky-600',
+                            'desc' => __('Enable hierarchical 2-tier sub-category grouping and classification under primary parent categories.'),
+                            'checked' => (env('APP_SUB_CATEGORY') == 'yes')
+                        ],
+                        'APP_UNIT' => [
+                            'title' => __('Measurement Units Module'),
+                            'tag' => 'APP_UNIT',
+                            'icon' => 'feather icon-maximize-2',
+                            'icon_bg' => 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600',
+                            'desc' => __('Manage custom product measurement units (e.g. Pcs, Kg, Box, Liter, Meter) across the catalog.'),
+                            'checked' => (env('APP_UNIT') == 'yes')
+                        ],
+                        'APP_RACK' => [
+                            'title' => __('Storage Racks & Stock Bins'),
+                            'tag' => 'APP_RACK',
+                            'icon' => 'feather icon-server',
+                            'icon_bg' => 'bg-slate-50 dark:bg-slate-800 text-slate-600',
+                            'desc' => __('Track warehouse shelf, aisle, and rack location coordinates for physical inventory storage.'),
+                            'checked' => (function_exists('is_rack_enabled') ? is_rack_enabled() : (env('APP_RACK') == 'yes'))
+                        ]
+                    ],
+                    __('Receipts, Printing & Scanning Engine') => [
+                        'APP_AUTO_PRINT' => [
+                            'title' => __('Auto Print Prompt'),
+                            'tag' => 'APP_AUTO_PRINT',
+                            'icon' => 'feather icon-printer',
+                            'icon_bg' => 'bg-sky-50 dark:bg-sky-950/50 text-sky-600',
+                            'desc' => __('Automatically invoke the browser print dialog immediately when opening receipt and invoice previews.'),
+                            'checked' => (env('APP_AUTO_PRINT') == 'yes')
+                        ],
+                        'APP_MOBILE_SCANNER' => [
+                            'title' => __('Mobile Camera Barcode Scanner'),
+                            'tag' => 'APP_MOBILE_SCANNER',
+                            'icon' => 'feather icon-camera',
+                            'icon_bg' => 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600',
+                            'desc' => __('Utilize integrated smartphone or web camera barcode & QR scanning directly in the POS checkout.'),
+                            'checked' => (env('APP_MOBILE_SCANNER') == 'yes')
+                        ],
+                        'APP_QR_CODE' => [
+                            'title' => __('Dynamic Invoice QR Code'),
+                            'tag' => 'APP_QR_CODE',
+                            'icon' => 'feather icon-grid',
+                            'icon_bg' => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600',
+                            'desc' => __('Render dynamic scannable QR verification codes on all thermal receipts and A4 printed invoices.'),
+                            'checked' => (env('APP_QR_CODE', 'yes') == 'yes')
+                        ],
+                        'APP_ZATCA' => [
+                            'title' => __('Saudi ZATCA Phase-1 QR'),
+                            'tag' => 'APP_ZATCA',
+                            'icon' => 'feather icon-check-square',
+                            'icon_bg' => 'bg-teal-50 dark:bg-teal-950/50 text-teal-600',
+                            'desc' => __('Generate Saudi Arabia ZATCA tax authority compliant TLV Base64 QR code on all invoice prints.'),
+                            'checked' => (env('APP_ZATCA') == 'yes')
+                        ],
+                        'APP_AUTOMOBILE' => [
+                            'title' => __('Quotations & Estimates Engine'),
+                            'tag' => 'APP_AUTOMOBILE',
+                            'icon' => 'feather icon-file-text',
+                            'icon_bg' => 'bg-amber-50 dark:bg-amber-950/50 text-amber-600',
+                            'desc' => __('Generate sales estimates, proforma price quotations, and vehicle repair worksheets.'),
+                            'checked' => (env('APP_AUTOMOBILE') == 'yes')
+                        ],
+                        'APP_INVOICE_NOTE' => [
+                            'title' => __('Custom Invoice Notes Engine'),
+                            'tag' => 'APP_INVOICE_NOTE',
+                            'icon' => 'feather icon-edit-3',
+                            'icon_bg' => 'bg-blue-50 dark:bg-blue-950/50 text-blue-600',
+                            'desc' => __('Attach custom internal remarks, public footer notes, and terms & conditions on customer invoices.'),
+                            'checked' => (env('APP_INVOICE_NOTE') == 'yes')
+                        ],
+                        'APP_REF_INV' => [
+                            'title' => __('Reference Invoice Tracking'),
+                            'tag' => 'APP_REF_INV',
+                            'icon' => 'feather icon-link',
+                            'icon_bg' => 'bg-violet-50 dark:bg-violet-950/50 text-violet-600',
+                            'desc' => __('Record manual external reference invoice numbers and supplier purchase order references.'),
+                            'checked' => (env('APP_REF_INV') == 'yes')
+                        ]
+                    ],
+                    __('Customer, Branch & System Workflows') => [
+                        'APP_CUSTOMER_PHONE_ONLY' => [
+                            'title' => __('Quick Phone-Only Customer'),
+                            'tag' => 'APP_CUSTOMER_PHONE_ONLY',
+                            'icon' => 'feather icon-phone',
+                            'icon_bg' => 'bg-violet-50 dark:bg-violet-950/50 text-violet-600',
+                            'desc' => __('Allow ultra-fast customer creation requiring only phone number (Name, Email & Address optional).'),
+                            'checked' => (env('APP_CUSTOMER_PHONE_ONLY') == 'yes')
+                        ],
+                        'APP_BRANCH_SWITCH' => [
+                            'title' => __('Navbar Branch Switcher'),
+                            'tag' => 'APP_BRANCH_SWITCH',
+                            'icon' => 'feather icon-repeat',
+                            'icon_bg' => 'bg-orange-50 dark:bg-orange-950/50 text-orange-600',
+                            'desc' => __('Allow authorized personnel to quickly switch active store/outlet branch from the top navigation bar.'),
+                            'checked' => (env('APP_BRANCH_SWITCH', 'yes') != 'no')
+                        ],
+                        'APP_DISCOUNT_GROUP' => [
+                            'title' => __('Customer Discount Groups'),
+                            'tag' => 'APP_DISCOUNT_GROUP',
+                            'icon' => 'feather icon-tag',
+                            'icon_bg' => 'bg-pink-50 dark:bg-pink-950/50 text-pink-600',
+                            'desc' => __('Automatically apply tiered percentage or flat discounts linked to customer group memberships.'),
+                            'checked' => (env('APP_DISCOUNT_GROUP') == 'yes')
+                        ],
+                        'APP_COURIER_FRAUD_CHECK' => [
+                            'title' => __('Courier Delivery Fraud Shield'),
+                            'tag' => 'APP_COURIER_FRAUD_CHECK',
+                            'icon' => 'feather icon-alert-triangle',
+                            'icon_bg' => 'bg-rose-50 dark:bg-rose-950/50 text-rose-600',
+                            'desc' => __('Perform real-time customer courier delivery success rate checks to prevent fake/fraudulent orders.'),
+                            'checked' => (env('APP_COURIER_FRAUD_CHECK') == 'yes')
+                        ],
+                        'APP_SERVICE' => [
+                            'title' => __('Production & Service Hub'),
+                            'tag' => 'APP_SERVICE',
+                            'icon' => 'feather icon-tool',
+                            'icon_bg' => 'bg-cyan-50 dark:bg-cyan-950/50 text-cyan-600',
+                            'desc' => __('Manage product repair services, service tickets, technician assignments, and service billing.'),
+                            'checked' => (env('APP_SERVICE') == 'yes')
+                        ],
+                        'APP_POS_AUTO_FULL_VIEW' => [
+                            'title' => __('POS Auto Fullscreen Mode'),
+                            'tag' => 'APP_POS_AUTO_FULL_VIEW',
+                            'icon' => 'feather icon-maximize',
+                            'icon_bg' => 'bg-blue-50 dark:bg-blue-950/50 text-blue-600',
+                            'desc' => __('Automatically maximize POS terminal window to full viewport width for an immersive counter view.'),
+                            'checked' => (env('APP_POS_AUTO_FULL_VIEW') == 'yes')
+                        ],
+                        'HIDE_ADMIN_BRANCH' => [
+                            'title' => __('Hide Admin Branch Selection'),
+                            'tag' => 'HIDE_ADMIN_BRANCH',
+                            'icon' => 'feather icon-slash',
+                            'icon_bg' => 'bg-slate-50 dark:bg-slate-800 text-slate-600',
+                            'desc' => __('Hide global branch selector dropdown from admin profiles, restricting them to their assigned branch.'),
+                            'checked' => (env('HIDE_ADMIN_BRANCH') == 'yes')
+                        ],
+                        'HIDE_CUSTOMER_DATES' => [
+                            'title' => __('Hide Customer Account Dates'),
+                            'tag' => 'HIDE_CUSTOMER_DATES',
+                            'icon' => 'feather icon-calendar',
+                            'icon_bg' => 'bg-slate-50 dark:bg-slate-800 text-slate-600',
+                            'desc' => __('Hide registration and created date timestamps across customer listings and reports.'),
+                            'checked' => (env('HIDE_CUSTOMER_DATES') == 'yes')
+                        ]
+                    ]
+                ];
+            @endphp
 
-            <div class="row g-3">
-                {{-- APP_AUTO_PRINT --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-sky-50 dark:bg-sky-950/50 text-sky-600 mr-3">
-                                <i class="feather icon-printer"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Auto Print Dialog') }}
-                                    <span class="feat-env-tag">APP_AUTO_PRINT</span>
+            @foreach ($envFeatureGroups as $groupTitle => $flags)
+                <div class="env-category-group mb-4">
+                    <div class="master-group-title pb-1 border-bottom">
+                        <span class="font-weight-bold text-uppercase text-primary" style="font-size: 12.5px; letter-spacing: 0.5px;">
+                            <i class="feather icon-chevron-right mr-1"></i>{{ $groupTitle }}
+                        </span>
+                        <span class="badge badge-light font-weight-bold px-2 py-1" style="font-size: 11px;">
+                            {{ count($flags) }} {{ __('Flags') }}
+                        </span>
+                    </div>
+
+                    <div class="row g-3">
+                        @foreach ($flags as $envKey => $flag)
+                            <div class="col-12 col-md-6 col-lg-4 mb-3 env-item-card" data-title="{{ strtolower($flag['title'] . ' ' . $flag['tag'] . ' ' . $flag['desc']) }}">
+                                <div class="feat-toggle-card h-100">
+                                    <div>
+                                        <div class="d-flex align-items-start justify-content-between mb-2">
+                                            <div class="feat-icon-box {{ $flag['icon_bg'] }}">
+                                                <i class="{{ $flag['icon'] }}"></i>
+                                            </div>
+                                            <span class="feat-env-tag">{{ $flag['tag'] }}</span>
+                                        </div>
+                                        <div class="feat-title mb-1">
+                                            {{ $flag['title'] }}
+                                        </div>
+                                        <p class="feat-desc">
+                                            {{ $flag['desc'] }}
+                                        </p>
+                                    </div>
+                                    <div class="mt-3 pt-2.5 border-top d-flex align-items-center justify-content-between">
+                                        <span class="badge {{ $flag['checked'] ? 'badge-success' : 'badge-light text-muted' }} env-status-badge" style="font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px;">
+                                            {{ $flag['checked'] ? __('ENABLED') : __('DISABLED') }}
+                                        </span>
+                                        <label class="master-switch">
+                                            <input type="checkbox" name="{{ $envKey }}" value="yes" class="env-flag-check"
+                                                {{ $flag['checked'] ? 'checked' : '' }}
+                                                onchange="onEnvSwitchChange(this)">
+                                            <span class="master-slider"></span>
+                                        </label>
+                                    </div>
                                 </div>
-                                <p class="feat-desc">{{ __('Automatically open print prompt on invoice & receipt view.') }}</p>
                             </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_AUTO_PRINT" value="yes" {{ env('APP_AUTO_PRINT') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
+                        @endforeach
                     </div>
                 </div>
-
-                {{-- APP_MOBILE_SCANNER --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 mr-3">
-                                <i class="feather icon-camera"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Mobile Camera Barcode Scanner') }}
-                                    <span class="feat-env-tag">APP_MOBILE_SCANNER</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Scan product barcodes using smartphone camera in POS screen.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_MOBILE_SCANNER" value="yes" {{ env('APP_MOBILE_SCANNER') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- APP_QR_CODE --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-slate-50 dark:bg-slate-800 text-slate-600 mr-3">
-                                <i class="feather icon-grid"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Invoice QR Code') }}
-                                    <span class="feat-env-tag">APP_QR_CODE</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Render dynamic QR code on all printed invoices and receipts.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_QR_CODE" value="yes" {{ env('APP_QR_CODE', 'yes') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- APP_ZATCA --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 mr-3">
-                                <i class="feather icon-check-square"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Saudi ZATCA Phase-1 QR') }}
-                                    <span class="feat-env-tag">APP_ZATCA</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Generate Saudi Arabia ZATCA compliant TLV Base64 QR code.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_ZATCA" value="yes" {{ env('APP_ZATCA') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Group C: Customer, Branch & Other Options -->
-            <div class="master-group-title">
-                <i class="feather icon-users text-primary"></i>
-                <span>{{ __('Customer, Branch & System Workflows') }}</span>
-            </div>
-
-            <div class="row g-3">
-                {{-- APP_CUSTOMER_PHONE_ONLY --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-violet-50 dark:bg-violet-950/50 text-violet-600 mr-3">
-                                <i class="feather icon-phone"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Quick Phone-Only Customer') }}
-                                    <span class="feat-env-tag">APP_CUSTOMER_PHONE_ONLY</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Allow customer creation with only a phone number (Name/Address optional).') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_CUSTOMER_PHONE_ONLY" value="yes" {{ env('APP_CUSTOMER_PHONE_ONLY') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- APP_BRANCH_SWITCH --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-orange-50 dark:bg-orange-950/50 text-orange-600 mr-3">
-                                <i class="feather icon-repeat"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Top Branch Switcher') }}
-                                    <span class="feat-env-tag">APP_BRANCH_SWITCH</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Allow staff to switch active branch context from top navbar.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_BRANCH_SWITCH" value="yes" {{ env('APP_BRANCH_SWITCH', 'yes') != 'no' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- APP_DISCOUNT_GROUP --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-pink-50 dark:bg-pink-950/50 text-pink-600 mr-3">
-                                <i class="feather icon-tag"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Customer Discount Groups') }}
-                                    <span class="feat-env-tag">APP_DISCOUNT_GROUP</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Auto-tier discounts linked to customer group memberships.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_DISCOUNT_GROUP" value="yes" {{ env('APP_DISCOUNT_GROUP') == 'yes' ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-
-                {{-- APP_RACK --}}
-                <div class="col-12 col-md-6 mb-3">
-                    <div class="feat-toggle-card">
-                        <div class="d-flex align-items-start">
-                            <div class="feat-icon-box bg-slate-50 dark:bg-slate-800 text-slate-600 mr-3">
-                                <i class="feather icon-server"></i>
-                            </div>
-                            <div>
-                                <div class="feat-title">
-                                    {{ __('Rack & Warehouse Bins') }}
-                                    <span class="feat-env-tag">APP_RACK</span>
-                                </div>
-                                <p class="feat-desc">{{ __('Multi-rack organization and stock bin location management.') }}</p>
-                            </div>
-                        </div>
-                        <label class="master-switch">
-                            <input type="checkbox" name="APP_RACK" value="yes" {{ is_rack_enabled() ? 'checked' : '' }}>
-                            <span class="master-slider"></span>
-                        </label>
-                    </div>
-                </div>
-            </div>
+            @endforeach
 
             <!-- Sticky Save Footer -->
             <div class="master-save-bar">
                 <div class="d-flex align-items-center gap-2">
                     <i class="feather icon-info text-primary"></i>
-                    <span class="text-muted small">{{ __('Saved environment parameters are safely persisted to the runtime configuration.') }}</span>
+                    <span class="text-muted small">{{ __('Saved environment parameters are safely persisted to the runtime configuration (.env).') }}</span>
                 </div>
                 <button type="submit" class="master-btn-save">
                     <i class="feather icon-save mr-1.5"></i> {{ __('Save Environment Flags') }}
@@ -689,21 +611,7 @@ body.dark-theme .master-save-bar {
         <form method="POST" action="{{ route('super-admin.settings.sidebar') }}">
             @csrf
 
-            <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl mb-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                <div>
-                    <h6 class="font-bold text-dark dark:text-white mb-0" style="font-size: 14.5px;">{{ __('Sidebar Navigation Visibility') }}</h6>
-                    <small class="text-muted">{{ __('Checked modules below will be hidden from all staff sidebars') }}</small>
-                </div>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-sm btn-light border" onclick="$('.sidebar-mod-check').prop('checked', true);">
-                        {{ __('Hide All') }}
-                    </button>
-                    <button type="button" class="btn btn-sm btn-light border" onclick="$('.sidebar-mod-check').prop('checked', false);">
-                        {{ __('Show All') }}
-                    </button>
-                </div>
-            </div>
-
+            <!-- Sidebar Control Bar -->
             <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
                 <div>
                     <h6 class="font-bold text-dark dark:text-white mb-0" style="font-size: 14.5px;">
@@ -854,6 +762,54 @@ body.dark-theme .master-save-bar {
         $('#tabBtn-' + tabKey).addClass('is-active');
     }
 
+    /* Feature Flags (Env) Filtering & Dynamic Badges */
+    function filterEnvFlags(query) {
+        query = (query || '').toLowerCase().trim();
+        $('.env-item-card').each(function() {
+            const text = $(this).attr('data-title') || '';
+            if (!query || text.includes(query)) {
+                $(this).removeClass('d-none');
+            } else {
+                $(this).addClass('d-none');
+            }
+        });
+
+        $('.env-category-group').each(function() {
+            const visibleCards = $(this).find('.env-item-card:not(.d-none)').length;
+            if (visibleCards === 0) {
+                $(this).addClass('d-none');
+            } else {
+                $(this).removeClass('d-none');
+            }
+        });
+    }
+
+    function onEnvSwitchChange(checkbox) {
+        const isChecked = $(checkbox).is(':checked');
+        const card = $(checkbox).closest('.feat-toggle-card');
+        const badge = card.find('.env-status-badge');
+
+        if (isChecked) {
+            badge.removeClass('badge-light text-muted').addClass('badge-success').text("{{ __('ENABLED') }}");
+        } else {
+            badge.removeClass('badge-success').addClass('badge-light text-muted').text("{{ __('DISABLED') }}");
+        }
+        updateEnvCounter();
+    }
+
+    function updateEnvFlagBadges() {
+        $('.env-flag-check').each(function() {
+            onEnvSwitchChange(this);
+        });
+    }
+
+    function updateEnvCounter() {
+        const total = $('.env-flag-check').length;
+        const active = $('.env-flag-check:checked').length;
+        $('#envActiveCounterBadge').text("{{ __('Active') }}: " + active + " / " + total);
+    }
+
+    /* Sidebar Modules Filtering & Dynamic Badges */
     function filterSidebarModules(query) {
         query = (query || '').toLowerCase().trim();
         $('.module-item-card').each(function() {
@@ -895,5 +851,9 @@ body.dark-theme .master-save-bar {
             onModuleCheckChange(this);
         });
     }
+
+    $(document).ready(function() {
+        updateEnvCounter();
+    });
 </script>
 @endpush
