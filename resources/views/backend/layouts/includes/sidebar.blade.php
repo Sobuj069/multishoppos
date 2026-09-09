@@ -866,7 +866,7 @@
         @endif
 
         {{-- 8. ASSET --}}
-        @if(!in_array('expense', $hiddenModules))
+        @if(!in_array('asset', $hiddenModules) || !in_array('expense', $hiddenModules))
         <div class="has-submenu {{ $isAssetActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isAssetActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -883,25 +883,29 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
-                <a href="{{ route('asset.index') }}" class="{{ $currentRoute === 'asset.index' ? 'active-sub' : '' }}">
-                    <i class="feather icon-package"></i> <span>{{ __('Asset Inventory') }}</span>
-                </a>
-                <a href="{{ route('asset.create') }}" class="{{ $currentRoute === 'asset.create' ? 'active-sub' : '' }}">
-                    <i class="feather icon-plus-square"></i> <span>{{ __('Register Asset') }}</span>
-                </a>
-                @if (check_permission('expense.index'))
-                    <a href="{{ route('expense.index') }}" class="{{ $currentRoute === 'expense.index' ? 'active-sub' : '' }}">
-                        <i class="feather icon-file-minus"></i> <span>{{ __('Business Expenses') }}</span>
+                @if(!in_array('asset', $hiddenModules))
+                    <a href="{{ route('asset.index') }}" class="{{ $currentRoute === 'asset.index' ? 'active-sub' : '' }}">
+                        <i class="feather icon-package"></i> <span>{{ __('Asset Inventory') }}</span>
+                    </a>
+                    <a href="{{ route('asset.create') }}" class="{{ $currentRoute === 'asset.create' ? 'active-sub' : '' }}">
+                        <i class="feather icon-plus-square"></i> <span>{{ __('Register Asset') }}</span>
                     </a>
                 @endif
-                @if (check_permission('expense.create'))
-                    <a href="{{ route('expense.create') }}" class="{{ $currentRoute === 'expense.create' ? 'active-sub' : '' }}">
-                        <i class="feather icon-plus-circle"></i> <span>{{ __('Add Expense') }}</span>
+                @if(!in_array('expense', $hiddenModules))
+                    @if (check_permission('expense.index'))
+                        <a href="{{ route('expense.index') }}" class="{{ $currentRoute === 'expense.index' ? 'active-sub' : '' }}">
+                            <i class="feather icon-file-minus"></i> <span>{{ __('Business Expenses') }}</span>
+                        </a>
+                    @endif
+                    @if (check_permission('expense.create'))
+                        <a href="{{ route('expense.create') }}" class="{{ $currentRoute === 'expense.create' ? 'active-sub' : '' }}">
+                            <i class="feather icon-plus-circle"></i> <span>{{ __('Add Expense') }}</span>
+                        </a>
+                    @endif
+                    <a href="{{ route('expense.category-index') }}" class="{{ $currentRoute === 'expense.category-index' ? 'active-sub' : '' }}">
+                        <i class="feather icon-tag"></i> <span>{{ __('Expense Categories') }}</span>
                     </a>
                 @endif
-                <a href="{{ route('expense.category-index') }}" class="{{ $currentRoute === 'expense.category-index' ? 'active-sub' : '' }}">
-                    <i class="feather icon-tag"></i> <span>{{ __('Expense Categories') }}</span>
-                </a>
             </div>
         </div>
         @endif
@@ -974,7 +978,7 @@
         @endif
 
         {{-- 11. RTM --}}
-        @if(env('APP_ONLINE') == 'yes')
+        @if(env('APP_ONLINE') == 'yes' && !in_array('rtm', $hiddenModules) && !in_array('ecomdrive', $hiddenModules))
         <div class="has-submenu {{ $isRtmActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isRtmActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -1006,7 +1010,7 @@
         @endif
 
         {{-- 12. CONFIGURATION --}}
-        @if(check_permission('setting.index') || main_menu_permission('roles-permission') || main_menu_permission('user') || !in_array('branch', $hiddenModules))
+        @if(!in_array('setting', $hiddenModules) || !in_array('branch', $hiddenModules) || !in_array('user', $hiddenModules) || !in_array('roles_permission', $hiddenModules))
         <div class="has-submenu {{ $isConfigActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isConfigActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -1023,7 +1027,7 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
-                @if (check_permission('setting.index'))
+                @if (check_permission('setting.index') && !in_array('setting', $hiddenModules))
                     <a href="{{ route('setting.index') }}" class="{{ $currentRoute === 'setting.index' ? 'active-sub' : '' }}"><i class="feather icon-settings"></i> <span>{{ __('General Settings') }}</span></a>
                 @endif
                 @if(!in_array('branch', $hiddenModules) && check_permission('branch.index'))
@@ -1032,7 +1036,7 @@
                 @if(!in_array('user', $hiddenModules) && main_menu_permission('user'))
                     <a href="{{ route('user.index') }}" class="{{ $currentRoute === 'user.index' ? 'active-sub' : '' }}"><i class="feather icon-user"></i> <span>{{ __('Staff & User Access') }}</span></a>
                 @endif
-                @if (main_menu_permission('roles-permission'))
+                @if (main_menu_permission('roles-permission') && !in_array('roles_permission', $hiddenModules))
                     <a href="{{ route('roles-permission.index') }}" class="{{ $currentRoute === 'roles-permission.index' ? 'active-sub' : '' }}"><i class="feather icon-shield"></i> <span>{{ __('Role & Permissions') }}</span></a>
                 @endif
                 @if (auth()->check() && auth()->user()->role && in_array(auth()->user()->role->slug, ['superadmin', 'super-admin']))
@@ -1041,7 +1045,7 @@
                 @if(!in_array('activity_log', $hiddenModules))
                     <a href="{{ route('activity-log.index') }}" class="{{ $currentRoute === 'activity-log.index' ? 'active-sub' : '' }}"><i class="feather icon-list"></i> <span>{{ __('Audit & Activity Logs') }}</span></a>
                 @endif
-                @if (check_permission('status.download.backup'))
+                @if (check_permission('status.download.backup') && !in_array('database_backup', $hiddenModules))
                     <a href="{{ route('status.download.backup') }}"><i class="feather icon-download"></i> <span>{{ __('Database Backups') }}</span></a>
                 @endif
             </div>
@@ -1049,6 +1053,7 @@
         @endif
 
         {{-- 13. REPORT / ANALYTICS --}}
+        @if(!in_array('report', $hiddenModules))
         <div class="has-submenu {{ $isReportActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isReportActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -1108,6 +1113,7 @@
                 @endif
             </div>
         </div>
+        @endif
 
     </nav>
 

@@ -704,66 +704,131 @@ body.dark-theme .master-save-bar {
                 </div>
             </div>
 
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <h6 class="font-bold text-dark dark:text-white mb-0" style="font-size: 14.5px;">
+                        <i class="feather icon-layout mr-1.5 text-primary"></i>{{ __('Sidebar Navigation Visibility') }}
+                    </h6>
+                    <small class="text-muted">{{ __('Checked modules below will be hidden from staff and user sidebars.') }}</small>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="input-group input-group-sm" style="width: 220px;">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text bg-white dark:bg-slate-800 border-right-0"><i class="feather icon-search text-muted"></i></span>
+                        </div>
+                        <input type="text" id="sidebarModuleSearch" class="form-control form-control-sm border-left-0" placeholder="{{ __('Search module...') }}" onkeyup="filterSidebarModules(this.value)">
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-danger font-weight-bold" onclick="$('.sidebar-mod-check').prop('checked', true); updateHiddenCount();">
+                        <i class="feather icon-eye-off mr-1"></i>{{ __('Hide All') }}
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-success font-weight-bold" onclick="$('.sidebar-mod-check').prop('checked', false); updateHiddenCount();">
+                        <i class="feather icon-eye mr-1"></i>{{ __('Show All') }}
+                    </button>
+                </div>
+            </div>
+
             @php
-                $modules = [
-                    'activity_log' => __('Activity Log'),
-                    'ai_stock_auditor' => __('AI Stock Auditor'),
-                    'bank_account' => __('Bank Account'),
-                    'bank_transfer' => __('Bank Transfer'),
-                    'branch' => __('Branch'),
-                    'brand' => __('Brand'),
-                    'category' => __('Category'),
-                    'color' => __('Color'),
-                    'crm' => __('CRM & Relations'),
-                    'damage' => __('Damage'),
-                    'deposit' => __('Deposit'),
-                    'expense' => __('Expense'),
-                    'finance' => __('Finance Management'),
-                    'installment' => __('Installment'),
-                    'online_sale' => __('Online Sale'),
-                    'payment' => __('Payment'),
-                    'payroll' => __('Payroll'),
-                    'pos' => __('POS'),
-                    'product' => __('Product'),
-                    'purchase' => __('Purchase'),
-                    'rack' => __('Rack Management'),
-                    'retail' => __('Retail & Promotions'),
-                    'return' => __('Return'),
-                    'sale_list' => __('Sale List'),
-                    'service' => __('Service'),
-                    'size' => __('Size'),
-                    'sms' => __('SMS'),
-                    'stock_adjust' => __('Stock Adjust'),
-                    'stock_audit' => __('Stock Audit'),
-                    'stock_report' => __('Stock Report'),
-                    'transaction_history' => __('Transaction History'),
-                    'transfer' => __('Transfer'),
-                    'unit' => __('Unit'),
-                    'user' => __('User'),
-                    'warranty_management' => __('Warranty Management'),
-                    'withdraw' => __('Withdraw')
+                $categorizedModules = [
+                    __('Main Navigation Modules (Core Suites)') => [
+                        'purchase' => ['label' => __('Purchase'), 'icon' => 'feather icon-shopping-bag', 'desc' => __('Purchase orders, receives, requisitions, returns & payments')],
+                        'sale_list' => ['label' => __('Sales'), 'icon' => 'feather icon-shopping-cart', 'desc' => __('Sales history, sale returns, quotations, pre-orders & metrics')],
+                        'pos' => ['label' => __('POS'), 'icon' => 'feather icon-monitor', 'desc' => __('POS terminal checkout, cashier shifts, deals & coupons')],
+                        'installment' => ['label' => __('EMI & Installments'), 'icon' => 'feather icon-calendar', 'desc' => __('Hire purchase / installment agreements, schedules & collections')],
+                        'finance' => ['label' => __('Account'), 'icon' => 'feather icon-book-open', 'desc' => __('Chart of accounts, profit & loss, trial balance, balance sheet & ledgers')],
+                        'product' => ['label' => __('Inventory'), 'icon' => 'feather icon-box', 'desc' => __('Product catalog, live stock, categories, brands & barcode generator')],
+                        'payroll' => ['label' => __('Payroll'), 'icon' => 'feather icon-users', 'desc' => __('Employee directory, departments, attendance, leaves & salary sheets')],
+                        'asset' => ['label' => __('Asset'), 'icon' => 'feather icon-package', 'desc' => __('Asset inventory, asset registration & business expenses')],
+                        'service' => ['label' => __('Production'), 'icon' => 'feather icon-tool', 'desc' => __('Service catalog, service invoices, warranty & supplier claims')],
+                        'crm' => ['label' => __('POST CRM'), 'icon' => 'feather icon-user-check', 'desc' => __('CRM analytics, leads pipeline, deals, loyalty & debt recovery')],
+                        'rtm' => ['label' => __('RTM (EcomDrive 360)'), 'icon' => 'feather icon-globe', 'desc' => __('Multi-courier hub, fraud shield, call center & funnels')],
+                        'report' => ['label' => __('Report'), 'icon' => 'feather icon-pie-chart', 'desc' => __('Summary, daily sales, stock balance, ledgers & receivables')]
+                    ],
+                    __('Financial, Banking & Accounting Submodules') => [
+                        'bank_account' => ['label' => __('Bank Accounts'), 'icon' => 'feather icon-credit-card', 'desc' => __('Bank accounts list & ledger balance tracking')],
+                        'deposit' => ['label' => __('Fund Deposit'), 'icon' => 'feather icon-plus-square', 'desc' => __('Direct fund deposit transactions')],
+                        'bank_transfer' => ['label' => __('Fund Transfer'), 'icon' => 'feather icon-shuffle', 'desc' => __('Inter-bank and cash fund transfers')],
+                        'withdraw' => ['label' => __('Fund Withdrawal'), 'icon' => 'feather icon-minus-square', 'desc' => __('Cash and bank withdrawal records')],
+                        'payment' => ['label' => __('Purchase & Customer Payment'), 'icon' => 'feather icon-arrow-up-right', 'desc' => __('Supplier payments and customer collections')],
+                        'transaction_history' => ['label' => __('Transaction History'), 'icon' => 'feather icon-activity', 'desc' => __('Unified chronological financial transaction logs')],
+                        'expense' => ['label' => __('Business Expenses'), 'icon' => 'feather icon-file-minus', 'desc' => __('Operating expenses & category management')]
+                    ],
+                    __('Inventory, Warehouse & Stock Submodules') => [
+                        'stock_report' => ['label' => __('Live Inventory'), 'icon' => 'feather icon-archive', 'desc' => __('Real-time branch inventory quantities & valuation')],
+                        'category' => ['label' => __('Product Categories'), 'icon' => 'feather icon-tag', 'desc' => __('Categories and sub-categories catalog')],
+                        'brand' => ['label' => __('Brands & Makers'), 'icon' => 'feather icon-award', 'desc' => __('Product manufacturers and brand catalog')],
+                        'unit' => ['label' => __('Measurement Units'), 'icon' => 'feather icon-maximize-2', 'desc' => __('Units of measure (Pcs, Kg, Box, etc.)')],
+                        'color' => ['label' => __('Color Variants'), 'icon' => 'feather icon-droplet', 'desc' => __('Product color variant attributes')],
+                        'size' => ['label' => __('Size Variants'), 'icon' => 'feather icon-minimize', 'desc' => __('Product size and dimension attributes')],
+                        'transfer' => ['label' => __('Branch Transfer'), 'icon' => 'feather icon-repeat', 'desc' => __('Inter-branch stock requisitions & transfers')],
+                        'stock_audit' => ['label' => __('Physical Stock Audit'), 'icon' => 'feather icon-check-square', 'desc' => __('Physical inventory counts & verification audit')],
+                        'stock_adjust' => ['label' => __('Stock Adjustments'), 'icon' => 'feather icon-sliders', 'desc' => __('Manual stock increment/decrement adjustments')],
+                        'damage' => ['label' => __('Damage Records'), 'icon' => 'feather icon-trash-2', 'desc' => __('Damaged, expired & lost product records')],
+                        'rack' => ['label' => __('Storage Racks'), 'icon' => 'feather icon-server', 'desc' => __('Warehouse shelf & rack location tracking')],
+                        'ai_stock_auditor' => ['label' => __('AI Stock Auditor ✨'), 'icon' => 'feather icon-cpu', 'desc' => __('Automated AI inventory anomaly detection')]
+                    ],
+                    __('Sales, Commerce & Service Submodules') => [
+                        'retail' => ['label' => __('Retail & Promotions'), 'icon' => 'feather icon-gift', 'desc' => __('Cashier shift tracking (X/Z), BOGO deals & coupons')],
+                        'return' => ['label' => __('Sale & Purchase Return'), 'icon' => 'feather icon-corner-up-left', 'desc' => __('Customer sale returns and supplier purchase returns')],
+                        'quotation' => ['label' => __('Quotations & Estimates'), 'icon' => 'feather icon-file-plus', 'desc' => __('Sales quotes and proforma estimates')],
+                        'online_sale' => ['label' => __('E-Commerce Orders'), 'icon' => 'feather icon-globe', 'desc' => __('Online e-commerce orders & advance pre-orders')],
+                        'sms' => ['label' => __('SMS Automation'), 'icon' => 'feather icon-message-circle', 'desc' => __('Automated customer SMS notifications & marketing')],
+                        'warranty_management' => ['label' => __('Warranty Management'), 'icon' => 'feather icon-shield', 'desc' => __('Customer warranty cards & supplier claim management')]
+                    ],
+                    __('System & Administration Submodules') => [
+                        'branch' => ['label' => __('Branch Outlets'), 'icon' => 'feather icon-home', 'desc' => __('Store branches, multi-outlet management & assignments')],
+                        'user' => ['label' => __('Staff & User Access'), 'icon' => 'feather icon-user', 'desc' => __('Employee user accounts & login management')],
+                        'roles_permission' => ['label' => __('Role & Permissions'), 'icon' => 'feather icon-shield', 'desc' => __('User roles, ACL permissions & security access')],
+                        'activity_log' => ['label' => __('Audit & Activity Logs'), 'icon' => 'feather icon-list', 'desc' => __('System activity logs & audit tracking')],
+                        'database_backup' => ['label' => __('Database Backups'), 'icon' => 'feather icon-download', 'desc' => __('SQL database export & manual backup generation')]
+                    ]
                 ];
-                asort($modules, SORT_NATURAL | SORT_FLAG_CASE);
             @endphp
 
-            <div class="row g-3">
-                @foreach ($modules as $key => $label)
-                    <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3">
-                        <label class="feat-toggle-card cursor-pointer mb-0" for="mod_{{ $key }}">
-                            <div class="d-flex align-items-center">
-                                <div class="w-7 h-7 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 d-flex align-items-center justify-content-center mr-2.5" style="font-size: 12px;">
-                                    <i class="feather icon-box"></i>
-                                </div>
-                                <span class="font-weight-bold text-dark dark:text-white" style="font-size: 13.5px;">{{ $label }}</span>
-                            </div>
-                            <input type="checkbox" name="hidden_modules[]" value="{{ $key }}" id="mod_{{ $key }}"
-                                class="sidebar-mod-check w-4 h-4 rounded text-danger"
-                                style="accent-color: #ef4444; width: 18px; height: 18px; cursor: pointer;"
-                                {{ in_array($key, $hiddenModules) ? 'checked' : '' }}>
-                        </label>
+            @foreach ($categorizedModules as $categoryTitle => $moduleList)
+                <div class="sidebar-category-group mb-4">
+                    <div class="d-flex align-items-center justify-content-between mb-2.5 pb-1 border-bottom">
+                        <span class="font-weight-bold text-uppercase text-primary" style="font-size: 12px; letter-spacing: 0.5px;">
+                            <i class="feather icon-chevron-right mr-1"></i>{{ $categoryTitle }}
+                        </span>
+                        <span class="badge badge-light font-weight-bold px-2 py-1" style="font-size: 11px;">
+                            {{ count($moduleList) }} {{ __('Modules') }}
+                        </span>
                     </div>
-                @endforeach
-            </div>
+
+                    <div class="row g-3">
+                        @foreach ($moduleList as $key => $mod)
+                            <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3 module-item-card" data-title="{{ strtolower($mod['label'] . ' ' . $mod['desc']) }}">
+                                <label class="feat-toggle-card cursor-pointer mb-0 h-100 d-flex flex-column justify-content-between p-3 rounded-xl border {{ in_array($key, $hiddenModules) ? 'border-danger bg-red-50/20' : 'border-slate-200 bg-white' }}" for="mod_{{ $key }}">
+                                    <div>
+                                        <div class="d-flex align-items-start justify-content-between mb-2">
+                                            <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 d-flex align-items-center justify-content-center shadow-xs" style="font-size: 14px;">
+                                                <i class="{{ $mod['icon'] }}"></i>
+                                            </div>
+                                            <input type="checkbox" name="hidden_modules[]" value="{{ $key }}" id="mod_{{ $key }}"
+                                                class="sidebar-mod-check w-4 h-4 rounded text-danger"
+                                                style="accent-color: #ef4444; width: 18px; height: 18px; cursor: pointer;"
+                                                onchange="onModuleCheckChange(this)"
+                                                {{ in_array($key, $hiddenModules) ? 'checked' : '' }}>
+                                        </div>
+                                        <div class="font-weight-bold text-dark dark:text-white" style="font-size: 13.5px; line-height: 1.3;">
+                                            {{ $mod['label'] }}
+                                        </div>
+                                        <p class="text-muted mb-0 mt-1" style="font-size: 11.5px; line-height: 1.35;">
+                                            {{ $mod['desc'] }}
+                                        </p>
+                                    </div>
+                                    <div class="mt-2 pt-2 border-top d-flex align-items-center justify-content-between">
+                                        <span class="badge {{ in_array($key, $hiddenModules) ? 'badge-danger' : 'badge-success' }} status-badge" style="font-size: 9.5px; font-weight: 700;">
+                                            {{ in_array($key, $hiddenModules) ? __('HIDDEN') : __('VISIBLE') }}
+                                        </span>
+                                        <code class="text-muted" style="font-size: 10px;">{{ $key }}</code>
+                                    </div>
+                                </label>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
 
             <!-- Sticky Save Footer -->
             <div class="master-save-bar">
@@ -787,6 +852,48 @@ body.dark-theme .master-save-bar {
 
         $('.master-tab-btn').removeClass('is-active');
         $('#tabBtn-' + tabKey).addClass('is-active');
+    }
+
+    function filterSidebarModules(query) {
+        query = (query || '').toLowerCase().trim();
+        $('.module-item-card').each(function() {
+            const text = $(this).attr('data-title') || '';
+            if (!query || text.includes(query)) {
+                $(this).removeClass('d-none');
+            } else {
+                $(this).addClass('d-none');
+            }
+        });
+
+        // Hide empty category groups if all cards in it are hidden
+        $('.sidebar-category-group').each(function() {
+            const visibleCards = $(this).find('.module-item-card:not(.d-none)').length;
+            if (visibleCards === 0) {
+                $(this).addClass('d-none');
+            } else {
+                $(this).removeClass('d-none');
+            }
+        });
+    }
+
+    function onModuleCheckChange(checkbox) {
+        const isHidden = $(checkbox).is(':checked');
+        const card = $(checkbox).closest('.feat-toggle-card');
+        const badge = card.find('.status-badge');
+
+        if (isHidden) {
+            card.addClass('border-danger bg-red-50/20').removeClass('border-slate-200 bg-white');
+            badge.addClass('badge-danger').removeClass('badge-success').text("{{ __('HIDDEN') }}");
+        } else {
+            card.removeClass('border-danger bg-red-50/20').addClass('border-slate-200 bg-white');
+            badge.removeClass('badge-danger').addClass('badge-success').text("{{ __('VISIBLE') }}");
+        }
+    }
+
+    function updateHiddenCount() {
+        $('.sidebar-mod-check').each(function() {
+            onModuleCheckChange(this);
+        });
     }
 </script>
 @endpush
