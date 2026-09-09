@@ -1833,13 +1833,21 @@ class InvoiceController extends Controller
     public function printInvoice($id)
     {
 
+        $invDesign = get_setting('inv_design', 'pos');
+
         if (env('APP_IMEI') == 'yes') {
             //get invoice with supplier and user by id
             $invoice = Invoice::with('customer', 'user', 'invoiceItems')
                 ->where('id', $id)->first();
 
-            if (get_setting('inv_design') == 'pos') {
+            if ($invDesign == 'pos') {
                 return view('backend.pages.invoice.p-print-imei', compact('invoice'));
+            } elseif ($invDesign == 'a5') {
+                return view('backend.pages.invoice.afive-print', compact('invoice'));
+            } elseif ($invDesign == 'modern') {
+                return view('backend.pages.invoice.modern-print', compact('invoice'));
+            } elseif ($invDesign == 'packing') {
+                return view('backend.pages.invoice.packing-print', compact('invoice'));
             } else {
                 return view('backend.pages.invoice.print-imei', compact('invoice'));
             }
@@ -1848,10 +1856,14 @@ class InvoiceController extends Controller
             $invoice = Invoice::with('customer', 'user', 'invoiceItems')
                 ->where('id', $id)->first();
 
-            if (get_setting('inv_design') == 'pos') {
+            if ($invDesign == 'pos') {
                 return view('backend.pages.invoice.p-print', compact('invoice'));
-            } elseif (get_setting('inv_design') == 'a5') {
+            } elseif ($invDesign == 'a5') {
                 return view('backend.pages.invoice.afive-print', compact('invoice'));
+            } elseif ($invDesign == 'modern') {
+                return view('backend.pages.invoice.modern-print', compact('invoice'));
+            } elseif ($invDesign == 'packing') {
+                return view('backend.pages.invoice.packing-print', compact('invoice'));
             } else {
                 return view('backend.pages.invoice.print', compact('invoice'));
             }
