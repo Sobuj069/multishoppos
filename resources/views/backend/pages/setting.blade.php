@@ -5,31 +5,40 @@
 @push('css')
 <style>
 /* =========================================================
-   MODERN GENERAL SETTINGS HUB STYLES
+   ULTRA-MODERN GENERAL SETTINGS HUB (TERRACOTTA / SLATE THEME)
    ========================================================= */
+:root {
+    --primary-orange: #872c00;
+    --primary-orange-light: #9e3602;
+    --primary-orange-dark: #6f2200;
+    --accent-orange-glow: rgba(135, 44, 0, 0.25);
+}
+
+/* 1. Header Banner */
 .gen-settings-header {
-    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    background: linear-gradient(135deg, #9e3602 0%, #872c00 50%, #6f2200 100%);
     border-radius: 20px;
     padding: 24px 28px;
     color: #ffffff;
     margin-bottom: 24px;
-    box-shadow: 0 10px 30px rgba(79, 70, 229, 0.2);
+    box-shadow: 0 10px 30px rgba(135, 44, 0, 0.25);
     position: relative;
     overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }
 .gen-settings-header::after {
     content: '';
     position: absolute;
-    top: -40px;
-    right: -40px;
-    width: 200px;
-    height: 200px;
-    background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+    top: -50px;
+    right: -50px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 70%);
     pointer-events: none;
 }
 .gen-header-icon-box {
-    width: 48px;
-    height: 48px;
+    width: 50px;
+    height: 50px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(10px);
@@ -37,12 +46,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
     flex-shrink: 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-/* Tab Navigation */
+/* 2. Modern Segmented Tab Strip */
 .gen-tabs-wrap {
     display: flex;
     gap: 10px;
@@ -54,8 +64,8 @@
 .gen-tab-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 20px;
+    gap: 9px;
+    padding: 10px 22px;
     border-radius: 12px;
     font-size: 13.5px;
     font-weight: 700;
@@ -63,141 +73,156 @@
     background: #ffffff;
     border: 1px solid #e2e8f0;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .gen-tab-btn:hover {
     color: #0f172a;
     background: #f8fafc;
     border-color: #cbd5e1;
+    transform: translateY(-1px);
 }
 .gen-tab-btn.is-active {
-    background: #4f46e5;
+    background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
     color: #ffffff !important;
-    border-color: #4f46e5;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    border-color: #872c00 !important;
+    box-shadow: 0 4px 14px rgba(135, 44, 0, 0.35);
 }
 
-/* Bento Card Sections */
+/* 3. Bento Card Sections */
 .gen-bento-card {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 18px;
+    border-radius: 20px;
     overflow: hidden;
     margin-bottom: 24px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    transition: all 0.2s ease;
 }
 .gen-bento-header {
-    padding: 16px 22px;
+    padding: 18px 24px;
     background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
     border-bottom: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 .gen-bento-title {
     font-size: 14.5px;
     font-weight: 800;
     color: #0f172a;
     margin-bottom: 0;
+    letter-spacing: -0.2px;
 }
 .gen-bento-body {
-    padding: 22px;
+    padding: 24px;
 }
 
-/* Modern Asset Uploaders */
+/* 4. Modern Asset Uploaders */
 .asset-upload-card {
     background: #f8fafc;
-    border: 1.5px dashed #cbd5e1;
-    border-radius: 16px;
-    padding: 18px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 18px;
+    padding: 20px;
     text-align: center;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
     height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
+    position: relative;
 }
 .asset-upload-card:hover {
-    background: #f1f5f9;
-    border-color: #6366f1;
+    background: #fffaf5;
+    border-color: #872c00;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(135, 44, 0, 0.08);
 }
 .asset-preview-box {
     width: 100%;
-    height: 90px;
-    border-radius: 10px;
+    height: 100px;
+    border-radius: 12px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    margin-bottom: 12px;
-    padding: 8px;
+    margin-bottom: 14px;
+    padding: 10px;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 .asset-preview-box img {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    transition: transform 0.2s ease;
+}
+.asset-preview-box:hover img {
+    transform: scale(1.05);
 }
 .asset-preview-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 10px;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    margin-bottom: 12px;
-    padding: 4px;
+    margin-bottom: 14px;
+    padding: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 .asset-preview-icon img {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
 }
-
 .asset-title {
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 700;
     color: #1e293b;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
 }
 .asset-hint {
-    font-size: 11px;
+    font-size: 11.5px;
     color: #64748b;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 .asset-btn-upload {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
+    gap: 7px;
+    padding: 7px 16px;
     background: #ffffff;
-    color: #4f46e5;
-    border: 1px solid #c7d2fe;
-    border-radius: 8px;
-    font-size: 12px;
+    color: #872c00;
+    border: 1.5px solid #fed7aa;
+    border-radius: 10px;
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 .asset-btn-upload:hover {
-    background: #4f46e5;
+    background: #872c00;
     color: #ffffff;
-    border-color: #4f46e5;
+    border-color: #872c00;
+    box-shadow: 0 4px 12px rgba(135, 44, 0, 0.25);
 }
 
-/* Modern Input Styling */
+/* 5. Modern Form Inputs */
 .gen-form-label {
-    font-size: 12.5px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
     color: #475569;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     display: block;
 }
 .gen-input-wrap {
@@ -209,21 +234,22 @@
     top: 50%;
     transform: translateY(-50%);
     color: #94a3b8;
-    font-size: 14px;
+    font-size: 15px;
     pointer-events: none;
+    transition: color 0.2s ease;
 }
 .gen-input-icon-textarea {
     position: absolute;
     left: 14px;
-    top: 14px;
+    top: 15px;
     color: #94a3b8;
-    font-size: 14px;
+    font-size: 15px;
     pointer-events: none;
 }
 .gen-form-control {
     border-radius: 12px !important;
     border: 1.5px solid #cbd5e1 !important;
-    padding: 10px 14px 10px 38px !important;
+    padding: 10px 14px 10px 42px !important;
     font-size: 13.5px !important;
     font-weight: 600 !important;
     color: #1e293b !important;
@@ -233,37 +259,23 @@
 }
 .gen-form-control:focus {
     background: #ffffff !important;
-    border-color: #6366f1 !important;
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12) !important;
+    border-color: #872c00 !important;
+    box-shadow: 0 0 0 4px rgba(135, 44, 0, 0.12) !important;
     outline: none;
 }
-.gen-form-select {
-    border-radius: 12px !important;
-    border: 1.5px solid #cbd5e1 !important;
-    padding: 10px 14px !important;
-    font-size: 13.5px !important;
-    font-weight: 600 !important;
-    color: #1e293b !important;
-    background: #f8fafc !important;
-    transition: all 0.2s ease !important;
-    width: 100%;
-}
-.gen-form-select:focus {
-    background: #ffffff !important;
-    border-color: #6366f1 !important;
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12) !important;
-    outline: none;
+.gen-input-wrap:focus-within .gen-input-icon,
+.gen-input-wrap:focus-within .gen-input-icon-textarea {
+    color: #872c00;
 }
 
-/* =========================================================
-   INTERACTIVE SYSTEM CONFIGURATION CARDS (PRINT & INVOICING)
-   ========================================================= */
+/* 6. Interactive Visual Configuration Cards */
 .cfg-block {
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 20px;
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
     transition: all 0.2s ease;
 }
 .cfg-block:hover {
@@ -273,45 +285,46 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
     border-bottom: 1px solid #f1f5f9;
 }
 .cfg-block-title {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
     color: #0f172a;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     margin-bottom: 0;
 }
 .cfg-block-badge {
     font-size: 11px;
     font-weight: 700;
-    color: #4f46e5;
-    background: #eef2ff;
-    padding: 3px 10px;
+    color: #872c00;
+    background: #ffedd5;
+    padding: 3px 12px;
     border-radius: 20px;
+    border: 1px solid #fed7aa;
 }
 .cfg-grid-2 {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
+    gap: 14px;
 }
 .cfg-grid-3 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
 }
 .cfg-card {
     position: relative;
     border: 2px solid #e2e8f0;
     background: #f8fafc;
-    border-radius: 14px;
-    padding: 16px;
+    border-radius: 16px;
+    padding: 18px;
     cursor: pointer;
     transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
@@ -320,42 +333,42 @@
     user-select: none;
 }
 .cfg-card:hover {
-    border-color: #a5b4fc;
-    background: #f1f5f9;
+    border-color: #fed7aa;
+    background: #fdfbf9;
     transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.08);
+    box-shadow: 0 6px 18px rgba(135, 44, 0, 0.08);
 }
 .cfg-card.is-active {
-    border-color: #4f46e5;
-    background: linear-gradient(180deg, #f5f3ff 0%, #ffffff 100%);
-    box-shadow: 0 0 0 1px #4f46e5, 0 8px 20px rgba(79, 70, 229, 0.12);
+    border-color: #872c00;
+    background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+    box-shadow: 0 0 0 1px #872c00, 0 8px 22px rgba(135, 44, 0, 0.15);
 }
 .cfg-card-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 .cfg-card-icon-box {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
     background: #e2e8f0;
     color: #475569;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
+    font-size: 18px;
     transition: all 0.2s ease;
 }
 .cfg-card.is-active .cfg-card-icon-box {
-    background: #4f46e5;
+    background: #872c00;
     color: #ffffff;
-    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    box-shadow: 0 4px 12px rgba(135, 44, 0, 0.35);
 }
 .cfg-radio-check {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     border: 2px solid #cbd5e1;
     display: flex;
@@ -373,114 +386,101 @@
     transition: all 0.2s ease;
 }
 .cfg-card.is-active .cfg-radio-check {
-    border-color: #4f46e5;
-    background: #4f46e5;
+    border-color: #872c00;
+    background: #872c00;
 }
 .cfg-card.is-active .cfg-radio-check::after {
     background: #ffffff;
 }
 .cfg-card-title {
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 700;
     color: #0f172a;
-    margin-bottom: 4px;
+    margin-bottom: 5px;
 }
 .cfg-card.is-active .cfg-card-title {
-    color: #4338ca;
+    color: #872c00;
 }
 .cfg-card-desc {
-    font-size: 11.5px;
+    font-size: 12px;
     color: #64748b;
     line-height: 1.45;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 .cfg-card-tag {
     display: inline-block;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.4px;
-    padding: 2px 7px;
-    border-radius: 5px;
+    padding: 3px 8px;
+    border-radius: 6px;
     background: #e2e8f0;
     color: #475569;
     width: fit-content;
 }
 .cfg-card.is-active .cfg-card-tag {
-    background: #ede9fe;
-    color: #6d28d9;
+    background: #ffedd5;
+    color: #9a3412;
+    border: 1px solid #fed7aa;
 }
 
-body.dark-theme .cfg-block {
-    background: #1e293b;
-    border-color: #334155;
-}
-body.dark-theme .cfg-block-header {
-    border-bottom-color: #334155;
-}
-body.dark-theme .cfg-block-title {
-    color: #f8fafc;
-}
-body.dark-theme .cfg-card {
-    background: #0f172a;
-    border-color: #334155;
-}
-body.dark-theme .cfg-card:hover {
-    background: #1e293b;
-    border-color: #818cf8;
-}
-body.dark-theme .cfg-card.is-active {
-    background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
-    border-color: #818cf8;
-}
-body.dark-theme .cfg-card-title {
-    color: #f8fafc;
-}
-body.dark-theme .cfg-card.is-active .cfg-card-title {
-    color: #a5b4fc;
-}
-body.dark-theme .cfg-card-desc {
-    color: #94a3b8;
-}
-body.dark-theme .cfg-card-icon-box {
-    background: #1e293b;
-    color: #94a3b8;
-}
-
-/* Sticky Bottom Save Bar */
+/* 7. Sticky Bottom Save Bar */
 .gen-save-bar {
     position: sticky;
     bottom: 20px;
     z-index: 30;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 14px 24px;
-    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    border-radius: 18px;
+    padding: 16px 26px;
+    box-shadow: 0 10px 35px rgba(15, 23, 42, 0.12);
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 14px;
 }
 .gen-btn-save {
-    background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+    background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
     color: #ffffff !important;
     font-size: 14px;
     font-weight: 700;
-    padding: 10px 26px;
-    border-radius: 10px;
+    padding: 11px 28px;
+    border-radius: 12px;
     border: none;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    box-shadow: 0 4px 16px rgba(135, 44, 0, 0.35);
     transition: all 0.2s ease;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 .gen-btn-save:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 22px rgba(135, 44, 0, 0.45);
+    background: linear-gradient(135deg, #b53d00 0%, #9e3602 100%) !important;
 }
 
-/* Dark Mode Overrides */
+/* Password Toggle Eye Button */
+.btn-toggle-pwd {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 4px;
+    font-size: 15px;
+    transition: color 0.2s ease;
+}
+.btn-toggle-pwd:hover {
+    color: #0f172a;
+}
+
+/* 8. Dark Mode Overrides */
 body.dark-theme .gen-tabs-wrap {
     border-bottom-color: #334155;
 }
@@ -508,6 +508,10 @@ body.dark-theme .asset-upload-card {
     background: #0f172a;
     border-color: #334155;
 }
+body.dark-theme .asset-upload-card:hover {
+    background: #1c140f;
+    border-color: #ea580c;
+}
 body.dark-theme .asset-preview-box,
 body.dark-theme .asset-preview-icon {
     background: #1e293b;
@@ -518,17 +522,74 @@ body.dark-theme .asset-title {
 }
 body.dark-theme .asset-btn-upload {
     background: #1e293b;
-    border-color: #4338ca;
-    color: #c7d2fe;
+    border-color: #ea580c;
+    color: #fdba74;
 }
 body.dark-theme .gen-form-label {
     color: #94a3b8;
 }
-body.dark-theme .gen-form-control,
-body.dark-theme .gen-form-select {
+body.dark-theme .gen-form-control {
     background: #0f172a !important;
     border-color: #334155 !important;
     color: #f8fafc !important;
+}
+body.dark-theme .gen-form-control:focus {
+    background: #0f172a !important;
+    border-color: #ea580c !important;
+    box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.15) !important;
+}
+body.dark-theme .cfg-block {
+    background: #1e293b;
+    border-color: #334155;
+}
+body.dark-theme .cfg-block-header {
+    border-bottom-color: #334155;
+}
+body.dark-theme .cfg-block-title {
+    color: #f8fafc;
+}
+body.dark-theme .cfg-card {
+    background: #0f172a;
+    border-color: #334155;
+}
+body.dark-theme .cfg-card:hover {
+    background: #1e293b;
+    border-color: #ea580c;
+}
+body.dark-theme .cfg-card.is-active {
+    background: linear-gradient(180deg, #2d180c 0%, #0f172a 100%);
+    border-color: #ea580c;
+    box-shadow: 0 0 0 1px #ea580c, 0 8px 22px rgba(234, 88, 12, 0.2);
+}
+body.dark-theme .cfg-card-title {
+    color: #f8fafc;
+}
+body.dark-theme .cfg-card.is-active .cfg-card-title {
+    color: #fdba74;
+}
+body.dark-theme .cfg-card-desc {
+    color: #94a3b8;
+}
+body.dark-theme .cfg-card-icon-box {
+    background: #1e293b;
+    color: #94a3b8;
+}
+body.dark-theme .cfg-card.is-active .cfg-card-icon-box {
+    background: #ea580c;
+    color: #ffffff;
+}
+body.dark-theme .cfg-card.is-active .cfg-radio-check {
+    border-color: #ea580c;
+    background: #ea580c;
+}
+body.dark-theme .cfg-card-tag {
+    background: #1e293b;
+    color: #94a3b8;
+}
+body.dark-theme .cfg-card.is-active .cfg-card-tag {
+    background: #431407;
+    color: #fdba74;
+    border-color: #7c2d12;
 }
 body.dark-theme .gen-save-bar {
     background: #1e293b;
@@ -543,19 +604,21 @@ body.dark-theme .gen-save-bar {
     <div class="gen-settings-header d-flex align-items-center justify-content-between flex-wrap gap-3">
         <div class="d-flex align-items-center">
             <div class="gen-header-icon-box mr-3">
-                <i class="feather icon-settings"></i>
+                <i class="feather icon-sliders"></i>
             </div>
             <div>
-                <h4 class="font-bold text-white mb-1" style="font-size: 1.3rem;">{{ __('Company & General Settings') }}</h4>
-                <p class="text-white-50 small mb-0">{{ __('Manage company branding, receipts, print configurations, and third-party APIs') }}</p>
+                <h4 class="font-bold text-white mb-1" style="font-size: 1.35rem; letter-spacing: -0.3px;">{{ __('Company & General Settings') }}</h4>
+                <p class="text-white-50 small mb-0">{{ __('Manage company branding, receipt templates, print defaults, and third-party integrations') }}</p>
             </div>
         </div>
-        <span class="badge badge-light px-3 py-2 text-dark font-weight-bold" style="border-radius: 10px; font-size: 13px;">
-            <i class="feather icon-home mr-1 text-primary"></i> {{ get_setting('com_name') ?: 'Store Configuration' }}
-        </span>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge badge-light px-3 py-2 text-dark font-weight-bold shadow-sm" style="border-radius: 12px; font-size: 13px;">
+                <i class="feather icon-home mr-1 text-primary"></i> {{ get_setting('com_name') ?: 'Store Configuration' }}
+            </span>
+        </div>
     </div>
 
-    <!-- 2. Modern Tab Navigation Strip -->
+    <!-- 2. Modern Segmented Tab Navigation Strip -->
     <div class="gen-tabs-wrap">
         <button type="button" onclick="switchSettingTab('branding')" id="tabBtn-branding" class="gen-tab-btn is-active">
             <i class="feather icon-image"></i>
@@ -573,25 +636,26 @@ body.dark-theme .gen-save-bar {
         @endif
     </div>
 
-    <!-- 3. Form Content -->
+    <!-- 3. Main Settings Form -->
     <form method="POST" action="{{ route('setting.update') }}" enctype="multipart/form-data" id="mainSettingForm">
         @csrf
 
         <!-- TAB 1: COMPANY & BRANDING -->
         <div id="settingTab-branding" class="setting-tab-section">
+            
             <!-- Brand Assets Bento Card -->
             <div class="gen-bento-card">
                 <div class="gen-bento-header">
                     <div class="d-flex align-items-center">
-                        <div class="w-7 h-7 rounded bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 d-inline-flex align-items-center justify-content-center mr-2" style="font-size: 13px;">
+                        <div class="w-8 h-8 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-[#872c00] dark:text-orange-400 d-inline-flex align-items-center justify-content-center mr-2.5" style="font-size: 14px;">
                             <i class="feather icon-aperture"></i>
                         </div>
-                        <h6 class="gen-bento-title">{{ __('Branding Assets & Logo') }}</h6>
+                        <h6 class="gen-bento-title">{{ __('Brand Assets & Graphical Logos') }}</h6>
                     </div>
-                    <span class="text-muted small">{{ __('Visible on header, printouts & login page') }}</span>
+                    <span class="text-muted small font-weight-bold">{{ __('Appears across header, POS terminals, printouts & login screen') }}</span>
                 </div>
                 <div class="gen-bento-body">
-                    <div class="row g-3">
+                    <div class="row g-4">
                         <!-- Favicon -->
                         <div class="col-12 col-md-4 mb-3 mb-md-0">
                             <div class="asset-upload-card">
@@ -599,10 +663,10 @@ body.dark-theme .gen-save-bar {
                                     <img id="image_icon" src="{{ !empty(get_setting('system_icon')) ? url('uploads/logo/' . get_setting('system_icon')) : url('backend/images/favicon.png') }}" alt="Favicon">
                                 </div>
                                 <div class="asset-title">{{ __('Favicon Icon') }}</div>
-                                <div class="asset-hint">{{ __('32×32 PNG or ICO') }}</div>
+                                <div class="asset-hint">{{ __('32×32 PNG / ICO / SVG') }}</div>
                                 <label class="asset-btn-upload mb-0">
                                     <i class="feather icon-upload"></i> {{ __('Change Favicon') }}
-                                    <input type="file" name="system_icon" style="display:none" onchange="readURLIcon(this);">
+                                    <input type="file" name="system_icon" style="display:none" onchange="readURLIcon(this);" accept="image/*">
                                 </label>
                             </div>
                         </div>
@@ -611,13 +675,13 @@ body.dark-theme .gen-save-bar {
                         <div class="col-12 col-md-4 mb-3 mb-md-0">
                             <div class="asset-upload-card">
                                 <div class="asset-preview-box">
-                                    <img id="image_logo" src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/no_images.png') }}" alt="System Logo">
+                                    <img id="image_logo" src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : (file_exists(public_path('backend/images/stitch_orange_logo.png')) ? url('backend/images/stitch_orange_logo.png') : url('backend/images/logo.png')) }}" alt="System Logo">
                                 </div>
                                 <div class="asset-title">{{ __('Main System Logo') }}</div>
-                                <div class="asset-hint">{{ __('Wide SVG or Transparent PNG') }}</div>
+                                <div class="asset-hint">{{ __('Wide Transparent PNG or SVG') }}</div>
                                 <label class="asset-btn-upload mb-0">
                                     <i class="feather icon-upload"></i> {{ __('Upload Logo') }}
-                                    <input type="file" name="system_logo" style="display:none" onchange="readURLLogo(this);">
+                                    <input type="file" name="system_logo" style="display:none" onchange="readURLLogo(this);" accept="image/*">
                                 </label>
                             </div>
                         </div>
@@ -631,8 +695,8 @@ body.dark-theme .gen-save-bar {
                                 <div class="asset-title">{{ __('Login Screen Wallpaper') }}</div>
                                 <div class="asset-hint">{{ __('1920×1080 Full HD Recommended') }}</div>
                                 <label class="asset-btn-upload mb-0">
-                                    <i class="feather icon-upload"></i> {{ __('Change Background') }}
-                                    <input type="file" name="login_bg" style="display:none" onchange="readURLLoginBg(this);">
+                                    <i class="feather icon-upload"></i> {{ __('Change Wallpaper') }}
+                                    <input type="file" name="login_bg" style="display:none" onchange="readURLLoginBg(this);" accept="image/*">
                                 </label>
                             </div>
                         </div>
@@ -644,20 +708,21 @@ body.dark-theme .gen-save-bar {
             <div class="gen-bento-card">
                 <div class="gen-bento-header">
                     <div class="d-flex align-items-center">
-                        <div class="w-7 h-7 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 d-inline-flex align-items-center justify-content-center mr-2" style="font-size: 13px;">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 d-inline-flex align-items-center justify-content-center mr-2.5" style="font-size: 14px;">
                             <i class="feather icon-briefcase"></i>
                         </div>
-                        <h6 class="gen-bento-title">{{ __('Company Identity & Contact') }}</h6>
+                        <h6 class="gen-bento-title">{{ __('Company Identity & Business Information') }}</h6>
                     </div>
+                    <span class="text-muted small font-weight-bold">{{ __('Essential credentials displayed on customer invoices & receipts') }}</span>
                 </div>
                 <div class="gen-bento-body">
-                    <div class="row g-3">
+                    <div class="row g-4">
                         <div class="col-12 col-md-6 mb-3">
                             <label class="gen-form-label">{{ __('Company / Store Name *') }}</label>
                             <div class="gen-input-wrap">
                                 <i class="feather icon-home gen-input-icon"></i>
                                 <input type="hidden" name="types[]" value="com_name">
-                                <input type="text" name="com_name" class="gen-form-control" value="{{ get_setting('com_name') }}" placeholder="{{ __('e.g. My Premium Shop') }}" required>
+                                <input type="text" name="com_name" class="gen-form-control font-weight-bold" value="{{ get_setting('com_name') }}" placeholder="{{ __('e.g. MultiShop Enterprise') }}" required>
                             </div>
                         </div>
 
@@ -671,7 +736,7 @@ body.dark-theme .gen-save-bar {
                         </div>
 
                         <div class="col-12 col-md-6 mb-3">
-                            <label class="gen-form-label">{{ __('Primary Contact Phone') }}</label>
+                            <label class="gen-form-label">{{ __('Primary Contact Phone(s)') }}</label>
                             <div class="gen-input-wrap">
                                 <i class="feather icon-phone gen-input-icon"></i>
                                 <input type="hidden" name="types[]" value="com_phone">
@@ -684,16 +749,16 @@ body.dark-theme .gen-save-bar {
                             <div class="gen-input-wrap">
                                 <i class="feather icon-dollar-sign gen-input-icon"></i>
                                 <input type="hidden" name="types[]" value="com_currency">
-                                <input type="text" name="com_currency" class="gen-form-control" value="{{ get_setting('com_currency') }}" placeholder="{{ __('BDT, $, SAR, etc.') }}">
+                                <input type="text" name="com_currency" class="gen-form-control font-weight-bold" value="{{ get_setting('com_currency') }}" placeholder="{{ __('BDT, ৳, $, SAR, etc.') }}">
                             </div>
                         </div>
 
                         <div class="col-12">
-                            <label class="gen-form-label">{{ __('Store Address & Footer Note') }}</label>
+                            <label class="gen-form-label">{{ __('Store Address & Receipt Footer Note') }}</label>
                             <div class="gen-input-wrap">
                                 <i class="feather icon-map-pin gen-input-icon-textarea"></i>
                                 <input type="hidden" name="types[]" value="com_address">
-                                <textarea name="com_address" rows="3" class="gen-form-control" placeholder="{{ __('Street, City, State, Country') }}">{{ get_setting('com_address') }}</textarea>
+                                <textarea name="com_address" rows="3" class="gen-form-control" placeholder="{{ __('Shop #, Road/Street, City, State, Country - Thank you for shopping with us!') }}">{{ get_setting('com_address') }}</textarea>
                             </div>
                         </div>
                     </div>
@@ -704,11 +769,11 @@ body.dark-theme .gen-save-bar {
         <!-- TAB 2: PRINT & INVOICING -->
         <div id="settingTab-operational" class="setting-tab-section d-none">
             
-            <!-- SECTION 1: PRINT FORMAT & THERMAL RECEIPT STYLE -->
+            <!-- SECTION 1: PRINT FORMAT & RECEIPT STYLE -->
             <div class="cfg-block">
                 <div class="cfg-block-header">
                     <h6 class="cfg-block-title">
-                        <i class="feather icon-file-text text-primary"></i>
+                        <i class="feather icon-file-text text-[#872c00]"></i>
                         {{ __('1. Invoice Print Format & Layout Template') }}
                     </h6>
                     <span class="cfg-block-badge">{{ __('Active Layout') }}</span>
@@ -767,7 +832,7 @@ body.dark-theme .gen-save-bar {
             <div class="cfg-block">
                 <div class="cfg-block-header">
                     <h6 class="cfg-block-title">
-                        <i class="feather icon-image text-primary"></i>
+                        <i class="feather icon-image text-[#872c00]"></i>
                         {{ __('2. Invoice Header Branding Style') }}
                     </h6>
                     <span class="cfg-block-badge">{{ __('Header Visuals') }}</span>
@@ -826,7 +891,7 @@ body.dark-theme .gen-save-bar {
             <div class="cfg-block">
                 <div class="cfg-block-header">
                     <h6 class="cfg-block-title">
-                        <i class="feather icon-code text-primary"></i>
+                        <i class="feather icon-code text-[#872c00]"></i>
                         {{ __('3. Product Barcode & Label Sheet Format') }}
                     </h6>
                     <span class="cfg-block-badge">{{ __('Label Printing') }}</span>
@@ -870,7 +935,7 @@ body.dark-theme .gen-save-bar {
             <div class="cfg-block">
                 <div class="cfg-block-header">
                     <h6 class="cfg-block-title">
-                        <i class="feather icon-box text-primary"></i>
+                        <i class="feather icon-box text-[#872c00]"></i>
                         {{ __('4. Multi-Branch Inventory Stock Architecture') }}
                     </h6>
                     <span class="cfg-block-badge">{{ __('Inventory Logic') }}</span>
@@ -917,7 +982,7 @@ body.dark-theme .gen-save-bar {
                     <div class="cfg-block h-100 mb-0">
                         <div class="cfg-block-header">
                             <h6 class="cfg-block-title">
-                                <i class="feather icon-percent text-primary"></i>
+                                <i class="feather icon-percent text-[#872c00]"></i>
                                 {{ __('5. Fiscal VAT / Tax Calculation') }}
                             </h6>
                         </div>
@@ -959,7 +1024,7 @@ body.dark-theme .gen-save-bar {
                     <div class="cfg-block h-100 mb-0">
                         <div class="cfg-block-header">
                             <h6 class="cfg-block-title">
-                                <i class="feather icon-maximize text-primary"></i>
+                                <i class="feather icon-maximize text-[#872c00]"></i>
                                 {{ __('6. Public QR Code E-Receipt') }}
                             </h6>
                         </div>
@@ -1006,23 +1071,31 @@ body.dark-theme .gen-save-bar {
                 <div class="gen-bento-card">
                     <div class="gen-bento-header">
                         <div class="d-flex align-items-center">
-                            <div class="w-7 h-7 rounded bg-emerald-50 text-emerald-600 d-inline-flex align-items-center justify-content-center mr-2">
+                            <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 d-inline-flex align-items-center justify-content-center mr-2.5">
                                 <i class="feather icon-send"></i>
                             </div>
-                            <h6 class="gen-bento-title">{{ __('Steadfast Courier API') }}</h6>
+                            <h6 class="gen-bento-title">{{ __('Steadfast Courier API Integration') }}</h6>
                         </div>
+                        <span class="badge badge-success px-3 py-1 font-weight-bold" style="border-radius: 8px;">{{ __('Steadfast Hub') }}</span>
                     </div>
                     <div class="gen-bento-body">
-                        <div class="row g-3">
+                        <div class="row g-4">
                             <div class="col-12 col-md-6 mb-3">
                                 <label class="gen-form-label">{{ __('Steadfast API Key') }}</label>
-                                <input type="hidden" name="types[]" value="steadfast_api_key">
-                                <input type="text" name="steadfast_api_key" class="gen-form-control" value="{{ get_setting('steadfast_api_key') ?: env('STEADFAST_API_KEY') }}" placeholder="{{ __('API Key') }}">
+                                <div class="gen-input-wrap">
+                                    <i class="feather icon-key gen-input-icon"></i>
+                                    <input type="hidden" name="types[]" value="steadfast_api_key">
+                                    <input type="text" name="steadfast_api_key" class="gen-form-control font-mono" value="{{ get_setting('steadfast_api_key') ?: env('STEADFAST_API_KEY') }}" placeholder="{{ __('Enter Steadfast API Key') }}">
+                                </div>
                             </div>
                             <div class="col-12 col-md-6 mb-3">
                                 <label class="gen-form-label">{{ __('Steadfast Secret Key') }}</label>
-                                <input type="hidden" name="types[]" value="steadfast_secret_key">
-                                <input type="password" name="steadfast_secret_key" class="gen-form-control" value="{{ get_setting('steadfast_secret_key') ?: env('STEADFAST_SECRET_KEY') }}" placeholder="{{ __('Secret Key') }}">
+                                <div class="gen-input-wrap">
+                                    <i class="feather icon-lock gen-input-icon"></i>
+                                    <input type="hidden" name="types[]" value="steadfast_secret_key">
+                                    <input type="password" name="steadfast_secret_key" id="pwd_steadfast" class="gen-form-control font-mono" value="{{ get_setting('steadfast_secret_key') ?: env('STEADFAST_SECRET_KEY') }}" placeholder="{{ __('Enter Secret Key') }}">
+                                    <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('pwd_steadfast', this)"><i class="feather icon-eye"></i></button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1032,33 +1105,48 @@ body.dark-theme .gen-save-bar {
                 <div class="gen-bento-card">
                     <div class="gen-bento-header">
                         <div class="d-flex align-items-center">
-                            <div class="w-7 h-7 rounded bg-rose-50 text-rose-600 d-inline-flex align-items-center justify-content-center mr-2">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 d-inline-flex align-items-center justify-content-center mr-2.5">
                                 <i class="feather icon-navigation"></i>
                             </div>
-                            <h6 class="gen-bento-title">{{ __('Pathao Courier API') }}</h6>
+                            <h6 class="gen-bento-title">{{ __('Pathao Courier API Integration') }}</h6>
                         </div>
+                        <span class="badge badge-danger px-3 py-1 font-weight-bold" style="border-radius: 8px;">{{ __('Pathao Hub') }}</span>
                     </div>
                     <div class="gen-bento-body">
-                        <div class="row g-3">
+                        <div class="row g-4">
                             <div class="col-12 col-md-6 mb-3">
                                 <label class="gen-form-label">{{ __('Pathao Client ID') }}</label>
-                                <input type="hidden" name="types[]" value="pathao_client_id">
-                                <input type="text" name="pathao_client_id" class="gen-form-control" value="{{ get_setting('pathao_client_id') ?: (env('PATHAO_CLIENT_ID') ?: 'jnegkRrewZ') }}" placeholder="{{ __('Client ID') }}">
+                                <div class="gen-input-wrap">
+                                    <i class="feather icon-user-check gen-input-icon"></i>
+                                    <input type="hidden" name="types[]" value="pathao_client_id">
+                                    <input type="text" name="pathao_client_id" class="gen-form-control font-mono" value="{{ get_setting('pathao_client_id') ?: (env('PATHAO_CLIENT_ID') ?: 'jnegkRrewZ') }}" placeholder="{{ __('Client ID') }}">
+                                </div>
                             </div>
                             <div class="col-12 col-md-6 mb-3">
                                 <label class="gen-form-label">{{ __('Pathao Client Secret') }}</label>
-                                <input type="hidden" name="types[]" value="pathao_client_secret">
-                                <input type="password" name="pathao_client_secret" class="gen-form-control" value="{{ get_setting('pathao_client_secret') ?: env('PATHAO_CLIENT_SECRET') }}" placeholder="{{ __('Client Secret') }}">
+                                <div class="gen-input-wrap">
+                                    <i class="feather icon-shield gen-input-icon"></i>
+                                    <input type="hidden" name="types[]" value="pathao_client_secret">
+                                    <input type="password" name="pathao_client_secret" id="pwd_pathao_secret" class="gen-form-control font-mono" value="{{ get_setting('pathao_client_secret') ?: env('PATHAO_CLIENT_SECRET') }}" placeholder="{{ __('Client Secret') }}">
+                                    <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('pwd_pathao_secret', this)"><i class="feather icon-eye"></i></button>
+                                </div>
                             </div>
                             <div class="col-12 col-md-6 mb-3">
                                 <label class="gen-form-label">{{ __('Pathao Registered Email / Phone') }}</label>
-                                <input type="hidden" name="types[]" value="pathao_username">
-                                <input type="text" name="pathao_username" class="gen-form-control" value="{{ get_setting('pathao_username') ?: env('PATHAO_USERNAME') }}" placeholder="{{ __('Account Email / Phone') }}">
+                                <div class="gen-input-wrap">
+                                    <i class="feather icon-mail gen-input-icon"></i>
+                                    <input type="hidden" name="types[]" value="pathao_username">
+                                    <input type="text" name="pathao_username" class="gen-form-control" value="{{ get_setting('pathao_username') ?: env('PATHAO_USERNAME') }}" placeholder="{{ __('Account Email / Phone') }}">
+                                </div>
                             </div>
                             <div class="col-12 col-md-6 mb-3">
                                 <label class="gen-form-label">{{ __('Pathao Password') }}</label>
-                                <input type="hidden" name="types[]" value="pathao_password">
-                                <input type="password" name="pathao_password" class="gen-form-control" value="{{ get_setting('pathao_password') ?: env('PATHAO_PASSWORD') }}" placeholder="{{ __('Account Password') }}">
+                                <div class="gen-input-wrap">
+                                    <i class="feather icon-lock gen-input-icon"></i>
+                                    <input type="hidden" name="types[]" value="pathao_password">
+                                    <input type="password" name="pathao_password" id="pwd_pathao_pass" class="gen-form-control font-mono" value="{{ get_setting('pathao_password') ?: env('PATHAO_PASSWORD') }}" placeholder="{{ __('Account Password') }}">
+                                    <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('pwd_pathao_pass', this)"><i class="feather icon-eye"></i></button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1068,23 +1156,31 @@ body.dark-theme .gen-save-bar {
                 <div class="gen-bento-card">
                     <div class="gen-bento-header">
                         <div class="d-flex align-items-center">
-                            <div class="w-7 h-7 rounded bg-amber-50 text-amber-600 d-inline-flex align-items-center justify-content-center mr-2">
+                            <div class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 d-inline-flex align-items-center justify-content-center mr-2.5">
                                 <i class="feather icon-shield"></i>
                             </div>
                             <h6 class="gen-bento-title">{{ __('Custom Courier Fraud Checker API') }}</h6>
                         </div>
+                        <span class="badge badge-warning text-dark px-3 py-1 font-weight-bold" style="border-radius: 8px;">{{ __('Fraud Shield') }}</span>
                     </div>
                     <div class="gen-bento-body">
-                        <div class="row g-3">
+                        <div class="row g-4">
                             <div class="col-12 col-md-6 mb-3">
                                 <label class="gen-form-label">{{ __('Fraud API Base URL') }}</label>
-                                <input type="hidden" name="types[]" value="courier_fraud_api_url">
-                                <input type="text" name="courier_fraud_api_url" class="gen-form-control" value="{{ get_setting('courier_fraud_api_url') }}" placeholder="{{ __('e.g. https://api.fraudchecker.xyz') }}">
+                                <div class="gen-input-wrap">
+                                    <i class="feather icon-globe gen-input-icon"></i>
+                                    <input type="hidden" name="types[]" value="courier_fraud_api_url">
+                                    <input type="text" name="courier_fraud_api_url" class="gen-form-control font-mono" value="{{ get_setting('courier_fraud_api_url') }}" placeholder="{{ __('https://api.fraudchecker.xyz') }}">
+                                </div>
                             </div>
                             <div class="col-12 col-md-6 mb-3">
                                 <label class="gen-form-label">{{ __('Fraud API Key') }}</label>
-                                <input type="hidden" name="types[]" value="courier_fraud_api_key">
-                                <input type="password" name="courier_fraud_api_key" class="gen-form-control" value="{{ get_setting('courier_fraud_api_key') }}" placeholder="{{ __('API Authorization Key') }}">
+                                <div class="gen-input-wrap">
+                                    <i class="feather icon-key gen-input-icon"></i>
+                                    <input type="hidden" name="types[]" value="courier_fraud_api_key">
+                                    <input type="password" name="courier_fraud_api_key" id="pwd_fraud" class="gen-form-control font-mono" value="{{ get_setting('courier_fraud_api_key') }}" placeholder="{{ __('API Authorization Key') }}">
+                                    <button type="button" class="btn-toggle-pwd" onclick="togglePasswordVisibility('pwd_fraud', this)"><i class="feather icon-eye"></i></button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1094,12 +1190,17 @@ body.dark-theme .gen-save-bar {
 
         <!-- Sticky Bottom Save Bar -->
         <div class="gen-save-bar">
-            <div class="d-flex align-items-center gap-2">
-                <i class="feather icon-check-circle text-primary"></i>
-                <span class="text-muted small">{{ __('Settings will immediately take effect across invoices, POS, and printouts.') }}</span>
+            <div class="d-flex align-items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 d-flex align-items-center justify-content-center" style="font-size: 15px;">
+                    <i class="feather icon-check"></i>
+                </div>
+                <div>
+                    <div class="font-weight-bold text-dark dark:text-white" style="font-size: 13.5px;">{{ __('Real-Time Parameter Synchronization') }}</div>
+                    <small class="text-muted">{{ __('Settings will immediately take effect across invoices, POS, and printouts.') }}</small>
+                </div>
             </div>
             <button type="submit" class="gen-btn-save">
-                <i class="feather icon-save mr-1.5"></i> {{ __('Save System Settings') }}
+                <i class="feather icon-save"></i> {{ __('Save General Settings') }}
             </button>
         </div>
     </form>
@@ -1135,6 +1236,16 @@ body.dark-theme .gen-save-bar {
         }
     }
 
+    function readURLLoginBg(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                $('#image_login_bg').attr('src', e.target.result);
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
     function selectConfigCard(cardElement, inputName, val) {
         const parent = cardElement.closest('.cfg-options-group');
         if (parent) {
@@ -1147,13 +1258,17 @@ body.dark-theme .gen-save-bar {
         }
     }
 
-    function readURLLoginBg(input) {
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                $('#image_login_bg').attr('src', e.target.result);
-            };
-            reader.readAsDataURL(input.files[0]);
+    function togglePasswordVisibility(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('icon-eye');
+            icon.classList.add('icon-eye-off');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('icon-eye-off');
+            icon.classList.add('icon-eye');
         }
     }
 </script>
