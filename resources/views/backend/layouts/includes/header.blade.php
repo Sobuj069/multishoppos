@@ -2,51 +2,16 @@
     $dueInvoicesCount = \App\Models\Invoice::where('total_due', '>', 0)->count();
     $todaySalesCount = \App\Models\Invoice::where('date', date('Y-m-d'))->count();
     $totalNotifCount = min(99, $dueInvoicesCount > 0 ? $dueInvoicesCount : 6);
-
-    $tickerItems = [];
-    if($dueInvoicesCount > 0) {
-        $tickerItems[] = [
-            'icon' => 'fas fa-file-invoice-dollar',
-            'iconColor' => 'text-warning',
-            'badge' => __('Due Alert'),
-            'badgeClass' => 'badge-warning',
-            'text' => $dueInvoicesCount . ' ' . __('invoices pending payment collection'),
-            'url' => route('invoice.index')
-        ];
-    }
-    $tickerItems[] = [
-        'icon' => 'fas fa-boxes-stacked',
-        'iconColor' => 'text-warning',
-        'badge' => __('Stock Level'),
-        'badgeClass' => 'badge-primary',
-        'text' => __('All product inventory tracked in real-time across branches'),
-        'url' => route('product.index')
-    ];
-    $tickerItems[] = [
-        'icon' => 'fas fa-cart-shopping',
-        'iconColor' => 'text-success',
-        'badge' => __('Active POS'),
-        'badgeClass' => 'badge-success',
-        'text' => ($todaySalesCount > 0 ? $todaySalesCount . ' ' . __('sales orders recorded today') : __('MultiShop POS terminal online & ready')),
-        'url' => (check_permission('invoice.create') ? route('invoice.create') : route('invoice.index'))
-    ];
-    $tickerItems[] = [
-        'icon' => 'fas fa-shield-halved',
-        'iconColor' => 'text-info',
-        'badge' => __('Security'),
-        'badgeClass' => 'badge-info',
-        'text' => (get_setting('com_name') ?: 'MultiShop POS') . ' ' . __('Core system active & secure'),
-        'url' => route('dashboard')
-    ];
+    $isPosRoute = request()->routeIs('invoice.create') || request()->routeIs('invoice.exchange') || request()->routeIs('inv.edit') || request()->is('*invoice/create*') || request()->is('*invoice/exchange*');
 @endphp
 
 <style>
     /* ==========================================================================
-       EXECUTIVE WHITE & BLACK TOPBAR WITH ANIMATED ICONS & SLIDING NOTIFICATIONS
+       ECOMDRIVE COMMAND CENTER TOPBAR (DARK BURNT ORANGE & CHARCOAL)
        ========================================================================== */
     .app-topbar {
         height: 64px;
-        background: rgba(255, 255, 255, 0.96);
+        background: rgba(255, 255, 255, 0.98);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         border-bottom: 1px solid #e2e8f0;
@@ -55,14 +20,14 @@
         z-index: 1000;
         display: flex;
         align-items: center;
-        padding: 0 1.25rem;
+        padding: 0 1.15rem;
         box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
         transition: background-color 0.3s ease, border-color 0.3s ease;
     }
     .dark-theme .app-topbar {
-        background: rgba(12, 10, 31, 0.96);
-        border-bottom-color: #231d4d;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        background: #18120e;
+        border-bottom-color: #2e2118;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
     }
 
     .topbar-wrapper {
@@ -73,233 +38,206 @@
         gap: 12px;
     }
 
-    /* Left: Branch Breadcrumb / Selector Box */
-    .topbar-branch-wrapper {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.86rem;
-        font-weight: 600;
-        color: #475569;
-    }
-    .dark-theme .topbar-branch-wrapper {
-        color: #94a3b8;
-    }
-
-    .topbar-branch-label {
-        color: #64748b;
-        font-size: 0.84rem;
-        font-weight: 600;
-        letter-spacing: 0.3px;
-    }
-    .dark-theme .topbar-branch-label {
-        color: #64748b;
-    }
-
-    .topbar-branch-arrow {
-        color: #94a3b8;
-        font-size: 0.72rem;
-    }
-    .dark-theme .topbar-branch-arrow {
-        color: #475569;
-    }
-
-    .topbar-branch-dropdown {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: #0f172a;
-        font-weight: 700;
-        cursor: pointer;
-        background: transparent;
-        border: none;
-        outline: none;
-        padding: 2px 4px;
-        border-radius: 6px;
-        transition: all 0.2s ease;
-    }
-    .dark-theme .topbar-branch-dropdown {
-        color: #ffffff;
-    }
-    .topbar-branch-dropdown:hover {
-        color: #7c3aed;
-    }
-
-    .topbar-branch-select {
-        background: transparent;
-        color: #0f172a;
-        font-weight: 700;
-        font-size: 0.86rem;
-        border: none;
-        outline: none;
-        cursor: pointer;
-        padding-right: 2px;
-    }
-    .dark-theme .topbar-branch-select {
-        color: #ffffff;
-    }
-    .topbar-branch-select option {
-        background: #ffffff;
-        color: #0f172a;
-    }
-    .dark-theme .topbar-branch-select option {
-        background: #130f2e;
-        color: #ffffff;
-    }
-
-    /* Sidebar Toggle Button with Animation */
+    /* Left: Sidebar Toggle Button */
     .topbar-toggle-btn {
         width: 36px;
         height: 36px;
-        border-radius: 10px;
+        border-radius: 9px;
         background: #f8fafc;
         border: 1px solid #e2e8f0;
         color: #334155;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.9rem;
+        font-size: 0.92rem;
         cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        transition: all 0.25s ease;
         text-decoration: none !important;
-        margin-right: 6px;
+        flex-shrink: 0;
     }
     .dark-theme .topbar-toggle-btn {
-        background: rgba(255, 255, 255, 0.05);
-        border-color: rgba(255, 255, 255, 0.1);
-        color: #cbd5e1;
+        background: #231913;
+        border-color: #3a281d;
+        color: #e2e8f0;
     }
     .topbar-toggle-btn:hover {
-        background: #f5f3ff;
-        border-color: #ddd6fe;
-        color: #7c3aed;
+        background: #fff7ed;
+        border-color: #ffedd5;
+        color: #872c00;
         transform: translateY(-1px);
-        box-shadow: 0 3px 10px rgba(124, 58, 237, 0.15);
     }
-    .topbar-toggle-btn:hover i {
-        transform: rotate(90deg) scale(1.1);
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    /* ==========================================================================
-       CENTER AUTO-SLIDING NOTIFICATION MARQUEE / TICKER CAPSULE
-       ========================================================================== */
-    .topbar-live-ticker {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 30px;
-        padding: 5px 14px;
-        max-width: 520px;
-        height: 36px;
-        overflow: hidden;
-        position: relative;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-        transition: all 0.25s ease;
-    }
-    .dark-theme .topbar-live-ticker {
-        background: #130f2e;
-        border-color: #231d4d;
-    }
-    .topbar-live-ticker:hover {
-        border-color: #c4b5fd;
-        background: #ffffff;
-        box-shadow: 0 4px 14px rgba(124, 58, 237, 0.1);
-    }
-    .dark-theme .topbar-live-ticker:hover {
-        background: #171338;
-        border-color: #7c3aed;
+    .dark-theme .topbar-toggle-btn:hover {
+        background: #872c00;
+        border-color: #ff6b00;
+        color: #ffffff;
     }
 
-    .ticker-beacon-wrapper {
+    /* Branch Dropdown Box */
+    .topbar-branch-box {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding-right: 8px;
-        border-right: 1px solid #e2e8f0;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #475569;
         flex-shrink: 0;
     }
-    .dark-theme .ticker-beacon-wrapper {
-        border-right-color: #231d4d;
-    }
-    .ticker-live-beacon {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #ff6b00;
-        box-shadow: 0 0 8px #ff6b00;
-        animation: pulseLiveBeacon 2s infinite ease-in-out;
-    }
-    @keyframes pulseLiveBeacon {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.3); opacity: 0.6; }
-    }
-    .ticker-label {
-        font-size: 0.68rem;
-        font-weight: 800;
-        color: #ff6b00;
-        letter-spacing: 0.5px;
-    }
-
-    .ticker-content-slider {
-        position: relative;
-        flex: 1;
-        height: 24px;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-    }
-    .ticker-item-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: #334155;
-        text-decoration: none !important;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        width: 100%;
-        transition: color 0.2s ease;
-    }
-    .dark-theme .ticker-item-link {
+    .dark-theme .topbar-branch-box {
+        background: #231913;
+        border-color: #3a281d;
         color: #cbd5e1;
     }
-    .ticker-item-link:hover {
-        color: #7c3aed !important;
+    .topbar-branch-select {
+        background: transparent;
+        color: inherit;
+        font-weight: 700;
+        font-size: 0.8rem;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        padding-right: 2px;
+        max-width: 130px;
     }
-    .dark-theme .ticker-item-link:hover {
-        color: #a78bfa !important;
-    }
-    .ticker-badge {
-        font-size: 0.65rem;
-        font-weight: 800;
-        padding: 1px 7px;
-        border-radius: 12px;
-        letter-spacing: 0.3px;
-        text-transform: uppercase;
-        flex-shrink: 0;
-    }
-    .ticker-text {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-    .ticker-arrow {
-        font-size: 0.7rem;
-        opacity: 0.5;
-        transition: transform 0.2s ease, opacity 0.2s ease;
-        flex-shrink: 0;
-    }
-    .ticker-item-link:hover .ticker-arrow {
-        opacity: 1;
-        transform: translateX(3px);
+    .dark-theme .topbar-branch-select option {
+        background: #18120e;
+        color: #ffffff;
     }
 
-    /* Right Section: Circular Outline Action Buttons */
+    /* Global Search Box */
+    .topbar-search-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-width: 190px;
+        max-width: 260px;
+        width: 100%;
+    }
+    .topbar-search-box i {
+        position: absolute;
+        left: 11px;
+        font-size: 0.85rem;
+        color: #94a3b8;
+        pointer-events: none;
+    }
+    .topbar-search-input {
+        width: 100%;
+        height: 36px;
+        padding: 0 10px 0 34px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #1e293b;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+    .dark-theme .topbar-search-input {
+        background: #231913;
+        border-color: #3a281d;
+        color: #f8fafc;
+    }
+    .topbar-search-input:focus {
+        background: #ffffff;
+        border-color: #872c00;
+        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15);
+    }
+    .dark-theme .topbar-search-input:focus {
+        background: #1c140f;
+        border-color: #ff6b00;
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.2);
+    }
+
+    /* Center Quick Action Buttons */
+    .topbar-quick-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: nowrap;
+    }
+    .topbar-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 9px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-decoration: none !important;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: #334155;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+    }
+    .dark-theme .topbar-action-btn {
+        background: #231913;
+        border-color: #3a281d;
+        color: #e2e8f0;
+    }
+    .topbar-action-btn:hover {
+        background: #fff7ed;
+        border-color: #ffedd5;
+        color: #872c00;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.08);
+    }
+    .dark-theme .topbar-action-btn:hover {
+        background: #872c00;
+        border-color: #ff6b00;
+        color: #ffffff;
+        box-shadow: 0 2px 10px rgba(135, 44, 0, 0.35);
+    }
+    .topbar-action-btn i {
+        font-size: 0.85rem;
+        color: #872c00;
+    }
+    .dark-theme .topbar-action-btn i {
+        color: #ff6b00;
+    }
+    .topbar-action-btn:hover i {
+        color: inherit;
+    }
+
+    /* Ask SM Cloud AI Button (Highlighted Special Button) */
+    .topbar-ai-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 9px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-decoration: none !important;
+        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
+        color: #ffffff !important;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(135, 44, 0, 0.28);
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        white-space: nowrap;
+    }
+    .topbar-ai-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(255, 107, 0, 0.45);
+        color: #ffffff !important;
+    }
+    .topbar-ai-btn i {
+        font-size: 0.9rem;
+        animation: aiSparkle 2.5s infinite ease-in-out;
+    }
+    @keyframes aiSparkle {
+        0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        50% { transform: scale(1.25) rotate(15deg); opacity: 0.85; }
+    }
+
+    /* Right Action Circle Buttons */
     .topbar-circle-btn {
         width: 36px;
         height: 36px;
@@ -309,41 +247,46 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
         color: #334155;
         position: relative;
         cursor: pointer;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: all 0.2s ease;
         text-decoration: none !important;
+        flex-shrink: 0;
     }
     .dark-theme .topbar-circle-btn {
-        border-color: rgba(255, 255, 255, 0.16);
-        background: rgba(255, 255, 255, 0.04);
-        color: #cbd5e1;
+        border-color: #3a281d;
+        background: #231913;
+        color: #e2e8f0;
     }
     .topbar-circle-btn:hover {
-        background: #f5f3ff;
-        border-color: #c4b5fd;
-        color: #7c3aed;
-        transform: translateY(-1.5px);
-        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+        background: #fff7ed;
+        border-color: #fed7aa;
+        color: #872c00;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(135, 44, 0, 0.12);
     }
     .dark-theme .topbar-circle-btn:hover {
-        background: rgba(124, 58, 237, 0.2);
-        border-color: #7c3aed;
+        background: #872c00;
+        border-color: #ff6b00;
         color: #ffffff;
-        box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+        box-shadow: 0 4px 14px rgba(135, 44, 0, 0.4);
     }
 
-    /* ANIMATED ICONS */
+    /* Notification Bell Animation */
     .notif-icon {
-        color: #ff6b00;
+        color: #872c00;
         font-size: 0.95rem;
         display: inline-block;
         animation: bellWiggle 3.5s infinite ease-in-out;
         transform-origin: top center;
     }
+    .dark-theme .notif-icon {
+        color: #ff6b00;
+    }
     .topbar-circle-btn:hover .notif-icon {
+        color: inherit;
         animation: bellRinging 0.6s infinite ease-in-out;
     }
     @keyframes bellWiggle {
@@ -359,28 +302,13 @@
         75% { transform: rotate(-18deg); }
     }
 
-    .theme-icon {
-        color: #475569;
-        font-size: 0.88rem;
-        display: inline-block;
-        transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .dark-theme .theme-icon {
-        color: #cbd5e1;
-    }
-    .topbar-circle-btn:hover .theme-icon {
-        transform: rotate(360deg) scale(1.15);
-        color: #7c3aed;
-    }
-
-    /* Notification Count Badge with Pulse */
     .notif-badge-pill {
         position: absolute;
-        top: -4px;
-        right: -4px;
+        top: -3px;
+        right: -3px;
         background: #ef4444;
         color: #ffffff;
-        font-size: 0.65rem;
+        font-size: 0.62rem;
         font-weight: 800;
         min-width: 17px;
         height: 17px;
@@ -390,494 +318,415 @@
         align-items: center;
         justify-content: center;
         border: 2px solid #ffffff;
-        box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
-        animation: pulseNotifBadge 2.5s infinite ease-in-out;
+        box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
     }
     .dark-theme .notif-badge-pill {
-        border-color: #0c0a1f;
-    }
-    @keyframes pulseNotifBadge {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.15); box-shadow: 0 0 12px rgba(239, 68, 68, 0.8); }
+        border-color: #18120e;
     }
 
-    /* Vertical Divider */
-    .topbar-v-divider {
-        width: 1px;
-        height: 22px;
-        background: #e2e8f0;
-        margin: 0 4px;
-    }
-    .dark-theme .topbar-v-divider {
-        background: rgba(255, 255, 255, 0.16);
-    }
-
-    /* Language Switcher Text (EN / BN) */
-    .topbar-lang-text {
-        font-size: 0.82rem;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        color: #64748b;
-        padding: 0 4px;
-    }
-    .topbar-lang-text a {
-        color: #64748b;
-        transition: all 0.2s ease;
-        text-decoration: none !important;
-        padding: 2px 6px;
-        border-radius: 4px;
-    }
-    .dark-theme .topbar-lang-text a {
-        color: #94a3b8;
-    }
-    .topbar-lang-text a.active {
-        color: #7c3aed !important;
-        font-weight: 800;
-        background: #f5f3ff;
-    }
-    .dark-theme .topbar-lang-text a.active {
-        color: #ffffff !important;
-        background: #231d4d;
-    }
-    .topbar-lang-text a:hover {
-        color: #7c3aed !important;
-    }
-
-    /* User Profile Trigger & Avatar */
-    .topbar-user-trigger {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        cursor: pointer;
-        padding: 2px 4px;
-        border-radius: 20px;
-        transition: all 0.2s ease;
-        text-decoration: none !important;
-    }
-    .topbar-user-trigger:hover {
-        opacity: 0.9;
-        transform: translateY(-1px);
-    }
+    /* User Avatar Circle */
     .topbar-avatar-circle {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #7c3aed 0%, #ff6b00 100%);
+        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
         color: #ffffff;
         font-size: 0.88rem;
         font-weight: 800;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.3);
         border: 2px solid #ffffff;
+        cursor: pointer;
         transition: transform 0.2s ease;
     }
     .dark-theme .topbar-avatar-circle {
-        border-color: #0c0a1f;
+        border-color: #231913;
     }
-    .topbar-user-trigger:hover .topbar-avatar-circle {
-        transform: scale(1.06);
-    }
-    .topbar-user-chevron {
-        color: #64748b;
-        font-size: 0.72rem;
-        transition: transform 0.2s ease;
-    }
-    .dropdown.show .topbar-user-chevron {
-        transform: rotate(180deg);
+    .topbar-avatar-circle:hover {
+        transform: scale(1.05);
     }
 
-    /* Notification Dropdown Panel */
-    .notification-dropdown-panel {
-        min-width: 330px;
-        background: #ffffff;
+    /* Dropdown Menus */
+    .topbar-dropdown-menu {
+        border-radius: 12px;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+        background: #ffffff;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
         overflow: hidden;
-        margin-top: 10px;
+        margin-top: 8px;
     }
-    .dark-theme .notification-dropdown-panel {
-        background: #130f2e;
-        border-color: #231d4d;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    }
-    .notif-header {
-        padding: 12px 16px;
-        background: #f8fafc;
-        border-bottom: 1px solid #e2e8f0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-    .dark-theme .notif-header {
-        background: #171338;
-        border-bottom-color: #231d4d;
-    }
-    .notif-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 12px 16px;
-        border-bottom: 1px solid #f1f5f9;
-        color: #334155;
-        text-decoration: none !important;
-        transition: background 0.2s ease;
-    }
-    .dark-theme .notif-item {
-        border-bottom-color: rgba(255, 255, 255, 0.05);
-        color: #e2e8f0;
-    }
-    .notif-item:hover {
-        background: #f5f3ff;
-    }
-    .dark-theme .notif-item:hover {
-        background: rgba(124, 58, 237, 0.15);
-    }
-    .notif-icon-box {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.9rem;
-        flex-shrink: 0;
-        margin-top: 2px;
-    }
-    .notif-footer {
-        padding: 10px 16px;
-        background: #f8fafc;
-        border-top: 1px solid #e2e8f0;
-        text-align: center;
-        font-size: 0.78rem;
-        font-weight: 700;
-    }
-    .dark-theme .notif-footer {
-        background: #171338;
-        border-top-color: #231d4d;
-    }
-    .notif-footer a {
-        color: #7c3aed;
-        text-decoration: none !important;
-    }
-    .dark-theme .notif-footer a {
-        color: #a78bfa;
-    }
-    .notif-footer a:hover {
-        text-decoration: underline !important;
+    .dark-theme .topbar-dropdown-menu {
+        background: #1c140f;
+        border-color: #3a281d;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     }
 
-    /* POS Topbar Live Financial Summary Cards (Large Executive Style) */
+    /* POS Header Financial Cards */
     .topbar-pos-summary {
         display: inline-flex;
         align-items: center;
         gap: 8px;
     }
     .topbar-pos-card {
-        padding: 5px 12px;
-        border-radius: 10px;
+        padding: 4px 12px;
+        border-radius: 9px;
         color: #ffffff;
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        height: 42px;
-        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        height: 38px;
         white-space: nowrap;
-        cursor: default;
         border: 1px solid rgba(255, 255, 255, 0.2);
     }
-    .topbar-pos-card:hover {
-        transform: translateY(-2px);
-    }
-    .topbar-pos-card.card-items {
-        background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
-    }
-    .topbar-pos-card.card-gross {
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
-    }
-    .topbar-pos-card.card-disc {
-        background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%);
-        box-shadow: 0 4px 12px rgba(255, 107, 0, 0.35);
-    }
+    .topbar-pos-card.card-items { background: #475569; }
+    .topbar-pos-card.card-gross { background: #1e293b; }
+    .topbar-pos-card.card-disc { background: #ea580c; }
     .topbar-pos-card.card-net {
-        background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
-        box-shadow: 0 4px 16px rgba(124, 58, 237, 0.45);
-        padding: 5px 16px;
+        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
         border: 1.5px solid rgba(255, 255, 255, 0.35);
     }
-    .topbar-pos-card .card-icon {
-        font-size: 15px;
-        opacity: 0.9;
-    }
-    .topbar-pos-card .card-info-col {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        line-height: 1;
-    }
     .topbar-pos-card .card-label {
-        font-size: 8.5px;
+        font-size: 8px;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.4px;
         opacity: 0.85;
-        margin-bottom: 2px;
     }
     .topbar-pos-card .card-val {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 900;
         line-height: 1;
-        letter-spacing: -0.2px;
     }
-    .topbar-pos-card.card-net .card-val {
-        font-size: 18px;
+
+    /* AI Modal Drawer Styling */
+    .ai-chat-drawer {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 380px;
+        max-width: calc(100vw - 32px);
+        height: 540px;
+        max-height: calc(100vh - 80px);
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        z-index: 10000;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        animation: aiPopIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .dark-theme .ai-chat-drawer {
+        background: #18120e;
+        border-color: #3a281d;
+        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.7);
+    }
+    @keyframes aiPopIn {
+        from { transform: scale(0.85) translateY(20px); opacity: 0; }
+        to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .ai-chat-header {
+        padding: 12px 16px;
+        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .ai-chat-body {
+        flex: 1;
+        padding: 14px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: #f8fafc;
+    }
+    .dark-theme .ai-chat-body {
+        background: #140e0b;
+    }
+    .ai-msg {
+        max-width: 85%;
+        padding: 9px 13px;
+        border-radius: 12px;
+        font-size: 0.82rem;
+        line-height: 1.4;
+    }
+    .ai-msg.bot {
+        background: #ffffff;
+        color: #1e293b;
+        border: 1px solid #e2e8f0;
+        align-self: flex-start;
+        border-bottom-left-radius: 3px;
+    }
+    .dark-theme .ai-msg.bot {
+        background: #231913;
+        border-color: #3a281d;
+        color: #f1f5f9;
+    }
+    .ai-msg.user {
+        background: #872c00;
+        color: #ffffff;
+        align-self: flex-end;
+        border-bottom-right-radius: 3px;
+    }
+    .ai-quick-chip {
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 15px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #872c00;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-block;
+        margin: 2px;
+    }
+    .dark-theme .ai-quick-chip {
+        background: #231913;
+        border-color: #3a281d;
+        color: #ff8c3a;
+    }
+    .ai-quick-chip:hover {
+        background: #872c00;
+        color: #ffffff;
+        border-color: #872c00;
+    }
+    .ai-chat-footer {
+        padding: 10px;
+        border-top: 1px solid #e2e8f0;
+        background: #ffffff;
+        display: flex;
+        gap: 6px;
+    }
+    .dark-theme .ai-chat-footer {
+        background: #18120e;
+        border-top-color: #2e2118;
+    }
+    .ai-input {
+        flex: 1;
+        height: 38px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        padding: 0 10px;
+        font-size: 0.82rem;
+        outline: none;
+    }
+    .dark-theme .ai-input {
+        background: #231913;
+        border-color: #3a281d;
+        color: #ffffff;
+    }
+    .ai-send-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: #872c00;
+        color: #ffffff;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    .ai-send-btn:hover {
+        background: #ff6b00;
     }
 </style>
 
 <header class="app-topbar">
     <div class="topbar-wrapper">
         
-        {{-- Left: Sidebar Toggle & Branch Selector --}}
-        <div class="d-flex align-items-center flex-shrink-0" style="max-width: calc(100% - 145px);">
-            <button onclick="toggleSidebar()" class="topbar-toggle-btn flex-shrink-0" title="{{ __('Toggle Sidebar') }}">
+        {{-- Left: Sidebar Toggle, Branch Selector & Global Search --}}
+        <div class="d-flex align-items-center" style="gap: 8px;">
+            <button onclick="toggleSidebar()" class="topbar-toggle-btn" title="{{ __('Toggle Sidebar') }}">
                 <i class="fas fa-bars-staggered"></i>
             </button>
 
-            {{-- Branch Breadcrumb Navigation (White & Black Theme) --}}
-            <div class="topbar-branch-wrapper ml-1 text-truncate">
-                <span class="topbar-branch-label d-none d-sm-inline">{{ __('Branch') }}</span>
-                <i class="fas fa-chevron-right topbar-branch-arrow d-none d-sm-inline"></i>
-
+            {{-- Branch Selector --}}
+            <div class="topbar-branch-box d-none d-sm-inline-flex">
+                <i class="fas fa-store" style="color: #872c00; font-size: 0.8rem;"></i>
                 @if (is_branch_switch_enabled() && check_permission('switch.branch'))
-                <form method="POST" action="{{ route('switch.branch') }}" id="branchForm" class="m-0 d-inline-flex align-items-center text-truncate">
+                <form method="POST" action="{{ route('switch.branch') }}" id="branchForm" class="m-0 d-inline-flex align-items-center">
                     @csrf
-                    <select name="branch_id" onchange="this.form.submit()" class="topbar-branch-select text-truncate" style="max-width: 120px;">
+                    <select name="branch_id" onchange="this.form.submit()" class="topbar-branch-select">
                         @foreach (App\Models\Branch::all() as $branch)
                             <option value="{{ $branch->id }}" {{ session('branch_filter_id') == $branch->id ? 'selected' : '' }}>
                                 {{ $branch->name }}
                             </option>
                         @endforeach
                     </select>
-                    <i class="fas fa-chevron-down topbar-branch-arrow ml-1"></i>
                 </form>
                 @else
-                <div class="d-inline-flex align-items-center text-truncate" style="gap: 4px; max-width: 130px;">
-                    <span class="font-weight-bold text-truncate" style="color: inherit;">{{ auth()->user()->branch->name ?? __('Default branch') }}</span>
-                    <i class="fas fa-chevron-down topbar-branch-arrow ml-1"></i>
-                </div>
+                <span>{{ auth()->user()->branch->name ?? __('Main Branch') }}</span>
                 @endif
+            </div>
+
+            {{-- Global Search Input --}}
+            <div class="topbar-search-box d-none d-md-flex">
+                <i class="fas fa-search"></i>
+                <input type="text" class="topbar-search-input" id="globalTopSearch" placeholder="{{ __('Search... (Ctrl+K)') }}" autocomplete="off">
             </div>
         </div>
 
-        {{-- Center: POS Summary Cards (on POS screen) OR Auto-Sliding Ticker (on other screens) --}}
-        @if (request()->routeIs('invoice.create') || request()->routeIs('invoice.exchange') || request()->routeIs('inv.edit') || request()->is('*invoice/create*') || request()->is('*invoice/exchange*'))
+        {{-- Center / Middle: POS Summary (if on POS) OR Quick Actions (Normal) --}}
+        @if ($isPosRoute)
             <div class="topbar-pos-summary d-none d-md-flex">
-                <!-- ITEMS -->
                 <div class="topbar-pos-card card-items" title="{{ __('Total Items') }}">
                     <span class="card-icon"><i class="fa fa-shopping-basket"></i></span>
-                    <div class="card-info-col">
-                        <span class="card-label">{{ __('ITEMS') }}</span>
-                        <span class="card-val"># <span class="total_item">0</span></span>
+                    <div>
+                        <div class="card-label">{{ __('ITEMS') }}</div>
+                        <div class="card-val"># <span class="total_item">0</span></div>
                     </div>
                 </div>
 
-                <!-- SUB TOTAL -->
                 <div class="topbar-pos-card card-gross" title="{{ __('Sub Total') }}">
                     <span class="card-icon"><i class="fa fa-receipt"></i></span>
-                    <div class="card-info-col">
-                        <span class="card-label">{{ __('SUB TOTAL') }}</span>
-                        <span class="card-val"><span class="sub_total">0.00</span></span>
+                    <div>
+                        <div class="card-label">{{ __('SUB TOTAL') }}</div>
+                        <div class="card-val"><span class="sub_total">0.00</span></div>
                     </div>
                 </div>
 
-                <!-- DISCOUNT -->
                 <div class="topbar-pos-card card-disc" title="{{ __('Discount') }}">
                     <span class="card-icon"><i class="fa fa-tags"></i></span>
-                    <div class="card-info-col">
-                        <span class="card-label">{{ __('DISCOUNT') }}</span>
-                        <span class="card-val"><span class="discount_amount_display">0.00</span></span>
+                    <div>
+                        <div class="card-label">{{ __('DISCOUNT') }}</div>
+                        <div class="card-val"><span class="discount_amount_display">0.00</span></div>
                     </div>
                 </div>
 
-                <!-- NET PAYABLE -->
                 <div class="topbar-pos-card card-net" title="{{ __('Net Payable') }}">
                     <span class="card-icon"><i class="fa fa-circle-check"></i></span>
-                    <div class="card-info-col">
-                        <span class="card-label">{{ __('NET PAYABLE') }}</span>
-                        <span class="card-val"><span class="payable_amount">0.00</span> <small style="font-size: 11px; font-weight: 700;">Tk</small></span>
+                    <div>
+                        <div class="card-label">{{ __('NET PAYABLE') }}</div>
+                        <div class="card-val"><span class="payable_amount">0.00</span> <small style="font-size: 11px; font-weight: 700;">৳</small></div>
                     </div>
                 </div>
             </div>
         @else
-            <div class="topbar-live-ticker d-none d-lg-flex"
-                 x-data="{
-                     active: 0,
-                     items: @js($tickerItems),
-                     timer: null,
-                     start() {
-                         if (this.timer) clearInterval(this.timer);
-                         this.timer = setInterval(() => {
-                             this.active = (this.active + 1) % this.items.length;
-                         }, 3800);
-                     },
-                     pause() {
-                         if (this.timer) clearInterval(this.timer);
-                     },
-                     resume() {
-                         this.start();
-                     }
-                 }"
-                 x-init="start()"
-                 @mouseenter="pause()"
-                 @mouseleave="resume()">
-                 
-                <div class="ticker-beacon-wrapper">
-                    <span class="ticker-live-beacon"></span>
-                    <span class="ticker-label">{{ __('LIVE') }}</span>
-                </div>
+            {{-- Quick Actions Group (EcomDrive Command Center style) --}}
+            <div class="topbar-quick-actions d-none d-lg-flex">
+                @if (check_permission('invoice.create'))
+                <a href="{{ route('invoice.create') }}" class="topbar-action-btn">
+                    <i class="fas fa-cart-plus"></i>
+                    <span>{{ __('New Order') }}</span>
+                </a>
+                @endif
 
-                <div class="ticker-content-slider">
-                    <template x-for="(item, index) in items" :key="index">
-                        <a :href="item.url"
-                           x-show="active === index"
-                           x-transition:enter="transition ease-out duration-300 transform"
-                           x-transition:enter-start="-translate-y-4 opacity-0"
-                           x-transition:enter-end="translate-y-0 opacity-100"
-                           x-transition:leave="transition ease-in duration-200 transform absolute"
-                           x-transition:leave-start="translate-y-0 opacity-100"
-                           x-transition:leave-end="translate-y-4 opacity-0"
-                           class="ticker-item-link"
-                           :title="item.text">
-                            <span class="ticker-badge" :class="item.badgeClass" x-text="item.badge"></span>
-                            <i :class="item.icon + ' ' + item.iconColor"></i>
-                            <span class="ticker-text" x-text="item.text"></span>
-                            <i class="fas fa-arrow-right ticker-arrow ml-auto"></i>
-                        </a>
-                    </template>
-                </div>
+                @if (check_permission('invoice.online.sale') || Route::has('invoice.online.sale'))
+                <a href="{{ route('invoice.online.sale') }}" class="topbar-action-btn">
+                    <i class="fas fa-globe"></i>
+                    <span>{{ __('Web Order List') }}</span>
+                </a>
+                @endif
+
+                @if (check_permission('invoice.index'))
+                <a href="{{ route('invoice.index') }}" class="topbar-action-btn">
+                    <i class="fas fa-list-check"></i>
+                    <span>{{ __('Order List') }}</span>
+                </a>
+                @endif
+
+                <a href="{{ route('customer.index') }}" class="topbar-action-btn" title="{{ __('Send Message to Customers') }}">
+                    <i class="fas fa-comments"></i>
+                    <span>{{ __('Send Message') }}</span>
+                </a>
             </div>
         @endif
 
-        {{-- Right: Notification Bar, Theme Switch, Language, Profile --}}
-        <div class="d-flex align-items-center flex-shrink-0" style="gap: 7px;">
+        {{-- Right Section: Ask SM Cloud AI, Message, Bell, Theme, Profile --}}
+        <div class="d-flex align-items-center" style="gap: 8px;">
             
-            {{-- 1. Notification Dropdown with Animated Bell & Pulse Badge --}}
+            {{-- Ask SM Cloud AI Trigger Button --}}
+            <button class="topbar-ai-btn" onclick="toggleAIChat()" title="{{ __('Ask AI Assistant for analytics & advice') }}">
+                <i class="fas fa-sparkles"></i>
+                <span class="d-none d-sm-inline">{{ __('Ask SM Cloud') }}</span>
+            </button>
+
+            {{-- Notifications Dropdown --}}
             <div class="dropdown">
-                <div class="topbar-circle-btn" id="notifDropdown" data-toggle="dropdown" data-display="static" title="{{ __('Notifications & Alerts') }}" role="button">
+                <div class="topbar-circle-btn" id="notifDropdown" data-toggle="dropdown" data-display="static" title="{{ __('Notifications') }}" role="button">
                     <i class="fas fa-bell notif-icon"></i>
                     @if($totalNotifCount > 0)
                         <span class="notif-badge-pill">{{ $totalNotifCount }}</span>
                     @endif
                 </div>
 
-                <div class="dropdown-menu dropdown-menu-right notification-dropdown-panel p-0" style="right: 0; left: auto !important;">
-                    <div class="notif-header">
+                <div class="dropdown-menu dropdown-menu-right topbar-dropdown-menu p-0" style="min-width: 320px; right: 0; left: auto !important;">
+                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="background: #f8fafc;">
                         <div class="d-flex align-items-center" style="gap: 6px;">
-                            <i class="fas fa-bell text-warning"></i>
-                            <span class="font-weight-bold" style="font-size: 0.85rem; color: inherit;">{{ __('System Notifications') }}</span>
+                            <i class="fas fa-bell" style="color: #872c00;"></i>
+                            <span class="font-weight-bold" style="font-size: 0.85rem;">{{ __('System Notifications') }}</span>
                         </div>
-                        <span class="badge badge-pill badge-primary">{{ $totalNotifCount }} {{ __('New') }}</span>
+                        <span class="badge badge-pill badge-primary" style="background: #872c00;">{{ $totalNotifCount }} {{ __('New') }}</span>
                     </div>
 
-                    <div style="max-height: 280px; overflow-y: auto;">
+                    <div style="max-height: 260px; overflow-y: auto;">
                         @if($dueInvoicesCount > 0)
-                        <a href="{{ route('invoice.index') }}" class="notif-item">
-                            <div class="notif-icon-box" style="background: #fff7ed; color: #ff6b00;">
+                        <a href="{{ route('invoice.index') }}" class="dropdown-item d-flex align-items-start py-2.5 px-3 border-bottom" style="gap: 10px; white-space: normal;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                 <i class="fas fa-file-invoice-dollar"></i>
                             </div>
-                            <div class="flex-grow-1 overflow-hidden">
-                                <div class="font-weight-bold" style="font-size: 0.8rem; color: inherit;">{{ __('Pending Due Invoices') }}</div>
+                            <div class="overflow-hidden">
+                                <div class="font-weight-bold" style="font-size: 0.8rem;">{{ __('Pending Due Invoices') }}</div>
                                 <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ $dueInvoicesCount }} {{ __('invoices require payment collection') }}</div>
-                                <span style="font-size: 0.65rem; color: #ff6b00; font-weight: 700;">{{ __('Action Required') }}</span>
                             </div>
                         </a>
                         @endif
 
-                        <a href="{{ route('product.index') }}" class="notif-item">
-                            <div class="notif-icon-box" style="background: #f5f3ff; color: #7c3aed;">
+                        <a href="{{ route('product.index') }}" class="dropdown-item d-flex align-items-start py-2.5 px-3 border-bottom" style="gap: 10px; white-space: normal;">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                 <i class="fas fa-boxes-stacked"></i>
                             </div>
-                            <div class="flex-grow-1 overflow-hidden">
-                                <div class="font-weight-bold" style="font-size: 0.8rem; color: inherit;">{{ __('Inventory Stock Alert') }}</div>
-                                <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ __('Check inventory levels and replenish items') }}</div>
-                                <span class="text-muted" style="font-size: 0.65rem;">{{ __('Just Now') }}</span>
-                            </div>
-                        </a>
-
-                        <a href="{{ route('dashboard') }}" class="notif-item">
-                            <div class="notif-icon-box" style="background: #ecfdf5; color: #059669;">
-                                <i class="fas fa-chart-line"></i>
-                            </div>
-                            <div class="flex-grow-1 overflow-hidden">
-                                <div class="font-weight-bold" style="font-size: 0.8rem; color: inherit;">{{ __('Daily Sales Summary') }}</div>
-                                <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ __('System running smoothly and ready for sales') }}</div>
-                                <span class="text-muted" style="font-size: 0.65rem;">{{ __('Today') }}</span>
+                            <div class="overflow-hidden">
+                                <div class="font-weight-bold" style="font-size: 0.8rem;">{{ __('Stock Inventory Status') }}</div>
+                                <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ __('Real-time stock alerts across branches') }}</div>
                             </div>
                         </a>
                     </div>
 
-                    <div class="notif-footer">
-                        <a href="{{ route('invoice.index') }}">{{ __('View All Activity & Records') }} &rarr;</a>
+                    <div class="p-2 text-center border-top" style="background: #f8fafc;">
+                        <a href="{{ route('invoice.index') }}" class="font-weight-bold" style="color: #872c00; font-size: 0.78rem;">{{ __('View All Activity') }} &rarr;</a>
                     </div>
                 </div>
             </div>
 
-            {{-- 2. Theme Toggle Circle Button with Spin Animation --}}
+            {{-- Theme Toggle Circle Button --}}
             <button id="theme-toggle" class="topbar-circle-btn" title="{{ __('Switch Theme') }}">
-                <i class="fas fa-moon theme-icon"></i>
+                <i class="fas fa-moon"></i>
             </button>
 
-            {{-- 3. Vertical Divider (Desktop/Tablet) --}}
-            <div class="topbar-v-divider d-none d-sm-block"></div>
-
-            {{-- 4. Language Switcher (EN / BN) (Desktop/Tablet) --}}
-            <div class="topbar-lang-text d-none d-sm-inline-flex">
-                <a href="{{ url('lang/en') }}" class="{{ App::getLocale() == 'en' ? 'active' : '' }}">EN</a>
-                <span style="opacity: 0.4;">/</span>
-                <a href="{{ url('lang/bn') }}" class="{{ App::getLocale() == 'bn' ? 'active' : '' }}">BN</a>
-            </div>
-
-            {{-- 5. Vertical Divider (Desktop/Tablet) --}}
-            <div class="topbar-v-divider d-none d-sm-block"></div>
-
-            {{-- 6. User Profile Avatar & Dropdown (ALWAYS VISIBLE & ACCESSIBLE ON MOBILE) --}}
+            {{-- User Profile Avatar Dropdown --}}
             <div class="dropdown">
-                <div class="topbar-user-trigger" id="userDropdown" data-toggle="dropdown" data-display="static" role="button" title="{{ Auth::user()->name }}">
-                    <div class="topbar-avatar-circle">
-                        {{ strtoupper(substr(Auth::user()->name ?? 'S', 0, 1)) }}
-                    </div>
-                    <i class="fas fa-chevron-down topbar-user-chevron ml-1"></i>
+                <div class="topbar-avatar-circle" id="userDropdown" data-toggle="dropdown" data-display="static" role="button" title="{{ Auth::user()->name }}">
+                    {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
                 </div>
 
-                {{-- Profile Dropdown Menu with Direct Sign Out / Logout --}}
-                <div class="dropdown-menu dropdown-menu-right shadow-lg border mt-2 p-0" style="min-width: 240px; border-radius: 14px; overflow: hidden; background: #ffffff; border-color: #e2e8f0; right: 0; left: auto !important;">
-                    <div class="p-3 border-bottom d-flex align-items-center" style="background: #f8fafc; border-bottom-color: #e2e8f0 !important;">
-                        <div class="topbar-avatar-circle mr-2.5" style="width: 40px; height: 40px; font-size: 1rem;">
-                            {{ strtoupper(substr(Auth::user()->name ?? 'S', 0, 1)) }}
+                <div class="dropdown-menu dropdown-menu-right topbar-dropdown-menu p-0" style="min-width: 230px; right: 0; left: auto !important;">
+                    <div class="p-3 border-bottom d-flex align-items-center" style="background: #f8fafc;">
+                        <div class="topbar-avatar-circle mr-2.5" style="width: 38px; height: 38px; font-size: 0.95rem;">
+                            {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
                         </div>
                         <div class="overflow-hidden">
-                            <div class="font-weight-bold text-dark text-truncate" style="font-size: 0.85rem;">{{ Auth::user()->name }}</div>
+                            <div class="font-weight-bold text-dark text-truncate" style="font-size: 0.84rem;">{{ Auth::user()->name }}</div>
                             <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ Auth::user()->email }}</div>
-                            <span class="badge badge-pill badge-primary mt-1" style="font-size: 0.65rem;">{{ Auth::user()->role->name ?? __('Admin') }}</span>
+                            <span class="badge badge-pill badge-primary mt-1" style="font-size: 0.65rem; background: #872c00;">{{ Auth::user()->role->name ?? __('Admin') }}</span>
                         </div>
                     </div>
 
                     <div class="p-2">
                         @if (env('APP_MODE') != 'demo')
                         <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-dark font-weight-bold" style="font-size: 0.82rem; gap: 8px;">
-                            <i class="far fa-user text-purple" style="width: 16px; color: #7c3aed;"></i> {{ __('My Profile') }}
+                            <i class="far fa-user" style="color: #872c00; width: 16px;"></i> {{ __('My Profile') }}
                         </a>
                         @endif
-                        <div class="dropdown-divider my-1" style="border-top-color: #e2e8f0;"></div>
+                        <div class="dropdown-divider my-1"></div>
                         <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topbarLogoutForm').submit();" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-danger font-weight-bold" style="font-size: 0.82rem; gap: 8px; background: #fef2f2;">
-                            <i class="fas fa-arrow-right-from-bracket text-danger" style="width: 16px;"></i> {{ __('Sign Out / Logout') }}
+                            <i class="fas fa-arrow-right-from-bracket text-danger" style="width: 16px;"></i> {{ __('Sign Out') }}
                         </a>
                         <form id="topbarLogoutForm" action="{{ route('logout') }}" method="POST" class="d-none">@csrf</form>
                     </div>
@@ -887,6 +736,48 @@
         </div>
     </div>
 </header>
+
+{{-- ==========================================================================
+     ASK SM CLOUD AI INTERACTIVE ASSISTANT DRAWER / MODAL
+     ========================================================================== --}}
+<div id="aiChatDrawer" class="ai-chat-drawer">
+    <div class="ai-chat-header">
+        <div class="d-flex align-items-center" style="gap: 8px;">
+            <i class="fas fa-sparkles" style="font-size: 1.1rem;"></i>
+            <div>
+                <div class="font-weight-bold" style="font-size: 0.9rem; line-height: 1.1;">Ask SM Cloud AI</div>
+                <div style="font-size: 0.68rem; opacity: 0.85;">Intelligent Business Assistant</div>
+            </div>
+        </div>
+        <div class="d-flex align-items-center" style="gap: 6px;">
+            <button onclick="clearAIChat()" class="btn btn-sm text-white p-0 mr-2" title="{{ __('Clear Chat') }}" style="background: transparent; border: none; font-size: 0.75rem; opacity: 0.85;">
+                <i class="fas fa-trash-can"></i>
+            </button>
+            <button onclick="toggleAIChat()" class="btn btn-sm text-white p-0" style="background: transparent; border: none; font-size: 1rem; line-height: 1;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <div id="aiChatBody" class="ai-chat-body">
+        <div class="ai-msg bot">
+            👋 <b>স্বাগতম!</b> আমি <b>SM Cloud AI</b>। আজকের বিক্রয়, স্টক লেভেল, বকেয়া হিসাব বা যেকোনো রিপোর্ট সম্পর্কে আমাকে প্রশ্ন করুন।
+        </div>
+        <div class="d-flex flex-wrap" style="gap: 4px; margin-top: 4px;">
+            <span class="ai-quick-chip" onclick="askQuickAI('আজকের মোট বিক্রয় ও লাভ কত?')">📊 আজকের বিক্রয় ও লাভ</span>
+            <span class="ai-quick-chip" onclick="askQuickAI('স্টক কম থাকা প্রোডাক্ট কোনগুলো?')">📦 কম স্টক প্রোডাক্ট</span>
+            <span class="ai-quick-chip" onclick="askQuickAI('কাস্টমারদের মোট বকেয়া কত?')">💰 মোট বকেয়া</span>
+            <span class="ai-quick-chip" onclick="askQuickAI('বেস্ট সেলিং প্রোডাক্ট কোনগুলো?')">🔥 টপ প্রোডাক্টস</span>
+        </div>
+    </div>
+
+    <div class="ai-chat-footer">
+        <input type="text" id="aiInputText" class="ai-input" placeholder="আপনার প্রশ্নটি লিখুন..." onkeypress="if(event.key === 'Enter') sendAIMessage()">
+        <button class="ai-send-btn" onclick="sendAIMessage()">
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
 
 @push('js')
 <script>
@@ -910,14 +801,89 @@
     }
 
     document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
-    document.getElementById('theme-toggle-mobile')?.addEventListener('click', toggleTheme);
 
-    // Restore States
     if (localStorage.getItem('theme') === 'dark') {
         document.body.classList.add('dark-theme');
         document.documentElement.classList.add('dark-theme');
         const themeBtnI = document.getElementById('theme-toggle')?.querySelector('i');
         if(themeBtnI) { themeBtnI.classList.remove('fa-moon'); themeBtnI.classList.add('fa-sun'); }
     }
+
+    // AI Chat Drawer Toggle & AJAX Handling
+    function toggleAIChat() {
+        const drawer = document.getElementById('aiChatDrawer');
+        if (drawer.style.display === 'flex') {
+            drawer.style.display = 'none';
+        } else {
+            drawer.style.display = 'flex';
+            document.getElementById('aiInputText')?.focus();
+        }
+    }
+
+    function askQuickAI(promptText) {
+        document.getElementById('aiInputText').value = promptText;
+        sendAIMessage();
+    }
+
+    function sendAIMessage() {
+        const input = document.getElementById('aiInputText');
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        const body = document.getElementById('aiChatBody');
+        
+        // Append user msg
+        const userDiv = document.createElement('div');
+        userDiv.className = 'ai-msg user';
+        userDiv.innerText = msg;
+        body.appendChild(userDiv);
+        input.value = '';
+
+        // Append loading
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'ai-msg bot';
+        loadingDiv.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> উত্তর তৈরি হচ্ছে...';
+        body.appendChild(loadingDiv);
+        body.scrollTop = body.scrollHeight;
+
+        fetch("{{ route('ai.chat') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ message: msg })
+        })
+        .then(res => res.json())
+        .then(data => {
+            loadingDiv.innerHTML = data.reply ? data.reply.replace(/\n/g, '<br>') : 'কোনো উত্তর পাওয়া যায়নি।';
+            body.scrollTop = body.scrollHeight;
+        })
+        .catch(err => {
+            loadingDiv.innerHTML = '<span class="text-danger">সার্ভারে সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।</span>';
+            body.scrollTop = body.scrollHeight;
+        });
+    }
+
+    function clearAIChat() {
+        fetch("{{ route('ai.clear') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            }
+        }).then(() => {
+            const body = document.getElementById('aiChatBody');
+            body.innerHTML = '<div class="ai-msg bot">👋 চ্যাট হিস্ট্রি ক্লিয়ার হয়েছে! নতুন প্রশ্ন করুন।</div>';
+        });
+    }
+
+    // Ctrl+K Global Search Focus
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            document.getElementById('globalTopSearch')?.focus();
+        }
+    });
 </script>
 @endpush

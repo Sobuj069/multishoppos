@@ -208,76 +208,155 @@ public static function getRealSum($query, $column)
 
     private function getDashboardData($filter)
     {
-        switch ($filter) {
-            case 'Today':
+        $filterKey = strtolower(str_replace(' ', '-', trim($filter ?: 'today')));
+        switch ($filterKey) {
             case 'today':
                 $sdate = Carbon::today()->toDateString();
                 $edate = Carbon::today()->toDateString();
+                $prevSdate = Carbon::yesterday()->toDateString();
+                $prevEdate = Carbon::yesterday()->toDateString();
                 break;
-            case 'Yesterday':
             case 'yesterday':
                 $sdate = Carbon::yesterday()->toDateString();
                 $edate = Carbon::yesterday()->toDateString();
+                $prevSdate = Carbon::yesterday()->subDay()->toDateString();
+                $prevEdate = Carbon::yesterday()->subDay()->toDateString();
                 break;
-            case 'This-week':
-            case 'This Week':
+            case '7-days':
+            case 'last-7-days':
+            case 'last-7-days':
+                $sdate = Carbon::now()->subDays(6)->toDateString();
+                $edate = Carbon::now()->toDateString();
+                $prevSdate = Carbon::now()->subDays(13)->toDateString();
+                $prevEdate = Carbon::now()->subDays(7)->toDateString();
+                break;
             case 'this-week':
                 $sdate = Carbon::now()->startOfWeek()->toDateString();
                 $edate = Carbon::now()->endOfWeek()->toDateString();
+                $prevSdate = Carbon::now()->subWeek()->startOfWeek()->toDateString();
+                $prevEdate = Carbon::now()->subWeek()->endOfWeek()->toDateString();
                 break;
-            case 'This-month':
-            case 'This Month':
             case 'this-month':
                 $sdate = Carbon::now()->startOfMonth()->toDateString();
                 $edate = Carbon::now()->endOfMonth()->toDateString();
+                $prevSdate = Carbon::now()->subMonth()->startOfMonth()->toDateString();
+                $prevEdate = Carbon::now()->subMonth()->endOfMonth()->toDateString();
                 break;
-            case 'This-year':
-            case 'This Year':
             case 'this-year':
                 $sdate = Carbon::now()->startOfYear()->toDateString();
                 $edate = Carbon::now()->endOfYear()->toDateString();
+                $prevSdate = Carbon::now()->subYear()->startOfYear()->toDateString();
+                $prevEdate = Carbon::now()->subYear()->endOfYear()->toDateString();
                 break;
             default:
                 $sdate = Carbon::today()->toDateString();
                 $edate = Carbon::today()->toDateString();
+                $prevSdate = Carbon::yesterday()->toDateString();
+                $prevEdate = Carbon::yesterday()->toDateString();
                 break;
         }
 
         $dateRange = [$sdate, $edate];
+        $prevDateRange = [$prevSdate, $prevEdate];
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', null);
+        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
 
         $total_sale_today = 0;
         $totalpurchase = 0;
         $totalExpense = 0;
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $grossSale = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange), 'inv_subtotal');
-                $returnSale = ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('subtotal');
-                $total_sale_today = max(0, $grossSale - $returnSale);
-                $totalpurchase = Purchase::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('total_amount');
-                $totalExpense = Expense::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('amount');
-            } else {
-                $grossSale = InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', $dateRange), 'inv_subtotal');
-                $returnSale = ReturnItem::whereBetween('date', $dateRange)->sum('subtotal');
-                $total_sale_today = max(0, $grossSale - $returnSale);
-                $totalpurchase = Purchase::whereBetween('date', $dateRange)->sum('total_amount');
-                $totalExpense = Expense::whereBetween('date', $dateRange)->sum('amount');
-            }
-        } else {
-            $grossSale = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange), 'inv_subtotal');
-            $returnSale = ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('subtotal');
-            $total_sale_today = max(0, $grossSale - $returnSale);
-            $totalpurchase = Purchase::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('total_amount');
-            $totalExpense = Expense::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('amount');
+        $grossSaleQ = InvoiceItem::whereBetween('date', $dateRange);
+        $returnSaleQ = ReturnItem::whereBetween('date', $dateRange);
+        $purchaseQ = Purchase::whereBetween('date', $dateRange);
+        $expenseQ = Expense::whereBetween('date', $dateRange);
+
+        $prevGrossSaleQ = InvoiceItem::whereBetween('date', $prevDateRange);
+        $prevReturnSaleQ = ReturnItem::whereBetween('date', $prevDateRange);
+
+        if ($activeBranchId) {
+            $grossSaleQ->where('branch_id', $activeBranchId);
+            $returnSaleQ->where('branch_id', $activeBranchId);
+            $purchaseQ->where('branch_id', $activeBranchId);
+            $expenseQ->where('branch_id', $activeBranchId);
+            $prevGrossSaleQ->where('branch_id', $activeBranchId);
+            $prevReturnSaleQ->where('branch_id', $activeBranchId);
         }
 
+        $grossSale = InvoiceItem::getFakeSum($grossSaleQ, 'inv_subtotal');
+        $returnSale = $returnSaleQ->sum('subtotal');
+        $total_sale_today = max(0, $grossSale - $returnSale);
+        $totalpurchase = $purchaseQ->sum('total_amount');
+        $totalExpense = $expenseQ->sum('amount');
+
+        $prevGrossSale = InvoiceItem::getFakeSum($prevGrossSaleQ, 'inv_subtotal');
+        $prevReturnSale = $prevReturnSaleQ->sum('subtotal');
+        $prev_sale = max(0, $prevGrossSale - $prevReturnSale);
+
+        $profit = $this->calculateProfit($dateRange);
+        $prev_profit = $this->calculateProfit($prevDateRange);
+
+        // Orders metrics
+        $invQ = Invoice::whereBetween('date', $dateRange);
+        $prevInvQ = Invoice::whereBetween('date', $prevDateRange);
+        if ($activeBranchId) {
+            $invQ->where('branch_id', $activeBranchId);
+            $prevInvQ->where('branch_id', $activeBranchId);
+        }
+
+        $total_orders = (clone $invQ)->count();
+        $prev_orders = (clone $prevInvQ)->count();
+
+        $pending_orders = (clone $invQ)->where(function($q) {
+            $q->whereIn('order_status', ['pending', 'in_review', 'hold', 'unknown', 'Failed to place order'])
+              ->orWhere('total_due', '>', 0);
+        })->count();
+
+        $web_orders = (clone $invQ)->where('sale_type', 'Online')->count();
+        $pos_orders = max(0, $total_orders - $web_orders);
+
+        $processing_count = (clone $invQ)->whereIn('order_status', ['pending', 'in_review', 'hold'])->count();
+        $approved_count = (clone $invQ)->whereIn('order_status', ['approved', 'processing', 'confirmed'])->count();
+        $delivered_count = (clone $invQ)->whereIn('order_status', ['delivered', 'partial_delivered', 'completed'])->count();
+        $cancelled_count = (clone $invQ)->whereIn('order_status', ['cancelled', 'returned', 'failed'])->count();
+
+        if ($total_orders > 0 && ($processing_count + $approved_count + $delivered_count + $cancelled_count == 0)) {
+            $approved_count = $total_orders;
+        }
+
+        // Percentage calculations
+        $orders_growth = $prev_orders > 0 ? round((($total_orders - $prev_orders) / $prev_orders) * 100, 1) : ($total_orders > 0 ? 100 : 0);
+        $revenue_growth = $prev_sale > 0 ? round((($total_sale_today - $prev_sale) / $prev_sale) * 100, 1) : ($total_sale_today > 0 ? 100 : 0);
+        $profit_growth = $prev_profit != 0 ? round((($profit - $prev_profit) / abs($prev_profit)) * 100, 1) : ($profit > 0 ? 100 : 0);
+
         return [
-            'sale'       => $total_sale_today,
-            'purchase'   => $totalpurchase,
-            'expense'    => $totalExpense,
-            'profit'     => $this->calculateProfit($dateRange),
+            'sale'             => $total_sale_today,
+            'purchase'         => $totalpurchase,
+            'expense'          => $totalExpense,
+            'profit'           => $profit,
+            'total_orders'     => $total_orders,
+            'prev_orders'      => $prev_orders,
+            'orders_growth'    => $orders_growth,
+            'prev_sale'        => $prev_sale,
+            'revenue_growth'   => $revenue_growth,
+            'prev_profit'      => $prev_profit,
+            'profit_growth'    => $profit_growth,
+            'pending_orders'   => $pending_orders,
+            'web_orders'       => $web_orders,
+            'pos_orders'       => $pos_orders,
+            'status_counts'    => [
+                'processing'   => $processing_count,
+                'approved'     => $approved_count,
+                'delivered'    => $delivered_count,
+                'cancelled'    => $cancelled_count,
+            ],
+            'sources'          => [
+                'web'          => $web_orders,
+                'pos'          => $pos_orders,
+            ],
+            'filter'           => $filter,
+            'sdate'            => $sdate,
+            'edate'            => $edate,
         ];
     }
 

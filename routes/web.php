@@ -175,6 +175,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
 
     });
     Route::post('/download-note', [DashboardController::class, 'downloadPDF'])->name('note.download');
+    Route::post('/ai-chatbot/chat', [\App\Http\Controllers\Backend\AIChatbotController::class, 'chat'])->name('ai.chat');
+    Route::post('/ai-chatbot/clear', [\App\Http\Controllers\Backend\AIChatbotController::class, 'clearHistory'])->name('ai.clear');
 
     // --------------------- POS ---------------------
     Route::controller(InvoiceController::class)->group(function () {
