@@ -431,7 +431,9 @@
             <li><button class="cc-nav-tab-btn" onclick="switchMainTab('decision', this)"><i class="fas fa-brain"></i> {{ __('Decision') }}</button></li>
             <li><button class="cc-nav-tab-btn" onclick="switchMainTab('operations', this)"><i class="fas fa-sliders"></i> {{ __('Operations') }}</button></li>
             <li><button class="cc-nav-tab-btn" onclick="switchMainTab('products', this)"><i class="fas fa-boxes-stacked"></i> {{ __('Products') }}</button></li>
+            @if(is_online_enabled())
             <li><button class="cc-nav-tab-btn" onclick="switchMainTab('marketing', this)"><i class="fas fa-bullhorn"></i> {{ __('Marketing') }}</button></li>
+            @endif
             <li><button class="cc-nav-tab-btn" onclick="switchMainTab('customers', this)"><i class="fas fa-users"></i> {{ __('Customers & Team') }}</button></li>
             <li><button class="cc-nav-tab-btn" onclick="switchMainTab('activity', this)"><i class="fas fa-clock-rotate-left"></i> {{ __('Activity') }}</button></li>
         </ul>
@@ -635,6 +637,7 @@
         </div>
 
         {{-- 4. ECOMDRIVE BENTO DONUT CHARTS ROW --}}
+        @if(is_online_enabled())
         <div class="row mb-3">
             {{-- Status Breakdown --}}
             <div class="col-12 col-lg-6 mb-3 mb-lg-0">
@@ -750,6 +753,7 @@
                 </div>
             </div>
         </div>
+        @endif
 
         {{-- 5. ADVANCED MODULES: COURIER FULFILLMENT & SALES FUNNEL ANALYTICS --}}
         <div class="row mb-3">
@@ -1444,6 +1448,7 @@
         </div>
     </div>
 
+    @if(is_online_enabled())
     {{-- ==========================================================================
          PANEL 6: MARKETING & CRM
          ========================================================================== --}}
@@ -1474,6 +1479,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- ==========================================================================
          PANEL 7: CUSTOMERS & TEAM
@@ -1746,10 +1752,16 @@
                 document.getElementById('kpiPrevProfit').innerText = 'Previous ৳ ' + (res.prev_profit || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
                 document.getElementById('kpiProfitGrowth').innerHTML = '<i class="fas fa-arrow-trend-up"></i> ' + (res.profit_growth || 0) + '%';
 
-                document.getElementById('kpiPendingOrders').innerText = (res.pending_orders || 0).toLocaleString();
+                if (document.getElementById('kpiPendingOrders')) {
+                    document.getElementById('kpiPendingOrders').innerText = (res.pending_orders || 0).toLocaleString();
+                }
 
-                document.getElementById('donutStatusTotalCount').innerText = (res.total_orders || 0).toLocaleString();
-                document.getElementById('donutSourceTotalVal').innerText = (res.total_orders || 0).toLocaleString();
+                if (document.getElementById('donutStatusTotalCount')) {
+                    document.getElementById('donutStatusTotalCount').innerText = (res.total_orders || 0).toLocaleString();
+                }
+                if (document.getElementById('donutSourceTotalVal')) {
+                    document.getElementById('donutSourceTotalVal').innerText = (res.total_orders || 0).toLocaleString();
+                }
 
                 if (document.getElementById('aovMetricVal')) {
                     document.getElementById('aovMetricVal').innerText = (res.aov || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -1759,10 +1771,10 @@
                 }
 
                 if (res.status_counts) {
-                    document.getElementById('legendApprovedVal').innerText = res.status_counts.approved || 0;
-                    document.getElementById('legendProcessingVal').innerText = res.status_counts.processing || 0;
-                    document.getElementById('legendDeliveredVal').innerText = res.status_counts.delivered || 0;
-                    document.getElementById('legendCancelledVal').innerText = res.status_counts.cancelled || 0;
+                    if (document.getElementById('legendApprovedVal')) document.getElementById('legendApprovedVal').innerText = res.status_counts.approved || 0;
+                    if (document.getElementById('legendProcessingVal')) document.getElementById('legendProcessingVal').innerText = res.status_counts.processing || 0;
+                    if (document.getElementById('legendDeliveredVal')) document.getElementById('legendDeliveredVal').innerText = res.status_counts.delivered || 0;
+                    if (document.getElementById('legendCancelledVal')) document.getElementById('legendCancelledVal').innerText = res.status_counts.cancelled || 0;
 
                     if (statusDonutChart) {
                         statusDonutChart.data.datasets[0].data = [
@@ -1776,14 +1788,14 @@
                 }
 
                 if (res.sources) {
-                    document.getElementById('legendWebSourceVal').innerText = res.sources.web || 0;
-                    document.getElementById('legendPosSourceVal').innerText = res.sources.pos || 0;
-                    document.getElementById('tblWebOrdersCount').innerText = res.sources.web || 0;
-                    document.getElementById('tblPosOrdersCount').innerText = res.sources.pos || 0;
+                    if (document.getElementById('legendWebSourceVal')) document.getElementById('legendWebSourceVal').innerText = res.sources.web || 0;
+                    if (document.getElementById('legendPosSourceVal')) document.getElementById('legendPosSourceVal').innerText = res.sources.pos || 0;
+                    if (document.getElementById('tblWebOrdersCount')) document.getElementById('tblWebOrdersCount').innerText = res.sources.web || 0;
+                    if (document.getElementById('tblPosOrdersCount')) document.getElementById('tblPosOrdersCount').innerText = res.sources.pos || 0;
 
                     const totalOrd = res.total_orders || 1;
-                    document.getElementById('tblWebShare').innerText = Math.round(((res.sources.web || 0) / totalOrd) * 100) + '%';
-                    document.getElementById('tblPosShare').innerText = Math.round(((res.sources.pos || 0) / totalOrd) * 100) + '%';
+                    if (document.getElementById('tblWebShare')) document.getElementById('tblWebShare').innerText = Math.round(((res.sources.web || 0) / totalOrd) * 100) + '%';
+                    if (document.getElementById('tblPosShare')) document.getElementById('tblPosShare').innerText = Math.round(((res.sources.pos || 0) / totalOrd) * 100) + '%';
 
                     if (sourceDonutChart) {
                         sourceDonutChart.data.datasets[0].data = [
