@@ -55,6 +55,7 @@
             </div>
             <div class="card m-b-30 print_area card_style">
                 <div class="card-header">
+                    @include('backend.layouts.includes.report-export-toolbar')
                     <h4 style="text-align: center; font-weight:bold; margin-top:25px;font-size:30px">{{ __('Service Report') }}
                         ({{ isset($sdate) ? date('m-d-Y', strtotime($sdate)) : '' }} -
                         {{ isset($edate) ? date('m-d-Y', strtotime($edate)) : '' }})</h4>

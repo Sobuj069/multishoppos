@@ -93,7 +93,8 @@
             </div>
             <div class="card col-lg-12 card_style print_area m-b-30">
                 <div class="card-body">
-                  <div class="table-responsive">
+                  <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
+<div class="table-responsive">
                     <div class="invoice-header">
                       <div class="logo-area">
                         <img src="{{ (!empty(get_setting('system_logo')))?url('uploads/logo/'.get_setting('system_logo')):url('public/backend/images/logo.png') }}" class="img-fluid" alt="logo">

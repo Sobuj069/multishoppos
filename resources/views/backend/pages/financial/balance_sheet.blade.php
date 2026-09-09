@@ -219,7 +219,8 @@
                     <div class="sheet-section-title">
                         <i class="feather icon-disc mr-1 text-primary"></i> {{ __('Current Assets (Liquid)') }}
                     </div>
-                    <table class="sheet-table">
+                    <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
+<table class="sheet-table">
                         <tbody>
                             @foreach($metrics['bankAccounts'] as $bank)
                             <tr>

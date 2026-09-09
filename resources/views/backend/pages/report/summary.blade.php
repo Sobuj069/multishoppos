@@ -218,6 +218,7 @@
         {{-- ══ DATA BREAKDOWN TABLE ══ --}}
         <div class="report-table-card">
             <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-light">
+                    @include('backend.layouts.includes.report-export-toolbar')
                 <h5 class="m-0 font-weight-bold text-dark">
                     <i class="feather icon-file-text mr-1 text-primary"></i> {{ __('Itemized Sales & Profit Ledger') }}
                 </h5>

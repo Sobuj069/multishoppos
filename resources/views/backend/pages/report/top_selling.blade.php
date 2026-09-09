@@ -231,6 +231,7 @@
         {{-- Report Card --}}
         <div class="card m-b-30 card_style">
             <div class="card-header pb-0">
+                    @include('backend.layouts.includes.report-export-toolbar')
                 <div class="print-title text-center mb-4">
                     <h3 class="font-weight-bold">{{ __('Top Selling Product Report') }}</h3>
                     <p class="text-muted">{{ __('Period') }}: {{ date('d M Y', strtotime($sdate)) }} - {{ date('d M Y', strtotime($edate)) }}</p>

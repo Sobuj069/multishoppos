@@ -162,7 +162,8 @@
         <div class="card card_style mb-3">
             <div class="card-body">
                 <div class="section-title">{{ __('All Invoices') }} ({{ $invoices->count() }})</div>
-                <div class="table-responsive">
+                <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
+<div class="table-responsive">
                     <table class="table table-hover report-tbl">
                         <thead>
                             <tr>
@@ -214,7 +215,8 @@
         <div class="card card_style mb-3">
             <div class="card-body">
                 <div class="section-title">{{ __('All Transactions (Ledger)') }} ({{ $transactions->count() }})</div>
-                <div class="table-responsive">
+                <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
+<div class="table-responsive">
                     <table class="table table-hover report-tbl">
                         <thead>
                             <tr>

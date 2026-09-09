@@ -391,6 +391,7 @@
             <!-- Left Card: Inflow (Income) -->
             <div class="accounting-card">
                 <div class="accounting-card-header inflow-header">
+                    @include('backend.layouts.includes.report-export-toolbar')
                     <span><i class="fa fa-plus-circle mr-1"></i> {{ __('Cash Inflow (Receipts)') }}</span>
                     <span class="badge badge-success px-2 py-1">+{{ number_format($today_total_inc, 2) }}</span>
                 </div>

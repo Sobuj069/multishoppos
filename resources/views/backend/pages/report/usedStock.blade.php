@@ -24,6 +24,7 @@
         <div class="col-lg-12">
             <div class="card m-b-30 card_style">
                 <div class="card-header ">
+                    @include('backend.layouts.includes.report-export-toolbar')
                     <h4 style="text-align: center; font-weight:bold; margin-top:5px;">{{ __('Used Product Stock Report') }}</h4>
                     @php
                         $brands = App\Models\Brand::get();

@@ -264,7 +264,8 @@
             </div>
 
             <div class="card-body p-0">
-                <table class="statement-table">
+                <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
+<table class="statement-table">
                     <tbody>
                         <!-- 1. OPERATING REVENUE -->
                         <tr>

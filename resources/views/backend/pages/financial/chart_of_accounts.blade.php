@@ -212,6 +212,7 @@
         <!-- Chart of Accounts Master Table -->
         <div class="card fin-filter-card">
             <div class="card-header bg-transparent py-3 border-bottom d-flex align-items-center justify-content-between">
+                    @include('backend.layouts.includes.report-export-toolbar')
                 <div>
                     <h5 class="font-weight-bold mb-0 text-slate-800">{{ __('General Ledger Chart of Accounts') }}</h5>
                     <p class="text-muted small mb-0">{{ __('Standard 5-category accounting classification with live system balances') }}</p>

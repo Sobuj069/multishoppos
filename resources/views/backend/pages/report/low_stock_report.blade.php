@@ -23,6 +23,7 @@
         <div class="col-lg-12">
             <div class="card card_style m-b-30">
                 <div class="card-header ">
+                    @include('backend.layouts.includes.report-export-toolbar')
                     
                     <form action="{{ route('report.low.stock') }}" method="GET">
                         <div class="form-row align-items-end h-hide">

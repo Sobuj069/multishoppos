@@ -95,6 +95,7 @@
 
             <div class="card m-b-30 print_area card_style">
                 <div class="card-header d-flex justify-content-between align-items-center">
+                    @include('backend.layouts.includes.report-export-toolbar')
                     <h4 class="mb-0 font-weight-bold">{{ __('Inventory Register') }}</h4>
                     <button class="btn btn-sm add_list_btn" onclick="window.print()"><i class="feather icon-printer"></i> {{ __('Print') }}</button>
                 </div>

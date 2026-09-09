@@ -225,6 +225,7 @@
         {{-- ══ DATA TABLE CARD ══ --}}
         <div class="report-table-card print_area">
             <div class="d-flex justify-content-between align-items-center p-3 border-bottom bg-light">
+                    @include('backend.layouts.includes.report-export-toolbar')
                 <h5 class="m-0 font-weight-bold text-dark">
                     <i class="feather icon-user-plus mr-1 text-danger"></i> {{ __('Supplier Payables Ledger') }}
                 </h5>

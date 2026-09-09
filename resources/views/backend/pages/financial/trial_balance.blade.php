@@ -195,7 +195,8 @@
             </div>
 
             <div class="card-body p-0">
-                <div class="table-responsive">
+                <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
+<div class="table-responsive">
                     <table class="table trial-table mb-0">
                         <thead>
                             <tr>

@@ -200,6 +200,7 @@
     @include('backend.layouts.includes.button-loader-scripts')
     @include('backend.layouts.includes.barcode-scanner-scripts')
     @include('backend.layouts.includes.auto-filter-scripts')
+    @include('backend.layouts.includes.report-export-scripts')
     @stack('js')
 </body>
 

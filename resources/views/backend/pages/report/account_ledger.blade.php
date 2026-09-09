@@ -92,7 +92,8 @@
         {{-- Ledger Table --}}
         <div class="card col-lg-12 card_style print_area m-b-30">
             <div class="card-body">
-                <div class="table-responsive">
+                <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
+<div class="table-responsive">
 
                     {{-- Company Info --}}
                     <div class="invoice-header">

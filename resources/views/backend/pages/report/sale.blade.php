@@ -323,6 +323,7 @@
         {{-- ══ DATA TABLE CARD ══ --}}
         <div class="report-table-card print_area">
             <div class="report-table-header">
+                    @include('backend.layouts.includes.report-export-toolbar')
                 <h5 class="m-0 font-weight-bold text-dark">
                     <i class="feather icon-file-text mr-1 text-primary"></i> 
                     {{ __('Sales Transactions') }} 

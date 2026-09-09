@@ -211,7 +211,8 @@
             <div class="col-lg-6 col-12">
                 <div class="analytics-card">
                     <h6 class="font-weight-bold mb-3 text-slate-800"><i class="feather icon-dollar-sign text-success mr-1"></i>{{ __('Cash Flow Inflows vs Outflows (Period Estimate)') }}</h6>
-                    <div class="table-responsive">
+                    <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
+<div class="table-responsive">
                         <table class="table table-bordered mb-0">
                             <tbody>
                                 <tr class="bg-light">
@@ -247,7 +248,8 @@
             <div class="col-lg-6 col-12">
                 <div class="analytics-card">
                     <h6 class="font-weight-bold mb-3 text-slate-800"><i class="feather icon-map-pin text-primary mr-1"></i>{{ __('Branch-Wise Comparative Performance') }}</h6>
-                    <div class="table-responsive">
+                    <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
+<div class="table-responsive">
                         <table class="table table-hover mb-0">
                             <thead class="thead-light">
                                 <tr>
