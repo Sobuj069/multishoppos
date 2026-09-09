@@ -10,14 +10,20 @@ use Illuminate\Support\Str;
 
 class LandingPageController extends Controller
 {
+    use AutoMigratesEcomDrive;
+
     public function index()
     {
+        $this->ensureEcomDriveMigrated();
+
         $pages = LandingPage::with('mainProduct')->latest()->paginate(20);
         return view('backend.pages.ecomdrive.landing_page.index', compact('pages'));
     }
 
     public function create()
     {
+        $this->ensureEcomDriveMigrated();
+
         $products = Product::where('status', 1)->get();
         return view('backend.pages.ecomdrive.landing_page.create', compact('products'));
     }

@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 
 class MetaCapiController extends Controller
 {
+    use AutoMigratesEcomDrive;
+
     protected $capiService;
 
     public function __construct(MetaCapiService $capiService)
@@ -20,6 +22,8 @@ class MetaCapiController extends Controller
 
     public function settings()
     {
+        $this->ensureEcomDriveMigrated();
+
         $setting = MetaCapiSetting::firstOrCreate([], [
             'pixel_id' => '',
             'access_token' => '',
@@ -55,6 +59,8 @@ class MetaCapiController extends Controller
 
     public function roasReport()
     {
+        $this->ensureEcomDriveMigrated();
+
         $attributions = UtmAttribution::with('invoice')->latest()->paginate(25);
         return view('backend.pages.ecomdrive.marketing.roas_report', compact('attributions'));
     }

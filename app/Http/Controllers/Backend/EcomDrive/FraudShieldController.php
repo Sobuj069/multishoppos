@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 
 class FraudShieldController extends Controller
 {
+    use AutoMigratesEcomDrive;
+
     protected $fraudChecker;
 
     public function __construct(CourierFraudCheckerService $fraudChecker)
@@ -20,6 +22,8 @@ class FraudShieldController extends Controller
 
     public function index()
     {
+        $this->ensureEcomDriveMigrated();
+
         $blacklistsCount = CustomerBlacklist::where('is_active', true)->count();
         $recentLogs = FraudCheckLog::latest()->take(25)->get();
         $rules = FraudRule::all();
@@ -29,6 +33,8 @@ class FraudShieldController extends Controller
 
     public function blacklist()
     {
+        $this->ensureEcomDriveMigrated();
+
         $blacklists = CustomerBlacklist::with('reporter')->latest()->paginate(20);
         return view('backend.pages.ecomdrive.fraud.blacklist', compact('blacklists'));
     }

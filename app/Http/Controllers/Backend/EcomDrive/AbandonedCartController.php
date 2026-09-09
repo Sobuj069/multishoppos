@@ -9,8 +9,12 @@ use Illuminate\Http\Request;
 
 class AbandonedCartController extends Controller
 {
+    use AutoMigratesEcomDrive;
+
     public function index()
     {
+        $this->ensureEcomDriveMigrated();
+
         $carts = AbandonedCart::with('recoveryLogs.sender')->latest()->paginate(25);
         $totalLost = AbandonedCart::where('status', 'abandoned')->sum('total_amount');
         $recoveredCount = AbandonedCart::where('status', 'recovered')->count();

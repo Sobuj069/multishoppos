@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 
 class CodReconciliationController extends Controller
 {
+    use AutoMigratesEcomDrive;
+
     protected $reconciliationService;
 
     public function __construct(CodReconciliationService $reconciliationService)
@@ -19,12 +21,16 @@ class CodReconciliationController extends Controller
 
     public function index()
     {
+        $this->ensureEcomDriveMigrated();
+
         $reconciliations = CourierCodReconciliation::with(['bankAccount', 'creator', 'entries'])->latest()->paginate(20);
         return view('backend.pages.ecomdrive.reconciliation.index', compact('reconciliations'));
     }
 
     public function create()
     {
+        $this->ensureEcomDriveMigrated();
+
         $bankAccounts = BankAccount::all();
         return view('backend.pages.ecomdrive.reconciliation.create', compact('bankAccounts'));
     }

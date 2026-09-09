@@ -93,7 +93,23 @@ Route::get('/', function () {
 });
 
 // Clear & Self-Healing Sync
+
+// Automated Database Migration Web Runner
+Route::get('/migrate', function () {
+    try {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        $output = \Illuminate\Support\Facades\Artisan::output();
+        \Illuminate\Support\Facades\Artisan::call('view:clear');
+        \Illuminate\Support\Facades\Artisan::call('route:clear');
+        \Illuminate\Support\Facades\Artisan::call('config:clear');
+        return "<h2>Database Migrations Run Successfully!</h2><pre>{$output}</pre><p><a href='/ecomdrive/courier'>Go to Courier Hub</a> | <a href='/dashboard'>Go to Dashboard</a></p>";
+    } catch (\Exception $e) {
+        return "<h2>Migration Error:</h2><p style='color:red;'>" . $e->getMessage() . "</p>";
+    }
+});
+
 Route::get('/clear', function () {
+    try { \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]); } catch (\Exception $e) {}
     // 1. Delete any leftover legacy files
     $legacyFiles = [
         public_path('uploads/logo/20260728162148_142.png'),
@@ -726,7 +742,23 @@ Route::get('/receipt/{invoice_no}', [DigitalReceiptController::class, 'show'])->
 Route::get('lang/{lang}', [App\Http\Controllers\LanguageController::class, 'switchLang']);
 
 // Maintenance & Cache Clear Route
+
+// Automated Database Migration Web Runner
+Route::get('/migrate', function () {
+    try {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        $output = \Illuminate\Support\Facades\Artisan::output();
+        \Illuminate\Support\Facades\Artisan::call('view:clear');
+        \Illuminate\Support\Facades\Artisan::call('route:clear');
+        \Illuminate\Support\Facades\Artisan::call('config:clear');
+        return "<h2>Database Migrations Run Successfully!</h2><pre>{$output}</pre><p><a href='/ecomdrive/courier'>Go to Courier Hub</a> | <a href='/dashboard'>Go to Dashboard</a></p>";
+    } catch (\Exception $e) {
+        return "<h2>Migration Error:</h2><p style='color:red;'>" . $e->getMessage() . "</p>";
+    }
+});
+
 Route::get('/clear', function () {
+    try { \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]); } catch (\Exception $e) {}
     \Illuminate\Support\Facades\Artisan::call('optimize:clear');
     \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
 

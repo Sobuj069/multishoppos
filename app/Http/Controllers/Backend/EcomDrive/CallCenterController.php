@@ -10,8 +10,12 @@ use Illuminate\Http\Request;
 
 class CallCenterController extends Controller
 {
+    use AutoMigratesEcomDrive;
+
     public function pipeline(Request $request)
     {
+        $this->ensureEcomDriveMigrated();
+
         $query = Invoice::where('sale_type', 'Online')->with(['customer', 'items.product'])->latest();
 
         if ($request->filled('status')) {

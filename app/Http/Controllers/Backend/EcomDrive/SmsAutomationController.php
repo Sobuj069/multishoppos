@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 
 class SmsAutomationController extends Controller
 {
+    use AutoMigratesEcomDrive;
+
     protected $smsService;
 
     public function __construct(SmsAutomationService $smsService)
@@ -19,6 +21,8 @@ class SmsAutomationController extends Controller
 
     public function index()
     {
+        $this->ensureEcomDriveMigrated();
+
         $logs = SmsLog::latest()->paginate(25);
         $rules = SmsAutomationRule::all();
 

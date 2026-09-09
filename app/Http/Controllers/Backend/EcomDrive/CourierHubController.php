@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 
 class CourierHubController extends Controller
 {
+    use AutoMigratesEcomDrive;
+
     protected $courierManager;
 
     public function __construct(CourierManagerService $courierManager)
@@ -20,6 +22,8 @@ class CourierHubController extends Controller
 
     public function index(Request $request)
     {
+        $this->ensureEcomDriveMigrated();
+
         $query = CourierBooking::with(['invoice', 'branch'])->latest();
 
         if ($request->filled('courier')) {
@@ -54,6 +58,8 @@ class CourierHubController extends Controller
 
     public function settings()
     {
+        $this->ensureEcomDriveMigrated();
+
         $couriers = ['steadfast', 'pathao', 'redx', 'paperfly', 'ecourier'];
         foreach ($couriers as $c) {
             CourierSetting::firstOrCreate(

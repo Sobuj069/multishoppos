@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 
 class FunnelCheckoutController extends Controller
 {
+    use \App\Http\Controllers\Backend\EcomDrive\AutoMigratesEcomDrive;
+
     protected $capiService;
     protected $smsService;
 
@@ -27,6 +29,8 @@ class FunnelCheckoutController extends Controller
 
     public function show($slug)
     {
+        $this->ensureEcomDriveMigrated();
+
         $page = LandingPage::with('mainProduct')->where('slug', $slug)->where('is_active', true)->firstOrFail();
         $page->increment('visits_count');
 
@@ -41,6 +45,8 @@ class FunnelCheckoutController extends Controller
 
     public function captureKeystroke(Request $request)
     {
+        $this->ensureEcomDriveMigrated();
+
         $sessionId = $request->session_id ?: session()->getId();
         $phone = $request->phone;
 
@@ -65,6 +71,8 @@ class FunnelCheckoutController extends Controller
 
     public function submitOrder(Request $request, $slug)
     {
+        $this->ensureEcomDriveMigrated();
+
         $page = LandingPage::with('mainProduct')->where('slug', $slug)->firstOrFail();
 
         $request->validate([
