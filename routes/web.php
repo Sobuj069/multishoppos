@@ -565,6 +565,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
     Route::controller(BusinessSettingsController::class)->prefix('setting')->name('setting.')->group(function () {
         Route::get('/index', 'index')->name('index');
         Route::post('/update', 'update')->name('update');
+        Route::post('/quick-template-update', 'quickTemplateUpdate')->name('quick_template_update');
+        Route::post('/save-template-customization', 'saveTemplateCustomization')->name('save_template_customization');
     });
 
     // Super Admin Settings

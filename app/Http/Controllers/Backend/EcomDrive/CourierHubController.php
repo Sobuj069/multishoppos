@@ -159,6 +159,3 @@ class CourierHubController extends Controller
         return view('backend.pages.ecomdrive.courier.label_print', compact('bookings'));
     }
 }
-        return view('backend.pages.ecomdrive.courier.label_print', compact('bookings'));
-    }
-}
