@@ -729,14 +729,14 @@
                     </div>
 
                     {{-- Purchase No (Hidden input synced with display) --}}
-                    <input type="hidden" class="form-control purchase_no" name="purchase_no" value="" required>
+                    <input type="hidden" class="form-control purchase_no" name="purchase_no" value="">
 
                     {{-- Supplier Selector with Quick Add --}}
                     <div class="col-md-4 mb-2">
                         <label class="ed-field-label"><i class="feather icon-user-check"></i> {{ __('Supplier / Vendor *') }}</label>
                         <div class="d-flex align-items-center gap-2">
                             <div class="flex-grow-1">
-                                <select class="select2 form-control" id="supplier" name="supplier_id" required style="width: 100%;">
+                                <select class="select2 form-control" id="supplier" name="supplier_id" style="width: 100%;">
                                     <option value="">{{ __('Select Supplier') }}</option>
                                     @foreach ($suppliers as $supplier)
                                         <option value="{{ $supplier->id }}">{{ $supplier->name }} ({{ $supplier->phone ?? 'N/A' }})</option>
@@ -876,7 +876,7 @@
                             {{-- Payment Account / Bank --}}
                             <div class="mb-3">
                                 <label class="ed-field-label"><i class="feather icon-pocket"></i> {{ __('Payment Method / Bank *') }}</label>
-                                <select class="select2 form-control" name="bank_id" required style="width: 100%;">
+                                <select class="select2 form-control" id="bank_id" name="bank_id" style="width: 100%;">
                                     @foreach ($bank_accounts as $bank_account)
                                         <option value="{{ $bank_account->id }}">
                                             {{ $bank_account->bank_name }} ({{ __('Bal') }}: {{ number_format(current_balance($bank_account->id), 2) }})
@@ -894,7 +894,7 @@
                                         <button type="button" class="btn-quick-fill" id="btn_pay_zero">{{ __('0 (Due)') }}</button>
                                     </div>
                                 </div>
-                                <input type="number" step="any" name="paid_amount" min="0" value="0" class="form-control ed-input-control paid_amount font-weight-bold" required style="font-size: 15px !important; text-align: right;">
+                                <input type="number" step="any" name="paid_amount" min="0" value="0" class="form-control ed-input-control paid_amount font-weight-bold" style="font-size: 15px !important; text-align: right;">
                             </div>
 
                             {{-- Due Amount Indicator --}}
@@ -910,7 +910,7 @@
 
                             {{-- Submit CTAs --}}
                             <div class="mt-4">
-                                <button type="submit" class="btn-post-purchase submit_button">
+                                <button type="submit" class="btn-post-purchase submit_button" id="btnPostPurchase">
                                     <i class="feather icon-check-circle"></i> {{ __('Confirm & Post Purchase') }}
                                 </button>
                                 <button type="button" class="btn-terminal-reset reset_button">
@@ -1619,26 +1619,84 @@
             $('#purchaseImeiModal').modal('hide');
         });
 
-        // Form Submission validation
-        $(document).on('submit', '#purchaseForm', function(e) {
-            if (!$("#supplier").val()) {
-                e.preventDefault();
+        // Robust Form Submission & Button Handling
+        let isSubmitting = false;
+
+        function validateAndSubmitPurchaseForm() {
+            if (isSubmitting) return false;
+
+            let supplierId = $("#supplier").val();
+            let rowsCount = $("#table_body tr").length;
+
+            if (!supplierId) {
                 iziToast.warning({
                     title: "{{ __('Supplier Required') }}",
-                    message: "{{ __('Please select a supplier for this purchase.') }}",
+                    message: "{{ __('Please select a supplier for this purchase order.') }}",
                     position: "topRight"
                 });
-                $("#supplier").select2('open');
+                try { $("#supplier").select2('open'); } catch(err){}
                 return false;
             }
 
-            if ($("#table_body tr").length === 0) {
-                e.preventDefault();
+            if (rowsCount === 0) {
                 iziToast.warning({
-                    title: "{{ __('Error') }}",
-                    message: "{{ __('Please select at least one product before submitting.') }}",
+                    title: "{{ __('Product Required') }}",
+                    message: "{{ __('Please scan barcode or search to add at least one product.') }}",
                     position: "topRight"
                 });
+                $('#product_search').focus();
+                return false;
+            }
+
+            let hasValidQty = false;
+            let invalidQtyFound = false;
+
+            $('.main_qty').each(function() {
+                let q = parseFloat($(this).val()) || 0;
+                if (q > 0) {
+                    hasValidQty = true;
+                } else {
+                    invalidQtyFound = true;
+                }
+            });
+
+            if (!hasValidQty || invalidQtyFound) {
+                iziToast.warning({
+                    title: "{{ __('Invalid Quantity') }}",
+                    message: "{{ __('All items in the list must have a quantity greater than 0.') }}",
+                    position: "topRight"
+                });
+                return false;
+            }
+
+            // Ensure purchase_no is filled
+            let pNo = $('.purchase_no').val();
+            if (!pNo || pNo.trim() === '' || pNo === 'PUR0000X') {
+                let dispText = $('.purchase_no_display').text().trim();
+                if (dispText && dispText !== 'PUR0000X') {
+                    $('.purchase_no').val(dispText);
+                } else {
+                    $('.purchase_no').val('PUR00001');
+                }
+            }
+
+            // Mark as submitting & show spinner
+            isSubmitting = true;
+            $('#btnPostPurchase').prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Posting Purchase...") }}');
+
+            return true;
+        }
+
+        $(document).on('click', '#btnPostPurchase, .btn-post-purchase', function(e) {
+            e.preventDefault();
+            if (validateAndSubmitPurchaseForm()) {
+                document.getElementById('purchaseForm').submit();
+            }
+        });
+
+        $('#purchaseForm').on('submit', function(e) {
+            if (!validateAndSubmitPurchaseForm()) {
+                e.preventDefault();
                 return false;
             }
         });

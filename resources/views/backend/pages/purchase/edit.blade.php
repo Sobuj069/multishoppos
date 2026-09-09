@@ -604,14 +604,14 @@
                 </div>
 
                 {{-- Purchase No (readonly) --}}
-                <input type="hidden" class="form-control purchase_no" name="purchase_no" value="{{ $purchase->purchase_no }}" readonly required>
+                <input type="hidden" class="form-control purchase_no" name="purchase_no" value="{{ $purchase->purchase_no }}" readonly>
 
                 {{-- Supplier Selector --}}
                 <div class="col-md-4 mb-2">
                     <label class="ed-field-label"><i class="feather icon-user-check"></i> {{ __('Supplier / Vendor *') }}</label>
                     <div class="d-flex align-items-center gap-2">
                         <div class="flex-grow-1">
-                            <select class="select2 form-control" id="supplier" name="supplier_id" required style="width: 100%;">
+                            <select class="select2 form-control" id="supplier" name="supplier_id" style="width: 100%;">
                                 <option value="">{{ __('Select Supplier') }}</option>
                                 @foreach ($supplier as $s)
                                     <option value="{{ $s->id }}" @if ($purchase->supplier_id == $s->id) selected @endif>
@@ -831,7 +831,7 @@
                         {{-- Payment Account / Bank --}}
                         <div class="mb-3">
                             <label class="ed-field-label"><i class="feather icon-pocket"></i> {{ __('Payment Method / Bank *') }}</label>
-                            <select class="select2 form-control" id="bankAmount" name="bank_id" required style="width: 100%;">
+                            <select class="select2 form-control" id="bankAmount" name="bank_id" style="width: 100%;">
                                 @foreach ($bank_accounts as $bank_account)
                                     <option value="{{ $bank_account->id }}" data-bank-balance="{{ current_balance($bank_account->id) }}">
                                         {{ $bank_account->bank_name }} ({{ __('Bal') }}: {{ number_format(current_balance($bank_account->id), 2) }})
@@ -849,7 +849,7 @@
                                     <button type="button" class="btn-quick-fill" id="btn_pay_zero">{{ __('0 (Due)') }}</button>
                                 </div>
                             </div>
-                            <input type="number" step="any" name="paid_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid }}" class="form-control ed-input-control paid_amount font-weight-bold" required style="font-size: 15px !important; text-align: right;">
+                            <input type="number" step="any" name="paid_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid }}" class="form-control ed-input-control paid_amount font-weight-bold" style="font-size: 15px !important; text-align: right;">
                         </div>
 
                         {{-- Due Amount Indicator --}}
@@ -874,7 +874,7 @@
 
                         {{-- Submit CTA --}}
                         <div class="mt-4">
-                            <button type="submit" class="btn-post-purchase submit_button">
+                            <button type="submit" class="btn-post-purchase submit_button" id="btnUpdatePurchase">
                                 <i class="feather icon-save"></i> {{ __('Update Purchase Order') }}
                             </button>
                         </div>
@@ -1288,6 +1288,75 @@
                 recalcRow(mainQtyInput[0]);
             }
             $('#purchaseImeiModal').modal('hide');
+        });
+
+        // Form submission & validation
+        let isSubmitting = false;
+
+        function validateAndSubmitEditPurchaseForm() {
+            if (isSubmitting) return false;
+
+            let supplierId = $("#supplier").val();
+            let rowsCount = $("#tbody tr").length;
+
+            if (!supplierId) {
+                iziToast.warning({
+                    title: "{{ __('Supplier Required') }}",
+                    message: "{{ __('Please select a supplier for this purchase order.') }}",
+                    position: "topRight"
+                });
+                try { $("#supplier").select2('open'); } catch(err){}
+                return false;
+            }
+
+            if (rowsCount === 0) {
+                iziToast.warning({
+                    title: "{{ __('Product Required') }}",
+                    message: "{{ __('Please scan barcode or search to add at least one product.') }}",
+                    position: "topRight"
+                });
+                $('#product_search').focus();
+                return false;
+            }
+
+            let hasValidQty = false;
+            let invalidQtyFound = false;
+
+            $('.main_qty').each(function() {
+                let q = parseFloat($(this).val()) || 0;
+                if (q > 0) {
+                    hasValidQty = true;
+                } else {
+                    invalidQtyFound = true;
+                }
+            });
+
+            if (!hasValidQty || invalidQtyFound) {
+                iziToast.warning({
+                    title: "{{ __('Invalid Quantity') }}",
+                    message: "{{ __('All items in the list must have a quantity greater than 0.') }}",
+                    position: "topRight"
+                });
+                return false;
+            }
+
+            isSubmitting = true;
+            $('#btnUpdatePurchase').prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Updating Purchase...") }}');
+            return true;
+        }
+
+        $(document).on('click', '#btnUpdatePurchase, .btn-post-purchase', function(e) {
+            e.preventDefault();
+            if (validateAndSubmitEditPurchaseForm()) {
+                document.getElementById('purchaseForm').submit();
+            }
+        });
+
+        $('#purchaseForm').on('submit', function(e) {
+            if (!validateAndSubmitEditPurchaseForm()) {
+                e.preventDefault();
+                return false;
+            }
         });
 
         recalcTotals();

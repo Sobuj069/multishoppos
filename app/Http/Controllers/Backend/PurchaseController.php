@@ -215,9 +215,26 @@ class PurchaseController extends Controller
         }
 
         $purchase = new Purchase();
-        $purchase->date = $request->date;
-        $purchase->purchase_no = $request->purchase_no;
+        $purchase->date = $request->date ?: date('Y-m-d');
         $purchase->supplier_id = $request->supplier_id;
+
+        if (auth()->user()->branch_id == 1) {
+            $purchase->branch_id = $request->branch_id ?: 1;
+        } else {
+            $purchase->branch_id = auth()->user()->branch_id;
+        }
+
+        $pNo = $request->purchase_no;
+        if (empty($pNo) || $pNo == 'PUR0000X') {
+            $lastPurchase = Purchase::where('branch_id', $purchase->branch_id)->where('is_transfer', 0)->orderBy('id', 'desc')->first();
+            if ($lastPurchase && !empty($lastPurchase->purchase_no)) {
+                $lastNumber = (int) str_replace('PUR', '', $lastPurchase->purchase_no);
+                $pNo = 'PUR' . str_pad($lastNumber + 1, 5, '0', STR_PAD_LEFT);
+            } else {
+                $pNo = 'PUR00001';
+            }
+        }
+        $purchase->purchase_no = $pNo;
         $purchase->estimated_amount = $true_estimated_amount;
         $purchase->discount = $request->discount ?? 0;
         $purchase->discount_amount = $true_discount_amount;
@@ -226,13 +243,6 @@ class PurchaseController extends Controller
         $purchase->total_amount = $true_total_amount;
         $purchase->note = $request->note;
         $purchase->created_by = auth()->user()->id;
-
-        if (auth()->user()->branch_id == 1) {
-
-            $purchase->branch_id = $request->branch_id;
-        } else {
-            $purchase->branch_id = auth()->user()->branch_id;
-        }
         if ($request->has('new_imei')) {
             $allImeis = [];
             // Only check IMEIs that are currently active in stock (status = 1)
