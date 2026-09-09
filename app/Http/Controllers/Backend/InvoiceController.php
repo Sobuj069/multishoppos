@@ -1830,16 +1830,29 @@ class InvoiceController extends Controller
         logActivity('Due Payment', "Due paid for invoice #{$id}", $invoice, $request->all());
         return redirect()->route('due.invoice.print', $id);
     }
-    public function printInvoice($id)
+        public function printInvoice($id)
     {
-
         $invDesign = get_setting('inv_design', 'pos');
 
-        if (env('APP_IMEI') == 'yes') {
-            //get invoice with supplier and user by id
-            $invoice = Invoice::with('customer', 'user', 'invoiceItems')
-                ->where('id', $id)->first();
+        // If a sticker template was selected as invoice design
+        if (view()->exists("backend.pages.ecomdrive.courier.labels.{$invDesign}")) {
+            $invoice = Invoice::with('customer', 'user', 'invoiceItems.product')->where('id', $id)->first();
+            $bookings = collect([
+                (object)[
+                    'courier_name' => $invoice->courier_name ?? 'In-Store POS',
+                    'tracking_id' => $invoice->invoice_no,
+                    'recipient_name' => $invoice->customer?->name ?? 'Walk-in Customer',
+                    'recipient_phone' => $invoice->customer?->phone ?? '',
+                    'recipient_address' => $invoice->customer?->address ?? '',
+                    'cod_amount' => $invoice->total_due > 0 ? $invoice->total_due : $invoice->total_amount,
+                    'invoice' => $invoice,
+                ]
+            ]);
+            return view("backend.pages.ecomdrive.courier.labels.{$invDesign}", compact('bookings', 'invoice'));
+        }
 
+        if (env('APP_IMEI') == 'yes') {
+            $invoice = Invoice::with('customer', 'user', 'invoiceItems')->where('id', $id)->first();
             if ($invDesign == 'pos') {
                 return view('backend.pages.invoice.p-print-imei', compact('invoice'));
             } elseif ($invDesign == 'a5') {
@@ -1852,10 +1865,7 @@ class InvoiceController extends Controller
                 return view('backend.pages.invoice.print-imei', compact('invoice'));
             }
         } else {
-            //get invoice with supplier and user by id
-            $invoice = Invoice::with('customer', 'user', 'invoiceItems')
-                ->where('id', $id)->first();
-
+            $invoice = Invoice::with('customer', 'user', 'invoiceItems')->where('id', $id)->first();
             if ($invDesign == 'pos') {
                 return view('backend.pages.invoice.p-print', compact('invoice'));
             } elseif ($invDesign == 'a5') {

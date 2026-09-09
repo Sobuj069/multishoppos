@@ -139,18 +139,26 @@ class CourierHubController extends Controller
         ]);
     }
 
-    public function printLabel(Request $request)
+        public function printLabel(Request $request)
     {
         $bookingIds = explode(',', $request->query('ids', ''));
         $bookings = CourierBooking::with(['invoice.items.product', 'invoice.customer'])->whereIn('id', $bookingIds)->get();
 
-        $labelDesign = get_setting('shipping_label_design', 'thermal_4x6');
+        $labelDesign = get_setting('shipping_label_design', 'sticker_7');
+
+        if (view()->exists("backend.pages.ecomdrive.courier.labels.{$labelDesign}")) {
+            return view("backend.pages.ecomdrive.courier.labels.{$labelDesign}", compact('bookings'));
+        }
+
         if ($labelDesign == 'mini_3x2') {
             return view('backend.pages.ecomdrive.courier.label_print_mini', compact('bookings'));
         } elseif ($labelDesign == 'a4_grid') {
             return view('backend.pages.ecomdrive.courier.label_print_a4', compact('bookings'));
         }
 
+        return view('backend.pages.ecomdrive.courier.label_print', compact('bookings'));
+    }
+}
         return view('backend.pages.ecomdrive.courier.label_print', compact('bookings'));
     }
 }

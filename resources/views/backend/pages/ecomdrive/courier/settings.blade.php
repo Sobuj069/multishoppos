@@ -10,9 +10,14 @@
             </h4>
             <p class="text-muted mb-0 font-12">{{ __('Configure API keys and credentials for Steadfast, Pathao, RedX, Paperfly, and eCourier.') }}</p>
         </div>
-        <a href="{{ route('ecomdrive.courier.index') }}" class="btn btn-sm btn-outline-dark">
-            <i class="fas fa-arrow-left mr-1"></i> {{ __('Back to Logistics Hub') }}
-        </a>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('setting.index') }}#templates" class="btn btn-sm btn-primary text-white font-weight-bold" style="background: #2563eb; border-color: #2563eb;">
+                <i class="fas fa-barcode mr-1"></i> {{ __('Sticker & Label Templates') }}
+            </a>
+            <a href="{{ route('ecomdrive.courier.index') }}" class="btn btn-sm btn-outline-dark">
+                <i class="fas fa-arrow-left mr-1"></i> {{ __('Back to Logistics Hub') }}
+            </a>
+        </div>
     </div>
 
     <div class="row g-3">

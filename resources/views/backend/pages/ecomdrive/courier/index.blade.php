@@ -12,6 +12,9 @@
             <p class="text-muted mb-0 font-12">{{ __('Manage Steadfast, Pathao, RedX, Paperfly & eCourier parcels from a single command center.') }}</p>
         </div>
         <div class="d-flex gap-2">
+            <a href="{{ route('setting.index') }}#templates" class="btn btn-sm text-white font-weight-bold" style="background: #2563eb; border-radius: 8px;">
+                <i class="fas fa-barcode mr-1"></i> {{ __('Label Templates') }}
+            </a>
             <a href="{{ route('ecomdrive.courier.settings') }}" class="btn btn-sm text-white font-weight-bold" style="background: #18120e; border-radius: 8px;">
                 <i class="fas fa-sliders-h mr-1"></i> {{ __('Courier API Settings') }}
             </a>

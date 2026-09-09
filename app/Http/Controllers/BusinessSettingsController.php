@@ -97,4 +97,58 @@ class BusinessSettingsController extends Controller
             ]);
         }
     }
+
+    public function quickTemplateUpdate(Request $request)
+    {
+        $type = $request->input('type'); // e.g. inv_design, shipping_label_design, pro_barcode
+        $value = $request->input('value');
+
+        if (!$type || !$value) {
+            return response()->json(['success' => false, 'message' => 'Invalid parameters'], 400);
+        }
+
+        $business_settings = BusinessSetting::where('type', $type)->first();
+        if ($business_settings != null) {
+            $business_settings->value = $value;
+            $business_settings->save();
+        } else {
+            BusinessSetting::create([
+                'type' => $type,
+                'value' => $value,
+            ]);
+        }
+
+        Artisan::call('cache:clear');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Template selected and saved instantly!',
+            'type' => $type,
+            'value' => $value,
+        ]);
+    }
+
+    public function saveTemplateCustomization(Request $request)
+    {
+        $options = $request->except(['_token']);
+        foreach ($options as $key => $val) {
+            $setting = BusinessSetting::where('type', $key)->first();
+            if ($setting) {
+                $setting->value = is_array($val) ? json_encode($val) : $val;
+                $setting->save();
+            } else {
+                BusinessSetting::create([
+                    'type' => $key,
+                    'value' => is_array($val) ? json_encode($val) : $val,
+                ]);
+            }
+        }
+
+        Artisan::call('cache:clear');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Template customizations updated successfully!',
+        ]);
+    }
 }
