@@ -565,10 +565,15 @@
                 @endif
             </div>
 
+            {{-- Mobile Search Trigger Icon --}}
+            <button type="button" class="topbar-action-icon-btn d-inline-flex d-md-none" onclick="openGlobalSearch()" title="{{ __('Global Search (Ctrl+K)') }}" style="background: rgba(135,44,0,0.08); color: #872c00; border: none; border-radius: 8px; width: 34px; height: 34px; align-items: center; justify-content: center; cursor: pointer;">
+                <i class="fas fa-search" style="font-size: 13px;"></i>
+            </button>
+
             {{-- Global Search Input --}}
-            <div class="topbar-search-box d-none d-md-flex">
+            <div class="topbar-search-box d-none d-md-flex" onclick="openGlobalSearch($('#globalTopSearch').val())" style="cursor: pointer;">
                 <i class="fas fa-search"></i>
-                <input type="text" class="topbar-search-input" id="globalTopSearch" placeholder="{{ __('Search... (Ctrl+K)') }}" autocomplete="off">
+                <input type="text" class="topbar-search-input" id="globalTopSearch" placeholder="{{ __('Search... (Ctrl+K)') }}" autocomplete="off" style="cursor: pointer;">
             </div>
         </div>
 
@@ -776,8 +781,10 @@
         <button class="ai-send-btn" onclick="sendAIMessage()">
             <i class="fas fa-paper-plane"></i>
         </button>
-    </div>
 </div>
+
+{{-- Universal Global Spotlight Search Modal --}}
+@include('backend.layouts.includes.global-search-modal')
 
 @push('js')
 <script>
@@ -878,11 +885,13 @@
         });
     }
 
-    // Ctrl+K Global Search Focus
+    // Ctrl+K Global Search Trigger
     document.addEventListener('keydown', function(e) {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
-            document.getElementById('globalTopSearch')?.focus();
+            if (typeof openGlobalSearch === 'function') {
+                openGlobalSearch();
+            }
         }
     });
 </script>

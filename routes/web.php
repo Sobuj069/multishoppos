@@ -58,6 +58,7 @@ use App\Http\Controllers\Backend\ActivityLogController;
 use App\Http\Controllers\Backend\UsedProductPurchaseController;
 use App\Http\Controllers\Backend\AIStockAuditorController;
 use App\Http\Controllers\Backend\AIChatbotController;
+use App\Http\Controllers\Backend\GlobalSearchController;
 use App\Http\Controllers\Backend\PayrollController;
 use App\Http\Controllers\Backend\DepartmentController;
 use App\Http\Controllers\Backend\DesignationController;
@@ -585,6 +586,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('roles-permission/{id}/edit', 'edit')->name('roles-permission.edit');
         Route::put('roles-permission/{id}', 'update')->name('roles-permission.update');
     });
+
+    // Universal Global Spotlight Search
+    Route::get('/global-search', [GlobalSearchController::class, 'search'])->name('global.search');
 
     // --------------------> others <--------------------
     Route::controller(OthersController::class)->group(function () {
