@@ -2,6 +2,10 @@
 @section('section-title', __('Installment'))
 @section('page-title', __('Overdue Installment Payments'))
 
+@section('action-button')
+    @include('backend.layouts.includes.report-export-toolbar', ['reportTitle' => __('Overdue Installments Report')])
+@endsection
+
 @section('content')
     <!-- Messages -->
     @if(session('success'))

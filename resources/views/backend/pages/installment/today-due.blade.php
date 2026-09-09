@@ -2,6 +2,10 @@
 @section('section-title', __('Installment'))
 @section('page-title', __('Today\'s Due Installments'))
 
+@section('action-button')
+    @include('backend.layouts.includes.report-export-toolbar', ['reportTitle' => __('Today\'s Due Installments')])
+@endsection
+
 @section('content')
     <!-- Messages -->
     @if(session('success'))

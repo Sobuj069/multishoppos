@@ -1,6 +1,10 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Installment'))
-@section('page-title', __('Today\'s Collections'))
+@section('page-title', __('Today\'s Collected Installments'))
+
+@section('action-button')
+    @include('backend.layouts.includes.report-export-toolbar', ['reportTitle' => __('Today\'s Collected Installments')])
+@endsection
 
 @section('content')
     <div class="row">

@@ -4,12 +4,11 @@
     $hiddenModules = json_decode(get_setting('hidden_sidebar_modules'), true) ?: [];
 
     // Active checker helpers
-    $isPurchaseActive = str_starts_with($currentUrl, 'purchase') || str_starts_with($currentUrl, 'rtnPurchase');
-    $isSalesActive = str_starts_with($currentUrl, 'invoice') && !str_contains($currentRoute, 'create') 
+    $isSalesActive = (str_starts_with($currentUrl, 'invoice') && !str_contains($currentRoute, 'create')) 
         || str_starts_with($currentUrl, 'quotation') 
         || str_starts_with($currentUrl, 'return/sale') 
-        || str_starts_with($currentUrl, 'installments') 
         || str_starts_with($currentUrl, 'pre-orders');
+    $isInstallmentActive = str_starts_with($currentUrl, 'installments');
     $isPosActive = $currentRoute === 'invoice.create' || str_starts_with($currentUrl, 'retail');
     $isAccountActive = str_starts_with($currentUrl, 'financial') 
         || in_array($currentUrl, ['bank-account','deposit','withdraw','bank-transfer-index','transaction-history']) 
@@ -541,12 +540,6 @@
                         <span>{{ __('Advance Pre-Orders') }}</span>
                     </a>
                 @endif
-                @if(env('APP_INSTALLMENT') == 'yes' && !in_array('installment', $hiddenModules))
-                    <a href="{{ route('installments.index') }}" class="{{ $currentRoute === 'installments.index' ? 'active-sub' : '' }}">
-                        <i class="feather icon-calendar"></i>
-                        <span>{{ __('EMI & Installments') }}</span>
-                    </a>
-                @endif
                 @if (check_permission('report.sale'))
                     <a href="{{ route('report.sale') }}" class="{{ $currentRoute === 'report.sale' ? 'active-sub' : '' }}">
                         <i class="feather icon-trending-up"></i>
@@ -594,6 +587,65 @@
                         <span>{{ __('Vouchers & Coupons') }}</span>
                     </a>
                 @endif
+            </div>
+        </div>
+        @endif
+
+        {{-- 5. EMI & INSTALLMENTS --}}
+        @if(env('APP_INSTALLMENT') == 'yes' && !in_array('installment', $hiddenModules))
+        <div class="has-submenu {{ $isInstallmentActive ? 'open' : '' }} mb-1">
+            <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
+                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isInstallmentActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <span class="sidebar-line-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                        </svg>
+                    </span>
+                    <span class="sidebar-label truncate">{{ __('EMI & Installments') }}</span>
+                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    @if(isset($todayDueCount) && $todayDueCount > 0)
+                        <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-bold text-white bg-amber-500 rounded-full shadow-sm" title="{{ __('Today\'s Due') }}">{{ $todayDueCount }}</span>
+                    @endif
+                    <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </a>
+            <div class="sidebar-submenu">
+                <a href="{{ route('installments.index') }}" class="{{ $currentRoute === 'installments.index' ? 'active-sub' : '' }}">
+                    <i class="feather icon-list"></i>
+                    <span>{{ __('Installment Accounts') }}</span>
+                </a>
+                <a href="{{ route('installments.today-due') }}" class="{{ $currentRoute === 'installments.today-due' ? 'active-sub' : '' }} flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="feather icon-calendar"></i>
+                        <span>{{ __('Today\'s Due') }}</span>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-amber-500 rounded-full shadow-sm">{{ $todayDueCount ?? 0 }}</span>
+                </a>
+                <a href="{{ route('installments.today-collection') }}" class="{{ $currentRoute === 'installments.today-collection' ? 'active-sub' : '' }} flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="feather icon-check-square"></i>
+                        <span>{{ __('Today\'s Collection') }}</span>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-emerald-500 rounded-full shadow-sm">{{ $todayCollectionCount ?? 0 }}</span>
+                </a>
+                <a href="{{ route('installments.overdue') }}" class="{{ $currentRoute === 'installments.overdue' ? 'active-sub' : '' }} flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="feather icon-alert-circle"></i>
+                        <span>{{ __('Overdue Accounts') }}</span>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-rose-500 rounded-full shadow-sm">{{ $overdueCount ?? 0 }}</span>
+                </a>
+                <a href="{{ route('installments.completed') }}" class="{{ $currentRoute === 'installments.completed' ? 'active-sub' : '' }} flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i class="feather icon-check-circle"></i>
+                        <span>{{ __('Completed Accounts') }}</span>
+                    </div>
+                    <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-sky-500 rounded-full shadow-sm">{{ $completedCount ?? 0 }}</span>
+                </a>
             </div>
         </div>
         @endif

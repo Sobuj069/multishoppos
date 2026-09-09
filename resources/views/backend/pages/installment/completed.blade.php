@@ -2,6 +2,10 @@
 @section('section-title', __('Installment'))
 @section('page-title', __('Completed Installments'))
 
+@section('action-button')
+    @include('backend.layouts.includes.report-export-toolbar', ['reportTitle' => __('Completed Installments List')])
+@endsection
+
 @section('content')
     <div class="row">
         <div class="col-md-12">
