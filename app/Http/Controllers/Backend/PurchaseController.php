@@ -1149,51 +1149,31 @@ class PurchaseController extends Controller
 
     public function search(Request $request)
     {
-        $query = $request->get('req');
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = $request->branch_id ?? session('branch_filter_id', auth()->user()->branch_id);
-
-        $branchProductIds = null;
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $branchProductIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
-            }
-        } else {
-            $branchProductIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
+        $query = trim($request->get('req', ''));
+        if (empty($query)) {
+            return response()->json([]);
         }
 
         // Try to resolve as a variation barcode first
         $resolved = resolveProductAndVariationFromBarcode($query);
 
-        if ($resolved['product_id']) {
-            // Exact variation barcode match — return just that product if in branch
-            $productsQuery = \App\Models\Product::where('id', $resolved['product_id'])
-                ->where('status', 1);
-
-            if ($branchProductIds !== null) {
-                $productsQuery->whereIn('id', $branchProductIds);
-            }
-
-            $products = $productsQuery->limit(10)->get();
+        if (!empty($resolved['product_id'])) {
+            $products = Product::where('id', $resolved['product_id'])
+                ->where('status', 1)
+                ->with(['unit.related_unit', 'brand', 'category', 'product_variations.size', 'product_variations.color'])
+                ->limit(20)
+                ->get();
         } else {
-            // Fallback: search by name or barcode
-            $productsQuery = Product::where('status', 1)
+            // Search active products by name, barcode, or SKU
+            $products = Product::where('status', 1)
                 ->where(function ($q) use ($query) {
                     $q->where('name', 'LIKE', '%' . $query . '%')
-                        ->orWhere('barcode', 'LIKE', '%' . $query . '%');
-                });
-
-            if ($branchProductIds !== null) {
-                $productsQuery->whereIn('id', $branchProductIds);
-            }
-
-            if (env('APP_IMEI') != 'yes') {
-                $productsQuery->where(function ($q) {
-                    $q->where('imei', '!=', 1)->orWhereNull('imei');
-                });
-            }
-
-            $products = $productsQuery->limit(10)->get();
+                      ->orWhere('barcode', 'LIKE', '%' . $query . '%')
+                      ->orWhere('sku', 'LIKE', '%' . $query . '%');
+                })
+                ->with(['unit.related_unit', 'brand', 'category', 'product_variations.size', 'product_variations.color'])
+                ->limit(25)
+                ->get();
         }
 
         return response()->json($products);

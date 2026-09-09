@@ -64,9 +64,6 @@
         box-shadow: 0 0 8px #ff6b00;
     }
 
-    .ed-field-group {
-        margin-bottom: 0;
-    }
     .ed-field-label {
         font-size: 12px;
         font-weight: 700;
@@ -142,6 +139,7 @@
         gap: 12px;
         box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
         transition: all 0.25s ease;
+        position: relative;
     }
     .dark-theme .scanner-search-box {
         background: #140e0b;
@@ -197,6 +195,81 @@
         background: #1e293b;
         border-color: #334155;
         color: #94a3b8;
+    }
+
+    /* Autocomplete Dropdown Styling */
+    .ui-autocomplete {
+        max-height: 360px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        z-index: 999999 !important;
+        background: #ffffff !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.18) !important;
+        padding: 6px !important;
+        list-style: none !important;
+    }
+    .dark-theme .ui-autocomplete {
+        background: #18120e !important;
+        border-color: #3a261c !important;
+        box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.6) !important;
+    }
+    .ui-autocomplete .ui-menu-item {
+        padding: 10px 14px !important;
+        border-radius: 8px !important;
+        margin-bottom: 2px !important;
+        cursor: pointer !important;
+        transition: all 0.15s ease !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+    }
+    .dark-theme .ui-autocomplete .ui-menu-item {
+        border-bottom-color: #241610 !important;
+    }
+    .ui-autocomplete .ui-menu-item:hover,
+    .ui-autocomplete .ui-menu-item.ui-state-focus,
+    .ui-autocomplete .ui-state-active {
+        background: linear-gradient(135deg, #872c00 0%, #9e3602 100%) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        margin: 0 0 2px 0 !important;
+    }
+    .ui-autocomplete .ui-menu-item:hover .product-search-item-title,
+    .ui-autocomplete .ui-menu-item.ui-state-focus .product-search-item-title,
+    .ui-autocomplete .ui-state-active .product-search-item-title {
+        color: #ffffff !important;
+    }
+    .ui-autocomplete .ui-menu-item:hover .product-search-item-badge,
+    .ui-autocomplete .ui-menu-item.ui-state-focus .product-search-item-badge,
+    .ui-autocomplete .ui-state-active .product-search-item-badge {
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.3) !important;
+    }
+
+    .product-search-item-title {
+        font-weight: 700;
+        font-size: 13.5px;
+        color: #0f172a;
+        margin-bottom: 2px;
+    }
+    .dark-theme .product-search-item-title {
+        color: #f8fafc;
+    }
+    .product-search-item-badge {
+        display: inline-block;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 6px;
+        border-radius: 4px;
+        border: 1px solid #e2e8f0;
+    }
+    .dark-theme .product-search-item-badge {
+        background: #1e293b;
+        color: #cbd5e1;
+        border-color: #334155;
     }
 
     /* Items Matrix Card */
@@ -690,7 +763,7 @@
                     <i class="fa fa-barcode"></i>
                 </div>
                 <div class="flex-grow-1 position-relative">
-                    <input type="text" id="product_search" class="scanner-search-input" placeholder="{{ __('Scan Barcode or Type Product Name / SKU to Add Line Item...') }}" autocomplete="off" onkeydown="return event.keyCode !== 13">
+                    <input type="text" id="product_search" class="scanner-search-input" placeholder="{{ __('Scan Barcode or Type Product Name / SKU to Add Line Item...') }}" autocomplete="off">
                 </div>
                 <div class="scanner-hint-chip d-none d-md-flex">
                     <i class="feather icon-zap text-warning"></i> {{ __('Instant Add on Enter/Scan') }}
@@ -965,151 +1038,33 @@
             }
         }
 
-        // Live autocomplete search
-        $("#product_search").autocomplete({
-            source: function(req, res) {
-                let barcode = req.term.trim();
-                let url = "{{ route('purchase.search') }}";
-                let branchId = $('#branch_id').val();
-                $.get(url, { req: barcode, branch_id: branchId }, function(data) {
-                    res($.map(data, function(item) {
-                        return {
-                            id: item.id,
-                            label: item.name + " (" + item.purchase_price + " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}) - " + item.barcode,
-                            value: item.name + " " + item.barcode,
-                            price: item.purchase_price
-                        };
-                    }));
-                });
-            },
-            select: function(event, ui) {
-                if ($("#supplier").val() === "") {
-                    iziToast.warning({
-                        title: "{{ __('Please Select Supplier First!') }}",
-                        position: "topRight",
-                    });
-                    return false;
-                }
+        function addProductRow(productId) {
+            let url = "{{ route('sc-search-product-id', 'my_id') }}".replace("my_id", productId);
+            let branchId = $('#branch_id').val();
 
-                if (db_pid_array.some((id) => String(id) === String(ui.item.id))) {
-                    iziToast.warning({
-                        title: "{{ __('Product already added.') }}",
-                        position: "topRight",
-                    });
-                    return false;
-                }
+            $.get(url, { branch_id: branchId }, (data) => {
+                let isImei = data.product.imei == 1 || data.product.imei == '1';
+                let readonly = isImei ? 'readonly' : '';
+                let disabled = isImei ? 'disabled' : '';
 
-                $(this).val(ui.item.value);
-                let url = "{{ route('sc-search-product-id', 'my_id') }}".replace("my_id", ui.item.id);
-
-                $.get(url, (data) => {
-                    let isImei = data.product.imei == 1 || data.product.imei == '1';
-                    let readonly = isImei ? 'readonly' : '';
-                    let disabled = isImei ? 'disabled' : '';
-
-                    if (data.variations.length > 0) {
-                        data.variations.forEach((variation) => {
-                            count++;
-                            let index = `${data.product.id}_${variation.id}`;
-                            let quantity_data = '';
-
-                            if (data.product.unit.related_unit == null) {
-                                quantity_data = `
-                                    <input type="text" class="has_sub_unit" hidden value="false">
-                                    <div class="qty-stepper-box">
-                                        <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                        <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
-                                        <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${data.product.id}]">
-                                        <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
-                                    </div>
-                                    <span class="text-muted small ml-1">${data.product.unit.name}</span>`;
-                            } else {
-                                quantity_data = `
-                                    <input type="text" class="has_sub_unit" hidden value="true">
-                                    <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
-                                    <div class="qty-stepper-box">
-                                        <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                        <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
-                                        <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
-                                    </div>
-                                    <input type="number" value="0" class="form-control sub_qty ml-1" style="width: 60px; height: 34px; font-weight:700;" name="new_sub_qty[${index}]" data-related="${data.product.unit.related_value}" onkeydown="return event.keyCode !== 190" min="0">`;
-                            }
-
-                            let row = `
-                                <tr>
-                                    <td class="text-left font-weight-bold text-muted">${count}</td>
-                                    <td class="text-left">
-                                        <div class="product-cell-name">${data.product.name}</div>
-                                        <span class="product-cell-sku"><i class="feather icon-hash mr-1"></i>${data.product.barcode}</span>
-                                        <input type="hidden" value="${data.product.id}" name="new_product[${index}]" class="product">
-                                    </td>
-                                    @if (env('APP_IMEI') == 'yes')
-                                    <td class="text-center">
-                                        ${isImei ? `
-                                            <button type="button" class="btn btn-sm btn-outline-info font-weight-bold btn-enter-imei" data-id="${index}" style="border-radius: 6px;">
-                                                <i class="fa fa-barcode mr-1"></i> IMEIs (<span class="imei-count">0</span>)
-                                            </button>
-                                            <textarea name="new_imei[${index}]" class="imei-hidden-input d-none"></textarea>
-                                        ` : '<span class="text-muted">-</span>'}
-                                    </td>
-                                    @endif
-                                    @if (env('APP_SC') == 'yes')
-                                    <td class="text-center">
-                                        <span class="badge badge-light border font-weight-bold px-2 py-1">${variation.size || '-'}-${variation.color || '-'}</span>
-                                        <input type="hidden" value="${variation.id}" name="variation[${index}]">
-                                    </td>
-                                    @endif
-                                    @if (is_rack_enabled())
-                                    <td>
-                                        <select name="new_rack_ids[${index}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
-                                            ${buildPurchaseRackOptions(data.rack_ids || [])}
-                                        </select>
-                                    </td>
-                                    @endif
-                                    <td class="text-center">
-                                        <input type="number" step="any" value="${data.product.purchase_price}" class="form-control rate-input-box rate" name="new_rate[${index}]" required>
-                                    </td>
-                                    <td class="text-center">
-                                        <div class="d-flex align-items-center justify-content-center">
-                                            ${quantity_data}
-                                        </div>
-                                    </td>
-                                    @if (env('APP_WARRANTY') == 'yes')
-                                    <td class="text-center">
-                                        <span class="badge badge-info px-2 py-1 font-weight-bold">
-                                            ${(data.product.warranty_value || data.warranty_value) ? ((data.product.warranty_value || data.warranty_value) + ' ' + (data.product.warranty_unit || data.warranty_unit || 'M')) : '-'}
-                                        </span>
-                                        <input type="hidden" name="new_warranty_value[${index}]" value="${data.product.warranty_value || data.warranty_value || ''}">
-                                        <input type="hidden" name="new_warranty_unit[${index}]" value="${data.product.warranty_unit || data.warranty_unit || ''}">
-                                    </td>
-                                    @endif
-                                    <td class="text-right font-weight-bold text-dark">
-                                        <span class="sub_total">${parseFloat(data.product.purchase_price).toFixed(2)}</span>
-                                        <input type="hidden" name="new_subtotal_input[${index}]" class="subtotal_input" value="${parseFloat(data.product.purchase_price).toFixed(2)}">
-                                    </td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn-action-delete remove" title="{{ __('Remove') }}">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>`;
-                            $("#table_body").append(row);
-                        });
-                    } else {
+                if (data.variations && data.variations.length > 0) {
+                    data.variations.forEach((variation) => {
                         count++;
-                        let index = data.product.id;
+                        let index = `${data.product.id}_${variation.id}`;
                         let quantity_data = '';
 
-                        if (data.product.unit.related_unit == null) {
+                        if (!data.product.unit || data.product.unit.related_unit == null) {
+                            let uName = data.product.unit ? data.product.unit.name : 'Pcs';
+                            let relVal = data.product.unit ? data.product.unit.related_value : 1;
                             quantity_data = `
                                 <input type="text" class="has_sub_unit" hidden value="false">
                                 <div class="qty-stepper-box">
                                     <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                    <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
-                                    <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${index}]">
+                                    <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                    <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${data.product.id}]">
                                     <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
                                 </div>
-                                <span class="text-muted small ml-1">${data.product.unit.name}</span>`;
+                                <span class="text-muted small ml-1">${uName}</span>`;
                         } else {
                             quantity_data = `
                                 <input type="text" class="has_sub_unit" hidden value="true">
@@ -1127,7 +1082,7 @@
                                 <td class="text-left font-weight-bold text-muted">${count}</td>
                                 <td class="text-left">
                                     <div class="product-cell-name">${data.product.name}</div>
-                                    <span class="product-cell-sku"><i class="feather icon-hash mr-1"></i>${data.product.barcode}</span>
+                                    <span class="product-cell-sku"><i class="feather icon-hash mr-1"></i>${data.product.barcode || ''}</span>
                                     <input type="hidden" value="${data.product.id}" name="new_product[${index}]" class="product">
                                 </td>
                                 @if (env('APP_IMEI') == 'yes')
@@ -1141,7 +1096,10 @@
                                 </td>
                                 @endif
                                 @if (env('APP_SC') == 'yes')
-                                <td class="text-center"><span class="text-muted">-</span></td>
+                                <td class="text-center">
+                                    <span class="badge badge-light border font-weight-bold px-2 py-1">${variation.size || '-'}-${variation.color || '-'}</span>
+                                    <input type="hidden" value="${variation.id}" name="variation[${index}]">
+                                </td>
                                 @endif
                                 @if (is_rack_enabled())
                                 <td>
@@ -1178,25 +1136,192 @@
                                 </td>
                             </tr>`;
                         $("#table_body").append(row);
+                    });
+                } else {
+                    count++;
+                    let index = data.product.id;
+                    let quantity_data = '';
+
+                    if (!data.product.unit || data.product.unit.related_unit == null) {
+                        let uName = data.product.unit ? data.product.unit.name : 'Pcs';
+                        let relVal = data.product.unit ? data.product.unit.related_value : 1;
+                        quantity_data = `
+                            <input type="text" class="has_sub_unit" hidden value="false">
+                            <div class="qty-stepper-box">
+                                <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${index}]">
+                                <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                            </div>
+                            <span class="text-muted small ml-1">${uName}</span>`;
+                    } else {
+                        quantity_data = `
+                            <input type="text" class="has_sub_unit" hidden value="true">
+                            <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
+                            <div class="qty-stepper-box">
+                                <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                            </div>
+                            <input type="number" value="0" class="form-control sub_qty ml-1" style="width: 60px; height: 34px; font-weight:700;" name="new_sub_qty[${index}]" data-related="${data.product.unit.related_value}" onkeydown="return event.keyCode !== 190" min="0">`;
                     }
 
-                    $('.select2-rack').select2({ placeholder: "{{ __('Select Rack') }}", width: '100%' });
-                    db_pid_array.push(String(ui.item.id));
-                    updateEmptyState();
-                    updateGrandTotal();
-                });
+                    let row = `
+                        <tr>
+                            <td class="text-left font-weight-bold text-muted">${count}</td>
+                            <td class="text-left">
+                                <div class="product-cell-name">${data.product.name}</div>
+                                <span class="product-cell-sku"><i class="feather icon-hash mr-1"></i>${data.product.barcode || ''}</span>
+                                <input type="hidden" value="${data.product.id}" name="new_product[${index}]" class="product">
+                            </td>
+                            @if (env('APP_IMEI') == 'yes')
+                            <td class="text-center">
+                                ${isImei ? `
+                                    <button type="button" class="btn btn-sm btn-outline-info font-weight-bold btn-enter-imei" data-id="${index}" style="border-radius: 6px;">
+                                        <i class="fa fa-barcode mr-1"></i> IMEIs (<span class="imei-count">0</span>)
+                                    </button>
+                                    <textarea name="new_imei[${index}]" class="imei-hidden-input d-none"></textarea>
+                                ` : '<span class="text-muted">-</span>'}
+                            </td>
+                            @endif
+                            @if (env('APP_SC') == 'yes')
+                            <td class="text-center"><span class="text-muted">-</span></td>
+                            @endif
+                            @if (is_rack_enabled())
+                            <td>
+                                <select name="new_rack_ids[${index}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
+                                    ${buildPurchaseRackOptions(data.rack_ids || [])}
+                                </select>
+                            </td>
+                            @endif
+                            <td class="text-center">
+                                <input type="number" step="any" value="${data.product.purchase_price}" class="form-control rate-input-box rate" name="new_rate[${index}]" required>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    ${quantity_data}
+                                </div>
+                            </td>
+                            @if (env('APP_WARRANTY') == 'yes')
+                            <td class="text-center">
+                                <span class="badge badge-info px-2 py-1 font-weight-bold">
+                                    ${(data.product.warranty_value || data.warranty_value) ? ((data.product.warranty_value || data.warranty_value) + ' ' + (data.product.warranty_unit || data.warranty_unit || 'M')) : '-'}
+                                </span>
+                                <input type="hidden" name="new_warranty_value[${index}]" value="${data.product.warranty_value || data.warranty_value || ''}">
+                                <input type="hidden" name="new_warranty_unit[${index}]" value="${data.product.warranty_unit || data.warranty_unit || ''}">
+                            </td>
+                            @endif
+                            <td class="text-right font-weight-bold text-dark">
+                                <span class="sub_total">${parseFloat(data.product.purchase_price).toFixed(2)}</span>
+                                <input type="hidden" name="new_subtotal_input[${index}]" class="subtotal_input" value="${parseFloat(data.product.purchase_price).toFixed(2)}">
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn-action-delete remove" title="{{ __('Remove') }}">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+                    $("#table_body").append(row);
+                }
 
+                $('.select2-rack').select2({ placeholder: "{{ __('Select Rack') }}", width: '100%' });
+                db_pid_array.push(String(productId));
+                updateEmptyState();
+                updateGrandTotal();
+            });
+        }
+
+        // Live autocomplete search
+        var autoInstance = $("#product_search").autocomplete({
+            minLength: 1,
+            source: function(req, res) {
+                let barcode = req.term.trim();
+                let url = "{{ route('purchase.search') }}";
+                let branchId = $('#branch_id').val();
+                $.ajax({
+                    url: url,
+                    type: 'GET',
+                    dataType: 'json',
+                    data: { req: barcode, branch_id: branchId },
+                    success: function(data) {
+                        res($.map(data, function(item) {
+                            return {
+                                id: item.id,
+                                label: item.name,
+                                barcode: item.barcode || '',
+                                price: item.purchase_price,
+                                value: item.name
+                            };
+                        }));
+                    }
+                });
+            },
+            select: function(event, ui) {
+                if (db_pid_array.some((id) => String(id) === String(ui.item.id))) {
+                    iziToast.warning({
+                        title: "{{ __('Product already added.') }}",
+                        position: "topRight",
+                    });
+                    $(this).val("");
+                    return false;
+                }
+
+                addProductRow(ui.item.id);
                 $(this).val("");
                 return false;
-            },
-            response: function(event, ui) {
-                if (ui.content.length === 1) {
-                    ui.item = ui.content[0];
-                    $(this).data("ui-autocomplete")._trigger("select", "autocompleteselect", ui);
-                    $(this).autocomplete("close");
-                }
-            },
-            minLength: 0,
+            }
+        });
+
+        // Custom item renderer for rich dropdown presentation
+        if (autoInstance.data("ui-autocomplete")) {
+            autoInstance.data("ui-autocomplete")._renderItem = function(ul, item) {
+                return $("<li>")
+                    .append(`
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="product-search-item-title">${item.label}</div>
+                                <span class="product-search-item-badge"><i class="feather icon-hash mr-1"></i>${item.barcode || 'N/A'}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-weight-bold" style="color: #872c00; font-size: 13.5px;">{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }} ${parseFloat(item.price || 0).toFixed(2)}</span>
+                            </div>
+                        </div>
+                    `)
+                    .appendTo(ul);
+            };
+        }
+
+        // Handle Enter key for Barcode Scanner & quick add
+        $('#product_search').on('keydown', function(e) {
+            if (e.keyCode === 13) {
+                e.preventDefault();
+                let term = $(this).val().trim();
+                if (term === '') return;
+
+                let url = "{{ route('purchase.search') }}";
+                let branchId = $('#branch_id').val();
+                $.get(url, { req: term, branch_id: branchId }, function(data) {
+                    if (data && data.length > 0) {
+                        let matched = data[0];
+                        if (db_pid_array.some((id) => String(id) === String(matched.id))) {
+                            iziToast.warning({
+                                title: "{{ __('Product already added.') }}",
+                                position: "topRight",
+                            });
+                        } else {
+                            addProductRow(matched.id);
+                        }
+                        $('#product_search').val('');
+                        $('#product_search').autocomplete('close');
+                    } else {
+                        iziToast.error({
+                            title: "{{ __('No Product Found') }}",
+                            message: "{{ __('No product matches:') }} " + term,
+                            position: "topRight"
+                        });
+                    }
+                });
+            }
         });
 
         // Stepper Quantity Buttons
@@ -1496,6 +1621,17 @@
 
         // Form Submission validation
         $(document).on('submit', '#purchaseForm', function(e) {
+            if (!$("#supplier").val()) {
+                e.preventDefault();
+                iziToast.warning({
+                    title: "{{ __('Supplier Required') }}",
+                    message: "{{ __('Please select a supplier for this purchase.') }}",
+                    position: "topRight"
+                });
+                $("#supplier").select2('open');
+                return false;
+            }
+
             if ($("#table_body tr").length === 0) {
                 e.preventDefault();
                 iziToast.warning({
