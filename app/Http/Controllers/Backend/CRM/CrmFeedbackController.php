@@ -10,8 +10,11 @@ use Illuminate\Http\Request;
 
 class CrmFeedbackController extends Controller
 {
+    use \App\Traits\EnsuresCrmTables;
+
     public function index(Request $request)
     {
+        $this->ensureCrmTablesExist();
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', null);
         $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId != 1 ? $userBranchId : null);

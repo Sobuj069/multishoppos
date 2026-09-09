@@ -12,37 +12,45 @@ use Toastr;
 
 class CrmLeadController extends Controller
 {
+    use \App\Traits\EnsuresCrmTables;
+
     public function index(Request $request)
     {
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', null);
-        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId != 1 ? $userBranchId : null);
+        $this->ensureCrmTablesExist();
+        try {
+            $userBranchId = auth()->user()->branch_id ?? null;
+            $filterBranchId = session('branch_filter_id', null);
+            $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId != 1 ? $userBranchId : null);
 
-        $query = CrmLead::with('assignedUser', 'convertedCustomer')
-            ->when($branchId, fn($q) => $q->where('branch_id', $branchId));
+            $query = CrmLead::with('assignedUser', 'convertedCustomer')
+                ->when($branchId, fn($q) => $q->where('branch_id', $branchId));
 
-        if ($request->filled('status') && $request->status != 'all') {
-            $query->where('status', $request->status);
+            if ($request->filled('status') && $request->status != 'all') {
+                $query->where('status', $request->status);
+            }
+
+            if ($request->filled('source') && $request->source != 'all') {
+                $query->where('source', $request->source);
+            }
+
+            if ($request->filled('search')) {
+                $s = $request->search;
+                $query->where(function($q) use ($s) {
+                    $q->where('name', 'like', "%$s%")
+                      ->orWhere('phone', 'like', "%$s%")
+                      ->orWhere('email', 'like', "%$s%")
+                      ->orWhere('company', 'like', "%$s%");
+                });
+            }
+
+            $leads = (clone $query)->latest()->paginate(25)->appends($request->all());
+            $allLeads = (clone $query)->latest()->get();
+        } catch (\Throwable $e) {
+            $leads = new \Illuminate\Pagination\LengthAwarePaginator([], 0, 25);
+            $allLeads = collect();
         }
-
-        if ($request->filled('source') && $request->source != 'all') {
-            $query->where('source', $request->source);
-        }
-
-        if ($request->filled('search')) {
-            $s = $request->search;
-            $query->where(function($q) use ($s) {
-                $q->where('name', 'like', "%$s%")
-                  ->orWhere('phone', 'like', "%$s%")
-                  ->orWhere('email', 'like', "%$s%")
-                  ->orWhere('company', 'like', "%$s%");
-            });
-        }
-
-        $leads = (clone $query)->latest()->paginate(25)->appends($request->all());
 
         // For Kanban view
-        $allLeads = (clone $query)->latest()->get();
         $kanban = [
             'New'        => $allLeads->where('status', 'New'),
             'Contacted'  => $allLeads->where('status', 'Contacted'),
@@ -52,7 +60,11 @@ class CrmLeadController extends Controller
             'Lost'       => $allLeads->where('status', 'Lost'),
         ];
 
-        $users = User::all();
+        try {
+            $users = User::all();
+        } catch (\Throwable $e) {
+            $users = collect();
+        }
 
         return view('backend.pages.crm.leads.index', compact('leads', 'kanban', 'users'));
     }
