@@ -603,82 +603,126 @@ body.dark-theme .gen-save-bar {
 }
 
 /* =========================================================
-   ECOMDRIVE VISUAL TEMPLATE GALLERY STYLES
+   ULTRA-CLEAN VISUAL TEMPLATE GALLERY (LIGHT THEME)
    ========================================================= */
-.ecom-gallery-container {
-    background: #090e17;
-    border: 1px solid #1e293b;
+.gen-template-hub {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
     border-radius: 20px;
-    padding: 24px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    padding: 26px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
 }
-.ecom-gallery-header {
-    border-bottom: 1px solid #1e293b;
-    padding-bottom: 16px;
+.gen-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid #f1f5f9;
 }
-.ecom-sticker-card {
-    background: #111a28;
-    border: 2px solid #1e293b;
-    border-radius: 14px;
-    padding: 12px;
+.gen-section-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 3px;
+    letter-spacing: -0.2px;
+}
+.gen-section-subtitle {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 0;
+}
+.gen-active-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: #872c00;
+    background: #ffedd5;
+    border: 1px solid #fed7aa;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+}
+
+/* Template Card Item */
+.visual-tpl-card {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px;
     position: relative;
     cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     height: 100%;
 }
-.ecom-sticker-card:hover {
-    border-color: #3b82f6;
-    background: #162235;
+.visual-tpl-card:hover {
+    border-color: #872c00;
+    background: #ffffff;
     transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 10px 25px rgba(135, 44, 0, 0.08);
 }
-.ecom-sticker-card.is-active {
-    border-color: #3b82f6 !important;
-    background: #132238 !important;
-    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4), 0 12px 30px rgba(59, 130, 246, 0.25) !important;
+.visual-tpl-card.is-active {
+    border-color: #872c00 !important;
+    background: #fffaf5 !important;
+    box-shadow: 0 0 0 2px rgba(135, 44, 0, 0.25), 0 10px 25px rgba(135, 44, 0, 0.12) !important;
 }
-.ecom-active-ribbon {
+.visual-active-ribbon {
     display: none;
     position: absolute;
     top: -10px;
     right: 12px;
-    background: #2563eb;
+    background: linear-gradient(135deg, #9e3602 0%, #872c00 100%);
     color: #ffffff;
     font-size: 10px;
     font-weight: 800;
     padding: 3px 10px;
     border-radius: 20px;
     letter-spacing: 0.5px;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    box-shadow: 0 4px 12px rgba(135, 44, 0, 0.35);
     z-index: 10;
 }
-.ecom-sticker-card.is-active .ecom-active-ribbon {
+.visual-tpl-card.is-active .visual-active-ribbon {
     display: inline-flex;
     align-items: center;
     gap: 4px;
 }
-.sticker-paper {
+
+/* Paper Preview Sheet */
+.tpl-paper {
     background: #ffffff;
-    color: #000000;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
     border-radius: 8px;
     padding: 10px;
-    min-height: 285px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    min-height: 280px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     font-size: 9px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     user-select: none;
+    overflow: hidden;
 }
+.tpl-paper-dark {
+    background: #ffffff;
+    border-color: #0f172a;
+}
+
+/* Sticker Elements */
 .st-banner {
-    background: #000000;
+    background: #0f172a;
     color: #ffffff;
     font-weight: 900;
-    font-size: 12px;
+    font-size: 11.5px;
     font-style: italic;
     padding: 3px 6px;
     text-align: center;
@@ -687,19 +731,21 @@ body.dark-theme .gen-save-bar {
 }
 .st-id {
     font-weight: 800;
-    font-size: 11px;
+    font-size: 10.5px;
     text-align: center;
     margin: 4px 0 2px 0;
+    color: #0f172a;
 }
 .st-cust {
     text-align: center;
-    font-size: 9.5px;
+    font-size: 9px;
     line-height: 1.25;
+    color: #334155;
 }
 .st-cod {
-    background: #000000;
+    background: #0f172a;
     color: #ffffff;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 900;
     text-align: center;
     padding: 3px;
@@ -712,24 +758,25 @@ body.dark-theme .gen-save-bar {
     text-align: center;
     line-height: 1.2;
     margin-bottom: 2px;
+    color: #1e293b;
 }
 .st-note {
     font-size: 7.5px;
-    color: #444;
+    color: #64748b;
     text-align: center;
     font-style: italic;
 }
 .st-barcode-wrap {
     margin-top: auto;
     padding-top: 3px;
-    border-top: 1px dashed #888;
+    border-top: 1px dashed #cbd5e1;
     text-align: center;
 }
 .st-bars-sm {
-    height: 20px;
+    height: 18px;
     width: 80%;
     margin: 0 auto;
-    background: repeating-linear-gradient(90deg, #000 0px, #000 2px, transparent 2px, transparent 4px, #000 4px, #000 7px, transparent 7px, transparent 9px);
+    background: repeating-linear-gradient(90deg, #0f172a 0px, #0f172a 2px, transparent 2px, transparent 4px, #0f172a 4px, #0f172a 7px, transparent 7px, transparent 9px);
 }
 .st-code-txt {
     font-size: 8px;
@@ -737,9 +784,10 @@ body.dark-theme .gen-save-bar {
     font-weight: bold;
     letter-spacing: 1px;
     margin-top: 1px;
+    color: #0f172a;
 }
 .st-logo-badge {
-    background: #000;
+    background: #0f172a;
     color: #fff;
     font-size: 7.5px;
     font-weight: bold;
@@ -754,26 +802,32 @@ body.dark-theme .gen-save-bar {
     margin: 3px 0;
 }
 .table-micro th, .table-micro td {
-    border: 1px solid #ccc;
+    border: 1px solid #cbd5e1;
     padding: 1.5px 3px;
     text-align: left;
 }
 .table-micro th {
-    background: #f1f1f1;
+    background: #f1f5f9;
     font-weight: bold;
+    color: #0f172a;
 }
-.ecom-card-meta {
-    margin-top: 10px;
+
+/* Card Meta Below Paper */
+.tpl-card-meta {
+    margin-top: 12px;
 }
-.ecom-card-title {
+.tpl-card-title {
     font-size: 13.5px;
     font-weight: 800;
-    color: #f8fafc;
+    color: #0f172a;
     margin-bottom: 2px;
 }
-.ecom-card-desc {
+.visual-tpl-card.is-active .tpl-card-title {
+    color: #872c00;
+}
+.tpl-card-desc {
     font-size: 11px;
-    color: #94a3b8;
+    color: #64748b;
     line-height: 1.35;
     margin-bottom: 10px;
     height: 30px;
@@ -783,11 +837,11 @@ body.dark-theme .gen-save-bar {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
 }
-.ecom-btn-customize {
+.tpl-btn-action {
     width: 100%;
-    background: #1e293b;
-    border: 1px solid #334155;
-    color: #cbd5e1;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
     font-size: 11.5px;
     font-weight: 700;
     padding: 6px 12px;
@@ -799,11 +853,11 @@ body.dark-theme .gen-save-bar {
     justify-content: center;
     gap: 6px;
 }
-.ecom-btn-customize:hover {
-    background: #2563eb;
-    border-color: #2563eb;
+.tpl-btn-action:hover {
+    background: #872c00;
+    border-color: #872c00;
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 4px 12px rgba(135, 44, 0, 0.25);
 }
 
 /* Toast Floating Notification */
@@ -816,7 +870,7 @@ body.dark-theme .gen-save-bar {
     color: #ffffff;
     padding: 12px 20px;
     border-radius: 14px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     z-index: 9999;
     display: flex;
     align-items: center;
@@ -830,8 +884,7 @@ body.dark-theme .gen-save-bar {
 .template-save-toast.show {
     transform: translateY(0);
     opacity: 1;
-}
-</style>
+}</style>
 @endpush
 
 @section('content')
@@ -1005,25 +1058,247 @@ body.dark-theme .gen-save-bar {
             </div>
         </div>
 
-                <!-- TAB 2: INVOICE, STICKER & BARCODE TEMPLATES (ECOMDRIVE GALLERY) -->
+                        <!-- TAB 2: INVOICE, STICKER & BARCODE TEMPLATES (VISUAL GALLERY HUB) -->
         <div id="settingTab-templates" class="setting-tab-section d-none">
             
-            <!-- SECTION 1: COURIER STICKER & DISPATCH LABEL TEMPLATES (ECOMDRIVE VISUAL GALLERY) -->
-            <div class="ecom-gallery-container mb-4">
-                <div class="ecom-gallery-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <!-- ========================================== -->
+            <!-- 1. SALES INVOICE PRINT TEMPLATES GALLERY   -->
+            <!-- ========================================== -->
+            <div class="gen-template-hub mb-4">
+                <div class="gen-section-header">
                     <div>
-                        <h5 class="font-weight-bold text-white mb-1 d-flex align-items-center gap-2" style="font-size: 1.15rem;">
-                            <i class="feather icon-grid text-primary"></i> {{ __('Courier Sticker & Shipping Label Templates') }}
+                        <h5 class="gen-section-title">
+                            <i class="feather icon-file-text text-[#872c00]"></i>
+                            {{ __('1. Sales Invoice Print Templates (POS & Corporate)') }}
                         </h5>
-                        <p class="text-white-50 small mb-0 font-italic">
-                            <i class="feather icon-check-circle text-success mr-1"></i>{{ __('Tap a style to select. Saves instantly.') }}
+                        <p class="gen-section-subtitle">
+                            <i class="feather icon-check-circle text-success mr-1"></i>{{ __('Tap any template to select. Saves instantly & updates POS / Sales print engine.') }}
                         </p>
                     </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge badge-primary px-3 py-1.5 font-weight-bold" id="activeTemplateBadge" style="border-radius: 8px; font-size: 11.5px;">
-                            Active: {{ strtoupper(str_replace('_', ' ', get_setting('shipping_label_design', 'sticker_7'))) }}
-                        </span>
+                    <span class="gen-active-badge" id="activeInvoiceBadge">
+                        Active: {{ strtoupper(get_setting('inv_design', 'pos')) }}
+                    </span>
+                </div>
+
+                <input type="hidden" name="types[]" value="inv_design">
+                <input type="hidden" name="inv_design" id="input_inv_design" value="{{ get_setting('inv_design', 'pos') }}">
+
+                <!-- 5 Invoice Templates Grid -->
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-5 g-3" id="invoiceGalleryGrid">
+                    
+                    <!-- INVOICE 1: POS Thermal Receipt (80mm / 58mm) -->
+                    <div class="col">
+                        <div class="visual-tpl-card {{ get_setting('inv_design', 'pos') == 'pos' ? 'is-active' : '' }}" onclick="selectInvoiceTemplate('pos', 'POS Thermal')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper text-center">
+                                <div class="st-logo-badge mb-1">LOGO</div>
+                                <div style="font-weight:900; font-size:10px;">{{ get_setting('com_name') ?: 'SM Cloud POS' }}</div>
+                                <div style="font-size:7px; color:#555;">{{ get_setting('com_phone') ?: '01700000000' }}</div>
+                                <div style="font-size:7px; border-bottom:1px dashed #000; padding-bottom:2px; margin:2px 0;">
+                                    <strong>INV-10045</strong> | {{ date('d/m/Y') }}
+                                </div>
+                                <div style="font-size:7px; text-align:left; margin-bottom:2px;">
+                                    Cust: <strong>Walk-in Customer</strong>
+                                </div>
+                                <table class="table-micro mb-1">
+                                    <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Cotton Panjabi</td><td>1</td><td>1850</td><td>1850</td></tr>
+                                        <tr><td>Leather Wallet</td><td>2</td><td>650</td><td>1300</td></tr>
+                                    </tbody>
+                                </table>
+                                <div style="font-size:7.5px; text-align:right; border-top:1px solid #000; padding-top:1px;">
+                                    <div>Sub Total: 3,150.00</div>
+                                    <div>Discount: -150.00</div>
+                                    <div style="font-weight:bold; font-size:9px;">TOTAL: 2,580.00</div>
+                                    <div style="font-weight:bold;">Paid: 2,580.00</div>
+                                </div>
+                                <div class="st-bars-sm mt-auto" style="height:14px;"></div>
+                                <div style="font-size:6.5px; margin-top:1px;">*** THANK YOU ***</div>
+                            </div>
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">{{ __('POS Thermal Roll') }}</div>
+                                <div class="tpl-card-desc" title="80mm / 58mm POS receipt with store header, barcode, QR code, and itemized lines.">80mm / 58mm POS receipt with store header, barcode & QR.</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); window.open('{{ route('setting.index') }}#templates', '_self');">
+                                    <i class="feather icon-check"></i> {{ __('Select POS') }}
+                                </button>
+                            </div>
+                        </div>
                     </div>
+
+                    <!-- INVOICE 2: Standard A4 Commercial -->
+                    <div class="col">
+                        <div class="visual-tpl-card {{ get_setting('inv_design') == 'a4' ? 'is-active' : '' }}" onclick="selectInvoiceTemplate('a4', 'Standard A4')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
+                                <div class="d-flex justify-content-between align-items-start border-bottom pb-1">
+                                    <div>
+                                        <div style="font-weight:900; font-size:9px; color:#872c00;">{{ get_setting('com_name') ?: 'SM Cloud POS' }}</div>
+                                        <div style="font-size:6.5px; color:#555;">Commercial Sales Memo</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div style="font-weight:900; font-size:9px;">INVOICE</div>
+                                        <div style="font-size:6.5px;">#INV-10045</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between my-1" style="font-size:7px; background:#f8fafc; padding:2px; border-radius:3px;">
+                                    <div><strong>Bill To:</strong> Md. Tanvir<br>Uttara, Dhaka</div>
+                                    <div class="text-right"><strong>Date:</strong> 17/05/26<br><strong>Due:</strong> 0.00</div>
+                                </div>
+                                <table class="table-micro">
+                                    <thead style="background:#f1f5f9;"><tr><th>#</th><th>Description</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>1</td><td>Cotton Panjabi</td><td>1</td><td>1850</td><td>1850</td></tr>
+                                        <tr><td>2</td><td>Leather Wallet</td><td>2</td><td>650</td><td>1300</td></tr>
+                                    </tbody>
+                                </table>
+                                <div class="d-flex justify-content-between mt-auto pt-1" style="border-top:1px solid #cbd5e1; font-size:7px;">
+                                    <div><span style="border-top:1px solid #999; font-size:6px;">Authorized Sign</span></div>
+                                    <div class="text-right font-weight-bold" style="font-size:8px;">Total: 2,580.00</div>
+                                </div>
+                            </div>
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">{{ __('Standard A4 Full Page') }}</div>
+                                <div class="tpl-card-desc" title="Full commercial layout with letterhead, bill-to/ship-to, terms & signature blocks.">Full commercial layout with letterhead & signatures.</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); selectInvoiceTemplate('a4', 'Standard A4');">
+                                    <i class="feather icon-check"></i> {{ __('Select A4') }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INVOICE 3: Compact A5 Eco Slip -->
+                    <div class="col">
+                        <div class="visual-tpl-card {{ get_setting('inv_design') == 'a5' ? 'is-active' : '' }}" onclick="selectInvoiceTemplate('a5', 'Compact A5')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
+                                    <strong style="font-size:9px;">{{ get_setting('com_name') ?: 'SM Cloud POS' }}</strong>
+                                    <span class="badge badge-secondary" style="font-size:6px;">A5 ECO MEMO</span>
+                                </div>
+                                <div class="d-flex justify-content-between my-1" style="font-size:7px;">
+                                    <div>Inv: <strong>INV-10045</strong></div>
+                                    <div>Date: {{ date('d/m/Y') }}</div>
+                                </div>
+                                <div style="font-size:7px; margin-bottom:2px;">
+                                    Customer: <strong>Md. Tanvir Rahman</strong> (01712345678)
+                                </div>
+                                <table class="table-micro">
+                                    <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Premium Cotton Panjabi</td><td>1</td><td>1850</td><td>1850</td></tr>
+                                        <tr><td>Leather Wallet</td><td>2</td><td>650</td><td>1300</td></tr>
+                                    </tbody>
+                                </table>
+                                <div class="d-flex justify-content-between mt-auto pt-1 font-weight-bold" style="border-top:1px solid #000; font-size:8px;">
+                                    <span>NET PAYABLE:</span>
+                                    <span>2,580.00</span>
+                                </div>
+                            </div>
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">{{ __('Compact A5 Eco Slip') }}</div>
+                                <div class="tpl-card-desc" title="Paper-saving 2-in-1 memo slip format designed for modern showrooms and boutiques.">Paper-saving 2-in-1 memo slip for retail boutiques.</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); selectInvoiceTemplate('a5', 'Compact A5');">
+                                    <i class="feather icon-check"></i> {{ __('Select A5') }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INVOICE 4: Modern Executive A4 -->
+                    <div class="col">
+                        <div class="visual-tpl-card {{ get_setting('inv_design') == 'modern' ? 'is-active' : '' }}" onclick="selectInvoiceTemplate('modern', 'Modern Executive')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
+                                <div class="p-1.5 mb-1 rounded text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #872c00, #334155); font-size:7.5px;">
+                                    <div>
+                                        <div style="font-weight:900; font-size:8.5px;">{{ get_setting('com_name') ?: 'SM Cloud POS' }}</div>
+                                        <div style="font-size:6px; opacity:0.8;">Executive Invoice</div>
+                                    </div>
+                                    <span class="badge badge-success px-1 py-0.5" style="font-size:6px;">PAID</span>
+                                </div>
+                                <div class="d-flex justify-content-between my-1" style="font-size:7px;">
+                                    <div><strong>Invoice #:</strong> INV-10045<br><strong>Client:</strong> Md. Tanvir</div>
+                                    <div class="text-right"><strong>Date:</strong> 17/05/2026<br><strong>QR Verify:</strong> Yes</div>
+                                </div>
+                                <table class="table-micro">
+                                    <thead style="background:#872c00; color:#fff;"><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>Premium Panjabi</td><td>1</td><td>1850</td><td>1850</td></tr>
+                                        <tr><td>Leather Wallet</td><td>2</td><td>650</td><td>1300</td></tr>
+                                    </tbody>
+                                </table>
+                                <div class="d-flex justify-content-between align-items-center mt-auto pt-1" style="background:#f8fafc; padding:3px; border-radius:4px; font-size:7.5px;">
+                                    <div style="font-size:6px; color:#555;">Scan QR to verify authenticity</div>
+                                    <div class="font-weight-bold" style="color:#872c00; font-size:8.5px;">Total: ৳2,580.00</div>
+                                </div>
+                            </div>
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">{{ __('Modern Executive A4') }}</div>
+                                <div class="tpl-card-desc" title="Premium dark hero header, badge status indicator, itemized VAT, and digital QR verification.">Premium dark hero banner, status badge & QR check.</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); selectInvoiceTemplate('modern', 'Modern Executive');">
+                                    <i class="feather icon-check"></i> {{ __('Select Modern') }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INVOICE 5: E-Commerce Packing Slip -->
+                    <div class="col">
+                        <div class="visual-tpl-card {{ get_setting('inv_design') == 'packing' ? 'is-active' : '' }}" onclick="selectInvoiceTemplate('packing', 'Packing Slip')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
+                                    <strong style="font-size:8.5px;">PACKING SLIP</strong>
+                                    <span class="badge badge-dark" style="font-size:6px;">DISPATCH QA</span>
+                                </div>
+                                <div class="my-1" style="font-size:7px; background:#fff7ed; padding:2px; border:1px solid #fed7aa; border-radius:2px;">
+                                    <strong>Courier:</strong> Steadfast (SF123456789BD)<br>
+                                    <strong>Deliver To:</strong> Md. Tanvir (01712345678)
+                                </div>
+                                <table class="table-micro">
+                                    <thead style="background:#0f172a; color:#fff;"><tr><th>Chk</th><th>SKU / Product</th><th>Qty</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>[✓]</td><td>Cotton Panjabi - L</td><td>1</td></tr>
+                                        <tr><td>[✓]</td><td>Leather Wallet - Brn</td><td>2</td></tr>
+                                    </tbody>
+                                </table>
+                                <div class="mt-auto pt-1" style="font-size:6.5px; border-top:1px dashed #999;">
+                                    <div>QA Checked By: ________________</div>
+                                    <div class="font-weight-bold mt-0.5">Collect COD: ৳2,580.00</div>
+                                </div>
+                            </div>
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">{{ __('Packing Slip Manifest') }}</div>
+                                <div class="tpl-card-desc" title="Warehouse dispatch sheet with item verification checklist, courier consignment, and QA checks.">Warehouse packaging sheet with item checklist & QA.</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); selectInvoiceTemplate('packing', 'Packing Slip');">
+                                    <i class="feather icon-check"></i> {{ __('Select Packing') }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+
+            <!-- ======================================================== -->
+            <!-- 2. COURIER SHIPPING STICKER & PARCEL LABELS (ECOMDRIVE)  -->
+            <!-- ======================================================== -->
+            <div class="gen-template-hub mb-4">
+                <div class="gen-section-header">
+                    <div>
+                        <h5 class="gen-section-title">
+                            <i class="feather icon-package text-[#872c00]"></i>
+                            {{ __('2. Courier Sticker & Shipping Label Templates (EcomDrive Gallery)') }}
+                        </h5>
+                        <p class="gen-section-subtitle">
+                            <i class="feather icon-check-circle text-success mr-1"></i>{{ __('Tap any sticker style to select. Saves instantly & updates Courier Hub labels.') }}
+                        </p>
+                    </div>
+                    <span class="gen-active-badge" id="activeStickerBadge">
+                        Active: {{ strtoupper(str_replace('_', ' ', get_setting('shipping_label_design', 'sticker_7'))) }}
+                    </span>
                 </div>
 
                 <input type="hidden" name="types[]" value="shipping_label_design">
@@ -1034,10 +1309,9 @@ body.dark-theme .gen-save-bar {
                     
                     <!-- CARD 1: Sticker 1 (2x3 in COD Banner) -->
                     <div class="col">
-                        <div class="ecom-sticker-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_1' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_1', 'Sticker 1')">
-                            <div class="ecom-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
-                            <!-- Realistic Sticker Paper Preview -->
-                            <div class="sticker-paper">
+                        <div class="visual-tpl-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_1' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_1', 'Sticker 1')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
                                 <div class="st-banner">{{ get_setting('com_name') ?: 'EcomDrive Demo Store' }}</div>
                                 <div class="st-id">ID - SF123456789BD</div>
                                 <div class="st-cust">
@@ -1052,11 +1326,10 @@ body.dark-theme .gen-save-bar {
                                     <div class="st-code-txt">INV-10045</div>
                                 </div>
                             </div>
-                            <!-- Card Meta -->
-                            <div class="ecom-card-meta">
-                                <div class="ecom-card-title">Sticker 1</div>
-                                <div class="ecom-card-desc" title="2 × 3 in — store-name banner, COD badge, product list, invoice barcode">2 × 3 in — store-name banner, COD badge, product list, invoi...</div>
-                                <button type="button" class="ecom-btn-customize" onclick="event.stopPropagation(); openCustomizeModal('sticker_1', 'Sticker 1');">
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">Sticker 1</div>
+                                <div class="tpl-card-desc" title="2 × 3 in — store-name banner, COD badge, product list, invoice barcode">2 × 3 in — store-name banner, COD badge, product list...</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); openCustomizeModal('sticker_1', 'Sticker 1');">
                                     <i class="feather icon-edit-2"></i> {{ __('Customize') }}
                                 </button>
                             </div>
@@ -1065,12 +1338,12 @@ body.dark-theme .gen-save-bar {
 
                     <!-- CARD 2: Sticker 2 (3x4 in Ruled Table) -->
                     <div class="col">
-                        <div class="ecom-sticker-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_2' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_2', 'Sticker 2')">
-                            <div class="ecom-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
-                            <div class="sticker-paper">
+                        <div class="visual-tpl-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_2' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_2', 'Sticker 2')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
                                 <div class="d-flex justify-content-between align-items-center border-bottom pb-1" style="font-size: 8.5px;">
                                     <strong style="font-size: 9.5px;">{{ get_setting('com_name') ?: 'EcomDrive Demo Store' }}</strong>
-                                    <span style="font-size: 7px; color: #555;">Help Line: {{ get_setting('com_phone') ?: '01700000000' }}</span>
+                                    <span style="font-size: 7px; color: #555;">Help: {{ get_setting('com_phone') ?: '01700000000' }}</span>
                                 </div>
                                 <div class="d-flex justify-content-between my-1" style="font-size: 7.5px; border-bottom: 1px dashed #ccc; padding-bottom: 2px;">
                                     <div>
@@ -1099,10 +1372,10 @@ body.dark-theme .gen-save-bar {
                                 </div>
                                 <div class="st-bars-sm mt-1" style="height: 14px;"></div>
                             </div>
-                            <div class="ecom-card-meta">
-                                <div class="ecom-card-title">Sticker 2</div>
-                                <div class="ecom-card-desc" title="3 × 4 in — full address block, ruled product table and totals">3 × 4 in — full address block, ruled product table and totals</div>
-                                <button type="button" class="ecom-btn-customize" onclick="event.stopPropagation(); openCustomizeModal('sticker_2', 'Sticker 2');">
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">Sticker 2</div>
+                                <div class="tpl-card-desc" title="3 × 4 in — full address block, ruled product table and totals">3 × 4 in — full address block, ruled product table and totals</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); openCustomizeModal('sticker_2', 'Sticker 2');">
                                     <i class="feather icon-edit-2"></i> {{ __('Customize') }}
                                 </button>
                             </div>
@@ -1111,9 +1384,9 @@ body.dark-theme .gen-save-bar {
 
                     <!-- CARD 3: Pos Sticker (80mm Thermal Receipt) -->
                     <div class="col">
-                        <div class="ecom-sticker-card {{ get_setting('shipping_label_design', 'sticker_7') == 'pos_sticker' ? 'is-active' : '' }}" onclick="selectStickerTemplate('pos_sticker', 'Pos Sticker')">
-                            <div class="ecom-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
-                            <div class="sticker-paper text-center font-mono">
+                        <div class="visual-tpl-card {{ get_setting('shipping_label_design', 'sticker_7') == 'pos_sticker' ? 'is-active' : '' }}" onclick="selectStickerTemplate('pos_sticker', 'Pos Sticker')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper text-center">
                                 <div class="st-logo-badge">LOGO</div>
                                 <div class="font-weight-bold" style="font-size: 9px;">POS Machine Bill</div>
                                 <div class="d-flex justify-content-between text-left my-1" style="font-size: 7px; border-bottom: 1px solid #000; padding-bottom: 2px;">
@@ -1121,7 +1394,7 @@ body.dark-theme .gen-save-bar {
                                     <div class="text-right"><strong>ORDER:</strong> INV-10045<br><strong>DATE:</strong> 17/05/26</div>
                                 </div>
                                 <table class="table-micro mb-1">
-                                    <thead style="background:#000; color:#fff;"><tr><th>DESC</th><th>PRICE</th><th>QTY</th><th>TOTAL</th></tr></thead>
+                                    <thead style="background:#0f172a; color:#fff;"><tr><th>DESC</th><th>PRICE</th><th>QTY</th><th>TOTAL</th></tr></thead>
                                     <tbody>
                                         <tr><td>Cotton Panjabi</td><td>1850</td><td>1</td><td>1850</td></tr>
                                         <tr><td>Leather Wallet</td><td>650</td><td>2</td><td>1300</td></tr>
@@ -1138,10 +1411,10 @@ body.dark-theme .gen-save-bar {
                                 <div class="st-bars-sm mt-auto" style="height: 18px;"></div>
                                 <div style="font-size: 7px; font-family: monospace; font-weight: bold;">INV-10045</div>
                             </div>
-                            <div class="ecom-card-meta">
-                                <div class="ecom-card-title">Pos Sticker</div>
-                                <div class="ecom-card-desc" title="80mm POS receipt — issued-to block, ruled items, black total block">80mm POS receipt — issued-to block, ruled items, black tot...</div>
-                                <button type="button" class="ecom-btn-customize" onclick="event.stopPropagation(); openCustomizeModal('pos_sticker', 'Pos Sticker');">
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">Pos Sticker</div>
+                                <div class="tpl-card-desc" title="80mm POS receipt — issued-to block, ruled items, black total block">80mm POS receipt — issued-to block, ruled items, black total...</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); openCustomizeModal('pos_sticker', 'Pos Sticker');">
                                     <i class="feather icon-edit-2"></i> {{ __('Customize') }}
                                 </button>
                             </div>
@@ -1150,9 +1423,9 @@ body.dark-theme .gen-save-bar {
 
                     <!-- CARD 4: Sticker 4 (3x4 in Parcel ID Band & Striped Table) -->
                     <div class="col">
-                        <div class="ecom-sticker-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_4' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_4', 'Sticker 4')">
-                            <div class="ecom-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
-                            <div class="sticker-paper">
+                        <div class="visual-tpl-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_4' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_4', 'Sticker 4')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
                                 <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
                                     <div class="st-logo-badge">LOGO</div>
                                     <div class="text-right" style="font-size: 7.5px;">
@@ -1169,7 +1442,7 @@ body.dark-theme .gen-save-bar {
                                     📞 01712345678 | 📍 Sector 10, Uttara
                                 </div>
                                 <table class="table-micro">
-                                    <thead style="background:#000; color:#fff;"><tr><th>Product</th><th>Qty</th><th>Price</th></tr></thead>
+                                    <thead style="background:#0f172a; color:#fff;"><tr><th>Product</th><th>Qty</th><th>Price</th></tr></thead>
                                     <tbody>
                                         <tr><td>Premium Cotton Panjabi</td><td>1</td><td>1850</td></tr>
                                         <tr><td>Leather Wallet</td><td>2</td><td>650</td></tr>
@@ -1179,10 +1452,10 @@ body.dark-theme .gen-save-bar {
                                 <div style="font-size: 6.5px; background: #eee; padding: 1px 3px; margin-top: 2px;">Order Note: Gift wrap the first item.</div>
                                 <div class="st-bars-sm mt-auto" style="height: 14px;"></div>
                             </div>
-                            <div class="ecom-card-meta">
-                                <div class="ecom-card-title">Sticker 4</div>
-                                <div class="ecom-card-desc" title="3 × 4 in — parcel-id band and barcode, striped product table">3 × 4 in — parcel-id band and barcode, striped product table...</div>
-                                <button type="button" class="ecom-btn-customize" onclick="event.stopPropagation(); openCustomizeModal('sticker_4', 'Sticker 4');">
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">Sticker 4</div>
+                                <div class="tpl-card-desc" title="3 × 4 in — parcel-id band and barcode, striped product table">3 × 4 in — parcel-id band and barcode, striped product table...</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); openCustomizeModal('sticker_4', 'Sticker 4');">
                                     <i class="feather icon-edit-2"></i> {{ __('Customize') }}
                                 </button>
                             </div>
@@ -1191,9 +1464,9 @@ body.dark-theme .gen-save-bar {
 
                     <!-- CARD 5: Sticker 5 (3x3 in Compact Hotline) -->
                     <div class="col">
-                        <div class="ecom-sticker-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_5' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_5', 'Sticker 5')">
-                            <div class="ecom-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
-                            <div class="sticker-paper">
+                        <div class="visual-tpl-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_5' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_5', 'Sticker 5')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
                                 <div class="d-flex justify-content-between align-items-center border-bottom pb-1" style="font-size: 8px;">
                                     <strong>{{ get_setting('com_name') ?: 'EcomDrive Demo Store' }}</strong>
                                     <span style="font-size: 6.5px;">Help: {{ get_setting('com_phone') ?: '01700000000' }}</span>
@@ -1216,10 +1489,10 @@ body.dark-theme .gen-save-bar {
                                 </div>
                                 <div class="st-bars-sm mt-auto" style="height: 14px;"></div>
                             </div>
-                            <div class="ecom-card-meta">
-                                <div class="ecom-card-title">Sticker 5</div>
-                                <div class="ecom-card-desc" title="3 × 3 in — store header with helpline, compact delivery row">3 × 3 in — store header with helpline, compact delivery row</div>
-                                <button type="button" class="ecom-btn-customize" onclick="event.stopPropagation(); openCustomizeModal('sticker_5', 'Sticker 5');">
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">Sticker 5</div>
+                                <div class="tpl-card-desc" title="3 × 3 in — store header with helpline, compact delivery row">3 × 3 in — store header with helpline, compact delivery row</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); openCustomizeModal('sticker_5', 'Sticker 5');">
                                     <i class="feather icon-edit-2"></i> {{ __('Customize') }}
                                 </button>
                             </div>
@@ -1228,9 +1501,9 @@ body.dark-theme .gen-save-bar {
 
                     <!-- CARD 6: Sticker 6 (4x4 in Dual Barcode & Address Pill) -->
                     <div class="col">
-                        <div class="ecom-sticker-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_6' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_6', 'Sticker 6')">
-                            <div class="ecom-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
-                            <div class="sticker-paper">
+                        <div class="visual-tpl-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_6' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_6', 'Sticker 6')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
                                 <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
                                     <div class="st-logo-badge">LOGO</div>
                                     <div class="text-right" style="font-size: 7px;">
@@ -1255,10 +1528,10 @@ body.dark-theme .gen-save-bar {
                                 </div>
                                 <div class="st-bars-sm mt-auto" style="height: 14px;"></div>
                             </div>
-                            <div class="ecom-card-meta">
-                                <div class="ecom-card-title">Sticker 6</div>
-                                <div class="ecom-card-desc" title="4 × 4 in — dual barcode & customer address pill layout">4 × 4 in — dual barcode & customer address pill layout</div>
-                                <button type="button" class="ecom-btn-customize" onclick="event.stopPropagation(); openCustomizeModal('sticker_6', 'Sticker 6');">
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">Sticker 6</div>
+                                <div class="tpl-card-desc" title="4 × 4 in — dual barcode & customer address pill layout">4 × 4 in — dual barcode & customer address pill layout</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); openCustomizeModal('sticker_6', 'Sticker 6');">
                                     <i class="feather icon-edit-2"></i> {{ __('Customize') }}
                                 </button>
                             </div>
@@ -1267,11 +1540,11 @@ body.dark-theme .gen-save-bar {
 
                     <!-- CARD 7: Sticker 7 (4x4 in Wide Dispatch with Prominent Barcode - Default) -->
                     <div class="col">
-                        <div class="ecom-sticker-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_7' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_7', 'Sticker 7')">
-                            <div class="ecom-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
-                            <div class="sticker-paper">
+                        <div class="visual-tpl-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_7' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_7', 'Sticker 7')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
                                 <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
-                                    <div class="st-logo-badge" style="background:#000; color:#fff; font-weight:900; padding:2px 8px; font-size:8px;">LOGO</div>
+                                    <div class="st-logo-badge" style="background:#0f172a; color:#fff; font-weight:900; padding:2px 8px; font-size:8px;">LOGO</div>
                                     <div class="text-right" style="font-size: 7px; font-weight:bold;">
                                         Date: 17/05/2026<br>IV No: INV-10045
                                     </div>
@@ -1290,7 +1563,7 @@ body.dark-theme .gen-save-bar {
                                     </div>
                                 </div>
                                 <table class="table-micro">
-                                    <thead style="background:#000; color:#fff;"><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+                                    <thead style="background:#0f172a; color:#fff;"><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
                                     <tbody>
                                         <tr><td>PNJ-NVY-L - Pr...</td><td>1</td><td>1850</td><td>1850</td></tr>
                                         <tr><td>WLT-BRN-01 - L...</td><td>2</td><td>650</td><td>1300</td></tr>
@@ -1301,10 +1574,10 @@ body.dark-theme .gen-save-bar {
                                     <span>2,580.00</span>
                                 </div>
                             </div>
-                            <div class="ecom-card-meta">
-                                <div class="ecom-card-title">Sticker 7</div>
-                                <div class="ecom-card-desc" title="4 × 4 in — wide dispatch label with prominent courier barcode">4 × 4 in — wide dispatch label with prominent courier barcode</div>
-                                <button type="button" class="ecom-btn-customize" onclick="event.stopPropagation(); openCustomizeModal('sticker_7', 'Sticker 7');">
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">Sticker 7</div>
+                                <div class="tpl-card-desc" title="4 × 4 in — wide dispatch label with prominent courier barcode">4 × 4 in — wide dispatch label with prominent courier barcode</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); openCustomizeModal('sticker_7', 'Sticker 7');">
                                     <i class="feather icon-edit-2"></i> {{ __('Customize') }}
                                 </button>
                             </div>
@@ -1313,9 +1586,9 @@ body.dark-theme .gen-save-bar {
 
                     <!-- CARD 8: Sticker 8 (4x3 in SKU Focused) -->
                     <div class="col">
-                        <div class="ecom-sticker-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_8' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_8', 'Sticker 8')">
-                            <div class="ecom-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
-                            <div class="sticker-paper">
+                        <div class="visual-tpl-card {{ get_setting('shipping_label_design', 'sticker_7') == 'sticker_8' ? 'is-active' : '' }}" onclick="selectStickerTemplate('sticker_8', 'Sticker 8')">
+                            <div class="visual-active-ribbon"><i class="feather icon-check"></i> ACTIVE</div>
+                            <div class="tpl-paper">
                                 <div class="d-flex justify-content-between align-items-center border-bottom pb-1">
                                     <div class="st-logo-badge">LOGO</div>
                                     <div class="text-right" style="font-size: 7px;">
@@ -1333,7 +1606,7 @@ body.dark-theme .gen-save-bar {
                                     </div>
                                 </div>
                                 <table class="table-micro">
-                                    <thead style="background:#000; color:#fff;"><tr><th>Product SKU / Code</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+                                    <thead style="background:#0f172a; color:#fff;"><tr><th>Product SKU / Code</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
                                     <tbody>
                                         <tr><td>PNJ-NVY-L - Pr...</td><td>1</td><td>1850</td><td>1850</td></tr>
                                         <tr><td>WLT-BRN-01 - L...</td><td>2</td><td>650</td><td>1300</td></tr>
@@ -1341,10 +1614,10 @@ body.dark-theme .gen-save-bar {
                                 </table>
                                 <div class="st-bars-sm mt-auto" style="height: 14px;"></div>
                             </div>
-                            <div class="ecom-card-meta">
-                                <div class="ecom-card-title">Sticker 8</div>
-                                <div class="ecom-card-desc" title="4 × 3 in — SKU-focused sticker with condensed item codes">4 × 3 in — SKU-focused sticker with condensed item codes</div>
-                                <button type="button" class="ecom-btn-customize" onclick="event.stopPropagation(); openCustomizeModal('sticker_8', 'Sticker 8');">
+                            <div class="tpl-card-meta">
+                                <div class="tpl-card-title">Sticker 8</div>
+                                <div class="tpl-card-desc" title="4 × 3 in — SKU-focused sticker with condensed item codes">4 × 3 in — SKU-focused sticker with condensed item codes</div>
+                                <button type="button" class="tpl-btn-action" onclick="event.stopPropagation(); openCustomizeModal('sticker_8', 'Sticker 8');">
                                     <i class="feather icon-edit-2"></i> {{ __('Customize') }}
                                 </button>
                             </div>
@@ -1354,109 +1627,29 @@ body.dark-theme .gen-save-bar {
                 </div>
             </div>
 
-            <!-- SECTION 2: INVOICE PRINT TEMPLATES (CLASSIC & CORPORATE A4/A5/MODERN) -->
-            <div class="cfg-block mt-4">
-                <div class="cfg-block-header">
-                    <h6 class="cfg-block-title">
-                        <i class="feather icon-file-text text-[#872c00]"></i>
-                        {{ __('2. Commercial & Corporate Sales Invoice Formats') }}
-                    </h6>
-                    <span class="cfg-block-badge">{{ __('Active: ') }} {{ strtoupper(get_setting('inv_design', 'pos')) }}</span>
+
+            <!-- ======================================================== -->
+            <!-- 3. PRODUCT BARCODE STICKER FORMATS                       -->
+            <!-- ======================================================== -->
+            <div class="gen-template-hub mb-4">
+                <div class="gen-section-header">
+                    <div>
+                        <h5 class="gen-section-title">
+                            <i class="feather icon-maximize text-[#872c00]"></i>
+                            {{ __('3. Product Barcode & Price Tag Layout') }}
+                        </h5>
+                        <p class="gen-section-subtitle">{{ __('Choose barcode label sheet style for thermal barcode printers or laser A4 sheets.') }}</p>
+                    </div>
+                    <span class="gen-active-badge" id="activeBarcodeBadge">
+                        Active: {{ strtoupper(get_setting('pro_barcode', 'single')) }}
+                    </span>
                 </div>
-                <input type="hidden" name="types[]" value="inv_design">
-                <input type="hidden" name="inv_design" id="input_inv_design" value="{{ get_setting('inv_design', 'pos') }}">
-                <div class="cfg-options-group cfg-grid-3">
-                    <!-- Template 1: POS Thermal -->
-                    <div class="cfg-card {{ get_setting('inv_design', 'pos') == 'pos' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_design', 'pos')">
-                        <div class="cfg-card-top">
-                            <div class="cfg-card-icon-box">
-                                <i class="feather icon-smartphone"></i>
-                            </div>
-                            <div class="cfg-radio-check"></div>
-                        </div>
-                        <div>
-                            <div class="cfg-card-title">{{ __('POS Thermal Receipt (80mm / 58mm)') }}</div>
-                            <div class="cfg-card-desc">{{ __('Super-fast continuous roll receipt with store header, barcode, QR code, and itemized lines.') }}</div>
-                        </div>
-                        <span class="cfg-card-tag">{{ __('Best for Retail POS') }}</span>
-                    </div>
 
-                    <!-- Template 2: Standard A4 Commercial -->
-                    <div class="cfg-card {{ get_setting('inv_design') == 'a4' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_design', 'a4')">
-                        <div class="cfg-card-top">
-                            <div class="cfg-card-icon-box">
-                                <i class="feather icon-file"></i>
-                            </div>
-                            <div class="cfg-radio-check"></div>
-                        </div>
-                        <div>
-                            <div class="cfg-card-title">{{ __('Standard A4 Full Page') }}</div>
-                            <div class="cfg-card-desc">{{ __('Full-width commercial layout with company letterhead, bill-to/ship-to, terms & signature blocks.') }}</div>
-                        </div>
-                        <span class="cfg-card-tag">{{ __('Corporate & Wholesale') }}</span>
-                    </div>
-
-                    <!-- Template 3: Compact A5 Half Page -->
-                    <div class="cfg-card {{ get_setting('inv_design') == 'a5' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_design', 'a5')">
-                        <div class="cfg-card-top">
-                            <div class="cfg-card-icon-box">
-                                <i class="feather icon-layers"></i>
-                            </div>
-                            <div class="cfg-radio-check"></div>
-                        </div>
-                        <div>
-                            <div class="cfg-card-title">{{ __('Compact A5 Half-Page (Eco Slip)') }}</div>
-                            <div class="cfg-card-desc">{{ __('Paper-saving 2-in-1 memo slip format designed for modern showrooms and boutiques.') }}</div>
-                        </div>
-                        <span class="cfg-card-tag">{{ __('Eco Half Sheet') }}</span>
-                    </div>
-
-                    <!-- Template 4: Modern Executive A4 -->
-                    <div class="cfg-card {{ get_setting('inv_design') == 'modern' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_design', 'modern')">
-                        <div class="cfg-card-top">
-                            <div class="cfg-card-icon-box">
-                                <i class="feather icon-award"></i>
-                            </div>
-                            <div class="cfg-radio-check"></div>
-                        </div>
-                        <div>
-                            <div class="cfg-card-title">{{ __('Modern Executive A4 (Brand Theme)') }}</div>
-                            <div class="cfg-card-desc">{{ __('Premium dark hero header, badge status indicator, itemized VAT, and digital QR verification.') }}</div>
-                        </div>
-                        <span class="cfg-card-tag">{{ __('Executive Premium') }}</span>
-                    </div>
-
-                    <!-- Template 5: E-Commerce Packing Slip -->
-                    <div class="cfg-card {{ get_setting('inv_design') == 'packing' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'inv_design', 'packing')">
-                        <div class="cfg-card-top">
-                            <div class="cfg-card-icon-box">
-                                <i class="feather icon-package"></i>
-                            </div>
-                            <div class="cfg-radio-check"></div>
-                        </div>
-                        <div>
-                            <div class="cfg-card-title">{{ __('E-Commerce Order Packing Slip') }}</div>
-                            <div class="cfg-card-desc">{{ __('Warehouse dispatch sheet with item verification checklist, courier consignment, and QA checks.') }}</div>
-                        </div>
-                        <span class="cfg-card-tag">{{ __('Dispatch & Logistics') }}</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECTION 3: PRODUCT BARCODE STICKER FORMATS -->
-            <div class="cfg-block">
-                <div class="cfg-block-header">
-                    <h6 class="cfg-block-title">
-                        <i class="feather icon-maximize text-[#872c00]"></i>
-                        {{ __('3. Product Barcode & Price Tag Layout') }}
-                    </h6>
-                    <span class="cfg-block-badge">{{ __('Active: ') }} {{ strtoupper(get_setting('pro_barcode', 'single')) }}</span>
-                </div>
                 <input type="hidden" name="types[]" value="pro_barcode">
                 <input type="hidden" name="pro_barcode" id="input_pro_barcode" value="{{ get_setting('pro_barcode', 'single') }}">
                 <div class="cfg-options-group cfg-grid-3">
                     <!-- Single Column Roll -->
-                    <div class="cfg-card {{ get_setting('pro_barcode', 'single') == 'single' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'pro_barcode', 'single')">
+                    <div class="cfg-card {{ get_setting('pro_barcode', 'single') == 'single' ? 'is-active' : '' }}" onclick="selectBarcodeTemplate('single', 'Single Roll')">
                         <div class="cfg-card-top">
                             <div class="cfg-card-icon-box">
                                 <i class="feather icon-tag"></i>
@@ -1471,7 +1664,7 @@ body.dark-theme .gen-save-bar {
                     </div>
 
                     <!-- Double Column Roll -->
-                    <div class="cfg-card {{ get_setting('pro_barcode') == 'double' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'pro_barcode', 'double')">
+                    <div class="cfg-card {{ get_setting('pro_barcode') == 'double' ? 'is-active' : '' }}" onclick="selectBarcodeTemplate('double', 'Double 2-Up')">
                         <div class="cfg-card-top">
                             <div class="cfg-card-icon-box">
                                 <i class="feather icon-columns"></i>
@@ -1486,7 +1679,7 @@ body.dark-theme .gen-save-bar {
                     </div>
 
                     <!-- Multi-page Sheet -->
-                    <div class="cfg-card {{ get_setting('pro_barcode') == 'a4' ? 'is-active' : '' }}" onclick="selectConfigCard(this, 'pro_barcode', 'a4')">
+                    <div class="cfg-card {{ get_setting('pro_barcode') == 'a4' ? 'is-active' : '' }}" onclick="selectBarcodeTemplate('a4', 'A4 Grid Sheet')">
                         <div class="cfg-card-top">
                             <div class="cfg-card-icon-box">
                                 <i class="feather icon-grid"></i>
@@ -1502,13 +1695,19 @@ body.dark-theme .gen-save-bar {
                 </div>
             </div>
 
-            <!-- SECTION 4: INVOICE ELEMENTS & METADATA -->
-            <div class="cfg-block">
-                <div class="cfg-block-header">
-                    <h6 class="cfg-block-title">
-                        <i class="feather icon-check-square text-[#872c00]"></i>
-                        {{ __('4. Invoice Header, Details & Verification QR') }}
-                    </h6>
+
+            <!-- ======================================================== -->
+            <!-- 4. INVOICE ELEMENTS & VERIFICATION SETTINGS             -->
+            <!-- ======================================================== -->
+            <div class="gen-template-hub mb-4">
+                <div class="gen-section-header">
+                    <div>
+                        <h5 class="gen-section-title">
+                            <i class="feather icon-check-square text-[#872c00]"></i>
+                            {{ __('4. Invoice Header Display, Details & Verification QR') }}
+                        </h5>
+                        <p class="gen-section-subtitle">{{ __('Configure letterhead branding, multi-branch information, VAT columns and digital QR code.') }}</p>
+                    </div>
                 </div>
                 <div class="row g-4">
                     <!-- Header Branding Mode -->
@@ -1922,21 +2121,21 @@ body.dark-theme .gen-save-bar {
         </div>
     </form>
 
-    <!-- TEMPLATE CUSTOMIZE MODAL -->
+        <!-- TEMPLATE CUSTOMIZE MODAL (LIGHT THEME) -->
     <div class="modal fade" id="templateCustomizeModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-            <div class="modal-content border-0 rounded-2xl shadow-2xl overflow-hidden" style="background: #0f172a; color: #ffffff;">
-                <div class="modal-header border-b border-slate-800 p-4 d-flex align-items-center justify-content-between">
+            <div class="modal-content border-0 rounded-2xl shadow-2xl overflow-hidden bg-white text-dark">
+                <div class="modal-header border-b border-slate-200 p-4 d-flex align-items-center justify-content-between bg-slate-50">
                     <div class="d-flex align-items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-blue-500/20 text-blue-400 d-flex align-items-center justify-content-center">
+                        <div class="w-8 h-8 rounded-lg bg-orange-100 text-[#872c00] d-flex align-items-center justify-content-center">
                             <i class="feather icon-sliders"></i>
                         </div>
                         <div>
-                            <h5 class="modal-title font-weight-bold text-white mb-0" id="customizeModalTitle">{{ __('Customize Template Layout') }}</h5>
-                            <span class="text-slate-400 font-11">{{ __('Adjust header branding, phone, address, and live label elements') }}</span>
+                            <h5 class="modal-title font-weight-bold text-dark mb-0" id="customizeModalTitle">{{ __('Customize Template Layout') }}</h5>
+                            <span class="text-muted font-11">{{ __('Adjust header branding, phone, address, and live label elements') }}</span>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-sm text-slate-400 hover:text-white" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="btn btn-sm text-secondary hover:text-dark" data-dismiss="modal" aria-label="Close">
                         <i class="feather icon-x font-18"></i>
                     </button>
                 </div>
@@ -1949,8 +2148,8 @@ body.dark-theme .gen-save-bar {
                             <!-- Left: Controls -->
                             <div class="col-md-7">
                                 <div class="mb-3">
-                                    <label class="text-slate-300 font-12 font-weight-bold mb-1">{{ __('Store Header Style') }}</label>
-                                    <select name="sticker_header_mode" id="cust_header_mode" class="form-control bg-slate-800 border-slate-700 text-white rounded-lg font-12">
+                                    <label class="font-weight-bold text-dark font-12 mb-1">{{ __('Store Header Style') }}</label>
+                                    <select name="sticker_header_mode" id="cust_header_mode" class="form-control rounded-lg font-12">
                                         <option value="both">{{ __('Store Name & Logo Both') }}</option>
                                         <option value="name">{{ __('Store Name Banner (Black Box)') }}</option>
                                         <option value="logo">{{ __('Company Logo Graphic Only') }}</option>
@@ -1959,52 +2158,89 @@ body.dark-theme .gen-save-bar {
 
                                 <div class="row mb-3">
                                     <div class="col-6">
-                                        <label class="text-slate-300 font-12 font-weight-bold mb-1">{{ __('Store Helpline Phone') }}</label>
-                                        <input type="text" name="sticker_helpline" id="cust_helpline" value="{{ get_setting('com_phone') ?: '01700000000' }}" class="form-control form-control-sm bg-slate-800 border-slate-700 text-white rounded-lg">
+                                        <label class="font-weight-bold text-dark font-12 mb-1">{{ __('Store Helpline Phone') }}</label>
+                                        <input type="text" name="sticker_helpline" id="cust_helpline" value="{{ get_setting('com_phone') ?: '01700000000' }}" class="form-control form-control-sm rounded-lg">
                                     </div>
                                     <div class="col-6">
-                                        <label class="text-slate-300 font-12 font-weight-bold mb-1">{{ __('Default Order Note') }}</label>
-                                        <input type="text" name="sticker_custom_note" id="cust_order_note" value="{{ get_setting('sticker_custom_note') ?: 'Gift wrap the first item.' }}" class="form-control form-control-sm bg-slate-800 border-slate-700 text-white rounded-lg">
+                                        <label class="font-weight-bold text-dark font-12 mb-1">{{ __('Default Order Note') }}</label>
+                                        <input type="text" name="sticker_custom_note" id="cust_order_note" value="{{ get_setting('sticker_custom_note') ?: 'Gift wrap the first item.' }}" class="form-control form-control-sm rounded-lg">
                                     </div>
                                 </div>
 
-                                <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700/60 space-y-2.5">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
                                     <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <span class="text-slate-300 font-12 font-weight-bold"><i class="feather icon-phone mr-1 text-primary"></i> Show Customer Phone Number</span>
+                                        <span class="text-dark font-12 font-weight-bold"><i class="feather icon-phone mr-1 text-primary"></i> Show Customer Phone Number</span>
                                         <div class="custom-control custom-switch">
                                             <input type="checkbox" class="custom-control-input" id="cust_toggle_phone" checked>
                                             <label class="custom-control-label" for="cust_toggle_phone"></label>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <span class="text-slate-300 font-12 font-weight-bold"><i class="feather icon-map-pin mr-1 text-primary"></i> Show Customer Full Address</span>
+                                        <span class="text-dark font-12 font-weight-bold"><i class="feather icon-map-pin mr-1 text-primary"></i> Show Customer Full Address</span>
                                         <div class="custom-control custom-switch">
                                             <input type="checkbox" class="custom-control-input" id="cust_toggle_address" checked>
                                             <label class="custom-control-label" for="cust_toggle_address"></label>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <span class="text-slate-300 font-12 font-weight-bold"><i class="feather icon-list mr-1 text-primary"></i> Show Product Item Breakdown Table</span>
+                                        <span class="text-dark font-12 font-weight-bold"><i class="feather icon-list mr-1 text-primary"></i> Show Product Item Breakdown Table</span>
                                         <div class="custom-control custom-switch">
                                             <input type="checkbox" class="custom-control-input" id="cust_toggle_prods" checked>
                                             <label class="custom-control-label" for="cust_toggle_prods"></label>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center justify-content-between mb-2">
-                                        <span class="text-slate-300 font-12 font-weight-bold"><i class="feather icon-dollar-sign mr-1 text-primary"></i> Highlight COD / Due Badge</span>
+                                        <span class="text-dark font-12 font-weight-bold"><i class="feather icon-dollar-sign mr-1 text-primary"></i> Highlight COD / Due Badge</span>
                                         <div class="custom-control custom-switch">
                                             <input type="checkbox" class="custom-control-input" id="cust_toggle_cod" checked>
                                             <label class="custom-control-label" for="cust_toggle_cod"></label>
                                         </div>
                                     </div>
                                     <div class="d-flex align-items-center justify-content-between">
-                                        <span class="text-slate-300 font-12 font-weight-bold"><i class="feather icon-maximize mr-1 text-primary"></i> Include Scannable Barcode</span>
+                                        <span class="text-dark font-12 font-weight-bold"><i class="feather icon-maximize mr-1 text-primary"></i> Include Scannable Barcode</span>
                                         <div class="custom-control custom-switch">
                                             <input type="checkbox" class="custom-control-input" id="cust_toggle_barcode" checked>
                                             <label class="custom-control-label" for="cust_toggle_barcode"></label>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+
+                            <!-- Right: Live Preview Box -->
+                            <div class="col-md-5">
+                                <label class="font-weight-bold text-dark font-12 mb-1">{{ __('Live Interactive Preview') }}</label>
+                                <div class="bg-slate-100 p-2.5 rounded-xl border border-slate-300 d-flex justify-content-center">
+                                    <div class="tpl-paper w-100" id="modalLivePreviewPaper" style="min-height: 290px;">
+                                        <div class="st-banner" id="prev_banner">{{ get_setting('com_name') ?: 'EcomDrive Demo Store' }}</div>
+                                        <div class="st-id">ID - SF123456789BD</div>
+                                        <div class="st-cust" id="prev_cust_block">
+                                            <div class="font-weight-bold">Md. Tanvir Rahman Chowdhury</div>
+                                            <div id="prev_phone">01712345678</div>
+                                        </div>
+                                        <div class="st-cod" id="prev_cod">COD - 2580.00</div>
+                                        <div class="st-prods" id="prev_prods">Products: (PNJ-NVY-L-1)+(WLT-BRN-01-2)</div>
+                                        <div class="st-note" id="prev_note">Note - Gift wrap the first item.</div>
+                                        <div class="st-barcode-wrap" id="prev_barcode">
+                                            <div class="st-bars-sm"></div>
+                                            <div class="st-code-txt">INV-10045</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-t border-slate-200 p-3 d-flex align-items-center justify-content-between bg-slate-50">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">
+                        {{ __('Cancel') }}
+                    </button>
+                    <button type="button" class="btn btn-sm text-white font-weight-bold" style="background: linear-gradient(135deg, #9e3602, #872c00);" onclick="saveTemplateCustomization();">
+                        <i class="feather icon-check mr-1"></i> {{ __('Save & Apply Changes') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
                             </div>
 
                             <!-- Right: Live Preview Box -->
@@ -2114,21 +2350,49 @@ body.dark-theme .gen-save-bar {
         }
     }
 
+    
     /**
-     * Live instant selection of Courier Sticker & Shipping Label Template
+     * Live instant selection of Sales Invoice Template
+     */
+    function selectInvoiceTemplate(templateKey, templateName) {
+        $('#invoiceGalleryGrid .visual-tpl-card').removeClass('is-active');
+        if (event && event.currentTarget) {
+            const card = event.currentTarget.classList.contains('visual-tpl-card') ? event.currentTarget : event.currentTarget.closest('.visual-tpl-card');
+            if (card) $(card).addClass('is-active');
+        }
+        $('#input_inv_design').val(templateKey);
+        $('#activeInvoiceBadge').text('ACTIVE: ' + templateName.toUpperCase());
+
+        $.ajax({
+            url: "{{ route('setting.quick_template_update') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                type: "inv_design",
+                value: templateKey
+            },
+            success: function(res) {
+                showToast('✓ ' + templateName + ' invoice selected & saved instantly!');
+            },
+            error: function(err) {
+                console.error(err);
+                showToast('✓ ' + templateName + ' invoice selected');
+            }
+        });
+    }
+
+    /**
+     * Live instant selection of Courier Sticker Template
      */
     function selectStickerTemplate(templateKey, templateName) {
-        // 1. Update active card in DOM
-        $('#stickerGalleryGrid .ecom-sticker-card').removeClass('is-active');
+        $('#stickerGalleryGrid .visual-tpl-card').removeClass('is-active');
         if (event && event.currentTarget) {
-            $(event.currentTarget).addClass('is-active');
+            const card = event.currentTarget.classList.contains('visual-tpl-card') ? event.currentTarget : event.currentTarget.closest('.visual-tpl-card');
+            if (card) $(card).addClass('is-active');
         }
-
-        // 2. Update hidden form inputs & badge
         $('#input_shipping_label_design').val(templateKey);
-        $('#activeTemplateBadge').text('ACTIVE: ' + templateName.toUpperCase());
+        $('#activeStickerBadge').text('ACTIVE: ' + templateName.toUpperCase());
 
-        // 3. Instant AJAX Save to backend
         $.ajax({
             url: "{{ route('setting.quick_template_update') }}",
             type: "POST",
@@ -2138,14 +2402,36 @@ body.dark-theme .gen-save-bar {
                 value: templateKey
             },
             success: function(res) {
-                showToast('✓ ' + templateName + ' selected & saved instantly!');
+                showToast('✓ ' + templateName + ' label selected & saved instantly!');
             },
             error: function(err) {
-                console.error('Instant save error:', err);
-                showToast('✓ ' + templateName + ' selected');
+                console.error(err);
+                showToast('✓ ' + templateName + ' label selected');
             }
         });
     }
+
+    /**
+     * Live instant selection of Barcode sticker layout
+     */
+    function selectBarcodeTemplate(templateKey, templateName) {
+        selectConfigCard(event.currentTarget, 'pro_barcode', templateKey);
+        $('#activeBarcodeBadge').text('ACTIVE: ' + templateName.toUpperCase());
+
+        $.ajax({
+            url: "{{ route('setting.quick_template_update') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                type: "pro_barcode",
+                value: templateKey
+            },
+            success: function(res) {
+                showToast('✓ ' + templateName + ' barcode layout saved!');
+            }
+        });
+    }
+
 
     function showToast(msg) {
         const toast = $('#templateSaveToast');
