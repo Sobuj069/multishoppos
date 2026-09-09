@@ -228,26 +228,56 @@ class ProductController extends Controller
         $product->created_by = Auth::user()->id;
 
         if ($product->save()) {
+            // Upload color images if provided
+            $colorImageMap = [];
+            if ($request->hasFile('color_images')) {
+                foreach ($request->file('color_images') as $cId => $cFile) {
+                    if ($cFile && $cFile->isValid()) {
+                        $cName = date('YmdHi') . '_col_' . $cId . '_' . uniqid() . '.' . $cFile->getClientOriginalExtension();
+                        $cFile->move(public_path('uploads/products/'), $cName);
+                        $colorImageMap[$cId] = $cName;
+                    }
+                }
+            }
+
             if ($request->size != null || $request->color != null) {
                 $sizes = $request->size ?? [null];
                 $colors = $request->color ?? [null];
                 foreach ($sizes as $size) {
                     foreach ($colors as $color) {
+                        $colorImg = ($color && isset($colorImageMap[$color])) ? $colorImageMap[$color] : null;
                         $product->product_variations()->create([
                             'product_id' => $product->id,
                             'size_id' => $size,
                             'color_id' => $color,
+                            'image' => $colorImg,
                         ]);
                     }
                 }
             }
         }
 
+        // Primary Featured Image
         $image = $request->file('images');
-        if ($image) {
-            $imgName = date('YmdHi') . $image->getClientOriginalName();
+        if ($image && $image->isValid()) {
+            $imgName = date('YmdHi') . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
             $image->move(public_path('uploads/products/'), $imgName);
             $product->images = $imgName;
+        }
+
+        // Multiple Gallery Images
+        if ($request->hasFile('gallery_images')) {
+            $galleryList = [];
+            foreach ($request->file('gallery_images') as $gFile) {
+                if ($gFile && $gFile->isValid()) {
+                    $gName = date('YmdHi') . '_gal_' . uniqid() . '.' . $gFile->getClientOriginalExtension();
+                    $gFile->move(public_path('uploads/products/'), $gName);
+                    $galleryList[] = $gName;
+                }
+            }
+            if (!empty($galleryList)) {
+                $product->gallery_images = $galleryList;
+            }
         }
 
         DB::transaction(function () use ($request, $product) {
@@ -369,8 +399,10 @@ class ProductController extends Controller
         $data['lockedSizeIds'] = array_unique($lockedSizeIds);
         $data['lockedColorIds'] = array_unique($lockedColorIds);
 
-        $data['data'] = Product::with(['brand', 'category', 'unit.related_unit', 'warranty'])->where('id', $id)->first();
+        $data['data'] = Product::with(['brand', 'category', 'unit.related_unit', 'warranty', 'product_variations.color', 'product_variations.size'])->where('id', $id)->first();
         $data['warranties'] = \App\Models\Warranty::where('status', 1)->orderBy('id', 'asc')->get();
+        $data['colorImages'] = $data['data'] ? $data['data']->color_images : [];
+        $data['galleryImages'] = $data['data'] ? ($data['data']->gallery_images ?? []) : [];
 
         return view('backend.pages.product.edit', $data);
     }
@@ -508,6 +540,23 @@ class ProductController extends Controller
 
             $existing = ProductVariation::where('product_id', $product->id)->get();
 
+            // Color images handling
+            $existingColorImages = $request->input('existing_color_images', []);
+            $colorImageMap = is_array($existingColorImages) ? $existingColorImages : [];
+
+            if ($request->hasFile('color_images')) {
+                foreach ($request->file('color_images') as $cId => $cFile) {
+                    if ($cFile && $cFile->isValid()) {
+                        $cName = date('YmdHi') . '_col_' . $cId . '_' . uniqid() . '.' . $cFile->getClientOriginalExtension();
+                        $cFile->move(public_path('uploads/products/'), $cName);
+                        if (!empty($colorImageMap[$cId]) && file_exists(public_path('uploads/products/' . $colorImageMap[$cId]))) {
+                            @unlink(public_path('uploads/products/' . $colorImageMap[$cId]));
+                        }
+                        $colorImageMap[$cId] = $cName;
+                    }
+                }
+            }
+
             foreach ($existing as $old) {
                 if ($old->hasTransactions()) {
                     if ($old->size_id && !in_array($old->size_id, $sizes)) {
@@ -526,6 +575,7 @@ class ProductController extends Controller
                 foreach ($sizes as $size) {
                     foreach ($colors as $color) {
                         $new->push([$size, $color]);
+                        $colorImg = ($color && isset($colorImageMap[$color])) ? $colorImageMap[$color] : null;
 
                         ProductVariation::updateOrCreate(
                             [
@@ -533,7 +583,9 @@ class ProductController extends Controller
                                 'size_id' => $size,
                                 'color_id' => $color
                             ],
-                            []
+                            [
+                                'image' => $colorImg
+                            ]
                         );
                     }
                 }
@@ -559,6 +611,7 @@ class ProductController extends Controller
             if (empty($sizes) && !empty($colors)) {
                 foreach ($colors as $color) {
                     $new->push([null, $color]);
+                    $colorImg = ($color && isset($colorImageMap[$color])) ? $colorImageMap[$color] : null;
 
                     ProductVariation::updateOrCreate(
                         [
@@ -566,7 +619,9 @@ class ProductController extends Controller
                             'size_id' => null,
                             'color_id' => $color
                         ],
-                        []
+                        [
+                            'image' => $colorImg
+                        ]
                     );
                 }
             }
@@ -578,39 +633,16 @@ class ProductController extends Controller
                 });
 
                 if (!$exists) {
+                    if (!empty($old->image) && file_exists(public_path('uploads/products/' . $old->image))) {
+                        $isUsedElsewhere = ProductVariation::where('image', $old->image)->where('id', '!=', $old->id)->exists();
+                        if (!$isUsedElsewhere) {
+                            @unlink(public_path('uploads/products/' . $old->image));
+                        }
+                    }
                     $old->delete();
                 }
             }
         }
-
-        // if ($product->save()) {
-        //     $newSizes = $request->size ?? [];
-        //     $newColors = $request->color ?? [];
-
-        //     $desiredCombinations = [];
-        //     foreach ($newSizes as $sizeId) {
-        //         foreach ($newColors as $colorId) {
-        //             $desiredCombinations[] = ['size_id' => $sizeId, 'color_id' => $colorId];
-        //         }
-        //     }
-        //     $existingCombinations = $product->product_variations()->get(['id', 'size_id', 'color_id']);
-        //     $existingMap = [];
-        //     foreach ($existingCombinations as $variation) {
-        //         $existingMap[$variation->size_id . '-' . $variation->color_id] = $variation->id;
-        //     }
-        //     foreach ($desiredCombinations as $combo) {
-        //         $key = $combo['size_id'] . '-' . $combo['color_id'];
-        //         if (!isset($existingMap[$key])) {
-        //             $product->product_variations()->create($combo);
-        //         } else {
-        //             unset($existingMap[$key]);
-        //         }
-        //     }
-        //     if (!empty($existingMap)) {
-        //         $product->product_variations()->whereIn('id', array_values($existingMap))->delete();
-        //     }
-        // }
-
 
         DB::transaction(function () use ($request, $product) {
             if ($product->save()) {
@@ -639,17 +671,41 @@ class ProductController extends Controller
             }
         });
 
+        // Primary Image
         $image = $request->file('images');
-        if ($image) {
-            $imgName = date('YmdHi') . $image->getClientOriginalName();
+        if ($image && $image->isValid()) {
+            $imgName = date('YmdHi') . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
             $image->move(public_path('uploads/products/'), $imgName);
-            if (file_exists(public_path('uploads/products/' . $product->images)) and !empty($product->images)) {
-                unlink(public_path('uploads/products/' . $product->images));
+            if (file_exists(public_path('uploads/products/' . $product->images)) && !empty($product->images)) {
+                @unlink(public_path('uploads/products/' . $product->images));
             }
             $product->images = $imgName;
         } else {
             $product->images = $request->old_image;
         }
+
+        // Multiple Gallery Images
+        $currentGallery = $product->gallery_images ?? [];
+        $deletedGallery = $request->input('deleted_gallery_images', []);
+        if (!empty($deletedGallery) && is_array($deletedGallery)) {
+            foreach ($deletedGallery as $delImg) {
+                if (!empty($delImg) && file_exists(public_path('uploads/products/' . $delImg))) {
+                    @unlink(public_path('uploads/products/' . $delImg));
+                }
+            }
+            $currentGallery = array_values(array_diff($currentGallery, $deletedGallery));
+        }
+
+        if ($request->hasFile('gallery_images')) {
+            foreach ($request->file('gallery_images') as $gFile) {
+                if ($gFile && $gFile->isValid()) {
+                    $gName = date('YmdHi') . '_gal_' . uniqid() . '.' . $gFile->getClientOriginalExtension();
+                    $gFile->move(public_path('uploads/products/'), $gName);
+                    $currentGallery[] = $gName;
+                }
+            }
+        }
+        $product->gallery_images = array_values($currentGallery);
         
         $product->save();
         $product->load('category', 'brand');

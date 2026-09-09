@@ -9,8 +9,7 @@ class ProductVariation extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['size_id', 'color_id','product_id', 'variation_id'];
-
+    protected $fillable = ['size_id', 'color_id', 'product_id', 'variation_id', 'image'];
 
     public function product()
     {
@@ -20,13 +19,19 @@ class ProductVariation extends Model
     public function size()
     {
         return $this->belongsTo('App\Models\ProductSize','size_id','id');
-        // return $this->belongsTo(ProductSize::class);
     }
 
     public function color()
     {
         return $this->belongsTo('App\Models\ProductColor','color_id','id');
-        // return $this->belongsTo(ProductColor::class);
+    }
+
+    public function getImageUrlAttribute()
+    {
+        if (!empty($this->image)) {
+            return asset('public/uploads/products/' . $this->image);
+        }
+        return $this->product?->images ? asset('public/uploads/products/' . $this->product->images) : asset('backend/images/no_images.png');
     }
 
     public function hasTransactions()

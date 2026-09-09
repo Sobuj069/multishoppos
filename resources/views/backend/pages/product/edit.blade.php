@@ -357,7 +357,7 @@
                                 <div class="row align-items-end">
                                     <div class="col-10 pr-0">
                                         <label for="color" class="field-label">{{ __('Color Variations') }}</label>
-                                        <select class="select2 product_color form-control" name="color[]" multiple data-placeholder="{{ __('Select Color') }}">
+                                        <select class="select2 product_color form-control" name="color[]" multiple data-placeholder="{{ __('Select Color') }}" onchange="updateColorImageInputs()">
                                             @foreach ($colors as $color)
                                                 <option value="{{ $color->id }}" {{ in_array($color->id, $selectedColorIds) ? 'selected' : '' }} {{ in_array($color->id, $lockedColorIds ?? []) ? 'disabled' : '' }}>
                                                     {{ $color->color }}
@@ -372,6 +372,54 @@
                                     </div>
                                 </div>
                                 <div class="errors text-danger" style="font-size: 11px;">{{ $errors->has('color') ? $errors->first('color') : '' }}</div>
+                            </div>
+
+                            {{-- Dynamic Color Images Uploader Container --}}
+                            <div id="color_images_wrapper" class="col-12 mt-2" style="{{ !empty($selectedColorIds) ? '' : 'display: none;' }}">
+                                <div class="p-3 bg-light dark:bg-slate-900 border rounded-xl" style="border: 1px dashed #cbd5e1 !important;">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <label class="field-label mb-0 text-primary">
+                                            <i class="feather icon-image mr-1"></i> {{ __('Color-Specific Images (কালার অনুযায়ী ছবি)') }}
+                                        </label>
+                                        <small class="text-muted">{{ __('Upload or update image for each selected color') }}</small>
+                                    </div>
+                                    <div class="row g-3" id="color_images_container">
+                                        @foreach ($colors as $color)
+                                            @if (in_array($color->id, $selectedColorIds))
+                                                @php
+                                                    $existingImg = $colorImages[$color->id] ?? null;
+                                                @endphp
+                                                <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3 color-img-card" data-color-id="{{ $color->id }}" id="color_card_{{ $color->id }}">
+                                                    <div class="p-2.5 bg-white dark:bg-slate-800 border rounded-xl shadow-xs h-100 d-flex flex-column justify-content-between">
+                                                        <div>
+                                                            <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                                                <span class="badge badge-primary px-2 py-1 font-weight-bold" style="font-size: 11.5px;">
+                                                                    <i class="feather icon-droplet mr-1"></i>{{ $color->color }}
+                                                                </span>
+                                                                <small class="text-muted font-mono" style="font-size: 10px;">ID: {{ $color->id }}</small>
+                                                            </div>
+                                                            <div class="text-center my-2">
+                                                                <div class="color-preview-box" id="prev_box_{{ $color->id }}" style="width: 100%; height: 95px; border-radius: 8px; border: 1px dashed #cbd5e1; background: #f8fafc; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;">
+                                                                    <img id="color_preview_{{ $color->id }}" src="{{ !empty($existingImg) ? asset('public/uploads/products/' . $existingImg) : asset('backend/images/no_images.png') }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mt-2">
+                                                            <input type="hidden" name="existing_color_images[{{ $color->id }}]" value="{{ $existingImg }}">
+                                                            <label class="btn btn-sm btn-outline-primary btn-block mb-1 cursor-pointer font-weight-bold" style="border-radius: 6px; font-size: 11.5px; padding: 5px 8px;">
+                                                                <i class="feather icon-upload mr-1"></i> {{ !empty($existingImg) ? __('Change Image') : __('Select Image') }}
+                                                                <input type="file" name="color_images[{{ $color->id }}]" accept="image/*" style="display: none;" onchange="previewColorImage(this, '{{ $color->id }}')">
+                                                            </label>
+                                                            <button type="button" class="btn btn-sm btn-light btn-block text-danger border-0" style="font-size: 11px; padding: 2px;" onclick="clearColorImage('{{ $color->id }}')">
+                                                                <i class="feather icon-trash-2 mr-1"></i> {{ __('Clear') }}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                </div>
                             </div>
                         @endif
 
@@ -503,15 +551,45 @@
                 </div>
                 <div class="pos-modern-card-body">
                     <div class="row g-3">
-                        <div class="col-md-12 mb-3">
-                            <label class="field-label">{{ __('Product Image') }}</label>
-                            <div class="image-dropzone-box">
+                        {{-- Main Featured Image --}}
+                        <div class="col-md-6 mb-3">
+                            <label class="field-label">{{ __('Primary Featured Image') }}</label>
+                            <div class="image-dropzone-box" style="min-height: 100px;">
                                 <input class="form-control image-uploadify" type="file" name="images" accept="image/*" onchange="readURL(this);" style="border: none !important; background: transparent !important;">
                                 <div class="text-center">
                                     <img id="image" style="border-radius: 8px; object-fit: cover; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(0,0,0,0.1);" src="{{ !empty($data->images) ? asset('public/uploads/products/' . $data->images) : asset('backend/images/no_images.png') }}" width="100px" height="75px" />
                                     <input type="hidden" name="old_image" value="{{ $data->images }}">
                                 </div>
                             </div>
+                            <small class="text-muted">{{ __('Main thumbnail shown across POS and list views.') }}</small>
+                        </div>
+
+                        {{-- Additional Gallery Images --}}
+                        <div class="col-md-6 mb-3">
+                            <label class="field-label">
+                                <i class="feather icon-grid text-primary mr-1"></i> {{ __('Multiple Gallery Images (গ্যালারি ছবি)') }}
+                            </label>
+                            <div class="p-2.5 bg-light dark:bg-slate-900 border rounded-xl" style="border: 1px dashed #cbd5e1 !important; min-height: 100px;">
+                                <div class="custom-file mb-2">
+                                    <input type="file" name="gallery_images[]" id="gallery_images_input" multiple accept="image/*" class="custom-file-input" onchange="previewGalleryImages(this)">
+                                    <label class="custom-file-label text-truncate" for="gallery_images_input">{{ __('Upload more photos...') }}</label>
+                                </div>
+                                <div id="deleted_gallery_container"></div>
+                                <div id="gallery_preview_container" class="d-flex flex-wrap gap-2 pt-1">
+                                    {{-- Existing gallery images --}}
+                                    @foreach ($galleryImages ?? [] as $gImg)
+                                        @if (!empty($gImg))
+                                            <div class="gallery-preview-item position-relative mb-2 mr-2" style="width: 80px; height: 80px; border-radius: 8px; border: 1px solid #cbd5e1; overflow: hidden; background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.08); display: inline-block;">
+                                                <img src="{{ asset('public/uploads/products/' . $gImg) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                                <button type="button" class="btn btn-danger btn-xs position-absolute" style="top: 2px; right: 2px; border-radius: 50%; width: 18px; height: 18px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1;" onclick="deleteExistingGalleryImage(this, '{{ $gImg }}')" title="{{ __('Delete Image') }}">
+                                                    &times;
+                                                </button>
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ __('Select multiple photos at once for product gallery.') }}</small>
                         </div>
 
                         <div class="col-md-12">
@@ -842,7 +920,7 @@
                     ]
                 });
             }
-        $(document).ready(function() {
+
             // Attach input/change event listeners for all price & discount fields
             $('#purchase_price, #selling_price, #discount_price, #discount').on('input change', function() {
                 var purchasePrice = parseFloat($('#purchase_price').val()) || 0;
@@ -872,7 +950,7 @@
                             type: "GET",
                             data: { category_id: category_id },
                             success: function(data) {
-                                $subSelect.empty().append('<option value="">Select Sub Category</option>');
+                                $subSelect.empty().append('<option value="">{{ __("Select Sub Category") }}</option>');
                                 $.each(data, function(key, value) {
                                     $subSelect.append('<option value="' + value.id + '">' + value.name + '</option>');
                                 });
@@ -880,7 +958,7 @@
                             }
                         });
                     } else {
-                        $subSelect.empty().append('<option value="">Select Sub Category</option>').trigger('change');
+                        $subSelect.empty().append('<option value="">{{ __("Select Sub Category") }}</option>').trigger('change');
                     }
                 }
             });
@@ -899,6 +977,132 @@
                     $('#product_warranty_unit').val(period).trigger('change');
                 }
             });
+
+            // Color variation change listener
+            $('.product_color').on('change', function() {
+                updateColorImageInputs();
+            });
         });
+
+        /* =========================================================================
+           COLOR-SPECIFIC VARIATION IMAGES DYNAMIC HANDLER
+           ========================================================================= */
+        function updateColorImageInputs() {
+            const selectedColors = [];
+            $('.product_color option:selected').each(function() {
+                const id = $(this).val();
+                const text = $(this).text().trim();
+                if (id) {
+                    selectedColors.push({ id: id, name: text });
+                }
+            });
+
+            const container = $('#color_images_container');
+            const wrapper = $('#color_images_wrapper');
+
+            if (selectedColors.length === 0) {
+                wrapper.slideUp(200);
+                return;
+            }
+
+            wrapper.slideDown(200);
+
+            // Keep existing cards if still selected
+            const existingColorIds = [];
+            container.find('.color-img-card').each(function() {
+                const cId = $(this).data('color-id');
+                if (!selectedColors.some(c => c.id == cId)) {
+                    $(this).remove();
+                } else {
+                    existingColorIds.push(String(cId));
+                }
+            });
+
+            // Add newly selected colors
+            selectedColors.forEach(function(col) {
+                if (!existingColorIds.includes(String(col.id))) {
+                    const html = `
+                        <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-3 color-img-card" data-color-id="${col.id}" id="color_card_${col.id}">
+                            <div class="p-2.5 bg-white dark:bg-slate-800 border rounded-xl shadow-xs h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between mb-2 pb-1 border-bottom">
+                                        <span class="badge badge-primary px-2 py-1 font-weight-bold" style="font-size: 11.5px;">
+                                            <i class="feather icon-droplet mr-1"></i>${col.name}
+                                        </span>
+                                        <small class="text-muted font-mono" style="font-size: 10px;">ID: ${col.id}</small>
+                                    </div>
+                                    <div class="text-center my-2">
+                                        <div class="color-preview-box" id="prev_box_${col.id}" style="width: 100%; height: 95px; border-radius: 8px; border: 1px dashed #cbd5e1; background: #f8fafc; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;">
+                                            <img id="color_preview_${col.id}" src="{{ asset('backend/images/no_images.png') }}" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <label class="btn btn-sm btn-outline-primary btn-block mb-1 cursor-pointer font-weight-bold" style="border-radius: 6px; font-size: 11.5px; padding: 5px 8px;">
+                                        <i class="feather icon-upload mr-1"></i> {{ __('Select Image') }}
+                                        <input type="file" name="color_images[${col.id}]" accept="image/*" style="display: none;" onchange="previewColorImage(this, '${col.id}')">
+                                    </label>
+                                    <button type="button" class="btn btn-sm btn-light btn-block text-danger border-0" style="font-size: 11px; padding: 2px;" onclick="clearColorImage('${col.id}')">
+                                        <i class="feather icon-trash-2 mr-1"></i> {{ __('Clear') }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    container.append(html);
+                }
+            });
+        }
+
+        function previewColorImage(input, colorId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#color_preview_' + colorId).attr('src', e.target.result);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function clearColorImage(colorId) {
+            const card = $('#color_card_' + colorId);
+            card.find('input[type="file"]').val('');
+            card.find('input[type="hidden"]').val('');
+            $('#color_preview_' + colorId).attr('src', "{{ asset('backend/images/no_images.png') }}");
+        }
+
+        /* =========================================================================
+           PRODUCT GALLERY MULTI-IMAGE PREVIEW & DELETION HANDLER
+           ========================================================================= */
+        function previewGalleryImages(input) {
+            const container = $('#gallery_preview_container');
+            if (input.files && input.files.length > 0) {
+                Array.from(input.files).forEach((file) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const previewId = 'gal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+                        const html = `
+                            <div class="gallery-preview-item position-relative mb-2 mr-2" id="${previewId}" style="width: 80px; height: 80px; border-radius: 8px; border: 1px solid #cbd5e1; overflow: hidden; background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.08); display: inline-block;">
+                                <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;">
+                                <button type="button" class="btn btn-danger btn-xs position-absolute" style="top: 2px; right: 2px; border-radius: 50%; width: 18px; height: 18px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; line-height: 1;" onclick="$('#${previewId}').remove();" title="{{ __('Remove') }}">
+                                    &times;
+                                </button>
+                            </div>
+                        `;
+                        container.append(html);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+
+        function deleteExistingGalleryImage(btn, imageName) {
+            if (confirm('{{ __("Are you sure you want to remove this image?") }}')) {
+                $(btn).closest('.gallery-preview-item').remove();
+                $('#deleted_gallery_container').append(
+                    `<input type="hidden" name="deleted_gallery_images[]" value="${imageName}">`
+                );
+            }
+        }
     </script>
 @endpush

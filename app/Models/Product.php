@@ -88,4 +88,76 @@ class Product extends Model
                \App\Models\UsedItem::where('product_id', $this->id)->exists() ||
                \App\Models\DamageItem::where('product_id', $this->id)->exists();
     }
+
+    public function getGalleryImagesAttribute($value)
+    {
+        if (empty($value)) {
+            return [];
+        }
+        if (is_array($value)) {
+            return $value;
+        }
+        $decoded = json_decode($value, true);
+        if (is_array($decoded)) {
+            return $decoded;
+        }
+        return array_values(array_filter(array_map('trim', explode(',', $value))));
+    }
+
+    public function setGalleryImagesAttribute($value)
+    {
+        if (is_array($value)) {
+            $this->attributes['gallery_images'] = json_encode(array_values($value));
+        } else {
+            $this->attributes['gallery_images'] = $value;
+        }
+    }
+
+    public function getColorImage($colorId)
+    {
+        if (!$colorId) {
+            return null;
+        }
+        $pv = $this->product_variations()->where('color_id', $colorId)->whereNotNull('image')->where('image', '!=', '')->first();
+        return $pv?->image;
+    }
+
+    public function getColorImagesAttribute()
+    {
+        $map = [];
+        if ($this->relationLoaded('product_variations')) {
+            foreach ($this->product_variations as $pv) {
+                if ($pv->color_id && !empty($pv->image)) {
+                    $map[$pv->color_id] = $pv->image;
+                }
+            }
+        } else {
+            $variations = $this->product_variations()->whereNotNull('image')->where('image', '!=', '')->get(['color_id', 'image']);
+            foreach ($variations as $pv) {
+                if ($pv->color_id && !empty($pv->image)) {
+                    $map[$pv->color_id] = $pv->image;
+                }
+            }
+        }
+        return $map;
+    }
+
+    public function getAllImagesAttribute()
+    {
+        $images = [];
+        if (!empty($this->images)) {
+            $images[] = $this->images;
+        }
+        foreach ($this->gallery_images as $gImg) {
+            if (!empty($gImg) && !in_array($gImg, $images)) {
+                $images[] = $gImg;
+            }
+        }
+        foreach ($this->color_images as $cImg) {
+            if (!empty($cImg) && !in_array($cImg, $images)) {
+                $images[] = $cImg;
+            }
+        }
+        return $images;
+    }
 }
