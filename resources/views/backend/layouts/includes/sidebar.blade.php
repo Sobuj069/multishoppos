@@ -559,6 +559,60 @@
         </div>
         @endif
 
+                {{-- ===== ECOMDRIVE 360° E-COMMERCE SUITE ===== --}}
+        <div class="sidebar-category-label px-3 pt-3 pb-1 mt-2 border-t border-slate-800/80">
+            <p class="sidebar-label text-[11px] font-bold uppercase tracking-wider text-amber-400"><span class="mr-1 opacity-60">●</span>{{ __('EcomDrive Operations') }}</p>
+        </div>
+
+        <div class="has-submenu {{ str_starts_with($currentUrl, 'ecomdrive') ? 'open' : '' }} mb-0.5">
+            <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[14.5px] font-medium transition-all duration-200 cursor-pointer {{ str_starts_with($currentUrl, 'ecomdrive') ? 'bg-slate-800/80 text-white' : 'text-slate-300 hover:bg-slate-800/80 hover:text-white' }}">
+                <span class="flex-shrink-0 w-[22px] h-[22px] sidebar-line-icon text-amber-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                    </svg>
+                </span>
+                <span class="sidebar-label flex-1">{{ __('EcomDrive 360° Hub') }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-slate-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+            <div class="sidebar-submenu">
+                <a href="{{ route('ecomdrive.courier.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.courier') ? 'active-sub' : '' }}">
+                    <i class="feather icon-truck"></i>
+                    <span>{{ __('Courier & Fulfillment Hub') }}</span>
+                </a>
+                <a href="{{ route('ecomdrive.fraud.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.fraud') ? 'active-sub' : '' }}">
+                    <i class="feather icon-shield"></i>
+                    <span>{{ __('Fake Order Shield') }}</span>
+                </a>
+                <a href="{{ route('ecomdrive.callcenter.pipeline') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.callcenter') ? 'active-sub' : '' }}">
+                    <i class="feather icon-phone-call"></i>
+                    <span>{{ __('Call Center & Confirmation') }}</span>
+                </a>
+                <a href="{{ route('ecomdrive.abandoned_cart.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.abandoned_cart') ? 'active-sub' : '' }}">
+                    <i class="feather icon-shopping-cart"></i>
+                    <span>{{ __('Abandoned Cart Recovery') }}</span>
+                </a>
+                <a href="{{ route('ecomdrive.landing.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.landing') ? 'active-sub' : '' }}">
+                    <i class="feather icon-layers"></i>
+                    <span>{{ __('1-Page Landing Funnels') }}</span>
+                </a>
+                <a href="{{ route('ecomdrive.capi.settings') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.capi') ? 'active-sub' : '' }}">
+                    <i class="feather icon-share-2"></i>
+                    <span>{{ __('Meta CAPI & Pixel') }}</span>
+                </a>
+                <a href="{{ route('ecomdrive.reconciliation.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.reconciliation') ? 'active-sub' : '' }}">
+                    <i class="feather icon-check-circle"></i>
+                    <span>{{ __('Courier COD Reconciliation') }}</span>
+                </a>
+                <a href="{{ route('ecomdrive.sms.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.sms') ? 'active-sub' : '' }}">
+                    <i class="feather icon-message-square"></i>
+                    <span>{{ __('SMS & Notifications') }}</span>
+                </a>
+            </div>
+        </div>
+
         {{-- ===== SALES & PROCUREMENT ===== --}}
         <div class="sidebar-category-label px-3 pt-3 pb-1 mt-2 border-t border-slate-800/80">
             <p class="sidebar-label text-[11px] font-bold uppercase tracking-wider text-indigo-400"><span class="mr-1 opacity-60">●</span>{{ __('Sales & Procurement') }}</p>

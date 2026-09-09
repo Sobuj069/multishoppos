@@ -806,3 +806,62 @@ Route::get('/clear', function () {
 
     return response('<h2>System Cache Cleared & Branding Synchronized Successfully!</h2><p>Admin Login: <b>demopos@smcloud.com</b> / <b>12345678</b></p><p>(Also supports: demouser@gmail.com, dreampos@smcloud.com)</p><p>Phone: 01721551970, 01575424059</p><p><a href="/login">Go to Login</a></p>');
 });
+
+
+// =========================================================================
+// ECOMDRIVE 360° E-COMMERCE OPERATING SUITE ROUTES
+// =========================================================================
+
+// Public 1-Page Express Checkout Funnel Routes
+Route::get('/offer/{slug}', [\App\Http\Controllers\Frontend\FunnelCheckoutController::class, 'show'])->name('funnel.checkout');
+Route::post('/offer/{slug}/order', [\App\Http\Controllers\Frontend\FunnelCheckoutController::class, 'submitOrder'])->name('funnel.submit');
+Route::get('/order-success', [\App\Http\Controllers\Frontend\FunnelCheckoutController::class, 'success'])->name('funnel.success');
+Route::post('/funnel/keystroke-capture', [\App\Http\Controllers\Frontend\FunnelCheckoutController::class, 'captureKeystroke'])->name('funnel.keystroke');
+
+// Protected Backend EcomDrive Management Routes
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->prefix('ecomdrive')->name('ecomdrive.')->group(function () {
+    // 1. Multi-Courier Logistics Hub
+    Route::get('/courier', [\App\Http\Controllers\Backend\EcomDrive\CourierHubController::class, 'index'])->name('courier.index');
+    Route::get('/courier/settings', [\App\Http\Controllers\Backend\EcomDrive\CourierHubController::class, 'settings'])->name('courier.settings');
+    Route::post('/courier/settings/{id}', [\App\Http\Controllers\Backend\EcomDrive\CourierHubController::class, 'updateSettings'])->name('courier.settings.update');
+    Route::post('/courier/book-single/{invoiceId}', [\App\Http\Controllers\Backend\EcomDrive\CourierHubController::class, 'bookSingle'])->name('courier.book_single');
+    Route::post('/courier/bulk-book', [\App\Http\Controllers\Backend\EcomDrive\CourierHubController::class, 'bulkBook'])->name('courier.bulk_book');
+    Route::get('/courier/label-print', [\App\Http\Controllers\Backend\EcomDrive\CourierHubController::class, 'printLabel'])->name('courier.label_print');
+
+    // 2. Fake Order Shield & Fraud Protection
+    Route::get('/fraud', [\App\Http\Controllers\Backend\EcomDrive\FraudShieldController::class, 'index'])->name('fraud.index');
+    Route::get('/fraud/blacklist', [\App\Http\Controllers\Backend\EcomDrive\FraudShieldController::class, 'blacklist'])->name('fraud.blacklist');
+    Route::post('/fraud/blacklist/store', [\App\Http\Controllers\Backend\EcomDrive\FraudShieldController::class, 'storeBlacklist'])->name('fraud.blacklist.store');
+    Route::delete('/fraud/blacklist/{id}', [\App\Http\Controllers\Backend\EcomDrive\FraudShieldController::class, 'removeBlacklist'])->name('fraud.blacklist.remove');
+    Route::get('/fraud/check-ajax/{phone}', [\App\Http\Controllers\Backend\EcomDrive\FraudShieldController::class, 'checkAjax'])->name('fraud.check_ajax');
+
+    // 3. Integrated Call Center & Order Verification Pipeline
+    Route::get('/callcenter/pipeline', [\App\Http\Controllers\Backend\EcomDrive\CallCenterController::class, 'pipeline'])->name('callcenter.pipeline');
+    Route::post('/callcenter/log', [\App\Http\Controllers\Backend\EcomDrive\CallCenterController::class, 'logCall'])->name('callcenter.log');
+    Route::get('/callcenter/logs', [\App\Http\Controllers\Backend\EcomDrive\CallCenterController::class, 'agentLogs'])->name('callcenter.logs');
+
+    // 4. Meta Conversion API (CAPI) & Ad Attribution
+    Route::get('/capi/settings', [\App\Http\Controllers\Backend\EcomDrive\MetaCapiController::class, 'settings'])->name('capi.settings');
+    Route::post('/capi/settings/update', [\App\Http\Controllers\Backend\EcomDrive\MetaCapiController::class, 'updateSettings'])->name('capi.settings.update');
+    Route::post('/capi/test', [\App\Http\Controllers\Backend\EcomDrive\MetaCapiController::class, 'testDispatch'])->name('capi.test');
+    Route::get('/capi/roas', [\App\Http\Controllers\Backend\EcomDrive\MetaCapiController::class, 'roasReport'])->name('capi.roas');
+
+    // 5. Courier COD Reconciliation & Settlements
+    Route::get('/reconciliation', [\App\Http\Controllers\Backend\EcomDrive\CodReconciliationController::class, 'index'])->name('reconciliation.index');
+    Route::get('/reconciliation/create', [\App\Http\Controllers\Backend\EcomDrive\CodReconciliationController::class, 'create'])->name('reconciliation.create');
+    Route::post('/reconciliation/store', [\App\Http\Controllers\Backend\EcomDrive\CodReconciliationController::class, 'store'])->name('reconciliation.store');
+
+    // 6. Automated SMS & Notification Workflows
+    Route::get('/sms', [\App\Http\Controllers\Backend\EcomDrive\SmsAutomationController::class, 'index'])->name('sms.index');
+    Route::post('/sms/rule/{id}', [\App\Http\Controllers\Backend\EcomDrive\SmsAutomationController::class, 'updateRule'])->name('sms.update_rule');
+    Route::post('/sms/test', [\App\Http\Controllers\Backend\EcomDrive\SmsAutomationController::class, 'sendQuickTest'])->name('sms.test');
+
+    // 7. Abandoned Cart Recovery Hub
+    Route::get('/abandoned-cart', [\App\Http\Controllers\Backend\EcomDrive\AbandonedCartController::class, 'index'])->name('abandoned_cart.index');
+    Route::post('/abandoned-cart/{id}/log', [\App\Http\Controllers\Backend\EcomDrive\AbandonedCartController::class, 'logAction'])->name('abandoned_cart.log');
+
+    // 8. 1-Page Landing Funnel Builder
+    Route::get('/landing', [\App\Http\Controllers\Backend\EcomDrive\LandingPageController::class, 'index'])->name('landing.index');
+    Route::get('/landing/create', [\App\Http\Controllers\Backend\EcomDrive\LandingPageController::class, 'create'])->name('landing.create');
+    Route::post('/landing/store', [\App\Http\Controllers\Backend\EcomDrive\LandingPageController::class, 'store'])->name('landing.store');
+});
