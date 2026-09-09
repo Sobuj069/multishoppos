@@ -1,395 +1,645 @@
 @extends('backend.layouts.master')
-@section('section-title', __('Purchase'))
-@section('page-title', __('Edit Purchase'))
+@section('section-title', __('Procurement'))
+@section('page-title', __('Edit Purchase Order'))
+
 @section('action-button')
-    <a href="{{ route('purchase.index') }}{{ request()->getQueryString() ? '?' . request()->getQueryString() : '' }}" class="btn add_list_btn">
+    <a href="{{ route('purchase.index') }}{{ request()->getQueryString() ? '?' . request()->getQueryString() : '' }}" class="btn add_list_btn" style="border-radius: 8px; font-weight: 700;">
         <i class="mr-2 feather icon-list"></i>
-        {{ __('Purchase List') }}
+        {{ __('Purchase Orders List') }}
     </a>
 @endsection
 
 @push('css')
 <style>
-    .purchase-create-wrapper {
-        max-width: 1400px;
+    /* ==========================================================================
+       ECOMDRIVE PROCUREMENT TERMINAL - EDIT VIEW STYLES
+       ========================================================================== */
+    .purchase-terminal-wrapper {
+        max-width: 100%;
         margin: 0 auto;
     }
-    .purchase-modern-card {
+
+    /* Top Command Header Bar */
+    .procurement-header-bento {
         background: #ffffff;
-        border-radius: 12px;
+        border-radius: 14px;
         border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
-        margin-bottom: 22px;
-        overflow: hidden;
-        transition: all 0.2s ease;
+        box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+        padding: 18px 22px;
+        margin-bottom: 20px;
+        position: relative;
     }
-    .dark-theme .purchase-modern-card {
+    .dark-theme .procurement-header-bento {
         background: #140e0b;
         border-color: #2b1b14;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
-    .purchase-card-header {
+
+    .voucher-pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
+        color: #ffffff;
+        padding: 6px 14px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        border: 1px solid #334155;
+    }
+    .voucher-pill-badge .dot-live {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #3b82f6;
+        box-shadow: 0 0 8px #3b82f6;
+    }
+
+    .ed-field-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #475569;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .dark-theme .ed-field-label {
+        color: #cbd5e1;
+    }
+
+    .ed-input-control,
+    .procurement-header-bento .select2-container--default .select2-selection--single,
+    .settlement-card .select2-container--default .select2-selection--single {
+        border-radius: 9px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        font-size: 13.5px !important;
+        height: 42px !important;
+        padding: 6px 12px !important;
+        color: #0f172a !important;
+        background-color: #f8fafc !important;
+        font-weight: 600 !important;
+        transition: all 0.2s ease !important;
+    }
+    .dark-theme .ed-input-control,
+    .dark-theme .procurement-header-bento .select2-container--default .select2-selection--single,
+    .dark-theme .settlement-card .select2-container--default .select2-selection--single {
+        background-color: #1a130f !important;
+        border-color: #3a261c !important;
+        color: #f1f5f9 !important;
+    }
+    .ed-input-control:focus,
+    .procurement-header-bento .select2-container--default.select2-container--focus .select2-selection--single,
+    .settlement-card .select2-container--default.select2-container--focus .select2-selection--single {
+        border-color: #872c00 !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15) !important;
+    }
+
+    .btn-supplier-quickadd {
+        height: 42px;
+        width: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #872c00 0%, #9e3602 100%);
+        color: #ffffff !important;
+        border: none;
+        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.35);
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+    .btn-supplier-quickadd:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(135, 44, 0, 0.45);
+        color: #ffffff;
+    }
+
+    /* Integrated Live Barcode / Search Box */
+    .scanner-search-box {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1.5px solid #cbd5e1;
+        padding: 6px 16px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+        transition: all 0.25s ease;
+    }
+    .dark-theme .scanner-search-box {
+        background: #140e0b;
+        border-color: #3a261c;
+    }
+    .scanner-search-box:focus-within {
+        border-color: #872c00;
+        box-shadow: 0 0 0 4px rgba(135, 44, 0, 0.18);
+    }
+    .scanner-icon-wrap {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(135, 44, 0, 0.08);
+        color: #872c00;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    .dark-theme .scanner-icon-wrap {
+        background: rgba(255, 107, 0, 0.15);
+        color: #ff6b00;
+    }
+    .scanner-search-input {
+        border: none !important;
+        outline: none !important;
+        background: transparent !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        color: #0f172a !important;
+        width: 100% !important;
+        padding: 8px 0 !important;
+    }
+    .dark-theme .scanner-search-input {
+        color: #f8fafc !important;
+    }
+    .scanner-hint-chip {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #475569;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .dark-theme .scanner-hint-chip {
+        background: #1e293b;
+        border-color: #334155;
+        color: #94a3b8;
+    }
+
+    /* Items Matrix Card */
+    .procurement-table-card {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+    .dark-theme .procurement-table-card {
+        background: #140e0b;
+        border-color: #2b1b14;
+    }
+    .card-title-bar {
         padding: 14px 20px;
         background: #f8fafc;
         border-bottom: 1px solid #e2e8f0;
         display: flex;
         align-items: center;
-        gap: 10px;
+        justify-content: space-between;
     }
-    .dark-theme .purchase-card-header {
+    .dark-theme .card-title-bar {
         background: #18120e;
         border-bottom-color: #2b1b14;
     }
-    .purchase-card-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+    .card-title-bar h6 {
         font-size: 14px;
-        color: #ffffff;
-    }
-    .purchase-card-header h5 {
-        font-size: 15px;
-        font-weight: 700;
+        font-weight: 800;
         color: #0f172a;
         margin: 0;
-    }
-    .dark-theme .purchase-card-header h5 {
-        color: #ffffff;
-    }
-    .purchase-card-body {
-        padding: 20px;
-    }
-    .purchase-field-label {
-        font-size: 12.5px;
-        font-weight: 700;
-        color: #475569;
-        margin-bottom: 6px;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .dark-theme .purchase-field-label {
-        color: #cbd5e1;
-    }
-    .purchase-modern-card .form-control,
-    .purchase-modern-card .select2-container--default .select2-selection--single {
-        border-radius: 8px !important;
-        border: 1px solid #cbd5e1 !important;
-        font-size: 13.5px !important;
-        min-height: 38px !important;
-        transition: all 0.2s ease !important;
-    }
-    .purchase-modern-card .form-control:focus {
-        border-color: #872c00 !important;
-        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15) !important;
-    }
-    .btn-supplier-add {
-        height: 38px;
-        width: 38px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px !important;
-        background: linear-gradient(135deg, #872c00 0%, #9e3602 100%) !important;
-        color: #ffffff !important;
-        border: none !important;
-        box-shadow: 0 2px 6px rgba(135, 44, 0, 0.3) !important;
-        transition: all 0.2s ease !important;
-    }
-    .btn-supplier-add:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 10px rgba(135, 44, 0, 0.4) !important;
-        color: #ffffff !important;
-    }
-    .purchase-search-bar {
-        background: #f8fafc;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 10px;
-        padding: 4px 12px;
-        display: flex;
-        align-items: center;
-        transition: all 0.2s ease;
-    }
-    .purchase-search-bar:focus-within {
-        border-color: #872c00;
-        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15);
-        background: #ffffff;
-    }
-    .dark-theme .purchase-search-bar {
-        background: #18120e;
-        border-color: #3a261c;
-    }
-    .purchase-table {
-        border-collapse: separate !important;
-        border-spacing: 0 !important;
-        border-radius: 10px !important;
-        overflow: hidden !important;
-        border: 1px solid #e2e8f0 !important;
-    }
-    .purchase-table thead th {
-        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%) !important;
-        color: #ffffff !important;
-        font-weight: 700 !important;
-        font-size: 12px !important;
-        text-transform: uppercase !important;
-        letter-spacing: 0.3px !important;
-        padding: 10px 8px !important;
-        border: none !important;
-        vertical-align: middle !important;
-    }
-    .purchase-table tfoot td {
-        font-size: 13px !important;
-        padding: 8px 12px !important;
-        vertical-align: middle !important;
-        background: #f8fafc;
-    }
-    .dark-theme .purchase-table tfoot td {
-        background: #18120e;
-        color: #e2e8f0;
-    }
-    .purchase-table tbody tr:hover {
-        background-color: #f8fafc;
-    }
-    .btn-purchase-submit {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 15px;
-        padding: 10px 36px;
-        border-radius: 8px;
-        border: none;
-        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
-        transition: all 0.25s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .btn-purchase-submit:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
-        color: #ffffff;
-    }
-    .purchase-billing-container {
-        background: #ffffff;
-        border-top: 1px solid #e2e8f0;
-        padding: 24px 20px;
-    }
-    .dark-theme .purchase-billing-container {
-        background: #140e0b;
-        border-top-color: #2b1b14;
-    }
-    .purchase-summary-card {
-        background: #ffffff;
-        border: 1.5px solid #e2e8f0;
-        border-radius: 12px;
-        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
-        overflow: hidden;
-    }
-    .dark-theme .purchase-summary-card {
-        background: #18120e;
-        border-color: #2b245c;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-    }
-    .purchase-summary-card .summary-header {
-        padding: 12px 18px;
-        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 13.5px;
         display: flex;
         align-items: center;
         gap: 8px;
     }
-    .purchase-summary-card .summary-body {
-        padding: 18px;
+    .dark-theme .card-title-bar h6 {
+        color: #ffffff;
     }
-    .purchase-summary-card .summary-row {
-        display: flex;
-        justify-content: space-between;
+    .item-counter-pill {
+        background: #872c00;
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 20px;
+    }
+
+    /* Matrix Table */
+    .procurement-matrix-table {
+        margin-bottom: 0 !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        width: 100% !important;
+    }
+    .procurement-matrix-table thead th {
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%) !important;
+        color: #ffffff !important;
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        padding: 12px 10px !important;
+        border: none !important;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+    .procurement-matrix-table thead th:first-child {
+        text-align: left;
+        padding-left: 16px !important;
+    }
+    .procurement-matrix-table tbody tr {
+        transition: background-color 0.15s ease;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .procurement-matrix-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+    .dark-theme .procurement-matrix-table tbody tr:hover {
+        background-color: #1a130f;
+    }
+    .procurement-matrix-table tbody td {
+        padding: 12px 10px !important;
+        vertical-align: middle !important;
+        font-size: 13px !important;
+        border-top: 1px solid #e2e8f0 !important;
+    }
+    .dark-theme .procurement-matrix-table tbody td {
+        border-top-color: #2b1b14 !important;
+        color: #e2e8f0;
+    }
+
+    .product-cell-name {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 13.5px;
+        margin-bottom: 2px;
+    }
+    .dark-theme .product-cell-name {
+        color: #ffffff;
+    }
+    .product-cell-sku {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 1px 6px;
+        border-radius: 4px;
+    }
+    .dark-theme .product-cell-sku {
+        background: #1e293b;
+        color: #94a3b8;
+    }
+
+    .rate-input-box {
+        width: 95px;
+        height: 36px;
+        border-radius: 8px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        text-align: right;
+        font-weight: 700 !important;
+        font-size: 13.5px !important;
+        padding: 4px 8px !important;
+    }
+    .rate-input-box:focus {
+        border-color: #872c00 !important;
+    }
+
+    .btn-action-delete {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1.5px solid #fecaca;
+        background: #fef2f2;
+        color: #dc2626;
+        display: inline-flex;
         align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .btn-action-delete:hover {
+        background: #dc2626;
+        color: #ffffff;
+        transform: scale(1.05);
+    }
+    .dark-theme .btn-action-delete {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* Executive Settlement Card */
+    .settlement-card {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1.5px solid #e2e8f0;
+        box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+    }
+    .dark-theme .settlement-card {
+        background: #140e0b;
+        border-color: #2b1b14;
+    }
+    .settlement-card-header {
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
+        padding: 14px 18px;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .settlement-card-body {
+        padding: 20px 18px;
+    }
+    .summary-calc-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         margin-bottom: 12px;
     }
-    .purchase-summary-card .summary-row label {
-        font-weight: 700;
+    .summary-calc-row label {
         font-size: 13px;
+        font-weight: 700;
         color: #334155;
-        margin-bottom: 0;
+        margin: 0;
     }
-    .dark-theme .purchase-summary-card .summary-row label {
+    .dark-theme .summary-calc-row label {
         color: #cbd5e1;
     }
-    .purchase-summary-card .summary-row .form-control {
-        width: 175px;
+    .summary-calc-input {
+        width: 150px;
         height: 38px;
         border-radius: 8px !important;
-        border: 1px solid #cbd5e1 !important;
+        border: 1.5px solid #cbd5e1 !important;
+        text-align: right;
         font-weight: 700 !important;
         font-size: 14px !important;
-        text-align: right;
+        padding: 4px 10px !important;
     }
-    .purchase-summary-card .summary-row .select2-container {
-        width: 175px !important;
+    .summary-calc-input:focus {
+        border-color: #872c00 !important;
     }
-    .purchase-summary-card .due-row {
-        background: #fef2f2;
-        border: 1px solid #fecaca;
+
+    /* Hero Net Payable Banner */
+    .hero-payable-box {
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
+        border-radius: 12px;
+        padding: 16px;
+        margin: 16px 0;
+        color: #ffffff;
+        border: 1px solid #334155;
+        text-align: center;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+    }
+    .hero-payable-title {
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #94a3b8;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .hero-payable-amount {
+        font-size: 26px;
+        font-weight: 800;
+        color: #10b981;
+        letter-spacing: -0.5px;
+    }
+
+    .due-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
         border-radius: 8px;
-        padding: 10px 12px;
-        margin-top: 8px;
-        margin-bottom: 0;
+        font-size: 13px;
+        font-weight: 800;
     }
-    .dark-theme .purchase-summary-card .due-row {
-        background: rgba(239, 68, 68, 0.12);
+    .due-badge-danger {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
+    .dark-theme .due-badge-danger {
+        background: rgba(239, 68, 68, 0.15);
         border-color: rgba(239, 68, 68, 0.3);
+    }
+    .due-badge-success {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #a7f3d0;
+    }
+    .dark-theme .due-badge-success {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-quick-fill {
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .btn-quick-fill:hover {
+        background: #872c00;
+        color: #ffffff;
+        border-color: #872c00;
+    }
+
+    .btn-post-purchase {
+        width: 100%;
+        height: 48px;
+        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
+        color: #ffffff !important;
+        font-weight: 800;
+        font-size: 15px;
+        border-radius: 10px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 16px rgba(135, 44, 0, 0.35);
+        transition: all 0.25s ease;
+        cursor: pointer;
+    }
+    .btn-post-purchase:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 22px rgba(135, 44, 0, 0.45);
+        color: #ffffff !important;
     }
 </style>
 @endpush
 
 @section('content')
-    <div class="purchase-create-wrapper">
-        <form action="{{ route('purchase.updat', $purchase->id) }}" id="payment_form" method="POST">
-            @csrf
-            <input type="hidden" name="branch_id" id="branch_id" value="{{ $purchase->branch_id }}">
-            <input type="hidden" name="redirect_query" value="{{ request()->getQueryString() }}">
+<div class="purchase-terminal-wrapper">
+    <form action="{{ route('purchase.updat', $purchase->id) }}" id="purchaseEditForm" method="POST">
+        @csrf
+        <input type="hidden" name="id" value="{{ $purchase->id }}">
+        <input type="hidden" name="branch_id" id="branch_id" value="{{ $purchase->branch_id }}">
+        <input type="hidden" name="redirect_query" value="{{ request()->getQueryString() }}">
 
-            {{-- 1. PURCHASE INFORMATION CARD --}}
-            <div class="purchase-modern-card">
-                <div class="purchase-card-header">
-                    <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #9e3602 100%);">
-                        <i class="feather icon-shopping-bag"></i>
-                    </span>
-                    <h5>{{ __('Purchase Information') }}</h5>
-                </div>
-                <div class="purchase-card-body">
-                    <div class="row g-3">
-                        {{-- Purchase Date --}}
-                        <div class="col-md-3 mb-3">
-                            <label class="purchase-field-label">{{ __('Purchase Date *') }}</label>
-                            <input type="date" class="form-control" value="{{ $purchase->date }}" name="date" required>
-                        </div>
-
-                        {{-- Purchase No --}}
-                        <div class="col-md-3 mb-3">
-                            <label class="purchase-field-label">{{ __('Purchase No *') }}</label>
-                            <input type="text" class="form-control purchase_no bg-light font-weight-bold" value="{{ $purchase->purchase_no }}" name="purchase_no" required readonly>
-                        </div>
-
-                        {{-- Supplier --}}
-                        <div class="col-md-3 mb-3">
-                            <div class="row align-items-end">
-                                <div class="col-10 pr-0">
-                                    <label class="purchase-field-label">{{ __('Suppliers *') }}</label>
-                                    <select class="select2 form-control" id="supplier" name="supplier_id" required>
-                                        <option value="">{{ __('Select Supplier') }}</option>
-                                        @foreach ($supplier as $s)
-                                            <option value="{{ $s->id }}" @if ($purchase->supplier_id == $s->id) selected @endif>
-                                                {{ $s->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-2 pl-1">
-                                    <a href="#" data-toggle="modal" data-target="#addModal" class="btn btn-supplier-add" title="{{ __('Add New Supplier') }}">
-                                        <i class="feather icon-plus"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Note --}}
-                        <div class="col-md-3 mb-3">
-                            <label class="purchase-field-label">{{ __('Purchase Note') }}</label>
-                            <input type="text" class="form-control" placeholder="{{ __('Enter Note') }}" name="note" value="{{ $purchase->note ?? '' }}">
-                        </div>
+        {{-- 1. TOP BENTO PROCUREMENT HEADER --}}
+        <div class="procurement-header-bento">
+            <div class="row align-items-center mb-3">
+                <div class="col-md-6 d-flex align-items-center gap-3">
+                    <div class="voucher-pill-badge">
+                        <span class="dot-live"></span>
+                        <span>{{ __('PO #') }}</span>
+                        <span>{{ $purchase->purchase_no ?? ('PUR-'.$purchase->id) }}</span>
                     </div>
+                    <span class="text-muted small">|</span>
+                    <span class="text-muted small font-weight-bold">
+                        <i class="feather icon-clock mr-1"></i>{{ __('Created') }}: {{ $purchase->created_at ? $purchase->created_at->format('d M, Y h:i A') : date('d M, Y') }}
+                    </span>
+                </div>
+                <div class="col-md-6 text-md-right mt-2 mt-md-0">
+                    <span class="badge badge-light border px-3 py-2 text-dark font-weight-bold" style="font-size: 12px; border-radius: 8px;">
+                        <i class="feather icon-map-pin mr-1 text-primary"></i>
+                        {{ __('Branch') }}: {{ $purchase->branch?->name ?? ('Branch #'.$purchase->branch_id) }}
+                    </span>
                 </div>
             </div>
 
-            {{-- 2. PRODUCT SEARCH BAR CARD --}}
-            <div class="purchase-modern-card">
-                <div class="purchase-card-header">
-                    <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #b53d00 100%);">
-                        <i class="feather icon-search"></i>
-                    </span>
-                    <h5>{{ __('Quick Product Search & Barcode Scan') }}</h5>
+            <div class="row g-3">
+                {{-- Purchase Date --}}
+                <div class="col-md-3 mb-2">
+                    <label class="ed-field-label"><i class="feather icon-calendar"></i> {{ __('Purchase Date *') }}</label>
+                    <input type="date" class="form-control ed-input-control" value="{{ $purchase->date }}" name="date" required>
                 </div>
-                <div class="purchase-card-body">
-                    <div class="purchase-search-bar">
-                        <span class="mr-2 text-primary font-weight-bold" style="font-size: 18px;"><i class="fa fa-barcode"></i></span>
-                        <input type="text" id="product_search" class="form-control border-0 shadow-none bg-transparent" placeholder="{{ __('Type Product Name or Scan Barcode with scanner...') }}" aria-label="{{ __('Type & Barcode') }}" onkeydown="return event.keyCode !== 13" autocomplete="off" style="font-size: 14px; font-weight: 500;">
+
+                {{-- Purchase No (readonly) --}}
+                <input type="hidden" class="form-control purchase_no" name="purchase_no" value="{{ $purchase->purchase_no }}" readonly required>
+
+                {{-- Supplier Selector --}}
+                <div class="col-md-4 mb-2">
+                    <label class="ed-field-label"><i class="feather icon-user-check"></i> {{ __('Supplier / Vendor *') }}</label>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="flex-grow-1">
+                            <select class="select2 form-control" id="supplier" name="supplier_id" required style="width: 100%;">
+                                <option value="">{{ __('Select Supplier') }}</option>
+                                @foreach ($supplier as $s)
+                                    <option value="{{ $s->id }}" @if ($purchase->supplier_id == $s->id) selected @endif>
+                                        {{ $s->name }} ({{ $s->phone ?? 'N/A' }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="button" data-toggle="modal" data-target="#addModal" class="btn-supplier-quickadd" title="{{ __('Add New Supplier') }}">
+                            <i class="feather icon-plus font-weight-bold"></i>
+                        </button>
                     </div>
                 </div>
-            </div>
 
-            {{-- 3. PURCHASE ITEMS TABLE CARD --}}
-            <div class="purchase-modern-card">
-                <div class="purchase-card-header">
-                    <span class="purchase-card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                        <i class="feather icon-list"></i>
-                    </span>
-                    <h5>{{ __('Purchase Items List & Financial Summary') }}</h5>
+                {{-- Purchase Note / Reference --}}
+                <div class="col-md-5 mb-2">
+                    <label class="ed-field-label"><i class="feather icon-file-text"></i> {{ __('Procurement Memo / Note') }}</label>
+                    <input type="text" class="form-control ed-input-control" placeholder="{{ __('Optional remark...') }}" name="note" value="{{ $purchase->note ?? '' }}">
                 </div>
-                <div class="purchase-card-body p-0">
+            </div>
+        </div>
+
+        {{-- 2. HIGH-VELOCITY SCANNER & LIVE PRODUCT SEARCH BAR --}}
+        <div class="scanner-search-box">
+            <div class="scanner-icon-wrap">
+                <i class="fa fa-barcode"></i>
+            </div>
+            <div class="flex-grow-1 position-relative">
+                <input type="text" id="product_search" class="scanner-search-input" placeholder="{{ __('Scan Barcode or Type Product Name / SKU to Add Line Item...') }}" autocomplete="off" onkeydown="return event.keyCode !== 13">
+            </div>
+            <div class="scanner-hint-chip d-none d-md-flex">
+                <i class="feather icon-zap text-warning"></i> {{ __('Instant Add on Enter/Scan') }}
+            </div>
+        </div>
+
+        {{-- 3. TWO-COLUMN PROCUREMENT TERMINAL (LEFT: ITEMS MATRIX | RIGHT: SETTLEMENT DRAWER) --}}
+        <div class="row">
+            {{-- LEFT COLUMN: PROCUREMENT ITEMS MATRIX (COL-XL-8 COL-LG-7) --}}
+            <div class="col-xl-8 col-lg-7">
+                <div class="procurement-table-card">
+                    <div class="card-title-bar">
+                        <h6>
+                            <i class="feather icon-box text-primary"></i>
+                            {{ __('Purchased Line Items') }}
+                        </h6>
+                        <span class="item-counter-pill"><span id="item_count_badge">{{ count($purchase->purchaseItems) }}</span> {{ __('Items') }}</span>
+                    </div>
+
                     <div class="table-responsive">
-                        <table class="table table-bordered text-center purchase-table mb-0">
+                        <table class="table procurement-matrix-table">
                             <thead>
                                 <tr>
-                                    <th width="22%">{{ __('Product') }}</th>
+                                    <th width="24%">{{ __('Product Details') }}</th>
                                     @if (env('APP_IMEI') == 'yes')
-                                        <th width="12%">{{ __('IMEI') }}</th>
+                                        <th width="14%">{{ __('IMEI / Serial') }}</th>
                                     @endif
                                     @if (env('APP_SC') == 'yes')
-                                        <th width="14%">{{ __('Size - Color') }}</th>
-                                    @else
-                                        <th width="2%"></th>
+                                        <th width="14%">{{ __('Variation') }}</th>
                                     @endif
                                     @if (is_rack_enabled())
                                         <th width="14%">{{ __('Rack') }}</th>
                                     @endif
-                                    <th width="12%">{{ __('Rate') }}</th>
-                                    <th width="16%">{{ __('Quantity *') }}</th>
+                                    <th width="12%">{{ __('Unit Cost') }}</th>
+                                    <th width="16%">{{ __('Quantity') }}</th>
                                     @if (env('APP_WARRANTY') == 'yes')
-                                    <th width="10%">{{ __('Warranty') }}</th>
+                                        <th width="8%">{{ __('Warranty') }}</th>
                                     @endif
-                                    <th width="10%">{{ __('Total') }}</th>
-                                    <th width="5%"><i class="fa fa-trash"></i></th>
+                                    <th width="12%">{{ __('Subtotal') }}</th>
+                                    <th width="4%"><i class="fa fa-trash text-muted"></i></th>
                                 </tr>
                             </thead>
                             @php
-                                $sl = 1;
-                                $purchaseItem = App\Models\PurchaseItem::where('purchase_id', $purchase->id)->get();
+                                $purchaseItems = $purchase->purchaseItems;
                             @endphp
-                            <input type="hidden" name="id" value="{{ $purchase->id }}">
                             <tbody id="tbody">
-                                @foreach ($purchaseItem as $key => $item)
+                                @foreach ($purchaseItems as $key => $item)
                                 @php
                                     $product_variation = App\Models\ProductVariation::where('product_id', $item->product_id)->get();
                                     $selectedRackIds = $item->product ? $item->product->racks->pluck('id')->toArray() : [];
+                                    $isImei = ($item->product && ($item->product->imei == 1 || $item->product->imei == '1'));
                                 @endphp
                                 <tr>
                                     <input type="hidden" name="itemID[{{ $key }}]" value="{{ $item->id }}">
-                                    <td class="text-left font-weight-bold">
-                                        {{-- Product Name --}}
-                                        {{ $item->product?->name }} <span class="text-muted small">({{ $item->product?->barcode }})</span>
-                                        <input type="hidden" value="{{ $item->product_id }}" name="product_id[{{ $key }}]" />
+                                    <td class="text-left">
+                                        <div class="product-cell-name">{{ $item->product?->name }}</div>
+                                        <span class="product-cell-sku"><i class="feather icon-hash mr-1"></i>{{ $item->product?->barcode }}</span>
+                                        <input type="hidden" value="{{ $item->product_id }}" name="product_id[{{ $key }}]" class="product" />
                                     </td>
                                     @if (env('APP_IMEI') == 'yes')
-                                        <td>
-                                            @if ($item->product->imei == 1 || $item->product->imei == '1')
-                                                <button type="button" class="btn btn-sm btn-info btn-enter-imei" data-id="old_{{ $item->id }}">
-                                                     <i class="fa fa-barcode"></i> Add IMEI (<span class="imei-count">{{ count(array_filter(array_map('trim', explode("\n", $item->imei)))) }}</span>)
+                                        <td class="text-center">
+                                            @if ($isImei)
+                                                <button type="button" class="btn btn-sm btn-outline-info font-weight-bold btn-enter-imei" data-id="old_{{ $item->id }}" style="border-radius: 6px;">
+                                                    <i class="fa fa-barcode mr-1"></i> IMEIs (<span class="imei-count">{{ count(array_filter(array_map('trim', explode("\n", $item->imei)))) }}</span>)
                                                 </button>
                                                 <textarea name="old_imei[{{ $item->id }}]" class="imei-hidden-input d-none">{{ $item->imei }}</textarea>
+                                            @else
+                                                <span class="text-muted">-</span>
                                             @endif
                                         </td>
                                     @endif
                                     @if (env('APP_SC') == 'yes')
-                                        <td>
+                                        <td class="text-center">
                                             @if ($item->product_variation_id != null)
-                                                <select name="product_variation_id[{{ $key }}]" class="form-control">
+                                                <select name="product_variation_id[{{ $key }}]" class="form-control form-control-sm" style="border-radius: 6px; font-weight: 600;">
                                                     @foreach ($product_variation as $variation)
                                                         <option value="{{ $variation->id }}" @if ($variation->id == $item->product_variation_id) selected @endif>
                                                             {{ $variation->size?->size }} - {{ $variation->color?->color }}
@@ -397,334 +647,307 @@
                                                     @endforeach
                                                 </select>
                                             @else
+                                                <span class="text-muted">-</span>
                                                 <input type="hidden" value="{{ $item->product_variation_id }}" name="product_variation_id[{{ $key }}]" />
                                             @endif
                                         </td>
-                                    @else
-                                        <td></td>
                                     @endif
                                     @if (is_rack_enabled())
-                                    <td>
-                                        <select name="new_rack_ids[{{ $key }}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
-                                            @foreach ($racks ?? [] as $rack)
-                                                <option value="{{ $rack->id }}" {{ in_array($rack->id, $selectedRackIds) ? 'selected' : '' }}>{{ $rack->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
+                                        <td>
+                                            <select name="new_rack_ids[{{ $key }}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
+                                                @foreach ($racks ?? [] as $rack)
+                                                    <option value="{{ $rack->id }}" {{ in_array($rack->id, $selectedRackIds) ? 'selected' : '' }}>{{ $rack->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </td>
                                     @endif
-                                    <td>
-                                        <input type="number" step="any" style="min-width: 70px;" class="form-control rate font-weight-bold" name="new_rate[{{ $key }}]" value="{{ $item->rate }}" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)" />
+                                    <td class="text-center">
+                                        <input type="number" step="any" class="form-control rate-input-box rate" name="new_rate[{{ $key }}]" value="{{ $item->rate }}" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)" />
                                     </td>
-                                    <td style="min-width:180px">
-                                        <div class="form-row align-items-center">
-                                            @php
-                                                $isImei = ($item->product->imei == 1 || $item->product->imei == '1');
-                                            @endphp
-                                            @if ($item->product->unit->related_unit == null)
+                                    <td class="text-center">
+                                        <div class="d-flex align-items-center justify-content-center">
+                                            @if ($item->product && $item->product->unit && $item->product->unit->related_unit == null)
                                                 <input type="text" class="has_sub_unit" hidden value="false">
-                                                <label class="ml-2 mr-2 font-weight-bold small mb-0">{{ $item->product->unit->name }}:</label>
-                                                <input type="number" value="{{ $item->main_qty }}" class="form-control col main_qty" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="1" required onchange="recalcRow(this)" oninput="recalcRow(this)">
-                                                <input type="hidden" value="{{ $item->sub_qty }}" class="form-control col sub_qty mr-1" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}">
-                                            @else
-                                                {{-- HAS SUB UNIT --}}
+                                                <input type="number" value="{{ $item->main_qty }}" class="form-control main_qty text-center font-weight-bold" style="width: 75px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="1" required onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                <input type="hidden" value="{{ $item->sub_qty }}" class="sub_qty" name="new_sub_qty[{{ $key }}]">
+                                                <span class="text-muted small ml-1">{{ $item->product->unit->name }}</span>
+                                            @elseif ($item->product && $item->product->unit)
                                                 <input type="text" class="has_sub_unit" hidden value="true">
                                                 <input type="text" class="conversion" hidden value="{{ $item->product->unit->related_value }}">
-                                                <label class="mr-1 ml-1 font-weight-bold small mb-0">{{ $item->product->unit->name }}:</label>
-                                                <input type="number" value="{{ $item->main_qty }}" class="form-control col main_qty mr-1" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)">
-                                                <label class="mr-1 font-weight-bold small mb-0">{{ $item->product->unit->related_unit->name }}:</label>
-                                                <input type="number" value="{{ $item->sub_qty }}" class="form-control sub_qty mr-1" style="width: 70px; flex: none;" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}" onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                <input type="number" value="{{ $item->main_qty }}" class="form-control main_qty text-center font-weight-bold mr-1" style="width: 65px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                <input type="number" value="{{ $item->sub_qty }}" class="form-control sub_qty text-center font-weight-bold" style="width: 55px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}" onchange="recalcRow(this)" oninput="recalcRow(this)">
                                             @endif
                                         </div>
                                     </td>
                                     @if (env('APP_WARRANTY') == 'yes')
-                                    <td class="text-center align-middle">
-                                        <span class="badge badge-info px-2 py-1 font-weight-bold" style="font-size: 13px;">
-                                            @if(!empty($item->warranty_value))
-                                                {{ $item->warranty_value }} {{ $item->warranty_unit }}
-                                            @else
-                                                <span class="text-muted">-</span>
-                                            @endif
-                                        </span>
-                                        <input type="hidden" name="new_warranty_value[{{ $key }}]" value="{{ $item->warranty_value }}">
-                                        <input type="hidden" name="new_warranty_unit[{{ $key }}]" value="{{ $item->warranty_unit }}">
-                                    </td>
+                                        <td class="text-center">
+                                            <span class="badge badge-info px-2 py-1 font-weight-bold">
+                                                {{ !empty($item->warranty_value) ? ($item->warranty_value.' '.$item->warranty_unit) : '-' }}
+                                            </span>
+                                            <input type="hidden" name="new_warranty_value[{{ $key }}]" value="{{ $item->warranty_value }}">
+                                            <input type="hidden" name="new_warranty_unit[{{ $key }}]" value="{{ $item->warranty_unit }}">
+                                        </td>
                                     @endif
-                                    <td>
-                                        <input type="text" name="new_subtotal_input[{{ $key }}]" class="sub_total form-control font-weight-bold" value="{{ $item->subtotal }}">
+                                    <td class="text-right font-weight-bold text-dark">
+                                        <span class="sub_total_display">{{ number_format($item->subtotal, 2) }}</span>
+                                        <input type="hidden" name="new_subtotal_input[{{ $key }}]" class="sub_total" value="{{ $item->subtotal }}">
                                     </td>
-                                    <td>
-                                        <a href="#" class="remove-btn item-index btn btn-sm btn-outline-danger" data-value="{{ $key }}" title="{{ __('Remove') }}"><i class="fa fa-trash"></i></a>
+                                    <td class="text-center">
+                                        <button type="button" class="btn-action-delete remove-btn" data-value="{{ $key }}" title="{{ __('Remove') }}">
+                                            <i class="fa fa-trash"></i>
+                                        </button>
                                     </td>
                                 </tr>
-                            @endforeach
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
+                </div>
+            </div>
 
-                    {{-- RIGHT ALIGNED FINANCIAL BILLING SUMMARY --}}
-                    <div class="purchase-billing-container">
-                        <div class="row justify-content-end">
-                            <div class="col-lg-5 col-md-7 col-sm-12">
-                                <div class="purchase-summary-card">
-                                    <div class="summary-header">
-                                        <i class="feather icon-credit-card"></i> {{ __('Billing & Payment Summary') }}
-                                    </div>
-                                    <div class="summary-body">
-                                        {{-- Grand Total --}}
-                                        <div class="summary-row">
-                                            <label>{{ __('Grand Total') }}:</label>
-                                            <input type="number" step="any" name="estimated_amount" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->estimated_amount }}" class="form-control estimated_amount" readonly>
-                                        </div>
+            {{-- RIGHT COLUMN: EXECUTIVE SETTLEMENT BENTO DRAWER (COL-XL-4 COL-LG-5) --}}
+            <div class="col-xl-4 col-lg-5">
+                <div class="settlement-card">
+                    <div class="settlement-card-header">
+                        <span><i class="feather icon-credit-card mr-2"></i>{{ __('Settlement & Payment') }}</span>
+                        <span class="badge badge-warning text-dark px-2 py-1 small font-weight-bold">{{ __('Editing PO') }}</span>
+                    </div>
+                    <div class="settlement-card-body">
+                        {{-- Gross Subtotal --}}
+                        <div class="summary-calc-row">
+                            <label>{{ __('Gross Total') }}:</label>
+                            <input type="number" step="any" name="estimated_amount" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->estimated_amount }}" class="form-control summary-calc-input bg-light estimated_amount" readonly>
+                        </div>
 
-                                        {{-- Discount --}}
-                                        <div class="summary-row">
-                                            <label>{{ __('Discount') }}:</label>
-                                            <div>
-                                                <input type="text" name="discount_percent" placeholder="10 or 10%" class="discount_percent form-control" value="{{ $purchase->discount ?? 0 }}">
-                                                <input type="hidden" name="discount_amount" class="discount_amount" value="{{ $purchase->discount_amount ?? 0 }}">
-                                            </div>
-                                        </div>
+                        {{-- Discount Input --}}
+                        <div class="summary-calc-row">
+                            <label>{{ __('Discount') }}:</label>
+                            <div>
+                                <input type="text" name="discount_percent" placeholder="e.g. 50 or 5%" class="form-control summary-calc-input discount_percent" value="{{ $purchase->discount ?? 0 }}">
+                                <input type="hidden" name="discount_amount" class="discount_amount" value="{{ $purchase->discount_amount ?? 0 }}">
+                            </div>
+                        </div>
 
-                                        {{-- VAT --}}
-                                        @if (is_vat_enabled())
-                                        <div class="summary-row">
-                                            <label>{{ __('VAT') }}:</label>
-                                            <div>
-                                                <input type="text" name="vat_percent" placeholder="5 or 5%" class="vat_percent form-control" value="{{ $purchase->vat ?? 0 }}">
-                                                <input type="hidden" name="vat_amount" class="vat_amount" value="{{ $purchase->vat_amount ?? 0 }}">
-                                            </div>
-                                        </div>
-                                        @else
-                                        <input type="hidden" name="vat_percent" class="vat_percent" value="{{ $purchase->vat ?? 0 }}">
-                                        <input type="hidden" name="vat_amount" class="vat_amount" value="{{ $purchase->vat_amount ?? 0 }}">
-                                        @endif
+                        {{-- VAT / Tax Input --}}
+                        @if (is_vat_enabled())
+                        <div class="summary-calc-row">
+                            <label>{{ __('VAT / Tax') }}:</label>
+                            <div>
+                                <input type="text" name="vat_percent" placeholder="e.g. 5%" class="form-control summary-calc-input vat_percent" value="{{ $purchase->vat ?? 0 }}">
+                                <input type="hidden" name="vat_amount" class="vat_amount" value="{{ $purchase->vat_amount ?? 0 }}">
+                            </div>
+                        </div>
+                        @else
+                        <input type="hidden" name="vat_percent" class="vat_percent" value="{{ $purchase->vat ?? 0 }}">
+                        <input type="hidden" name="vat_amount" class="vat_amount" value="{{ $purchase->vat_amount ?? 0 }}">
+                        @endif
 
-                                        {{-- Payable Amount --}}
-                                        <div class="summary-row">
-                                            <label>{{ __('Payable Amount') }}:</label>
-                                            <input type="number" step="any" name="total_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->total_amount }}" class="form-control total_amount bg-light" readonly>
-                                        </div>
+                        {{-- HERO NET PAYABLE DISPLAY --}}
+                        <div class="hero-payable-box">
+                            <div class="hero-payable-title">{{ __('Net Payable Amount') }}</div>
+                            <div class="hero-payable-amount">
+                                <span class="currency-symbol">{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</span>
+                                <span id="hero_total_display">{{ number_format($purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->total_amount, 2) }}</span>
+                            </div>
+                            <input type="hidden" step="any" name="total_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->total_amount }}" class="form-control total_amount">
+                        </div>
 
-                                        {{-- Bank Account --}}
-                                        <div class="summary-row">
-                                            <label>{{ __('Bank Account') }}:</label>
-                                            <div>
-                                                <select class="select2 form-control" id="bankAmount" name="bank_id" required>
-                                                    @foreach ($bank_accounts as $bank_account)
-                                                        <option value="{{ $bank_account->id }}" data-bank-name="{{ $bank_account->bank_name }}" data-bank-balance="{{ current_balance($bank_account->id) }}">
-                                                            {{ $bank_account->bank_name }}
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                        </div>
+                        {{-- Payment Account / Bank --}}
+                        <div class="mb-3">
+                            <label class="ed-field-label"><i class="feather icon-pocket"></i> {{ __('Payment Method / Bank *') }}</label>
+                            <select class="select2 form-control" id="bankAmount" name="bank_id" required style="width: 100%;">
+                                @foreach ($bank_accounts as $bank_account)
+                                    <option value="{{ $bank_account->id }}" data-bank-balance="{{ current_balance($bank_account->id) }}">
+                                        {{ $bank_account->bank_name }} ({{ __('Bal') }}: {{ number_format(current_balance($bank_account->id), 2) }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
 
-                                        {{-- Paid Amount --}}
-                                        <div class="summary-row">
-                                            <label>{{ __('Paid Amount') }}:</label>
-                                            <input type="number" step="any" name="paid_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid }}" class="form-control paid_amount" required>
-                                        </div>
-
-                                        {{-- Due Amount --}}
-                                        <div class="summary-row due-row">
-                                            <label class="text-danger font-weight-bold">{{ __('Due Amount') }}:</label>
-                                            <input type="number" step="any" name="due_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_due : $purchase->total_due }}" class="form-control due_amount text-danger font-weight-bold" readonly>
-                                        </div>
-                                    </div>
+                        {{-- Paid Amount with Quick Buttons --}}
+                        <div class="mb-3">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <label class="ed-field-label mb-0"><i class="feather icon-check-circle"></i> {{ __('Paid Amount *') }}</label>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn-quick-fill" id="btn_pay_full">{{ __('Full Paid') }}</button>
+                                    <button type="button" class="btn-quick-fill" id="btn_pay_zero">{{ __('0 (Due)') }}</button>
                                 </div>
                             </div>
+                            <input type="number" step="any" name="paid_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid }}" class="form-control ed-input-control paid_amount font-weight-bold" required style="font-size: 15px !important; text-align: right;">
+                        </div>
+
+                        {{-- Due Amount Indicator --}}
+                        <div class="summary-calc-row pt-2 border-top">
+                            <label class="font-weight-bold">{{ __('Due / Balance') }}:</label>
+                            <div id="due_badge_container">
+                                @php
+                                    $dueVal = $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_due : $purchase->total_due;
+                                @endphp
+                                @if ($dueVal > 0)
+                                    <span class="due-badge-pill due-badge-danger" id="due_display_badge">
+                                        <i class="feather icon-alert-circle"></i> {{ number_format($dueVal, 2) }} {{ __('(Due)') }}
+                                    </span>
+                                @else
+                                    <span class="due-badge-pill due-badge-success" id="due_display_badge">
+                                        <i class="feather icon-check"></i> 0.00 {{ __('(Fully Paid)') }}
+                                    </span>
+                                @endif
+                            </div>
+                            <input type="hidden" step="any" name="due_amount" min="0" value="{{ $dueVal }}" class="form-control due_amount">
+                        </div>
+
+                        {{-- Submit CTA --}}
+                        <div class="mt-4">
+                            <button type="submit" class="btn-post-purchase submit_button">
+                                <i class="feather icon-save"></i> {{ __('Update Purchase Order') }}
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
+    </form>
+</div>
 
-            <div class="text-center my-4">
-                <button type="submit" class="btn btn-purchase-submit submit_button">
-                    <i class="feather icon-check-circle"></i> {{ __('Update Purchase') }}
+{{-- Quick Add Supplier Modal --}}
+<form action="{{ route('supplier.store') }}" method="POST">
+    @csrf
+    <x-add-modal title="{{ __('Add Supplier') }}" sizeClass="modal-lg">
+        @if (auth()->user()->branch_id == 1)
+            <x-select label="{{ __('Branch *') }}" name="branch_id" md="6">
+                @foreach ($allBranch as $data)
+                    <option value="{{ $data->id }}" {{ $purchase->branch_id == $data->id ? 'selected' : '' }}>{{ $data->name }}</option>
+                @endforeach
+            </x-select>
+        @endif
+        <x-input label="{{ __('Supplier Name *') }}" type="text" name="name" placeholder="{{ __('Enter Supplier Name') }}" required md="6" />
+        <x-input label="{{ __('Email') }}" type="email" name="email" placeholder="{{ __('Enter Email') }}" md="6" />
+        <x-input label="{{ __('Phone *') }}" type="text" name="phone" placeholder="{{ __('Enter Phone') }}" required md="6" />
+        <x-input label="{{ __('Address') }}" type="text" name="address" placeholder="{{ __('Enter Address') }}" md="6" />
+        <x-input label="{{ __('Advance Amount') }}" type="text" name="advance_amount" value="0" md="6" />
+        <x-input label="{{ __('Due Amount') }}" type="text" name="due_amount" value="0" md="6" />
+    </x-add-modal>
+</form>
+
+{{-- IMEI Input Modal --}}
+<div class="modal fade" id="purchaseImeiModal" tabindex="-1" role="dialog" aria-labelledby="purchaseImeiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #18120e 0%, #0f172a 100%); color: #fff;">
+                <h5 class="modal-title font-weight-bold" id="purchaseImeiModalLabel">
+                    <i class="fa fa-barcode mr-2 text-warning"></i>{{ __('Enter IMEI / Serial Numbers') }}
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-        </form>
-    </div>
-
-    {{-- Add Supplier Modal --}}
-    <form action="{{ route('supplier.store') }}" method="POST">
-        @csrf
-        <x-add-modal title="{{ __('Add Supplier') }}" sizeClass="modal-lg">
-            @if (auth()->user()->branch_id == 1)
-                <x-select label="{{ __('Branch *') }}" name="branch_id" md="6">
-                    @foreach ($allBranch as $data)
-                        <option value="{{ $data->id }}" {{ $purchase->branch_id == $data->id ? 'selected' : '' }}>{{ $data->name }}</option>
-                    @endforeach
-                </x-select>
-            @endif
-            <x-input label="{{ __('Supplier Name *') }}" type="text" name="name" placeholder="{{ __('Enter Supplier Name') }}" required md="6" />
-            <x-input label="{{ __('Email') }}" type="email" name="email" placeholder="{{ __('Enter Email') }}" md="6" />
-            <x-input label="{{ __('Phone *') }}" type="text" name="phone" placeholder="{{ __('Enter Phone') }}" required md="6" />
-            <x-input label="{{ __('Address') }}" type="text" name="address" placeholder="{{ __('Enter Address') }}" md="6" />
-            <x-input label="{{ __('Advance Amount') }}" type="text" name="advance_amount" value="0" md="6" />
-            <x-input label="{{ __('Due Amount') }}" type="text" name="due_amount" value="0" md="6" />
-        </x-add-modal>
-    </form>
-
-    <!-- IMEI Input Modal -->
-    <div class="modal fade" id="purchaseImeiModal" tabindex="-1" role="dialog" aria-labelledby="purchaseImeiModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content card_style">
-                <div class="modal-header">
-                    <h5 class="modal-title font-weight-bold" id="purchaseImeiModalLabel">{{ __('Enter IMEI(s)') }}</h5>
-                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+            <div class="modal-body p-4">
+                <div class="form-group mb-2">
+                    <label for="modalImeiTextarea" class="font-weight-bold text-dark small mb-1">
+                        {{ __('Enter 1 IMEI per line (For Dual-SIM, enter 2 comma-separated IMEIs per line):') }}
+                    </label>
+                    <textarea id="modalImeiTextarea" class="form-control" rows="8" placeholder="354829104829102&#10;354829104829103, 354829104829104" style="border-radius: 8px; font-family: monospace; font-size: 13.5px;"></textarea>
+                    <div id="modalImeiError" class="alert alert-danger d-none mt-2" style="padding: 8px 12px; font-size: 13px;"></div>
                 </div>
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label for="modalImeiTextarea" class="font-weight-bold">{{ __('Enter IMEIs (1 item/unit per line. For Dual-SIM, enter 2 IMEIs on 1 line separated by comma e.g. 12, 11):') }}</label>
-                        <textarea id="modalImeiTextarea" class="form-control" rows="8" placeholder="12, 11&#10;13, 14&#10;15"></textarea>
-                        <div id="modalImeiError" class="alert alert-danger d-none mt-2" style="padding: 8px 12px; font-size: 13px;"></div>
-                    </div>
-                    <div class="text-right">
-                        <small class="text-muted"><span id="modalImeiCount">0</span> {{ __('Unit(s) entered') }}</small>
-                    </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted"><i class="feather icon-info mr-1"></i>{{ __('Total lines determine product quantity') }}</small>
+                    <span class="badge badge-primary px-2 py-1 font-weight-bold"><span id="modalImeiCount">0</span> {{ __('Units') }}</span>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn cancel_btn" data-dismiss="modal">{{ __('Close') }}</button>
-                    <button type="button" id="btnConfirmPurchaseImei" class="btn save_btn">{{ __('Confirm') }}</button>
-                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary px-3" data-dismiss="modal" style="border-radius: 8px;">{{ __('Cancel') }}</button>
+                <button type="button" id="btnConfirmPurchaseImei" class="btn btn-primary px-4 font-weight-bold" style="background: #872c00; border-color: #872c00; border-radius: 8px;">{{ __('Apply IMEIs') }}</button>
             </div>
         </div>
     </div>
-
+</div>
 @endsection
 
 @push('js')
-    <script>
-        // Select the input field when the page loads
-        window.onload = function() {
-            var inputField = document.getElementById('product_search');
-            if (inputField) inputField.select();
-        };
-    </script>
-    <script>
-        var empty = '';
-        $('#product_search').blur();
+<script>
+    window.recalcRow = function(el) {
+        var tr = el.closest('tr');
+        if (!tr) return;
+        var mainQtyEl = tr.querySelector('.main_qty');
+        var subQtyEl = tr.querySelector('.sub_qty');
+        var rateEl = tr.querySelector('.rate');
+        var subtotalEl = tr.querySelector('.sub_total');
+        var subtotalDisplay = tr.querySelector('.sub_total_display');
+        if (!mainQtyEl || !rateEl || !subtotalEl) return;
 
-        // Plain JS recalcRow - globally available
-        window.recalcRow = function(el) {
-            var tr = el.closest('tr');
-            if (!tr) return;
-            var mainQtyEl = tr.querySelector('.main_qty');
-            var subQtyEl = tr.querySelector('.sub_qty');
-            var rateEl = tr.querySelector('.rate');
-            var subtotalEl = tr.querySelector('.sub_total');
-            if (!mainQtyEl || !rateEl || !subtotalEl) return;
+        var main_val = parseFloat(mainQtyEl.value) || 0;
+        var sub_val = subQtyEl ? (parseFloat(subQtyEl.value) || 0) : 0;
+        var rate = parseFloat(rateEl.value) || 0;
+        var related_by = parseFloat(mainQtyEl.getAttribute('data-related')) || 0;
+        var has_sub_unit = (tr.querySelector('.has_sub_unit') || {}).value;
 
-            var main_val = parseFloat(mainQtyEl.value) || 0;
-            var sub_val = subQtyEl ? (parseFloat(subQtyEl.value) || 0) : 0;
-            var rate = parseFloat(rateEl.value) || 0;
-            var related_by = parseFloat(mainQtyEl.getAttribute('data-related')) || 0;
-            var has_sub_unit = (tr.querySelector('.has_sub_unit') || {}).value;
+        var sub_unit_price = (has_sub_unit == 'true' && related_by > 0) ? (rate / related_by) : 0;
+        var subTotal = ((main_val * rate) + (sub_val * sub_unit_price)).toFixed(2);
 
-            var sub_unit_price = (has_sub_unit == 'true' && related_by > 0) ? (rate / related_by) : 0;
-            var subTotal = ((main_val * rate) + (sub_val * sub_unit_price)).toFixed(2);
+        subtotalEl.value = subTotal;
+        if (subtotalDisplay) subtotalDisplay.textContent = subTotal;
+        recalcTotals();
+    };
 
-            subtotalEl.value = subTotal;
-            recalcTotals();
-        };
+    window.recalcTotals = function() {
+        var sum = 0;
+        document.querySelectorAll('.sub_total').forEach(function(el) {
+            var v = parseFloat(el.value);
+            if (!isNaN(v)) sum += v;
+        });
 
-        window.recalcTotals = function() {
-            var sum = 0;
-            document.querySelectorAll('.sub_total').forEach(function(el) {
-                var v = parseFloat(el.value);
-                if (!isNaN(v)) sum += v;
-            });
-            var estimatedEl = document.querySelector('input[name="estimated_amount"]');
-            var totalEl = document.querySelector('input[name="total_amount"]');
-            var dueEl = document.querySelector('input[name="due_amount"]');
-            var paidEl = document.querySelector('input[name="paid_amount"]');
-            var discountEl = document.querySelector('.discount_percent');
-            var vatEl = document.querySelector('.vat_percent');
+        var estimatedEl = document.querySelector('input[name="estimated_amount"]');
+        var totalEl = document.querySelector('input[name="total_amount"]');
+        var dueEl = document.querySelector('input[name="due_amount"]');
+        var paidEl = document.querySelector('input[name="paid_amount"]');
+        var discountEl = document.querySelector('.discount_percent');
+        var vatEl = document.querySelector('.vat_percent');
 
-            if (estimatedEl) estimatedEl.value = sum.toFixed(2);
+        if (estimatedEl) estimatedEl.value = sum.toFixed(2);
 
-            var discountInput = discountEl ? discountEl.value : '0';
-            var discountAmount = 0;
-            if (discountInput && discountInput.toString().includes('%')) {
-                discountAmount = sum * (parseFloat(discountInput) / 100);
-            } else {
-                discountAmount = parseFloat(discountInput) || 0;
-            }
-
-            var vatInput = vatEl ? vatEl.value : '0';
-            var vatAmount = 0;
-            if (vatInput && vatInput.toString().includes('%')) {
-                vatAmount = sum * (parseFloat(vatInput) / 100);
-            } else {
-                vatAmount = parseFloat(vatInput) || 0;
-            }
-
-            var total = sum - discountAmount + vatAmount;
-            if (total < 0) total = 0;
-            if (totalEl) totalEl.value = total.toFixed(2);
-
-            var paid = paidEl ? (parseFloat(paidEl.value) || 0) : 0;
-            var due = total - paid;
-            if (due < 0) due = 0;
-            if (dueEl) dueEl.value = due.toFixed(2);
-        };
-
-        var localData = localStorage.getItem('pos-items') ? JSON.parse(localStorage.getItem('pos-items')) : [];
-
-        function showList() {
-            if (localData.length > 0) {
-                localData.forEach((item, index) => {
-                    domPrepend(item, index);
-                });
-            }
+        var discountInput = discountEl ? discountEl.value : '0';
+        var discountAmount = 0;
+        if (discountInput && discountInput.toString().includes('%')) {
+            discountAmount = sum * (parseFloat(discountInput) / 100);
+        } else {
+            discountAmount = parseFloat(discountInput) || 0;
         }
+        var discAmtEl = document.querySelector('input[name="discount_amount"]');
+        if (discAmtEl) discAmtEl.value = discountAmount.toFixed(2);
 
-        showList();
-        estimatedAmount();
+        var vatInput = vatEl ? vatEl.value : '0';
+        var vatAmount = 0;
+        if (vatInput && vatInput.toString().includes('%')) {
+            vatAmount = sum * (parseFloat(vatInput) / 100);
+        } else {
+            vatAmount = parseFloat(vatInput) || 0;
+        }
+        var vatAmtEl = document.querySelector('input[name="vat_amount"]');
+        if (vatAmtEl) vatAmtEl.value = vatAmount.toFixed(2);
+
+        var total = sum - discountAmount + vatAmount;
+        if (total < 0) total = 0;
+        if (totalEl) totalEl.value = total.toFixed(2);
+        var heroEl = document.getElementById('hero_total_display');
+        if (heroEl) heroEl.textContent = total.toFixed(2);
+
+        var paid = paidEl ? (parseFloat(paidEl.value) || 0) : 0;
+        var due = total - paid;
+        if (due < 0) due = 0;
+        if (dueEl) dueEl.value = due.toFixed(2);
+
+        var container = $("#due_badge_container");
+        if (due > 0) {
+            container.html(`<span class="due-badge-pill due-badge-danger"><i class="feather icon-alert-circle"></i> ${due.toFixed(2)} {{ __('(Due)') }}</span>`);
+        } else {
+            container.html(`<span class="due-badge-pill due-badge-success"><i class="feather icon-check"></i> 0.00 {{ __('(Fully Paid)') }}</span>`);
+        }
+    };
+
+    $(document).ready(function() {
         $('.select2-rack').select2({ placeholder: "{{ __('Select Rack') }}", width: '100%' });
 
-        var cartList = [];
-
-        function empty_field_check(placeholder) {
-            if (placeholder === undefined || placeholder === null || placeholder === NaN) {
-                return 0;
-            }
-            if (typeof placeholder === 'string') {
-                if (placeholder.trim() === "" || placeholder === 'null') {
-                    return 0;
-                }
-            }
-            return placeholder;
-        }
-
-        function calculate_sub_total(main_qty, sub_qty, unit_price, related_by, has_sub_unit) {
-            main_qty = parseFloat(main_qty) || 0;
-            sub_qty = parseFloat(sub_qty) || 0;
-            unit_price = parseFloat(unit_price) || 0;
-            related_by = parseFloat(related_by) || 0;
-
-            var sub_unit_price = 0;
-            if (has_sub_unit == "true" && related_by > 0) {
-                sub_unit_price = unit_price / related_by;
-            }
-            var total = (main_qty * unit_price) + (sub_qty * sub_unit_price);
-            return total.toFixed(2);
-        }
-
-        function storedata(data) {
-            if (localStorage.getItem('pos-items') != null) {
-                cartList = JSON.parse(localStorage.getItem('pos-items'))
-                cartList.push(data);
-            } else {
-                cartList.push(data);
-            }
-            localStorage.setItem('pos-items', JSON.stringify(cartList));
-        }
-
-        var nextRowIndex = {{ count($purchaseItem) }};
+        var nextRowIndex = {{ count($purchaseItems) }};
         var allAvailableRacks = @json($racks ?? []);
 
         function buildPurchaseRackOptions(selectedIds = []) {
@@ -738,205 +961,145 @@
             return html;
         }
 
-        function addProductToCard(data, variation_code = null) {
-            storedata(data);
-            domPrepend(data, null, variation_code);
-            estimatedAmount();
-        }
-
-        // Search Product
-        var variation_code = '';
+        // Search Product in Edit View
         $("#product_search").autocomplete({
             source: function(req, res) {
-                let barcode = req.term.substring(0, 6);
-                variation_code = req.term.substring(6);
+                let barcode = req.term.trim();
                 let url = "{{ route('purchase.search') }}";
                 let branchId = $('#branch_id').val();
-                $.get(url, {
-                    req: barcode,
-                    branch_id: branchId
-                }, (data) => {
+                $.get(url, { req: barcode, branch_id: branchId }, function(data) {
                     res($.map(data, function(item) {
                         return {
                             id: item.id,
+                            label: item.name + " (" + item.purchase_price + " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}) - " + item.barcode,
                             value: item.name + " " + item.barcode,
                             price: item.purchase_price
-                        }
+                        };
                     }));
                 });
             },
             select: function(event, ui) {
-                $(this).val(ui.item.value);
-                $("#search_product_id").val(ui.item.id);
-                let url = "{{ route('sc-search-product-id', 'my_id') }}".replace('my_id', ui.item.id);
+                let url = "{{ route('sc-search-product-id', 'my_id') }}".replace("my_id", ui.item.id);
                 $.get(url, (data) => {
-                    addProductToCard(data, variation_code);
-                });
-                $(this).val('');
-                return false;
-            },
-            response: function(event, ui) {
-                if (ui.content.length == 1) {
-                    ui.item = ui.content[0];
-                    $(this).data('ui-autocomplete')._trigger('select', 'autocompleteselect', ui);
-                    $(this).autocomplete('close');
-                }
-            },
-            minLength: 0
-        });
+                    let key = nextRowIndex++;
+                    let isImei = data.product.imei == 1 || data.product.imei == '1';
+                    let readonly = isImei ? 'readonly' : '';
+                    let disabled = isImei ? 'disabled' : '';
 
-        // Manage Cart items
-        $(document).on('click', '.product', function() {
-            let productId = $(this).attr('data-value');
-            let url = "{{ route('sc-pos-product-id', 'my_id') }}".replace('my_id', productId);
-            $.get(url, data => {
-                addProductToCard(data);
-            });
-        });
+                    let variationHtml = '<span class="text-muted">-</span><input type="hidden" value="" name="product_variation_id[' + key + ']" />';
+                    if (data.variations && data.variations.length > 0) {
+                        variationHtml = '<select name="product_variation_id[' + key + ']" class="form-control form-control-sm" style="border-radius: 6px; font-weight: 600;">';
+                        data.variations.forEach(function(v) {
+                            variationHtml += `<option value="${v.id}">${v.size || '-'}-${v.color || '-'}</option>`;
+                        });
+                        variationHtml += '</select>';
+                    }
 
-        $(document).on('click', '.remove-btn', function() {
-            let itemIndex = $(this).attr('data-value');
-            localData.splice(itemIndex, 1);
-            localStorage.removeItem('pos-items');
-            localStorage.setItem('pos-items', JSON.stringify(localData))
-            $(this).parents('tr').remove();
-            estimatedAmount();
-        });
-
-        function domPrepend(data = null, index = null, variation_code = null) {
-            var name = data.product.name;
-            var quantity_data = '';
-            var variation_data = ``;
-            var indexToUse = nextRowIndex++;
-            if (data.variations && data.variations.length > 0) {
-                variation_data +=
-                    `<input type="text" class="has_size" data-has-size="true" hidden>
-                                <select name="product_variation_id[${indexToUse}]" id="variation_id" class="form-control size" required>
-                                    <option value="">Select Variation</option>`;
-
-                $.each(data.variations, function(index, value) {
-                    if (parseFloat(value.stock) <= 0) return;
-                    let selected = (value.id == variation_code) ? "selected" : "";
-                    variation_data += "<option stock='" + value.stock + "' value='" + value.id + "' " + selected +
-                        ">" +
-                        value.size + " - " + value.color + " - " + value.stock + "</option>";
-                });
-
-                variation_data += '</select>';
-            } else {
-                variation_data =
-                    `<input type="text" class="has_size" data-has-size="false" hidden>`;
-            }
-            if (data.product.is_service == 0) {
-                let isImei = data.product.imei == 1 || data.product.imei == '1';
-                let readonlyAttr = isImei ? 'readonly' : '';
-                if (data.product.unit.related_unit == null) {
-                    quantity_data =
-                        `<input type="text" class="has_sub_unit" hidden value="false">
-                            <label class="ml-2 mr-2" style="padding-top: 5px;">${data.product.unit.name}:</label>
-                            <input type="number" value="${data.stock_qty || 1}" class="form-control col main_qty" name="new_main_qty[${indexToUse}]" 
-                            data-value="${data.stock_qty}" data-related="${data.product.unit.related_value}" 
-                            ${readonlyAttr}
-                            onkeydown="return event.keyCode !== 190" min="1" required
-                            onchange="recalcRow(this)" oninput="recalcRow(this)">`;
-                } else {
-                    quantity_data =
-                        `<input type="text" class="has_sub_unit" hidden value="true">
+                    let qtyHtml = '';
+                    if (data.product.unit.related_unit == null) {
+                        qtyHtml = `
+                            <input type="text" class="has_sub_unit" hidden value="false">
+                            <input type="number" value="1" class="form-control main_qty text-center font-weight-bold" style="width: 75px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190" min="1" required onchange="recalcRow(this)" oninput="recalcRow(this)">
+                            <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${key}]">
+                            <span class="text-muted small ml-1">${data.product.unit.name}</span>`;
+                    } else {
+                        qtyHtml = `
+                            <input type="text" class="has_sub_unit" hidden value="true">
                             <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
-                            <label class="mr-1 ml-1" style="padding-top: 5px;">${data.product.unit.name}:</label>
-                            <input type="number" value="${(data.stock_qty / (data.product.unit.related_value || 1) | 0) || 1}" class="form-control col main_qty mr-1" name="new_main_qty[${indexToUse}]" 
-                            data-value="${data.stock_qty}" data-related="${data.product.unit.related_value}" 
-                            ${readonlyAttr}
-                            onkeydown="return event.keyCode !== 190" min="0" required
-                            onchange="recalcRow(this)" oninput="recalcRow(this)">
+                            <input type="number" value="1" class="form-control main_qty text-center font-weight-bold mr-1" style="width: 65px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)">
+                            <input type="number" value="0" class="form-control sub_qty text-center font-weight-bold" style="width: 55px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_sub_qty[${key}]" onkeydown="return event.keyCode !== 190" min="0" max="${data.product.unit.related_value - 1}" onchange="recalcRow(this)" oninput="recalcRow(this)">`;
+                    }
 
-                            <label class="mr-1" style="padding-top: 5px;">${data.product.unit.related_unit ? data.product.unit.related_unit.name : 'sub'}:</label>
-                            <input type="number" value="${data.stock_qty % (data.product.unit.related_value || 1)}" class="form-control sub_qty mr-1" style="width: 80px; flex: none;" name="new_sub_qty[${indexToUse}]"  
-                            onkeydown="return event.keyCode !== 190" min="0" max="${data.product.unit.related_value-1}"
-                            onchange="recalcRow(this)" oninput="recalcRow(this)">`;
-                }
-            } else {
-                quantity_data =
-                    `
-                            <label class="ml-2 mr-2" style="padding-top: 5px;">pcs:</label>
-                            <input type="number" value="1" class="form-control col main_qty" name="new_main_qty[${indexToUse}]" onkeydown="return event.keyCode !== 190" min="1" required>`;
+                    let row = `
+                        <tr>
+                            <td class="text-left">
+                                <div class="product-cell-name">${data.product.name}</div>
+                                <span class="product-cell-sku"><i class="feather icon-hash mr-1"></i>${data.product.barcode}</span>
+                                <input type="hidden" value="${data.product.id}" name="product_id[${key}]" class="product" />
+                            </td>
+                            @if (env('APP_IMEI') == 'yes')
+                            <td class="text-center">
+                                ${isImei ? `
+                                    <button type="button" class="btn btn-sm btn-outline-info font-weight-bold btn-enter-imei" data-id="new_${key}" style="border-radius: 6px;">
+                                        <i class="fa fa-barcode mr-1"></i> IMEIs (<span class="imei-count">0</span>)
+                                    </button>
+                                    <textarea name="new_imei[${key}]" class="imei-hidden-input d-none"></textarea>
+                                ` : '<span class="text-muted">-</span>'}
+                            </td>
+                            @endif
+                            @if (env('APP_SC') == 'yes')
+                            <td class="text-center">${variationHtml}</td>
+                            @endif
+                            @if (is_rack_enabled())
+                            <td>
+                                <select name="new_rack_ids[${key}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
+                                    ${buildPurchaseRackOptions(data.rack_ids || [])}
+                                </select>
+                            </td>
+                            @endif
+                            <td class="text-center">
+                                <input type="number" step="any" class="form-control rate-input-box rate" name="new_rate[${key}]" value="${data.product.purchase_price}" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)" />
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    ${qtyHtml}
+                                </div>
+                            </td>
+                            @if (env('APP_WARRANTY') == 'yes')
+                            <td class="text-center">
+                                <span class="badge badge-info px-2 py-1 font-weight-bold">
+                                    ${(data.product.warranty_value || data.warranty_value) ? ((data.product.warranty_value || data.warranty_value) + ' ' + (data.product.warranty_unit || data.warranty_unit || 'M')) : '-'}
+                                </span>
+                                <input type="hidden" name="new_warranty_value[${key}]" value="${data.product.warranty_value || data.warranty_value || ''}">
+                                <input type="hidden" name="new_warranty_unit[${key}]" value="${data.product.warranty_unit || data.warranty_unit || ''}">
+                            </td>
+                            @endif
+                            <td class="text-right font-weight-bold text-dark">
+                                <span class="sub_total_display">${parseFloat(data.product.purchase_price).toFixed(2)}</span>
+                                <input type="hidden" name="new_subtotal_input[${key}]" class="sub_total" value="${parseFloat(data.product.purchase_price).toFixed(2)}">
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn-action-delete remove-btn" data-value="${key}" title="{{ __('Remove') }}">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+
+                    $('#tbody').append(row);
+                    $('.select2-rack').select2({ placeholder: "{{ __('Select Rack') }}", width: '100%' });
+                    recalcTotals();
+                    $("#item_count_badge").text($("#tbody tr").length);
+                });
+
+                $(this).val("");
+                return false;
             }
-            let dom = `
-                <tr id="tbody_tr">
-                    <td class="text-left font-weight-bold" style="min-width: 100px;">
-                        ${data.product.name + " - " + data.product.barcode }
-                        <input type="hidden" class="name" value="${name.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '')}" name="name[]" />
-                        <input type="hidden" value="${data.product.id}" name="product_id[${indexToUse}]" />
-                    </td>
-                    @if (env('APP_IMEI') == 'yes')
-                        <td>
-                        ${data.product.imei == 1 || data.product.imei == '1' ? `
-                            <button type="button" class="btn btn-sm btn-info btn-enter-imei" data-id="${indexToUse}">
-                                <i class="fa fa-barcode"></i> Add IMEI (<span class="imei-count">0</span>)
-                            </button>
-                            <textarea name="new_imei[${indexToUse}]" class="imei-hidden-input d-none"></textarea>
-                        ` : ''}
-                        </td>
-                    @endif
-                    <td style="min-width: 120px;">
-                        ${variation_data}
-                        <input type="hidden" name="product_variation_id[${indexToUse}]"  value="${variation_code ?? ''}">
-                    </td>
-                    @if (is_rack_enabled())
-                    <td>
-                        <select name="new_rack_ids[${indexToUse}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
-                            ${buildPurchaseRackOptions(data.rack_ids || [])}
-                        </select>
-                    </td>
-                    @endif
-                    <td>
-                        <input type="number" step="any" style="min-width: 100px;" value="${data.product.purchase_price}" class="form-control rate font-weight-bold" name="new_rate[${indexToUse}]" min="0" required onchange="recalcRow(this)" oninput="recalcRow(this)" />
-                    </td>
-                    <td>
-                        <div class="form-row align-items-center" style="min-width: 100px;">
-                            ${quantity_data}
-                        </div>
-                    </td>
-                    @if (env('APP_WARRANTY') == 'yes')
-                    <td class="text-center align-middle">
-                        <span class="badge badge-info px-2 py-1 font-weight-bold" style="font-size: 13px;">
-                            ${(data.product.warranty_value || data.warranty_value) ? ((data.product.warranty_value || data.warranty_value) + ' ' + (data.product.warranty_unit || data.warranty_unit || 'Month')) : '<span class="text-muted">-</span>'}
-                        </span>
-                        <input type="hidden" name="new_warranty_value[${indexToUse}]" value="${data.product.warranty_value || data.warranty_value || ''}">
-                        <input type="hidden" name="new_warranty_unit[${indexToUse}]" value="${data.product.warranty_unit || data.warranty_unit || ''}">
-                    </td>
-                    @endif
-                    <td>
-                        <input type="number" step="any" style="min-width: 100px;"  name="new_subtotal_input[${indexToUse}]" class="form-control sub_total font-weight-bold" value="${data.product.purchase_price}"/>
-                    </td>
-                    <td>
-                        <a href="#" class="remove-btn item-index btn btn-sm btn-outline-danger" data-value="${indexToUse}" title="{{ __('Remove') }}"><i class="fa fa-trash"></i></a>
-                    </td>
-                </tr>
-            `;
-            $("#tbody").prepend(dom);
-            $('.select2-rack').select2({ placeholder: "{{ __('Select Rack') }}", width: '100%' });
-        }
-
-        function handle_change(obj) {
-            var tr = obj.closest('tr');
-            var main_val = parseFloat(tr.find('.main_qty').val()) || 0;
-            var sub_val = parseFloat(tr.find('.sub_qty').val()) || 0;
-            let related_by = parseFloat(tr.find('.main_qty').attr('data-related')) || 0;
-            var has_sub_unit = tr.find('.has_sub_unit').val();
-
-            let price = parseFloat(tr.find('.rate').val()) || 0;
-            let subTotal = calculate_sub_total(main_val, sub_val, price, related_by, has_sub_unit);
-            tr.find('.sub_total').val(subTotal);
-            estimatedAmount();
-        }
-
-        // quantity and rate change
-        $(document).on('keyup change input', '.main_qty, .sub_qty, .rate', function() {
-            handle_change($(this));
         });
 
-        // Handle IMEI Modal Opening and Saving
+        // Remove row
+        $(document).on('click', '.remove-btn', function() {
+            $(this).closest('tr').remove();
+            recalcTotals();
+            $("#item_count_badge").text($("#tbody tr").length);
+        });
+
+        // Quick Pay buttons
+        $('#btn_pay_full').on('click', function() {
+            let total = parseFloat($("input[name='total_amount']").val()) || 0;
+            $("input[name='paid_amount']").val(total.toFixed(2));
+            recalcTotals();
+        });
+
+        $('#btn_pay_zero').on('click', function() {
+            $("input[name='paid_amount']").val(0);
+            recalcTotals();
+        });
+
+        $('.discount_percent, .vat_percent, input[name="paid_amount"]').on('input', function() {
+            recalcTotals();
+        });
+
+        // IMEI Modal Handling
         let currentImeiTarget = null;
         let debounceTimer = null;
 
@@ -950,323 +1113,50 @@
             return { lines: lines, tokens: tokens };
         }
 
-        function validateImeis() {
-            if (!currentImeiTarget) return;
-
-            let text = $('#modalImeiTextarea').val();
-            let data = parseImeiInput(text);
-            let lines = data.lines;
-            let tokens = data.tokens;
-            
-            // Reset errors and enable button by default
-            $('#modalImeiError').addClass('d-none').html('');
-            $('#btnConfirmPurchaseImei').prop('disabled', false);
-
-            // 1. Check for duplicate individual IMEIs within the current textarea list itself
-            let uniqueTokens = new Set();
-            let internalDuplicates = new Set();
-            for (let token of tokens) {
-                if (uniqueTokens.has(token)) {
-                    internalDuplicates.add(token);
-                }
-                uniqueTokens.add(token);
-            }
-
-            if (internalDuplicates.size > 0) {
-                let dupList = Array.from(internalDuplicates).join(', ');
-                showError("Duplicate IMEI(s) in list: " + dupList);
-                return;
-            }
-
-            // 2. Check for duplicates across other rows on the same screen (client-side cross-row duplicates)
-            let otherTokens = new Set();
-            let crossRowDuplicates = new Set();
-            $('.imei-hidden-input').not(currentImeiTarget).each(function() {
-                let val = $(this).val() || '';
-                let rData = parseImeiInput(val);
-                for (let rToken of rData.tokens) {
-                    otherTokens.add(rToken);
-                }
-            });
-
-            for (let token of tokens) {
-                if (otherTokens.has(token)) {
-                    crossRowDuplicates.add(token);
-                }
-            }
-
-            if (crossRowDuplicates.size > 0) {
-                let dupList = Array.from(crossRowDuplicates).join(', ');
-                showError("IMEIs already entered in other rows: " + dupList);
-                return;
-            }
-
-            // 3. Database check (AJAX) - check all tokens against SerialNumber table
-            if (tokens.length > 0) {
-                clearTimeout(debounceTimer);
-                debounceTimer = setTimeout(function() {
-                    let excludePurchaseId = $('input[name="id"]').val() || null;
-                    
-                    $.ajax({
-                        url: "{{ route('check-imei-duplicates') }}",
-                        method: "POST",
-                        data: {
-                            _token: "{{ csrf_token() }}",
-                            imeis: tokens,
-                            exclude_purchase_id: excludePurchaseId
-                        },
-                        success: function(response) {
-                            if (response.duplicates && response.duplicates.length > 0) {
-                                let dbDups = response.duplicates.join(', ');
-                                showError("IMEIs currently active in stock: " + dbDups);
-                            }
-                        }
-                    });
-                }, 300);
-            }
-        }
-
-        function showError(msg) {
-            $('#modalImeiError').removeClass('d-none').text(msg);
-            $('#btnConfirmPurchaseImei').prop('disabled', true);
-        }
-
         $(document).on('click', '.btn-enter-imei', function() {
             let btn = $(this);
             currentImeiTarget = btn.siblings('.imei-hidden-input');
             let existingValue = currentImeiTarget.val() || '';
-            
             $('#modalImeiTextarea').val(existingValue);
+
             let data = parseImeiInput(existingValue);
             $('#modalImeiCount').text(data.lines.length);
-
             $('#modalImeiError').addClass('d-none').html('');
             $('#btnConfirmPurchaseImei').prop('disabled', false);
-            
+
             $('#purchaseImeiModal').modal('show');
-            validateImeis();
         });
 
         $(document).on('input', '#modalImeiTextarea', function() {
             let data = parseImeiInput($(this).val());
             $('#modalImeiCount').text(data.lines.length);
-            validateImeis();
         });
 
         $('#btnConfirmPurchaseImei').on('click', function() {
             if (!currentImeiTarget) return;
-            
             let text = $('#modalImeiTextarea').val();
             let data = parseImeiInput(text);
             let count = data.lines.length;
-            
+
             currentImeiTarget.val(text);
-            
             let row = currentImeiTarget.closest('tr');
             row.find('.imei-count').text(count);
-            
+
             let mainQtyInput = row.find('.main_qty');
             if (count > 0) {
                 mainQtyInput.val(count);
             } else {
                 mainQtyInput.val(1);
             }
-            
+
             mainQtyInput.trigger('input');
-            mainQtyInput.trigger('change');
             if (typeof recalcRow === 'function') {
                 recalcRow(mainQtyInput[0]);
             }
-            
             $('#purchaseImeiModal').modal('hide');
         });
 
-        $(document).on(
-            "keyup change",
-            "input[name='paid_amount']",
-            function() {
-                let payableAmount = parseFloat($(".total_amount").val()) || 0;
-                let paidAmount = parseFloat($(this).val()) || 0;
-
-                if (paidAmount > payableAmount) {
-                    alert('Paid amount cannot be greater than Total Amount!');
-                    $(this).val(payableAmount.toFixed(2));
-                }
-
-                totalCalculate();
-            }
-        );
-
-        function estimatedAmount() {
-            var sum = 0;
-            $('.sub_total').each(function() {
-                var value = parseFloat($(this).val());
-                if (!isNaN(value)) {
-                    sum += value;
-                }
-            });
-            $("input[name='estimated_amount']").val(sum.toFixed(2));
-            totalCalculate();
-        }
-
-        $(document).on(
-            "keyup change",
-            "input[name='discount_amount']",
-            function() {
-                totalCalculate();
-            }
-        );
-
-        $(document).on("keyup change", ".discount_percent, .vat_percent", function() {
-            totalCalculate();
-        });
-
-        function totalCalculate() {
-            let discountInput = $(".discount_percent").val();
-            let vatInput = $(".vat_percent").val();
-            let estimated_amount = parseFloat($("input[name='estimated_amount']").val());
-            if (isNaN(estimated_amount)) estimated_amount = 0;
-
-            let discountAmount = 0;
-            let vatAmount = 0;
-
-            if (discountInput && discountInput.toString().includes("%")) {
-                let percent = parseFloat(discountInput.replace("%", ""));
-                if (!isNaN(percent)) {
-                    discountAmount = estimated_amount * (percent / 100);
-                }
-            } else {
-                let fixedDiscount = parseFloat(discountInput);
-                if (!isNaN(fixedDiscount)) {
-                    discountAmount = fixedDiscount;
-                }
-            }
-
-            if (vatInput && vatInput.toString().includes("%")) {
-                let percent = parseFloat(vatInput.replace("%", ""));
-                if (!isNaN(percent)) {
-                    vatAmount = estimated_amount * (percent / 100);
-                }
-            } else {
-                let fixedVat = parseFloat(vatInput);
-                if (!isNaN(fixedVat)) {
-                    vatAmount = fixedVat;
-                }
-            }
-
-            discountAmount = parseFloat(discountAmount.toFixed(2));
-            vatAmount = parseFloat(vatAmount.toFixed(2));
-
-            let total_amount = estimated_amount - discountAmount + vatAmount;
-            if (total_amount < 0) total_amount = 0;
-
-            let paidAmount = parseFloat($(".paid_amount").val()) || 0;
-            let dueAmount = total_amount - paidAmount;
-            if (dueAmount < 0) dueAmount = 0;
-
-            $(".discount_amount").val(discountAmount);
-            $(".vat_amount").val(vatAmount);
-            $(".total_amount").val(total_amount.toFixed(2));
-            $(".due_amount").val(dueAmount.toFixed(2));
-        }
-
-        // Form Submit Validation
-        $(document).on('submit', '#payment_form', function(e) {
-            // 1. Validate Supplier
-            var supplierId = $('#supplier').val();
-            if (!supplierId || supplierId.trim() === '') {
-                e.preventDefault();
-                if (typeof iziToast !== 'undefined') {
-                    iziToast.error({
-                        title: "{{ __('Supplier Required') }}",
-                        message: "{{ __('Please select a supplier.') }}",
-                        position: "topRight"
-                    });
-                } else {
-                    alert("{{ __('Please select a supplier.') }}");
-                }
-                $('#supplier').select2('open');
-                return false;
-            }
-
-            // 2. Validate Product Rows
-            var rows = $('#tbody tr');
-            if (rows.length === 0) {
-                e.preventDefault();
-                if (typeof iziToast !== 'undefined') {
-                    iziToast.error({
-                        title: "{{ __('No Products') }}",
-                        message: "{{ __('Please select at least one product.') }}",
-                        position: "topRight"
-                    });
-                } else {
-                    alert("{{ __('Please select at least one product.') }}");
-                }
-                $('#product_search').focus();
-                return false;
-            }
-
-            // 3. Validate Quantities
-            var invalidQty = false;
-            var invalidProdName = '';
-            rows.each(function() {
-                var mainQty = parseFloat($(this).find('.main_qty').val());
-                var subQty = parseFloat($(this).find('.sub_qty').val()) || 0;
-                
-                if (isNaN(mainQty) || (mainQty <= 0 && subQty <= 0)) {
-                    invalidQty = true;
-                    invalidProdName = $(this).find('td:first').text().trim().split('\n')[0];
-                    $(this).find('.main_qty').addClass('is-invalid').focus();
-                    return false;
-                } else {
-                    $(this).find('.main_qty').removeClass('is-invalid');
-                }
-            });
-
-            if (invalidQty) {
-                e.preventDefault();
-                if (typeof iziToast !== 'undefined') {
-                    iziToast.error({
-                        title: "{{ __('Invalid Quantity') }}",
-                        message: "{{ __('Please enter a valid quantity greater than 0 for all items.') }} (" + invalidProdName + ")",
-                        position: "topRight"
-                    });
-                } else {
-                    alert("{{ __('Please enter a valid quantity greater than 0.') }} (" + invalidProdName + ")");
-                }
-                return false;
-            }
-
-            // 4. Validate Rates
-            var invalidRate = false;
-            rows.each(function() {
-                var rate = parseFloat($(this).find('.rate').val());
-                if (isNaN(rate) || rate < 0) {
-                    invalidRate = true;
-                    $(this).find('.rate').addClass('is-invalid').focus();
-                    return false;
-                } else {
-                    $(this).find('.rate').removeClass('is-invalid');
-                }
-            });
-
-            if (invalidRate) {
-                e.preventDefault();
-                if (typeof iziToast !== 'undefined') {
-                    iziToast.error({
-                        title: "{{ __('Invalid Rate') }}",
-                        message: "{{ __('Rate cannot be negative or empty.') }}",
-                        position: "topRight"
-                    });
-                } else {
-                    alert("{{ __('Rate cannot be negative or empty.') }}");
-                }
-                return false;
-            }
-        });
-
-        $(document).ready(function() {
-            recalcTotals();
-        });
-    </script>
+        recalcTotals();
+    });
+</script>
 @endpush

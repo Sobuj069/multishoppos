@@ -1,1506 +1,1511 @@
 @extends('backend.layouts.master')
-@section('section-title', __('Purchase'))
-@section('page-title', __('Add Purchase'))
+@section('section-title', __('Procurement'))
+@section('page-title', __('Create Purchase Order'))
 
 @push('css')
 <style>
-    .purchase-create-wrapper {
-        max-width: 1400px;
+    /* ==========================================================================
+       ECOMDRIVE PROCUREMENT TERMINAL - CORE STYLES
+       ========================================================================== */
+    :root {
+        --ed-primary: #872c00;
+        --ed-primary-hover: #9e3602;
+        --ed-primary-glow: rgba(135, 44, 0, 0.25);
+        --ed-dark: #18120e;
+        --ed-slate: #0f172a;
+        --ed-surface: #ffffff;
+        --ed-surface-alt: #f8fafc;
+        --ed-border: #e2e8f0;
+        --ed-border-focus: #872c00;
+        --ed-emerald: #10b981;
+        --ed-emerald-hover: #059669;
+        --ed-danger: #ef4444;
+    }
+
+    .purchase-terminal-wrapper {
+        max-width: 100%;
         margin: 0 auto;
     }
-    .purchase-modern-card {
+
+    /* Top Command Header Bar */
+    .procurement-header-bento {
         background: #ffffff;
-        border-radius: 12px;
+        border-radius: 14px;
         border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
-        margin-bottom: 22px;
-        overflow: hidden;
-        transition: all 0.2s ease;
+        box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+        padding: 18px 22px;
+        margin-bottom: 20px;
+        position: relative;
     }
-    .dark-theme .purchase-modern-card {
+    .dark-theme .procurement-header-bento {
         background: #140e0b;
         border-color: #2b1b14;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
-    .purchase-card-header {
+
+    .voucher-pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
+        color: #ffffff;
+        padding: 6px 14px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        border: 1px solid #334155;
+    }
+    .voucher-pill-badge .dot-live {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ff6b00;
+        box-shadow: 0 0 8px #ff6b00;
+    }
+
+    .ed-field-group {
+        margin-bottom: 0;
+    }
+    .ed-field-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #475569;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .dark-theme .ed-field-label {
+        color: #cbd5e1;
+    }
+
+    .ed-input-control,
+    .procurement-header-bento .select2-container--default .select2-selection--single,
+    .settlement-card .select2-container--default .select2-selection--single {
+        border-radius: 9px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        font-size: 13.5px !important;
+        height: 42px !important;
+        padding: 6px 12px !important;
+        color: #0f172a !important;
+        background-color: #f8fafc !important;
+        font-weight: 600 !important;
+        transition: all 0.2s ease !important;
+    }
+    .dark-theme .ed-input-control,
+    .dark-theme .procurement-header-bento .select2-container--default .select2-selection--single,
+    .dark-theme .settlement-card .select2-container--default .select2-selection--single {
+        background-color: #1a130f !important;
+        border-color: #3a261c !important;
+        color: #f1f5f9 !important;
+    }
+    .ed-input-control:focus,
+    .procurement-header-bento .select2-container--default.select2-container--focus .select2-selection--single,
+    .settlement-card .select2-container--default.select2-container--focus .select2-selection--single {
+        border-color: #872c00 !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15) !important;
+    }
+
+    .btn-supplier-quickadd {
+        height: 42px;
+        width: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #872c00 0%, #9e3602 100%);
+        color: #ffffff !important;
+        border: none;
+        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.35);
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+    }
+    .btn-supplier-quickadd:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(135, 44, 0, 0.45);
+        color: #ffffff;
+    }
+
+    /* Integrated Live Barcode / Search Box */
+    .scanner-search-box {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1.5px solid #cbd5e1;
+        padding: 6px 16px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+        transition: all 0.25s ease;
+    }
+    .dark-theme .scanner-search-box {
+        background: #140e0b;
+        border-color: #3a261c;
+    }
+    .scanner-search-box:focus-within {
+        border-color: #872c00;
+        box-shadow: 0 0 0 4px rgba(135, 44, 0, 0.18);
+    }
+    .scanner-icon-wrap {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: rgba(135, 44, 0, 0.08);
+        color: #872c00;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    .dark-theme .scanner-icon-wrap {
+        background: rgba(255, 107, 0, 0.15);
+        color: #ff6b00;
+    }
+    .scanner-search-input {
+        border: none !important;
+        outline: none !important;
+        background: transparent !important;
+        font-size: 15px !important;
+        font-weight: 600 !important;
+        color: #0f172a !important;
+        width: 100% !important;
+        padding: 8px 0 !important;
+    }
+    .dark-theme .scanner-search-input {
+        color: #f8fafc !important;
+    }
+    .scanner-hint-chip {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #475569;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .dark-theme .scanner-hint-chip {
+        background: #1e293b;
+        border-color: #334155;
+        color: #94a3b8;
+    }
+
+    /* Items Matrix Card */
+    .procurement-table-card {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+        overflow: hidden;
+        margin-bottom: 24px;
+    }
+    .dark-theme .procurement-table-card {
+        background: #140e0b;
+        border-color: #2b1b14;
+    }
+    .card-title-bar {
         padding: 14px 20px;
         background: #f8fafc;
         border-bottom: 1px solid #e2e8f0;
         display: flex;
         align-items: center;
-        gap: 10px;
+        justify-content: space-between;
     }
-    .dark-theme .purchase-card-header {
+    .dark-theme .card-title-bar {
         background: #18120e;
         border-bottom-color: #2b1b14;
     }
-    .purchase-card-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+    .card-title-bar h6 {
         font-size: 14px;
-        color: #ffffff;
-    }
-    .purchase-card-header h5 {
-        font-size: 15px;
-        font-weight: 700;
+        font-weight: 800;
         color: #0f172a;
         margin: 0;
-    }
-    .dark-theme .purchase-card-header h5 {
-        color: #ffffff;
-    }
-    .purchase-card-body {
-        padding: 20px;
-    }
-    .purchase-field-label {
-        font-size: 12.5px;
-        font-weight: 700;
-        color: #475569;
-        margin-bottom: 6px;
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .dark-theme .purchase-field-label {
-        color: #cbd5e1;
-    }
-    .purchase-modern-card .form-control,
-    .purchase-modern-card .select2-container--default .select2-selection--single {
-        border-radius: 8px !important;
-        border: 1px solid #cbd5e1 !important;
-        font-size: 13.5px !important;
-        min-height: 38px !important;
-        transition: all 0.2s ease !important;
-    }
-    .purchase-modern-card .form-control:focus {
-        border-color: #872c00 !important;
-        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15) !important;
-    }
-    .btn-supplier-add {
-        height: 38px;
-        width: 38px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px !important;
-        background: linear-gradient(135deg, #872c00 0%, #9e3602 100%) !important;
-        color: #ffffff !important;
-        border: none !important;
-        box-shadow: 0 2px 6px rgba(135, 44, 0, 0.3) !important;
-        transition: all 0.2s ease !important;
-    }
-    .btn-supplier-add:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 10px rgba(135, 44, 0, 0.4) !important;
-        color: #ffffff !important;
-    }
-    .purchase-search-bar {
-        background: #f8fafc;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 10px;
-        padding: 4px 12px;
-        display: flex;
-        align-items: center;
-        transition: all 0.2s ease;
-    }
-    .purchase-search-bar:focus-within {
-        border-color: #872c00;
-        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15);
-        background: #ffffff;
-    }
-    .dark-theme .purchase-search-bar {
-        background: #18120e;
-        border-color: #3a261c;
-    }
-    .purchase-table {
-        border-collapse: separate !important;
-        border-spacing: 0 !important;
-        border-radius: 10px !important;
-        overflow: hidden !important;
-        border: 1px solid #e2e8f0 !important;
-    }
-    .purchase-table thead th {
-        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%) !important;
-        color: #ffffff !important;
-        font-weight: 700 !important;
-        font-size: 12px !important;
-        text-transform: uppercase !important;
-        letter-spacing: 0.3px !important;
-        padding: 10px 8px !important;
-        border: none !important;
-        vertical-align: middle !important;
-    }
-    .purchase-table tfoot td {
-        font-size: 13px !important;
-        padding: 8px 12px !important;
-        vertical-align: middle !important;
-        background: #f8fafc;
-    }
-    .dark-theme .purchase-table tfoot td {
-        background: #18120e;
-        color: #e2e8f0;
-    }
-    .purchase-table tbody tr:hover {
-        background-color: #f8fafc;
-    }
-    .btn-purchase-submit {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 15px;
-        padding: 10px 32px;
-        border-radius: 8px;
-        border: none;
-        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
-        transition: all 0.25s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .btn-purchase-submit:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
-        color: #ffffff;
-    }
-    .btn-purchase-reset {
-        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 14px;
-        padding: 10px 24px;
-        border-radius: 8px;
-        border: none;
-        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
-        transition: all 0.25s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .btn-purchase-reset:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(239, 68, 68, 0.4);
-        color: #ffffff;
-    }
-    .purchase-billing-container {
-        background: #ffffff;
-        border-top: 1px solid #e2e8f0;
-        padding: 24px 20px;
-    }
-    .dark-theme .purchase-billing-container {
-        background: #140e0b;
-        border-top-color: #2b1b14;
-    }
-    .purchase-summary-card {
-        background: #ffffff;
-        border: 1.5px solid #e2e8f0;
-        border-radius: 12px;
-        box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
-        overflow: hidden;
-    }
-    .dark-theme .purchase-summary-card {
-        background: #18120e;
-        border-color: #2b245c;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-    }
-    .purchase-summary-card .summary-header {
-        padding: 12px 18px;
-        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 13.5px;
         display: flex;
         align-items: center;
         gap: 8px;
     }
-    .purchase-summary-card .summary-body {
-        padding: 18px;
+    .dark-theme .card-title-bar h6 {
+        color: #ffffff;
     }
-    .purchase-summary-card .summary-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 12px;
-    }
-    .purchase-summary-card .summary-row label {
+    .item-counter-pill {
+        background: #872c00;
+        color: #ffffff;
+        font-size: 11.5px;
         font-weight: 700;
-        font-size: 13px;
-        color: #334155;
-        margin-bottom: 0;
+        padding: 3px 10px;
+        border-radius: 20px;
     }
-    .dark-theme .purchase-summary-card .summary-row label {
-        color: #cbd5e1;
+
+    /* Matrix Table */
+    .procurement-matrix-table {
+        margin-bottom: 0 !important;
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+        width: 100% !important;
     }
-    .purchase-summary-card .summary-row .form-control {
-        width: 175px;
-        height: 38px;
-        border-radius: 8px !important;
-        border: 1px solid #cbd5e1 !important;
+    .procurement-matrix-table thead th {
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%) !important;
+        color: #ffffff !important;
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        padding: 12px 10px !important;
+        border: none !important;
+        vertical-align: middle !important;
+        text-align: center;
+    }
+    .procurement-matrix-table thead th:first-child {
+        text-align: left;
+        padding-left: 16px !important;
+    }
+    .procurement-matrix-table tbody tr {
+        transition: background-color 0.15s ease;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .procurement-matrix-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+    .dark-theme .procurement-matrix-table tbody tr:hover {
+        background-color: #1a130f;
+    }
+    .procurement-matrix-table tbody td {
+        padding: 12px 10px !important;
+        vertical-align: middle !important;
+        font-size: 13px !important;
+        border-top: 1px solid #e2e8f0 !important;
+    }
+    .dark-theme .procurement-matrix-table tbody td {
+        border-top-color: #2b1b14 !important;
+        color: #e2e8f0;
+    }
+
+    .product-cell-name {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 13.5px;
+        margin-bottom: 2px;
+    }
+    .dark-theme .product-cell-name {
+        color: #ffffff;
+    }
+    .product-cell-sku {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 1px 6px;
+        border-radius: 4px;
+    }
+    .dark-theme .product-cell-sku {
+        background: #1e293b;
+        color: #94a3b8;
+    }
+
+    /* Stepper Qty Box */
+    .qty-stepper-box {
+        display: inline-flex;
+        align-items: center;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+    .dark-theme .qty-stepper-box {
+        background: #18120e;
+        border-color: #3a261c;
+    }
+    .qty-stepper-btn {
+        width: 32px;
+        height: 34px;
+        border: none;
+        background: #f8fafc;
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s ease;
+        cursor: pointer;
+    }
+    .dark-theme .qty-stepper-btn {
+        background: #241610;
+        color: #f1f5f9;
+    }
+    .qty-stepper-btn:hover:not(:disabled) {
+        background: #e2e8f0;
+    }
+    .qty-stepper-input {
+        width: 60px;
+        height: 34px;
+        border: none !important;
+        text-align: center;
         font-weight: 700 !important;
         font-size: 14px !important;
+        background: transparent !important;
+        color: #0f172a !important;
+    }
+    .dark-theme .qty-stepper-input {
+        color: #ffffff !important;
+    }
+
+    .rate-input-box {
+        width: 95px;
+        height: 34px;
+        border-radius: 8px !important;
+        border: 1.5px solid #cbd5e1 !important;
         text-align: right;
+        font-weight: 700 !important;
+        font-size: 13.5px !important;
+        padding: 4px 8px !important;
     }
-    .purchase-summary-card .summary-row .select2-container {
-        width: 175px !important;
+    .rate-input-box:focus {
+        border-color: #872c00 !important;
     }
-    .purchase-summary-card .due-row {
-        background: #fef2f2;
-        border: 1px solid #fecaca;
+
+    .btn-action-delete {
+        width: 32px;
+        height: 32px;
         border-radius: 8px;
-        padding: 10px 12px;
-        margin-top: 8px;
-        margin-bottom: 0;
+        border: 1.5px solid #fecaca;
+        background: #fef2f2;
+        color: #dc2626;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        cursor: pointer;
     }
-    .dark-theme .purchase-summary-card .due-row {
-        background: rgba(239, 68, 68, 0.12);
+    .btn-action-delete:hover {
+        background: #dc2626;
+        color: #ffffff;
+        transform: scale(1.05);
+    }
+    .dark-theme .btn-action-delete {
+        background: rgba(239, 68, 68, 0.15);
         border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    /* Empty Table State */
+    .empty-cart-banner {
+        padding: 50px 20px;
+        text-align: center;
+    }
+    .empty-cart-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        color: #94a3b8;
+        margin-bottom: 12px;
+    }
+    .dark-theme .empty-cart-icon {
+        background: #18120e;
+        border-color: #3a261c;
+        color: #64748b;
+    }
+
+    /* Executive Settlement Card */
+    .settlement-card {
+        background: #ffffff;
+        border-radius: 14px;
+        border: 1.5px solid #e2e8f0;
+        box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+    }
+    .dark-theme .settlement-card {
+        background: #140e0b;
+        border-color: #2b1b14;
+    }
+    .settlement-card-header {
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
+        padding: 14px 18px;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .settlement-card-body {
+        padding: 20px 18px;
+    }
+    .summary-calc-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    .summary-calc-row label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+        margin: 0;
+    }
+    .dark-theme .summary-calc-row label {
+        color: #cbd5e1;
+    }
+    .summary-calc-input {
+        width: 150px;
+        height: 38px;
+        border-radius: 8px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        text-align: right;
+        font-weight: 700 !important;
+        font-size: 14px !important;
+        padding: 4px 10px !important;
+    }
+    .summary-calc-input:focus {
+        border-color: #872c00 !important;
+    }
+
+    /* Hero Net Payable Banner */
+    .hero-payable-box {
+        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
+        border-radius: 12px;
+        padding: 16px;
+        margin: 16px 0;
+        color: #ffffff;
+        border: 1px solid #334155;
+        text-align: center;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+    }
+    .hero-payable-title {
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #94a3b8;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+    .hero-payable-amount {
+        font-size: 26px;
+        font-weight: 800;
+        color: #10b981;
+        letter-spacing: -0.5px;
+    }
+
+    .due-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 800;
+    }
+    .due-badge-danger {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+    }
+    .dark-theme .due-badge-danger {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+    .due-badge-success {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #a7f3d0;
+    }
+    .dark-theme .due-badge-success {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    /* Fast Action Buttons */
+    .btn-quick-fill {
+        padding: 2px 8px;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 6px;
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .btn-quick-fill:hover {
+        background: #872c00;
+        color: #ffffff;
+        border-color: #872c00;
+    }
+
+    .btn-post-purchase {
+        width: 100%;
+        height: 48px;
+        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
+        color: #ffffff !important;
+        font-weight: 800;
+        font-size: 15px;
+        border-radius: 10px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 16px rgba(135, 44, 0, 0.35);
+        transition: all 0.25s ease;
+        cursor: pointer;
+    }
+    .btn-post-purchase:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 22px rgba(135, 44, 0, 0.45);
+        color: #ffffff !important;
+    }
+
+    .btn-terminal-reset {
+        width: 100%;
+        height: 38px;
+        background: #f8fafc;
+        color: #64748b !important;
+        font-weight: 700;
+        font-size: 13px;
+        border-radius: 8px;
+        border: 1.5px solid #cbd5e1;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .btn-terminal-reset:hover {
+        background: #fee2e2;
+        color: #dc2626 !important;
+        border-color: #fca5a5;
+    }
+    .dark-theme .btn-terminal-reset {
+        background: #18120e;
+        border-color: #3a261c;
+        color: #94a3b8 !important;
     }
 </style>
 @endpush
 
 @section('action-button')
-    <a href="{{ route('purchase.index') }}" class="btn add_list_btn">
+    <a href="{{ route('purchase.index') }}" class="btn add_list_btn" style="border-radius: 8px; font-weight: 700;">
         <i class="mr-2 feather icon-list"></i>
-        {{ __('Purchase List') }}
+        {{ __('Purchase Orders List') }}
     </a>
 @endsection
 
 @section('content')
-    @if (auth()->user()->branch_id == 1)
-        @if ($filterBranchId != null)
-            <div class="purchase-create-wrapper">
-                <form class="needs-validation" novalidate id="purchaseForm" action="{{ route('purchase.store') }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    @if (auth()->user()->branch_id == 1)
-                        <input type="hidden" name="branch_id" id="branch_id" value="{{ $filterBranchId }}">
-                    @else
-                        <input type="hidden" name="branch_id" id="branch_id" value="{{ auth()->user()->branch_id }}">
-                    @endif
+@php
+    $targetBranchId = (auth()->user()->branch_id == 1) ? ($filterBranchId ?? null) : auth()->user()->branch_id;
+@endphp
 
-                    {{-- 1. PURCHASE INFORMATION CARD --}}
-                    <div class="purchase-modern-card">
-                        <div class="purchase-card-header">
-                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #9e3602 100%);">
-                                <i class="feather icon-shopping-bag"></i>
-                            </span>
-                            <h5>{{ __('Purchase Information') }}</h5>
+@if (auth()->user()->branch_id == 1 && empty($targetBranchId))
+    <div class="card p-5 text-center border-0 shadow-sm" style="border-radius: 14px;">
+        <div class="mb-3"><i class="feather icon-alert-triangle text-warning" style="font-size: 42px;"></i></div>
+        <h4 class="font-weight-bold text-dark">{{ __('Please Select a Branch First') }}</h4>
+        <p class="text-muted">{{ __('To create a purchase order, please select your active branch filter from the top bar.') }}</p>
+    </div>
+@else
+    <div class="purchase-terminal-wrapper">
+        <form class="needs-validation" novalidate id="purchaseForm" action="{{ route('purchase.store') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <input type="hidden" name="branch_id" id="branch_id" value="{{ $targetBranchId }}">
+
+            {{-- 1. TOP BENTO PROCUREMENT HEADER --}}
+            <div class="procurement-header-bento">
+                <div class="row align-items-center mb-3">
+                    <div class="col-md-6 d-flex align-items-center gap-3">
+                        <div class="voucher-pill-badge">
+                            <span class="dot-live"></span>
+                            <span>{{ __('Voucher #') }}</span>
+                            <span class="purchase_no_display">PUR0000X</span>
                         </div>
-                        <div class="purchase-card-body">
-                            <div class="row g-3">
-                                {{-- Purchase Date --}}
-                                <div class="col-md-3 mb-3">
-                                    <label class="purchase-field-label">{{ __('Purchase Date *') }}</label>
-                                    <input type="date" class="form-control" value="{{ date('Y-m-d') }}" name="date" required>
-                                </div>
+                        <span class="text-muted small">|</span>
+                        <span class="text-muted small font-weight-bold">
+                            <i class="feather icon-calendar mr-1"></i>{{ date('d M, Y') }}
+                        </span>
+                    </div>
+                    <div class="col-md-6 text-md-right mt-2 mt-md-0">
+                        <span class="badge badge-light border px-3 py-2 text-dark font-weight-bold" style="font-size: 12px; border-radius: 8px;">
+                            <i class="feather icon-map-pin mr-1 text-primary"></i>
+                            {{ __('Branch ID') }}: {{ $targetBranchId }}
+                        </span>
+                    </div>
+                </div>
 
-                                {{-- Purchase No --}}
-                                <div class="col-md-3 mb-3">
-                                    <label class="purchase-field-label">{{ __('Purchase No *') }}</label>
-                                    <input type="text" class="form-control purchase_no bg-light font-weight-bold" name="purchase_no" value="" readonly required>
-                                </div>
-
-                                {{-- Supplier --}}
-                                <div class="col-md-3 mb-3">
-                                    <div class="row align-items-end">
-                                        <div class="col-10 pr-0">
-                                            <label class="purchase-field-label">{{ __('Supplier *') }}</label>
-                                            <select class="select2 form-control" id="supplier" name="supplier_id" required>
-                                                @foreach ($suppliers as $supplier)
-                                                    <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="col-2 pl-1">
-                                            <a href="#" data-toggle="modal" data-target="#addModal" class="btn btn-supplier-add" title="{{ __('Add New Supplier') }}">
-                                                <i class="feather icon-plus"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {{-- Note --}}
-                                <div class="col-md-3 mb-3">
-                                    <label class="purchase-field-label">{{ __('Purchase Note') }}</label>
-                                    <input type="text" class="form-control" placeholder="{{ __('Optional purchase note...') }}" name="note">
-                                </div>
-                            </div>
-                        </div>
+                <div class="row g-3">
+                    {{-- Purchase Date --}}
+                    <div class="col-md-3 mb-2">
+                        <label class="ed-field-label"><i class="feather icon-calendar"></i> {{ __('Purchase Date *') }}</label>
+                        <input type="date" class="form-control ed-input-control" value="{{ date('Y-m-d') }}" name="date" required>
                     </div>
 
-                    {{-- 2. PRODUCT SEARCH BAR CARD --}}
-                    <div class="purchase-modern-card">
-                        <div class="purchase-card-header">
-                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #b53d00 100%);">
-                                <i class="feather icon-search"></i>
-                            </span>
-                            <h5>{{ __('Quick Product Search & Barcode Scan') }}</h5>
-                        </div>
-                        <div class="purchase-card-body">
-                            <div class="purchase-search-bar">
-                                <span class="mr-2 text-primary font-weight-bold" style="font-size: 18px;"><i class="fa fa-barcode"></i></span>
-                                <input type="text" id="product_search" class="form-control border-0 shadow-none bg-transparent" placeholder="{{ __('Type Product Name or Scan Barcode with scanner...') }}" aria-label="{{ __('Type & Barcode') }}" onkeydown="return event.keyCode !== 13" autocomplete="off" style="font-size: 14px; font-weight: 500;">
+                    {{-- Purchase No (Hidden input synced with display) --}}
+                    <input type="hidden" class="form-control purchase_no" name="purchase_no" value="" required>
+
+                    {{-- Supplier Selector with Quick Add --}}
+                    <div class="col-md-4 mb-2">
+                        <label class="ed-field-label"><i class="feather icon-user-check"></i> {{ __('Supplier / Vendor *') }}</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="flex-grow-1">
+                                <select class="select2 form-control" id="supplier" name="supplier_id" required style="width: 100%;">
+                                    <option value="">{{ __('Select Supplier') }}</option>
+                                    @foreach ($suppliers as $supplier)
+                                        <option value="{{ $supplier->id }}">{{ $supplier->name }} ({{ $supplier->phone ?? 'N/A' }})</option>
+                                    @endforeach
+                                </select>
                             </div>
-                        </div>
-                    </div>
-
-                    {{-- 3. PURCHASE ITEMS TABLE CARD --}}
-                    <div class="purchase-modern-card">
-                        <div class="purchase-card-header">
-                            <span class="purchase-card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                                <i class="feather icon-list"></i>
-                            </span>
-                            <h5>{{ __('Purchase Items List & Financial Summary') }}</h5>
-                        </div>
-                        <div class="purchase-card-body p-0">
-                            <div class="table-responsive">
-                                <table class="table table-bordered text-center purchase-table mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th width="4%">{{ __('#SL') }}</th>
-                                            <th width="20%">{{ __('Product') }}</th>
-                                            @if (env('APP_IMEI') == 'yes')
-                                                <th width="12%">{{ __('IMEI') }}</th>
-                                            @endif
-                                            @if (env('APP_SC') == 'yes')
-                                                <th width="15%">{{ __('Variation') }}</th>
-                                            @else
-                                                <th width="2%"></th>
-                                            @endif
-                                            @if (is_rack_enabled())
-                                                <th width="15%">{{ __('Rack') }}</th>
-                                            @endif
-                                            <th width="12%">{{ __('Rate') }}</th>
-                                            <th width="14%">{{ __('Qty') }}</th>
-                                            @if (env('APP_WARRANTY') == 'yes')
-                                                <th width="10%">{{ __('Warranty') }}</th>
-                                            @endif
-                                            <th width="8%">{{ __('Sub Total') }}</th>
-                                            <th width="5%"><i class="fa fa-trash"></i></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="table_body">
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            {{-- RIGHT ALIGNED FINANCIAL BILLING SUMMARY --}}
-                            <div class="purchase-billing-container">
-                                <div class="row justify-content-end">
-                                    <div class="col-lg-5 col-md-7 col-sm-12">
-                                        <div class="purchase-summary-card">
-                                            <div class="summary-header">
-                                                <i class="feather icon-credit-card"></i> {{ __('Billing & Payment Summary') }}
-                                            </div>
-                                            <div class="summary-body">
-                                                {{-- Grand Total --}}
-                                                <div class="summary-row">
-                                                    <label>{{ __('Grand Total') }}:</label>
-                                                    <input type="number" step="any" name="estimated_amount" value="0" class="form-control" readonly>
-                                                </div>
-
-                                                {{-- Discount --}}
-                                                <div class="summary-row">
-                                                    <label>{{ __('Discount') }}:</label>
-                                                    <div>
-                                                        <input type="text" name="discount_input" class="form-control discount_input" placeholder="10 or 10%">
-                                                        <input type="hidden" name="discount" class="discount_percent">
-                                                        <input type="hidden" name="discount_amount" class="discount_amount">
-                                                    </div>
-                                                </div>
-
-                                                {{-- VAT --}}
-                                                @if (is_vat_enabled())
-                                                <div class="summary-row">
-                                                    <label>{{ __('VAT') }}:</label>
-                                                    <div>
-                                                        <input type="text" name="vat_input" class="form-control vat_input" placeholder="5 or 5%">
-                                                        <input type="hidden" name="vat_percent" class="vat_percent">
-                                                        <input type="hidden" name="vat_amount" class="vat_amount">
-                                                    </div>
-                                                </div>
-                                                @else
-                                                <input type="hidden" name="vat_input" class="vat_input" value="0">
-                                                <input type="hidden" name="vat_percent" class="vat_percent" value="0">
-                                                <input type="hidden" name="vat_amount" class="vat_amount" value="0">
-                                                @endif
-
-                                                {{-- Payable Amount --}}
-                                                <div class="summary-row">
-                                                    <label>{{ __('Payable Amount') }}:</label>
-                                                    <input type="number" step="any" name="total_amount" min="0" value="0" class="form-control total_amount bg-light" readonly>
-                                                </div>
-
-                                                {{-- Bank Account --}}
-                                                <div class="summary-row">
-                                                    <label>{{ __('Bank Account') }}:</label>
-                                                    <div>
-                                                        <select class="select2 form-control" name="bank_id" required>
-                                                            @foreach ($bank_accounts as $bank_account)
-                                                                <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                </div>
-
-                                                {{-- Paid Amount --}}
-                                                <div class="summary-row">
-                                                    <label>{{ __('Paid Amount') }}:</label>
-                                                    <input type="number" step="any" name="paid_amount" min="0" value="0" class="form-control paid_amount" required>
-                                                </div>
-
-                                                {{-- Due Amount --}}
-                                                <div class="summary-row due-row due_amount">
-                                                    <label class="text-danger font-weight-bold">{{ __('Due Amount') }}:</label>
-                                                    <input type="number" step="any" name="due_amount" min="0" value="0" class="form-control due_amount text-danger font-weight-bold" readonly>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Submit & Reset Button --}}
-                    <div class="row submitAndReset my-4" style="display: none;">
-                        <div class="text-center col-md-12">
-                            <button type="reset" class="btn btn-purchase-reset mr-2 reset_button">
-                                <i class="feather icon-refresh-cw"></i> {{ __('Reset') }}
-                            </button>
-                            <button class="btn btn-purchase-submit submit_button">
-                                <i class="feather icon-check-circle"></i> {{ __('Submit Purchase') }}
+                            <button type="button" data-toggle="modal" data-target="#addModal" class="btn-supplier-quickadd" title="{{ __('Quick Add Supplier') }}">
+                                <i class="feather icon-plus font-weight-bold"></i>
                             </button>
                         </div>
                     </div>
-                </form>
-            </div>
-        @else
-            <div class="width-auto">
-                <div class="row">
-                    <div class="col-md-12 text-center mt-5">
-                        <h2 class="text-danger text-center">{{ __('Please Select Branch') }}</h2>
+
+                    {{-- Purchase Note / Reference --}}
+                    <div class="col-md-5 mb-2">
+                        <label class="ed-field-label"><i class="feather icon-file-text"></i> {{ __('Procurement Memo / Note') }}</label>
+                        <input type="text" class="form-control ed-input-control" placeholder="{{ __('Optional supplier invoice #, vehicle ref or remark...') }}" name="note">
                     </div>
                 </div>
             </div>
-        @endif
-    @else
-        <div class="purchase-create-wrapper">
-            <form class="needs-validation" novalidate id="purchaseForm" action="{{ route('purchase.store') }}" method="POST" enctype="multipart/form-data">
-                @csrf
-                @if (auth()->user()->branch_id == 1)
-                    <input type="hidden" name="branch_id" id="branch_id" value="{{ $filterBranchId }}">
-                @else
-                    <input type="hidden" name="branch_id" id="branch_id" value="{{ auth()->user()->branch_id }}">
-                @endif
 
-                {{-- 1. PURCHASE INFORMATION CARD --}}
-                <div class="purchase-modern-card">
-                    <div class="purchase-card-header">
-                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #9e3602 100%);">
-                            <i class="feather icon-shopping-bag"></i>
-                        </span>
-                        <h5>{{ __('Purchase Information') }}</h5>
-                    </div>
-                    <div class="purchase-card-body">
-                        <div class="row g-3">
-                            {{-- Purchase Date --}}
-                            <div class="col-md-3 mb-3">
-                                <label class="purchase-field-label">{{ __('Purchase Date *') }}</label>
-                                <input type="date" class="form-control" value="{{ date('Y-m-d') }}" name="date" required>
-                            </div>
-
-                            {{-- Purchase No --}}
-                            <div class="col-md-3 mb-3">
-                                <label class="purchase-field-label">{{ __('Purchase No *') }}</label>
-                                <input type="text" class="form-control purchase_no bg-light font-weight-bold" id="purchase_no" name="purchase_no" value="" readonly required>
-                            </div>
-
-                            {{-- Supplier --}}
-                            <div class="col-md-3 mb-3">
-                                <div class="row align-items-end">
-                                    <div class="col-10 pr-0">
-                                        <label class="purchase-field-label">{{ __('Supplier *') }}</label>
-                                        <select class="select2 form-control" id="supplier" name="supplier_id" required>
-                                            @foreach ($suppliers as $supplier)
-                                                <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-2 pl-1">
-                                        <a href="#" data-toggle="modal" data-target="#addModal" class="btn btn-supplier-add" title="{{ __('Add New Supplier') }}">
-                                            <i class="feather icon-plus"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {{-- Note --}}
-                            <div class="col-md-3 mb-3">
-                                <label class="purchase-field-label">{{ __('Purchase Note') }}</label>
-                                <input type="text" class="form-control" placeholder="{{ __('Optional purchase note...') }}" name="note">
-                            </div>
-                        </div>
-                    </div>
+            {{-- 2. HIGH-VELOCITY SCANNER & LIVE PRODUCT SEARCH BAR --}}
+            <div class="scanner-search-box">
+                <div class="scanner-icon-wrap">
+                    <i class="fa fa-barcode"></i>
                 </div>
-
-                {{-- 2. PRODUCT SEARCH BAR CARD --}}
-                <div class="purchase-modern-card">
-                    <div class="purchase-card-header">
-                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #872c00 0%, #b53d00 100%);">
-                            <i class="feather icon-search"></i>
-                        </span>
-                        <h5>{{ __('Quick Product Search & Barcode Scan') }}</h5>
-                    </div>
-                    <div class="purchase-card-body">
-                        <div class="purchase-search-bar">
-                            <span class="mr-2 text-primary font-weight-bold" style="font-size: 18px;"><i class="fa fa-barcode"></i></span>
-                            <input type="text" id="product_search" class="form-control border-0 shadow-none bg-transparent" placeholder="{{ __('Type Product Name or Scan Barcode with scanner...') }}" aria-label="{{ __('Type & Barcode') }}" onkeydown="return event.keyCode !== 13" autocomplete="off" style="font-size: 14px; font-weight: 500;">
-                        </div>
-                    </div>
+                <div class="flex-grow-1 position-relative">
+                    <input type="text" id="product_search" class="scanner-search-input" placeholder="{{ __('Scan Barcode or Type Product Name / SKU to Add Line Item...') }}" autocomplete="off" onkeydown="return event.keyCode !== 13">
                 </div>
+                <div class="scanner-hint-chip d-none d-md-flex">
+                    <i class="feather icon-zap text-warning"></i> {{ __('Instant Add on Enter/Scan') }}
+                </div>
+            </div>
 
-                {{-- 3. PURCHASE ITEMS TABLE CARD --}}
-                <div class="purchase-modern-card">
-                    <div class="purchase-card-header">
-                        <span class="purchase-card-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
-                            <i class="feather icon-list"></i>
-                        </span>
-                        <h5>{{ __('Purchase Items List & Financial Summary') }}</h5>
-                    </div>
-                    <div class="purchase-card-body p-0">
+            {{-- 3. TWO-COLUMN PROCUREMENT TERMINAL (LEFT: ITEMS MATRIX | RIGHT: SETTLEMENT DRAWER) --}}
+            <div class="row">
+                {{-- LEFT COLUMN: PROCUREMENT ITEMS MATRIX (COL-XL-8 COL-LG-7) --}}
+                <div class="col-xl-8 col-lg-7">
+                    <div class="procurement-table-card">
+                        <div class="card-title-bar">
+                            <h6>
+                                <i class="feather icon-box text-primary"></i>
+                                {{ __('Purchase Line Items') }}
+                            </h6>
+                            <span class="item-counter-pill"><span id="item_count_badge">0</span> {{ __('Items Added') }}</span>
+                        </div>
+
                         <div class="table-responsive">
-                            <table class="table table-bordered text-center purchase-table mb-0">
+                            <table class="table procurement-matrix-table">
                                 <thead>
                                     <tr>
-                                        <th width="5%">{{ __('#SL') }}</th>
-                                        <th width="25%">{{ __('Product') }}</th>
+                                        <th width="4%">#</th>
+                                        <th width="24%">{{ __('Product Details') }}</th>
                                         @if (env('APP_IMEI') == 'yes')
-                                            <th width="15%">{{ __('IMEI') }}</th>
+                                            <th width="12%">{{ __('IMEI / Serial') }}</th>
                                         @endif
                                         @if (env('APP_SC') == 'yes')
-                                            <th width="20%">{{ __('Variation') }}</th>
-                                        @else
-                                            <th width="2%"></th>
+                                            <th width="14%">{{ __('Variation') }}</th>
                                         @endif
                                         @if (is_rack_enabled())
-                                            <th width="15%">{{ __('Rack') }}</th>
+                                            <th width="14%">{{ __('Rack') }}</th>
                                         @endif
-                                        <th width="20%">{{ __('Rate') }}</th>
-                                        <th width="15%">{{ __('Qty') }}</th>
+                                        <th width="12%">{{ __('Unit Cost') }}</th>
+                                        <th width="16%">{{ __('Quantity') }}</th>
                                         @if (env('APP_WARRANTY') == 'yes')
-                                            <th width="15%">{{ __('Warranty') }}</th>
+                                            <th width="8%">{{ __('Warranty') }}</th>
                                         @endif
-                                        <th width="10%">{{ __('Sub Total') }}</th>
-                                        <th width="5%"><i class="fa fa-trash"></i></th>
+                                        <th width="12%">{{ __('Subtotal') }}</th>
+                                        <th width="4%"><i class="fa fa-trash text-muted"></i></th>
                                     </tr>
                                 </thead>
                                 <tbody id="table_body">
                                 </tbody>
                             </table>
-                        </div>
 
-                        {{-- RIGHT ALIGNED FINANCIAL BILLING SUMMARY --}}
-                        <div class="purchase-billing-container">
-                            <div class="row justify-content-end">
-                                <div class="col-lg-5 col-md-7 col-sm-12">
-                                    <div class="purchase-summary-card">
-                                        <div class="summary-header">
-                                            <i class="feather icon-credit-card"></i> {{ __('Billing & Payment Summary') }}
-                                        </div>
-                                        <div class="summary-body">
-                                            {{-- Grand Total --}}
-                                            <div class="summary-row">
-                                                <label>{{ __('Grand Total') }}:</label>
-                                                <input type="number" step="any" name="estimated_amount" value="0" class="form-control" readonly>
-                                            </div>
-
-                                            {{-- Discount --}}
-                                            <div class="summary-row">
-                                                <label>{{ __('Discount') }}:</label>
-                                                <div>
-                                                    <input type="text" name="discount_input" class="form-control discount_input" placeholder="10 or 10%">
-                                                    <input type="hidden" name="discount" class="discount_percent">
-                                                    <input type="hidden" name="discount_amount" class="discount_amount">
-                                                </div>
-                                            </div>
-
-                                            {{-- VAT --}}
-                                            @if (is_vat_enabled())
-                                            <div class="summary-row">
-                                                <label>{{ __('VAT') }}:</label>
-                                                <div>
-                                                    <input type="text" name="vat_input" class="form-control vat_input" placeholder="5 or 5%">
-                                                    <input type="hidden" name="vat_percent" class="vat_percent">
-                                                    <input type="hidden" name="vat_amount" class="vat_amount">
-                                                </div>
-                                            </div>
-                                            @else
-                                            <input type="hidden" name="vat_input" class="vat_input" value="0">
-                                            <input type="hidden" name="vat_percent" class="vat_percent" value="0">
-                                            <input type="hidden" name="vat_amount" class="vat_amount" value="0">
-                                            @endif
-
-                                            {{-- Payable Amount --}}
-                                            <div class="summary-row">
-                                                <label>{{ __('Payable Amount') }}:</label>
-                                                <input type="number" step="any" name="total_amount" min="0" value="0" class="form-control total_amount bg-light" readonly>
-                                            </div>
-
-                                            {{-- Bank Account --}}
-                                            <div class="summary-row">
-                                                <label>{{ __('Bank Account') }}:</label>
-                                                <div>
-                                                    <select class="select2 form-control" name="bank_id" required>
-                                                        @foreach ($bank_accounts as $bank_account)
-                                                            <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-                                            </div>
-
-                                            {{-- Paid Amount --}}
-                                            <div class="summary-row">
-                                                <label>{{ __('Paid Amount') }}:</label>
-                                                <input type="number" step="any" name="paid_amount" min="0" value="0" class="form-control paid_amount" required>
-                                            </div>
-
-                                            {{-- Due Amount --}}
-                                            <div class="summary-row due-row due_amount">
-                                                <label class="text-danger font-weight-bold">{{ __('Due Amount') }}:</label>
-                                                <input type="number" step="any" name="due_amount" min="0" value="0" class="form-control due_amount text-danger font-weight-bold" readonly>
-                                            </div>
-                                        </div>
-                                    </div>
+                            {{-- Empty State Placeholder --}}
+                            <div id="empty_cart_state" class="empty-cart-banner">
+                                <div class="empty-cart-icon">
+                                    <i class="feather icon-shopping-bag"></i>
                                 </div>
+                                <h6 class="font-weight-bold text-dark mb-1">{{ __('No Items in Procurement List') }}</h6>
+                                <p class="text-muted small mb-0">{{ __('Scan a barcode or use the search bar above to populate items.') }}</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {{-- Submit & Reset Button --}}
-                <div class="row submitAndReset my-4" style="display: none;">
-                    <div class="text-center col-md-12">
-                        <button type="reset" class="btn btn-purchase-reset mr-2 reset_button">
-                            <i class="feather icon-refresh-cw"></i> {{ __('Reset') }}
-                        </button>
-                        <button class="btn btn-purchase-submit submit_button">
-                            <i class="feather icon-check-circle"></i> {{ __('Submit Purchase') }}
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    @endif
+                {{-- RIGHT COLUMN: EXECUTIVE SETTLEMENT BENTO DRAWER (COL-XL-4 COL-LG-5) --}}
+                <div class="col-xl-4 col-lg-5">
+                    <div class="settlement-card">
+                        <div class="settlement-card-header">
+                            <span><i class="feather icon-credit-card mr-2"></i>{{ __('Settlement & Payment') }}</span>
+                            <span class="badge badge-success px-2 py-1 small">{{ __('Auto-Calculated') }}</span>
+                        </div>
+                        <div class="settlement-card-body">
+                            {{-- Gross Subtotal --}}
+                            <div class="summary-calc-row">
+                                <label>{{ __('Gross Total') }}:</label>
+                                <input type="number" step="any" name="estimated_amount" value="0" class="form-control summary-calc-input bg-light" readonly>
+                            </div>
 
-    {{-- Add Modal --}}
-    <form action="{{ route('supplier.store') }}" method="POST">
-        @csrf
-        <x-add-modal title="{{ __('Add Supplier') }}" sizeClass="modal-lg">
-            @if (auth()->user()->branch_id == 1)
-                <x-select label="{{ __('Branch *') }}" name="branch_id" md="6">
-                    @foreach ($allBranch as $data)
-                        <option value="{{ $data->id }}">{{ $data->name }}</option>
-                    @endforeach
-                </x-select>
-            @endif
-            <x-input label="{{ __('Supplier Name *') }}" type="text" name="name" placeholder="{{ __('Enter Supplier Name') }}" required
-                md="6" />
-            <x-input label="{{ __('Email') }}" type="email" name="email" placeholder="{{ __('Enter Email') }}" md="6" />
-            <x-input label="{{ __('Phone *') }}" type="text" name="phone" placeholder="{{ __('Enter Phone') }}" required md="6" />
-            <x-input label="{{ __('Address') }}" type="text" name="address" placeholder="{{ __('Enter Address') }}" md="6" />
-            <x-input label="{{ __('Advance Amount') }}" type="text" name="advance_amount" value="0" md="6" />
-            <x-input label="{{ __('Due Amount') }}" type="text" name="due_amount" value="0" md="6" />
-        </x-add-modal>
-    </form>
+                            {{-- Discount Input --}}
+                            <div class="summary-calc-row">
+                                <label>{{ __('Discount') }}:</label>
+                                <div>
+                                    <input type="text" name="discount_input" class="form-control summary-calc-input discount_input" placeholder="e.g. 50 or 5%">
+                                    <input type="hidden" name="discount" class="discount_percent">
+                                    <input type="hidden" name="discount_amount" class="discount_amount">
+                                </div>
+                            </div>
 
-    <!-- IMEI Input Modal -->
-    <div class="modal fade" id="purchaseImeiModal" tabindex="-1" role="dialog" aria-labelledby="purchaseImeiModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content card_style">
-                <div class="modal-header">
-                    <h5 class="modal-title font-weight-bold" id="purchaseImeiModalLabel">{{ __('Enter IMEI(s)') }}</h5>
-                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label for="modalImeiTextarea" class="font-weight-bold">{{ __('Enter IMEIs (1 item/unit per line. For Dual-SIM, enter 2 IMEIs on 1 line separated by comma e.g. 12, 11):') }}</label>
-                        <textarea id="modalImeiTextarea" class="form-control" rows="8" placeholder="12, 11&#10;13, 14&#10;15"></textarea>
-                        <div id="modalImeiError" class="alert alert-danger d-none mt-2" style="padding: 8px 12px; font-size: 13px;"></div>
+                            {{-- VAT / Tax Input --}}
+                            @if (is_vat_enabled())
+                            <div class="summary-calc-row">
+                                <label>{{ __('VAT / Tax') }}:</label>
+                                <div>
+                                    <input type="text" name="vat_input" class="form-control summary-calc-input vat_input" placeholder="e.g. 5%">
+                                    <input type="hidden" name="vat_percent" class="vat_percent">
+                                    <input type="hidden" name="vat_amount" class="vat_amount">
+                                </div>
+                            </div>
+                            @else
+                            <input type="hidden" name="vat_input" class="vat_input" value="0">
+                            <input type="hidden" name="vat_percent" class="vat_percent" value="0">
+                            <input type="hidden" name="vat_amount" class="vat_amount" value="0">
+                            @endif
+
+                            {{-- HERO NET PAYABLE DISPLAY --}}
+                            <div class="hero-payable-box">
+                                <div class="hero-payable-title">{{ __('Net Payable Amount') }}</div>
+                                <div class="hero-payable-amount">
+                                    <span class="currency-symbol">{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</span>
+                                    <span id="hero_total_display">0.00</span>
+                                </div>
+                                <input type="hidden" step="any" name="total_amount" min="0" value="0" class="form-control total_amount">
+                            </div>
+
+                            {{-- Payment Account / Bank --}}
+                            <div class="mb-3">
+                                <label class="ed-field-label"><i class="feather icon-pocket"></i> {{ __('Payment Method / Bank *') }}</label>
+                                <select class="select2 form-control" name="bank_id" required style="width: 100%;">
+                                    @foreach ($bank_accounts as $bank_account)
+                                        <option value="{{ $bank_account->id }}">
+                                            {{ $bank_account->bank_name }} ({{ __('Bal') }}: {{ number_format(current_balance($bank_account->id), 2) }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            {{-- Paid Amount with Quick Buttons --}}
+                            <div class="mb-3">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <label class="ed-field-label mb-0"><i class="feather icon-check-circle"></i> {{ __('Paid Amount *') }}</label>
+                                    <div class="d-flex gap-1">
+                                        <button type="button" class="btn-quick-fill" id="btn_pay_full">{{ __('Full Paid') }}</button>
+                                        <button type="button" class="btn-quick-fill" id="btn_pay_zero">{{ __('0 (Due)') }}</button>
+                                    </div>
+                                </div>
+                                <input type="number" step="any" name="paid_amount" min="0" value="0" class="form-control ed-input-control paid_amount font-weight-bold" required style="font-size: 15px !important; text-align: right;">
+                            </div>
+
+                            {{-- Due Amount Indicator --}}
+                            <div class="summary-calc-row pt-2 border-top">
+                                <label class="font-weight-bold">{{ __('Due / Balance') }}:</label>
+                                <div id="due_badge_container">
+                                    <span class="due-badge-pill due-badge-success" id="due_display_badge">
+                                        <i class="feather icon-check"></i> {{ __('0.00 (Fully Paid)') }}
+                                    </span>
+                                </div>
+                                <input type="hidden" step="any" name="due_amount" min="0" value="0" class="form-control due_amount">
+                            </div>
+
+                            {{-- Submit CTAs --}}
+                            <div class="mt-4">
+                                <button type="submit" class="btn-post-purchase submit_button">
+                                    <i class="feather icon-check-circle"></i> {{ __('Confirm & Post Purchase') }}
+                                </button>
+                                <button type="button" class="btn-terminal-reset reset_button">
+                                    <i class="feather icon-refresh-cw"></i> {{ __('Clear & Reset Terminal') }}
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="text-right">
-                        <small class="text-muted"><span id="modalImeiCount">0</span> {{ __('Unit(s) entered') }}</small>
-                    </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn cancel_btn" data-dismiss="modal">{{ __('Close') }}</button>
-                    <button type="button" id="btnConfirmPurchaseImei" class="btn save_btn">{{ __('Confirm') }}</button>
+            </div>
+        </form>
+    </div>
+@endif
+
+{{-- Quick Add Supplier Modal --}}
+<form action="{{ route('supplier.store') }}" method="POST">
+    @csrf
+    <x-add-modal title="{{ __('Add New Supplier') }}" sizeClass="modal-lg">
+        @if (auth()->user()->branch_id == 1)
+            <x-select label="{{ __('Branch *') }}" name="branch_id" md="6">
+                @foreach ($allBranch as $data)
+                    <option value="{{ $data->id }}" {{ ($targetBranchId == $data->id) ? 'selected' : '' }}>{{ $data->name }}</option>
+                @endforeach
+            </x-select>
+        @endif
+        <x-input label="{{ __('Supplier Name *') }}" type="text" name="name" placeholder="{{ __('Enter Supplier Name') }}" required md="6" />
+        <x-input label="{{ __('Email') }}" type="email" name="email" placeholder="{{ __('Enter Email') }}" md="6" />
+        <x-input label="{{ __('Phone *') }}" type="text" name="phone" placeholder="{{ __('Enter Phone') }}" required md="6" />
+        <x-input label="{{ __('Address') }}" type="text" name="address" placeholder="{{ __('Enter Address') }}" md="6" />
+        <x-input label="{{ __('Advance Amount') }}" type="text" name="advance_amount" value="0" md="6" />
+        <x-input label="{{ __('Due Amount') }}" type="text" name="due_amount" value="0" md="6" />
+    </x-add-modal>
+</form>
+
+{{-- IMEI Input Modal --}}
+<div class="modal fade" id="purchaseImeiModal" tabindex="-1" role="dialog" aria-labelledby="purchaseImeiModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #18120e 0%, #0f172a 100%); color: #fff;">
+                <h5 class="modal-title font-weight-bold" id="purchaseImeiModalLabel">
+                    <i class="fa fa-barcode mr-2 text-warning"></i>{{ __('Enter IMEI / Serial Numbers') }}
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="form-group mb-2">
+                    <label for="modalImeiTextarea" class="font-weight-bold text-dark small mb-1">
+                        {{ __('Enter 1 IMEI per line (For Dual-SIM, enter 2 comma-separated IMEIs per line):') }}
+                    </label>
+                    <textarea id="modalImeiTextarea" class="form-control" rows="8" placeholder="354829104829102&#10;354829104829103, 354829104829104" style="border-radius: 8px; font-family: monospace; font-size: 13.5px;"></textarea>
+                    <div id="modalImeiError" class="alert alert-danger d-none mt-2" style="padding: 8px 12px; font-size: 13px;"></div>
                 </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted"><i class="feather icon-info mr-1"></i>{{ __('Total lines determine product quantity') }}</small>
+                    <span class="badge badge-primary px-2 py-1 font-weight-bold"><span id="modalImeiCount">0</span> {{ __('Units') }}</span>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary px-3" data-dismiss="modal" style="border-radius: 8px;">{{ __('Cancel') }}</button>
+                <button type="button" id="btnConfirmPurchaseImei" class="btn btn-primary px-4 font-weight-bold" style="background: #872c00; border-color: #872c00; border-radius: 8px;">{{ __('Apply IMEIs') }}</button>
             </div>
         </div>
     </div>
+</div>
 @endsection
 
 @push('js')
-    <script>
-        // $('body').addClass('toggle-menu');
-        $(document).ready(function() {
-            function fetchPurchaseNo(branchId) {
-                if (branchId) {
-                    $.ajax({
-                        url: '{{ route('get.purchase.no') }}',
-                        type: 'GET',
-                        data: {
-                            branch_id: branchId
-                        },
-                        success: function(response) {
-                            console.log(response);
-                            $('.purchase_no').val(response.purchase_no);
-                        },
-                        error: function() {
-                            $('#purchase_no').val('Error loading');
-                        }
-                    });
-                }
+<script>
+    $(document).ready(function() {
+        // Fetch purchase number dynamically
+        function fetchPurchaseNo(branchId) {
+            if (branchId) {
+                $.ajax({
+                    url: '{{ route('get.purchase.no') }}',
+                    type: 'GET',
+                    data: { branch_id: branchId },
+                    success: function(response) {
+                        $('.purchase_no').val(response.purchase_no);
+                        $('.purchase_no_display').text(response.purchase_no);
+                    },
+                    error: function() {
+                        $('.purchase_no_display').text('PUR00001');
+                    }
+                });
             }
+        }
 
-            // Get the initial value on page load and fetch
-            var initialBranchId = $('#branch_id').val();
-            fetchPurchaseNo(initialBranchId);
+        var initialBranchId = $('#branch_id').val();
+        fetchPurchaseNo(initialBranchId);
 
-            // Listen to future changes (in case you make it a dropdown)
-            $('#branch_id').on('change', function() {
-                var branchId = $(this).val();
-                fetchPurchaseNo(branchId);
-            });
+        $('#branch_id').on('change', function() {
+            fetchPurchaseNo($(this).val());
         });
-    </script>
-    <script>
-        // Select the input field when the page loads
-        window.onload = function() {
-            var inputField = document.getElementById('product_search');
-            inputField.select();
-        };
-    </script>
 
-    <script>
-        $(document).ready(function() {
-            let count = 0;
-            let db_pid_array = [];
-            var allAvailableRacks = @json($racks ?? []);
+        // Focus search bar on load
+        setTimeout(function() {
+            var searchInput = document.getElementById('product_search');
+            if (searchInput) searchInput.focus();
+        }, 300);
 
-            function buildPurchaseRackOptions(selectedIds = []) {
-                let html = '';
-                if (allAvailableRacks && allAvailableRacks.length > 0) {
-                    allAvailableRacks.forEach(function(r) {
-                        let isSelected = (selectedIds.map(String).indexOf(String(r.id)) !== -1) ? 'selected' : '';
-                        html += `<option value="${r.id}" ${isSelected}>${r.name}</option>`;
-                    });
-                }
-                return html;
+        let count = 0;
+        let db_pid_array = [];
+        var allAvailableRacks = @json($racks ?? []);
+
+        function buildPurchaseRackOptions(selectedIds = []) {
+            let html = '';
+            if (allAvailableRacks && allAvailableRacks.length > 0) {
+                allAvailableRacks.forEach(function(r) {
+                    let isSelected = (selectedIds.map(String).indexOf(String(r.id)) !== -1) ? 'selected' : '';
+                    html += `<option value="${r.id}" ${isSelected}>${r.name}</option>`;
+                });
             }
+            return html;
+        }
 
-            function toggleSubmitAndResetButtons() {
-                if ($("#table_body tr").length > 0) {
-                    $(".submitAndReset").show();
-                } else {
-                    $(".submitAndReset").hide();
-                }
+        function updateEmptyState() {
+            let rows = $("#table_body tr").length;
+            $("#item_count_badge").text(rows);
+            if (rows > 0) {
+                $("#empty_cart_state").hide();
+            } else {
+                $("#empty_cart_state").show();
             }
+        }
 
-            // Autocomplete for product search
-            $("#product_search").autocomplete({
-
-                source: function(req, res) {
-                    let barcode = req.term.trim();
-
-                    let url = "{{ route('purchase.search') }}";
-                    let branchId = $('#branch_id').val();
-                    $.get(url, {
-                        req: barcode,
-                        branch_id: branchId
-                    }, function(data) {
-                        res($.map(data, function(item) {
-                            return {
-                                id: item.id,
-                                label: item.name + " (" + item.selling_price +
-                                    " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}) - " +
-                                    item.barcode,
-                                value: item.name + " " + item.barcode,
-                                price: item.selling_price
-                            };
-                        }));
+        // Live autocomplete search
+        $("#product_search").autocomplete({
+            source: function(req, res) {
+                let barcode = req.term.trim();
+                let url = "{{ route('purchase.search') }}";
+                let branchId = $('#branch_id').val();
+                $.get(url, { req: barcode, branch_id: branchId }, function(data) {
+                    res($.map(data, function(item) {
+                        return {
+                            id: item.id,
+                            label: item.name + " (" + item.purchase_price + " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}) - " + item.barcode,
+                            value: item.name + " " + item.barcode,
+                            price: item.purchase_price
+                        };
+                    }));
+                });
+            },
+            select: function(event, ui) {
+                if ($("#supplier").val() === "") {
+                    iziToast.warning({
+                        title: "{{ __('Please Select Supplier First!') }}",
+                        position: "topRight",
                     });
-                },
-                select: function(event, ui) {
-                    if ($("#supplier").val() === "") {
-                        iziToast.warning({
-                            title: "{{ __('Please Select Supplier First!') }}",
-                            position: "topRight",
-                        });
-                        return false;
-                    }
+                    return false;
+                }
 
-                    if (db_pid_array.some((id) => String(id) === String(ui.item.id))) {
-                        iziToast.warning({
-                            title: "{{ __('Product already added.') }}",
-                            position: "topRight",
-                        });
-                        return false;
-                    }
+                if (db_pid_array.some((id) => String(id) === String(ui.item.id))) {
+                    iziToast.warning({
+                        title: "{{ __('Product already added.') }}",
+                        position: "topRight",
+                    });
+                    return false;
+                }
 
-                    $(this).val(ui.item.value);
-                    let url = "{{ route('sc-search-product-id', 'my_id') }}".replace(
-                        "my_id",
-                        ui.item.id
-                    );
-                    $.get(url, (data) => {
-                        let isImei = data.product.imei == 1 || data.product.imei == '1';
-                        let readonly = isImei ? 'readonly' : '';
-                        let disabled = isImei ? 'disabled' : '';
+                $(this).val(ui.item.value);
+                let url = "{{ route('sc-search-product-id', 'my_id') }}".replace("my_id", ui.item.id);
 
-                        // Iterate over variations
-                        if (data.variations.length > 0) {
-                            data.variations.forEach((variation) => {
-                                count++;
+                $.get(url, (data) => {
+                    let isImei = data.product.imei == 1 || data.product.imei == '1';
+                    let readonly = isImei ? 'readonly' : '';
+                    let disabled = isImei ? 'disabled' : '';
 
-                                // Create a unique index for each variation
-                                let index = `${data.product.id}_${variation.id}`;
-
-                                let quantity_data = '';
-                                if (data.product.unit.related_unit == null) {
-                                    quantity_data = `
-                                        <input type="text" class="has_sub_unit" hidden value="false">
-                                        <label class="ml-4 mr-2" style="padding-top: 8px;">${data.product.unit.name}:</label>
-                                        <div class="input-group" style="width: 180px;">
-                                            <button class="btn btn-outline-secondary btn-decrease" type="button" ${disabled}>-</button>
-                                            <input type="number" 
-                                                class="form-control main_qty" 
-                                                value="" 
-                                                min="1"
-                                                name="new_main_qty[${index}]"  
-                                                data-related="${data.product.unit.related_value}" 
-                                                ${readonly}
-                                                onkeydown="return event.keyCode !== 190">
-                                                <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${data.product.id}]">
-                                            <button class="btn btn-outline-secondary btn-increase" type="button" ${disabled}>+</button>
-                                        </div>`;
-                                } else {
-                                    quantity_data =
-                                        `
-                                        <input type="text" class="has_sub_unit" hidden value="true">
-                                        <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
-                                        <label class="mr-2 ml-4" style="padding-top: 8px;">${data.product.unit.name}:</label>
-                                        <div class="input-group" style="width: 180px;">
-                                            <button class="btn btn-outline-secondary btn-decrease" type="button" ${disabled}>-</button>
-                                            <input type="text" 
-                                                class="form-control main_qty" 
-                                                value="" 
-                                                min="1"
-                                                name="new_main_qty[${index}]"  
-                                                data-related="${data.product.unit.related_value}" 
-                                                ${readonly}
-                                                onkeydown="return event.keyCode !== 190">
-                                            <button class="btn btn-outline-secondary btn-increase" type="button" ${disabled}>+</button>
-                                        </div>
-                                        <label class="mr-2" style="padding-top: 8px;">${data.product.unit.related_unit.name}:</label>
-                                        <input type="number" value="0" class="form-control sub_qty" style="width: 80px; flex: none;" name="new_sub_qty[${index}]" data-related="${data.product.unit.related_value}"  onkeydown="return event.keyCode !== 190" min="0">`;
-                                }
-
-                                let row = `
-                                        <tr>
-                                            <td>${count}</td>
-                                            <td>
-                                                ${data.product.name} - ${data.product.barcode}
-                                                <input type="hidden" value="${data.product.id}" name="new_product[${index}]" class="product">
-                                            </td>
-                                            @if (env('APP_IMEI') == 'yes')
-                                            <td>
-                                                ${data.product.imei == 1 || data.product.imei == '1' ? `
-                                                    <button type="button" class="btn btn-sm btn-info btn-enter-imei" data-id="${index}">
-                                                        <i class="fa fa-barcode"></i> Add IMEI (<span class="imei-count">0</span>)
-                                                    </button>
-                                                    <textarea name="new_imei[${index}]" class="imei-hidden-input d-none"></textarea>
-                                                ` : ''}
-                                            </td>
-                                            @endif
-                                            @if (env('APP_SC') == 'yes')
-                                            <td>
-                                                ${variation.size}-${variation.color}
-                                                <input type="hidden" value="${variation.id}" name="variation[${index}]">
-                                            </td>
-                                            @else 
-                                            <td></td>
-                                            @endif
-                                            @if (is_rack_enabled())
-                                            <td>
-                                                <select name="new_rack_ids[${index}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
-                                                    ${buildPurchaseRackOptions(data.rack_ids || [])}
-                                                </select>
-                                            </td>
-                                            @endif
-                                            <td>
-                                                <div class="form-row text-center" style="width:100px">
-                                                    <input type="number" value="${data.product.purchase_price}" 
-                                                        class="form-control rate" name="new_rate[${index}]" required>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div class="d-flex align-items-center justify-content-center">
-                                                    ${quantity_data}
-                                                </div>
-                                            </td>
-                                            @if (env('APP_WARRANTY') == 'yes')
-                                            @php
-                                                // Dynamic row will evaluate JS w_text
-                                            @endphp
-                                            <td class="text-center align-middle">
-                                                <span class="badge badge-info px-2 py-1 font-weight-bold" style="font-size: 13px;">
-                                                    ${(data.product.warranty_value || data.warranty_value) ? ((data.product.warranty_value || data.warranty_value) + ' ' + (data.product.warranty_unit || data.warranty_unit || 'Month')) : '<span class="text-muted">-</span>'}
-                                                </span>
-                                                <input type="hidden" name="new_warranty_value[${index}]" value="${data.product.warranty_value || data.warranty_value || ''}">
-                                                <input type="hidden" name="new_warranty_unit[${index}]" value="${data.product.warranty_unit || data.warranty_unit || ''}">
-                                            </td>
-                                            @endif
-                                            <td>
-                                                <strong><span class="sub_total">0</span></strong>
-                                                <input type="hidden" name="new_subtotal_input[${index}]" class="subtotal_input" value="0">
-                                            </td>
-                                            <td>
-                                                <button type="button" class="btn btn-danger btn-sm remove">
-                                                    <i class="fa fa-trash"></i>
-                                                </button>
-                                            </td>
-                                        </tr>`;
-                                $("#table_body").append(row);
-                            });
-                        } else {
-                            // Handle product without variations
+                    if (data.variations.length > 0) {
+                        data.variations.forEach((variation) => {
                             count++;
+                            let index = `${data.product.id}_${variation.id}`;
+                            let quantity_data = '';
+
                             if (data.product.unit.related_unit == null) {
-                                quantity_data =
-                                    `<input type="text" class="has_sub_unit" hidden value="false">
-                                        <label class="ml-4 mr-2" style="padding-top: 8px;">${data.product.unit.name}:</label>
-                                        <div class="input-group" style="width: 180px;">
-                                            <button class="btn btn-outline-secondary btn-decrease" type="button" ${disabled}>-</button>
-                                            <input type="number" value="" class="form-control col main_qty" name="new_main_qty[${data.product.id}]" min="1"  ${readonly} onkeydown="return event.keyCode !== 190" min="1">
-                                            <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${data.product.id}]">
-                                            <button class="btn btn-outline-secondary btn-increase" type="button" ${disabled}>+</button>
-                                        </div>
-                                        `;
+                                quantity_data = `
+                                    <input type="text" class="has_sub_unit" hidden value="false">
+                                    <div class="qty-stepper-box">
+                                        <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                        <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                        <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${data.product.id}]">
+                                        <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                                    </div>
+                                    <span class="text-muted small ml-1">${data.product.unit.name}</span>`;
                             } else {
-                                quantity_data =
-                                    `<input type="text" class="has_sub_unit" hidden value="true">
-                                        <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
-                                        <label class="mr-2 ml-4" style="padding-top: 8px;">${data.product.unit.name}:</label>
-                                        <div class="input-group" style="width: 180px;">
-                                                    <button class="btn btn-outline-secondary btn-decrease" type="button" ${disabled}>-</button>
-                                                    <input type="number" 
-                                                            class="form-control main_qty" 
-                                                             value="" 
-                                                             min="1"
-                                                             name="new_main_qty[${data.product.id}]"  data-related="${data.product.unit.related_value}" 
-                                                             ${readonly}
-                                                             onkeydown="return event.keyCode !== 190">
-                                                     <button class="btn btn-outline-secondary btn-increase" type="button" ${disabled}>+</button>
-                                                 </div>
-                                         <label class="mr-2 ml-4" style="padding-top: 8px;">${data.product.unit.related_unit.name}:</label>
-                                         <input type="number" value="0" class="form-control sub_qty" style="width: 80px; flex: none;" name="new_sub_qty[${data.product.id}]"  onkeydown="return event.keyCode !== 190" min="0">`;
+                                quantity_data = `
+                                    <input type="text" class="has_sub_unit" hidden value="true">
+                                    <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
+                                    <div class="qty-stepper-box">
+                                        <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                        <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                        <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                                    </div>
+                                    <input type="number" value="0" class="form-control sub_qty ml-1" style="width: 60px; height: 34px; font-weight:700;" name="new_sub_qty[${index}]" data-related="${data.product.unit.related_value}" onkeydown="return event.keyCode !== 190" min="0">`;
                             }
+
                             let row = `
                                 <tr>
-                                    <td>${count}</td>
-                                    <td>
-                                        ${data.product.name} - ${data.product.barcode}
-                                        <input type="hidden" value="${data.product.id}" name="new_product[${data.product.id}]" class="product">
+                                    <td class="text-left font-weight-bold text-muted">${count}</td>
+                                    <td class="text-left">
+                                        <div class="product-cell-name">${data.product.name}</div>
+                                        <span class="product-cell-sku"><i class="feather icon-hash mr-1"></i>${data.product.barcode}</span>
+                                        <input type="hidden" value="${data.product.id}" name="new_product[${index}]" class="product">
                                     </td>
                                     @if (env('APP_IMEI') == 'yes')
-                                    <td>
-                                        ${data.product.imei == 1 || data.product.imei == '1' ? `
-                                            <button type="button" class="btn btn-sm btn-info btn-enter-imei" data-id="${data.product.id}">
-                                                <i class="fa fa-barcode"></i> Add IMEI (<span class="imei-count">0</span>)
+                                    <td class="text-center">
+                                        ${isImei ? `
+                                            <button type="button" class="btn btn-sm btn-outline-info font-weight-bold btn-enter-imei" data-id="${index}" style="border-radius: 6px;">
+                                                <i class="fa fa-barcode mr-1"></i> IMEIs (<span class="imei-count">0</span>)
                                             </button>
-                                            <textarea name="new_imei[${data.product.id}]" class="imei-hidden-input d-none"></textarea>
-                                        ` : ''}
+                                            <textarea name="new_imei[${index}]" class="imei-hidden-input d-none"></textarea>
+                                        ` : '<span class="text-muted">-</span>'}
                                     </td>
                                     @endif
                                     @if (env('APP_SC') == 'yes')
-                                    <td>{{ __('No Variation') }}</td>
-                                    @else
-                                    <td></td>
+                                    <td class="text-center">
+                                        <span class="badge badge-light border font-weight-bold px-2 py-1">${variation.size || '-'}-${variation.color || '-'}</span>
+                                        <input type="hidden" value="${variation.id}" name="variation[${index}]">
+                                    </td>
                                     @endif
                                     @if (is_rack_enabled())
                                     <td>
-                                        <select name="new_rack_ids[${data.product.id}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
+                                        <select name="new_rack_ids[${index}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
                                             ${buildPurchaseRackOptions(data.rack_ids || [])}
                                         </select>
                                     </td>
                                     @endif
-                                    <td>
-                                        <div class="form-row text-center" style="width:100px">
-                                        <input type="number" value="${data.product.purchase_price}" 
-                                            class="form-control rate" name="new_rate[${data.product.id}]" required>
-                                        </div>
+                                    <td class="text-center">
+                                        <input type="number" step="any" value="${data.product.purchase_price}" class="form-control rate-input-box rate" name="new_rate[${index}]" required>
                                     </td>
-                                    <td class="" >
+                                    <td class="text-center">
                                         <div class="d-flex align-items-center justify-content-center">
                                             ${quantity_data}
                                         </div>
                                     </td>
                                     @if (env('APP_WARRANTY') == 'yes')
-                                    <td class="text-center align-middle">
-                                        <span class="badge badge-info px-2 py-1 font-weight-bold" style="font-size: 13px;">
-                                            ${(data.product.warranty_value || data.warranty_value) ? ((data.product.warranty_value || data.warranty_value) + ' ' + (data.product.warranty_unit || data.warranty_unit || 'Month')) : '<span class="text-muted">-</span>'}
+                                    <td class="text-center">
+                                        <span class="badge badge-info px-2 py-1 font-weight-bold">
+                                            ${(data.product.warranty_value || data.warranty_value) ? ((data.product.warranty_value || data.warranty_value) + ' ' + (data.product.warranty_unit || data.warranty_unit || 'M')) : '-'}
                                         </span>
-                                        <input type="hidden" name="new_warranty_value[${data.product.id}]" value="${data.product.warranty_value || data.warranty_value || ''}">
-                                        <input type="hidden" name="new_warranty_unit[${data.product.id}]" value="${data.product.warranty_unit || data.warranty_unit || ''}">
+                                        <input type="hidden" name="new_warranty_value[${index}]" value="${data.product.warranty_value || data.warranty_value || ''}">
+                                        <input type="hidden" name="new_warranty_unit[${index}]" value="${data.product.warranty_unit || data.warranty_unit || ''}">
                                     </td>
                                     @endif
-                                    <td>
-                                        <strong><span class="sub_total">0</span></strong>
-                                        <input type="hidden" name="new_subtotal_input[${data.product.id}]" class="subtotal_input" value="0">
+                                    <td class="text-right font-weight-bold text-dark">
+                                        <span class="sub_total">${parseFloat(data.product.purchase_price).toFixed(2)}</span>
+                                        <input type="hidden" name="new_subtotal_input[${index}]" class="subtotal_input" value="${parseFloat(data.product.purchase_price).toFixed(2)}">
                                     </td>
-                                    <td>
-                                        <button type="button" class="btn btn-danger btn-sm remove">
+                                    <td class="text-center">
+                                        <button type="button" class="btn-action-delete remove" title="{{ __('Remove') }}">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </td>
                                 </tr>`;
                             $("#table_body").append(row);
-                        }
-
-                        $('.select2-rack').select2({ placeholder: "{{ __('Select Rack') }}", width: '100%' });
-                        db_pid_array.push(String(ui.item.id));
-                        toggleSubmitAndResetButtons(); // Show buttons after adding a product
-                    });
-
-                    $(this).val("");
-                    return false;
-                },
-                response: function(event, ui) {
-                    if (ui.content.length === 1) {
-                        ui.item = ui.content[0];
-                        $(this).data("ui-autocomplete")._trigger("select", "autocompleteselect", ui);
-                        $(this).autocomplete("close");
-                    }
-                },
-                minLength: 0,
-            });
-
-            // Prevent decimals in quantity fields
-            $(document).on('keydown', '.main_qty, .sub_qty', function(e) {
-                if (e.key === '.' || e.key === ',' || e.key === 'e' || e.key === 'E' || e.key === '+' || e.key === '-') {
-                    e.preventDefault();
-                }
-            });
-
-            document.addEventListener('click', function(e) {
-                if (e.target.classList.contains('btn-increase')) {
-                    let input = e.target.closest('.input-group').querySelector('.main_qty');
-                    if (input && !input.hasAttribute('readonly')) {
-                        input.value = parseInt(input.value || 0) + 1;
-                        $(input).trigger('input');
-                    }
-                }
-
-                if (e.target.classList.contains('btn-decrease')) {
-                    let input = e.target.closest('.input-group').querySelector('.main_qty');
-                    if (input && !input.hasAttribute('readonly')) {
-                        if (parseInt(input.value || 0) > 1) {
-                            input.value = parseInt(input.value) - 1;
-                            $(input).trigger('input');
-                        }
-                    }
-                }
-            });
-
-            // Remove row from the table
-            $(document).on("click", ".remove", function() {
-                let row = $(this).closest("tr");
-                let productId = row.find(".product").val();
-                row.remove();
-
-                // Remove product ID from array if no other rows exist for it
-                if ($(`.product[value="${productId}"]`).length === 0) {
-                    db_pid_array = db_pid_array.filter((id) => String(id) !== String(productId));
-                }
-
-                toggleSubmitAndResetButtons(); // Hide buttons if table is empty
-                updateGrandTotal(); // Recalculate grand total after removing a row
-            });
-
-            // Update subtotal and Grand Total on quantity or rate change
-            $(document).on("input", ".main_qty, .rate", function() {
-                let row = $(this).closest("tr");
-                let qty = parseFloat(row.find(".main_qty").val()) || 0;
-                let rate = parseFloat(row.find(".rate").val()) || 0;
-                let subtotal = qty * rate;
-
-                row.find(".sub_total").text(subtotal.toFixed(2) +
-                    " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}");
-                row.find(".subtotal_input").val(subtotal.toFixed(2));
-
-                updateGrandTotal();
-            });
-
-            $(document).on("input", ".discount_input", function() {
-
-                let value = $(this).val().trim();
-                let estimated = parseFloat($("input[name='estimated_amount']").val()) || 0;
-
-                let amount = 0;
-
-                if (value.includes("%")) {
-
-                    let percent = parseFloat(value.replace("%", "")) || 0;
-                    amount = (estimated * percent) / 100;
-
-                } else {
-
-                    amount = parseFloat(value) || 0;
-
-                }
-
-                $(".discount_percent").val(value);
-                $(".discount_amount").val(amount.toFixed(2));
-
-                updatePayableAmount();
-            });
-
-            $(document).on("input", ".vat_input", function() {
-
-                let value = $(this).val().trim();
-                let estimated = parseFloat($("input[name='estimated_amount']").val()) || 0;
-
-                let amount = 0;
-
-                if (value.includes("%")) {
-
-                    let percent = parseFloat(value.replace("%", "")) || 0;
-                    amount = (estimated * percent) / 100;
-
-                } else {
-
-                    amount = parseFloat(value) || 0;
-
-                }
-
-                $(".vat_percent").val(value);
-                $(".vat_amount").val(amount.toFixed(2));
-
-                updatePayableAmount();
-            });
-
-            $(document).on("input", ".sub_qty", function() {
-                let row = $(this).closest("tr");
-                let mainQty = parseFloat(row.find(".main_qty").val()) || 0;
-                let subQty = parseFloat($(this).val()) || 0;
-                let conversion = parseFloat(row.find(".conversion").val()) || 1;
-                let maxSubQty = conversion - 1; // max allowed sub unit = mainQty * conversion
-                if (subQty > maxSubQty) {
-                    $(this).val(maxSubQty);
-                    iziToast.warning({
-                        title: "{{ __('Sub unit exceeds maximum allowed based on quantity!') }}",
-                        position: "topRight",
-                    });
-                }
-
-                // Recalculate subtotal
-                let rate = parseFloat(row.find(".rate").val()) || 0;
-                let totalQty = mainQty + subQty / conversion;
-                let subtotal = totalQty * rate;
-
-                row.find(".sub_total").text(subtotal.toFixed(2) +
-                    " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}");
-                row.find(".subtotal_input").val(subtotal.toFixed(2));
-
-                updateGrandTotal();
-            });
-
-            $(document).on("input", " .rate", function() {
-                let row = $(this).closest("tr");
-                let mainQty = parseFloat(row.find(".main_qty").val()) || 0;
-                let subQty = parseFloat(row.find(".sub_qty").val()) || 0;
-                let rate = parseFloat(row.find(".rate").val()) || 0;
-                let hasSubUnit = row.find(".has_sub_unit").val() === "true";
-                let conversion = parseFloat(row.find(".conversion").val()) || 1;
-
-                let totalQty = mainQty;
-                if (hasSubUnit) {
-                    totalQty += subQty / conversion; // Convert sub_qty to main unit equivalent
-                }
-
-                let subtotal = totalQty * rate;
-
-                row.find(".sub_total").text(subtotal.toFixed(2) +
-                    " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}");
-                row.find(".subtotal_input").val(subtotal.toFixed(2));
-
-                updateGrandTotal();
-            });
-
-            $(document).on("input", ".main_qty", function() {
-                let row = $(this).closest("tr");
-                let mainQty = parseFloat($(this).val()) || 0;
-                let subQtyInput = row.find(".sub_qty");
-                let subQty = parseFloat(subQtyInput.val()) || 0;
-                let conversion = parseFloat(row.find(".conversion").val()) || 1;
-
-                let maxSubQty = mainQty * conversion;
-
-                if (subQty > maxSubQty) {
-                    subQtyInput.val(maxSubQty);
-                    iziToast.warning({
-                        title: "Sub unit adjusted to max allowed based on quantity!",
-                        position: "topRight",
-                    });
-                }
-
-                // Recalculate subtotal
-                let rate = parseFloat(row.find(".rate").val()) || 0;
-                let totalQty = mainQty + (parseFloat(subQtyInput.val()) || 0) / conversion;
-                let subtotal = totalQty * rate;
-
-                row.find(".sub_total").text(subtotal.toFixed(2) +
-                    " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}");
-                row.find(".subtotal_input").val(subtotal.toFixed(2));
-
-                updateGrandTotal();
-            });
-
-            // Handle IMEI Modal Opening and Saving
-            let currentImeiTarget = null;
-            let debounceTimer = null;
-
-            function parseImeiInput(text) {
-                let lines = (text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
-                let tokens = [];
-                for (let line of lines) {
-                    let items = line.split(/[\s,\/]+/).map(i => i.trim()).filter(i => i !== '');
-                    tokens.push(...items);
-                }
-                return { lines: lines, tokens: tokens };
-            }
-
-            function validateImeis() {
-                if (!currentImeiTarget) return;
-
-                let text = $('#modalImeiTextarea').val();
-                let data = parseImeiInput(text);
-                let lines = data.lines;
-                let tokens = data.tokens;
-                
-                // Reset errors and enable button by default
-                $('#modalImeiError').addClass('d-none').html('');
-                $('#btnConfirmPurchaseImei').prop('disabled', false);
-
-                // 1. Check for duplicate individual IMEIs within the current textarea list itself
-                let uniqueTokens = new Set();
-                let internalDuplicates = new Set();
-                for (let token of tokens) {
-                    if (uniqueTokens.has(token)) {
-                        internalDuplicates.add(token);
-                    }
-                    uniqueTokens.add(token);
-                }
-
-                if (internalDuplicates.size > 0) {
-                    let dupList = Array.from(internalDuplicates).join(', ');
-                    showError("Duplicate IMEI(s) in list: " + dupList);
-                    return;
-                }
-
-                // 2. Check for duplicates across other rows on the same screen (client-side cross-row duplicates)
-                let otherTokens = new Set();
-                let crossRowDuplicates = new Set();
-                $('.imei-hidden-input').not(currentImeiTarget).each(function() {
-                    let val = $(this).val() || '';
-                    let rData = parseImeiInput(val);
-                    for (let rToken of rData.tokens) {
-                        otherTokens.add(rToken);
-                    }
-                });
-
-                for (let token of tokens) {
-                    if (otherTokens.has(token)) {
-                        crossRowDuplicates.add(token);
-                    }
-                }
-
-                if (crossRowDuplicates.size > 0) {
-                    let dupList = Array.from(crossRowDuplicates).join(', ');
-                    showError("IMEIs already entered in other rows: " + dupList);
-                    return;
-                }
-
-                // 3. Database check (AJAX) - check all tokens against SerialNumber table
-                if (tokens.length > 0) {
-                    clearTimeout(debounceTimer);
-                    debounceTimer = setTimeout(function() {
-                        let excludePurchaseId = $('input[name="id"]').val() || null;
-                        
-                        $.ajax({
-                            url: "{{ route('check-imei-duplicates') }}",
-                            method: "POST",
-                            data: {
-                                _token: "{{ csrf_token() }}",
-                                imeis: tokens,
-                                exclude_purchase_id: excludePurchaseId
-                            },
-                            success: function(response) {
-                                if (response.duplicates && response.duplicates.length > 0) {
-                                    let dbDups = response.duplicates.join(', ');
-                                    showError("IMEIs currently active in stock: " + dbDups);
-                                }
-                            }
                         });
-                    }, 300); // 300ms debounce
-                }
-            }
+                    } else {
+                        count++;
+                        let index = data.product.id;
+                        let quantity_data = '';
 
-            function showError(msg) {
-                $('#modalImeiError').removeClass('d-none').text(msg);
-                $('#btnConfirmPurchaseImei').prop('disabled', true);
-            }
+                        if (data.product.unit.related_unit == null) {
+                            quantity_data = `
+                                <input type="text" class="has_sub_unit" hidden value="false">
+                                <div class="qty-stepper-box">
+                                    <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                    <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                    <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${index}]">
+                                    <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                                </div>
+                                <span class="text-muted small ml-1">${data.product.unit.name}</span>`;
+                        } else {
+                            quantity_data = `
+                                <input type="text" class="has_sub_unit" hidden value="true">
+                                <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
+                                <div class="qty-stepper-box">
+                                    <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                    <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                    <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                                </div>
+                                <input type="number" value="0" class="form-control sub_qty ml-1" style="width: 60px; height: 34px; font-weight:700;" name="new_sub_qty[${index}]" data-related="${data.product.unit.related_value}" onkeydown="return event.keyCode !== 190" min="0">`;
+                        }
 
-            $(document).on('click', '.btn-enter-imei', function() {
-                let btn = $(this);
-                currentImeiTarget = btn.siblings('.imei-hidden-input');
-                let existingValue = currentImeiTarget.val() || '';
-                
-                // Set modal textarea value
-                $('#modalImeiTextarea').val(existingValue);
-                
-                // Update count: number of lines = quantity
-                let data = parseImeiInput(existingValue);
-                $('#modalImeiCount').text(data.lines.length);
+                        let row = `
+                            <tr>
+                                <td class="text-left font-weight-bold text-muted">${count}</td>
+                                <td class="text-left">
+                                    <div class="product-cell-name">${data.product.name}</div>
+                                    <span class="product-cell-sku"><i class="feather icon-hash mr-1"></i>${data.product.barcode}</span>
+                                    <input type="hidden" value="${data.product.id}" name="new_product[${index}]" class="product">
+                                </td>
+                                @if (env('APP_IMEI') == 'yes')
+                                <td class="text-center">
+                                    ${isImei ? `
+                                        <button type="button" class="btn btn-sm btn-outline-info font-weight-bold btn-enter-imei" data-id="${index}" style="border-radius: 6px;">
+                                            <i class="fa fa-barcode mr-1"></i> IMEIs (<span class="imei-count">0</span>)
+                                        </button>
+                                        <textarea name="new_imei[${index}]" class="imei-hidden-input d-none"></textarea>
+                                    ` : '<span class="text-muted">-</span>'}
+                                </td>
+                                @endif
+                                @if (env('APP_SC') == 'yes')
+                                <td class="text-center"><span class="text-muted">-</span></td>
+                                @endif
+                                @if (is_rack_enabled())
+                                <td>
+                                    <select name="new_rack_ids[${index}][]" class="form-control select2-rack" multiple data-placeholder="{{ __('Select Rack') }}" style="width: 100%;">
+                                        ${buildPurchaseRackOptions(data.rack_ids || [])}
+                                    </select>
+                                </td>
+                                @endif
+                                <td class="text-center">
+                                    <input type="number" step="any" value="${data.product.purchase_price}" class="form-control rate-input-box rate" name="new_rate[${index}]" required>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        ${quantity_data}
+                                    </div>
+                                </td>
+                                @if (env('APP_WARRANTY') == 'yes')
+                                <td class="text-center">
+                                    <span class="badge badge-info px-2 py-1 font-weight-bold">
+                                        ${(data.product.warranty_value || data.warranty_value) ? ((data.product.warranty_value || data.warranty_value) + ' ' + (data.product.warranty_unit || data.warranty_unit || 'M')) : '-'}
+                                    </span>
+                                    <input type="hidden" name="new_warranty_value[${index}]" value="${data.product.warranty_value || data.warranty_value || ''}">
+                                    <input type="hidden" name="new_warranty_unit[${index}]" value="${data.product.warranty_unit || data.warranty_unit || ''}">
+                                </td>
+                                @endif
+                                <td class="text-right font-weight-bold text-dark">
+                                    <span class="sub_total">${parseFloat(data.product.purchase_price).toFixed(2)}</span>
+                                    <input type="hidden" name="new_subtotal_input[${index}]" class="subtotal_input" value="${parseFloat(data.product.purchase_price).toFixed(2)}">
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn-action-delete remove" title="{{ __('Remove') }}">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>`;
+                        $("#table_body").append(row);
+                    }
 
-                // Reset error state
-                $('#modalImeiError').addClass('d-none').html('');
-                $('#btnConfirmPurchaseImei').prop('disabled', false);
-                
-                $('#purchaseImeiModal').modal('show');
-                validateImeis();
-            });
-
-            $(document).on('input', '#modalImeiTextarea', function() {
-                let data = parseImeiInput($(this).val());
-                $('#modalImeiCount').text(data.lines.length);
-                validateImeis();
-            });
-
-            $('#btnConfirmPurchaseImei').on('click', function() {
-                if (!currentImeiTarget) return;
-                
-                let text = $('#modalImeiTextarea').val();
-                let data = parseImeiInput(text);
-                let count = data.lines.length; // Quantity = Number of lines (1 line = 1 unit)
-                
-                // Set values back to row
-                currentImeiTarget.val(text);
-                
-                let row = currentImeiTarget.closest('tr');
-                row.find('.imei-count').text(count);
-                
-                let mainQtyInput = row.find('.main_qty');
-                if (count > 0) {
-                    mainQtyInput.val(count);
-                } else {
-                    mainQtyInput.val(1);
-                }
-                
-                // Trigger events to update totals
-                mainQtyInput.trigger('input');
-                mainQtyInput.trigger('change');
-                
-                $('#purchaseImeiModal').modal('hide');
-            });
-
-            // Function to calculate and update the Grand Total, Payable Amount, and Due Amount
-            function updateGrandTotal() {
-                let grandTotal = 0;
-                $(".subtotal_input").each(function() {
-                    grandTotal += parseFloat($(this).val()) || 0;
+                    $('.select2-rack').select2({ placeholder: "{{ __('Select Rack') }}", width: '100%' });
+                    db_pid_array.push(String(ui.item.id));
+                    updateEmptyState();
+                    updateGrandTotal();
                 });
 
-                $("input[name='estimated_amount']").val(grandTotal.toFixed(2));
-                updatePayableAmount(); // Update Payable Amount when Grand Total changes
-            }
-
-            // Function to calculate and update the Payable Amount
-            function updatePayableAmount() {
-
-                let estimatedAmount = parseFloat($("input[name='estimated_amount']").val()) || 0;
-                let discountAmount = parseFloat($(".discount_amount").val()) || 0;
-                let vatAmount = parseFloat($(".vat_amount").val()) || 0;
-
-                let payableAmount = estimatedAmount - discountAmount + vatAmount;
-
-                if (payableAmount < 0) payableAmount = 0;
-
-                $("input[name='total_amount']").val(payableAmount.toFixed(2));
-                $("input[name='paid_amount']").val(payableAmount.toFixed(2));
-
-                updateDueAmount();
-            }
-
-            // Function to calculate and update the Due Amount
-            function updateDueAmount() {
-                let payableAmount = parseFloat($("input[name='total_amount']").val()) || 0;
-                let paidAmount = parseFloat($("input[name='paid_amount']").val()) || 0;
-
-                let dueAmount = payableAmount - paidAmount;
-                if (dueAmount < 0) dueAmount = 0; // Prevent negative due amounts
-
-                $("input[name='due_amount']").val(dueAmount.toFixed(2));
-            }
-
-            // Update Payable Amount on Discount Amount change
-            $(document).on("input", "input[name='discount_amount']", function() {
-                updatePayableAmount();
-            });
-
-            // Update Due Amount on Paid Amount change
-            $(document).on("input", "input[name='paid_amount']", function() {
-                let payableAmount = parseFloat($("input[name='total_amount']").val()) || 0;
-                let paidAmount = parseFloat($(this).val()) || 0;
-
-                if (paidAmount > payableAmount) {
-                    alert('Paid amount cannot be greater than Total Amount!');
-                    $(this).val(payableAmount.toFixed(2));
+                $(this).val("");
+                return false;
+            },
+            response: function(event, ui) {
+                if (ui.content.length === 1) {
+                    ui.item = ui.content[0];
+                    $(this).data("ui-autocomplete")._trigger("select", "autocompleteselect", ui);
+                    $(this).autocomplete("close");
                 }
-
-                updateDueAmount();
-            });
-
-            // Handle Reset button click
-            $(".reset_button").on("click", function() {
-                $("#table_body").empty();
-                db_pid_array = [];
-                $("input[name='estimated_amount']").val("0");
-                $("input[name='discount_amount']").val("0");
-                $("input[name='total_amount']").val("0");
-                $("input[name='paid_amount']").val("0");
-                $("input[name='due_amount']").val("0");
-                toggleSubmitAndResetButtons();
-            });
-
-            // Prevent form submit if no product added
-            $(document).on('submit', '#purchaseForm', function(e) {
-                if ($("#table_body tr").length === 0) {
-                    e.preventDefault();
-                    iziToast.warning({
-                        title: "{{ __('Error') }}",
-                        message: "{{ __('Please select at least one product.') }}",
-                        position: "topRight"
-                    });
-                    return false;
-                }
-            });
+            },
+            minLength: 0,
         });
-    </script>
+
+        // Stepper Quantity Buttons
+        $(document).on('click', '.btn-increase', function() {
+            let input = $(this).siblings('.main_qty');
+            if (input.length && !input.prop('readonly')) {
+                input.val(parseInt(input.val() || 0) + 1).trigger('input');
+            }
+        });
+
+        $(document).on('click', '.btn-decrease', function() {
+            let input = $(this).siblings('.main_qty');
+            if (input.length && !input.prop('readonly')) {
+                if (parseInt(input.val() || 0) > 1) {
+                    input.val(parseInt(input.val()) - 1).trigger('input');
+                }
+            }
+        });
+
+        // Row Removal
+        $(document).on("click", ".remove", function() {
+            let row = $(this).closest("tr");
+            let productId = row.find(".product").val();
+            row.remove();
+
+            if ($(`.product[value="${productId}"]`).length === 0) {
+                db_pid_array = db_pid_array.filter((id) => String(id) !== String(productId));
+            }
+
+            updateEmptyState();
+            updateGrandTotal();
+        });
+
+        // Calculation Handlers
+        $(document).on("input", ".main_qty, .rate, .sub_qty", function() {
+            let row = $(this).closest("tr");
+            let mainQty = parseFloat(row.find(".main_qty").val()) || 0;
+            let subQty = parseFloat(row.find(".sub_qty").val()) || 0;
+            let rate = parseFloat(row.find(".rate").val()) || 0;
+            let hasSubUnit = row.find(".has_sub_unit").val() === "true";
+            let conversion = parseFloat(row.find(".conversion").val()) || 1;
+
+            let totalQty = mainQty;
+            if (hasSubUnit) {
+                totalQty += (subQty / conversion);
+            }
+
+            let subtotal = (totalQty * rate).toFixed(2);
+            row.find(".sub_total").text(subtotal);
+            row.find(".subtotal_input").val(subtotal);
+
+            updateGrandTotal();
+        });
+
+        // Discount & VAT calculation
+        $(document).on("input", ".discount_input", function() {
+            let value = $(this).val().trim();
+            let estimated = parseFloat($("input[name='estimated_amount']").val()) || 0;
+            let amount = 0;
+
+            if (value.includes("%")) {
+                let percent = parseFloat(value.replace("%", "")) || 0;
+                amount = (estimated * percent) / 100;
+            } else {
+                amount = parseFloat(value) || 0;
+            }
+
+            $(".discount_percent").val(value);
+            $(".discount_amount").val(amount.toFixed(2));
+            updatePayableAmount();
+        });
+
+        $(document).on("input", ".vat_input", function() {
+            let value = $(this).val().trim();
+            let estimated = parseFloat($("input[name='estimated_amount']").val()) || 0;
+            let amount = 0;
+
+            if (value.includes("%")) {
+                let percent = parseFloat(value.replace("%", "")) || 0;
+                amount = (estimated * percent) / 100;
+            } else {
+                amount = parseFloat(value) || 0;
+            }
+
+            $(".vat_percent").val(value);
+            $(".vat_amount").val(amount.toFixed(2));
+            updatePayableAmount();
+        });
+
+        function updateGrandTotal() {
+            let grandTotal = 0;
+            $(".subtotal_input").each(function() {
+                grandTotal += parseFloat($(this).val()) || 0;
+            });
+
+            $("input[name='estimated_amount']").val(grandTotal.toFixed(2));
+            $(".discount_input").trigger("input");
+            $(".vat_input").trigger("input");
+            updatePayableAmount();
+        }
+
+        function updatePayableAmount() {
+            let estimatedAmount = parseFloat($("input[name='estimated_amount']").val()) || 0;
+            let discountAmount = parseFloat($(".discount_amount").val()) || 0;
+            let vatAmount = parseFloat($(".vat_amount").val()) || 0;
+
+            let payableAmount = estimatedAmount - discountAmount + vatAmount;
+            if (payableAmount < 0) payableAmount = 0;
+
+            $("input[name='total_amount']").val(payableAmount.toFixed(2));
+            $("#hero_total_display").text(payableAmount.toFixed(2));
+            $("input[name='paid_amount']").val(payableAmount.toFixed(2));
+
+            updateDueAmount();
+        }
+
+        function updateDueAmount() {
+            let payableAmount = parseFloat($("input[name='total_amount']").val()) || 0;
+            let paidAmount = parseFloat($("input[name='paid_amount']").val()) || 0;
+            let dueAmount = payableAmount - paidAmount;
+            if (dueAmount < 0) dueAmount = 0;
+
+            $("input[name='due_amount']").val(dueAmount.toFixed(2));
+
+            let container = $("#due_badge_container");
+            if (dueAmount > 0) {
+                container.html(`<span class="due-badge-pill due-badge-danger"><i class="feather icon-alert-circle"></i> ${dueAmount.toFixed(2)} {{ __('(Due)') }}</span>`);
+            } else {
+                container.html(`<span class="due-badge-pill due-badge-success"><i class="feather icon-check"></i> 0.00 {{ __('(Fully Paid)') }}</span>`);
+            }
+        }
+
+        $(document).on("input", "input[name='paid_amount']", function() {
+            let payableAmount = parseFloat($("input[name='total_amount']").val()) || 0;
+            let paidAmount = parseFloat($(this).val()) || 0;
+
+            if (paidAmount > payableAmount) {
+                iziToast.warning({
+                    title: "{{ __('Warning') }}",
+                    message: "{{ __('Paid amount cannot exceed total payable amount.') }}",
+                    position: "topRight"
+                });
+                $(this).val(payableAmount.toFixed(2));
+            }
+            updateDueAmount();
+        });
+
+        // Quick Pay Buttons
+        $("#btn_pay_full").on("click", function() {
+            let total = parseFloat($("input[name='total_amount']").val()) || 0;
+            $("input[name='paid_amount']").val(total.toFixed(2)).trigger('input');
+        });
+
+        $("#btn_pay_zero").on("click", function() {
+            $("input[name='paid_amount']").val(0).trigger('input');
+        });
+
+        // Reset Terminal
+        $(".reset_button").on("click", function() {
+            $("#table_body").empty();
+            db_pid_array = [];
+            $("input[name='estimated_amount']").val("0");
+            $(".discount_input").val("");
+            $(".discount_amount").val("0");
+            $(".vat_input").val("");
+            $(".vat_amount").val("0");
+            $("input[name='total_amount']").val("0");
+            $("#hero_total_display").text("0.00");
+            $("input[name='paid_amount']").val("0");
+            $("input[name='due_amount']").val("0");
+            updateEmptyState();
+            updateDueAmount();
+        });
+
+        // IMEI Modal Handling
+        let currentImeiTarget = null;
+        let debounceTimer = null;
+
+        function parseImeiInput(text) {
+            let lines = (text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l !== '');
+            let tokens = [];
+            for (let line of lines) {
+                let items = line.split(/[\s,\/]+/).map(i => i.trim()).filter(i => i !== '');
+                tokens.push(...items);
+            }
+            return { lines: lines, tokens: tokens };
+        }
+
+        function validateImeis() {
+            if (!currentImeiTarget) return;
+            let text = $('#modalImeiTextarea').val();
+            let data = parseImeiInput(text);
+            let tokens = data.tokens;
+
+            $('#modalImeiError').addClass('d-none').html('');
+            $('#btnConfirmPurchaseImei').prop('disabled', false);
+
+            let uniqueTokens = new Set();
+            let internalDuplicates = new Set();
+            for (let token of tokens) {
+                if (uniqueTokens.has(token)) {
+                    internalDuplicates.add(token);
+                }
+                uniqueTokens.add(token);
+            }
+
+            if (internalDuplicates.size > 0) {
+                $('#modalImeiError').removeClass('d-none').text("Duplicate IMEIs in list: " + Array.from(internalDuplicates).join(', '));
+                $('#btnConfirmPurchaseImei').prop('disabled', true);
+                return;
+            }
+
+            let otherTokens = new Set();
+            let crossRowDuplicates = new Set();
+            $('.imei-hidden-input').not(currentImeiTarget).each(function() {
+                let val = $(this).val() || '';
+                let rData = parseImeiInput(val);
+                for (let rToken of rData.tokens) {
+                    otherTokens.add(rToken);
+                }
+            });
+
+            for (let token of tokens) {
+                if (otherTokens.has(token)) {
+                    crossRowDuplicates.add(token);
+                }
+            }
+
+            if (crossRowDuplicates.size > 0) {
+                $('#modalImeiError').removeClass('d-none').text("IMEIs already entered in other rows: " + Array.from(crossRowDuplicates).join(', '));
+                $('#btnConfirmPurchaseImei').prop('disabled', true);
+                return;
+            }
+
+            if (tokens.length > 0) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(function() {
+                    $.ajax({
+                        url: "{{ route('check-imei-duplicates') }}",
+                        method: "POST",
+                        data: {
+                            _token: "{{ csrf_token() }}",
+                            imeis: tokens
+                        },
+                        success: function(response) {
+                            if (response.duplicates && response.duplicates.length > 0) {
+                                $('#modalImeiError').removeClass('d-none').text("IMEIs currently active in stock: " + response.duplicates.join(', '));
+                                $('#btnConfirmPurchaseImei').prop('disabled', true);
+                            }
+                        }
+                    });
+                }, 300);
+            }
+        }
+
+        $(document).on('click', '.btn-enter-imei', function() {
+            let btn = $(this);
+            currentImeiTarget = btn.siblings('.imei-hidden-input');
+            let existingValue = currentImeiTarget.val() || '';
+            $('#modalImeiTextarea').val(existingValue);
+
+            let data = parseImeiInput(existingValue);
+            $('#modalImeiCount').text(data.lines.length);
+            $('#modalImeiError').addClass('d-none').html('');
+            $('#btnConfirmPurchaseImei').prop('disabled', false);
+
+            $('#purchaseImeiModal').modal('show');
+            validateImeis();
+        });
+
+        $(document).on('input', '#modalImeiTextarea', function() {
+            let data = parseImeiInput($(this).val());
+            $('#modalImeiCount').text(data.lines.length);
+            validateImeis();
+        });
+
+        $('#btnConfirmPurchaseImei').on('click', function() {
+            if (!currentImeiTarget) return;
+            let text = $('#modalImeiTextarea').val();
+            let data = parseImeiInput(text);
+            let count = data.lines.length;
+
+            currentImeiTarget.val(text);
+            let row = currentImeiTarget.closest('tr');
+            row.find('.imei-count').text(count);
+
+            let mainQtyInput = row.find('.main_qty');
+            if (count > 0) {
+                mainQtyInput.val(count);
+            } else {
+                mainQtyInput.val(1);
+            }
+
+            mainQtyInput.trigger('input');
+            $('#purchaseImeiModal').modal('hide');
+        });
+
+        // Form Submission validation
+        $(document).on('submit', '#purchaseForm', function(e) {
+            if ($("#table_body tr").length === 0) {
+                e.preventDefault();
+                iziToast.warning({
+                    title: "{{ __('Error') }}",
+                    message: "{{ __('Please select at least one product before submitting.') }}",
+                    position: "topRight"
+                });
+                return false;
+            }
+        });
+    });
+</script>
 @endpush
