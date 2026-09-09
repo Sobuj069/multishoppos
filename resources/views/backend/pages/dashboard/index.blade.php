@@ -2,6 +2,79 @@
 @section('page-title', __('Command Center Dashboard'))
 
 @php
+    $userBranchId = auth()->user()->branch_id;
+    $filterBranchId = session('branch_filter_id', null);
+    $branchIdForQuery = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
+
+    $invoiceQuery = App\Models\Invoice::query();
+    $total_return_query = App\Models\ReturnTbl::query();
+    $total_purchase_query = App\Models\Purchase::query();
+    $return_purchase_query = App\Models\ReturnPurchase::query();
+    $baseQuery = App\Models\Invoice::where('sale_type', 'Online');
+    $top_selling_query = App\Models\InvoiceItem::select('product_id', \DB::raw('SUM(main_qty) as total_qty'));
+
+    if ($branchIdForQuery) {
+        $invoiceQuery->where('branch_id', $branchIdForQuery);
+        $total_return_query->where('branch_id', $branchIdForQuery);
+        $total_purchase_query->where('branch_id', $branchIdForQuery);
+        $return_purchase_query->where('branch_id', $branchIdForQuery);
+        $baseQuery->where('branch_id', $branchIdForQuery);
+        $top_selling_query->where('branch_id', $branchIdForQuery);
+    }
+
+    $total_invoice = App\Models\Invoice::getFakeSum($invoiceQuery, 'total_amount');
+    $total_return = $total_return_query->sum('total_return');
+    $total_purchase = $total_purchase_query->sum('total_amount');
+    $return_purchase = $return_purchase_query->sum('total_return');
+    $currency = '৳';
+
+    // Order Summary Counts
+    $total_orders_count = (clone $baseQuery)->count();
+    $pending_orders_count = (clone $baseQuery)->whereIn('order_status', ['pending', 'in_review', 'hold', 'unknown'])->count();
+    $cancelled_orders_count = (clone $baseQuery)->whereIn('order_status', ['cancelled', 'cancelled_approval_pending'])->count();
+    $completed_delivered_count = (clone $baseQuery)->whereIn('order_status', ['delivered', 'partial_delivered', 'delivered_approval_pending'])->count();
+    $shipped_orders_count = (clone $baseQuery)->whereNotNull('consignment_id')->where('consignment_id', '!=', '')
+        ->whereNotIn('order_status', ['pending', 'in_review', 'hold', 'unknown', 'delivered', 'partial_delivered', 'delivered_approval_pending', 'cancelled', 'cancelled_approval_pending', 'returned'])->count();
+    $courier_pending_count = (clone $baseQuery)->where('order_status', 'Failed to place order')->count();
+    $returned_orders_count = (clone $baseQuery)->where(function($q) {
+        $q->where('status', 2)->orWhereIn('order_status', ['returned']);
+    })->count();
+
+    // Top Selling Products Query
+    $top_selling_products = $top_selling_query->groupBy('product_id')
+        ->orderBy('total_qty', 'desc')
+        ->limit(6)
+        ->with('product')
+        ->get();
+
+    // Summary & Operations Financial Data
+    $totalSalesVal = (float)($total_sale ?? $total_invoice ?? 0);
+    $totalSalesDueVal = (float)($total_sale_due ?? 0);
+    $totalPurchaseVal = (float)($total_pur_amount ?? $total_purchase ?? 0);
+    $totalPurchaseDueVal = (float)($total_pur_due ?? 0);
+    $stockCostVal = (float)($totalPrice ?? 0);
+    $stockSaleVal = (float)($available_stock_sale_val ?? 0);
+    $salesReturnVal = (float)($total_return_amount ?? 0);
+    $invoicesCountVal = (int)($total_invoice_count ?? 0);
+    $productsCountVal = (int)($total_product ?? 0);
+    $customersCountVal = (int)($total_customer ?? 0);
+
+    // Calculated Executive Insights
+    $salesCollectedVal = max(0, $totalSalesVal - $totalSalesDueVal);
+    $salesCollectionRate = $totalSalesVal > 0 ? round(($salesCollectedVal / $totalSalesVal) * 100, 1) : 0;
+    $salesDueRate = $totalSalesVal > 0 ? round(($totalSalesDueVal / $totalSalesVal) * 100, 1) : 0;
+
+    $purchasePaidVal = max(0, $totalPurchaseVal - $totalPurchaseDueVal);
+    $purchasePaidRate = $totalPurchaseVal > 0 ? round(($purchasePaidVal / $totalPurchaseVal) * 100, 1) : 0;
+    $purchaseDueRate = $totalPurchaseVal > 0 ? round(($totalPurchaseDueVal / $totalPurchaseVal) * 100, 1) : 0;
+
+    $potentialStockProfit = max(0, $stockSaleVal - $stockCostVal);
+    $stockMarkupRate = $stockCostVal > 0 ? round(($potentialStockProfit / $stockCostVal) * 100, 1) : 0;
+
+    $aovVal = $invoicesCountVal > 0 ? round($totalSalesVal / $invoicesCountVal, 0) : 0;
+    $returnRate = $totalSalesVal > 0 ? round(($salesReturnVal / $totalSalesVal) * 100, 1) : 0;
+
+    // JSON chart data
     $statusCounts = $data['status_counts'] ?? ['approved' => 0, 'processing' => 0, 'delivered' => 0, 'cancelled' => 0];
     $sourcesData = $data['sources'] ?? ['web' => 0, 'pos' => 0];
     $monthlySalesData = $monthly_sales ?? array_fill(0, 12, 0);
@@ -11,7 +84,7 @@
 @push('css')
 <style>
     /* ==========================================================================
-       ECOMDRIVE COMMAND CENTER DASHBOARD STYLES (DARK BURNT ORANGE & CHARCOAL)
+       UNIFIED ECOMDRIVE & EXECUTIVE COMMAND CENTER (DARK ORANGE / CHARCOAL)
        ========================================================================== */
     :root {
         --cc-brand-orange: #872c00;
@@ -46,9 +119,7 @@
         padding-bottom: 2.5rem;
     }
 
-    /* ==========================================================================
-       1. SUB-HEADER COMMAND STRIP (TABS + DHAKA TIME + PERIOD FILTER + REFRESH)
-       ========================================================================== */
+    /* 1. Sub-Header Command Strip */
     .cc-command-strip {
         background: var(--cc-subnav-bg);
         border: 1px solid var(--cc-border);
@@ -62,7 +133,6 @@
         gap: 12px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
-
     .cc-nav-tabs {
         display: flex;
         align-items: center;
@@ -72,14 +142,8 @@
         margin: 0;
         list-style: none;
     }
-    .cc-nav-tabs::-webkit-scrollbar {
-        height: 3px;
-    }
-    .cc-nav-tabs::-webkit-scrollbar-thumb {
-        background: var(--cc-border);
-        border-radius: 4px;
-    }
-
+    .cc-nav-tabs::-webkit-scrollbar { height: 3px; }
+    .cc-nav-tabs::-webkit-scrollbar-thumb { background: var(--cc-border); border-radius: 4px; }
     .cc-nav-tab-btn {
         font-size: 0.78rem;
         font-weight: 700;
@@ -95,14 +159,8 @@
         align-items: center;
         gap: 6px;
     }
-    .cc-nav-tab-btn:hover {
-        color: var(--cc-text-dark);
-        background: rgba(135, 44, 0, 0.06);
-    }
-    .dark-theme .cc-nav-tab-btn:hover {
-        background: rgba(255, 107, 0, 0.12);
-        color: #ffffff;
-    }
+    .cc-nav-tab-btn:hover { color: var(--cc-text-dark); background: rgba(135, 44, 0, 0.06); }
+    .dark-theme .cc-nav-tab-btn:hover { background: rgba(255, 107, 0, 0.12); color: #ffffff; }
     .cc-nav-tab-btn.active {
         background: #872c00;
         color: #ffffff !important;
@@ -116,15 +174,8 @@
         box-shadow: 0 2px 10px rgba(255, 107, 0, 0.4);
     }
 
-    /* Right Command Controls (Dhaka Time, Filter, Refresh) */
-    .cc-strip-controls {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-    }
-
-    /* Dhaka Time Badge */
+    /* Controls */
+    .cc-strip-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .dhaka-time-badge {
         display: inline-flex;
         align-items: center;
@@ -136,13 +187,9 @@
         font-size: 0.76rem;
         font-weight: 700;
     }
-    .dark-theme .dhaka-time-badge {
-        background: #1c140f;
-    }
+    .dark-theme .dhaka-time-badge { background: #1c140f; }
     .dhaka-pulse-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
+        width: 7px; height: 7px; border-radius: 50%;
         background: var(--cc-emerald);
         box-shadow: 0 0 8px var(--cc-emerald);
         animation: pulseDhaka 2s infinite ease-in-out;
@@ -151,351 +198,119 @@
         0%, 100% { transform: scale(1); opacity: 1; }
         50% { transform: scale(1.3); opacity: 0.6; }
     }
-    .dhaka-label {
-        font-size: 0.68rem;
-        font-weight: 800;
-        letter-spacing: 0.5px;
-        color: var(--cc-text-muted);
-    }
-    .dhaka-clock-val {
-        color: var(--cc-text-dark);
-        font-family: monospace;
-        font-weight: 800;
-    }
+    .dhaka-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px; color: var(--cc-text-muted); }
+    .dhaka-clock-val { color: var(--cc-text-dark); font-family: monospace; font-weight: 800; }
 
-    /* Date Period Filter Dropdown Pill */
     .cc-filter-dropdown-box {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #ffffff;
-        border: 1px solid var(--cc-border);
-        border-radius: 8px;
-        padding: 4px 10px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        position: relative;
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #ffffff; border: 1px solid var(--cc-border);
+        border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700;
     }
-    .dark-theme .cc-filter-dropdown-box {
-        background: #1c140f;
-    }
-    .cc-filter-select {
-        background: transparent;
-        border: none;
-        outline: none;
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--cc-text-dark);
-        cursor: pointer;
-        padding-right: 2px;
-    }
-    .dark-theme .cc-filter-select option {
-        background: #18120e;
-        color: #ffffff;
-    }
+    .dark-theme .cc-filter-dropdown-box { background: #1c140f; }
+    .cc-filter-select { background: transparent; border: none; outline: none; font-size: 0.78rem; font-weight: 700; color: var(--cc-text-dark); cursor: pointer; }
+    .dark-theme .cc-filter-select option { background: #18120e; color: #ffffff; }
 
-    /* Refresh Button */
     .btn-dash-refresh {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        background: #ffffff;
-        border: 1px solid var(--cc-border);
-        color: var(--cc-text-muted);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.85rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
+        width: 34px; height: 34px; border-radius: 8px;
+        background: #ffffff; border: 1px solid var(--cc-border);
+        color: var(--cc-text-muted); display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease;
     }
-    .dark-theme .btn-dash-refresh {
-        background: #1c140f;
-        color: #cbd5e1;
-    }
-    .btn-dash-refresh:hover {
-        background: var(--cc-orange-light);
-        border-color: #ffedd5;
-        color: #872c00;
-        transform: rotate(180deg);
-    }
-    .dark-theme .btn-dash-refresh:hover {
-        background: #872c00;
-        border-color: #ff6b00;
-        color: #ffffff;
-    }
+    .dark-theme .btn-dash-refresh { background: #1c140f; color: #cbd5e1; }
+    .btn-dash-refresh:hover { background: var(--cc-orange-light); border-color: #ffedd5; color: #872c00; transform: rotate(180deg); }
+    .dark-theme .btn-dash-refresh:hover { background: #872c00; border-color: #ff6b00; color: #ffffff; }
 
-    /* ==========================================================================
-       2. 4-TIER KPI METRIC CARDS (ECOMDRIVE STYLE WITH DROPDOWN & GROWTH)
-       ========================================================================== */
+    /* Executive Identity Strip */
+    .exec-pulse-card {
+        background: #ffffff; border: 1px solid var(--cc-border);
+        border-radius: 14px; padding: 1.1rem 1.25rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        position: relative; overflow: hidden;
+    }
+    .dark-theme .exec-pulse-card { background: #18120e; border-color: #2e2118; }
+    .exec-avatar-ring { position: relative; flex-shrink: 0; }
+    .exec-avatar-inner {
+        width: 44px; height: 44px; border-radius: 12px;
+        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
+        color: #ffffff; display: flex; align-items: center; justify-content: center;
+        font-size: 1.25rem; box-shadow: 0 3px 10px rgba(135, 44, 0, 0.3);
+    }
+    .exec-online-ping {
+        position: absolute; bottom: -2px; right: -2px;
+        width: 12px; height: 12px; border-radius: 50%;
+        background: #10b981; border: 2px solid #ffffff;
+    }
+    .dark-theme .exec-online-ping { border-color: #18120e; }
+    .exec-greeting-chip {
+        font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+        color: #872c00; background: #fff7ed; padding: 0.15rem 0.5rem;
+        border-radius: 6px; border: 1px solid #fed7aa;
+    }
+    .dark-theme .exec-greeting-chip { background: rgba(255, 107, 0, 0.15); color: #ff8c3a; border-color: rgba(255, 107, 0, 0.3); }
+    .exec-title { font-size: 1.2rem; font-weight: 800; color: var(--cc-text-dark); letter-spacing: -0.3px; }
+    .btn-exec-pos-launch {
+        display: flex; align-items: center; justify-content: space-between;
+        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%) !important;
+        color: #ffffff !important; padding: 0.65rem 1.1rem; border-radius: 12px;
+        text-decoration: none !important; box-shadow: 0 3px 12px rgba(135, 44, 0, 0.3);
+        transition: all 0.25s ease;
+    }
+    .btn-exec-pos-launch:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 107, 0, 0.45); }
+
+    /* 4-Tier KPI Cards */
     .cc-kpi-card {
-        background: var(--cc-bg-card);
-        border: 1px solid var(--cc-border);
-        border-radius: 14px;
-        padding: 1.15rem 1.25rem;
+        background: var(--cc-bg-card); border: 1px solid var(--cc-border);
+        border-radius: 14px; padding: 1.15rem 1.25rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
         transition: transform 0.2s ease, box-shadow 0.2s ease;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
+        height: 100%; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .cc-kpi-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(135, 44, 0, 0.08);
-        border-color: #fed7aa;
-    }
-    .dark-theme .cc-kpi-card:hover {
-        border-color: #872c00;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    }
-
-    .kpi-card-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 0.5rem;
-    }
-    .kpi-card-title {
-        font-size: 0.82rem;
-        font-weight: 700;
-        color: var(--cc-text-muted);
-        text-transform: capitalize;
-    }
+    .cc-kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(135, 44, 0, 0.08); border-color: #fed7aa; }
+    .dark-theme .cc-kpi-card:hover { border-color: #872c00; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+    .kpi-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.4rem; }
+    .kpi-card-title { font-size: 0.82rem; font-weight: 700; color: var(--cc-text-muted); }
     .kpi-mini-period-select {
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--cc-text-muted);
-        background: var(--cc-subnav-bg);
-        border: 1px solid var(--cc-border);
-        border-radius: 6px;
-        padding: 2px 6px;
-        outline: none;
-        cursor: pointer;
+        font-size: 0.72rem; font-weight: 700; color: var(--cc-text-muted);
+        background: var(--cc-subnav-bg); border: 1px solid var(--cc-border);
+        border-radius: 6px; padding: 2px 6px; outline: none; cursor: pointer;
     }
-    .dark-theme .kpi-mini-period-select {
-        background: #231913;
-        color: #cbd5e1;
-    }
+    .dark-theme .kpi-mini-period-select { background: #231913; color: #cbd5e1; }
+    .kpi-metric-val { font-size: 1.6rem; font-weight: 900; color: var(--cc-text-dark); letter-spacing: -0.5px; line-height: 1.15; margin: 0.35rem 0 0.65rem 0; }
+    .kpi-growth-row { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; font-weight: 600; }
+    .kpi-growth-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; }
+    .kpi-growth-pill.positive { background: var(--cc-emerald-light); color: #047857; border: 1px solid #a7f3d0; }
+    .dark-theme .kpi-growth-pill.positive { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
 
-    .kpi-metric-val {
-        font-size: 1.65rem;
-        font-weight: 900;
-        color: var(--cc-text-dark);
-        letter-spacing: -0.5px;
-        line-height: 1.15;
-        margin: 0.4rem 0 0.75rem 0;
-    }
-
-    .kpi-growth-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.74rem;
-        font-weight: 600;
-    }
-    .kpi-growth-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 8px;
-        border-radius: 6px;
-        font-size: 0.72rem;
-        font-weight: 800;
-    }
-    .kpi-growth-pill.positive {
-        background: var(--cc-emerald-light);
-        color: #047857;
-        border: 1px solid #a7f3d0;
-    }
-    .dark-theme .kpi-growth-pill.positive {
-        background: rgba(16, 185, 129, 0.2);
-        color: #34d399;
-        border-color: rgba(16, 185, 129, 0.35);
-    }
-    .kpi-growth-pill.negative {
-        background: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-    }
-    .dark-theme .kpi-growth-pill.negative {
-        background: rgba(239, 68, 68, 0.2);
-        color: #f87171;
-        border-color: rgba(239, 68, 68, 0.35);
-    }
-    .kpi-prev-text {
-        color: var(--cc-text-muted);
-        font-size: 0.72rem;
-    }
-
-    /* ==========================================================================
-       3. BENTO DONUT CHARTS & VISUALIZATIONS SECTION
-       ========================================================================== */
+    /* Bento Donut Cards */
     .cc-bento-card {
-        background: var(--cc-bg-card);
-        border: 1px solid var(--cc-border);
-        border-radius: 14px;
-        padding: 1.25rem;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-        margin-bottom: 1.25rem;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
+        background: var(--cc-bg-card); border: 1px solid var(--cc-border);
+        border-radius: 14px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        height: 100%; display: flex; flex-direction: column;
     }
-    .cc-bento-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 8px;
-        padding-bottom: 0.9rem;
-        border-bottom: 1px solid var(--cc-border);
-        margin-bottom: 1rem;
-    }
-    .cc-bento-title {
-        font-size: 0.9rem;
-        font-weight: 800;
-        color: var(--cc-text-dark);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
+    .cc-bento-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-bottom: 0.85rem; border-bottom: 1px solid var(--cc-border); margin-bottom: 0.9rem; }
+    .cc-bento-title { font-size: 0.9rem; font-weight: 800; color: var(--cc-text-dark); display: flex; align-items: center; gap: 6px; }
+    .bento-subtab-group { display: inline-flex; background: var(--cc-subnav-bg); border: 1px solid var(--cc-border); border-radius: 8px; padding: 3px; gap: 3px; }
+    .dark-theme .bento-subtab-group { background: #140e0b; }
+    .bento-subtab-btn { font-size: 0.74rem; font-weight: 700; color: var(--cc-text-muted); background: transparent; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: all 0.2s ease; }
+    .bento-subtab-btn.active { background: #ffffff; color: #872c00; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); }
+    .dark-theme .bento-subtab-btn.active { background: #231913; color: #ff8c3a; }
 
-    /* Sub-tabs for Web Orders vs Incomplete */
-    .bento-subtab-group {
-        display: inline-flex;
-        background: var(--cc-subnav-bg);
-        border: 1px solid var(--cc-border);
-        border-radius: 8px;
-        padding: 3px;
-        gap: 3px;
-    }
-    .dark-theme .bento-subtab-group {
-        background: #140e0b;
-    }
-    .bento-subtab-btn {
-        font-size: 0.74rem;
-        font-weight: 700;
-        color: var(--cc-text-muted);
-        background: transparent;
-        border: none;
-        padding: 4px 10px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .bento-subtab-btn.active {
-        background: #ffffff;
-        color: #872c00;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    }
-    .dark-theme .bento-subtab-btn.active {
-        background: #231913;
-        color: #ff8c3a;
-    }
+    .bento-view-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700; color: var(--cc-text-muted); }
+    .view-toggle-pill-wrap { display: inline-flex; background: var(--cc-subnav-bg); border: 1px solid var(--cc-border); border-radius: 8px; padding: 2px; gap: 2px; }
+    .dark-theme .view-toggle-pill-wrap { background: #140e0b; }
+    .view-toggle-btn { font-size: 0.72rem; font-weight: 700; color: var(--cc-text-muted); background: transparent; border: none; padding: 3px 8px; border-radius: 6px; cursor: pointer; transition: all 0.2s ease; }
+    .view-toggle-btn.active { background: #872c00; color: #ffffff; }
+    .dark-theme .view-toggle-btn.active { background: #ff6b00; color: #ffffff; }
 
-    /* View Toggle Pill (Chart vs Table) */
-    .bento-view-toggle {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--cc-text-muted);
-    }
-    .view-toggle-pill-wrap {
-        display: inline-flex;
-        background: var(--cc-subnav-bg);
-        border: 1px solid var(--cc-border);
-        border-radius: 8px;
-        padding: 2px;
-        gap: 2px;
-    }
-    .dark-theme .view-toggle-pill-wrap {
-        background: #140e0b;
-    }
-    .view-toggle-btn {
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--cc-text-muted);
-        background: transparent;
-        border: none;
-        padding: 3px 8px;
-        border-radius: 6px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    .view-toggle-btn.active {
-        background: #872c00;
-        color: #ffffff;
-    }
-    .dark-theme .view-toggle-btn.active {
-        background: #ff6b00;
-        color: #ffffff;
-    }
+    .donut-chart-container { position: relative; height: 210px; display: flex; align-items: center; justify-content: center; }
+    .donut-center-info { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+    .donut-center-count { font-size: 1.45rem; font-weight: 900; color: var(--cc-text-dark); line-height: 1; letter-spacing: -0.5px; }
+    .donut-center-label { font-size: 0.68rem; font-weight: 700; color: var(--cc-text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 3px; }
 
-    /* Donut Chart Container & Center Overlays */
-    .donut-chart-container {
-        position: relative;
-        height: 220px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .donut-center-info {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        text-align: center;
-        pointer-events: none;
-    }
-    .donut-center-count {
-        font-size: 1.5rem;
-        font-weight: 900;
-        color: var(--cc-text-dark);
-        line-height: 1;
-        letter-spacing: -0.5px;
-    }
-    .donut-center-label {
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: var(--cc-text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        margin-top: 3px;
-    }
-
-    /* Legends Below Donut */
-    .bento-legend-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 8px;
-        margin-top: 1rem;
-        padding-top: 0.85rem;
-        border-top: 1px dashed var(--cc-border);
-    }
-    .bento-legend-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-size: 0.76rem;
-        font-weight: 600;
-        color: var(--cc-text-muted);
-        padding: 4px 8px;
-        border-radius: 6px;
-        background: var(--cc-subnav-bg);
-    }
-    .dark-theme .bento-legend-item {
-        background: #140e0b;
-    }
-    .legend-color-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        display: inline-block;
-        margin-right: 6px;
-    }
+    .bento-legend-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px dashed var(--cc-border); }
+    .bento-legend-item { display: flex; align-items: center; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: var(--cc-text-muted); padding: 4px 8px; border-radius: 6px; background: var(--cc-subnav-bg); }
+    .dark-theme .bento-legend-item { background: #140e0b; }
+    .legend-color-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
     .legend-color-dot.approved { background: #10b981; }
     .legend-color-dot.processing { background: #ff6b00; }
     .legend-color-dot.delivered { background: #3b82f6; }
@@ -503,104 +318,95 @@
     .legend-color-dot.web { background: #872c00; }
     .legend-color-dot.pos { background: #10b981; }
 
-    /* Orders by Source Table View */
-    .bento-table-view {
-        width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
-        font-size: 0.8rem;
-    }
-    .bento-table-view th {
-        font-size: 0.72rem;
-        font-weight: 800;
-        color: var(--cc-text-muted);
-        text-transform: uppercase;
-        padding: 8px 10px;
-        border-bottom: 1px solid var(--cc-border);
-    }
-    .bento-table-view td {
-        padding: 10px;
-        border-bottom: 1px solid var(--cc-border);
-        font-weight: 600;
-    }
+    /* Orders by Source Table */
+    .bento-table-view { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.8rem; }
+    .bento-table-view th { font-size: 0.72rem; font-weight: 800; color: var(--cc-text-muted); text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--cc-border); }
+    .bento-table-view td { padding: 9px 10px; border-bottom: 1px solid var(--cc-border); font-weight: 600; }
 
-    /* ==========================================================================
-       4. ANALYTICS & OPERATIONS CARDS
-       ========================================================================== */
-    .dash-section-card {
-        background: var(--cc-bg-card);
-        border: 1px solid var(--cc-border);
-        border-radius: 14px;
-        padding: 1.25rem;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-        margin-bottom: 1.25rem;
+    /* Modern General Cards */
+    .modern-card {
+        background: var(--cc-bg-card); border: 1px solid var(--cc-border);
+        border-radius: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        margin-bottom: 1.25rem; overflow: hidden;
     }
+    .modern-card-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--cc-border); display: flex; align-items: center; justify-content: space-between; }
+    .modern-card-title { font-size: 0.92rem; font-weight: 800; color: var(--cc-text-dark); margin: 0; display: flex; align-items: center; gap: 0.5rem; }
+    .modern-card-subtitle { font-size: 0.72rem; color: var(--cc-text-muted); margin: 0; font-weight: 500; }
+    .modern-card-body { padding: 1.25rem; }
 
-    .dash-table {
-        width: 100%;
-        margin-bottom: 0;
-        font-size: 0.82rem;
-    }
-    .dash-table th {
-        font-size: 0.72rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: var(--cc-text-muted);
-        border-bottom: 1px solid var(--cc-border);
-        padding: 9px 12px;
-    }
-    .dash-table td {
-        padding: 10px 12px;
-        vertical-align: middle;
-        border-bottom: 1px solid var(--cc-border);
-    }
+    /* Online Orders Stat Tiles */
+    .dash-order-stat-tile { padding: 0.75rem 0.5rem; border-radius: 10px; border: 1px solid var(--cc-border); text-align: center; text-decoration: none !important; display: block; transition: all 0.2s ease; }
+    .dash-order-stat-tile:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08); }
+    .dash-order-stat-tile.orange { background: #fff7ed; border-color: #fed7aa; color: #872c00; }
+    .dash-order-stat-tile.green { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+    .dash-order-stat-tile.blue { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .dash-order-stat-tile.red { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+    .dash-order-stat-tile.slate { background: #f8fafc; border-color: #e2e8f0; color: #475569; }
+    .dark-theme .dash-order-stat-tile.orange { background: rgba(255, 107, 0, 0.12); color: #ff8c3a; border-color: rgba(255, 107, 0, 0.3); }
+    .dark-theme .dash-order-stat-tile.green { background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+    .dark-theme .dash-order-stat-tile.blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border-color: rgba(59, 130, 246, 0.3); }
+    .dark-theme .dash-order-stat-tile.red { background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
+    .dark-theme .dash-order-stat-tile.slate { background: #231913; color: #cbd5e1; border-color: #3a281d; }
 
-    .badge-status-pill {
-        font-size: 0.68rem;
-        font-weight: 800;
-        padding: 3px 8px;
-        border-radius: 6px;
-        display: inline-block;
-    }
-    .badge-status-pill.success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .badge-status-pill.warning { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
-    .badge-status-pill.danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .badge-status-pill.info { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    /* Dual Tier Hero Cards */
+    .kpi-hero-card { border-radius: 12px; overflow: hidden; border: 1px solid var(--cc-border); background: var(--cc-bg-card); margin-bottom: 1.25rem; transition: transform 0.2s ease; }
+    .kpi-hero-card:hover { transform: translateY(-2px); }
+    .kpi-hero-top { padding: 0.9rem 1.15rem; color: #ffffff !important; }
+    .kpi-hero-top.orange { background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%) !important; }
+    .kpi-hero-top.navy { background: linear-gradient(135deg, #18120e 0%, #334155 100%) !important; }
+    .kpi-hero-top.teal { background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important; }
+    .kpi-hero-top.purple { background: linear-gradient(135deg, #872c00 0%, #ea580c 100%) !important; }
+    .kpi-hero-top-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: #ffffff !important; }
+    .kpi-hero-top-val { font-size: 1.45rem; font-weight: 800; margin-top: 0.2rem; color: #ffffff !important; }
+    .kpi-hero-bottom { padding: 0.8rem 1.15rem; display: flex; align-items: center; justify-content: space-between; background: var(--cc-bg-card); }
+    .kpi-hero-bottom-label { font-size: 0.72rem; font-weight: 600; color: var(--cc-text-muted); text-transform: uppercase; }
+    .kpi-hero-bottom-val { font-size: 1.2rem; font-weight: 800; color: var(--cc-text-dark); }
+    .kpi-hero-link-btn { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #fff7ed; color: #872c00; text-decoration: none !important; transition: all 0.2s ease; }
+    .kpi-hero-link-btn:hover { background: #872c00; color: #ffffff; }
 
-    /* Operational Hub Mini Cards */
-    .op-stat-card {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 14px;
-        border-radius: 10px;
-        background: var(--cc-subnav-bg);
-        border: 1px solid var(--cc-border);
-        margin-bottom: 8px;
-        text-decoration: none !important;
-        color: var(--cc-text-dark);
-        transition: all 0.2s ease;
-    }
-    .op-stat-card:hover {
-        background: var(--cc-bg-card);
-        border-color: #872c00;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08);
-        color: #872c00;
-    }
+    /* Summary Operations Hub */
+    .sum-view-btn { background: var(--cc-subnav-bg); border: 1px solid var(--cc-border); padding: 0.35rem 0.85rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; color: var(--cc-text-muted); cursor: pointer; transition: all 0.2s ease; }
+    .sum-view-btn.active { background: #872c00; color: #ffffff !important; border-color: #872c00; }
+    .dark-theme .sum-view-btn.active { background: #ff6b00; border-color: #ff6b00; color: #ffffff !important; }
+    .modern-op-card { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.9rem; background: var(--cc-bg-card); border: 1px solid var(--cc-border); border-radius: 11px; text-decoration: none !important; transition: all 0.2s ease; height: 100%; color: var(--cc-text-dark); }
+    .modern-op-card:hover { transform: translateY(-2px); border-color: #872c00; color: #872c00; box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08); }
+    .summary-op-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1rem; margin-right: 10px; flex-shrink: 0; }
+    .summary-op-icon.green { background: #ecfdf5; color: #059669; }
+    .summary-op-icon.rose { background: #fef2f2; color: #e11d48; }
+    .summary-op-icon.slate { background: #f1f5f9; color: #1e293b; }
+    .summary-op-icon.red { background: #fef2f2; color: #dc2626; }
+    .summary-op-icon.purple { background: #fff7ed; color: #872c00; }
+    .summary-op-icon.indigo { background: #eef2ff; color: #4f46e5; }
+    .summary-op-icon.amber { background: #fffbeb; color: #d97706; }
+    .summary-op-icon.cyan { background: #f0f9ff; color: #0284c7; }
+    .summary-op-icon.orange { background: #fff7ed; color: #ff6b00; }
+    .summary-op-icon.fuchsia { background: #fae8ff; color: #c026d3; }
 
-    /* Tab Content Transitions */
-    .tab-content-panel {
-        display: none;
-        animation: fadeInTab 0.2s ease-in-out;
-    }
-    .tab-content-panel.active {
-        display: block;
-    }
-    @keyframes fadeInTab {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
+    /* Tables & Lists */
+    .dash-list-item { display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0.75rem; background: var(--cc-subnav-bg); border: 1px solid var(--cc-border); border-radius: 10px; margin-bottom: 0.6rem; transition: background 0.15s ease; }
+    .dash-list-item:hover { background: #fff7ed; border-color: #fed7aa; }
+    .dark-theme .dash-list-item:hover { background: #231913; border-color: #872c00; }
+    .dash-thumb { width: 36px; height: 36px; border-radius: 8px; object-fit: contain; background: #ffffff; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; flex-shrink: 0; }
+    .dash-pill { font-size: 0.68rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 6px; display: inline-block; }
+    .dash-pill-green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .dash-pill-amber { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+    .dash-pill-rose { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+    /* Quick Action Tiles */
+    .dash-quick-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 0.5rem; border-radius: 10px; border: 1px solid var(--cc-border); text-decoration: none !important; font-size: 0.76rem; font-weight: 700; transition: all 0.2s ease; text-align: center; height: 100%; }
+    .dash-quick-tile.orange { background: #fff7ed; border-color: #fed7aa; color: #872c00; }
+    .dash-quick-tile.orange:hover { background: #872c00; color: #ffffff !important; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(135, 44, 0, 0.25); }
+    .dash-quick-tile.green { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
+    .dash-quick-tile.green:hover { background: #059669; color: #ffffff !important; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
+    .dash-quick-tile.slate { background: #f8fafc; border-color: #e2e8f0; color: #334155; }
+    .dash-quick-tile.slate:hover { background: #1e293b; color: #ffffff !important; transform: translateY(-2px); }
+    .dash-quick-tile.red { background: #fef2f2; border-color: #fecaca; color: #ef4444; }
+    .dash-quick-tile.red:hover { background: #ef4444; color: #ffffff !important; transform: translateY(-2px); }
+
+    /* Tab Transitions */
+    .tab-content-panel { display: none; animation: fadeInTab 0.2s ease-in-out; }
+    .tab-content-panel.active { display: block; }
+    @keyframes fadeInTab { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 @endpush
 
@@ -625,14 +431,12 @@
 
         {{-- Right: Live Dhaka Time, Global Period Filter & Refresh --}}
         <div class="cc-strip-controls">
-            {{-- Dhaka Time --}}
             <div class="dhaka-time-badge" title="{{ __('Bangladesh Standard Time') }}">
                 <span class="dhaka-pulse-dot"></span>
                 <span class="dhaka-label">{{ __('DHAKA TIME') }}</span>
                 <span id="dhakaClock" class="dhaka-clock-val">--:--:--</span>
             </div>
 
-            {{-- Global Period Dropdown --}}
             <div class="cc-filter-dropdown-box">
                 <i class="fas fa-calendar-days" style="color: #872c00; font-size: 0.8rem;"></i>
                 <select id="globalPeriodSelect" class="cc-filter-select" onchange="changeGlobalFilter(this.value)">
@@ -645,7 +449,6 @@
                 </select>
             </div>
 
-            {{-- Refresh Button --}}
             <button onclick="refreshDashboardAJAX()" class="btn-dash-refresh" title="{{ __('Refresh Dashboard Data') }}">
                 <i class="fas fa-rotate" id="refreshSpinIcon"></i>
             </button>
@@ -653,13 +456,82 @@
     </div>
 
     {{-- ==========================================================================
-         PANEL 1: MY DASHBOARD (MAIN COMMAND CENTER VIEW)
+         PANEL 1: MY DASHBOARD (COMBINED COMMAND CENTER + ORIGINAL COMPREHENSIVE VIEW)
          ========================================================================== --}}
     <div id="tab-panel-mydashboard" class="tab-content-panel active">
         
-        {{-- 2. 4-TIER KPI METRIC CARDS --}}
-        <div class="row row-deck mb-4">
-            {{-- Card 1: Total Orders --}}
+        {{-- 2. EXECUTIVE IDENTITY & STORE PULSE STRIP --}}
+        <div class="row mb-3">
+            <div class="col-xl-8 col-lg-7 mb-3 mb-lg-0">
+                <div class="exec-pulse-card h-100">
+                    <div class="d-flex align-items-center justify-content-between h-100 flex-wrap" style="gap: 1rem;">
+                        <div class="d-flex align-items-center">
+                            <div class="exec-avatar-ring">
+                                <div class="exec-avatar-inner">
+                                    <i class="fas fa-store"></i>
+                                </div>
+                                <span class="exec-online-ping"></span>
+                            </div>
+                            <div class="ml-3">
+                                @php
+                                    $hour = date('H');
+                                    $greeting = ($hour >= 5 && $hour < 12) ? 'Good Morning' : (($hour >= 12 && $hour < 17) ? 'Good Afternoon' : (($hour >= 17 && $hour < 21) ? 'Good Evening' : 'Welcome back'));
+                                @endphp
+                                <div class="d-flex align-items-center flex-wrap" style="gap: 6px;">
+                                    <span class="exec-greeting-chip">{{ __($greeting) }}</span>
+                                    @if(session('branch_name'))
+                                        <span class="badge badge-light border" style="font-size: 0.72rem; font-weight: 700;">
+                                            <i class="fas fa-code-branch mr-1" style="color: #872c00;"></i> {{ session('branch_name') }}
+                                        </span>
+                                    @endif
+                                </div>
+                                <h3 class="exec-title mb-1 mt-1">
+                                    {{ Auth::user()->name ?? __('Admin') }}
+                                </h3>
+                                <div class="d-flex align-items-center flex-wrap" style="gap: 8px; font-size: 0.75rem; color: var(--cc-text-muted); font-weight: 600;">
+                                    <span><i class="far fa-calendar-alt text-warning mr-1"></i> {{ date('l, d M Y') }}</span>
+                                    <span>•</span>
+                                    <span class="text-success font-weight-bold"><span class="dhaka-pulse-dot" style="display: inline-block;"></span> {{ __('Live Sync') }}</span>
+                                    @if(!empty($low_stock_products) && count($low_stock_products) > 0)
+                                        <span>•</span>
+                                        <a href="{{ route('report.stock') }}" class="badge badge-pill badge-danger px-2 py-0.5" style="font-size: 0.68rem; font-weight: 700; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; text-decoration: none;">
+                                            <i class="fas fa-triangle-exclamation mr-1"></i> {{ count($low_stock_products) }} {{ __('Low Stock') }}
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column align-items-start align-items-sm-end" style="gap: 6px;">
+                            <span class="badge badge-light border font-weight-bold p-2" style="font-size: 0.72rem;">
+                                <i class="fas fa-shield-alt text-success mr-1"></i> {{ __('POS Engine Online') }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-5">
+                <a href="{{ route('invoice.create') }}" class="btn-exec-pos-launch h-100">
+                    <div class="d-flex align-items-center">
+                        <div style="width: 44px; height: 44px; border-radius: 10px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">
+                            <i class="fas fa-cash-register"></i>
+                        </div>
+                        <div class="text-left ml-3">
+                            <div style="font-size: 0.95rem; font-weight: 900; line-height: 1.2;">{{ __('Open POS Terminal') }}</div>
+                            <div style="font-size: 0.72rem; opacity: 0.9;">{{ __('Instant Checkout & Counter Billing') }}</div>
+                        </div>
+                    </div>
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        {{-- 3. ECOMDRIVE 4-TIER KPI METRIC CARDS --}}
+        <div class="row row-deck mb-3">
+            {{-- Total Orders --}}
             <div class="col-12 col-sm-6 col-lg-3 mb-3 mb-lg-0">
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
@@ -676,12 +548,12 @@
                         <span class="kpi-growth-pill positive" id="kpiOrdersGrowth">
                             <i class="fas fa-arrow-trend-up"></i> {{ $data['orders_growth'] ?? 100 }}%
                         </span>
-                        <span class="kpi-prev-text" id="kpiPrevOrders">{{ __('Previous') }} {{ number_format($data['prev_orders'] ?? 0) }}</span>
+                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevOrders">{{ __('Previous') }} {{ number_format($data['prev_orders'] ?? 0) }}</span>
                     </div>
                 </div>
             </div>
 
-            {{-- Card 2: Revenue --}}
+            {{-- Revenue --}}
             <div class="col-12 col-sm-6 col-lg-3 mb-3 mb-lg-0">
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
@@ -698,12 +570,12 @@
                         <span class="kpi-growth-pill positive" id="kpiRevenueGrowth">
                             <i class="fas fa-arrow-trend-up"></i> {{ $data['revenue_growth'] ?? 100 }}%
                         </span>
-                        <span class="kpi-prev-text" id="kpiPrevRevenue">{{ __('Previous') }} ৳ {{ number_format($data['prev_sale'] ?? 0, 2) }}</span>
+                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevRevenue">{{ __('Previous') }} ৳ {{ number_format($data['prev_sale'] ?? 0, 2) }}</span>
                     </div>
                 </div>
             </div>
 
-            {{-- Card 3: Profit --}}
+            {{-- Profit --}}
             <div class="col-12 col-sm-6 col-lg-3 mb-3 mb-lg-0">
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
@@ -720,12 +592,12 @@
                         <span class="kpi-growth-pill positive" id="kpiProfitGrowth">
                             <i class="fas fa-arrow-trend-up"></i> {{ $data['profit_growth'] ?? 100 }}%
                         </span>
-                        <span class="kpi-prev-text" id="kpiPrevProfit">{{ __('Previous') }} ৳ {{ number_format($data['prev_profit'] ?? 0, 2) }}</span>
+                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevProfit">{{ __('Previous') }} ৳ {{ number_format($data['prev_profit'] ?? 0, 2) }}</span>
                     </div>
                 </div>
             </div>
 
-            {{-- Card 4: Pending Web Orders --}}
+            {{-- Pending Web Orders --}}
             <div class="col-12 col-sm-6 col-lg-3 mb-3 mb-lg-0">
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
@@ -745,9 +617,9 @@
             </div>
         </div>
 
-        {{-- 3. BENTO DONUT CHARTS ROW (ORDER STATUS & ORDERS BY SOURCE) --}}
-        <div class="row mb-4">
-            {{-- Bento Card Left: Web Order Report / Status Breakdown --}}
+        {{-- 4. ECOMDRIVE BENTO DONUT CHARTS ROW --}}
+        <div class="row mb-3">
+            {{-- Status Breakdown --}}
             <div class="col-12 col-lg-6 mb-3 mb-lg-0">
                 <div class="cc-bento-card">
                     <div class="cc-bento-header">
@@ -760,7 +632,6 @@
                         </span>
                     </div>
 
-                    {{-- Donut Chart Visual --}}
                     <div class="donut-chart-container">
                         <canvas id="orderStatusDonutChart" width="200" height="200"></canvas>
                         <div class="donut-center-info">
@@ -769,7 +640,6 @@
                         </div>
                     </div>
 
-                    {{-- Legend Grid --}}
                     <div class="bento-legend-grid">
                         <div class="bento-legend-item">
                             <span><span class="legend-color-dot approved"></span> {{ __('Approved') }}</span>
@@ -791,31 +661,26 @@
                 </div>
             </div>
 
-            {{-- Bento Card Right: Orders by Source (Chart vs Table Toggle) --}}
+            {{-- Orders by Source --}}
             <div class="col-12 col-lg-6">
                 <div class="cc-bento-card">
                     <div class="cc-bento-header">
                         <span class="cc-bento-title">
                             <i class="fas fa-pie-chart" style="color: #872c00;"></i> {{ __('Orders by Source') }}
                         </span>
-
-                        <div class="d-flex align-items-center gap-2">
-                            {{-- View Toggle --}}
-                            <div class="bento-view-toggle">
-                                <span>VIEW</span>
-                                <div class="view-toggle-pill-wrap">
-                                    <button class="view-toggle-btn active" id="btnViewChart" onclick="switchSourceView('chart', this)">
-                                        <i class="fas fa-chart-pie mr-1"></i> {{ __('Chart') }}
-                                    </button>
-                                    <button class="view-toggle-btn" id="btnViewTable" onclick="switchSourceView('table', this)">
-                                        <i class="fas fa-table mr-1"></i> {{ __('Table') }}
-                                    </button>
-                                </div>
+                        <div class="bento-view-toggle">
+                            <span>VIEW</span>
+                            <div class="view-toggle-pill-wrap">
+                                <button class="view-toggle-btn active" id="btnViewChart" onclick="switchSourceView('chart', this)">
+                                    <i class="fas fa-chart-pie mr-1"></i> {{ __('Chart') }}
+                                </button>
+                                <button class="view-toggle-btn" id="btnViewTable" onclick="switchSourceView('table', this)">
+                                    <i class="fas fa-table mr-1"></i> {{ __('Table') }}
+                                </button>
                             </div>
                         </div>
                     </div>
 
-                    {{-- Chart View Container --}}
                     <div id="sourceChartView" class="donut-chart-container">
                         <canvas id="orderSourceDonutChart" width="200" height="200"></canvas>
                         <div class="donut-center-info">
@@ -824,8 +689,7 @@
                         </div>
                     </div>
 
-                    {{-- Table View Container (Hidden by Default) --}}
-                    <div id="sourceTableView" style="display: none; height: 220px; overflow-y: auto;">
+                    <div id="sourceTableView" style="display: none; height: 210px; overflow-y: auto;">
                         <table class="bento-table-view">
                             <thead>
                                 <tr>
@@ -856,7 +720,6 @@
                         </table>
                     </div>
 
-                    {{-- Legend Grid for Source --}}
                     <div class="bento-legend-grid">
                         <div class="bento-legend-item">
                             <span><span class="legend-color-dot web"></span> {{ __('Web Orders') }}</span>
@@ -871,115 +734,491 @@
             </div>
         </div>
 
-        {{-- 4. MONTHLY REVENUE & SALES ANALYTICS CHART --}}
-        <div class="dash-section-card mb-4">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <div>
-                    <h5 class="font-weight-bold mb-0" style="color: var(--cc-text-dark); font-size: 0.95rem;">
-                        <i class="fas fa-chart-area mr-1" style="color: #872c00;"></i> {{ __('Annual Sales & Purchase Trend') }} ({{ date('Y') }})
-                    </h5>
-                    <span class="text-muted" style="font-size: 0.72rem;">{{ __('Visual comparison of monthly sales turnover vs purchase inventory cost') }}</span>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge" style="background: #872c00; color: #fff; font-size: 0.72rem;"><i class="fas fa-circle mr-1" style="font-size: 6px;"></i> {{ __('Sales Turnover') }}</span>
-                    <span class="badge" style="background: #475569; color: #fff; font-size: 0.72rem;"><i class="fas fa-circle mr-1" style="font-size: 6px;"></i> {{ __('Purchases') }}</span>
-                </div>
+        {{-- 5. ONLINE PIPELINE QUICK COUNTERS STRIP (ORIGINAL) --}}
+        <div class="modern-card mb-3">
+            <div class="modern-card-header py-2.5">
+                <span class="modern-card-title" style="font-size: 0.85rem;">
+                    <i class="fas fa-truck-fast" style="color: #872c00;"></i> {{ __('Online Web Orders Fulfillment Pipeline') }}
+                </span>
+                <a href="{{ route('invoice.online.sale') }}" class="font-weight-bold" style="color: #872c00; font-size: 0.75rem;">
+                    {{ __('Web Order List') }} &rarr;
+                </a>
             </div>
-            <div style="height: 280px; position: relative;">
-                <canvas id="monthlyTrendChart"></canvas>
+            <div class="modern-card-body p-2.5">
+                <div class="row no-gutters" style="gap: 8px;">
+                    <div class="col">
+                        <a href="{{ route('invoice.online.sale') }}?status=all" class="dash-order-stat-tile orange">
+                            <div style="font-size: 0.65rem; font-weight: 800; text-transform: uppercase;">{{ __('Total Web') }}</div>
+                            <div style="font-size: 1.25rem; font-weight: 900;">{{ $total_orders_count }}</div>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="{{ route('invoice.online.sale') }}?status=pending" class="dash-order-stat-tile orange">
+                            <div style="font-size: 0.65rem; font-weight: 800; text-transform: uppercase;">{{ __('Pending') }}</div>
+                            <div style="font-size: 1.25rem; font-weight: 900;">{{ $pending_orders_count }}</div>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="{{ route('invoice.online.sale') }}?status=shipped" class="dash-order-stat-tile blue">
+                            <div style="font-size: 0.65rem; font-weight: 800; text-transform: uppercase;">{{ __('Shipped') }}</div>
+                            <div style="font-size: 1.25rem; font-weight: 900;">{{ $shipped_orders_count }}</div>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="{{ route('invoice.online.sale') }}?status=delivered" class="dash-order-stat-tile green">
+                            <div style="font-size: 0.65rem; font-weight: 800; text-transform: uppercase;">{{ __('Delivered') }}</div>
+                            <div style="font-size: 1.25rem; font-weight: 900;">{{ $completed_delivered_count }}</div>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="{{ route('invoice.online.sale') }}?status=cancelled" class="dash-order-stat-tile red">
+                            <div style="font-size: 0.65rem; font-weight: 800; text-transform: uppercase;">{{ __('Cancelled') }}</div>
+                            <div style="font-size: 1.25rem; font-weight: 900;">{{ $cancelled_orders_count }}</div>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a href="{{ route('invoice.online.sale') }}?status=returned" class="dash-order-stat-tile slate">
+                            <div style="font-size: 0.65rem; font-weight: 800; text-transform: uppercase;">{{ __('Returned') }}</div>
+                            <div style="font-size: 1.25rem; font-weight: 900;">{{ $returned_orders_count }}</div>
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
 
-        {{-- 5. RECENT ACTIVITY & LOW STOCK INVENTORY BENTO ROW --}}
-        <div class="row">
-            {{-- Recent Sales Invoices --}}
-            <div class="col-12 col-lg-7 mb-3 mb-lg-0">
-                <div class="dash-section-card h-100">
-                    <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                        <span class="font-weight-bold" style="color: var(--cc-text-dark); font-size: 0.88rem;">
-                            <i class="fas fa-receipt mr-1" style="color: #872c00;"></i> {{ __('Recent Sales Orders') }}
-                        </span>
-                        <a href="{{ route('invoice.index') }}" class="font-weight-bold" style="color: #872c00; font-size: 0.74rem;">
-                            {{ __('View All') }} &rarr;
-                        </a>
+        {{-- 6. ORIGINAL DUAL-TIER FINANCIAL METRICS (HERO TIERS) --}}
+        <div class="row mb-3">
+            {{-- Total Sales --}}
+            <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+                <div class="kpi-hero-card">
+                    <div class="kpi-hero-top orange">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="kpi-hero-top-label">{{ __('Total Gross Sales') }}</span>
+                            <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('All Time') }}</span>
+                        </div>
+                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($total_sale ?? $total_invoice, 0) }}</div>
                     </div>
-                    <div class="table-responsive">
-                        <table class="dash-table">
-                            <thead>
-                                <tr>
-                                    <th>{{ __('Invoice #') }}</th>
-                                    <th>{{ __('Customer') }}</th>
-                                    <th>{{ __('Amount') }}</th>
-                                    <th>{{ __('Status') }}</th>
-                                    <th class="text-right">{{ __('Action') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($recent_invoices ?? [] as $inv)
-                                <tr>
-                                    <td class="font-weight-bold">
-                                        <a href="{{ route('invoice.show', $inv->id) }}" style="color: #872c00;">
-                                            #{{ $inv->invoice_no }}
-                                        </a>
-                                    </td>
-                                    <td>{{ $inv->customer->name ?? __('Walk-in Customer') }}</td>
-                                    <td class="font-weight-bold">৳ {{ number_format($inv->total_amount, 2) }}</td>
-                                    <td>
-                                        @if($inv->total_due > 0)
-                                            <span class="badge-status-pill danger">{{ __('Due') }}: ৳ {{ number_format($inv->total_due, 2) }}</span>
-                                        @else
-                                            <span class="badge-status-pill success">{{ __('Paid') }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="text-right">
-                                        <a href="{{ route('invoice.print', $inv->id) }}" target="_blank" class="btn btn-sm btn-outline-secondary p-1" style="border-radius: 6px;" title="{{ __('Print') }}">
-                                            <i class="fas fa-print"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                                @empty
-                                <tr>
-                                    <td colspan="5" class="text-center text-muted py-3">{{ __('No recent invoices recorded') }}</td>
-                                </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+                    <div class="kpi-hero-bottom">
+                        <div>
+                            <div class="kpi-hero-bottom-label">{{ __('Today Sale') }}</div>
+                            <div class="kpi-hero-bottom-val">{{ $currency }} {{ number_format($data['sale'], 0) }}</div>
+                        </div>
+                        <a href="{{ route('invoice.index') }}" class="kpi-hero-link-btn" title="{{ __('View Sales') }}">
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
                     </div>
                 </div>
             </div>
 
-            {{-- Low Stock Alerts --}}
-            <div class="col-12 col-lg-5">
-                <div class="dash-section-card h-100">
-                    <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                        <span class="font-weight-bold" style="color: var(--cc-text-dark); font-size: 0.88rem;">
-                            <i class="fas fa-triangle-exclamation mr-1" style="color: #ef4444;"></i> {{ __('Low Stock Inventory Alerts') }}
-                        </span>
-                        <a href="{{ route('product.index') }}" class="font-weight-bold" style="color: #872c00; font-size: 0.74rem;">
-                            {{ __('All Products') }} &rarr;
+            {{-- Total Purchase --}}
+            <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+                <div class="kpi-hero-card">
+                    <div class="kpi-hero-top navy">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="kpi-hero-top-label">{{ __('Total Purchase') }}</span>
+                            <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('Procurement') }}</span>
+                        </div>
+                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($total_pur_amount, 0) }}</div>
+                    </div>
+                    <div class="kpi-hero-bottom">
+                        <div>
+                            <div class="kpi-hero-bottom-label">{{ __('Today Purchase') }}</div>
+                            <div class="kpi-hero-bottom-val">{{ $currency }} {{ number_format($data['purchase'], 0) }}</div>
+                        </div>
+                        <a href="{{ route('purchase.index') }}" class="kpi-hero-link-btn" title="{{ __('View Purchases') }}">
+                            <i class="fas fa-arrow-right"></i>
                         </a>
                     </div>
-                    <div>
-                        @forelse($low_stock_products ?? [] as $prod)
-                        <div class="op-stat-card">
-                            <div class="d-flex align-items-center" style="gap: 10px;">
-                                <div style="width: 34px; height: 34px; border-radius: 8px; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; font-size: 0.85rem;">
-                                    <i class="fas fa-box"></i>
-                                </div>
-                                <div>
-                                    <div class="font-weight-bold" style="font-size: 0.8rem; line-height: 1.2;">{{ $prod->name }}</div>
-                                    <div class="text-muted" style="font-size: 0.7rem;">Code: {{ $prod->barcode ?: $prod->id }}</div>
-                                </div>
+                </div>
+            </div>
+
+            {{-- Total Expense & Profit --}}
+            <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+                <div class="kpi-hero-card">
+                    <div class="kpi-hero-top teal">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="kpi-hero-top-label">{{ __('Total Expense') }}</span>
+                            <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('Bills') }}</span>
+                        </div>
+                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($data['expense'], 0) }}</div>
+                    </div>
+                    <div class="kpi-hero-bottom">
+                        <div>
+                            <div class="kpi-hero-bottom-label">{{ __('Today Profit') }}</div>
+                            <div class="kpi-hero-bottom-val text-success">{{ $currency }} {{ number_format($data['profit'], 0) }}</div>
+                        </div>
+                        <a href="{{ route('report.profit-loss') }}" class="kpi-hero-link-btn" title="{{ __('Profit Report') }}">
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Stock Valuation --}}
+            <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+                <div class="kpi-hero-card">
+                    <div class="kpi-hero-top purple">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="kpi-hero-top-label">{{ __('Stock Valuation') }}</span>
+                            <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('Asset') }}</span>
+                        </div>
+                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($totalPrice, 0) }}</div>
+                    </div>
+                    <div class="kpi-hero-bottom">
+                        <div>
+                            <div class="kpi-hero-bottom-label">{{ __('Sales Due') }}</div>
+                            <div class="kpi-hero-bottom-val text-danger">{{ $currency }} {{ number_format($total_sale_due, 0) }}</div>
+                        </div>
+                        <a href="{{ route('report.stock') }}" class="kpi-hero-link-btn" title="{{ __('Stock Report') }}">
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- 7. SALES & PURCHASE BAR CHART + OVERALL INFO SNAPSHOT --}}
+        <div class="row mb-3">
+            <div class="col-xl-8 col-lg-8 mb-3 mb-lg-0">
+                <div class="modern-card h-100 mb-0 d-flex flex-column justify-content-between">
+                    <div class="modern-card-header">
+                        <div>
+                            <h5 class="modern-card-title">
+                                <i class="fas fa-chart-bar" style="color: #872c00;"></i> {{ __('Sales & Purchase Performance') }}
+                            </h5>
+                            <p class="modern-card-subtitle">{{ __('Annual monthly revenue vs procurement trend') }}</p>
+                        </div>
+                        <div class="d-flex align-items-center" style="gap: 12px; font-size: 0.74rem; font-weight: 700;">
+                            <span style="color: #872c00;"><i class="fas fa-square mr-1"></i> {{ __('Sales') }}</span>
+                            <span style="color: #475569;"><i class="fas fa-square mr-1"></i> {{ __('Purchase') }}</span>
+                        </div>
+                    </div>
+                    <div class="modern-card-body" style="height: 280px; position: relative;">
+                        <canvas id="monthlyTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-4">
+                <div class="modern-card h-100 mb-0 d-flex flex-column justify-content-between">
+                    <div class="modern-card-header">
+                        <div>
+                            <h5 class="modern-card-title">
+                                <i class="fas fa-pie-chart" style="color: #872c00;"></i> {{ __('Overall Snapshot') }}
+                            </h5>
+                            <p class="modern-card-subtitle">{{ __('Real-time counter records') }}</p>
+                        </div>
+                    </div>
+                    <div class="modern-card-body">
+                        <div class="row no-gutters mb-3" style="gap: 6px;">
+                            <div class="col p-2 text-center border rounded" style="background: var(--cc-subnav-bg);">
+                                <i class="fas fa-truck mb-1" style="color: #872c00;"></i>
+                                <div style="font-size: 0.65rem; font-weight: 800; color: var(--cc-text-muted);">{{ __('Suppliers') }}</div>
+                                <div style="font-size: 1.1rem; font-weight: 900;">{{ $total_suppliers ?? 0 }}</div>
                             </div>
-                            <div class="text-right">
-                                <span class="badge-status-pill danger font-weight-bold">{{ $prod->current_stock_qty ?? 0 }} {{ $prod->unit->name ?? 'pcs' }}</span>
+                            <div class="col p-2 text-center border rounded" style="background: var(--cc-subnav-bg);">
+                                <i class="fas fa-users mb-1" style="color: #10b981;"></i>
+                                <div style="font-size: 0.65rem; font-weight: 800; color: var(--cc-text-muted);">{{ __('Customers') }}</div>
+                                <div style="font-size: 1.1rem; font-weight: 900;">{{ $total_customer ?? 0 }}</div>
+                            </div>
+                            <div class="col p-2 text-center border rounded" style="background: var(--cc-subnav-bg);">
+                                <i class="fas fa-file-invoice mb-1" style="color: #ff6b00;"></i>
+                                <div style="font-size: 0.65rem; font-weight: 800; color: var(--cc-text-muted);">{{ __('Invoices') }}</div>
+                                <div style="font-size: 1.1rem; font-weight: 900;">{{ $total_invoice_count ?? 0 }}</div>
                             </div>
                         </div>
+
+                        <div class="p-2.5 rounded border" style="background: var(--cc-subnav-bg);">
+                            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.75rem;">
+                                <span class="text-muted font-weight-bold">{{ __('Stock Expected Sale Value') }}</span>
+                                <span class="font-weight-bold text-success">{{ $currency }} {{ number_format($available_stock_sale_val ?? 0, 0) }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center" style="font-size: 0.75rem;">
+                                <span class="text-muted font-weight-bold">{{ __('Total Stock Cost') }}</span>
+                                <span class="font-weight-bold" style="color: #872c00;">{{ $currency }} {{ number_format($totalPrice ?? 0, 0) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-3 py-2 border-top d-flex justify-content-between align-items-center" style="font-size: 0.72rem; border-color: var(--cc-border);">
+                        <span class="text-muted font-weight-bold">{{ __('Potential Markup') }}</span>
+                        <span class="font-weight-bold text-success">+{{ $stockMarkupRate }}% Margin</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- 8. SUMMARY & OPERATIONS INTELLIGENCE HUB --}}
+        <div class="modern-card mb-3">
+            <div class="modern-card-header">
+                <div>
+                    <h5 class="modern-card-title">
+                        <i class="fas fa-chart-pie" style="color: #872c00;"></i> {{ __('Summary & Operations Intelligence') }}
+                    </h5>
+                    <p class="modern-card-subtitle">{{ __('Visual flow of sales, procurement, dues recovery & inventory valuation') }}</p>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="sum-view-btn active" id="btnSumAnalytics" onclick="switchSummaryView('analytics')">
+                        <i class="fas fa-chart-line mr-1"></i> {{ __('Flow Matrix') }}
+                    </button>
+                    <button type="button" class="sum-view-btn" id="btnSumGrid" onclick="switchSummaryView('grid')">
+                        <i class="fas fa-th-large mr-1"></i> {{ __('10-Metric Cards') }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="modern-card-body">
+                <div id="summaryViewAnalytics">
+                    <div class="row">
+                        <div class="col-md-6 col-lg-4 mb-2.5">
+                            <a href="{{ route('invoice.index') }}" class="modern-op-card">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="summary-op-icon green"><i class="fas fa-sack-dollar"></i></div>
+                                    <div class="text-truncate">
+                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Total Sale Amount') }}</div>
+                                        <div class="font-weight-bold text-success" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</div>
+                                        <div class="text-muted" style="font-size: 0.67rem;">{{ $invoicesCountVal }} Invoices</div>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4 mb-2.5">
+                            <a href="{{ route('report.customer-due') }}" class="modern-op-card">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="summary-op-icon rose"><i class="fas fa-hand-holding-usd"></i></div>
+                                    <div class="text-truncate">
+                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Total Customer Due') }}</div>
+                                        <div class="font-weight-bold text-danger" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</div>
+                                        <div class="text-muted" style="font-size: 0.67rem;">{{ $salesDueRate }}% Uncollected</div>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4 mb-2.5">
+                            <a href="{{ route('purchase.index') }}" class="modern-op-card">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="summary-op-icon slate"><i class="fas fa-shopping-cart"></i></div>
+                                    <div class="text-truncate">
+                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Total Purchase Amount') }}</div>
+                                        <div class="font-weight-bold" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</div>
+                                        <div class="text-muted" style="font-size: 0.67rem;">{{ __('Procurement Cost') }}</div>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4 mb-2.5">
+                            <a href="{{ route('report.supplier-due') }}" class="modern-op-card">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="summary-op-icon red"><i class="fas fa-history"></i></div>
+                                    <div class="text-truncate">
+                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Total Supplier Due') }}</div>
+                                        <div class="font-weight-bold text-danger" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($totalPurchaseDueVal, 0) }}</div>
+                                        <div class="text-muted" style="font-size: 0.67rem;">{{ $purchaseDueRate }}% Payable</div>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4 mb-2.5">
+                            <a href="{{ route('report.stock') }}" class="modern-op-card">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="summary-op-icon purple"><i class="fas fa-layer-group"></i></div>
+                                    <div class="text-truncate">
+                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Stock (Cost Value)') }}</div>
+                                        <div class="font-weight-bold" style="font-size: 1.05rem; color: #872c00;">{{ $currency }} {{ number_format($stockCostVal, 0) }}</div>
+                                        <div class="text-muted" style="font-size: 0.67rem;">{{ $productsCountVal }} Products</div>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                            </a>
+                        </div>
+
+                        <div class="col-md-6 col-lg-4 mb-2.5">
+                            <a href="{{ route('return.sale') }}" class="modern-op-card">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="summary-op-icon amber"><i class="fas fa-undo"></i></div>
+                                    <div class="text-truncate">
+                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Sales Return') }}</div>
+                                        <div class="font-weight-bold text-warning" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($salesReturnVal, 0) }}</div>
+                                        <div class="text-muted" style="font-size: 0.67rem;">{{ __('Returned Products') }}</div>
+                                    </div>
+                                </div>
+                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- 10-Metric Grid --}}
+                <div id="summaryViewGrid" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Total Sales') }}:</b> <span class="text-success font-weight-bold float-right">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</span></div></div>
+                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Customer Dues') }}:</b> <span class="text-danger font-weight-bold float-right">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</span></div></div>
+                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Purchases') }}:</b> <span class="font-weight-bold float-right">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</span></div></div>
+                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Supplier Due') }}:</b> <span class="text-danger font-weight-bold float-right">{{ $currency }} {{ number_format($totalPurchaseDueVal, 0) }}</span></div></div>
+                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Stock at Cost') }}:</b> <span class="font-weight-bold float-right" style="color: #872c00;">{{ $currency }} {{ number_format($stockCostVal, 0) }}</span></div></div>
+                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Stock at Sale') }}:</b> <span class="text-success font-weight-bold float-right">{{ $currency }} {{ number_format($stockSaleVal, 0) }}</span></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- 9. TOP PRODUCTS, LOW STOCK & RECENT INVOICES (3 COLS) --}}
+        <div class="row mb-3">
+            {{-- Top Selling Products --}}
+            <div class="col-xl-4 col-lg-4 col-md-6 mb-3">
+                <div class="modern-card h-100 mb-0">
+                    <div class="modern-card-header">
+                        <h5 class="modern-card-title">
+                            <i class="fas fa-fire text-danger"></i> {{ __('Top Selling Products') }}
+                        </h5>
+                        <a href="{{ route('product.index') }}" class="font-weight-bold" style="color: #872c00; font-size: 0.74rem;">{{ __('View All') }}</a>
+                    </div>
+                    <div class="modern-card-body p-2.5">
+                        @forelse($top_selling_products->take(5) as $item)
+                            @php $product = $item->product; @endphp
+                            <div class="dash-list-item">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="dash-thumb mr-2" style="color: #872c00;"><i class="fas fa-box"></i></div>
+                                    <div class="text-truncate">
+                                        <div class="font-weight-bold text-truncate" style="font-size: 0.8rem;">{{ $product?->name ?? __('Product') }}</div>
+                                        <span class="text-muted" style="font-size: 0.68rem;">{{ $product?->barcode ?: 'Code: N/A' }}</span>
+                                    </div>
+                                </div>
+                                <div class="text-right flex-shrink-0">
+                                    <span class="dash-pill dash-pill-green mb-1">{{ number_format($item->total_qty, 0) }} sold</span>
+                                    <div class="font-weight-bold" style="font-size: 0.78rem;">{{ $currency }}{{ number_format($product?->selling_price ?? 0, 0) }}</div>
+                                </div>
+                            </div>
                         @empty
-                        <div class="text-center text-muted py-4">
-                            <i class="fas fa-circle-check text-success mr-1"></i> {{ __('All product inventory is well stocked') }}
-                        </div>
+                            <div class="text-center py-3 text-muted small">{{ __('No sales data recorded yet.') }}</div>
                         @endforelse
+                    </div>
+                </div>
+            </div>
+
+            {{-- Low Stock Products --}}
+            <div class="col-xl-4 col-lg-4 col-md-6 mb-3">
+                <div class="modern-card h-100 mb-0">
+                    <div class="modern-card-header">
+                        <h5 class="modern-card-title">
+                            <i class="fas fa-triangle-exclamation text-danger"></i> {{ __('Low Stock Alert') }}
+                        </h5>
+                        <a href="{{ route('report.stock') }}" class="font-weight-bold" style="color: #872c00; font-size: 0.74rem;">{{ __('All Stock') }}</a>
+                    </div>
+                    <div class="modern-card-body p-2.5">
+                        @forelse($low_stock_products ?? [] as $product)
+                            <div class="dash-list-item">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="dash-thumb mr-2" style="color: #ef4444;"><i class="fas fa-cubes"></i></div>
+                                    <div class="text-truncate">
+                                        <div class="font-weight-bold text-truncate" style="font-size: 0.8rem;">{{ $product->name }}</div>
+                                        <span class="text-muted" style="font-size: 0.68rem;">{{ $product->barcode ?: 'Code: N/A' }}</span>
+                                    </div>
+                                </div>
+                                <div class="text-right flex-shrink-0">
+                                    <span class="dash-pill {{ $product->current_stock_qty <= 0 ? 'dash-pill-rose' : 'dash-pill-amber' }}">
+                                        {{ $product->current_stock_qty <= 0 ? 'Out of Stock' : $product->current_stock_qty . ' left' }}
+                                    </span>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="text-center py-3 text-success small font-weight-bold">
+                                <i class="fas fa-check-circle mr-1"></i> {{ __('All products are adequately stocked!') }}
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            {{-- Recent Invoices --}}
+            <div class="col-xl-4 col-lg-4 col-md-12 mb-3">
+                <div class="modern-card h-100 mb-0">
+                    <div class="modern-card-header">
+                        <h5 class="modern-card-title">
+                            <i class="fas fa-receipt" style="color: #872c00;"></i> {{ __('Recent Sales Orders') }}
+                        </h5>
+                        <a href="{{ route('invoice.index') }}" class="font-weight-bold" style="color: #872c00; font-size: 0.74rem;">{{ __('View All') }}</a>
+                    </div>
+                    <div class="modern-card-body p-2.5">
+                        @forelse($recent_invoices ?? [] as $inv)
+                            <div class="dash-list-item">
+                                <div class="d-flex align-items-center overflow-hidden mr-2">
+                                    <div class="dash-thumb mr-2 font-weight-bold" style="background: #fff7ed; color: #872c00;">
+                                        #
+                                    </div>
+                                    <div class="text-truncate">
+                                        <div class="font-weight-bold text-truncate" style="font-size: 0.8rem;">
+                                            <a href="{{ route('invoice.show', $inv->id) }}" style="color: inherit;">{{ $inv->invoice_no }}</a>
+                                        </div>
+                                        <span class="text-muted" style="font-size: 0.68rem;">{{ $inv->customer?->name ?? __('Walk-in Customer') }}</span>
+                                    </div>
+                                </div>
+                                <div class="text-right flex-shrink-0">
+                                    <span class="dash-pill {{ $inv->total_due > 0 ? 'dash-pill-amber' : 'dash-pill-green' }}">
+                                        {{ $inv->total_due > 0 ? 'Due: ' . number_format($inv->total_due, 0) : 'Paid' }}
+                                    </span>
+                                    <div class="font-weight-bold" style="font-size: 0.78rem;">{{ $currency }}{{ number_format($inv->total_amount, 0) }}</div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="text-center py-3 text-muted small">{{ __('No recent invoices recorded.') }}</div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- 10. QUICK ACTION TILES --}}
+        <div class="modern-card mb-0">
+            <div class="modern-card-header py-2.5">
+                <span class="modern-card-title" style="font-size: 0.85rem;">
+                    <i class="fas fa-bolt" style="color: #872c00;"></i> {{ __('Quick Operation Launchers') }}
+                </span>
+            </div>
+            <div class="modern-card-body p-3">
+                <div class="row" style="gap: 10px 0;">
+                    <div class="col-6 col-sm-4 col-md-2">
+                        <a href="{{ route('invoice.create') }}" class="dash-quick-tile orange">
+                            <i class="fas fa-cash-register fa-2x mb-1.5"></i>
+                            <span>{{ __('POS Billing') }}</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-2">
+                        <a href="{{ route('purchase.create') }}" class="dash-quick-tile slate">
+                            <i class="fas fa-truck-ramp-box fa-2x mb-1.5"></i>
+                            <span>{{ __('New Purchase') }}</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-2">
+                        <a href="{{ route('customer.index') }}" class="dash-quick-tile green">
+                            <i class="fas fa-user-plus fa-2x mb-1.5"></i>
+                            <span>{{ __('Customers') }}</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-2">
+                        <a href="{{ route('product.index') }}" class="dash-quick-tile orange">
+                            <i class="fas fa-box fa-2x mb-1.5"></i>
+                            <span>{{ __('Inventory') }}</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-2">
+                        <a href="{{ route('report.stock') }}" class="dash-quick-tile slate">
+                            <i class="fas fa-file-lines fa-2x mb-1.5"></i>
+                            <span>{{ __('Stock Report') }}</span>
+                        </a>
+                    </div>
+                    <div class="col-6 col-sm-4 col-md-2">
+                        <a href="{{ route('report.profit-loss') }}" class="dash-quick-tile green">
+                            <i class="fas fa-chart-pie fa-2x mb-1.5"></i>
+                            <span>{{ __('Profit / Loss') }}</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -988,7 +1227,7 @@
     </div>
 
     {{-- ==========================================================================
-         PANEL 2: OVERVIEW (FINANCIAL VALUATION & METRICS)
+         PANEL 2: OVERVIEW (DETAILED FINANCIAL STATS)
          ========================================================================== --}}
     <div id="tab-panel-overview" class="tab-content-panel">
         <div class="row">
@@ -1017,19 +1256,19 @@
     </div>
 
     {{-- ==========================================================================
-         PANEL 3: DECISION (AI & INVENTORY TURNOVER)
+         PANEL 3: DECISION (AI & STRATEGY)
          ========================================================================== --}}
     <div id="tab-panel-decision" class="tab-content-panel">
-        <div class="dash-section-card">
-            <h5 class="font-weight-bold" style="color: var(--cc-text-dark); font-size: 0.95rem;">
+        <div class="dash-section-card modern-card p-4">
+            <h5 class="font-weight-bold mb-2" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-brain mr-1" style="color: #872c00;"></i> {{ __('AI Strategic Business Insights') }}
             </h5>
-            <p class="text-muted" style="font-size: 0.8rem;">
+            <p class="text-muted mb-4" style="font-size: 0.8rem;">
                 {{ __('Real-time decision intelligence generated by SM Cloud AI Engine.') }}
             </p>
             <div class="row">
                 <div class="col-12 col-md-6 mb-3">
-                    <div class="op-stat-card p-3">
+                    <div class="modern-op-card p-3">
                         <div>
                             <div class="font-weight-bold text-success" style="font-size: 0.88rem;">🔥 {{ __('Fast Moving Products') }}</div>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ __('Items with the highest sales velocity this month.') }}</div>
@@ -1038,7 +1277,7 @@
                     </div>
                 </div>
                 <div class="col-12 col-md-6 mb-3">
-                    <div class="op-stat-card p-3">
+                    <div class="modern-op-card p-3">
                         <div>
                             <div class="font-weight-bold text-warning" style="font-size: 0.88rem;">⚠️ {{ __('Slow Moving Stock') }}</div>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ __('Consider promotional discounts or bundles for these items.') }}</div>
@@ -1054,13 +1293,13 @@
          PANEL 4: OPERATIONS
          ========================================================================== --}}
     <div id="tab-panel-operations" class="tab-content-panel">
-        <div class="dash-section-card">
+        <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-sliders mr-1" style="color: #872c00;"></i> {{ __('Counter & Cashier Operations') }}
             </h5>
             <div class="row">
                 <div class="col-12 col-md-4 mb-3">
-                    <a href="{{ route('invoice.create') }}" class="op-stat-card p-3">
+                    <a href="{{ route('invoice.create') }}" class="modern-op-card p-3">
                         <div class="d-flex align-items-center" style="gap: 10px;">
                             <i class="fas fa-cash-register fa-2x" style="color: #872c00;"></i>
                             <div>
@@ -1071,7 +1310,7 @@
                     </a>
                 </div>
                 <div class="col-12 col-md-4 mb-3">
-                    <a href="{{ route('invoice.index') }}" class="op-stat-card p-3">
+                    <a href="{{ route('invoice.index') }}" class="modern-op-card p-3">
                         <div class="d-flex align-items-center" style="gap: 10px;">
                             <i class="fas fa-file-invoice fa-2x" style="color: #10b981;"></i>
                             <div>
@@ -1082,7 +1321,7 @@
                     </a>
                 </div>
                 <div class="col-12 col-md-4 mb-3">
-                    <a href="{{ route('purchase.create') }}" class="op-stat-card p-3">
+                    <a href="{{ route('purchase.create') }}" class="modern-op-card p-3">
                         <div class="d-flex align-items-center" style="gap: 10px;">
                             <i class="fas fa-truck-ramp-box fa-2x" style="color: #ff6b00;"></i>
                             <div>
@@ -1100,14 +1339,14 @@
          PANEL 5: PRODUCTS
          ========================================================================== --}}
     <div id="tab-panel-products" class="tab-content-panel">
-        <div class="dash-section-card">
+        <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-boxes-stacked mr-1" style="color: #872c00;"></i> {{ __('Top Product Categories') }}
             </h5>
             <div class="row">
                 @foreach($top_categories ?? [] as $cat)
                 <div class="col-12 col-sm-6 col-md-4 mb-3">
-                    <div class="op-stat-card p-3">
+                    <div class="modern-op-card p-3">
                         <div class="font-weight-bold">{{ $cat->name }}</div>
                         <span class="badge badge-primary" style="background: #872c00;">{{ $cat->products_count ?? 0 }} {{ __('Items') }}</span>
                     </div>
@@ -1121,13 +1360,13 @@
          PANEL 6: MARKETING & CRM
          ========================================================================== --}}
     <div id="tab-panel-marketing" class="tab-content-panel">
-        <div class="dash-section-card">
+        <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-bullhorn mr-1" style="color: #872c00;"></i> {{ __('Marketing & Customer Engagement') }}
             </h5>
             <div class="row">
                 <div class="col-12 col-md-6 mb-3">
-                    <a href="{{ route('customer.index') }}" class="op-stat-card p-3">
+                    <a href="{{ route('customer.index') }}" class="modern-op-card p-3">
                         <div>
                             <div class="font-weight-bold">💬 {{ __('Customer SMS & Messaging') }}</div>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ __('Broadcast offers, due alerts and greetings') }}</div>
@@ -1136,7 +1375,7 @@
                     </a>
                 </div>
                 <div class="col-12 col-md-6 mb-3">
-                    <a href="{{ route('discount-group.index') }}" class="op-stat-card p-3">
+                    <a href="{{ route('discount-group.index') }}" class="modern-op-card p-3">
                         <div>
                             <div class="font-weight-bold">🏷️ {{ __('Discount Groups & Loyalty') }}</div>
                             <div class="text-muted" style="font-size: 0.75rem;">{{ __('Manage customer discount tier policies') }}</div>
@@ -1152,12 +1391,12 @@
          PANEL 7: CUSTOMERS & TEAM
          ========================================================================== --}}
     <div id="tab-panel-customers" class="tab-content-panel">
-        <div class="dash-section-card">
+        <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-users mr-1" style="color: #872c00;"></i> {{ __('Top Spending Customers') }}
             </h5>
             <div class="table-responsive">
-                <table class="dash-table">
+                <table class="table table-hover table-striped mb-0 text-left" style="font-size: 0.8rem;">
                     <thead>
                         <tr>
                             <th>{{ __('Customer') }}</th>
@@ -1189,7 +1428,7 @@
          PANEL 8: ACTIVITY
          ========================================================================== --}}
     <div id="tab-panel-activity" class="tab-content-panel">
-        <div class="dash-section-card">
+        <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-clock-rotate-left mr-1" style="color: #872c00;"></i> {{ __('Live System Audit Trail') }}
             </h5>
@@ -1240,7 +1479,7 @@
     }
 
     // ==========================================================================
-    // 3. CHARTS INITIALIZATION (ORDER STATUS DONUT & SOURCE DONUT & TREND)
+    // 3. CHARTS INITIALIZATION
     // ==========================================================================
     let statusDonutChart = null;
     let sourceDonutChart = null;
@@ -1306,36 +1545,30 @@
             });
         }
 
-        // Monthly Trend Line / Area Chart
+        // Monthly Trend Bar Chart
         const ctxTrend = document.getElementById('monthlyTrendChart')?.getContext('2d');
         if (ctxTrend) {
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             trendChart = new Chart(ctxTrend, {
-                type: 'line',
+                type: 'bar',
                 data: {
                     labels: months,
                     datasets: [
                         {
                             label: 'Sales Turnover',
                             data: initialMonthlySales,
-                            borderColor: '#872c00',
-                            backgroundColor: 'rgba(135, 44, 0, 0.08)',
-                            fill: true,
-                            tension: 0.35,
-                            borderWidth: 2.5,
-                            pointRadius: 3,
-                            pointBackgroundColor: '#872c00'
+                            backgroundColor: '#872c00',
+                            borderRadius: 6,
+                            barPercentage: 0.6,
+                            categoryPercentage: 0.7
                         },
                         {
                             label: 'Purchases Cost',
                             data: initialMonthlyPurchases,
-                            borderColor: '#475569',
-                            backgroundColor: 'rgba(71, 85, 105, 0.04)',
-                            fill: true,
-                            tension: 0.35,
-                            borderWidth: 2,
-                            pointRadius: 3,
-                            pointBackgroundColor: '#475569'
+                            backgroundColor: '#475569',
+                            borderRadius: 6,
+                            barPercentage: 0.6,
+                            categoryPercentage: 0.7
                         }
                     ]
                 },
@@ -1365,7 +1598,7 @@
     document.addEventListener('DOMContentLoaded', initCharts);
 
     // ==========================================================================
-    // 4. BENTO VIEW TOGGLE (CHART VS TABLE)
+    // 4. BENTO VIEW TOGGLES
     // ==========================================================================
     function switchSourceView(viewType, btn) {
         document.querySelectorAll('.view-toggle-btn').forEach(b => b.classList.remove('active'));
@@ -1385,8 +1618,21 @@
         btn.classList.add('active');
     }
 
+    function switchSummaryView(type) {
+        document.querySelectorAll('.sum-view-btn').forEach(b => b.classList.remove('active'));
+        if (type === 'analytics') {
+            document.getElementById('btnSumAnalytics')?.classList.add('active');
+            document.getElementById('summaryViewAnalytics').style.display = 'block';
+            document.getElementById('summaryViewGrid').style.display = 'none';
+        } else {
+            document.getElementById('btnSumGrid')?.classList.add('active');
+            document.getElementById('summaryViewAnalytics').style.display = 'none';
+            document.getElementById('summaryViewGrid').style.display = 'block';
+        }
+    }
+
     // ==========================================================================
-    // 5. DYNAMIC AJAX FILTERING (WITHOUT PAGE RELOAD)
+    // 5. DYNAMIC AJAX FILTERING
     // ==========================================================================
     function changeGlobalFilter(period) {
         const select = document.getElementById('globalPeriodSelect');
@@ -1400,7 +1646,6 @@
             .then(res => {
                 if (spinIcon) spinIcon.classList.remove('fa-spin');
 
-                // Update 4 KPI Cards
                 document.getElementById('kpiTotalOrders').innerText = (res.total_orders || 0).toLocaleString();
                 document.getElementById('kpiPrevOrders').innerText = 'Previous ' + (res.prev_orders || 0).toLocaleString();
                 document.getElementById('kpiOrdersGrowth').innerHTML = '<i class="fas fa-arrow-trend-up"></i> ' + (res.orders_growth || 0) + '%';
@@ -1415,11 +1660,9 @@
 
                 document.getElementById('kpiPendingOrders').innerText = (res.pending_orders || 0).toLocaleString();
 
-                // Update Donut Centers
                 document.getElementById('donutStatusTotalCount').innerText = (res.total_orders || 0).toLocaleString();
                 document.getElementById('donutSourceTotalVal').innerText = (res.total_orders || 0).toLocaleString();
 
-                // Update Legends
                 if (res.status_counts) {
                     document.getElementById('legendApprovedVal').innerText = res.status_counts.approved || 0;
                     document.getElementById('legendProcessingVal').innerText = res.status_counts.processing || 0;
