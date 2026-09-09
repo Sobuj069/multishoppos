@@ -1,6 +1,13 @@
 @extends('backend.layouts.master')
 @section('page-title', __('Command Center Dashboard'))
 
+@php
+    $statusCounts = $data['status_counts'] ?? ['approved' => 0, 'processing' => 0, 'delivered' => 0, 'cancelled' => 0];
+    $sourcesData = $data['sources'] ?? ['web' => 0, 'pos' => 0];
+    $monthlySalesData = $monthly_sales ?? array_fill(0, 12, 0);
+    $monthlyPurchasesData = $monthly_purchases ?? array_fill(0, 12, 0);
+@endphp
+
 @push('css')
 <style>
     /* ==========================================================================
@@ -766,19 +773,19 @@
                     <div class="bento-legend-grid">
                         <div class="bento-legend-item">
                             <span><span class="legend-color-dot approved"></span> {{ __('Approved') }}</span>
-                            <b id="legendApprovedVal">{{ $data['status_counts']['approved'] ?? 0 }}</b>
+                            <b id="legendApprovedVal">{{ $statusCounts['approved'] ?? 0 }}</b>
                         </div>
                         <div class="bento-legend-item">
                             <span><span class="legend-color-dot processing"></span> {{ __('Processing') }}</span>
-                            <b id="legendProcessingVal">{{ $data['status_counts']['processing'] ?? 0 }}</b>
+                            <b id="legendProcessingVal">{{ $statusCounts['processing'] ?? 0 }}</b>
                         </div>
                         <div class="bento-legend-item">
                             <span><span class="legend-color-dot delivered"></span> {{ __('Delivered') }}</span>
-                            <b id="legendDeliveredVal">{{ $data['status_counts']['delivered'] ?? 0 }}</b>
+                            <b id="legendDeliveredVal">{{ $statusCounts['delivered'] ?? 0 }}</b>
                         </div>
                         <div class="bento-legend-item">
                             <span><span class="legend-color-dot cancelled"></span> {{ __('Cancelled') }}</span>
-                            <b id="legendCancelledVal">{{ $data['status_counts']['cancelled'] ?? 0 }}</b>
+                            <b id="legendCancelledVal">{{ $statusCounts['cancelled'] ?? 0 }}</b>
                         </div>
                     </div>
                 </div>
@@ -831,18 +838,18 @@
                             <tbody>
                                 <tr>
                                     <td><span class="legend-color-dot web"></span> {{ __('Web Online Store') }}</td>
-                                    <td id="tblWebOrdersCount">{{ $data['sources']['web'] ?? 0 }}</td>
+                                    <td id="tblWebOrdersCount">{{ $sourcesData['web'] ?? 0 }}</td>
                                     <td>৳ {{ number_format(($data['sale'] ?? 0) * 0.4, 2) }}</td>
                                     <td id="tblWebShare">
-                                        {{ ($data['total_orders'] ?? 0) > 0 ? round((($data['sources']['web'] ?? 0) / $data['total_orders']) * 100) : 0 }}%
+                                        {{ ($data['total_orders'] ?? 0) > 0 ? round((($sourcesData['web'] ?? 0) / $data['total_orders']) * 100) : 0 }}%
                                     </td>
                                 </tr>
                                 <tr>
                                     <td><span class="legend-color-dot pos"></span> {{ __('Direct POS Counter') }}</td>
-                                    <td id="tblPosOrdersCount">{{ $data['sources']['pos'] ?? 0 }}</td>
+                                    <td id="tblPosOrdersCount">{{ $sourcesData['pos'] ?? 0 }}</td>
                                     <td>৳ {{ number_format(($data['sale'] ?? 0) * 0.6, 2) }}</td>
                                     <td id="tblPosShare">
-                                        {{ ($data['total_orders'] ?? 0) > 0 ? round((($data['sources']['pos'] ?? 0) / $data['total_orders']) * 100) : 0 }}%
+                                        {{ ($data['total_orders'] ?? 0) > 0 ? round((($sourcesData['pos'] ?? 0) / $data['total_orders']) * 100) : 0 }}%
                                     </td>
                                 </tr>
                             </tbody>
@@ -853,11 +860,11 @@
                     <div class="bento-legend-grid">
                         <div class="bento-legend-item">
                             <span><span class="legend-color-dot web"></span> {{ __('Web Orders') }}</span>
-                            <b id="legendWebSourceVal">{{ $data['sources']['web'] ?? 0 }}</b>
+                            <b id="legendWebSourceVal">{{ $sourcesData['web'] ?? 0 }}</b>
                         </div>
                         <div class="bento-legend-item">
                             <span><span class="legend-color-dot pos"></span> {{ __('POS Counter') }}</span>
-                            <b id="legendPosSourceVal">{{ $data['sources']['pos'] ?? 0 }}</b>
+                            <b id="legendPosSourceVal">{{ $sourcesData['pos'] ?? 0 }}</b>
                         </div>
                     </div>
                 </div>
@@ -1239,10 +1246,10 @@
     let sourceDonutChart = null;
     let trendChart = null;
 
-    const initialStatusCounts = @json($data['status_counts'] ?? ['approved' => 0, 'processing' => 0, 'delivered' => 0, 'cancelled' => 0]);
-    const initialSources = @json($data['sources'] ?? ['web' => 0, 'pos' => 0]);
-    const initialMonthlySales = @json($monthly_sales ?? []);
-    const initialMonthlyPurchases = @json($monthly_purchases ?? []);
+    const initialStatusCounts = {!! json_encode($statusCounts) !!};
+    const initialSources = {!! json_encode($sourcesData) !!};
+    const initialMonthlySales = {!! json_encode($monthlySalesData) !!};
+    const initialMonthlyPurchases = {!! json_encode($monthlyPurchasesData) !!};
 
     function initCharts() {
         // Status Donut
