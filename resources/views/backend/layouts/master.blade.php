@@ -200,10 +200,6 @@
     @include('backend.layouts.includes.button-loader-scripts')
     @include('backend.layouts.includes.barcode-scanner-scripts')
     @include('backend.layouts.includes.auto-filter-scripts')
-    <!-- AI Chatbot UI -->
-    @if(!request()->routeIs('invoice.create'))
-        @include('backend.layouts.includes.chatbot')
-    @endif
     @stack('js')
 </body>
 
