@@ -240,6 +240,15 @@
                             <span>Secure Ledger</span>
                         </div>
                     </div>
+
+                    <!-- Free Trial CTA Box -->
+                    <div class="pt-2">
+                        <a href="{{ route('saas.signup') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-primary-container/20 to-primary-container/10 hover:from-primary-container/30 hover:to-primary-container/20 border border-primary-container/40 text-secondary hover:text-white font-label-md text-xs font-bold transition-all shadow-sm text-decoration-none group">
+                            <span class="material-symbols-outlined text-sm text-[#ff6b00] group-hover:scale-110 transition-transform">rocket_launch</span>
+                            <span>Create Your Merchant Store (14-Day Free Trial)</span>
+                            <span class="material-symbols-outlined text-xs text-primary-container">arrow_forward</span>
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Bottom Status & SLA Bar -->
@@ -279,10 +288,10 @@
                 <div class="space-y-space-xs">
                     <div class="flex items-center justify-between">
                         <span class="font-label-sm text-label-sm uppercase tracking-widest text-[#ff6b00] font-bold">Portal Access</span>
-                        <span class="hidden lg:flex px-2.5 py-0.5 rounded-full bg-primary-container/15 text-secondary font-label-sm text-label-sm font-semibold items-center gap-1.5 border border-primary-container/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#ff6b00] animate-pulse"></span>
-                            SYS-ONLINE
-                        </span>
+                        <a href="{{ route('saas.pricing') }}" class="px-2.5 py-0.5 rounded-full bg-primary-container/15 hover:bg-primary-container/25 text-secondary hover:text-white font-label-sm text-[11px] font-bold flex items-center gap-1.5 border border-primary-container/30 transition-all text-decoration-none">
+                            <span class="material-symbols-outlined text-xs text-[#ff6b00]">sell</span>
+                            <span>Pricing Plans &nearr;</span>
+                        </a>
                     </div>
                     <h2 class="font-headline-xl text-headline-xl text-on-surface font-bold tracking-tight">Sign In to Portal</h2>
                     <p class="font-body-md text-body-md text-on-surface-variant">
@@ -376,22 +385,37 @@
                         </svg>
                     </button>
 
+                    <!-- New Merchant Onboarding Banner / Registration Options -->
+                    <div class="p-3.5 rounded-xl bg-gradient-to-r from-surface-container-high to-surface-container-highest border border-primary-container/40 flex items-center justify-between gap-3 shadow-lg">
+                        <div class="text-left overflow-hidden">
+                            <div class="flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-[#ff6b00] text-base">rocket_launch</span>
+                                <span class="font-label-md text-xs text-on-surface font-bold truncate">Don't have a shop yet?</span>
+                            </div>
+                            <p class="font-label-sm text-[11px] text-outline truncate mt-0.5">Start 14-day free trial on your own subdomain</p>
+                        </div>
+                        <a href="{{ route('saas.signup') }}" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-[#ff7a1a] to-[#ea580c] hover:brightness-110 text-white font-label-md text-xs font-extrabold shadow-sm transition-all flex items-center gap-1 shrink-0 text-decoration-none">
+                            <span>Register Shop</span>
+                            <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                        </a>
+                    </div>
+
                     <!-- Alternative Fast Terminal Access -->
-                    <div class="pt-space-xs space-y-space-xs">
+                    <div class="pt-space-2xs space-y-space-xs">
                         <div class="flex items-center gap-2">
                             <div class="h-px bg-outline-variant/30 flex-1"></div>
-                            <span class="font-label-sm text-label-sm uppercase tracking-widest text-outline font-semibold">Or Quick Terminal Access</span>
+                            <span class="font-label-sm text-label-sm uppercase tracking-widest text-outline font-semibold">Or Quick Demo Login</span>
                             <div class="h-px bg-outline-variant/30 flex-1"></div>
                         </div>
                         <div class="grid grid-cols-2 gap-space-xs">
-                            <button onclick="autoFillDemo()" class="h-[44px] rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 hover:border-primary-container/40 text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95" type="button">
+                            <button onclick="autoFillDemo()" class="h-[40px] rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 hover:border-primary-container/40 text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95" type="button">
                                 <span class="material-symbols-outlined text-[#ff6b00] text-title-md">fingerprint</span>
-                                <span>Biometric ID</span>
+                                <span>Demo Login</span>
                             </button>
-                            <button onclick="autoFillDemo()" class="h-[44px] rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 hover:border-primary-container/40 text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95" type="button">
-                                <span class="material-symbols-outlined text-secondary text-title-md">dialpad</span>
-                                <span>Register PIN</span>
-                            </button>
+                            <a href="{{ route('saas.pricing') }}" class="h-[40px] rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 hover:border-primary-container/40 text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-95 text-decoration-none">
+                                <span class="material-symbols-outlined text-secondary text-title-md">payments</span>
+                                <span>View Plans</span>
+                            </a>
                         </div>
                     </div>
 
