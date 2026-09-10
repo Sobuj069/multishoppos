@@ -1,7 +1,8 @@
 @php
     $currentRoute = Route::currentRouteName() ?? '';
     $currentUrl = request()->path() ?? '';
-    $hiddenModules = json_decode(get_setting('hidden_sidebar_modules'), true) ?: [];
+    $isSuperAdmin = auth()->check() && auth()->user()->isSuperAdmin();
+    $hiddenModules = $isSuperAdmin ? [] : (json_decode(get_setting('hidden_sidebar_modules'), true) ?: []);
 
     // Active checker helpers
     $isPurchaseActive = str_starts_with($currentUrl, 'purchase') || str_starts_with($currentUrl, 'rtnPurchase');
@@ -425,8 +426,7 @@
         </a>
 
         {{-- 2. PURCHASE (AKIJ iBOS STYLE) --}}
-        @if(!in_array('purchase', $hiddenModules))
-        @if (main_menu_permission('purchase'))
+        @if(!in_array('purchase', $hiddenModules) && (main_menu_permission('purchase') || main_menu_permission('rtnPurchase')))
         <div class="has-submenu {{ $isPurchaseActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isPurchaseActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -449,7 +449,7 @@
                         <span>{{ __('Purchase Dashboard') }}</span>
                     </a>
                 @endif
-                @if(!in_array('retail', $hiddenModules))
+                @if(!in_array('retail', $hiddenModules) && check_permission('retail.requisitions.index'))
                     <a href="{{ route('retail.requisitions.index') }}" class="{{ str_starts_with($currentRoute, 'retail.requisitions') ? 'active-sub' : '' }}">
                         <i class="feather icon-clipboard"></i>
                         <span>{{ __('Purchase Requisition') }}</span>
@@ -488,11 +488,9 @@
             </div>
         </div>
         @endif
-        @endif
 
         {{-- 3. SALES --}}
-        @if(!in_array('sale_list', $hiddenModules))
-        @if (main_menu_permission('invoice'))
+        @if(!in_array('sale_list', $hiddenModules) && (main_menu_permission('invoice') || main_menu_permission('quotation') || main_menu_permission('return') || main_menu_permission('pre-orders')))
         <div class="has-submenu {{ $isSalesActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isSalesActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -521,27 +519,33 @@
                         <span>{{ __('Sale Return') }}</span>
                     </a>
                 @endif
-                @if(env('APP_AUTOMOBILE') == 'yes' && !in_array('quotation', $hiddenModules))
+                @if((env('APP_AUTOMOBILE') == 'yes' || $isSuperAdmin) && !in_array('quotation', $hiddenModules) && main_menu_permission('quotation'))
+                    @if (check_permission('quotation.index'))
                     <a href="{{ route('quotation.index') }}" class="{{ $currentRoute === 'quotation.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-file-plus"></i>
                         <span>{{ __('Quotations & Estimates') }}</span>
                     </a>
+                    @endif
+                    @if (check_permission('quotation.create'))
                     <a href="{{ route('quotation.create') }}" class="{{ $currentRoute === 'quotation.create' ? 'active-sub' : '' }}">
                         <i class="feather icon-plus-square"></i>
                         <span>{{ __('Create Quotation') }}</span>
                     </a>
+                    @endif
                 @endif
-                @if(is_online_enabled() && !in_array('online_sale', $hiddenModules))
+                @if((is_online_enabled() || $isSuperAdmin) && !in_array('online_sale', $hiddenModules))
                     @if (check_permission('invoice.online.sale'))
                         <a href="{{ route('invoice.online.sale') }}" class="{{ $currentRoute === 'invoice.online.sale' ? 'active-sub' : '' }}">
                             <i class="feather icon-globe"></i>
                             <span>{{ __('E-Commerce Orders') }}</span>
                         </a>
                     @endif
+                    @if (check_permission('pre-orders.index'))
                     <a href="{{ route('pre-orders.index') }}" class="{{ $currentRoute === 'pre-orders.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-clock"></i>
                         <span>{{ __('Advance Pre-Orders') }}</span>
                     </a>
+                    @endif
                 @endif
                 @if (check_permission('report.sale'))
                     <a href="{{ route('report.sale') }}" class="{{ $currentRoute === 'report.sale' ? 'active-sub' : '' }}">
@@ -552,10 +556,9 @@
             </div>
         </div>
         @endif
-        @endif
 
         {{-- 4. POS --}}
-        @if(!in_array('pos', $hiddenModules))
+        @if(!in_array('pos', $hiddenModules) && (check_permission('invoice.create') || main_menu_permission('retail')))
         <div class="has-submenu {{ $isPosActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isPosActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -572,30 +575,38 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
+                @if(check_permission('invoice.create'))
                 <a href="{{ route('invoice.create') }}" onclick="if(window.requestFullscreen) { document.documentElement.requestFullscreen(); }" class="{{ $currentRoute === 'invoice.create' ? 'active-sub' : '' }}">
                     <i class="feather icon-monitor"></i>
                     <span>{{ __('POS Terminal') }}</span>
                 </a>
-                @if(!in_array('retail', $hiddenModules))
+                @endif
+                @if(!in_array('retail', $hiddenModules) && main_menu_permission('retail'))
+                    @if(check_permission('retail.shifts.index'))
                     <a href="{{ route('retail.shifts.index') }}" class="{{ str_starts_with($currentRoute, 'retail.shifts') ? 'active-sub' : '' }}">
                         <i class="feather icon-clock"></i>
                         <span>{{ __('Cashier Shifts (X/Z)') }}</span>
                     </a>
+                    @endif
+                    @if(check_permission('retail.promotions.index'))
                     <a href="{{ route('retail.promotions.index') }}" class="{{ str_starts_with($currentRoute, 'retail.promotions') ? 'active-sub' : '' }}">
                         <i class="feather icon-gift"></i>
                         <span>{{ __('Deals & BOGO Offers') }}</span>
                     </a>
+                    @endif
+                    @if(check_permission('retail.coupons.index'))
                     <a href="{{ route('retail.coupons.index') }}" class="{{ str_starts_with($currentRoute, 'retail.coupons') ? 'active-sub' : '' }}">
                         <i class="feather icon-tag"></i>
                         <span>{{ __('Vouchers & Coupons') }}</span>
                     </a>
+                    @endif
                 @endif
             </div>
         </div>
         @endif
 
         {{-- 5. EMI & INSTALLMENTS --}}
-        @if(env('APP_INSTALLMENT') == 'yes' && !in_array('installment', $hiddenModules))
+        @if((env('APP_INSTALLMENT') == 'yes' || $isSuperAdmin) && !in_array('installment', $hiddenModules) && main_menu_permission('installments'))
         <div class="has-submenu {{ $isInstallmentActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isInstallmentActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -611,16 +622,19 @@
                     @if(isset($todayDueCount) && $todayDueCount > 0)
                         <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-bold text-white bg-amber-500 rounded-full shadow-sm" title="{{ __('Today\'s Due') }}">{{ $todayDueCount }}</span>
                     @endif
-                    <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                 </div>
             </a>
             <div class="sidebar-submenu">
+                @if(check_permission('installments.index'))
                 <a href="{{ route('installments.index') }}" class="{{ $currentRoute === 'installments.index' ? 'active-sub' : '' }}">
                     <i class="feather icon-list"></i>
                     <span>{{ __('Installment Accounts') }}</span>
                 </a>
+                @endif
+                @if(check_permission('installments.today-due'))
                 <a href="{{ route('installments.today-due') }}" class="{{ $currentRoute === 'installments.today-due' ? 'active-sub' : '' }} flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <i class="feather icon-calendar"></i>
@@ -628,6 +642,8 @@
                     </div>
                     <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-amber-500 rounded-full shadow-sm">{{ $todayDueCount ?? 0 }}</span>
                 </a>
+                @endif
+                @if(check_permission('installments.today-collection'))
                 <a href="{{ route('installments.today-collection') }}" class="{{ $currentRoute === 'installments.today-collection' ? 'active-sub' : '' }} flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <i class="feather icon-check-square"></i>
@@ -635,6 +651,8 @@
                     </div>
                     <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-emerald-500 rounded-full shadow-sm">{{ $todayCollectionCount ?? 0 }}</span>
                 </a>
+                @endif
+                @if(check_permission('installments.overdue'))
                 <a href="{{ route('installments.overdue') }}" class="{{ $currentRoute === 'installments.overdue' ? 'active-sub' : '' }} flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <i class="feather icon-alert-circle"></i>
@@ -642,6 +660,8 @@
                     </div>
                     <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-rose-500 rounded-full shadow-sm">{{ $overdueCount ?? 0 }}</span>
                 </a>
+                @endif
+                @if(check_permission('installments.completed'))
                 <a href="{{ route('installments.completed') }}" class="{{ $currentRoute === 'installments.completed' ? 'active-sub' : '' }} flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <i class="feather icon-check-circle"></i>
@@ -649,12 +669,13 @@
                     </div>
                     <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-sky-500 rounded-full shadow-sm">{{ $completedCount ?? 0 }}</span>
                 </a>
+                @endif
             </div>
         </div>
         @endif
 
         {{-- 5. ACCOUNT --}}
-        @if(!in_array('finance', $hiddenModules) || main_menu_permission('bank-account'))
+        @if(!in_array('finance', $hiddenModules) && (main_menu_permission('bank-account') || main_menu_permission('payment') || main_menu_permission('financial') || main_menu_permission('ownership')))
         <div class="has-submenu {{ $isAccountActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isAccountActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -671,22 +692,32 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
-                @if(!in_array('finance', $hiddenModules))
+                @if(!in_array('finance', $hiddenModules) && main_menu_permission('financial'))
+                    @if(check_permission('financial.chart-of-accounts'))
                     <a href="{{ route('financial.chart-of-accounts') }}" class="{{ $currentUrl == 'financial/chart-of-accounts' ? 'active-sub' : '' }}">
                         <i class="feather icon-book"></i> <span>{{ __('Chart of Accounts') }}</span>
                     </a>
+                    @endif
+                    @if(check_permission('financial.profit-loss'))
                     <a href="{{ route('financial.profit-loss') }}" class="{{ $currentUrl == 'financial/profit-loss' ? 'active-sub' : '' }}">
                         <i class="feather icon-trending-up"></i> <span>{{ __('Profit & Loss') }}</span>
                     </a>
+                    @endif
+                    @if(check_permission('financial.trial-balance'))
                     <a href="{{ route('financial.trial-balance') }}" class="{{ $currentUrl == 'financial/trial-balance' ? 'active-sub' : '' }}">
                         <i class="feather icon-layers"></i> <span>{{ __('Trial Balance') }}</span>
                     </a>
+                    @endif
+                    @if(check_permission('financial.balance-sheet'))
                     <a href="{{ route('financial.balance-sheet') }}" class="{{ $currentUrl == 'financial/balance-sheet' ? 'active-sub' : '' }}">
                         <i class="feather icon-file-text"></i> <span>{{ __('Balance Sheet') }}</span>
                     </a>
+                    @endif
+                    @if(check_permission('financial.analytics'))
                     <a href="{{ route('financial.analytics') }}" class="{{ $currentUrl == 'financial/analytics' ? 'active-sub' : '' }}">
                         <i class="feather icon-activity"></i> <span>{{ __('Financial Analytics') }}</span>
                     </a>
+                    @endif
                 @endif
                 @if (main_menu_permission('bank-account'))
                     @if (check_permission('bank-account.index') && !in_array('bank_account', $hiddenModules))
@@ -701,11 +732,11 @@
                     @if (check_permission('withdraw') && !in_array('withdraw', $hiddenModules))
                         <a href="{{ url('withdraw') }}"><i class="feather icon-minus-square"></i> <span>{{ __('Fund Withdrawal') }}</span></a>
                     @endif
-                    @if (check_permission('ownership'))
+                    @if (check_permission('ownership.index'))
                         <a href="{{ route('ownership.index') }}"><i class="feather icon-user-check"></i> <span>{{ __('Capital & Equity') }}</span></a>
                     @endif
                 @endif
-                @if(!in_array('payment', $hiddenModules))
+                @if(!in_array('payment', $hiddenModules) && main_menu_permission('payment'))
                     @if (check_permission('payment.pay-supplier'))
                         <a href="{{ route('payment.pay-supplier') }}" class="{{ $currentRoute === 'payment.pay-supplier' ? 'active-sub' : '' }}">
                             <i class="feather icon-arrow-up-right"></i> <span>{{ __('Pay Supplier') }}</span>
@@ -725,7 +756,7 @@
         @endif
 
         {{-- 6. INVENTORY --}}
-        @if(!in_array('product', $hiddenModules) || !in_array('stock_report', $hiddenModules))
+        @if((!in_array('product', $hiddenModules) || !in_array('stock_report', $hiddenModules)) && (main_menu_permission('product') || main_menu_permission('category') || main_menu_permission('sub-category') || main_menu_permission('brand') || main_menu_permission('unit') || main_menu_permission('stock-adjust') || main_menu_permission('stock-audit') || main_menu_permission('transfer') || main_menu_permission('damage') || main_menu_permission('rack') || main_menu_permission('multiple') || main_menu_permission('ai-auditor')))
         <div class="has-submenu {{ $isInventoryActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isInventoryActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -762,7 +793,7 @@
                         <i class="feather icon-tag"></i> <span>{{ __('Product Categories') }}</span>
                     </a>
                 @endif
-                @if (env('APP_SUB_CATEGORY') == 'yes' && check_permission('sub-category.index'))
+                @if ((env('APP_SUB_CATEGORY') == 'yes' || $isSuperAdmin) && check_permission('sub-category.index'))
                     <a href="{{ route('sub-category.index') }}" class="{{ $currentRoute === 'sub-category.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-grid"></i> <span>{{ __('Sub-Categories') }}</span>
                     </a>
@@ -772,12 +803,12 @@
                         <i class="feather icon-award"></i> <span>{{ __('Brands & Makers') }}</span>
                     </a>
                 @endif
-                @if(is_unit_enabled() && !in_array('unit', $hiddenModules))
+                @if((is_unit_enabled() || $isSuperAdmin) && !in_array('unit', $hiddenModules) && check_permission('unit.index'))
                     <a href="{{ route('unit.index') }}" class="{{ $currentRoute === 'unit.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-maximize-2"></i> <span>{{ __('Measurement Units') }}</span>
                     </a>
                 @endif
-                @if (env('APP_SC') == 'yes')
+                @if (env('APP_SC') == 'yes' || $isSuperAdmin)
                     @if(!in_array('color', $hiddenModules) && check_permission('color.index'))
                         <a href="{{ route('color.index') }}" class="{{ $currentRoute === 'color.index' ? 'active-sub' : '' }}"><i class="feather icon-droplet"></i> <span>{{ __('Color Variants') }}</span></a>
                     @endif
@@ -790,32 +821,32 @@
                         <i class="feather icon-maximize"></i> <span>{{ __('Barcode Generator') }}</span>
                     </a>
                 @endif
-                @if(!in_array('transfer', $hiddenModules))
+                @if(!in_array('transfer', $hiddenModules) && check_permission('transfer.index'))
                     <a href="{{ route('transfer.index') }}" class="{{ $currentRoute === 'transfer.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-repeat"></i> <span>{{ __('Branch Transfer') }}</span>
                     </a>
                 @endif
-                @if(!in_array('stock_audit', $hiddenModules))
+                @if(!in_array('stock_audit', $hiddenModules) && check_permission('stock-audit.index'))
                     <a href="{{ route('stock-audit.index') }}" class="{{ $currentRoute === 'stock-audit.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-check-square"></i> <span>{{ __('Physical Stock Audit') }}</span>
                     </a>
                 @endif
-                @if(!in_array('stock_adjust', $hiddenModules) && (auth()->user()->id == 1 || auth()->user()->id == 2))
+                @if(!in_array('stock_adjust', $hiddenModules) && ($isSuperAdmin || auth()->user()->id == 1 || check_permission('stock-adjust.index')))
                     <a href="{{ route('stock-adjust.index') }}" class="{{ $currentRoute === 'stock-adjust.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-sliders"></i> <span>{{ __('Stock Adjustments') }}</span>
                     </a>
                 @endif
-                @if(!in_array('damage', $hiddenModules))
+                @if(!in_array('damage', $hiddenModules) && check_permission('damage.index'))
                     <a href="{{ route('damage.index') }}" class="{{ $currentRoute === 'damage.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-trash-2"></i> <span>{{ __('Damage Records') }}</span>
                     </a>
                 @endif
-                @if (is_rack_enabled() && !in_array('rack', $hiddenModules))
+                @if ((is_rack_enabled() || $isSuperAdmin) && !in_array('rack', $hiddenModules) && check_permission('rack.index'))
                     <a href="{{ route('rack.index') }}" class="{{ $currentRoute === 'rack.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-server"></i> <span>{{ __('Storage Racks') }}</span>
                     </a>
                 @endif
-                @if(config('services.app_auditor') == 'yes' && !in_array('ai_stock_auditor', $hiddenModules))
+                @if((config('services.app_auditor') == 'yes' || $isSuperAdmin) && !in_array('ai_stock_auditor', $hiddenModules) && check_permission('ai-auditor.index'))
                     <a href="{{ route('ai-auditor.index') }}" class="{{ $currentRoute === 'ai-auditor.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-cpu"></i> <span>AI Stock Auditor ✨</span>
                     </a>
@@ -825,7 +856,7 @@
         @endif
 
         {{-- 7. PAYROLL --}}
-        @if(!in_array('payroll', $hiddenModules))
+        @if(!in_array('payroll', $hiddenModules) && (main_menu_permission('payroll') || main_menu_permission('employee')))
         <div class="has-submenu {{ $isPayrollActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isPayrollActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -842,33 +873,47 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
+                @if(check_permission('employee.index'))
                 <a href="{{ route('employee.index') }}" class="{{ $currentRoute === 'employee.index' ? 'active-sub' : '' }}">
                     <i class="feather icon-users"></i> <span>{{ __('Employee Directory') }}</span>
                 </a>
+                @endif
+                @if(check_permission('payroll.department.index'))
                 <a href="{{ route('payroll.department.index') }}" class="{{ $currentRoute === 'payroll.department.index' ? 'active-sub' : '' }}">
                     <i class="feather icon-briefcase"></i> <span>{{ __('Departments') }}</span>
                 </a>
+                @endif
+                @if(check_permission('payroll.designation.index'))
                 <a href="{{ route('payroll.designation.index') }}" class="{{ $currentRoute === 'payroll.designation.index' ? 'active-sub' : '' }}">
                     <i class="feather icon-award"></i> <span>{{ __('Designations') }}</span>
                 </a>
+                @endif
+                @if(check_permission('payroll.attendance.index'))
                 <a href="{{ route('payroll.attendance.index') }}" class="{{ $currentRoute === 'payroll.attendance.index' ? 'active-sub' : '' }}">
                     <i class="feather icon-clock"></i> <span>{{ __('Attendance Tracking') }}</span>
                 </a>
+                @endif
+                @if(check_permission('payroll.leave-application.index'))
                 <a href="{{ route('payroll.leave-application.index') }}" class="{{ $currentRoute === 'payroll.leave-application.index' ? 'active-sub' : '' }}">
                     <i class="feather icon-file-text"></i> <span>{{ __('Leave Requests') }}</span>
                 </a>
+                @endif
+                @if(check_permission('payroll.leave-type.index'))
                 <a href="{{ route('payroll.leave-type.index') }}" class="{{ $currentRoute === 'payroll.leave-type.index' ? 'active-sub' : '' }}">
                     <i class="feather icon-sun"></i> <span>{{ __('Leave Policies') }}</span>
                 </a>
+                @endif
+                @if(check_permission('payroll.salary-sheet.index'))
                 <a href="{{ route('payroll.salary-sheet.index') }}" class="{{ $currentRoute === 'payroll.salary-sheet.index' ? 'active-sub' : '' }}">
                     <i class="feather icon-dollar-sign"></i> <span>{{ __('Salary & Payslips') }}</span>
                 </a>
+                @endif
             </div>
         </div>
         @endif
 
         {{-- 8. ASSET --}}
-        @if(!in_array('asset', $hiddenModules) || !in_array('expense', $hiddenModules))
+        @if((!in_array('asset', $hiddenModules) || !in_array('expense', $hiddenModules)) && (main_menu_permission('asset') || main_menu_permission('expense')))
         <div class="has-submenu {{ $isAssetActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isAssetActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -885,15 +930,19 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
-                @if(!in_array('asset', $hiddenModules))
+                @if(!in_array('asset', $hiddenModules) && main_menu_permission('asset'))
+                    @if(check_permission('asset.index'))
                     <a href="{{ route('asset.index') }}" class="{{ $currentRoute === 'asset.index' ? 'active-sub' : '' }}">
                         <i class="feather icon-package"></i> <span>{{ __('Asset Inventory') }}</span>
                     </a>
+                    @endif
+                    @if(check_permission('asset.create'))
                     <a href="{{ route('asset.create') }}" class="{{ $currentRoute === 'asset.create' ? 'active-sub' : '' }}">
                         <i class="feather icon-plus-square"></i> <span>{{ __('Register Asset') }}</span>
                     </a>
+                    @endif
                 @endif
-                @if(!in_array('expense', $hiddenModules))
+                @if(!in_array('expense', $hiddenModules) && main_menu_permission('expense'))
                     @if (check_permission('expense.index'))
                         <a href="{{ route('expense.index') }}" class="{{ $currentRoute === 'expense.index' ? 'active-sub' : '' }}">
                             <i class="feather icon-file-minus"></i> <span>{{ __('Business Expenses') }}</span>
@@ -904,16 +953,18 @@
                             <i class="feather icon-plus-circle"></i> <span>{{ __('Add Expense') }}</span>
                         </a>
                     @endif
+                    @if(check_permission('expense.category-index'))
                     <a href="{{ route('expense.category-index') }}" class="{{ $currentRoute === 'expense.category-index' ? 'active-sub' : '' }}">
                         <i class="feather icon-tag"></i> <span>{{ __('Expense Categories') }}</span>
                     </a>
+                    @endif
                 @endif
             </div>
         </div>
         @endif
 
         {{-- 9. PRODUCTION & SERVICES --}}
-        @if((env('APP_SERVICE') == 'yes' && !in_array('service', $hiddenModules)) || !in_array('warranty_management', $hiddenModules))
+        @if((((env('APP_SERVICE') == 'yes' || $isSuperAdmin) && !in_array('service', $hiddenModules) && main_menu_permission('service')) || (!in_array('warranty_management', $hiddenModules) && (main_menu_permission('warranty') || main_menu_permission('warranty-claim') || main_menu_permission('warranty-delivery') || main_menu_permission('supplier-claim')))))
         <div class="has-submenu {{ $isProductionActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isProductionActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -930,24 +981,40 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
-                @if(env('APP_SERVICE') == 'yes' && !in_array('service', $hiddenModules))
+                @if((env('APP_SERVICE') == 'yes' || $isSuperAdmin) && !in_array('service', $hiddenModules) && main_menu_permission('service'))
+                    @if(check_permission('service.index'))
                     <a href="{{ route('service.index') }}" class="{{ $currentRoute === 'service.index' ? 'active-sub' : '' }}"><i class="feather icon-tool"></i> <span>{{ __('Service Catalog') }}</span></a>
+                    @endif
+                    @if(check_permission('service-invoice.index'))
                     <a href="{{ route('service-invoice.index') }}" class="{{ $currentRoute === 'service-invoice.index' ? 'active-sub' : '' }}"><i class="feather icon-file-text"></i> <span>{{ __('Service Invoices') }}</span></a>
+                    @endif
+                    @if(check_permission('service-invoice.create'))
                     <a href="{{ route('service-invoice.create') }}" class="{{ $currentRoute === 'service-invoice.create' ? 'active-sub' : '' }}"><i class="feather icon-plus-square"></i> <span>{{ __('Create Service Invoice') }}</span></a>
+                    @endif
                 @endif
                 @if(!in_array('warranty_management', $hiddenModules))
+                    @if(check_permission('warranty-claim.create'))
                     <a href="{{ route('warranty-claim.create') }}" class="{{ $currentRoute === 'warranty-claim.create' ? 'active-sub' : '' }}"><i class="feather icon-plus-circle"></i> <span>{{ __('Warranty Registration') }}</span></a>
+                    @endif
+                    @if(check_permission('warranty-claim.index'))
                     <a href="{{ route('warranty-claim.index') }}" class="{{ $currentRoute === 'warranty-claim.index' ? 'active-sub' : '' }}"><i class="feather icon-settings"></i> <span>{{ __('Warranty Management') }}</span></a>
+                    @endif
+                    @if(check_permission('supplier-claim.index'))
                     <a href="{{ route('supplier-claim.index') }}" class="{{ $currentRoute === 'supplier-claim.index' ? 'active-sub' : '' }}"><i class="feather icon-external-link"></i> <span>{{ __('Supplier Claims') }}</span></a>
+                    @endif
+                    @if(check_permission('warranty.index'))
                     <a href="{{ route('warranty.index') }}" class="{{ $currentRoute === 'warranty.index' ? 'active-sub' : '' }}"><i class="feather icon-shield"></i> <span>{{ __('Warranty Policies') }}</span></a>
+                    @endif
+                    @if(check_permission('service-center.index'))
                     <a href="{{ route('service-center.index') }}" class="{{ $currentRoute === 'service-center.index' ? 'active-sub' : '' }}"><i class="feather icon-home"></i> <span>{{ __('Service Centers') }}</span></a>
+                    @endif
                 @endif
             </div>
         </div>
         @endif
 
         {{-- 10. POST CRM --}}
-        @if(!in_array('crm', $hiddenModules))
+        @if(!in_array('crm', $hiddenModules) && (main_menu_permission('crm') || main_menu_permission('customer') || main_menu_permission('supplier') || main_menu_permission('discount-group')))
         <div class="has-submenu {{ $isCrmActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isCrmActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -964,23 +1031,45 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
+                @if(check_permission('crm.dashboard'))
                 <a href="{{ route('crm.dashboard') }}" class="{{ $currentRoute === 'crm.dashboard' ? 'active-sub' : '' }}"><i class="feather icon-activity"></i> <span>{{ __('CRM Analytics') }}</span></a>
+                @endif
+                @if(check_permission('crm.leads.index'))
                 <a href="{{ route('crm.leads.index') }}" class="{{ str_starts_with($currentRoute, 'crm.leads') ? 'active-sub' : '' }}"><i class="feather icon-filter"></i> <span>{{ __('Leads & Pipeline') }}</span></a>
+                @endif
+                @if(check_permission('crm.deals.index'))
                 <a href="{{ route('crm.deals.index') }}" class="{{ str_starts_with($currentRoute, 'crm.deals') ? 'active-sub' : '' }}"><i class="feather icon-briefcase"></i> <span>{{ __('Deals & Opportunities') }}</span></a>
+                @endif
+                @if(check_permission('customer.index'))
                 <a href="{{ route('customer.index') }}" class="{{ str_starts_with($currentUrl, 'customer') && !str_contains($currentUrl, 'upcoming-wishlist') ? 'active-sub' : '' }}"><i class="feather icon-users"></i> <span>{{ __('Customers & Clients') }}</span></a>
+                @endif
+                @if(check_permission('supplier.index'))
                 <a href="{{ route('supplier.index') }}" class="{{ str_starts_with($currentUrl, 'supplier') ? 'active-sub' : '' }}"><i class="feather icon-truck"></i> <span>{{ __('Suppliers & Vendors') }}</span></a>
+                @endif
+                @if(check_permission('crm.tickets.index'))
                 <a href="{{ route('crm.tickets.index') }}" class="{{ str_starts_with($currentRoute, 'crm.tickets') ? 'active-sub' : '' }}"><i class="feather icon-headphones"></i> <span>{{ __('Support & Tickets') }}</span></a>
+                @endif
+                @if(check_permission('crm.segments.index'))
                 <a href="{{ route('crm.segments.index') }}" class="{{ str_starts_with($currentRoute, 'crm.segments') ? 'active-sub' : '' }}"><i class="feather icon-pie-chart"></i> <span>{{ __('Customer Segments (RFM)') }}</span></a>
+                @endif
+                @if(check_permission('crm.loyalty.index'))
                 <a href="{{ route('crm.loyalty.index') }}" class="{{ str_starts_with($currentRoute, 'crm.loyalty') ? 'active-sub' : '' }}"><i class="feather icon-gift"></i> <span>{{ __('Loyalty & Rewards') }}</span></a>
+                @endif
+                @if(check_permission('crm.whatsapp.index'))
                 <a href="{{ route('crm.whatsapp.index') }}" class="{{ str_starts_with($currentRoute, 'crm.whatsapp') ? 'active-sub' : '' }}"><i class="fa fa-whatsapp"></i> <span>{{ __('WhatsApp Templates') }}</span></a>
+                @endif
+                @if(check_permission('crm.due_recovery.index'))
                 <a href="{{ route('crm.due_recovery.index') }}" class="{{ str_starts_with($currentRoute, 'crm.due_recovery') ? 'active-sub' : '' }}"><i class="feather icon-dollar-sign"></i> <span>{{ __('Due & Debt Recovery') }}</span></a>
+                @endif
+                @if(check_permission('crm.sales_targets.index'))
                 <a href="{{ route('crm.sales_targets.index') }}" class="{{ str_starts_with($currentRoute, 'crm.sales_targets') ? 'active-sub' : '' }}"><i class="feather icon-award"></i> <span>{{ __('Sales Targets & Quotas') }}</span></a>
+                @endif
             </div>
         </div>
         @endif
 
         {{-- 11. RTM --}}
-        @if(is_online_enabled() && !in_array('rtm', $hiddenModules) && !in_array('ecomdrive', $hiddenModules))
+        @if((is_online_enabled() || $isSuperAdmin) && !in_array('rtm', $hiddenModules) && !in_array('ecomdrive', $hiddenModules) && (main_menu_permission('ecomdrive') || main_menu_permission('courier') || main_menu_permission('ad-cost') || main_menu_permission('roi') || main_menu_permission('platform')))
         <div class="has-submenu {{ $isRtmActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isRtmActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -997,22 +1086,42 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
+                @if(check_permission('ecomdrive.courier.index'))
                 <a href="{{ route('ecomdrive.courier.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.courier') ? 'active-sub' : '' }}"><i class="feather icon-truck"></i> <span>{{ __('Courier & Fulfillment Hub') }}</span></a>
+                @endif
+                @if(check_permission('ecomdrive.fraud.index'))
                 <a href="{{ route('ecomdrive.fraud.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.fraud') ? 'active-sub' : '' }}"><i class="feather icon-shield"></i> <span>{{ __('Fake Order Shield') }}</span></a>
+                @endif
+                @if(check_permission('ecomdrive.callcenter.pipeline'))
                 <a href="{{ route('ecomdrive.callcenter.pipeline') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.callcenter') ? 'active-sub' : '' }}"><i class="feather icon-phone-call"></i> <span>{{ __('Call Center & Confirmation') }}</span></a>
+                @endif
+                @if(check_permission('ecomdrive.abandoned_cart.index'))
                 <a href="{{ route('ecomdrive.abandoned_cart.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.abandoned_cart') ? 'active-sub' : '' }}"><i class="feather icon-shopping-cart"></i> <span>{{ __('Abandoned Cart Recovery') }}</span></a>
+                @endif
+                @if(check_permission('ecomdrive.landing.index'))
                 <a href="{{ route('ecomdrive.landing.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.landing') ? 'active-sub' : '' }}"><i class="feather icon-layers"></i> <span>{{ __('1-Page Landing Funnels') }}</span></a>
+                @endif
+                @if(check_permission('ecomdrive.reconciliation.index'))
                 <a href="{{ route('ecomdrive.reconciliation.index') }}" class="{{ str_starts_with($currentRoute, 'ecomdrive.reconciliation') ? 'active-sub' : '' }}"><i class="feather icon-check-circle"></i> <span>{{ __('Courier COD Reconciliation') }}</span></a>
+                @endif
+                @if(check_permission('ad-cost.index'))
                 <a href="{{ route('ad-cost.index') }}" class="{{ $currentRoute === 'ad-cost.index' ? 'active-sub' : '' }}"><i class="feather icon-dollar-sign"></i> <span>{{ __('Ad Spend Log') }}</span></a>
+                @endif
+                @if(check_permission('roi.tracking'))
                 <a href="{{ route('roi.tracking') }}" class="{{ $currentRoute === 'roi.tracking' ? 'active-sub' : '' }}"><i class="feather icon-trending-up"></i> <span>{{ __('ROI Analytics') }}</span></a>
+                @endif
+                @if(check_permission('courier.tracking'))
                 <a href="{{ route('courier.tracking') }}" class="{{ $currentRoute === 'courier.tracking' ? 'active-sub' : '' }}"><i class="feather icon-search"></i> <span>{{ __('Courier Tracking') }}</span></a>
+                @endif
+                @if(check_permission('platform.index'))
                 <a href="{{ route('platform.index') }}" class="{{ $currentRoute === 'platform.index' ? 'active-sub' : '' }}"><i class="feather icon-globe"></i> <span>{{ __('Sales Channels') }}</span></a>
+                @endif
             </div>
         </div>
         @endif
 
         {{-- 12. CONFIGURATION --}}
-        @if(!in_array('setting', $hiddenModules) || !in_array('branch', $hiddenModules) || !in_array('user', $hiddenModules) || !in_array('roles_permission', $hiddenModules))
+        @if((!in_array('setting', $hiddenModules) || !in_array('branch', $hiddenModules) || !in_array('user', $hiddenModules) || !in_array('roles_permission', $hiddenModules)) && (main_menu_permission('setting') || main_menu_permission('branch') || main_menu_permission('user') || main_menu_permission('roles-permission') || main_menu_permission('activity-log') || check_permission('status.download.backup') || $isSuperAdmin))
         <div class="has-submenu {{ $isConfigActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isConfigActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -1041,10 +1150,10 @@
                 @if (main_menu_permission('roles-permission') && !in_array('roles_permission', $hiddenModules))
                     <a href="{{ route('roles-permission.index') }}" class="{{ $currentRoute === 'roles-permission.index' ? 'active-sub' : '' }}"><i class="feather icon-shield"></i> <span>{{ __('Role & Permissions') }}</span></a>
                 @endif
-                @if (auth()->check() && auth()->user()->role && in_array(auth()->user()->role->slug, ['superadmin', 'super-admin']))
+                @if ($isSuperAdmin)
                     <a href="{{ route('super-admin.settings') }}" class="{{ $currentRoute === 'super-admin.settings' ? 'active-sub' : '' }}"><i class="feather icon-sliders"></i> <span>{{ __('Master System Control') }}</span></a>
                 @endif
-                @if(!in_array('activity_log', $hiddenModules))
+                @if(!in_array('activity_log', $hiddenModules) && (check_permission('activity-log.index') || $isSuperAdmin))
                     <a href="{{ route('activity-log.index') }}" class="{{ $currentRoute === 'activity-log.index' ? 'active-sub' : '' }}"><i class="feather icon-list"></i> <span>{{ __('Audit & Activity Logs') }}</span></a>
                 @endif
                 @if (check_permission('status.download.backup') && !in_array('database_backup', $hiddenModules))
@@ -1055,7 +1164,7 @@
         @endif
 
         {{-- 13. REPORT / ANALYTICS --}}
-        @if(!in_array('report', $hiddenModules))
+        @if(!in_array('report', $hiddenModules) && main_menu_permission('report'))
         <div class="has-submenu {{ $isReportActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isReportActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -1073,7 +1182,9 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
+                @if(check_permission('report.summary') || check_permission('report.daily') || $isSuperAdmin)
                 <a href="{{ route('report.summary') }}" class="{{ Route::is('report.summary') ? 'active-sub' : '' }}"><i class="feather icon-file-text"></i> <span>{{ __('Sales & Profit Summary') }}</span></a>
+                @endif
                 @if (check_permission('report.daily.stock'))
                     <a href="{{ route('report.daily.stock') }}" class="{{ Route::is('report.daily.stock') ? 'active-sub' : '' }}"><i class="feather icon-calendar"></i> <span>{{ __('Daily Stock') }}</span></a>
                 @endif
@@ -1118,7 +1229,7 @@
         @endif
 
         {{-- SAAS PLATFORM HUB (STRICTLY SUPERADMIN ONLY) --}}
-        @if(auth()->check() && (auth()->user()->isSuperAdmin() || (auth()->user()->role && in_array(strtolower(trim(auth()->user()->role->slug)), ['superadmin', 'super-admin', 'super_admin']))))
+        @if($isSuperAdmin)
         <div class="has-submenu {{ $isSaasActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isSaasActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">

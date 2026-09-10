@@ -56,9 +56,12 @@ function get_route_list()
     $routes = Route::getRoutes();
     $routeList = [];
     foreach ($routes as $route) {
-        $routeName = explode('.', $route->getName());
-        if (isset($routeName[1])) {
-            $routeList[$routeName[0]][] = $routeName[1];
+        $name = $route->getName();
+        if (!empty($name)) {
+            $routeName = explode('.', $name);
+            if (isset($routeName[1])) {
+                $routeList[$routeName[0]][] = $routeName[1];
+            }
         }
     }
     //remove duplicate routes
@@ -114,16 +117,12 @@ function check_permission($routeName)
         }
     }
 
-    // Only Super Admin has unconditional bypass
+    // 1. Only Super Admin has unconditional bypass across all modules/models
     if ($user->isSuperAdmin()) {
         return true;
     }
 
-    if (!$user->role) {
-        return false;
-    }
-
-    $parts = is_array($routeName) ? $routeName : explode('.', $routeName);
+    $parts = is_array($routeName) ? $routeName : explode('.', (string)$routeName);
     if (!isset($parts[1])) return true;
 
     $module = $parts[0];
@@ -137,7 +136,7 @@ function check_permission($routeName)
         'expense-category', 'user-role', 'branch', 'switch',
         'customer_quick_history', 'product-search', 'search-product-id',
         'sc-product-search', 'sc-search-product-id', 'sc-pos-product-id',
-        'posProducts', 'barcode', 'financial', 'global'
+        'posProducts', 'barcode', 'global'
     ];
 
     if (in_array($module, $publicModules)) {
@@ -147,12 +146,9 @@ function check_permission($routeName)
         return true;
     }
 
-    $authUserPermissions = $user->role->permission;
-    if (is_string($authUserPermissions)) {
-        $authUserPermissions = json_decode($authUserPermissions, true);
-    }
-
-    if (!is_array($authUserPermissions)) {
+    // Get effective permissions (custom_permissions prioritized over role)
+    $authUserPermissions = $user->getEffectivePermissions();
+    if (!is_array($authUserPermissions) || empty($authUserPermissions)) {
         return false;
     }
 
@@ -196,13 +192,9 @@ function main_menu_permission($menuName)
         return true;
     }
 
-    if (!$user->role) {
+    $authUserPermissions = $user->getEffectivePermissions();
+    if (!is_array($authUserPermissions) || empty($authUserPermissions)) {
         return false;
-    }
-
-    $authUserPermissions = $user->role->permission;
-    if (is_string($authUserPermissions)) {
-        $authUserPermissions = json_decode($authUserPermissions, true);
     }
 
     if (isset($authUserPermissions[$menuName]) && is_array($authUserPermissions[$menuName])) {

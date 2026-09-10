@@ -59,6 +59,16 @@ class SaasTenant extends Model
             ->latestOfMany();
     }
 
+    public function users()
+    {
+        return $this->hasMany(User::class, 'tenant_id');
+    }
+
+    public function ownerUser()
+    {
+        return $this->users()->orderBy('id', 'asc')->first();
+    }
+
     public function isTrialing()
     {
         return $this->status === 'trial' && $this->trial_ends_at && $this->trial_ends_at->isFuture();

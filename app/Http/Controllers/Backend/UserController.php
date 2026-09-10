@@ -163,4 +163,80 @@ class UserController extends Controller
         session()->flash('success', __('User deleted successfully'));
         return back();
     }
+
+    public function permissions($id)
+    {
+        $authUser = auth()->user();
+        $user = User::with(['role', 'tenant'])->findOrFail($id);
+        if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
+            abort(403);
+        }
+
+        if ($user->isSuperAdmin()) {
+            session()->flash('info', __('SuperAdmin accounts have unconditional access to all modules and do not require permission restrictions.'));
+            return redirect()->route('user.index');
+        }
+
+        $routeList = get_route_list();
+        $hasCustom = $user->hasCustomPermissions();
+        $savedPerms = $user->getEffectivePermissions();
+
+        foreach ($routeList as $key => $value) {
+            foreach ($value as $k => $v) {
+                if (isset($savedPerms[$key]) && array_key_exists($k, $savedPerms[$key])) {
+                    $routeList[$key][$k] = (bool) $savedPerms[$key][$k];
+                } else {
+                    $routeList[$key][$k] = false;
+                }
+            }
+        }
+
+        $roles = Role::where('id', '!=', 2)->get();
+        return view('backend.pages.user.permissions', compact('user', 'routeList', 'hasCustom', 'roles'));
+    }
+
+    public function updatePermissions(Request $request, $id)
+    {
+        $authUser = auth()->user();
+        $user = User::findOrFail($id);
+        if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
+            abort(403);
+        }
+
+        $routeList = get_route_list();
+        $list = $request->permission ?? [];
+
+        foreach ($routeList as $key => $value) {
+            foreach ($value as $k => $route) {
+                if (isset($list[$key]) && is_array($list[$key]) && in_array($k, $list[$key])) {
+                    $routeList[$key][$k] = true;
+                } else {
+                    $routeList[$key][$k] = false;
+                }
+            }
+        }
+
+        $user->custom_permissions = $routeList;
+        $user->save();
+
+        logActivity('Update User Permissions', "Custom permissions configured for user '{$user->name}' ({$user->email})", $user);
+        session()->flash('success', __("Custom permissions for {$user->name} updated successfully!"));
+        return redirect()->back();
+    }
+
+    public function resetPermissions($id)
+    {
+        $authUser = auth()->user();
+        $user = User::findOrFail($id);
+        if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
+            abort(403);
+        }
+
+        $user->custom_permissions = null;
+        $user->save();
+
+        logActivity('Reset User Permissions', "Custom permissions reset for user '{$user->name}', reverted to role defaults", $user);
+        session()->flash('success', __("Permissions for {$user->name} have been reset to default role ({$user->role?->name})!"));
+        return redirect()->back();
+    }
 }

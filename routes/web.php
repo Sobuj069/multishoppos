@@ -559,6 +559,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::delete('/clear', [ActivityLogController::class, 'destroyAll'])->name('clear');
     });
 
+    // --------------------> User Custom Permissions <--------------------
+    Route::get('/user/{id}/permissions', [UserController::class, 'permissions'])->name('user.permissions');
+    Route::put('/user/{id}/permissions', [UserController::class, 'updatePermissions'])->name('user.permissions.update');
+    Route::post('/user/{id}/permissions/reset', [UserController::class, 'resetPermissions'])->name('user.permissions.reset');
+
     // --------------------> users <--------------------
     Route::resource('user', UserController::class);
 

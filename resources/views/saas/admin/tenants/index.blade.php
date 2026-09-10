@@ -86,6 +86,14 @@
                             {{ $tenant->status === 'trial' ? ($tenant->trial_ends_at?->format('d M Y') ?? 'N/A') : ($tenant->subscription_ends_at?->format('d M Y') ?? 'N/A') }}
                         </td>
                         <td class="text-right">
+                            @php
+                                $tenantUser = $tenant->ownerUser();
+                            @endphp
+                            @if($tenantUser)
+                                <a href="{{ route('user.permissions', $tenantUser->id) }}" class="btn btn-sm btn-warning text-dark font-weight-bold" title="{{ __('Manage User Permissions for ' . $tenant->company_name) }}">
+                                    <i class="fas fa-user-shield mr-1"></i> {{ __('Permissions') }}
+                                </a>
+                            @endif
                             <a href="{{ route('saas.tenants.impersonate', $tenant->id) }}" class="btn btn-sm btn-primary" title="{{ __('Login into Store Dashboard') }}">
                                 <i class="fas fa-right-to-bracket mr-1"></i> {{ __('Login') }}
                             </a>
@@ -95,7 +103,7 @@
                                     <i class="fas {{ $tenant->status === 'active' ? 'fa-pause' : 'fa-play' }}"></i>
                                 </button>
                             </form>
-                            <a href="{{ route('saas.tenants.edit', $tenant->id) }}" class="btn btn-sm btn-outline-secondary">
+                            <a href="{{ route('saas.tenants.edit', $tenant->id) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('Edit Store Details') }}">
                                 <i class="fas fa-edit"></i>
                             </a>
                         </td>

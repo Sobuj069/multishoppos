@@ -25,6 +25,7 @@ class User extends Authenticatable
         'password',
         'branch_id',
         'role_id',
+        'custom_permissions',
         'phone',
         'address',
         'status',
@@ -39,6 +40,7 @@ class User extends Authenticatable
     ];
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'custom_permissions' => 'array',
     ];
 
 
@@ -68,6 +70,33 @@ class User extends Authenticatable
     public function isAdminOrSuperAdmin()
     {
         return $this->isSuperAdmin() || $this->isAdmin();
+    }
+
+    /**
+     * Check if user has direct custom permissions assigned.
+     */
+    public function hasCustomPermissions(): bool
+    {
+        $perms = $this->custom_permissions;
+        return !empty($perms) && is_array($perms);
+    }
+
+    /**
+     * Get effective permission matrix for this user.
+     * Prioritizes custom_permissions over role permissions.
+     */
+    public function getEffectivePermissions(): array
+    {
+        if ($this->hasCustomPermissions()) {
+            return $this->custom_permissions;
+        }
+
+        if ($this->role && $this->role->permission) {
+            $perms = $this->role->permission;
+            return is_string($perms) ? (json_decode($perms, true) ?: []) : (array)$perms;
+        }
+
+        return [];
     }
 
     public function getBranchIdAttribute($value)
