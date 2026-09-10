@@ -13,6 +13,11 @@ use Illuminate\Support\Str;
 
 class SaasTenantController extends Controller
 {
+    public function __construct()
+    {
+        TenantManager::ensureTablesExist();
+    }
+
     public function index(Request $request)
     {
         $query = SaasTenant::with(['plan', 'activeSubscription'])->latest();

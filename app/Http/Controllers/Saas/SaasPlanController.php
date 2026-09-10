@@ -4,11 +4,17 @@ namespace App\Http\Controllers\Saas;
 
 use App\Http\Controllers\Controller;
 use App\Models\SaasPlan;
+use App\Services\TenantManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class SaasPlanController extends Controller
 {
+    public function __construct()
+    {
+        TenantManager::ensureTablesExist();
+    }
+
     public function index()
     {
         $plans = SaasPlan::withCount('tenants')->orderBy('sort_order')->get();

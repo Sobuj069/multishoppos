@@ -8,10 +8,29 @@ use App\Models\Product;
 use App\Models\Invoice;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Artisan;
 
 class TenantManager
 {
     protected static ?SaasTenant $currentTenant = null;
+
+    /**
+     * Automatically ensure SaaS database tables and seeders exist
+     */
+    public static function ensureTablesExist(): void
+    {
+        try {
+            if (!Schema::hasTable('saas_tenants')) {
+                Artisan::call('migrate', ['--force' => true]);
+                if (Schema::hasTable('saas_plans') && \App\Models\SaasPlan::count() === 0) {
+                    Artisan::call('db:seed', ['--class' => 'SaasPlatformSeeder', '--force' => true]);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Silently handle
+        }
+    }
 
     /**
      * Resolve the active tenant from request (Subdomain, Custom Domain, Session, or Default)
@@ -19,6 +38,7 @@ class TenantManager
     public function resolveTenant(Request $request): ?SaasTenant
     {
         try {
+            static::ensureTablesExist();
             // 1. Check Session (Impersonation or Manual switch)
             if (session()->has('saas_active_tenant_id')) {
                 $tenant = SaasTenant::find(session('saas_active_tenant_id'));

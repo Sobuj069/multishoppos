@@ -6,11 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Models\SaasPayment;
 use App\Models\SaasSubscription;
 use App\Models\SaasTenant;
+use App\Services\TenantManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class SaasBillingController extends Controller
 {
+    public function __construct()
+    {
+        TenantManager::ensureTablesExist();
+    }
+
     public function index(Request $request)
     {
         $query = SaasPayment::with(['tenant', 'subscription.plan'])->latest();

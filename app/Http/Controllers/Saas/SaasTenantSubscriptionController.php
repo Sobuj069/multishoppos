@@ -16,6 +16,11 @@ use Illuminate\Support\Str;
 
 class SaasTenantSubscriptionController extends Controller
 {
+    public function __construct()
+    {
+        TenantManager::ensureTablesExist();
+    }
+
     public function index()
     {
         $tenant = TenantManager::getTenant();
