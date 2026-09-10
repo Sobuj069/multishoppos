@@ -346,26 +346,43 @@
 
                         {{-- Dynamic Instructions --}}
                         <div class="p-3">
-                            <div class="alert alert-warning mb-0 border-0 d-flex align-items-center justify-content-between flex-wrap" style="background: #fffbeb; border-radius: 8px; gap: 10px;">
-                                <div>
-                                    <div class="font-weight-bold text-dark mb-1">
-                                        <i class="fas fa-hand-holding-dollar text-warning mr-1"></i>
-                                        <span id="instructionMethodName">bKash</span> পেমেন্ট নির্দেশিকা:
+                            <div class="alert mb-0 border shadow-sm" style="background: #fffdf2; border-color: #fde68a !important; border-radius: 8px;">
+                                <div class="d-flex align-items-center justify-content-between flex-wrap pb-2 mb-2 border-bottom" style="border-color: #fef3c7 !important; gap: 8px;">
+                                    <div class="font-weight-bold text-dark d-flex align-items-center" style="font-size: 14px;">
+                                        <span class="badge badge-warning text-dark p-1 mr-2" style="font-size: 11px;">
+                                            <i class="fas fa-hand-holding-dollar mr-1"></i> পেমেন্ট নির্দেশিকা
+                                        </span>
+                                        <span><span id="instructionMethodName">bKash</span> পেমেন্ট ও লেনদেন করার নিয়ম:</span>
                                     </div>
-                                    <div class="small text-dark" style="line-height: 1.6;">
-                                        ১. আপনার অ্যাপ থেকে এই নম্বরে <span class="badge badge-warning text-dark font-weight-bold">Send Money</span> করুন:
-                                        <b class="text-dark ml-1 font-monospace" style="font-size: 15px;" id="receivingNumberText">01721551970</b> 
-                                        (<span id="receivingAccountType">Personal</span>)
-                                        <br>
-                                        ২. টাকার পরিমাণ দিন: <b class="text-success" id="instructionAmountText">৳ 999</b> (স্বয়ংক্রিয় নির্ধারিত)
-                                        <br>
-                                        ৩. টাকা পাঠানো সম্পন্ন হলে নিচের বক্সে <b>প্রেরক নম্বর</b> ও <b>TrxID</b> লিখে নিশ্চিত করুন।
+                                    <div class="d-flex align-items-center" style="gap: 6px;">
+                                        <a href="tel:01721551970" id="callNumberBtn" class="btn btn-sm btn-success font-weight-bold shadow-sm px-2 py-1" style="font-size: 12px;" title="কল দিয়ে নিশ্চিত হোন">
+                                            <i class="fas fa-phone-alt mr-1"></i> কল করুন
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-dark font-weight-bold shadow-sm px-2 py-1" style="font-size: 12px;" onclick="copyReceivingNumber()">
+                                            <i class="far fa-copy mr-1"></i> <span id="copyBtnText">Copy</span>
+                                        </button>
                                     </div>
                                 </div>
-                                <div>
-                                    <button type="button" class="btn btn-sm btn-outline-dark font-weight-bold shadow-sm" onclick="copyReceivingNumber()">
-                                        <i class="far fa-copy mr-1"></i> <span id="copyBtnText">Copy Number</span>
-                                    </button>
+
+                                <div class="small text-dark" style="line-height: 1.8;">
+                                    <div class="d-flex align-items-start mb-2" style="background: #fef2f2; padding: 6px 10px; border-radius: 6px; border: 1px dashed #fca5a5;">
+                                        <i class="fas fa-phone-volume text-danger mt-1 mr-2" style="font-size: 15px;"></i>
+                                        <div>
+                                            <b class="text-danger">১. কল দিয়ে নম্বর নিশ্চিত হোন:</b> টাকা বা লেনদেন পাঠানোর পূর্বে অবশ্যই <b class="text-dark font-monospace mx-1 px-1 bg-white border rounded" style="font-size: 14px;" id="receivingNumberText">01721551970</b> (<span id="receivingAccountType">Personal / Send Money</span>) নম্বরে <u>কল দিয়ে নম্বরটি কনফার্ম (Confirm)</u> হয়ে নিন।
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-start mb-1">
+                                        <i class="fas fa-arrow-circle-right text-primary mt-1 mr-2"></i>
+                                        <div>
+                                            <b>২. লেনদেন ও টাকা পাঠান (Send Money):</b> কল করে নম্বর নিশ্চিত হওয়ার পর আপনার <span id="instructionMethodNameText">bKash</span> অ্যাপ থেকে নির্ধারিত পরিমাণ <b class="text-success font-weight-bold" style="font-size: 14px;" id="instructionAmountText">৳ 999</b> Send Money করুন।
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-start">
+                                        <i class="fas fa-check-circle text-success mt-1 mr-2"></i>
+                                        <div>
+                                            <b>৩. পেমেন্ট তথ্য দিয়ে নিশ্চিত করুন:</b> টাকা পাঠানো সফল হলে নিচের ফর্মে <b>প্রেরক নম্বর (Sender Number)</b> ও <b>TrxID</b> লিখে কনফার্ম করুন।
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -606,6 +623,14 @@
 
         var instructionMethodName = document.getElementById('instructionMethodName');
         if (instructionMethodName) instructionMethodName.textContent = methodName;
+
+        var instructionMethodNameText = document.getElementById('instructionMethodNameText');
+        if (instructionMethodNameText) instructionMethodNameText.textContent = methodName;
+
+        var callNumberBtn = document.getElementById('callNumberBtn');
+        if (callNumberBtn) {
+            callNumberBtn.href = 'tel:' + number.replace(/[^0-9+]/g, '');
+        }
     }
 
     function copyReceivingNumber() {
