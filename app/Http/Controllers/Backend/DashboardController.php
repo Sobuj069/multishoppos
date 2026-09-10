@@ -177,6 +177,49 @@ class DashboardController extends Controller
             $q->where('status', 2)->orWhereIn('order_status', ['returned']);
         })->count();
 
+        // Last 7 Days Daily Sales Velocity Trend
+        $last7DaysLabels = [];
+        $last7DaysSales = [];
+        $last7DaysOrders = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $cDate = Carbon::today()->subDays($i);
+            $dayStr = $cDate->toDateString();
+            $last7DaysLabels[] = $cDate->format('D (d M)');
+
+            $dSaleQ = InvoiceItem::query()->where('date', $dayStr);
+            $dInvQ = Invoice::query()->where('date', $dayStr);
+            if ($branchIdForStock) {
+                $dSaleQ->where('branch_id', $branchIdForStock);
+                $dInvQ->where('branch_id', $branchIdForStock);
+            }
+            $last7DaysSales[] = (float) InvoiceItem::getFakeSum($dSaleQ, 'inv_subtotal');
+            $last7DaysOrders[] = (int) $dInvQ->count();
+        }
+        $data['last7_days_labels'] = $last7DaysLabels;
+        $data['last7_days_sales'] = $last7DaysSales;
+        $data['last7_days_orders'] = $last7DaysOrders;
+
+        // Stock Health Status Counts
+        $outCount = 0;
+        $lowCount = 0;
+        $adequateCount = 0;
+        foreach ($stockProducts as $p) {
+            $qtyVal = product_fake_stock_val($p, $branchIdForStock);
+            $alertVal = !empty($p->alert_quantity) ? (float)$p->alert_quantity : 5;
+            if ($qtyVal <= 0) {
+                $outCount++;
+            } elseif ($qtyVal <= $alertVal) {
+                $lowCount++;
+            } else {
+                $adequateCount++;
+            }
+        }
+        $data['stock_health'] = [
+            'adequate' => $adequateCount,
+            'low' => $lowCount,
+            'out' => $outCount,
+        ];
+
         // Monthly Statistics for Analytics Chart
         $currentYear = date('Y');
         $monthlySales = [];

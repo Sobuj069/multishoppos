@@ -82,6 +82,37 @@
     $sourcesData = $data['sources'] ?? ['web' => 0, 'pos' => 0];
     $monthlySalesData = $monthly_sales ?? array_fill(0, 12, 0);
     $monthlyPurchasesData = $monthly_purchases ?? array_fill(0, 12, 0);
+
+    $last7DaysLabelsData = $last7_days_labels ?? ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7'];
+    $last7DaysSalesData = $last7_days_sales ?? [0, 0, 0, 0, 0, 0, 0];
+    $last7DaysOrdersData = $last7_days_orders ?? [0, 0, 0, 0, 0, 0, 0];
+    $stockHealthData = $stock_health ?? ['adequate' => 0, 'low' => 0, 'out' => 0];
+
+    $topCustLabels = [];
+    $topCustSpends = [];
+    if (!empty($top_customers)) {
+        foreach ($top_customers as $tc) {
+            $topCustLabels[] = $tc->customer->name ?? ('Customer #'.$tc->customer_id);
+            $topCustSpends[] = (float)($tc->total_spent ?? 0);
+        }
+    }
+    if (empty($topCustLabels)) {
+        $topCustLabels = ['No Data'];
+        $topCustSpends = [0];
+    }
+
+    $topCatLabels = [];
+    $topCatCounts = [];
+    if (!empty($top_categories)) {
+        foreach ($top_categories as $cat) {
+            $topCatLabels[] = $cat->name ?? 'Category';
+            $topCatCounts[] = (int)($cat->products_count ?? 0);
+        }
+    }
+    if (empty($topCatLabels)) {
+        $topCatLabels = ['General'];
+        $topCatCounts = [0];
+    }
 @endphp
 
 @push('css')
@@ -394,16 +425,172 @@
     .dash-pill-amber { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
     .dash-pill-rose { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
-    /* Quick Action Tiles */
-    .dash-quick-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem 0.5rem; border-radius: 10px; border: 1px solid var(--cc-border); text-decoration: none !important; font-size: 0.76rem; font-weight: 700; transition: all 0.2s ease; text-align: center; height: 100%; }
+    /* Quick Action Tiles & Interactive Analytics Graph Drawer */
+    .dash-quick-tile { 
+        position: relative; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        justify-content: center; 
+        padding: 0.95rem 0.5rem; 
+        border-radius: 10px; 
+        border: 1.5px solid var(--cc-border); 
+        text-decoration: none !important; 
+        font-size: 0.76rem; 
+        font-weight: 700; 
+        transition: all 0.2s ease; 
+        text-align: center; 
+        height: 100%; 
+        width: 100%;
+        background: var(--cc-bg-card);
+        cursor: pointer;
+        outline: none !important;
+    }
     .dash-quick-tile.orange { background: #fff7ed; border-color: #fed7aa; color: #872c00; }
-    .dash-quick-tile.orange:hover { background: #872c00; color: #ffffff !important; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(135, 44, 0, 0.25); }
+    .dash-quick-tile.orange:hover, .dash-quick-tile.orange.active { background: #872c00; border-color: #872c00; color: #ffffff !important; transform: translateY(-2px); box-shadow: 0 4px 14px rgba(135, 44, 0, 0.25); }
+    
     .dash-quick-tile.green { background: #ecfdf5; border-color: #a7f3d0; color: #059669; }
-    .dash-quick-tile.green:hover { background: #059669; color: #ffffff !important; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); }
+    .dash-quick-tile.green:hover, .dash-quick-tile.green.active { background: #059669; border-color: #059669; color: #ffffff !important; transform: translateY(-2px); box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25); }
+    
     .dash-quick-tile.slate { background: #f8fafc; border-color: #e2e8f0; color: #334155; }
-    .dash-quick-tile.slate:hover { background: #1e293b; color: #ffffff !important; transform: translateY(-2px); }
+    .dash-quick-tile.slate:hover, .dash-quick-tile.slate.active { background: #1e293b; border-color: #1e293b; color: #ffffff !important; transform: translateY(-2px); box-shadow: 0 4px 14px rgba(30, 41, 59, 0.25); }
+    
     .dash-quick-tile.red { background: #fef2f2; border-color: #fecaca; color: #ef4444; }
-    .dash-quick-tile.red:hover { background: #ef4444; color: #ffffff !important; transform: translateY(-2px); }
+    .dash-quick-tile.red:hover, .dash-quick-tile.red.active { background: #ef4444; border-color: #ef4444; color: #ffffff !important; transform: translateY(-2px); }
+
+    /* Active Arrow Indicator on Launcher */
+    .dash-quick-tile .launcher-active-arrow {
+        display: none;
+        position: absolute;
+        bottom: -9px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0; 
+        height: 0; 
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 8px solid currentColor;
+        z-index: 5;
+    }
+    .dash-quick-tile.active .launcher-active-arrow {
+        display: block;
+    }
+    .dash-quick-tile.orange.active .launcher-active-arrow { border-top-color: #872c00; }
+    .dash-quick-tile.green.active .launcher-active-arrow { border-top-color: #059669; }
+    .dash-quick-tile.slate.active .launcher-active-arrow { border-top-color: #1e293b; }
+
+    /* Launcher Analytics Drawer */
+    .launcher-analytics-drawer {
+        margin-top: 14px;
+        background: var(--cc-bg-card);
+        border: 1px solid var(--cc-border);
+        border-radius: 12px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+        transition: all 0.3s ease;
+    }
+    .dark-theme .launcher-analytics-drawer {
+        background: #140e0b;
+        border-color: #2e2118;
+    }
+    .launcher-pane {
+        display: none;
+        animation: fadeInTab 0.25s ease-in-out;
+    }
+    .launcher-pane.active {
+        display: block;
+    }
+    .launcher-pane-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--cc-border);
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .launcher-pane-title {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--cc-text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .launcher-chart-wrapper {
+        position: relative;
+        height: 240px;
+        width: 100%;
+    }
+    .launcher-kpi-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        height: 100%;
+    }
+    .launcher-kpi-item {
+        background: var(--cc-subnav-bg);
+        border: 1px solid var(--cc-border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .dark-theme .launcher-kpi-item {
+        background: #1e1611;
+        border-color: #2e2118;
+    }
+    .launcher-kpi-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--cc-text-muted);
+        margin-bottom: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    .launcher-kpi-val {
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: var(--cc-text-dark);
+        line-height: 1.2;
+    }
+    .launcher-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        padding: 6px 14px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+    }
+    .launcher-action-btn.btn-orange {
+        background: #872c00;
+        color: #ffffff !important;
+    }
+    .launcher-action-btn.btn-orange:hover {
+        background: #9e3602;
+        box-shadow: 0 4px 10px rgba(135,44,0,0.3);
+    }
+    .launcher-action-btn.btn-slate {
+        background: #1e293b;
+        color: #ffffff !important;
+    }
+    .launcher-action-btn.btn-slate:hover {
+        background: #334155;
+        box-shadow: 0 4px 10px rgba(30,41,59,0.3);
+    }
+    .launcher-action-btn.btn-green {
+        background: #059669;
+        color: #ffffff !important;
+    }
+    .launcher-action-btn.btn-green:hover {
+        background: #047857;
+        box-shadow: 0 4px 10px rgba(5,150,105,0.3);
+    }
 
     /* EcomDrive Specific Feature Cards (Courier, Funnel, Retention) */
     .ecom-stat-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 8px; background: var(--cc-subnav-bg); margin-bottom: 6px; }
@@ -888,12 +1075,12 @@
                             <span class="kpi-hero-top-label">{{ __('Total Gross Sales') }}</span>
                             <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('All Time') }}</span>
                         </div>
-                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($total_sale ?? $total_invoice, 0) }}</div>
+                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</div>
                     </div>
                     <div class="kpi-hero-bottom">
                         <div>
                             <div class="kpi-hero-bottom-label">{{ __('Today Sale') }}</div>
-                            <div class="kpi-hero-bottom-val">{{ $currency }} {{ number_format($data['sale'], 0) }}</div>
+                            <div class="kpi-hero-bottom-val">{{ $currency }} {{ number_format($data['sale'] ?? 0, 0) }}</div>
                         </div>
                         <a href="{{ route('invoice.index') }}" class="kpi-hero-link-btn" title="{{ __('View Sales') }}">
                             <i class="fas fa-arrow-right"></i>
@@ -910,12 +1097,12 @@
                             <span class="kpi-hero-top-label">{{ __('Total Purchase') }}</span>
                             <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('Procurement') }}</span>
                         </div>
-                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($total_pur_amount, 0) }}</div>
+                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</div>
                     </div>
                     <div class="kpi-hero-bottom">
                         <div>
                             <div class="kpi-hero-bottom-label">{{ __('Today Purchase') }}</div>
-                            <div class="kpi-hero-bottom-val">{{ $currency }} {{ number_format($data['purchase'], 0) }}</div>
+                            <div class="kpi-hero-bottom-val">{{ $currency }} {{ number_format($data['purchase'] ?? 0, 0) }}</div>
                         </div>
                         <a href="{{ route('purchase.index') }}" class="kpi-hero-link-btn" title="{{ __('View Purchases') }}">
                             <i class="fas fa-arrow-right"></i>
@@ -932,12 +1119,12 @@
                             <span class="kpi-hero-top-label">{{ __('Total Expense') }}</span>
                             <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('Bills') }}</span>
                         </div>
-                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($data['expense'], 0) }}</div>
+                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($data['expense'] ?? 0, 0) }}</div>
                     </div>
                     <div class="kpi-hero-bottom">
                         <div>
                             <div class="kpi-hero-bottom-label">{{ __('Today Profit') }}</div>
-                            <div class="kpi-hero-bottom-val text-success">{{ $currency }} {{ number_format($data['profit'], 0) }}</div>
+                            <div class="kpi-hero-bottom-val text-success">{{ $currency }} {{ number_format($data['profit'] ?? 0, 0) }}</div>
                         </div>
                         <a href="{{ route('report.profit-loss') }}" class="kpi-hero-link-btn" title="{{ __('Profit Report') }}">
                             <i class="fas fa-arrow-right"></i>
@@ -954,12 +1141,12 @@
                             <span class="kpi-hero-top-label">{{ __('Stock Valuation') }}</span>
                             <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('Asset') }}</span>
                         </div>
-                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($totalPrice, 0) }}</div>
+                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($stockCostVal, 0) }}</div>
                     </div>
                     <div class="kpi-hero-bottom">
                         <div>
                             <div class="kpi-hero-bottom-label">{{ __('Sales Due') }}</div>
-                            <div class="kpi-hero-bottom-val text-danger">{{ $currency }} {{ number_format($total_sale_due, 0) }}</div>
+                            <div class="kpi-hero-bottom-val text-danger">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</div>
                         </div>
                         <a href="{{ route('report.stock') }}" class="kpi-hero-link-btn" title="{{ __('Stock Report') }}">
                             <i class="fas fa-arrow-right"></i>
@@ -1267,51 +1454,320 @@
             </div>
         </div>
 
-        {{-- 11. QUICK ACTION TILES --}}
+        {{-- 11. QUICK OPERATION LAUNCHERS WITH INTERACTIVE LIVE ANALYTICS DRAWER --}}
         <div class="modern-card mb-0">
             <div class="modern-card-header py-2.5">
-                <span class="modern-card-title" style="font-size: 0.85rem;">
-                    <i class="fas fa-bolt" style="color: #872c00;"></i> {{ __('Quick Operation Launchers') }}
-                </span>
+                <div class="d-flex align-items-center justify-content-between w-100 flex-wrap" style="gap: 8px;">
+                    <span class="modern-card-title" style="font-size: 0.85rem;">
+                        <i class="fas fa-bolt" style="color: #872c00;"></i> {{ __('Quick Operation Launchers') }}
+                    </span>
+                    <span class="badge badge-light border text-muted" style="font-size: 0.68rem; font-weight: 700;">
+                        <i class="fas fa-arrow-pointer mr-1 text-warning"></i> {{ __('Click any launcher to preview live analytics') }}
+                    </span>
+                </div>
             </div>
             <div class="modern-card-body p-3">
+                {{-- 6 Interactive Launcher Buttons --}}
                 <div class="row" style="gap: 10px 0;">
                     <div class="col-6 col-sm-4 col-md-2">
-                        <a href="{{ route('invoice.create') }}" class="dash-quick-tile orange">
+                        <button type="button" class="dash-quick-tile orange active" onclick="selectLauncherAnalytics('pos', this)">
                             <i class="fas fa-cash-register fa-2x mb-1.5"></i>
                             <span>{{ __('POS Billing') }}</span>
-                        </a>
+                            <div class="launcher-active-arrow"></div>
+                        </button>
                     </div>
                     <div class="col-6 col-sm-4 col-md-2">
-                        <a href="{{ route('purchase.create') }}" class="dash-quick-tile slate">
+                        <button type="button" class="dash-quick-tile slate" onclick="selectLauncherAnalytics('purchase', this)">
                             <i class="fas fa-truck-ramp-box fa-2x mb-1.5"></i>
                             <span>{{ __('New Purchase') }}</span>
-                        </a>
+                            <div class="launcher-active-arrow"></div>
+                        </button>
                     </div>
                     <div class="col-6 col-sm-4 col-md-2">
-                        <a href="{{ route('customer.index') }}" class="dash-quick-tile green">
-                            <i class="fas fa-user-plus fa-2x mb-1.5"></i>
+                        <button type="button" class="dash-quick-tile green" onclick="selectLauncherAnalytics('customers', this)">
+                            <i class="fas fa-users fa-2x mb-1.5"></i>
                             <span>{{ __('Customers') }}</span>
-                        </a>
+                            <div class="launcher-active-arrow"></div>
+                        </button>
                     </div>
                     <div class="col-6 col-sm-4 col-md-2">
-                        <a href="{{ route('product.index') }}" class="dash-quick-tile orange">
-                            <i class="fas fa-box fa-2x mb-1.5"></i>
+                        <button type="button" class="dash-quick-tile orange" onclick="selectLauncherAnalytics('inventory', this)">
+                            <i class="fas fa-boxes-stacked fa-2x mb-1.5"></i>
                             <span>{{ __('Inventory') }}</span>
-                        </a>
+                            <div class="launcher-active-arrow"></div>
+                        </button>
                     </div>
                     <div class="col-6 col-sm-4 col-md-2">
-                        <a href="{{ route('report.stock') }}" class="dash-quick-tile slate">
+                        <button type="button" class="dash-quick-tile slate" onclick="selectLauncherAnalytics('stock', this)">
                             <i class="fas fa-file-lines fa-2x mb-1.5"></i>
                             <span>{{ __('Stock Report') }}</span>
-                        </a>
+                            <div class="launcher-active-arrow"></div>
+                        </button>
                     </div>
                     <div class="col-6 col-sm-4 col-md-2">
-                        <a href="{{ route('report.profit-loss') }}" class="dash-quick-tile green">
+                        <button type="button" class="dash-quick-tile green" onclick="selectLauncherAnalytics('profit', this)">
                             <i class="fas fa-chart-pie fa-2x mb-1.5"></i>
                             <span>{{ __('Profit / Loss') }}</span>
-                        </a>
+                            <div class="launcher-active-arrow"></div>
+                        </button>
                     </div>
+                </div>
+
+                {{-- Interactive Analytics Drawer Underneath --}}
+                <div class="launcher-analytics-drawer" id="launcherAnalyticsDrawer">
+                    
+                    {{-- PANE 1: POS Billing --}}
+                    <div class="launcher-pane active" id="pane-launcher-pos">
+                        <div class="launcher-pane-header">
+                            <div>
+                                <span class="launcher-pane-title">
+                                    <i class="fas fa-cash-register" style="color: #872c00;"></i> {{ __('POS Billing & Sales Velocity (7-Day Performance)') }}
+                                </span>
+                                <span class="text-muted" style="font-size: 0.74rem;">{{ __('Daily counter sales velocity and transaction frequency') }}</span>
+                            </div>
+                            <a href="{{ route('invoice.create') }}" class="launcher-action-btn btn-orange">
+                                <i class="fas fa-arrow-up-right-from-square"></i> {{ __('Open POS Terminal') }}
+                            </a>
+                        </div>
+                        <div class="row align-items-center">
+                            <div class="col-lg-8 col-md-7 mb-3 mb-md-0">
+                                <div class="launcher-chart-wrapper">
+                                    <canvas id="chartLauncherPos"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-5">
+                                <div class="launcher-kpi-grid">
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __("Today's Sale") }}</span>
+                                        <span class="launcher-kpi-val text-success">৳ {{ number_format($data['sale'] ?? 0, 2) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Average Order') }}</span>
+                                        <span class="launcher-kpi-val" style="color: #872c00;">৳ {{ number_format($aovVal, 0) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Total Invoices') }}</span>
+                                        <span class="launcher-kpi-val">{{ number_format($invoicesCountVal) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Collected Rate') }}</span>
+                                        <span class="launcher-kpi-val text-success">{{ $salesCollectionRate }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- PANE 2: New Purchase --}}
+                    <div class="launcher-pane" id="pane-launcher-purchase">
+                        <div class="launcher-pane-header">
+                            <div>
+                                <span class="launcher-pane-title">
+                                    <i class="fas fa-truck-ramp-box" style="color: #475569;"></i> {{ __('Procurement & Supplier Purchase Trajectory') }}
+                                </span>
+                                <span class="text-muted" style="font-size: 0.74rem;">{{ __('Monthly restocking expenditure and supplier balance overview') }}</span>
+                            </div>
+                            <a href="{{ route('purchase.create') }}" class="launcher-action-btn btn-slate">
+                                <i class="fas fa-plus"></i> {{ __('New Purchase Order') }}
+                            </a>
+                        </div>
+                        <div class="row align-items-center">
+                            <div class="col-lg-8 col-md-7 mb-3 mb-md-0">
+                                <div class="launcher-chart-wrapper">
+                                    <canvas id="chartLauncherPurchase"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-5">
+                                <div class="launcher-kpi-grid">
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Total Purchases') }}</span>
+                                        <span class="launcher-kpi-val">৳ {{ number_format($totalPurchaseVal, 0) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Supplier Dues') }}</span>
+                                        <span class="launcher-kpi-val text-danger">৳ {{ number_format($totalPurchaseDueVal, 0) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Suppliers Count') }}</span>
+                                        <span class="launcher-kpi-val">{{ $total_suppliers ?? 0 }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Today Purchase') }}</span>
+                                        <span class="launcher-kpi-val">৳ {{ number_format($data['purchase'] ?? 0, 0) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- PANE 3: Customers --}}
+                    <div class="launcher-pane" id="pane-launcher-customers">
+                        <div class="launcher-pane-header">
+                            <div>
+                                <span class="launcher-pane-title">
+                                    <i class="fas fa-users" style="color: #059669;"></i> {{ __('Customer Spending & Account Insights') }}
+                                </span>
+                                <span class="text-muted" style="font-size: 0.74rem;">{{ __('Top contributing customer portfolio and receivables analysis') }}</span>
+                            </div>
+                            <a href="{{ route('customer.index') }}" class="launcher-action-btn btn-green">
+                                <i class="fas fa-users"></i> {{ __('Manage Customers') }}
+                            </a>
+                        </div>
+                        <div class="row align-items-center">
+                            <div class="col-lg-8 col-md-7 mb-3 mb-md-0">
+                                <div class="launcher-chart-wrapper">
+                                    <canvas id="chartLauncherCustomers"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-5">
+                                <div class="launcher-kpi-grid">
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Total Customers') }}</span>
+                                        <span class="launcher-kpi-val">{{ number_format($customersCountVal) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Customer Dues') }}</span>
+                                        <span class="launcher-kpi-val text-danger">৳ {{ number_format($totalSalesDueVal, 0) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Collection Rate') }}</span>
+                                        <span class="launcher-kpi-val text-success">{{ $salesCollectionRate }}%</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Uncollected Due') }}</span>
+                                        <span class="launcher-kpi-val text-warning">{{ $salesDueRate }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- PANE 4: Inventory --}}
+                    <div class="launcher-pane" id="pane-launcher-inventory">
+                        <div class="launcher-pane-header">
+                            <div>
+                                <span class="launcher-pane-title">
+                                    <i class="fas fa-boxes-stacked" style="color: #872c00;"></i> {{ __('Category Inventory & Asset Distribution') }}
+                                </span>
+                                <span class="text-muted" style="font-size: 0.74rem;">{{ __('Stock spread across product categories and total asset evaluation') }}</span>
+                            </div>
+                            <a href="{{ route('product.index') }}" class="launcher-action-btn btn-orange">
+                                <i class="fas fa-boxes-stacked"></i> {{ __('Product Catalog') }}
+                            </a>
+                        </div>
+                        <div class="row align-items-center">
+                            <div class="col-lg-8 col-md-7 mb-3 mb-md-0">
+                                <div class="launcher-chart-wrapper">
+                                    <canvas id="chartLauncherInventory"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-5">
+                                <div class="launcher-kpi-grid">
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Total Products') }}</span>
+                                        <span class="launcher-kpi-val">{{ number_format($productsCountVal) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Stock Cost') }}</span>
+                                        <span class="launcher-kpi-val" style="color: #872c00;">৳ {{ number_format($stockCostVal, 0) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Stock Sale Value') }}</span>
+                                        <span class="launcher-kpi-val text-success">৳ {{ number_format($stockSaleVal, 0) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Potential Margin') }}</span>
+                                        <span class="launcher-kpi-val text-success">+{{ $stockMarkupRate }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- PANE 5: Stock Report --}}
+                    <div class="launcher-pane" id="pane-launcher-stock">
+                        <div class="launcher-pane-header">
+                            <div>
+                                <span class="launcher-pane-title">
+                                    <i class="fas fa-file-lines" style="color: #475569;"></i> {{ __('Stock Health & Shortage Warning Analytics') }}
+                                </span>
+                                <span class="text-muted" style="font-size: 0.74rem;">{{ __('Monitoring low stock thresholds and out-of-stock items') }}</span>
+                            </div>
+                            <a href="{{ route('report.stock') }}" class="launcher-action-btn btn-slate">
+                                <i class="fas fa-file-lines"></i> {{ __('Full Stock Report') }}
+                            </a>
+                        </div>
+                        <div class="row align-items-center">
+                            <div class="col-lg-8 col-md-7 mb-3 mb-md-0">
+                                <div class="launcher-chart-wrapper">
+                                    <canvas id="chartLauncherStock"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-5">
+                                <div class="launcher-kpi-grid">
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Adequate Stock') }}</span>
+                                        <span class="launcher-kpi-val text-success">{{ $stock_health['adequate'] ?? 0 }} {{ __('Items') }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Low Stock Alert') }}</span>
+                                        <span class="launcher-kpi-val text-warning">{{ $stock_health['low'] ?? 0 }} {{ __('Items') }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Out of Stock') }}</span>
+                                        <span class="launcher-kpi-val text-danger">{{ $stock_health['out'] ?? 0 }} {{ __('Items') }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Health Ratio') }}</span>
+                                        <span class="launcher-kpi-val text-success">{{ $productsCountVal > 0 ? round((($stock_health['adequate'] ?? 0) / $productsCountVal) * 100, 1) : 100 }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- PANE 6: Profit / Loss --}}
+                    <div class="launcher-pane" id="pane-launcher-profit">
+                        <div class="launcher-pane-header">
+                            <div>
+                                <span class="launcher-pane-title">
+                                    <i class="fas fa-chart-pie" style="color: #059669;"></i> {{ __('Annual Profit & Revenue Trajectory') }}
+                                </span>
+                                <span class="text-muted" style="font-size: 0.74rem;">{{ __('Comparison of sales turnover against purchases and gross returns') }}</span>
+                            </div>
+                            <a href="{{ route('report.profit-loss') }}" class="launcher-action-btn btn-green">
+                                <i class="fas fa-chart-pie"></i> {{ __('P&L Statement') }}
+                            </a>
+                        </div>
+                        <div class="row align-items-center">
+                            <div class="col-lg-8 col-md-7 mb-3 mb-md-0">
+                                <div class="launcher-chart-wrapper">
+                                    <canvas id="chartLauncherProfit"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-5">
+                                <div class="launcher-kpi-grid">
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Total Revenue') }}</span>
+                                        <span class="launcher-kpi-val" style="color: #872c00;">৳ {{ number_format($totalSalesVal, 0) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Total Profit') }}</span>
+                                        <span class="launcher-kpi-val text-success">৳ {{ number_format($data['profit'] ?? 0, 0) }}</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Profit Margin') }}</span>
+                                        <span class="launcher-kpi-val text-success">+{{ $totalSalesVal > 0 ? round(($data['profit'] / $totalSalesVal) * 100, 1) : 0 }}%</span>
+                                    </div>
+                                    <div class="launcher-kpi-item">
+                                        <span class="launcher-kpi-label">{{ __('Total Expense') }}</span>
+                                        <span class="launcher-kpi-val text-danger">৳ {{ number_format($data['expense'] ?? 0, 0) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -1689,7 +2145,329 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', initCharts);
+    // ==========================================================================
+    // 3.5. LAUNCHER INTERACTIVE ANALYTICS CHARTS (POS, PURCHASE, CUSTOMERS, INVENTORY, STOCK, PROFIT)
+    // ==========================================================================
+    const launcherCharts = {};
+    const last7DaysLabels = {!! json_encode($last7DaysLabelsData) !!};
+    const last7DaysSales = {!! json_encode($last7DaysSalesData) !!};
+    const last7DaysOrders = {!! json_encode($last7DaysOrdersData) !!};
+    const stockHealthStats = {!! json_encode($stockHealthData) !!};
+    const topCustomerLabels = {!! json_encode($topCustLabels) !!};
+    const topCustomerSpends = {!! json_encode($topCustSpends) !!};
+    const topCategoryLabels = {!! json_encode($topCatLabels) !!};
+    const topCategoryCounts = {!! json_encode($topCatCounts) !!};
+
+    function renderLauncherChart(type) {
+        const isDark = document.body.classList.contains('dark-theme');
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+        const textColor = isDark ? '#cbd5e1' : '#64748b';
+
+        if (type === 'pos') {
+            const ctx = document.getElementById('chartLauncherPos')?.getContext('2d');
+            if (ctx && !launcherCharts['pos']) {
+                launcherCharts['pos'] = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: last7DaysLabels,
+                        datasets: [
+                            {
+                                label: 'Daily Sales (৳)',
+                                data: last7DaysSales,
+                                borderColor: '#872c00',
+                                backgroundColor: 'rgba(135, 44, 0, 0.12)',
+                                fill: true,
+                                tension: 0.35,
+                                borderWidth: 2.5,
+                                pointBackgroundColor: '#872c00',
+                                pointRadius: 4,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Invoices Count',
+                                data: last7DaysOrders,
+                                borderColor: '#10b981',
+                                backgroundColor: 'transparent',
+                                fill: false,
+                                borderDash: [4, 4],
+                                tension: 0.35,
+                                borderWidth: 2,
+                                pointBackgroundColor: '#10b981',
+                                pointRadius: 3.5,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(v) { return '৳ ' + v.toLocaleString(); },
+                                    color: textColor,
+                                    font: { size: 10 }
+                                },
+                                grid: { color: gridColor }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                beginAtZero: true,
+                                grid: { drawOnChartArea: false },
+                                ticks: {
+                                    callback: function(v) { return v + ' inv'; },
+                                    color: textColor,
+                                    font: { size: 10 }
+                                }
+                            },
+                            x: {
+                                ticks: { color: textColor, font: { size: 10 } },
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { boxWidth: 12, color: textColor, font: { size: 11, weight: '600' } }
+                            }
+                        }
+                    }
+                });
+            }
+        } else if (type === 'purchase') {
+            const ctx = document.getElementById('chartLauncherPurchase')?.getContext('2d');
+            if (ctx && !launcherCharts['purchase']) {
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                launcherCharts['purchase'] = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: months,
+                        datasets: [{
+                            label: 'Monthly Procurement (৳)',
+                            data: initialMonthlyPurchases,
+                            backgroundColor: '#475569',
+                            hoverBackgroundColor: '#1e293b',
+                            borderRadius: 6,
+                            barPercentage: 0.65
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(v) { return '৳ ' + v.toLocaleString(); },
+                                    color: textColor,
+                                    font: { size: 10 }
+                                },
+                                grid: { color: gridColor }
+                            },
+                            x: {
+                                ticks: { color: textColor, font: { size: 10 } },
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+            }
+        } else if (type === 'customers') {
+            const ctx = document.getElementById('chartLauncherCustomers')?.getContext('2d');
+            if (ctx && !launcherCharts['customers']) {
+                launcherCharts['customers'] = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: topCustomerLabels,
+                        datasets: [{
+                            label: 'Total Spend (৳)',
+                            data: topCustomerSpends,
+                            backgroundColor: ['#059669', '#10b981', '#34d399', '#6ee7b7', '#a7f3d0'],
+                            borderRadius: 6,
+                            barPercentage: 0.6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(v) { return '৳ ' + v.toLocaleString(); },
+                                    color: textColor,
+                                    font: { size: 10 }
+                                },
+                                grid: { color: gridColor }
+                            },
+                            y: {
+                                ticks: { color: textColor, font: { size: 10, weight: '600' } },
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        } else if (type === 'inventory') {
+            const ctx = document.getElementById('chartLauncherInventory')?.getContext('2d');
+            if (ctx && !launcherCharts['inventory']) {
+                launcherCharts['inventory'] = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: topCategoryLabels,
+                        datasets: [{
+                            data: topCategoryCounts,
+                            backgroundColor: ['#872c00', '#ff6b00', '#f59e0b', '#10b981', '#6366f1', '#8b5cf6'],
+                            borderWidth: 2,
+                            borderColor: isDark ? '#18120e' : '#ffffff',
+                            cutout: '60%'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: { color: textColor, font: { size: 11, weight: '600' }, boxWidth: 12 }
+                            }
+                        }
+                    }
+                });
+            }
+        } else if (type === 'stock') {
+            const ctx = document.getElementById('chartLauncherStock')?.getContext('2d');
+            if (ctx && !launcherCharts['stock']) {
+                launcherCharts['stock'] = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Adequate Stock', 'Low Stock Warning', 'Out of Stock'],
+                        datasets: [{
+                            data: [
+                                stockHealthStats.adequate || 0,
+                                stockHealthStats.low || 0,
+                                stockHealthStats.out || 0
+                            ],
+                            backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                            borderWidth: 2,
+                            borderColor: isDark ? '#18120e' : '#ffffff',
+                            cutout: '65%'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: { color: textColor, font: { size: 11, weight: '600' }, boxWidth: 12 }
+                            }
+                        }
+                    }
+                });
+            }
+        } else if (type === 'profit') {
+            const ctx = document.getElementById('chartLauncherProfit')?.getContext('2d');
+            if (ctx && !launcherCharts['profit']) {
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const estimatedMonthlyProfit = initialMonthlySales.map((s, i) => Math.max(0, s - (initialMonthlyPurchases[i] || 0)));
+                launcherCharts['profit'] = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: months,
+                        datasets: [
+                            {
+                                label: 'Sales Revenue',
+                                data: initialMonthlySales,
+                                borderColor: '#872c00',
+                                backgroundColor: 'transparent',
+                                tension: 0.35,
+                                borderWidth: 2,
+                                pointRadius: 3
+                            },
+                            {
+                                label: 'Purchase Cost',
+                                data: initialMonthlyPurchases,
+                                borderColor: '#475569',
+                                backgroundColor: 'transparent',
+                                tension: 0.35,
+                                borderWidth: 2,
+                                pointRadius: 3
+                            },
+                            {
+                                label: 'Gross Margin',
+                                data: estimatedMonthlyProfit,
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                                fill: true,
+                                tension: 0.35,
+                                borderWidth: 2.5,
+                                pointRadius: 4,
+                                pointBackgroundColor: '#10b981'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(v) { return '৳ ' + v.toLocaleString(); },
+                                    color: textColor,
+                                    font: { size: 10 }
+                                },
+                                grid: { color: gridColor }
+                            },
+                            x: {
+                                ticks: { color: textColor, font: { size: 10 } },
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: { color: textColor, font: { size: 11, weight: '600' }, boxWidth: 12 }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    }
+
+    function selectLauncherAnalytics(key, btn) {
+        document.querySelectorAll('.dash-quick-tile').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+
+        document.querySelectorAll('.launcher-pane').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById('pane-launcher-' + key);
+        if (target) {
+            target.classList.add('active');
+            renderLauncherChart(key);
+            if (launcherCharts[key]) {
+                setTimeout(() => launcherCharts[key].resize(), 50);
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initCharts();
+        renderLauncherChart('pos');
+    });
 
     // ==========================================================================
     // 4. BENTO VIEW TOGGLES
