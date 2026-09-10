@@ -85,11 +85,70 @@ class SaasTenant extends Model
 
     public function getSubdomainUrlAttribute()
     {
-        $appHost = parse_url(config('app.url', 'http://localhost'), PHP_URL_HOST) ?? 'localhost';
-        $scheme = parse_url(config('app.url', 'http://localhost'), PHP_URL_SCHEME) ?? 'http';
+        $appHost = parse_url(config('app.url', 'http://localhost'), PHP_URL_HOST) ?? request()->getHost();
+        $scheme = parse_url(config('app.url', 'http://localhost'), PHP_URL_SCHEME) ?? request()->getScheme();
         $port = parse_url(config('app.url', 'http://localhost'), PHP_URL_PORT);
         $portStr = $port ? ':' . $port : '';
 
         return $scheme . '://' . $this->domain_slug . '.' . $appHost . $portStr;
+    }
+
+    /**
+     * Intelligently sanitize domain slug from raw user inputs (URLs, store names, full domains)
+     */
+    public static function sanitizeSlug(?string $input, ?string $fallback = null): string
+    {
+        $input = trim((string)$input);
+        if (empty($input) && !empty($fallback)) {
+            $input = trim((string)$fallback);
+        }
+
+        // 1. Strip protocol (http://, https://, //)
+        $input = preg_replace('#^https?://#i', '', $input);
+        $input = preg_replace('#^//+#i', '', $input);
+
+        // 2. Strip path or port (/pos, :8000, etc.)
+        $input = explode('/', $input)[0];
+        $input = explode(':', $input)[0];
+
+        // 3. If domain format, extract subdomain
+        if (strpos($input, '.') !== false) {
+            $parts = explode('.', $input);
+            if (strtolower($parts[0]) === 'www' && count($parts) > 2) {
+                $input = $parts[1];
+            } else {
+                $input = $parts[0];
+            }
+        }
+
+        // 4. Clean characters: letters, numbers, hyphens
+        $slug = \Illuminate\Support\Str::slug($input);
+
+        // 5. Fallback if empty
+        if (empty($slug) && !empty($fallback)) {
+            $slug = \Illuminate\Support\Str::slug($fallback);
+        }
+
+        if (empty($slug)) {
+            $slug = 'shop-' . strtolower(\Illuminate\Support\Str::random(5));
+        }
+
+        return strtolower($slug);
+    }
+
+    /**
+     * Clean custom domain inputs (strip http://, https://, trailing slashes)
+     */
+    public static function sanitizeCustomDomain(?string $input): ?string
+    {
+        if (empty($input)) {
+            return null;
+        }
+        $input = trim($input);
+        $input = preg_replace('#^https?://#i', '', $input);
+        $input = preg_replace('#^//+#i', '', $input);
+        $input = explode('/', $input)[0];
+        $input = explode(':', $input)[0];
+        return strtolower(trim($input)) ?: null;
     }
 }

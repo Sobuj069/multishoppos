@@ -37,11 +37,24 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label font-weight-bold">{{ __('Subdomain Identifier') }} <span class="text-danger">*</span></label>
-                        <input type="text" name="domain_slug" class="form-control" required value="{{ $tenant->domain_slug }}">
+                        @php
+                            $currentHost = request()->getHost();
+                            $hostParts = explode('.', $currentHost);
+                            $rootDomain = (count($hostParts) > 2 && !filter_var($currentHost, FILTER_VALIDATE_IP) && $currentHost !== 'localhost')
+                                ? implode('.', array_slice($hostParts, -2))
+                                : $currentHost;
+                        @endphp
+                        <div class="input-group">
+                            <input type="text" name="domain_slug" id="domain_slug" class="form-control" required value="{{ $tenant->domain_slug }}">
+                            <div class="input-group-append">
+                                <span class="input-group-text">.{{ $rootDomain }}</span>
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ __('Clean URL:') }} <strong><span id="slug-preview">{{ $tenant->domain_slug }}</span>.{{ $rootDomain }}</strong></small>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label font-weight-bold">{{ __('Custom Domain (Optional)') }}</label>
-                        <input type="text" name="custom_domain" class="form-control" value="{{ $tenant->custom_domain }}">
+                        <input type="text" name="custom_domain" id="custom_domain" class="form-control" value="{{ $tenant->custom_domain }}" placeholder="e.g. pos.apex.com">
                     </div>
                 </div>
 
@@ -62,6 +75,7 @@
                             <option value="active" {{ $tenant->status === 'active' ? 'selected' : '' }}>{{ __('Active') }}</option>
                             <option value="trial" {{ $tenant->status === 'trial' ? 'selected' : '' }}>{{ __('Trial') }}</option>
                             <option value="suspended" {{ $tenant->status === 'suspended' ? 'selected' : '' }}>{{ __('Suspended') }}</option>
+                            <option value="cancelled" {{ $tenant->status === 'cancelled' ? 'selected' : '' }}>{{ __('Cancelled') }}</option>
                             <option value="expired" {{ $tenant->status === 'expired' ? 'selected' : '' }}>{{ __('Expired') }}</option>
                         </select>
                     </div>
@@ -79,4 +93,46 @@
         </div>
     </div>
 </div>
+
+<script>
+    (function() {
+        var slugInput = document.getElementById('domain_slug');
+        var customInput = document.getElementById('custom_domain');
+        var slugPreview = document.getElementById('slug-preview');
+        var rootDomain = '{{ $rootDomain }}';
+
+        function cleanSlug(val) {
+            if (!val) return '';
+            val = val.trim().toLowerCase();
+            val = val.replace(/^https?:\/\//i, '').replace(/^\/\/+/, '');
+            val = val.split('/')[0].split(':')[0];
+            if (val.endsWith('.' + rootDomain)) {
+                val = val.slice(0, -(rootDomain.length + 1));
+            } else if (val.indexOf('.') !== -1) {
+                val = val.split('.')[0];
+            }
+            return val.replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+        }
+
+        if (slugInput) {
+            slugInput.addEventListener('input', function() {
+                var cleaned = cleanSlug(slugInput.value);
+                if (slugPreview) slugPreview.textContent = cleaned || 'shopname';
+            });
+            slugInput.addEventListener('blur', function() {
+                slugInput.value = cleanSlug(slugInput.value);
+                if (slugPreview) slugPreview.textContent = slugInput.value || 'shopname';
+            });
+        }
+
+        if (customInput) {
+            customInput.addEventListener('blur', function() {
+                var val = customInput.value.trim().toLowerCase();
+                val = val.replace(/^https?:\/\//i, '').replace(/^\/\/+/, '');
+                val = val.split('/')[0].split(':')[0];
+                customInput.value = val;
+            });
+        }
+    })();
+</script>
 @endsection

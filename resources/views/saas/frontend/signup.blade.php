@@ -31,21 +31,34 @@
                 </div>
             @endif
 
+            @php
+                $currentHost = request()->getHost();
+                $hostParts = explode('.', $currentHost);
+                if (count($hostParts) > 2 && !filter_var($currentHost, FILTER_VALIDATE_IP) && $currentHost !== 'localhost') {
+                    $rootDomain = implode('.', array_slice($hostParts, -2));
+                } else {
+                    $rootDomain = $currentHost;
+                }
+            @endphp
+
             <form action="{{ route('saas.signup.process') }}" method="POST">
                 @csrf
                 <div class="form-group mb-3">
                     <label class="font-weight-bold">{{ __('Business / Shop Name') }} <span class="text-danger">*</span></label>
-                    <input type="text" name="company_name" class="form-control" required placeholder="e.g. Dhaka Fashion House" value="{{ old('company_name') }}">
+                    <input type="text" name="company_name" id="company_name" class="form-control" required placeholder="e.g. Dhaka Fashion House" value="{{ old('company_name') }}">
                 </div>
 
                 <div class="form-group mb-3">
                     <label class="font-weight-bold">{{ __('Subdomain Web Address') }} <span class="text-danger">*</span></label>
                     <div class="input-group">
-                        <input type="text" name="domain_slug" class="form-control" required placeholder="yourbrand" value="{{ old('domain_slug') }}">
+                        <input type="text" name="domain_slug" id="domain_slug" class="form-control" required placeholder="yourbrand" value="{{ old('domain_slug') }}">
                         <div class="input-group-append">
-                            <span class="input-group-text">.{{ parse_url(config('app.url'), PHP_URL_HOST) ?? 'multipos.com' }}</span>
+                            <span class="input-group-text">.{{ $rootDomain }}</span>
                         </div>
                     </div>
+                    <small class="form-text text-muted mt-1">
+                        {{ __('Your shop link:') }} <strong class="text-primary"><span id="slug-preview">{{ old('domain_slug') ?: 'yourbrand' }}</span>.{{ $rootDomain }}</strong>
+                    </small>
                 </div>
 
                 <div class="row">
@@ -90,5 +103,72 @@
             </form>
         </div>
     </div>
+
+    <script>
+        (function() {
+            var companyInput = document.getElementById('company_name');
+            var slugInput = document.getElementById('domain_slug');
+            var slugPreview = document.getElementById('slug-preview');
+            var rootDomain = '{{ $rootDomain }}';
+            var userManuallyEditedSlug = false;
+
+            function cleanSlug(val) {
+                if (!val) return '';
+                val = val.trim().toLowerCase();
+                // Strip http://, https://, //
+                val = val.replace(/^https?:\/\//i, '').replace(/^\/\/+/, '');
+                // Strip path or port
+                val = val.split('/')[0].split(':')[0];
+                // If user pasted a full domain ending with rootDomain, strip rootDomain
+                if (val.endsWith('.' + rootDomain)) {
+                    val = val.slice(0, -(rootDomain.length + 1));
+                } else if (val.indexOf('.') !== -1) {
+                    val = val.split('.')[0];
+                }
+                // Convert non-alphanumeric to dash
+                val = val.replace(/[^a-z0-9-_]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+                return val;
+            }
+
+            function updatePreview(slug) {
+                if (slugPreview) {
+                    slugPreview.textContent = slug || 'yourbrand';
+                }
+            }
+
+            if (slugInput) {
+                slugInput.addEventListener('input', function() {
+                    userManuallyEditedSlug = true;
+                    var cleaned = cleanSlug(slugInput.value);
+                    updatePreview(cleaned);
+                });
+
+                slugInput.addEventListener('blur', function() {
+                    var cleaned = cleanSlug(slugInput.value);
+                    slugInput.value = cleaned;
+                    updatePreview(cleaned);
+                });
+
+                slugInput.addEventListener('paste', function(e) {
+                    userManuallyEditedSlug = true;
+                    setTimeout(function() {
+                        var cleaned = cleanSlug(slugInput.value);
+                        slugInput.value = cleaned;
+                        updatePreview(cleaned);
+                    }, 50);
+                });
+            }
+
+            if (companyInput && slugInput) {
+                companyInput.addEventListener('input', function() {
+                    if (!userManuallyEditedSlug || !slugInput.value) {
+                        var generated = cleanSlug(companyInput.value);
+                        slugInput.value = generated;
+                        updatePreview(generated);
+                    }
+                });
+            }
+        })();
+    </script>
 </body>
 </html>

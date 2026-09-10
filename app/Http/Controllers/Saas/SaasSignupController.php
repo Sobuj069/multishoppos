@@ -39,18 +39,24 @@ class SaasSignupController extends Controller
 
     public function processSignup(Request $request)
     {
+        // Auto-sanitize slug from raw inputs (handles URLs, domains, spaces, uppercase, etc.)
+        $domainSlug = SaasTenant::sanitizeSlug($request->domain_slug, $request->company_name);
+        $request->merge(['domain_slug' => $domainSlug]);
+
         $request->validate([
             'company_name' => 'required|string|max:255',
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:saas_tenants,email|unique:users,email',
             'phone' => 'required|string|max:20',
-            'domain_slug' => 'required|string|alpha_dash|unique:saas_tenants,domain_slug',
+            'domain_slug' => 'required|string|max:60|unique:saas_tenants,domain_slug',
             'password' => 'required|string|min:6|confirmed',
             'plan_id' => 'required|exists:saas_plans,id',
+        ], [
+            'domain_slug.unique' => 'The shop address "' . $domainSlug . '" is already taken. Please choose another name or identifier.',
+            'domain_slug.required' => 'Please provide a shop name or web address.',
         ]);
 
         $plan = SaasPlan::findOrFail($request->plan_id);
-        $domainSlug = Str::slug($request->domain_slug);
 
         // 1. Create Tenant Record
         $tenant = SaasTenant::create([

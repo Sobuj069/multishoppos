@@ -50,14 +50,25 @@ class SaasTenantController extends Controller
 
     public function store(Request $request)
     {
+        $domainSlug = SaasTenant::sanitizeSlug($request->domain_slug, $request->company_name);
+        $customDomain = SaasTenant::sanitizeCustomDomain($request->custom_domain);
+        $request->merge([
+            'domain_slug' => $domainSlug,
+            'custom_domain' => $customDomain,
+        ]);
+
         $request->validate([
             'name' => 'required|string|max:255',
             'company_name' => 'required|string|max:255',
             'email' => 'required|email|unique:saas_tenants,email',
             'phone' => 'nullable|string|max:30',
-            'domain_slug' => 'required|string|alpha_dash|unique:saas_tenants,domain_slug',
+            'domain_slug' => 'required|string|max:60|unique:saas_tenants,domain_slug',
+            'custom_domain' => 'nullable|string|max:255|unique:saas_tenants,custom_domain',
             'plan_id' => 'required|exists:saas_plans,id',
             'status' => 'required|in:trial,active,suspended,expired,cancelled',
+        ], [
+            'domain_slug.unique' => 'The subdomain identifier "' . $domainSlug . '" is already in use.',
+            'custom_domain.unique' => 'The custom domain "' . $customDomain . '" is already assigned to another tenant.',
         ]);
 
         $plan = SaasPlan::findOrFail($request->plan_id);
@@ -67,8 +78,8 @@ class SaasTenantController extends Controller
             'company_name' => $request->company_name,
             'email' => $request->email,
             'phone' => $request->phone,
-            'domain_slug' => Str::slug($request->domain_slug),
-            'custom_domain' => $request->custom_domain ?: null,
+            'domain_slug' => $domainSlug,
+            'custom_domain' => $customDomain,
             'plan_id' => $plan->id,
             'status' => $request->status,
             'trial_ends_at' => $request->status === 'trial' ? Carbon::now()->addDays(14) : null,
@@ -101,14 +112,25 @@ class SaasTenantController extends Controller
 
     public function update(Request $request, SaasTenant $tenant)
     {
+        $domainSlug = SaasTenant::sanitizeSlug($request->domain_slug, $request->company_name ?: $tenant->company_name);
+        $customDomain = SaasTenant::sanitizeCustomDomain($request->custom_domain);
+        $request->merge([
+            'domain_slug' => $domainSlug,
+            'custom_domain' => $customDomain,
+        ]);
+
         $request->validate([
             'name' => 'required|string|max:255',
             'company_name' => 'required|string|max:255',
             'email' => 'required|email|unique:saas_tenants,email,' . $tenant->id,
             'phone' => 'nullable|string|max:30',
-            'domain_slug' => 'required|string|alpha_dash|unique:saas_tenants,domain_slug,' . $tenant->id,
+            'domain_slug' => 'required|string|max:60|unique:saas_tenants,domain_slug,' . $tenant->id,
+            'custom_domain' => 'nullable|string|max:255|unique:saas_tenants,custom_domain,' . $tenant->id,
             'plan_id' => 'required|exists:saas_plans,id',
             'status' => 'required|in:trial,active,suspended,expired,cancelled',
+        ], [
+            'domain_slug.unique' => 'The subdomain identifier "' . $domainSlug . '" is already in use.',
+            'custom_domain.unique' => 'The custom domain "' . $customDomain . '" is already assigned to another tenant.',
         ]);
 
         $tenant->update([
@@ -116,8 +138,8 @@ class SaasTenantController extends Controller
             'company_name' => $request->company_name,
             'email' => $request->email,
             'phone' => $request->phone,
-            'domain_slug' => Str::slug($request->domain_slug),
-            'custom_domain' => $request->custom_domain ?: null,
+            'domain_slug' => $domainSlug,
+            'custom_domain' => $customDomain,
             'plan_id' => $request->plan_id,
             'status' => $request->status,
         ]);
