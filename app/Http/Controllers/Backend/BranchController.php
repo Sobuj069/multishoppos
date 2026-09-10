@@ -125,11 +125,28 @@ class BranchController extends Controller
             return back();
         }
 
+        $user = auth()->user();
         if ($request->branch_id) {
-            session(['branch_filter_id' => $request->branch_id]);
+            $branch = \App\Models\Branch::find($request->branch_id);
+            if (!$branch) {
+                session()->flash('error', __('Branch not found.'));
+                return back();
+            }
+
+            // If user is a tenant, ensure branch belongs to their tenant
+            if ($user && $user->tenant_id && (int)$branch->tenant_id !== (int)$user->tenant_id) {
+                session()->flash('error', __('Unauthorized branch.'));
+                return back();
+            }
+
+            session([
+                'branch_id' => $branch->id,
+                'branch_name' => $branch->name,
+                'branch_filter_id' => $branch->id,
+            ]);
         } else {
             session()->forget('branch_filter_id');
         }
-        return back(); // আগের পেইজে ফেরত যাবে
+        return back();
     }
 }

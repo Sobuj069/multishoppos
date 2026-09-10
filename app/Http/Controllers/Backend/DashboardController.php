@@ -22,74 +22,52 @@ class DashboardController extends Controller
 {
     public function index(Request $request)
     {
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', null);
-
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $data['total_pur_due'] = Purchase::where('branch_id', $filterBranchId)->sum('total_due');
-                $total_pur = Purchase::where('branch_id', $filterBranchId)->sum('total_amount');
-                $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
-                $data['total_product'] = Product::whereIn('id', $productIds)->count();
-                $data['total_sale_due'] = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId), 'total_due');
-                $total_inv = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId), 'total_amount');
-                $data['total_customer'] = Customer::where('branch_id', $filterBranchId)->count();
-                $data['total_return_amount'] = ReturnTbl::where('branch_id', $filterBranchId)->sum('total_return');
-                $data['inv_due'] = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId)->where('date', date('Y-m-d')), 'total_due');
-                $saleCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId), 'inv_subtotal');
-                $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId), 'pur_subtotal');
-                $returns = ReturnItem::where('branch_id', $filterBranchId)->get();
-                $discount = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId), 'discount_amount');
-                $returnDis = ReturnTbl::where('branch_id', $filterBranchId)->sum('discount_amount');
-                $returnAmu = ReturnTbl::where('branch_id', $filterBranchId)->sum('total_return');
-                $data['total_invoice_count'] = Invoice::where('branch_id', $filterBranchId)->count();
-            } else {
-                $data['total_pur_due'] = Purchase::sum('total_due');
-                $total_pur = Purchase::sum('total_amount');
-                $data['total_pur_amount'] = $total_pur;
-                $data['total_product'] = Product::count();
-                $data['total_sale_due'] = Invoice::getFakeSum(Invoice::query(), 'total_due');
-                $total_inv = Invoice::getFakeSum(Invoice::query(), 'total_amount');
-                $data['total_customer'] = Customer::count();
-                $data['total_return_amount'] = ReturnTbl::sum('total_return');
-                $data['inv_due'] = Invoice::getFakeSum(Invoice::where('date', date('Y-m-d')), 'total_due');
-                $saleCost = InvoiceItem::getFakeSum(InvoiceItem::query(), 'inv_subtotal');
-                $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::query(), 'pur_subtotal');
-                $returns = ReturnItem::get();
-                $returnAmu = ReturnTbl::sum('total_return');
-                $discount = Invoice::getFakeSum(Invoice::query(), 'discount_amount');
-                $returnDis = ReturnTbl::sum('discount_amount');
-                $data['total_invoice_count'] = Invoice::count();
-            }
-        } else {
-            $data['total_pur_due'] = Purchase::where('branch_id', $userBranchId)->sum('total_due');
-            $total_pur = Purchase::where('branch_id', $userBranchId)->sum('total_amount');
-            $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
+        if (!$isGlobalSuperAdmin) {
+            $purQ = Purchase::whereIn('branch_id', $scopedBranchIds);
+            $data['total_pur_due'] = (clone $purQ)->sum('total_due');
+            $total_pur = (clone $purQ)->sum('total_amount');
+            $productIds = BranchProduct::whereIn('branch_id', $scopedBranchIds)->pluck('product_id');
             $data['total_product'] = Product::whereIn('id', $productIds)->count();
-            $data['total_sale_due'] = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId), 'total_due');
-            $total_inv = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId), 'total_amount');
-            $data['total_customer'] = Customer::where('branch_id', $userBranchId)->count();
-            $data['total_return_amount'] = ReturnTbl::where('branch_id', $userBranchId)->sum('total_return');
-            $data['inv_due'] = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId)->where('date', date('Y-m-d')), 'total_due');
-            $saleCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId), 'inv_subtotal');
-            $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId), 'pur_subtotal');
-            $returns = ReturnItem::where('branch_id', $userBranchId)->get();
-            $discount = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId), 'discount_amount');
-            $returnDis = ReturnTbl::where('branch_id', $userBranchId)->sum('discount_amount');
-            $returnAmu = ReturnTbl::where('branch_id', $userBranchId)->sum('total_return');
-            $data['total_invoice_count'] = Invoice::where('branch_id', $userBranchId)->count();
+            $invQ = Invoice::whereIn('branch_id', $scopedBranchIds);
+            $data['total_sale_due'] = Invoice::getFakeSum(clone $invQ, 'total_due');
+            $total_inv = Invoice::getFakeSum(clone $invQ, 'total_amount');
+            $data['total_customer'] = Customer::whereIn('branch_id', $scopedBranchIds)->count();
+            $data['total_return_amount'] = ReturnTbl::whereIn('branch_id', $scopedBranchIds)->sum('total_return');
+            $data['inv_due'] = Invoice::getFakeSum(Invoice::whereIn('branch_id', $scopedBranchIds)->where('date', date('Y-m-d')), 'total_due');
+            $saleCost = InvoiceItem::getFakeSum(InvoiceItem::whereIn('branch_id', $scopedBranchIds), 'inv_subtotal');
+            $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::whereIn('branch_id', $scopedBranchIds), 'pur_subtotal');
+            $returns = ReturnItem::whereIn('branch_id', $scopedBranchIds)->get();
+            $discount = Invoice::getFakeSum(Invoice::whereIn('branch_id', $scopedBranchIds), 'discount_amount');
+            $returnDis = ReturnTbl::whereIn('branch_id', $scopedBranchIds)->sum('discount_amount');
+            $returnAmu = ReturnTbl::whereIn('branch_id', $scopedBranchIds)->sum('total_return');
+            $data['total_invoice_count'] = Invoice::whereIn('branch_id', $scopedBranchIds)->count();
+            $returnSale = ReturnItem::whereIn('branch_id', $scopedBranchIds)->sum('subtotal');
+            $returnPur = ReturnItem::whereIn('branch_id', $scopedBranchIds)->sum('pur_subtotal');
+        } else {
+            $data['total_pur_due'] = Purchase::sum('total_due');
+            $total_pur = Purchase::sum('total_amount');
+            $data['total_product'] = Product::count();
+            $data['total_sale_due'] = Invoice::getFakeSum(Invoice::query(), 'total_due');
+            $total_inv = Invoice::getFakeSum(Invoice::query(), 'total_amount');
+            $data['total_customer'] = Customer::count();
+            $data['total_return_amount'] = ReturnTbl::sum('total_return');
+            $data['inv_due'] = Invoice::getFakeSum(Invoice::where('date', date('Y-m-d')), 'total_due');
+            $saleCost = InvoiceItem::getFakeSum(InvoiceItem::query(), 'inv_subtotal');
+            $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::query(), 'pur_subtotal');
+            $returns = ReturnItem::get();
+            $returnAmu = ReturnTbl::sum('total_return');
+            $discount = Invoice::getFakeSum(Invoice::query(), 'discount_amount');
+            $returnDis = ReturnTbl::sum('discount_amount');
+            $data['total_invoice_count'] = Invoice::count();
+            $returnSale = ReturnItem::sum('subtotal');
+            $returnPur = ReturnItem::sum('pur_subtotal');
         }
 
         $data['total_pur_amount'] = $total_pur;
         $data['total_sale'] = $total_inv;
-        $returnSale = ($userBranchId == 1 && $filterBranchId) 
-            ? ReturnItem::where('branch_id', $filterBranchId)->sum('subtotal')
-            : ($userBranchId == 1 ? ReturnItem::sum('subtotal') : ReturnItem::where('branch_id', $userBranchId)->sum('subtotal'));
-
-        $returnPur = ($userBranchId == 1 && $filterBranchId)
-            ? ReturnItem::where('branch_id', $filterBranchId)->sum('pur_subtotal')
-            : ($userBranchId == 1 ? ReturnItem::sum('pur_subtotal') : ReturnItem::where('branch_id', $userBranchId)->sum('pur_subtotal'));
 
         $dis = $discount - $returnDis;
         $netSale = $saleCost - $returnSale;
@@ -97,9 +75,10 @@ class DashboardController extends Controller
         $totalProfit = $netSale - $netPur;
         $profit = $totalProfit - $dis;
         $sale_amu = $total_inv - $profit;
-        $branchIdForStock = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
-        if ($branchIdForStock) {
-            $productIds = BranchProduct::where('branch_id', $branchIdForStock)->pluck('product_id');
+
+        $branchIdForStock = (!$isGlobalSuperAdmin && count($scopedBranchIds) === 1) ? $scopedBranchIds[0] : null;
+        if (!$isGlobalSuperAdmin) {
+            $productIds = BranchProduct::whereIn('branch_id', $scopedBranchIds)->pluck('product_id');
             $stockProducts = Product::whereIn('id', $productIds)->where('is_service', 0)->with('unit')->get();
         } else {
             $stockProducts = Product::where('is_service', 0)->with('unit')->get();
@@ -130,10 +109,15 @@ class DashboardController extends Controller
         $branch_id = session('branch_id');
 
         // Supplementary Dashboard presentation data (maintaining full isolation)
-        $data['total_suppliers'] = \App\Models\Supplier::count();
+        $suppQ = \App\Models\Supplier::query();
+        if (!$isGlobalSuperAdmin) {
+            $suppQ->whereIn('branch_id', $scopedBranchIds);
+        }
+        $data['total_suppliers'] = $suppQ->count();
+
         $recentInvoicesQ = Invoice::with(['customer', 'branch', 'user']);
-        if ($branchIdForStock) {
-            $recentInvoicesQ->where('branch_id', $branchIdForStock);
+        if (!$isGlobalSuperAdmin) {
+            $recentInvoicesQ->whereIn('branch_id', $scopedBranchIds);
         }
         $data['recent_invoices'] = $recentInvoicesQ->latest()->take(6)->get();
 
@@ -154,19 +138,24 @@ class DashboardController extends Controller
             ->groupBy('customer_id')
             ->orderBy('orders_count', 'desc')
             ->with('customer');
-        if ($branchIdForStock) {
-            $topCustQ->where('branch_id', $branchIdForStock);
+        if (!$isGlobalSuperAdmin) {
+            $topCustQ->whereIn('branch_id', $scopedBranchIds);
         }
         $data['top_customers'] = $topCustQ->take(5)->get();
 
-        $data['top_categories'] = \App\Models\Category::take(5)->get()->map(function($cat) {
-            $cat->products_count = \App\Models\Product::where('category_id', $cat->id)->count();
+        $data['top_categories'] = \App\Models\Category::take(5)->get()->map(function($cat) use ($scopedBranchIds, $isGlobalSuperAdmin) {
+            $catProductQ = \App\Models\Product::where('category_id', $cat->id);
+            if (!$isGlobalSuperAdmin) {
+                $pIds = \App\Models\BranchProduct::whereIn('branch_id', $scopedBranchIds)->pluck('product_id');
+                $catProductQ->whereIn('id', $pIds);
+            }
+            $cat->products_count = $catProductQ->count();
             return $cat;
         });
 
         $baseOnlineQ = Invoice::where('sale_type', 'Online');
-        if ($branchIdForStock) {
-            $baseOnlineQ->where('branch_id', $branchIdForStock);
+        if (!$isGlobalSuperAdmin) {
+            $baseOnlineQ->whereIn('branch_id', $scopedBranchIds);
         }
         $data['total_online_orders'] = (clone $baseOnlineQ)->count();
         $data['pending_online_orders'] = (clone $baseOnlineQ)->whereIn('order_status', ['pending', 'in_review', 'hold', 'unknown'])->count();
@@ -188,9 +177,9 @@ class DashboardController extends Controller
 
             $dSaleQ = InvoiceItem::query()->where('date', $dayStr);
             $dInvQ = Invoice::query()->where('date', $dayStr);
-            if ($branchIdForStock) {
-                $dSaleQ->where('branch_id', $branchIdForStock);
-                $dInvQ->where('branch_id', $branchIdForStock);
+            if (!$isGlobalSuperAdmin) {
+                $dSaleQ->whereIn('branch_id', $scopedBranchIds);
+                $dInvQ->whereIn('branch_id', $scopedBranchIds);
             }
             $last7DaysSales[] = (float) InvoiceItem::getFakeSum($dSaleQ, 'inv_subtotal');
             $last7DaysOrders[] = (int) $dInvQ->count();
@@ -229,9 +218,9 @@ class DashboardController extends Controller
             $mEnd = Carbon::create($currentYear, $m, 1)->endOfMonth()->toDateString();
             $mSaleQ = InvoiceItem::query()->whereBetween('date', [$mStart, $mEnd]);
             $mPurQ = Purchase::query()->whereBetween('date', [$mStart, $mEnd]);
-            if ($branchIdForStock) {
-                $mSaleQ->where('branch_id', $branchIdForStock);
-                $mPurQ->where('branch_id', $branchIdForStock);
+            if (!$isGlobalSuperAdmin) {
+                $mSaleQ->whereIn('branch_id', $scopedBranchIds);
+                $mPurQ->whereIn('branch_id', $scopedBranchIds);
             }
             $monthlySales[] = (float) InvoiceItem::getFakeSum($mSaleQ, 'inv_subtotal');
             $monthlyPurchases[] = (float) $mPurQ->sum('total_amount');
@@ -314,9 +303,8 @@ public static function getRealSum($query, $column)
 
         $dateRange = [$sdate, $edate];
         $prevDateRange = [$prevSdate, $prevEdate];
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', null);
-        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
         $total_sale_today = 0;
         $totalpurchase = 0;
@@ -330,13 +318,13 @@ public static function getRealSum($query, $column)
         $prevGrossSaleQ = InvoiceItem::whereBetween('date', $prevDateRange);
         $prevReturnSaleQ = ReturnItem::whereBetween('date', $prevDateRange);
 
-        if ($activeBranchId) {
-            $grossSaleQ->where('branch_id', $activeBranchId);
-            $returnSaleQ->where('branch_id', $activeBranchId);
-            $purchaseQ->where('branch_id', $activeBranchId);
-            $expenseQ->where('branch_id', $activeBranchId);
-            $prevGrossSaleQ->where('branch_id', $activeBranchId);
-            $prevReturnSaleQ->where('branch_id', $activeBranchId);
+        if (!$isGlobalSuperAdmin) {
+            $grossSaleQ->whereIn('branch_id', $scopedBranchIds);
+            $returnSaleQ->whereIn('branch_id', $scopedBranchIds);
+            $purchaseQ->whereIn('branch_id', $scopedBranchIds);
+            $expenseQ->whereIn('branch_id', $scopedBranchIds);
+            $prevGrossSaleQ->whereIn('branch_id', $scopedBranchIds);
+            $prevReturnSaleQ->whereIn('branch_id', $scopedBranchIds);
         }
 
         $grossSale = InvoiceItem::getFakeSum($grossSaleQ, 'inv_subtotal');
@@ -355,9 +343,9 @@ public static function getRealSum($query, $column)
         // Orders metrics
         $invQ = Invoice::whereBetween('date', $dateRange);
         $prevInvQ = Invoice::whereBetween('date', $prevDateRange);
-        if ($activeBranchId) {
-            $invQ->where('branch_id', $activeBranchId);
-            $prevInvQ->where('branch_id', $activeBranchId);
+        if (!$isGlobalSuperAdmin) {
+            $invQ->whereIn('branch_id', $scopedBranchIds);
+            $prevInvQ->whereIn('branch_id', $scopedBranchIds);
         }
 
         $total_orders = (clone $invQ)->count();
@@ -428,33 +416,31 @@ public static function getRealSum($query, $column)
 
     private function calculateProfit($dateRange)
     {
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', null);
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $saleCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange), 'inv_subtotal');
-                $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange), 'pur_subtotal');
-                $returnSale = ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('subtotal');
-                $returnPur = ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('pur_subtotal');
-                $discount = Invoice::getFakeSum(Invoice::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange), 'discount_amount');
-                $returnDis = ReturnTbl::where('branch_id', $filterBranchId)->whereBetween('date', $dateRange)->sum('discount_amount');
-            } else {
-                $saleCost = InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', $dateRange), 'inv_subtotal');
-                $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', $dateRange), 'pur_subtotal');
-                $returnSale = ReturnItem::whereBetween('date', $dateRange)->sum('subtotal');
-                $returnPur = ReturnItem::whereBetween('date', $dateRange)->sum('pur_subtotal');
-                $discount = Invoice::getFakeSum(Invoice::query()->whereBetween('date', $dateRange), 'discount_amount');
-                $returnDis = ReturnTbl::whereBetween('date', $dateRange)->sum('discount_amount');
-            }
-        } else {
-            $saleCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange), 'inv_subtotal');
-            $purchaseCost = InvoiceItem::getFakeSum(InvoiceItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange), 'pur_subtotal');
-            $returnSale = ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('subtotal');
-            $returnPur = ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('pur_subtotal');
-            $discount = Invoice::getFakeSum(Invoice::where('branch_id', $userBranchId)->whereBetween('date', $dateRange), 'discount_amount');
-            $returnDis = ReturnTbl::where('branch_id', $userBranchId)->whereBetween('date', $dateRange)->sum('discount_amount');
+        $saleCostQ = InvoiceItem::whereBetween('date', $dateRange);
+        $purchaseCostQ = InvoiceItem::whereBetween('date', $dateRange);
+        $returnSaleQ = ReturnItem::whereBetween('date', $dateRange);
+        $returnPurQ = ReturnItem::whereBetween('date', $dateRange);
+        $discountQ = Invoice::query()->whereBetween('date', $dateRange);
+        $returnDisQ = ReturnTbl::whereBetween('date', $dateRange);
+
+        if (!$isGlobalSuperAdmin) {
+            $saleCostQ->whereIn('branch_id', $scopedBranchIds);
+            $purchaseCostQ->whereIn('branch_id', $scopedBranchIds);
+            $returnSaleQ->whereIn('branch_id', $scopedBranchIds);
+            $returnPurQ->whereIn('branch_id', $scopedBranchIds);
+            $discountQ->whereIn('branch_id', $scopedBranchIds);
+            $returnDisQ->whereIn('branch_id', $scopedBranchIds);
         }
+
+        $saleCost = InvoiceItem::getFakeSum($saleCostQ, 'inv_subtotal');
+        $purchaseCost = InvoiceItem::getFakeSum($purchaseCostQ, 'pur_subtotal');
+        $returnSale = $returnSaleQ->sum('subtotal');
+        $returnPur = $returnPurQ->sum('pur_subtotal');
+        $discount = Invoice::getFakeSum($discountQ, 'discount_amount');
+        $returnDis = $returnDisQ->sum('discount_amount');
 
         $netSale = $saleCost - $returnSale;
         $netPur = $purchaseCost - $returnPur;
@@ -518,9 +504,8 @@ public static function getRealSum($query, $column)
         $authUser = auth()->user();
         $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug)), ['salesman', 'sales-person', 'sales_man', 'staff']);
 
-        $userBranchId = $authUser->branch_id;
-        $filterBranchId = session('branch_filter_id', null);
-        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
         $itemsQuery = InvoiceItem::with(['product'])
             ->whereBetween('date', [$sdate, $edate]);
@@ -535,10 +520,10 @@ public static function getRealSum($query, $column)
             $returnsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
             $invDiscountQuery->where('created_by', $authUser->id);
         } else {
-            if ($branchId) {
-                $itemsQuery->where('branch_id', $branchId);
-                $returnsQuery->where('branch_id', $branchId);
-                $invDiscountQuery->where('branch_id', $branchId);
+            if (!$isGlobalSuperAdmin) {
+                $itemsQuery->whereIn('branch_id', $scopedBranchIds);
+                $returnsQuery->whereIn('branch_id', $scopedBranchIds);
+                $invDiscountQuery->whereIn('branch_id', $scopedBranchIds);
             }
         }
 
@@ -670,9 +655,8 @@ public static function getRealSum($query, $column)
         $authUser = auth()->user();
         $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug)), ['salesman', 'sales-person', 'sales_man', 'staff']);
 
-        $userBranchId = $authUser->branch_id;
-        $filterBranchId = session('branch_filter_id', null);
-        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
         $itemsQuery = InvoiceItem::with(['product'])
             ->whereBetween('date', [$sdate, $edate]);
@@ -687,10 +671,10 @@ public static function getRealSum($query, $column)
             $returnsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
             $invDiscountQuery->where('created_by', $authUser->id);
         } else {
-            if ($branchId) {
-                $itemsQuery->where('branch_id', $branchId);
-                $returnsQuery->where('branch_id', $branchId);
-                $invDiscountQuery->where('branch_id', $branchId);
+            if (!$isGlobalSuperAdmin) {
+                $itemsQuery->whereIn('branch_id', $scopedBranchIds);
+                $returnsQuery->whereIn('branch_id', $scopedBranchIds);
+                $invDiscountQuery->whereIn('branch_id', $scopedBranchIds);
             }
         }
 
@@ -752,7 +736,7 @@ public static function getRealSum($query, $column)
             return $b['total_sale'] <=> $a['total_sale'];
         });
 
-        $branch = $branchId ? \App\Models\Branch::find($branchId) : null;
+        $branch = (!$isGlobalSuperAdmin && count($scopedBranchIds) === 1) ? \App\Models\Branch::find($scopedBranchIds[0]) : null;
 
         return view('backend.pages.dashboard.summary_print', compact(
             'summary', 'sdate', 'edate', 
@@ -806,9 +790,8 @@ public static function getRealSum($query, $column)
         $authUser = auth()->user();
         $isSalesman = $authUser->role && in_array(strtolower(trim($authUser->role->slug)), ['salesman', 'sales-person', 'sales_man', 'staff']);
 
-        $userBranchId = $authUser->branch_id;
-        $filterBranchId = session('branch_filter_id', null);
-        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
         $itemsQuery = InvoiceItem::with(['product'])
             ->whereBetween('date', [$sdate, $edate]);
@@ -823,10 +806,10 @@ public static function getRealSum($query, $column)
             $returnsQuery->whereHas('invoice', fn($q) => $q->where('created_by', $authUser->id));
             $invDiscountQuery->where('created_by', $authUser->id);
         } else {
-            if ($branchId) {
-                $itemsQuery->where('branch_id', $branchId);
-                $returnsQuery->where('branch_id', $branchId);
-                $invDiscountQuery->where('branch_id', $branchId);
+            if (!$isGlobalSuperAdmin) {
+                $itemsQuery->whereIn('branch_id', $scopedBranchIds);
+                $returnsQuery->whereIn('branch_id', $scopedBranchIds);
+                $invDiscountQuery->whereIn('branch_id', $scopedBranchIds);
             }
         }
 
@@ -888,7 +871,7 @@ public static function getRealSum($query, $column)
             return $b['total_sale'] <=> $a['total_sale'];
         });
 
-        $branch = $branchId ? \App\Models\Branch::find($branchId) : null;
+        $branch = (!$isGlobalSuperAdmin && count($scopedBranchIds) === 1) ? \App\Models\Branch::find($scopedBranchIds[0]) : null;
 
         $pdf = Pdf::loadView('backend.pages.dashboard.summary_pdf', compact(
             'summary', 'sdate', 'edate', 

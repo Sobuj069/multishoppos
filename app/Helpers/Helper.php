@@ -2959,5 +2959,17 @@ if (!function_exists('invoiceHasRepurchasedImeis')) {
     }
 }
 
-
-
+if (!function_exists('get_scoped_branch_ids')) {
+    /**
+     * Get array of branch IDs that the authenticated user is allowed to access.
+     * Empty array means platform superadmin with unrestricted multi-branch visibility.
+     */
+    function get_scoped_branch_ids(): array
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return [1];
+        }
+        return $user->getScopedBranchIds();
+    }
+}

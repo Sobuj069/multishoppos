@@ -85,17 +85,47 @@ class SaasSignupController extends Controller
             'notes' => '14-Day Free Trial Onboarding',
         ]);
 
-        // 3. Create Tenant Administrator User
+        // 3. Create Dedicated Branch for This New Tenant
+        $branch = Branch::create([
+            'name' => $request->company_name,
+            'phone' => $request->phone,
+            'email' => $request->email,
+            'address' => 'Head Office',
+            'tenant_id' => $tenant->id,
+            'status' => 1,
+        ]);
+
+        // Create default Walk-in Customer for this new branch
+        \App\Models\Customer::firstOrCreate(
+            ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+            [
+                'phone' => $request->phone ?: '0000000000',
+                'address' => 'Dhaka, Bangladesh',
+                'status' => 1,
+            ]
+        );
+
+        // 4. Create Tenant Administrator User Linked to Their Own Branch & Tenant
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $request->phone,
             'password' => Hash::make($request->password),
-            'branch_id' => 1,
+            'branch_id' => $branch->id,
+            'tenant_id' => $tenant->id,
             'role_id' => 1,
+            'status' => 1,
         ]);
 
-        // 4. Log in the newly registered merchant
+        // 5. Establish Isolated Session Context
+        session([
+            'branch_id' => $branch->id,
+            'branch_name' => $branch->name,
+            'branch_filter_id' => $branch->id,
+            'saas_active_tenant_id' => $tenant->id,
+        ]);
+
+        // 6. Log in the newly registered merchant
         auth()->login($user);
         TenantManager::setTenant($tenant);
 

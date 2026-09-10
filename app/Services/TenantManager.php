@@ -6,6 +6,7 @@ use App\Models\SaasTenant;
 use App\Models\Branch;
 use App\Models\Product;
 use App\Models\Invoice;
+use App\Models\BranchProduct;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -87,6 +88,14 @@ class TenantManager
     {
         try {
             if (!static::$currentTenant) {
+                if (auth()->check() && auth()->user()->tenant_id) {
+                    static::$currentTenant = auth()->user()->tenant ?: SaasTenant::find(auth()->user()->tenant_id);
+                }
+            }
+            if (!static::$currentTenant && session()->has('saas_active_tenant_id')) {
+                static::$currentTenant = SaasTenant::find(session('saas_active_tenant_id'));
+            }
+            if (!static::$currentTenant) {
                 static::$currentTenant = SaasTenant::first();
             }
             return static::$currentTenant;
@@ -132,7 +141,7 @@ class TenantManager
             $max = (int) $tenant->plan->max_branches;
             if ($max === 0) return true; // 0 = unlimited
 
-            return Branch::count() < $max;
+            return Branch::where('tenant_id', $tenant->id)->count() < $max;
         } catch (\Throwable $e) {
             return true;
         }
@@ -147,7 +156,9 @@ class TenantManager
             $max = (int) $tenant->plan->max_products;
             if ($max === 0) return true; // 0 = unlimited
 
-            return Product::count() < $max;
+            $tenantBranchIds = Branch::where('tenant_id', $tenant->id)->pluck('id')->toArray();
+            $count = BranchProduct::whereIn('branch_id', $tenantBranchIds)->distinct('product_id')->count('product_id');
+            return $count < $max;
         } catch (\Throwable $e) {
             return true;
         }
@@ -162,7 +173,9 @@ class TenantManager
             $max = (int) $tenant->plan->max_invoices_per_month;
             if ($max === 0) return true; // 0 = unlimited
 
-            $monthCount = Invoice::whereMonth('date', Carbon::now()->month)
+            $tenantBranchIds = Branch::where('tenant_id', $tenant->id)->pluck('id')->toArray();
+            $monthCount = Invoice::whereIn('branch_id', $tenantBranchIds)
+                ->whereMonth('date', Carbon::now()->month)
                 ->whereYear('date', Carbon::now()->year)
                 ->count();
 

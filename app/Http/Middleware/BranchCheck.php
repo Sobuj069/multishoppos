@@ -20,16 +20,64 @@ class BranchCheck
         if (Auth::check()) {
             $user = Auth::user();
 
-            // Auto-assign branch to session if not present or switching disabled
-            if (!session()->has('branch_id') || !is_branch_switch_enabled()) {
-                $userBranchId = $user->getRawOriginal('branch_id') ?: 1;
-                $branch = \App\Models\Branch::find($userBranchId) ?: \App\Models\Branch::first();
-                if ($branch) {
+            // Self-Healing Tenant Association: link tenant if user email matches a tenant
+            if (!$user->tenant_id) {
+                $matchedTenant = \App\Models\SaasTenant::where('email', $user->email)->first();
+                if ($matchedTenant && $matchedTenant->id != 1) {
+                    $user->tenant_id = $matchedTenant->id;
+                    $user->save();
+                }
+            }
+
+            // Tenant Branch Isolation
+            if ($user->tenant_id) {
+                $tenantBranch = \App\Models\Branch::where('tenant_id', $user->tenant_id)
+                    ->where('id', session('branch_id'))
+                    ->first();
+
+                if (!$tenantBranch) {
+                    $tenantBranch = \App\Models\Branch::where('tenant_id', $user->tenant_id)->first();
+                    if (!$tenantBranch) {
+                        $tenant = \App\Models\SaasTenant::find($user->tenant_id);
+                        $tenantBranch = \App\Models\Branch::create([
+                            'name' => $tenant ? $tenant->company_name : ($user->name . ' Store'),
+                            'tenant_id' => $user->tenant_id,
+                            'phone' => $user->phone,
+                            'email' => $user->email,
+                            'address' => 'Head Office',
+                            'status' => 1,
+                        ]);
+                        \App\Models\Customer::firstOrCreate(
+                            ['name' => 'Walk-in Customer', 'branch_id' => $tenantBranch->id],
+                            [
+                                'phone' => $user->phone ?: '0000000000',
+                                'address' => 'Dhaka, Bangladesh',
+                                'status' => 1,
+                            ]
+                        );
+                    }
+                    if ($user->getRawOriginal('branch_id') != $tenantBranch->id) {
+                        $user->update(['branch_id' => $tenantBranch->id]);
+                    }
                     session([
-                        'branch_id'        => $branch->id,
-                        'branch_name'      => $branch->name,
-                        'branch_filter_id' => $branch->id
+                        'branch_id'        => $tenantBranch->id,
+                        'branch_name'      => $tenantBranch->name,
+                        'branch_filter_id' => $tenantBranch->id,
+                        'saas_active_tenant_id' => $user->tenant_id,
                     ]);
+                }
+            } else {
+                // Legacy / Root User
+                if (!session()->has('branch_id') || !is_branch_switch_enabled()) {
+                    $userBranchId = $user->getRawOriginal('branch_id') ?: 1;
+                    $branch = \App\Models\Branch::find($userBranchId) ?: \App\Models\Branch::first();
+                    if ($branch) {
+                        session([
+                            'branch_id'        => $branch->id,
+                            'branch_name'      => $branch->name,
+                            'branch_filter_id' => $branch->id
+                        ]);
+                    }
                 }
             }
 

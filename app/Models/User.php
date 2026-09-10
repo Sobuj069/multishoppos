@@ -19,6 +19,7 @@ class User extends Authenticatable
     use TwoFactorAuthenticatable;
 
     protected $fillable = [
+        'tenant_id',
         'name',
         'email',
         'password',
@@ -49,6 +50,10 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Branch::class);
     }
+    public function tenant()
+    {
+        return $this->belongsTo(SaasTenant::class, 'tenant_id');
+    }
 
     public function isSuperAdmin()
     {
@@ -67,15 +72,57 @@ class User extends Authenticatable
 
     public function getBranchIdAttribute($value)
     {
+        // If user belongs to a SaaS tenant, ALWAYS respect their tenant branch!
+        if (!empty($this->tenant_id)) {
+            return $value ? (int)$value : null;
+        }
+
+        // For platform superadmin
         if ($this->isSuperAdmin()) {
-            return 1;
+            return (int)($value ?: 1);
         }
-        if (auth()->check() && auth()->id() === $this->id) {
-            if (is_branch_switch_enabled() && ($this->isAdminOrSuperAdmin() || (function_exists('check_permission') && check_permission('switch.branch')))) {
-                return 1;
+
+        return $value ? (int)$value : null;
+    }
+
+    /**
+     * Get array of branch IDs that this user is authorized to access.
+     * Empty array indicates platform superadmin viewing all branches.
+     */
+    public function getScopedBranchIds(): array
+    {
+        $filterBranchId = session('branch_filter_id', null);
+
+        // 1. SaaS Tenant user
+        if (!empty($this->tenant_id)) {
+            $tenantBranches = Branch::where('tenant_id', $this->tenant_id)
+                ->pluck('id')
+                ->map(fn($id) => (int)$id)
+                ->toArray();
+
+            if (empty($tenantBranches)) {
+                $tenantBranches = [(int)($this->getRawOriginal('branch_id') ?: 1)];
             }
+
+            if ($filterBranchId && in_array((int)$filterBranchId, $tenantBranches, true)) {
+                return [(int)$filterBranchId];
+            }
+
+            return $tenantBranches;
         }
-        return $value;
+
+        // 2. Platform Superadmin
+        if ($this->isSuperAdmin() || $this->getRawOriginal('branch_id') == 1) {
+            if ($filterBranchId) {
+                return [(int)$filterBranchId];
+            }
+            return []; // Platform-wide unfiltered
+        }
+
+        // 3. Regular branch employee
+        $branchId = (int)($this->getRawOriginal('branch_id') ?: 1);
+        return [$branchId];
     }
 }
+
 

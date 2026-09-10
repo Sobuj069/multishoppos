@@ -10,6 +10,7 @@ class Branch extends Model
     use HasFactory;
 
     protected $fillable = [
+        'tenant_id',
         'name',
         'phone',
         'email',
@@ -19,6 +20,23 @@ class Branch extends Model
         'status',
         'created_by',
     ];
+
+    public function tenant()
+    {
+        return $this->belongsTo(SaasTenant::class, 'tenant_id');
+    }
+
+    public function scopeForCurrentTenant($query)
+    {
+        $user = auth()->user();
+        if ($user && $user->tenant_id) {
+            return $query->where('tenant_id', $user->tenant_id);
+        }
+        if ($user && $user->isSuperAdmin()) {
+            return $query;
+        }
+        return $query->where('id', $user->branch_id ?? 1);
+    }
 
     protected static function booted()
     {

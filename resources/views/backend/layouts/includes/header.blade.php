@@ -549,19 +549,23 @@
             {{-- Branch Selector --}}
             <div class="topbar-branch-box d-none d-sm-inline-flex">
                 <i class="fas fa-store" style="color: #872c00; font-size: 0.8rem;"></i>
-                @if (is_branch_switch_enabled() && check_permission('switch.branch'))
+                @php
+                    $availableBranches = App\Models\Branch::forCurrentTenant()->get();
+                    $activeBranchName = session('branch_name') ?? (auth()->user()->branch->name ?? __('Main Branch'));
+                @endphp
+                @if (is_branch_switch_enabled() && check_permission('switch.branch') && $availableBranches->count() > 1)
                 <form method="POST" action="{{ route('switch.branch') }}" id="branchForm" class="m-0 d-inline-flex align-items-center">
                     @csrf
                     <select name="branch_id" onchange="this.form.submit()" class="topbar-branch-select">
-                        @foreach (App\Models\Branch::all() as $branch)
-                            <option value="{{ $branch->id }}" {{ session('branch_filter_id') == $branch->id ? 'selected' : '' }}>
+                        @foreach ($availableBranches as $branch)
+                            <option value="{{ $branch->id }}" {{ (session('branch_filter_id') == $branch->id || (empty(session('branch_filter_id')) && auth()->user()->branch_id == $branch->id)) ? 'selected' : '' }}>
                                 {{ $branch->name }}
                             </option>
                         @endforeach
                     </select>
                 </form>
                 @else
-                <span>{{ auth()->user()->branch->name ?? __('Main Branch') }}</span>
+                <span>{{ $activeBranchName }}</span>
                 @endif
             </div>
 
