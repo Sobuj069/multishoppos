@@ -39,25 +39,26 @@ class ProductController extends Controller
         $data['subCategories'] = $request->category_id ? SubCategory::where('category_id', $request->category_id)->orderBy('name', 'asc')->get() : SubCategory::orderBy('name', 'asc')->get();
         $query = Product::with(['brand', 'category', 'subCategory', 'unit.related_unit'])->where('is_service', 0);
 
-        if ($userBranchId == 1) {
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
+
+        if (!$isGlobalSuperAdmin) {
+            $productIds = BranchProduct::whereIn('branch_id', $scopedBranchIds)->pluck('product_id');
+            $categoryds = BranchCategory::whereIn('branch_id', $scopedBranchIds)->pluck('category_id');
+            $query->whereIn('id', $productIds);
+            $data['produc'] = (clone $query)->orderBy('id', 'desc')->paginate(20);
+            $data['categories'] = Category::whereIn('id', $categoryds)->orderBy('id', 'desc')->get();
+        } else {
             if ($filterBranchId && empty($request->barcode) && empty($request->product_id)) {
                 $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
                 $categoryds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
                 $query->whereIn('id', $productIds);
-                $data['produc'] = Product::whereIn('id', $productIds)->where('is_service', 0)->orderBy('id', 'desc')->paginate(20);
+                $data['produc'] = (clone $query)->orderBy('id', 'desc')->paginate(20);
                 $data['categories'] = Category::whereIn('id', $categoryds)->orderBy('id', 'desc')->get();
             } else {
-                $data['produc'] = Product::where('is_service', 0)->orderBy('id', 'desc')->paginate(20);
+                $data['produc'] = (clone $query)->orderBy('id', 'desc')->paginate(20);
                 $data['categories'] = Category::orderBy('id', 'desc')->get();
             }
-        } else {
-            $categoryds = BranchCategory::where('branch_id', $userBranchId)->pluck('category_id');
-            $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
-            $data['produc'] = Product::whereIn('id', $productIds)->where('is_service', 0)->orderBy('id', 'desc')->paginate(20);
-            $query->whereIn('id', $productIds)->orderBy('id', 'desc')->paginate(20);
-            $query->whereIn('id', $productIds)->orderBy('id', 'desc')->get();
-            $data['categories'] = Category::whereIn('id', $categoryds)->orderBy('id', 'desc')->get();
-            $query->whereIn('id', $productIds)->count();
         }
 
         $data['com'] = BusinessSetting::where('id', 6)->first();

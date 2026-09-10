@@ -14,7 +14,7 @@ class BranchController extends Controller
      */
     public function index()
     {
-        $branchs = Branch::orderBy('id', 'desc')->get();
+        $branchs = Branch::forCurrentTenant()->orderBy('id', 'desc')->get();
         return view('backend.pages.branch.index', compact('branchs'));
     }
 
@@ -31,13 +31,16 @@ class BranchController extends Controller
      */
     public function store(Request $request)
     {
+        $user = auth()->user();
         $branch = new Branch();
+        $branch->tenant_id = $user->tenant_id;
         $branch->name = $request->name;
         $branch->address = $request->address;
         $branch->email = $request->email;
         $branch->phone = $request->phone;
         $branch->shop_name = $request->shop_name;
-        $branch->created_by = auth()->user()->id;
+        $branch->status = 1;
+        $branch->created_by = $user->id;
         $image = $request->file('logo');
         $branch->save();
         if ($image) {
@@ -46,6 +49,15 @@ class BranchController extends Controller
             $branch->logo = $imgName;
             $branch->save();
         }
+
+        \App\Models\Customer::firstOrCreate(
+            ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+            [
+                'phone' => $request->phone ?: '0000000000',
+                'address' => $request->address ?: 'Dhaka, Bangladesh',
+                'status' => 1,
+            ]
+        );
 
         session()->flash('success', __('Branch created successfully'));
         logActivity('Create Branch', "Branch '{$branch->name}' created", $branch);
@@ -73,22 +85,23 @@ class BranchController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $branch = Branch::find($id);
+        $user = auth()->user();
+        $branch = Branch::findOrFail($id);
+        if ($user->tenant_id && (int)$branch->tenant_id !== (int)$user->tenant_id) {
+            abort(403);
+        }
         $branch->name = $request->name;
         $branch->address = $request->address;
         $branch->email = $request->email;
         $branch->phone = $request->phone;
         $branch->shop_name = $request->shop_name;
-        $branch->created_by = auth()->user()->id;
         $image = $request->file('logo');
-        $branch->save();
         if ($image) {
             $imgName = date('YmdHi') . $image->getClientOriginalName();
             $image->move('uploads/logo/', $imgName);
             $branch->logo = $imgName;
-            $branch->save();
         }
-
+        $branch->save();
 
         session()->flash('success', __('Branch updated successfully'));
         logActivity('Update Branch', "Branch '{$branch->name}' updated", $branch);
@@ -100,7 +113,11 @@ class BranchController extends Controller
      */
     public function destroy(string $id)
     {
-        $branch = Branch::find($id);
+        $user = auth()->user();
+        $branch = Branch::findOrFail($id);
+        if ($user->tenant_id && (int)$branch->tenant_id !== (int)$user->tenant_id) {
+            abort(403);
+        }
         logActivity('Delete Branch', "Branch '{$branch->name}' deleted", $branch);
         $branch->delete();
         session()->flash('success', __('Branch deleted successfully'));

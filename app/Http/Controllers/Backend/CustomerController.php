@@ -51,30 +51,21 @@ class CustomerController extends Controller
 
         $data['customer_id'] = $request->customer_id;
         $data['phone_no'] = $request->phone_no;
-        $data['allBranch'] = Branch::orderBy('id', 'asc')->get();
+        $data['allBranch'] = Branch::forCurrentTenant()->orderBy('id', 'asc')->get();
         $data['discountGroups'] = DiscountGroup::where('status', 1)->orderBy('name', 'asc')->get();
 
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
         $query = Customer::with('discountGroup')->orderBy('id', 'asc');
 
-        if ($userBranchId == 1) {
-            // Super admin
-            if ($filterBranchId) {
-                $query->where(function ($q) use ($filterBranchId) {
-                    $q->where('branch_id', $filterBranchId)
-                        ->orWhereNull('branch_id');
-                });
-            } else {
-                $data['customers'] = Customer::with('discountGroup')->orderBy('id', 'asc')->paginate(20);
-            }
+        if (!$isGlobalSuperAdmin) {
+            $query->whereIn('branch_id', $scopedBranchIds);
         } else {
-            // Regular branch user
-            $query->where(function ($q) use ($userBranchId) {
-                $q->where('branch_id', $userBranchId)
-                    ->orWhereNull('branch_id');
-            });
+            $filterBranchId = session('branch_filter_id', null);
+            if ($filterBranchId) {
+                $query->where('branch_id', $filterBranchId);
+            }
         }
 
         if ($request->customer_id != null) {
@@ -138,12 +129,18 @@ class CustomerController extends Controller
             'address.min' => __('Pathao and Steadfast courier require a detailed delivery address (minimum 10 characters long e.g. House, Road, Area, District).'),
         ]);
 
+        $authUser = auth()->user();
         $customer = new Customer();
         $customer->date = date('Y-m-d');
-        if (auth()->user()->branch_id == 1) {
-            $customer->branch_id = $request->branch_id;
+        if ($authUser->tenant_id) {
+            $allowedBranches = Branch::where('tenant_id', $authUser->tenant_id)->pluck('id')->toArray();
+            $customer->branch_id = ($request->branch_id && in_array((int)$request->branch_id, array_map('intval', $allowedBranches))) 
+                ? $request->branch_id 
+                : ($allowedBranches[0] ?? $authUser->branch_id);
+        } elseif ($authUser->isSuperAdmin() || $authUser->branch_id == 1) {
+            $customer->branch_id = $request->branch_id ?: 1;
         } else {
-            $customer->branch_id = auth()->user()->branch_id;
+            $customer->branch_id = $authUser->branch_id;
         }
         $customer->name = $request->filled('name') ? $request->name : ('Customer ' . $request->phone);
         $customer->email = $request->email;

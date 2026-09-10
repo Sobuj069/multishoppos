@@ -8,21 +8,30 @@ use App\Models\Branch;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
-
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
     public function index()
     {
-        $users = User::where('status',1)->where('id','!=','2')->with('role')->orderBy('id', 'desc')->paginate(20);
+        $authUser = auth()->user();
+        $query = User::where('status', 1)->where('id', '!=', 2)->with('role')->orderBy('id', 'desc');
+
+        if ($authUser->tenant_id) {
+            $query->where('tenant_id', $authUser->tenant_id);
+        } elseif (!$authUser->isSuperAdmin() && $authUser->branch_id != 1) {
+            $query->where('branch_id', $authUser->branch_id);
+        }
+
+        $users = $query->paginate(20);
         return view('backend.pages.user.index', compact('users'));
     }
 
     public function create()
     {
-        $roles = Role::where('id','!=','2')->get();
-        $branchs = Branch::all();
-        return view('backend.pages.user.create', compact('roles','branchs'));
+        $roles = Role::where('id', '!=', 2)->get();
+        $branchs = Branch::forCurrentTenant()->get();
+        return view('backend.pages.user.create', compact('roles', 'branchs'));
     }
 
     public function store(Request $request)
@@ -31,20 +40,37 @@ class UserController extends Controller
             session()->flash('error', __('Password and confirm password does not match'));
             return back();
         }
+
+        $authUser = auth()->user();
+        $branchId = $request->branch_id;
+
+        // Ensure branch belongs to tenant
+        if ($authUser->tenant_id) {
+            $allowedBranches = Branch::where('tenant_id', $authUser->tenant_id)->pluck('id')->toArray();
+            if ($branchId && !in_array((int)$branchId, array_map('intval', $allowedBranches))) {
+                session()->flash('error', __('Invalid branch selected'));
+                return back();
+            }
+            if (!$branchId && !empty($allowedBranches)) {
+                $branchId = $allowedBranches[0];
+            }
+        }
+
         $user = new User();
+        $user->tenant_id = $authUser->tenant_id;
         $user->role_id = $request->role_id;
         $user->name = $request->name;
-        $user->branch_id = $request->branch_id;
+        $user->branch_id = $branchId ?: ($authUser->branch_id ?: 1);
         $user->email = $request->email;
         $user->phone = $request->phone;
         $user->address = $request->address;
-        $user->status = $request->status;
+        $user->status = $request->status ?? 1;
         $user->fake_sale_percentage = $request->fake_sale_percentage;
         $user->password = Hash::make($request->password_confirmation);
 
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $name = time() . '-' . rand(0, 9999999) . '-' . $user->slug . '.' . $image->getClientOriginalExtension();
+            $name = time() . '-' . rand(0, 9999999) . '-' . Str::slug($user->name ?: 'user') . '.' . $image->getClientOriginalExtension();
             $destinationPath = public_path('uploads/users');
             $image->move($destinationPath, $name);
             $user->image = $name;
@@ -52,43 +78,65 @@ class UserController extends Controller
         $user->save();
         session()->flash('success', __('User created successfully'));
         logActivity('Create User', "User '{$user->name}' ({$user->email}) created", $user);
-        return Redirect()->route('user.index');
+        return redirect()->route('user.index');
     }
 
     public function show($id)
     {
-        $user = User::with('role')->find($id);
+        $authUser = auth()->user();
+        $user = User::with('role')->findOrFail($id);
+        if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
+            abort(403);
+        }
         return view('backend.pages.user.show', compact('user'));
     }
 
     public function edit($id)
     {
-        $user = User::find($id);
-        $roles = Role::where('id','!=','2')->get();
-        $branchs = Branch::all();
-        return view('backend.pages.user.edit', compact('user', 'roles','branchs'));
+        $authUser = auth()->user();
+        $user = User::findOrFail($id);
+        if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
+            abort(403);
+        }
+        $roles = Role::where('id', '!=', 2)->get();
+        $branchs = Branch::forCurrentTenant()->get();
+        return view('backend.pages.user.edit', compact('user', 'roles', 'branchs'));
     }
 
     public function update(Request $request, $id)
     {
-        $user = User::find($id);
+        $authUser = auth()->user();
+        $user = User::findOrFail($id);
+        if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
+            abort(403);
+        }
+
+        $branchId = $request->branch_id;
+        if ($authUser->tenant_id) {
+            $allowedBranches = Branch::where('tenant_id', $authUser->tenant_id)->pluck('id')->toArray();
+            if ($branchId && !in_array((int)$branchId, array_map('intval', $allowedBranches))) {
+                session()->flash('error', __('Invalid branch selected'));
+                return back();
+            }
+        }
+
         $user->role_id = $request->role_id;
         $user->name = $request->name;
-        $user->branch_id = $request->branch_id;
+        $user->branch_id = $branchId ?: $user->branch_id;
         $user->email = $request->email;
         $user->phone = $request->phone;
         $user->address = $request->address;
-        $user->status = $request->status;
+        $user->status = $request->status ?? 1;
         $user->fake_sale_percentage = $request->fake_sale_percentage;
 
         if ($request->hasFile('image')) {
-            if ($user->image != 'profile.svg') {
-                if (file_exists(public_path('uploads/users' . $user->image))) {
-                    @unlink(public_path('uploads/users' . $user->image));
+            if ($user->image && $user->image != 'profile.svg') {
+                if (file_exists(public_path('uploads/users/' . $user->image))) {
+                    @unlink(public_path('uploads/users/' . $user->image));
                 }
             }
             $image = $request->file('image');
-            $name = time() . '-' . rand(0, 9999999) . '-' . $user->slug . '.' . $image->getClientOriginalExtension();
+            $name = time() . '-' . rand(0, 9999999) . '-' . Str::slug($user->name ?: 'user') . '.' . $image->getClientOriginalExtension();
             $destinationPath = public_path('uploads/users');
             $image->move($destinationPath, $name);
             $user->image = $name;
@@ -96,17 +144,23 @@ class UserController extends Controller
         $user->save();
         session()->flash('success', __('User updated successfully'));
         logActivity('Update User', "User '{$user->name}' ({$user->email}) updated", $user);
-        return Redirect()->route('user.index');
+        return redirect()->route('user.index');
     }
 
     public function destroy($id)
     {
-        $user = User::find($id);
-        if ($user) {
-            logActivity('Delete User', "User '{$user->name}' ({$user->email}) deleted", $user);
-            $user->delete();
-            session()->flash('success', __('User deleted successfully'));
+        $authUser = auth()->user();
+        $user = User::findOrFail($id);
+        if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
+            abort(403);
         }
+        if ($user->id == $authUser->id) {
+            session()->flash('error', __('You cannot delete your own account'));
+            return back();
+        }
+        logActivity('Delete User', "User '{$user->name}' ({$user->email}) deleted", $user);
+        $user->delete();
+        session()->flash('success', __('User deleted successfully'));
         return back();
     }
 }

@@ -36,6 +36,11 @@ return new class extends Migration
                 ]);
             }
 
+            // Ensure any unassigned customers belong to branch 1
+            if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'branch_id')) {
+                DB::table('customers')->whereNull('branch_id')->update(['branch_id' => 1]);
+            }
+
             // 4. For any saas_tenants that don't have their own branch, create one and assign their users
             $allTenants = DB::table('saas_tenants')->get();
             foreach ($allTenants as $t) {

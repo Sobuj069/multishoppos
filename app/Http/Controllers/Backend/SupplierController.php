@@ -18,21 +18,20 @@ class SupplierController extends Controller
 
         $data['supplier_id'] = $request->supplier_id;
         $data['phone_no'] = $request->phone_no;
-        $data['allBranch'] = Branch::orderBy('id', 'asc')->get();
+        $data['allBranch'] = Branch::forCurrentTenant()->orderBy('id', 'asc')->get();
 
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
         $query = Supplier::orderBy('id', 'desc');
 
-        if ($userBranchId == 1) {
+        if (!$isGlobalSuperAdmin) {
+            $query->whereIn('branch_id', $scopedBranchIds);
+        } else {
+            $filterBranchId = session('branch_filter_id', null);
             if ($filterBranchId) {
                 $query->where('branch_id', $filterBranchId);
-            } else {
-                $data['suppliers'] = Supplier::orderBy('id', 'desc')->paginate(20);
             }
-        } else {
-            $query->where('branch_id', $userBranchId);
         }
 
         if ($request->supplier_id != null) {
@@ -56,10 +55,16 @@ class SupplierController extends Controller
 
     public function store(Request $request)
     {
-        if (auth()->user()->branch_id == 1) {
-            $uniBranch = $request->branch_id;
+        $authUser = auth()->user();
+        if ($authUser->tenant_id) {
+            $allowedBranches = Branch::where('tenant_id', $authUser->tenant_id)->pluck('id')->toArray();
+            $uniBranch = ($request->branch_id && in_array((int)$request->branch_id, array_map('intval', $allowedBranches))) 
+                ? $request->branch_id 
+                : ($allowedBranches[0] ?? $authUser->branch_id);
+        } elseif ($authUser->isSuperAdmin() || $authUser->branch_id == 1) {
+            $uniBranch = $request->branch_id ?: 1;
         } else {
-            $uniBranch = auth()->user()->branch_id;
+            $uniBranch = $authUser->branch_id;
         }
 
         $request->validate([

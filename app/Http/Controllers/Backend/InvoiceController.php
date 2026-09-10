@@ -48,19 +48,30 @@ class InvoiceController extends Controller
         $data['allCategory'] = Category::orderBy('name', 'asc')->get();
         $data['allSubCategory'] = $request->category_id ? SubCategory::where('category_id', $request->category_id)->orderBy('name', 'asc')->get() : SubCategory::orderBy('name', 'asc')->get();
 
-        $userBranchId = auth()->user()->branch_id ?? null;
-        $filterBranchId = session('branch_filter_id', null);
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
         $query = Invoice::with('customer', 'user');
-        $data['allCustomer'] = Customer::get();
-        $data['allSupplier'] = \App\Models\Supplier::get();
 
-        if ($filterBranchId) {
-            $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
+        if (!$isGlobalSuperAdmin) {
+            $productIds = BranchProduct::whereIn('branch_id', $scopedBranchIds)->pluck('product_id');
             $data['allProduct'] = Product::whereIn('id', $productIds)->orderBy('id', 'desc')->get();
-            $query->where('branch_id', $filterBranchId);
+            $data['allCustomer'] = Customer::whereIn('branch_id', $scopedBranchIds)->get();
+            $data['allSupplier'] = \App\Models\Supplier::whereIn('branch_id', $scopedBranchIds)->get();
+            $query->whereIn('branch_id', $scopedBranchIds);
         } else {
-            $data['allProduct'] = Product::orderBy('id', 'desc')->get();
+            $filterBranchId = session('branch_filter_id', null);
+            if ($filterBranchId) {
+                $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
+                $data['allProduct'] = Product::whereIn('id', $productIds)->orderBy('id', 'desc')->get();
+                $data['allCustomer'] = Customer::where('branch_id', $filterBranchId)->get();
+                $data['allSupplier'] = \App\Models\Supplier::where('branch_id', $filterBranchId)->get();
+                $query->where('branch_id', $filterBranchId);
+            } else {
+                $data['allProduct'] = Product::orderBy('id', 'desc')->get();
+                $data['allCustomer'] = Customer::get();
+                $data['allSupplier'] = \App\Models\Supplier::get();
+            }
         }
 
         if ($request->filled('branch_id')) {

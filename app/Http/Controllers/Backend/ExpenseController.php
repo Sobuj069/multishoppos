@@ -23,20 +23,21 @@ class ExpenseController extends Controller
         $edate = Carbon::createFromDate($request->endDate)->toDateString();
         $categoryId = $request->category_id;
 
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
 
-        $query = Expense::with('expense_category',)
+        $query = Expense::with('expense_category')
             ->orderBy('created_at', 'DESC');
 
-            if($userBranchId == 1){
-                if($filterBranchId){
-                    $query->where('branch_id', $filterBranchId);
-                    $data['filtered_branch_id'] = $filterBranchId;
-                }
-            }else{
-                $query->where('branch_id', $userBranchId);
+        if (!$isGlobalSuperAdmin) {
+            $query->whereIn('branch_id', $scopedBranchIds);
+        } else {
+            $filterBranchId = session('branch_filter_id', null);
+            if ($filterBranchId) {
+                $query->where('branch_id', $filterBranchId);
+                $data['filtered_branch_id'] = $filterBranchId;
             }
+        }
 
             if ($sdate && $edate) {
                 $query->whereBetween('date', [$sdate, $edate]);
