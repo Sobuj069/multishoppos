@@ -2,6 +2,49 @@
 @section('page-title', __('My SaaS Subscription'))
 
 @section('content')
+@php
+    if (!isset($plans) || $plans->isEmpty()) {
+        try {
+            $plans = \App\Models\SaasPlan::where('is_active', true)->orderBy('sort_order')->get();
+        } catch (\Throwable $e) {
+            $plans = collect();
+        }
+    }
+    if ($plans->isEmpty()) {
+        $plans = collect([
+            (object)[
+                'id' => 1,
+                'name' => 'Starter Plan',
+                'price_monthly' => 999,
+                'price_yearly' => 9990,
+                'max_branches' => 1,
+                'max_products' => 300,
+                'max_invoices_per_month' => 600,
+                'is_featured' => false
+            ],
+            (object)[
+                'id' => 2,
+                'name' => 'Growth Business',
+                'price_monthly' => 2499,
+                'price_yearly' => 24990,
+                'max_branches' => 3,
+                'max_products' => 2000,
+                'max_invoices_per_month' => 0,
+                'is_featured' => true
+            ],
+            (object)[
+                'id' => 3,
+                'name' => 'Enterprise Cloud',
+                'price_monthly' => 4999,
+                'price_yearly' => 49990,
+                'max_branches' => 0,
+                'max_products' => 0,
+                'max_invoices_per_month' => 0,
+                'is_featured' => false
+            ]
+        ]);
+    }
+@endphp
 <div class="container-fluid py-3">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap" style="gap: 12px;">
         <div>
@@ -246,19 +289,32 @@
                         @endforeach
                     </div>
 
-                    {{-- 2. Step: Billing Cycle & Payment Method --}}
+                    {{-- 2. Step: Plan Selection Dropdown, Billing Cycle & Payment Method --}}
                     <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
+                            <label class="font-weight-bold text-dark small text-uppercase tracking-wide mb-1">
+                                <span class="badge badge-dark mr-1">1</span> {{ __('Subscription Plan (প্যাকেজ)') }} <span class="text-danger">*</span>
+                            </label>
+                            <select name="plan_id" id="planSelectDropdown" class="form-control font-weight-bold" style="height: 44px; border-radius: 8px;" onchange="onPlanDropdownChange(this.value)">
+                                @foreach($plans as $p)
+                                    <option value="{{ $p->id }}" {{ ($plan?->id === $p->id || (!$plan && $loop->first)) ? 'selected' : '' }}>
+                                        {{ $p->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
                             <label class="font-weight-bold text-dark small text-uppercase tracking-wide mb-1">
                                 <span class="badge badge-dark mr-1">2</span> {{ __('Billing Cycle (মেয়াদ)') }} <span class="text-danger">*</span>
                             </label>
-                            <select name="billing_cycle" id="billingCycleSelect" class="form-control font-weight-bold" style="height: 44px; border-radius: 8px;" onchange="syncBillingCycle()">
+                            <select name="billing_cycle" id="billingCycleSelect" class="form-control font-weight-bold" style="height: 44px; border-radius: 8px;" onchange="onBillingCycleChange(this.value)">
                                 <option value="monthly" selected>{{ __('Monthly Billing (১ মাস মেয়াদ)') }}</option>
                                 <option value="yearly">{{ __('Yearly Billing (১ বছর মেয়াদ - 20% ছাড়)') }}</option>
                             </select>
                         </div>
                         
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
                             <label class="font-weight-bold text-dark small text-uppercase tracking-wide mb-1">
                                 <span class="badge badge-dark mr-1">3</span> {{ __('Payment Method (পেমেন্ট মাধ্যম)') }} <span class="text-danger">*</span>
                             </label>
@@ -411,96 +467,124 @@
 </style>
 
 <script>
-    function selectPlanCard(planId) {
-        var radio = document.getElementById('planRadio_' + planId);
-        if (radio) {
-            radio.checked = true;
-            syncPlanSelection();
-        }
+    var plansData = {
+        @foreach($plans as $p)
+        "{{ $p->id }}": {
+            id: {{ $p->id }},
+            name: "{{ $p->name }}",
+            monthly: {{ (float)$p->price_monthly }},
+            yearly: {{ (float)$p->price_yearly }}
+        },
+        @endforeach
+    };
+
+    if (Object.keys(plansData).length === 0) {
+        plansData = {
+            "1": { id: 1, name: "Starter Plan", monthly: 999, yearly: 9990 },
+            "2": { id: 2, name: "Growth Business", monthly: 2499, yearly: 24990 },
+            "3": { id: 3, name: "Enterprise Cloud", monthly: 4999, yearly: 49990 }
+        };
     }
 
-    function syncPlanSelection() {
-        var radios = document.querySelectorAll('.plan-radio');
-        var selectedRadio = null;
-        radios.forEach(function(r) {
-            var card = document.getElementById('planCard_' + r.value);
-            if (card) {
-                if (r.checked) {
-                    card.classList.add('border-orange', 'shadow-sm', 'bg-orange-light');
-                    selectedRadio = r;
+    var selectedPlanId = "{{ $plan?->id ?? 1 }}";
+    if (!plansData[selectedPlanId]) {
+        selectedPlanId = Object.keys(plansData)[0];
+    }
+    var selectedCycle = "monthly";
+
+    function selectPlanCard(planId) {
+        selectedPlanId = String(planId);
+        recalculateEverything();
+    }
+
+    function onPlanDropdownChange(planId) {
+        selectedPlanId = String(planId);
+        recalculateEverything();
+    }
+
+    function onBillingCycleChange(cycle) {
+        selectedCycle = cycle || (document.getElementById('billingCycleSelect') ? document.getElementById('billingCycleSelect').value : 'monthly');
+        recalculateEverything();
+    }
+
+    function recalculateEverything() {
+        var cycleEl = document.getElementById('billingCycleSelect');
+        if (cycleEl) {
+            selectedCycle = cycleEl.value || 'monthly';
+        }
+
+        var planDropdown = document.getElementById('planSelectDropdown');
+        if (planDropdown && planDropdown.value && planDropdown.value != selectedPlanId) {
+            if (document.activeElement === planDropdown) {
+                selectedPlanId = planDropdown.value;
+            } else {
+                planDropdown.value = selectedPlanId;
+            }
+        }
+
+        if (!plansData[selectedPlanId]) {
+            selectedPlanId = Object.keys(plansData)[0];
+        }
+
+        var plan = plansData[selectedPlanId];
+
+        // 1. Update dropdown value
+        if (planDropdown && planDropdown.value != selectedPlanId) {
+            planDropdown.value = selectedPlanId;
+        }
+
+        // 2. Update radio & card borders
+        Object.keys(plansData).forEach(function(pId) {
+            var card = document.getElementById('planCard_' + pId);
+            var radio = document.getElementById('planRadio_' + pId);
+            if (pId === selectedPlanId) {
+                if (card) card.classList.add('border-orange', 'shadow-sm', 'bg-orange-light');
+                if (radio) radio.checked = true;
+            } else {
+                if (card) card.classList.remove('border-orange', 'shadow-sm', 'bg-orange-light');
+                if (radio) radio.checked = false;
+            }
+
+            // Update card price
+            var priceElem = document.getElementById('priceDisplay_' + pId);
+            var cycleElem = document.getElementById('cycleLabel_' + pId);
+            var pObj = plansData[pId];
+            if (pObj) {
+                if (selectedCycle === 'yearly') {
+                    if (priceElem) priceElem.textContent = '৳ ' + Number(pObj.yearly).toLocaleString();
+                    if (cycleElem) cycleElem.textContent = '/ year';
                 } else {
-                    card.classList.remove('border-orange', 'shadow-sm', 'bg-orange-light');
+                    if (priceElem) priceElem.textContent = '৳ ' + Number(pObj.monthly).toLocaleString();
+                    if (cycleElem) cycleElem.textContent = '/ month';
                 }
             }
         });
 
-        if (!selectedRadio && radios.length > 0) {
-            selectedRadio = radios[0];
-            selectedRadio.checked = true;
-            var c = document.getElementById('planCard_' + selectedRadio.value);
-            if (c) c.classList.add('border-orange', 'shadow-sm', 'bg-orange-light');
-        }
+        // 3. Compute payable amount
+        var payableAmount = (selectedCycle === 'yearly') ? plan.yearly : plan.monthly;
+        var formattedAmount = '৳ ' + Number(payableAmount).toLocaleString();
+        var cycleLabel = (selectedCycle === 'yearly') ? 'Yearly' : 'Monthly';
+        var durationBadgeText = (selectedCycle === 'yearly') ? '1 Year (Save 20%)' : '1 Month';
+        var cycleText = (selectedCycle === 'yearly') ? 'Yearly (১ বছর)' : 'Monthly (১ মাস)';
 
-        updateCalculatedAmounts();
-    }
-
-    function syncBillingCycle() {
-        var cycle = document.getElementById('billingCycleSelect').value;
-        var radios = document.querySelectorAll('.plan-radio');
-        
-        radios.forEach(function(r) {
-            var planId = r.value;
-            var monthly = parseFloat(r.getAttribute('data-monthly')) || 0;
-            var yearly = parseFloat(r.getAttribute('data-yearly')) || 0;
-            
-            var priceElem = document.getElementById('priceDisplay_' + planId);
-            var cycleElem = document.getElementById('cycleLabel_' + planId);
-            
-            if (cycle === 'yearly') {
-                if (priceElem) priceElem.textContent = '৳ ' + Number(yearly).toLocaleString();
-                if (cycleElem) cycleElem.textContent = '/ year';
-            } else {
-                if (priceElem) priceElem.textContent = '৳ ' + Number(monthly).toLocaleString();
-                if (cycleElem) cycleElem.textContent = '/ month';
-            }
-        });
-
-        updateCalculatedAmounts();
-    }
-
-    function updateCalculatedAmounts() {
-        var selectedRadio = document.querySelector('.plan-radio:checked');
-        var cycleSelect = document.getElementById('billingCycleSelect');
-        var cycle = cycleSelect ? cycleSelect.value : 'monthly';
-
-        if (!selectedRadio) return;
-
-        var planName = selectedRadio.getAttribute('data-name') || 'Selected Plan';
-        var monthly = parseFloat(selectedRadio.getAttribute('data-monthly')) || 0;
-        var yearly = parseFloat(selectedRadio.getAttribute('data-yearly')) || 0;
-
-        var totalAmount = (cycle === 'yearly') ? yearly : monthly;
-        var cycleText = (cycle === 'yearly') ? 'Yearly (১ বছর)' : 'Monthly (১ মাস)';
-        var formattedAmount = '৳ ' + Number(totalAmount).toLocaleString();
-
-        // Update all summary elements
+        // 4. Update Summary box
         var autoPayableAmountText = document.getElementById('autoPayableAmountText');
         if (autoPayableAmountText) autoPayableAmountText.textContent = formattedAmount;
 
         var instructionAmountText = document.getElementById('instructionAmountText');
         if (instructionAmountText) instructionAmountText.textContent = formattedAmount;
 
-        var summaryPlanNameText = document.getElementById('summaryPlanNameText');
-        if (summaryPlanNameText) summaryPlanNameText.textContent = planName;
-
-        var selectedPlanLabel = document.getElementById('selectedPlanLabel');
-        if (selectedPlanLabel) selectedPlanLabel.textContent = planName + ' (' + cycleText + ')';
-
         var autoPlanBadge = document.getElementById('autoPlanBadge');
-        if (autoPlanBadge) autoPlanBadge.textContent = planName + ' - ' + (cycle === 'yearly' ? 'Yearly' : 'Monthly');
+        if (autoPlanBadge) autoPlanBadge.textContent = plan.name + ' - ' + cycleLabel;
+
+        var summaryPlanNameText = document.getElementById('summaryPlanNameText');
+        if (summaryPlanNameText) summaryPlanNameText.textContent = plan.name;
 
         var summaryCycleBadge = document.getElementById('summaryCycleBadge');
-        if (summaryCycleBadge) summaryCycleBadge.textContent = (cycle === 'yearly') ? '1 Year (Save 20%)' : '1 Month';
+        if (summaryCycleBadge) summaryCycleBadge.textContent = durationBadgeText;
+
+        var selectedPlanLabel = document.getElementById('selectedPlanLabel');
+        if (selectedPlanLabel) selectedPlanLabel.textContent = plan.name + ' (' + cycleText + ')';
     }
 
     function syncPaymentMethod() {
@@ -508,6 +592,8 @@
         if (!select) return;
 
         var option = select.options[select.selectedIndex];
+        if (!option) return;
+
         var number = option.getAttribute('data-number') || '01721551970';
         var type = option.getAttribute('data-type') || 'Personal';
         var methodName = option.text.split('(')[0].trim();
@@ -523,7 +609,8 @@
     }
 
     function copyReceivingNumber() {
-        var num = document.getElementById('receivingNumberText').textContent.trim();
+        var el = document.getElementById('receivingNumberText');
+        var num = el ? el.textContent.trim() : '01721551970';
         if (navigator.clipboard) {
             navigator.clipboard.writeText(num).then(function() {
                 var btn = document.getElementById('copyBtnText');
@@ -550,8 +637,37 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        syncPlanSelection();
+        recalculateEverything();
         syncPaymentMethod();
+
+        var cycleEl = document.getElementById('billingCycleSelect');
+        if (cycleEl) {
+            cycleEl.addEventListener('change', function() { onBillingCycleChange(this.value); });
+        }
+        var planEl = document.getElementById('planSelectDropdown');
+        if (planEl) {
+            planEl.addEventListener('change', function() { onPlanDropdownChange(this.value); });
+        }
+        var payEl = document.getElementById('paymentMethodSelect');
+        if (payEl) {
+            payEl.addEventListener('change', syncPaymentMethod);
+        }
     });
+
+    if (window.jQuery) {
+        $(document).on('shown.bs.modal', '#upgradePlanModal', function () {
+            recalculateEverything();
+            syncPaymentMethod();
+        });
+        $(document).on('change select2:select', '#billingCycleSelect', function() {
+            onBillingCycleChange($(this).val());
+        });
+        $(document).on('change select2:select', '#planSelectDropdown', function() {
+            onPlanDropdownChange($(this).val());
+        });
+        $(document).on('change select2:select', '#paymentMethodSelect', function() {
+            syncPaymentMethod();
+        });
+    }
 </script>
 @endsection

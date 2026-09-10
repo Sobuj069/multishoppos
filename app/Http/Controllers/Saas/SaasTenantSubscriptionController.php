@@ -24,7 +24,77 @@ class SaasTenantSubscriptionController extends Controller
     public function index()
     {
         if (SaasPlan::count() === 0) {
-            (new \Database\Seeders\SaasPlatformSeeder())->run();
+            try {
+                (new \Database\Seeders\SaasPlatformSeeder())->run();
+            } catch (\Throwable $e) {}
+            
+            if (SaasPlan::count() === 0) {
+                SaasPlan::insert([
+                    [
+                        'name' => 'Starter Plan',
+                        'slug' => 'starter',
+                        'description' => 'Ideal for single retail counters and startup retail shops.',
+                        'price_monthly' => 999.00,
+                        'price_yearly' => 9990.00,
+                        'max_branches' => 1,
+                        'max_products' => 300,
+                        'max_invoices_per_month' => 600,
+                        'max_users' => 2,
+                        'has_online_store' => false,
+                        'has_courier_booking' => false,
+                        'has_crm' => false,
+                        'has_fraud_check' => false,
+                        'has_custom_domain' => false,
+                        'is_active' => true,
+                        'is_featured' => false,
+                        'sort_order' => 1,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ],
+                    [
+                        'name' => 'Growth Business',
+                        'slug' => 'growth',
+                        'description' => 'Perfect for multi-outlet retail chains and growing e-commerce brands.',
+                        'price_monthly' => 2499.00,
+                        'price_yearly' => 24990.00,
+                        'max_branches' => 3,
+                        'max_products' => 2000,
+                        'max_invoices_per_month' => 0,
+                        'max_users' => 10,
+                        'has_online_store' => true,
+                        'has_courier_booking' => true,
+                        'has_crm' => true,
+                        'has_fraud_check' => true,
+                        'has_custom_domain' => false,
+                        'is_active' => true,
+                        'is_featured' => true,
+                        'sort_order' => 2,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ],
+                    [
+                        'name' => 'Enterprise Cloud',
+                        'slug' => 'enterprise',
+                        'description' => 'Full unlimited capabilities, custom domains, AI stock auditor, and priority dedicated infrastructure.',
+                        'price_monthly' => 4999.00,
+                        'price_yearly' => 49990.00,
+                        'max_branches' => 0,
+                        'max_products' => 0,
+                        'max_invoices_per_month' => 0,
+                        'max_users' => 0,
+                        'has_online_store' => true,
+                        'has_courier_booking' => true,
+                        'has_crm' => true,
+                        'has_fraud_check' => true,
+                        'has_custom_domain' => true,
+                        'is_active' => true,
+                        'is_featured' => false,
+                        'sort_order' => 3,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]
+                ]);
+            }
         }
 
         $tenant = TenantManager::getTenant();
