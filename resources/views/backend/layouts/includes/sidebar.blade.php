@@ -36,6 +36,8 @@
     $isRtmActive = str_starts_with($currentUrl, 'ecomdrive') || str_starts_with($currentUrl, 'ad-cost') || str_starts_with($currentUrl, 'roi-tracking') || str_starts_with($currentUrl, 'courier-tracking') || str_starts_with($currentUrl, 'platform');
     $isConfigActive = str_starts_with($currentUrl, 'setting') || str_starts_with($currentUrl, 'branch') || str_starts_with($currentUrl, 'user') || str_starts_with($currentUrl, 'roles-permission') || str_starts_with($currentUrl, 'super-admin') || str_starts_with($currentUrl, 'activity-log') || str_starts_with($currentUrl, 'status/download/backup');
     $isReportActive = str_starts_with($currentUrl, 'report');
+    $isSaasActive = str_starts_with($currentUrl, 'saas-admin');
+    $isSubscriptionActive = str_starts_with($currentUrl, 'my-subscription');
 @endphp
 
 <style>
@@ -1117,43 +1119,57 @@
 
         {{-- SAAS PLATFORM & SUBSCRIPTION NAVIGATION --}}
         @if(auth()->user()->branch_id == 1 || \App\Services\TenantManager::isImpersonating())
-        <div class="sidebar-item has-submenu {{ str_starts_with(request()->path(), 'saas-admin') ? 'open active' : '' }}">
-            <div class="sidebar-item-header" onclick="toggleSubmenu(this)">
-                <div class="sidebar-icon-wrap" style="background: rgba(255,255,255,0.2);">
-                    <i class="fas fa-cloud text-warning"></i>
+        <div class="has-submenu {{ $isSaasActive ? 'open' : '' }} mb-1">
+            <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
+                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isSaasActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <span class="sidebar-line-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" />
+                        </svg>
+                    </span>
+                    <span class="sidebar-label truncate">{{ __('SaaS Platform Hub') }}</span>
                 </div>
-                <span class="sidebar-label font-weight-bold">{{ __('SaaS Platform Hub') }}</span>
-                <span class="badge badge-warning text-dark font-weight-bold px-1.5 py-0.5 ml-auto mr-2" style="font-size: 0.6rem;">OWNER</span>
-                <i class="fas fa-chevron-right sidebar-arrow"></i>
-            </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <span class="sidebar-label bg-amber-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">OWNER</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </div>
+            </a>
             <div class="sidebar-submenu">
                 <a href="{{ route('saas.dashboard') }}" class="{{ Route::is('saas.dashboard') ? 'active-sub' : '' }}">
-                    <i class="fas fa-gauge"></i> <span>{{ __('SaaS Command Center') }}</span>
+                    <i class="feather icon-activity"></i> <span>{{ __('SaaS Command Center') }}</span>
                 </a>
                 <a href="{{ route('saas.tenants.index') }}" class="{{ Route::is('saas.tenants.*') ? 'active-sub' : '' }}">
-                    <i class="fas fa-store"></i> <span>{{ __('Merchant Directory') }}</span>
+                    <i class="feather icon-users"></i> <span>{{ __('Merchant Directory') }}</span>
                 </a>
                 <a href="{{ route('saas.plans.index') }}" class="{{ Route::is('saas.plans.*') ? 'active-sub' : '' }}">
-                    <i class="fas fa-cubes"></i> <span>{{ __('Subscription Plans') }}</span>
+                    <i class="feather icon-layers"></i> <span>{{ __('Subscription Plans') }}</span>
                 </a>
                 <a href="{{ route('saas.billing.index') }}" class="{{ Route::is('saas.billing.*') ? 'active-sub' : '' }}">
-                    <i class="fas fa-receipt"></i> <span>{{ __('Billing Ledger') }}</span>
+                    <i class="feather icon-credit-card"></i> <span>{{ __('Billing Ledger') }}</span>
                 </a>
                 <a href="{{ route('saas.pricing') }}" target="_blank">
-                    <i class="fas fa-globe"></i> <span>{{ __('Public Pricing Page') }} &nearr;</span>
+                    <i class="feather icon-external-link"></i> <span>{{ __('Public Pricing Page') }}</span>
                 </a>
             </div>
         </div>
         @endif
 
         {{-- Merchant's My Subscription Link --}}
-        <div class="sidebar-item {{ Route::is('saas.tenant.subscription') ? 'active' : '' }}">
-            <a href="{{ route('saas.tenant.subscription') }}" class="sidebar-item-header text-decoration-none">
-                <div class="sidebar-icon-wrap" style="background: rgba(16, 185, 129, 0.2);">
-                    <i class="fas fa-shield-halved text-success"></i>
+        <div class="mb-1">
+            <a href="{{ route('saas.tenant.subscription') }}"
+                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isSubscriptionActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <span class="sidebar-line-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        </svg>
+                    </span>
+                    <span class="sidebar-label truncate">{{ __('My Subscription') }}</span>
                 </div>
-                <span class="sidebar-label">{{ __('My Subscription') }}</span>
-                <span class="badge badge-success px-1.5 py-0.5 ml-auto" style="font-size: 0.6rem;">PRO</span>
+                <span class="sidebar-label bg-emerald-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm flex-shrink-0">PRO</span>
             </a>
         </div>
 
