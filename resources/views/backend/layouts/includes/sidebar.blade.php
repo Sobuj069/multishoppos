@@ -1294,13 +1294,13 @@
             <a href="{{ route('profile') }}" class="flex items-center gap-2.5 overflow-hidden flex-1 cursor-pointer no-underline group" title="{{ __('Manage Profile & Password') }}">
                 <div class="relative flex-shrink-0">
                     <div class="w-8 h-8 rounded-xl bg-white text-[#EA580C] flex items-center justify-center font-black text-sm shadow-md group-hover:scale-105 transition-transform">
-                        {{ strtoupper(substr(Auth::user()->name ?? 'S', 0, 1)) }}
+                        {{ strtoupper(substr(Auth::user()?->name ?? 'S', 0, 1)) }}
                     </div>
                     <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full border border-white"></span>
                 </div>
                 <div class="sidebar-label overflow-hidden">
-                    <div class="font-bold text-xs text-white truncate group-hover:text-amber-200 transition-colors">{{ Auth::user()->name }}</div>
-                    <div class="text-[10px] text-white/80 font-mono truncate">{{ Auth::user()->email ?? (Auth::user()->role->name ?? __('Admin')) }}</div>
+                    <div class="font-bold text-xs text-white truncate group-hover:text-amber-200 transition-colors">{{ Auth::user()?->name ?? __('User') }}</div>
+                    <div class="text-[10px] text-white/80 font-mono truncate">{{ Auth::user()?->email ?? (Auth::user()?->role?->name ?? __('Admin')) }}</div>
                 </div>
             </a>
             <button onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="sidebar-label w-7 h-7 rounded-lg bg-white/20 hover:bg-white hover:text-[#EA580C] text-white border border-white/30 flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ml-1.5" title="{{ __('Sign Out') }}">

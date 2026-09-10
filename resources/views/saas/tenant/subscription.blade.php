@@ -89,59 +89,469 @@
             </div>
         </div>
     </div>
+
+    {{-- Subscription History & Payment Requests --}}
+    <div class="card border-0 shadow-sm rounded-lg mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h6 class="font-weight-bold mb-0"><i class="fas fa-history mr-1 text-primary"></i> {{ __('Subscription & Payment History') }}</h6>
+            <span class="badge badge-light text-muted small">{{ __('Recent requests') }}</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light text-muted small text-uppercase">
+                        <tr>
+                            <th>{{ __('Date') }}</th>
+                            <th>{{ __('Subscription Plan') }}</th>
+                            <th>{{ __('Billing Cycle') }}</th>
+                            <th>{{ __('Amount') }}</th>
+                            <th>{{ __('Method / Sender') }}</th>
+                            <th>{{ __('TrxID') }}</th>
+                            <th>{{ __('Status') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($subscriptions as $sub)
+                        <tr>
+                            <td class="small">{{ $sub->created_at->format('d M Y, h:i A') }}</td>
+                            <td>
+                                <span class="font-weight-bold text-dark">{{ $sub->plan?->name ?? 'Custom Plan' }}</span>
+                                <div class="small text-muted">{{ $sub->invoice_no }}</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-light border">{{ ucfirst($sub->billing_cycle) }}</span>
+                            </td>
+                            <td class="font-weight-bold text-success">৳ {{ number_format($sub->amount, 2) }}</td>
+                            <td>
+                                <span class="badge badge-secondary text-uppercase">{{ $sub->payment_method }}</span>
+                                @if($sub->sender_number)
+                                    <div class="small text-primary font-weight-bold mt-1">
+                                        <i class="fas fa-mobile-alt mr-1"></i> {{ $sub->sender_number }}
+                                    </div>
+                                @endif
+                            </td>
+                            <td>
+                                <span class="font-monospace small font-weight-bold text-dark">{{ $sub->transaction_id ?? 'N/A' }}</span>
+                            </td>
+                            <td>
+                                @if($sub->payment_status === 'paid')
+                                    <span class="badge badge-success px-2 py-1"><i class="fas fa-check-circle mr-1"></i> {{ __('Active / Paid') }}</span>
+                                @elseif($sub->payment_status === 'pending')
+                                    <span class="badge badge-warning px-2 py-1 text-dark font-weight-bold" title="{{ __('SuperAdmin is verifying your transaction') }}">
+                                        <i class="fas fa-hourglass-half mr-1"></i> {{ __('Pending Verification') }}
+                                    </span>
+                                @elseif($sub->payment_status === 'failed')
+                                    <span class="badge badge-danger px-2 py-1"><i class="fas fa-times-circle mr-1"></i> {{ __('Failed / Rejected') }}</span>
+                                @else
+                                    <span class="badge badge-secondary px-2 py-1">{{ ucfirst($sub->payment_status) }}</span>
+                                @endif
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted small">
+                                <i class="fas fa-receipt fa-2x mb-2 text-muted opacity-50 d-block"></i>
+                                {{ __('No subscription payment requests yet. Click "Upgrade Plan" above to activate your plan.') }}
+                            </td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 
-{{-- Upgrade Modal --}}
-<div class="modal fade" id="upgradePlanModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content border-0 shadow">
-            <div class="modal-header bg-light">
-                <h5 class="modal-title font-weight-bold" style="color: #872c00;"><i class="fas fa-crown mr-1 text-warning"></i> {{ __('Upgrade Subscription Tier') }}</h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+{{-- Modern Interactive Upgrade Modal --}}
+<div class="modal fade" id="upgradePlanModal" tabindex="-1" role="dialog" aria-labelledby="upgradePlanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content border-0 shadow-lg rounded-lg overflow-hidden">
+            
+            {{-- Modal Header --}}
+            <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);">
+                <div>
+                    <h5 class="modal-title font-weight-bold text-white mb-0" id="upgradePlanModalLabel">
+                        <i class="fas fa-crown mr-2 text-warning"></i> {{ __('Upgrade SaaS Subscription Tier') }}
+                    </h5>
+                    <small class="text-white-50">{{ __('Choose plan, select billing cycle, and submit your payment details for instant verification') }}</small>
+                </div>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.9;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
             </div>
-            <form action="{{ route('saas.tenant.subscription.upgrade') }}" method="POST">
+
+            <form action="{{ route('saas.tenant.subscription.upgrade') }}" method="POST" id="subscriptionUpgradeForm">
                 @csrf
                 <div class="modal-body p-4">
-                    <div class="row">
-                        @foreach($plans as $p)
+                    
+                    {{-- 1. Step: Select Plan --}}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="font-weight-bold text-dark mb-0 text-uppercase small tracking-wide">
+                            <span class="badge badge-dark mr-1">1</span> {{ __('Select Subscription Plan (কোন প্যাকেজটি নিতে চান)') }} <span class="text-danger">*</span>
+                        </label>
+                        <span class="small text-muted" id="selectedPlanLabel">Starter Plan</span>
+                    </div>
+
+                    <div class="row mb-3" id="planCardsContainer">
+                        @foreach($plans as $index => $p)
+                        @php
+                            $isSelected = ($plan?->id === $p->id) || (!$plan && $loop->first);
+                        @endphp
                         <div class="col-md-4 mb-3">
-                            <label class="card h-100 border p-3 rounded-lg text-center cursor-pointer mb-0" style="cursor: pointer;">
-                                <input type="radio" name="plan_id" value="{{ $p->id }}" {{ $plan?->id === $p->id ? 'checked' : '' }} required>
-                                <div class="font-weight-bold mt-2">{{ $p->name }}</div>
-                                <div class="h5 font-weight-bold text-success my-2">৳ {{ number_format($p->price_monthly) }} <small class="text-muted">/mo</small></div>
-                                <div class="small text-muted">{{ $p->max_branches == 0 ? 'Unlimited' : $p->max_branches }} Branches</div>
-                                <div class="small text-muted">{{ $p->max_products == 0 ? 'Unlimited' : $p->max_products }} Products</div>
-                            </label>
+                            <div class="plan-card card h-100 border p-3 rounded-xl cursor-pointer text-left position-relative transition-all {{ $isSelected ? 'border-orange shadow-sm bg-orange-light' : '' }}" 
+                                 onclick="selectPlanCard({{ $p->id }})"
+                                 id="planCard_{{ $p->id }}"
+                                 style="cursor: pointer; border-width: 2px !important; border-radius: 12px;">
+                                
+                                @if($p->is_featured)
+                                    <span class="badge badge-warning text-dark font-weight-bold position-absolute" style="top: -10px; right: 12px; font-size: 10px; padding: 4px 8px; border-radius: 10px;">
+                                        <i class="fas fa-fire mr-1"></i> POPULAR
+                                    </span>
+                                @endif
+
+                                <div class="custom-control custom-radio mb-2">
+                                    <input type="radio" 
+                                           id="planRadio_{{ $p->id }}" 
+                                           name="plan_id" 
+                                           value="{{ $p->id }}" 
+                                           class="custom-control-input plan-radio"
+                                           data-name="{{ $p->name }}"
+                                           data-monthly="{{ $p->price_monthly }}"
+                                           data-yearly="{{ $p->price_yearly }}"
+                                           data-branches="{{ $p->max_branches == 0 ? 'Unlimited' : $p->max_branches }}"
+                                           data-products="{{ $p->max_products == 0 ? 'Unlimited' : number_format($p->max_products) }}"
+                                           data-invoices="{{ $p->max_invoices_per_month == 0 ? 'Unlimited' : number_format($p->max_invoices_per_month) }}"
+                                           {{ $isSelected ? 'checked' : '' }} 
+                                           required 
+                                           onchange="syncPlanSelection()">
+                                    <label class="custom-control-label font-weight-bold text-dark" for="planRadio_{{ $p->id }}">
+                                        {{ $p->name }}
+                                    </label>
+                                </div>
+
+                                <div class="price-display my-2">
+                                    <span class="h4 font-weight-bold text-success plan-price-val" id="priceDisplay_{{ $p->id }}">
+                                        ৳ {{ number_format($p->price_monthly) }}
+                                    </span>
+                                    <small class="text-muted plan-cycle-label" id="cycleLabel_{{ $p->id }}">/ month</small>
+                                </div>
+
+                                <ul class="list-unstyled small text-muted mb-0 mt-2" style="font-size: 12px; line-height: 1.8;">
+                                    <li><i class="fas fa-check text-success mr-1"></i> <b>{{ $p->max_branches == 0 ? 'Unlimited' : $p->max_branches }}</b> {{ __('Branches') }}</li>
+                                    <li><i class="fas fa-check text-success mr-1"></i> <b>{{ $p->max_products == 0 ? 'Unlimited' : number_format($p->max_products) }}</b> {{ __('Products') }}</li>
+                                    <li><i class="fas fa-check text-success mr-1"></i> <b>{{ $p->max_invoices_per_month == 0 ? 'Unlimited' : number_format($p->max_invoices_per_month) }}</b> {{ __('Invoices/mo') }}</li>
+                                </ul>
+                            </div>
                         </div>
                         @endforeach
                     </div>
 
-                    <hr>
-
+                    {{-- 2. Step: Billing Cycle & Payment Method --}}
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="font-weight-bold small">{{ __('Billing Cycle') }}</label>
-                            <select name="billing_cycle" class="form-control">
-                                <option value="monthly">{{ __('Monthly Billing') }}</option>
-                                <option value="yearly">{{ __('Yearly Billing (Save 20%)') }}</option>
+                            <label class="font-weight-bold text-dark small text-uppercase tracking-wide mb-1">
+                                <span class="badge badge-dark mr-1">2</span> {{ __('Billing Cycle (মেয়াদ)') }} <span class="text-danger">*</span>
+                            </label>
+                            <select name="billing_cycle" id="billingCycleSelect" class="form-control font-weight-bold" style="height: 44px; border-radius: 8px;" onchange="syncBillingCycle()">
+                                <option value="monthly" selected>{{ __('Monthly Billing (১ মাস মেয়াদ)') }}</option>
+                                <option value="yearly">{{ __('Yearly Billing (১ বছর মেয়াদ - 20% ছাড়)') }}</option>
                             </select>
                         </div>
+                        
                         <div class="col-md-6 mb-3">
-                            <label class="font-weight-bold small">{{ __('Payment Method') }}</label>
-                            <select name="payment_method" class="form-control">
-                                <option value="bkash">{{ __('bKash Direct Payment') }}</option>
-                                <option value="nagad">{{ __('Nagad') }}</option>
-                                <option value="sslcommerz">{{ __('Credit/Debit Card / NetBanking') }}</option>
+                            <label class="font-weight-bold text-dark small text-uppercase tracking-wide mb-1">
+                                <span class="badge badge-dark mr-1">3</span> {{ __('Payment Method (পেমেন্ট মাধ্যম)') }} <span class="text-danger">*</span>
+                            </label>
+                            <select name="payment_method" id="paymentMethodSelect" class="form-control font-weight-bold" style="height: 44px; border-radius: 8px;" onchange="syncPaymentMethod()">
+                                <option value="bkash" data-number="01721551970" data-type="Personal / Send Money" data-color="#D12053" selected>bKash (বিকাশ Send Money)</option>
+                                <option value="nagad" data-number="01721551970" data-type="Personal / Send Money" data-color="#F7941D">Nagad (নগদ Send Money)</option>
+                                <option value="rocket" data-number="01721551970-8" data-type="Personal / Send Money" data-color="#8C3494">Rocket (রকেট Send Money)</option>
+                                <option value="bank" data-number="City Bank (A/C: 1102938491001)" data-type="Bank Transfer" data-color="#1A365D">Bank Transfer (ব্যাংক ট্রান্সফার)</option>
                             </select>
                         </div>
                     </div>
+
+                    {{-- 3. Step: Auto Calculated Summary & Payment Instructions Box --}}
+                    <div class="card border-0 mb-4 rounded-lg overflow-hidden" style="background: #f8fafc; border: 1px solid #e2e8f0 !important;">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center flex-wrap" style="background: #f1f5f9; gap: 8px;">
+                            <div>
+                                <span class="small font-weight-bold text-muted text-uppercase">{{ __('Total Payable Amount (মোট প্রদেয় টাকা):') }}</span>
+                                <div class="d-flex align-items-baseline" style="gap: 8px;">
+                                    <span class="h3 font-weight-bold text-success mb-0" id="autoPayableAmountText">৳ 999</span>
+                                    <span class="badge badge-success" id="autoPlanBadge">Starter Plan - Monthly</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="small text-muted d-block">{{ __('Selected Subscription:') }}</span>
+                                <span class="font-weight-bold text-dark" id="summaryPlanNameText">Starter Plan</span>
+                                <span class="badge badge-light border ml-1" id="summaryCycleBadge">1 Month</span>
+                            </div>
+                        </div>
+
+                        {{-- Dynamic Instructions --}}
+                        <div class="p-3">
+                            <div class="alert alert-warning mb-0 border-0 d-flex align-items-center justify-content-between flex-wrap" style="background: #fffbeb; border-radius: 8px; gap: 10px;">
+                                <div>
+                                    <div class="font-weight-bold text-dark mb-1">
+                                        <i class="fas fa-hand-holding-dollar text-warning mr-1"></i>
+                                        <span id="instructionMethodName">bKash</span> পেমেন্ট নির্দেশিকা:
+                                    </div>
+                                    <div class="small text-dark" style="line-height: 1.6;">
+                                        ১. আপনার অ্যাপ থেকে এই নম্বরে <span class="badge badge-warning text-dark font-weight-bold">Send Money</span> করুন:
+                                        <b class="text-dark ml-1 font-monospace" style="font-size: 15px;" id="receivingNumberText">01721551970</b> 
+                                        (<span id="receivingAccountType">Personal</span>)
+                                        <br>
+                                        ২. টাকার পরিমাণ দিন: <b class="text-success" id="instructionAmountText">৳ 999</b> (স্বয়ংক্রিয় নির্ধারিত)
+                                        <br>
+                                        ৩. টাকা পাঠানো সম্পন্ন হলে নিচের বক্সে <b>প্রেরক নম্বর</b> ও <b>TrxID</b> লিখে নিশ্চিত করুন।
+                                    </div>
+                                </div>
+                                <div>
+                                    <button type="button" class="btn btn-sm btn-outline-dark font-weight-bold shadow-sm" onclick="copyReceivingNumber()">
+                                        <i class="far fa-copy mr-1"></i> <span id="copyBtnText">Copy Number</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- 4. Step: Sender Information (যে নম্বর থেকে টাকা পাঠানো হয়েছে) --}}
+                    <div class="p-3 rounded-lg border mb-3" style="background: #ffffff; border-color: #cbd5e1 !important;">
+                        <h6 class="font-weight-bold text-dark mb-3">
+                            <span class="badge badge-dark mr-1">4</span> {{ __('Payment Verification Details (পেমেন্ট তথ্য প্রদান করুন)') }}
+                        </h6>
+
+                        <div class="row">
+                            {{-- Sender Phone / Account Number --}}
+                            <div class="col-md-6 mb-3">
+                                <label class="font-weight-bold text-dark small mb-1">
+                                    {{ __('Sender Number (যে নম্বর থেকে টাকা পাঠিয়েছেন) *') }}
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light"><i class="fas fa-mobile-alt text-muted"></i></span>
+                                    </div>
+                                    <input type="text" 
+                                           name="sender_number" 
+                                           id="senderNumberInput" 
+                                           class="form-control font-weight-bold" 
+                                           placeholder="যেমন: 017XXXXXXXX" 
+                                           required
+                                           style="height: 44px;">
+                                </div>
+                                <small class="text-muted mt-1 d-block">
+                                    <i class="fas fa-info-circle mr-1"></i> {{ __('যেই বিকাশ/নগদ নম্বর থেকে টাকা পাঠিয়েছেন সেই নম্বরটি লিখুন।') }}
+                                </small>
+                            </div>
+
+                            {{-- Transaction ID --}}
+                            <div class="col-md-6 mb-3">
+                                <label class="font-weight-bold text-dark small mb-1">
+                                    {{ __('Transaction ID (TrxID) *') }}
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light"><i class="fas fa-receipt text-muted"></i></span>
+                                    </div>
+                                    <input type="text" 
+                                           name="transaction_id" 
+                                           id="transactionIdInput" 
+                                           class="form-control font-monospace font-weight-bold text-uppercase" 
+                                           placeholder="যেমন: BKA87X991Z" 
+                                           required
+                                           style="height: 44px; letter-spacing: 1px;">
+                                </div>
+                                <small class="text-muted mt-1 d-block">
+                                    <i class="fas fa-info-circle mr-1"></i> {{ __('টাকা পাঠানোর পর প্রাপ্ত SMS থেকে TrxID এখানে লিখুন।') }}
+                                </small>
+                            </div>
+
+                            {{-- Optional Notes --}}
+                            <div class="col-md-12">
+                                <label class="font-weight-bold text-dark small mb-1">
+                                    {{ __('Customer Note / Reference (ঐচ্ছিক মন্তব্য)') }}
+                                </label>
+                                <input type="text" 
+                                       name="customer_notes" 
+                                       class="form-control" 
+                                       placeholder="{{ __('আপনার দোকান বা প্রতিষ্ঠান সম্পর্কিত কোনো নোট থাকলে লিখতে পারেন...') }}"
+                                       style="height: 40px;">
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">{{ __('Cancel') }}</button>
-                    <button type="submit" class="btn text-white font-weight-bold px-4" style="background: #872c00;">{{ __('Confirm & Activate') }}</button>
+
+                {{-- Modal Footer --}}
+                <div class="modal-footer bg-light px-4 py-3 d-flex justify-content-between align-items-center">
+                    <button type="button" class="btn btn-outline-secondary px-4 font-weight-bold" data-dismiss="modal" style="border-radius: 8px;">
+                        {{ __('Cancel') }}
+                    </button>
+                    <button type="submit" class="btn text-white font-weight-bold px-4 py-2 shadow" style="background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%); border-radius: 8px; font-size: 14px;">
+                        <i class="fas fa-check-circle mr-1 text-warning"></i> {{ __('Confirm & Request Activation') }}
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
+<style>
+    .border-orange {
+        border-color: #ff6b00 !important;
+    }
+    .bg-orange-light {
+        background-color: #fffaf5 !important;
+    }
+    .plan-card:hover {
+        border-color: #ea580c !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12) !important;
+    }
+</style>
+
+<script>
+    function selectPlanCard(planId) {
+        var radio = document.getElementById('planRadio_' + planId);
+        if (radio) {
+            radio.checked = true;
+            syncPlanSelection();
+        }
+    }
+
+    function syncPlanSelection() {
+        var radios = document.querySelectorAll('.plan-radio');
+        var selectedRadio = null;
+        radios.forEach(function(r) {
+            var card = document.getElementById('planCard_' + r.value);
+            if (card) {
+                if (r.checked) {
+                    card.classList.add('border-orange', 'shadow-sm', 'bg-orange-light');
+                    selectedRadio = r;
+                } else {
+                    card.classList.remove('border-orange', 'shadow-sm', 'bg-orange-light');
+                }
+            }
+        });
+
+        if (!selectedRadio && radios.length > 0) {
+            selectedRadio = radios[0];
+            selectedRadio.checked = true;
+            var c = document.getElementById('planCard_' + selectedRadio.value);
+            if (c) c.classList.add('border-orange', 'shadow-sm', 'bg-orange-light');
+        }
+
+        updateCalculatedAmounts();
+    }
+
+    function syncBillingCycle() {
+        var cycle = document.getElementById('billingCycleSelect').value;
+        var radios = document.querySelectorAll('.plan-radio');
+        
+        radios.forEach(function(r) {
+            var planId = r.value;
+            var monthly = parseFloat(r.getAttribute('data-monthly')) || 0;
+            var yearly = parseFloat(r.getAttribute('data-yearly')) || 0;
+            
+            var priceElem = document.getElementById('priceDisplay_' + planId);
+            var cycleElem = document.getElementById('cycleLabel_' + planId);
+            
+            if (cycle === 'yearly') {
+                if (priceElem) priceElem.textContent = '৳ ' + Number(yearly).toLocaleString();
+                if (cycleElem) cycleElem.textContent = '/ year';
+            } else {
+                if (priceElem) priceElem.textContent = '৳ ' + Number(monthly).toLocaleString();
+                if (cycleElem) cycleElem.textContent = '/ month';
+            }
+        });
+
+        updateCalculatedAmounts();
+    }
+
+    function updateCalculatedAmounts() {
+        var selectedRadio = document.querySelector('.plan-radio:checked');
+        var cycleSelect = document.getElementById('billingCycleSelect');
+        var cycle = cycleSelect ? cycleSelect.value : 'monthly';
+
+        if (!selectedRadio) return;
+
+        var planName = selectedRadio.getAttribute('data-name') || 'Selected Plan';
+        var monthly = parseFloat(selectedRadio.getAttribute('data-monthly')) || 0;
+        var yearly = parseFloat(selectedRadio.getAttribute('data-yearly')) || 0;
+
+        var totalAmount = (cycle === 'yearly') ? yearly : monthly;
+        var cycleText = (cycle === 'yearly') ? 'Yearly (১ বছর)' : 'Monthly (১ মাস)';
+        var formattedAmount = '৳ ' + Number(totalAmount).toLocaleString();
+
+        // Update all summary elements
+        var autoPayableAmountText = document.getElementById('autoPayableAmountText');
+        if (autoPayableAmountText) autoPayableAmountText.textContent = formattedAmount;
+
+        var instructionAmountText = document.getElementById('instructionAmountText');
+        if (instructionAmountText) instructionAmountText.textContent = formattedAmount;
+
+        var summaryPlanNameText = document.getElementById('summaryPlanNameText');
+        if (summaryPlanNameText) summaryPlanNameText.textContent = planName;
+
+        var selectedPlanLabel = document.getElementById('selectedPlanLabel');
+        if (selectedPlanLabel) selectedPlanLabel.textContent = planName + ' (' + cycleText + ')';
+
+        var autoPlanBadge = document.getElementById('autoPlanBadge');
+        if (autoPlanBadge) autoPlanBadge.textContent = planName + ' - ' + (cycle === 'yearly' ? 'Yearly' : 'Monthly');
+
+        var summaryCycleBadge = document.getElementById('summaryCycleBadge');
+        if (summaryCycleBadge) summaryCycleBadge.textContent = (cycle === 'yearly') ? '1 Year (Save 20%)' : '1 Month';
+    }
+
+    function syncPaymentMethod() {
+        var select = document.getElementById('paymentMethodSelect');
+        if (!select) return;
+
+        var option = select.options[select.selectedIndex];
+        var number = option.getAttribute('data-number') || '01721551970';
+        var type = option.getAttribute('data-type') || 'Personal';
+        var methodName = option.text.split('(')[0].trim();
+
+        var receivingNumberText = document.getElementById('receivingNumberText');
+        if (receivingNumberText) receivingNumberText.textContent = number;
+
+        var receivingAccountType = document.getElementById('receivingAccountType');
+        if (receivingAccountType) receivingAccountType.textContent = type;
+
+        var instructionMethodName = document.getElementById('instructionMethodName');
+        if (instructionMethodName) instructionMethodName.textContent = methodName;
+    }
+
+    function copyReceivingNumber() {
+        var num = document.getElementById('receivingNumberText').textContent.trim();
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(num).then(function() {
+                var btn = document.getElementById('copyBtnText');
+                if (btn) {
+                    var original = btn.textContent;
+                    btn.textContent = 'Copied!';
+                    setTimeout(function() { btn.textContent = original; }, 2000);
+                }
+            });
+        } else {
+            var temp = document.createElement('input');
+            temp.value = num;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            var btn = document.getElementById('copyBtnText');
+            if (btn) {
+                var original = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(function() { btn.textContent = original; }, 2000);
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        syncPlanSelection();
+        syncPaymentMethod();
+    });
+</script>
 @endsection

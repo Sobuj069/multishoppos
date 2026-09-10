@@ -20,6 +20,7 @@ class SaasSubscription extends Model
         'amount',
         'payment_status',
         'payment_method',
+        'sender_number',
         'transaction_id',
         'invoice_no',
         'notes',

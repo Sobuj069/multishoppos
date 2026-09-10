@@ -24,9 +24,9 @@ class TenantManager
         try {
             if (!Schema::hasTable('saas_tenants')) {
                 Artisan::call('migrate', ['--force' => true]);
-                if (Schema::hasTable('saas_plans') && \App\Models\SaasPlan::count() === 0) {
-                    Artisan::call('db:seed', ['--class' => 'SaasPlatformSeeder', '--force' => true]);
-                }
+            }
+            if (Schema::hasTable('saas_plans') && \App\Models\SaasPlan::count() === 0) {
+                (new \Database\Seeders\SaasPlatformSeeder())->run();
             }
         } catch (\Throwable $e) {
             // Silently handle

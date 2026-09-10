@@ -711,19 +711,19 @@
 
             {{-- User Profile Avatar Dropdown --}}
             <div class="dropdown">
-                <div class="topbar-avatar-circle" id="userDropdown" data-toggle="dropdown" data-display="static" role="button" title="{{ Auth::user()->name }}">
-                    {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
+                <div class="topbar-avatar-circle" id="userDropdown" data-toggle="dropdown" data-display="static" role="button" title="{{ Auth::user()?->name }}">
+                    {{ strtoupper(substr(Auth::user()?->name ?? 'A', 0, 1)) }}
                 </div>
 
                 <div class="dropdown-menu dropdown-menu-right topbar-dropdown-menu p-0" style="min-width: 230px; right: 0; left: auto !important;">
                     <div class="p-3 border-bottom d-flex align-items-center" style="background: #f8fafc;">
                         <div class="topbar-avatar-circle mr-2.5" style="width: 38px; height: 38px; font-size: 0.95rem;">
-                            {{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}
+                            {{ strtoupper(substr(Auth::user()?->name ?? 'A', 0, 1)) }}
                         </div>
                         <div class="overflow-hidden">
-                            <div class="font-weight-bold text-dark text-truncate" style="font-size: 0.84rem;">{{ Auth::user()->name }}</div>
-                            <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ Auth::user()->email }}</div>
-                            <span class="badge badge-pill badge-primary mt-1" style="font-size: 0.65rem; background: #872c00;">{{ Auth::user()->role->name ?? __('Admin') }}</span>
+                            <div class="font-weight-bold text-dark text-truncate" style="font-size: 0.84rem;">{{ Auth::user()?->name ?? __('User') }}</div>
+                            <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ Auth::user()?->email }}</div>
+                            <span class="badge badge-pill badge-primary mt-1" style="font-size: 0.65rem; background: #872c00;">{{ Auth::user()?->role?->name ?? __('Admin') }}</span>
                         </div>
                     </div>
 

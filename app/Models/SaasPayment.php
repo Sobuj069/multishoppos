@@ -16,6 +16,7 @@ class SaasPayment extends Model
         'subscription_id',
         'amount',
         'payment_method',
+        'sender_number',
         'gateway_trx_id',
         'status',
         'paid_at',

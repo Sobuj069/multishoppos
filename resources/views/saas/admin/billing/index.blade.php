@@ -67,9 +67,16 @@
                             ৳ {{ number_format($payment->amount, 2) }}
                         </td>
                         <td>
-                            <span class="badge badge-light border font-weight-bold">{{ strtoupper($payment->payment_method) }}</span>
+                            <span class="badge badge-light border font-weight-bold text-uppercase">{{ $payment->payment_method }}</span>
+                            @if($payment->sender_number)
+                                <div class="small font-weight-bold text-primary mt-1" title="{{ __('Sender Mobile / Account') }}">
+                                    <i class="fas fa-mobile-alt mr-1"></i> {{ $payment->sender_number }}
+                                </div>
+                            @endif
                             @if($payment->gateway_trx_id)
-                                <div class="small font-weight-bold text-dark font-monospace mt-1">{{ $payment->gateway_trx_id }}</div>
+                                <div class="small font-weight-bold text-dark font-monospace mt-1" title="{{ __('Transaction ID') }}">
+                                    <i class="fas fa-receipt mr-1 text-muted"></i> {{ $payment->gateway_trx_id }}
+                                </div>
                             @endif
                         </td>
                         <td>
