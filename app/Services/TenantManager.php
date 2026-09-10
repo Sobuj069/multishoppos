@@ -28,6 +28,9 @@ class TenantManager
             if (Schema::hasTable('saas_plans') && \App\Models\SaasPlan::count() === 0) {
                 (new \Database\Seeders\SaasPlatformSeeder())->run();
             }
+            if (Schema::hasTable('saas_plans') && \App\Models\SaasPlan::count() > 0 && \App\Models\SaasPlan::where('is_active', true)->count() === 0) {
+                \App\Models\SaasPlan::query()->update(['is_active' => true]);
+            }
         } catch (\Throwable $e) {
             // Silently handle
         }

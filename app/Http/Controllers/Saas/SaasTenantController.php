@@ -37,14 +37,20 @@ class SaasTenantController extends Controller
         }
 
         $tenants = $query->paginate(15);
-        $plans = SaasPlan::where('is_active', true)->get();
+        $plans = SaasPlan::where('is_active', true)->orderBy('sort_order')->get();
+        if ($plans->isEmpty()) {
+            $plans = SaasPlan::orderBy('sort_order')->get();
+        }
 
         return view('saas.admin.tenants.index', compact('tenants', 'plans'));
     }
 
     public function create()
     {
-        $plans = SaasPlan::where('is_active', true)->get();
+        $plans = SaasPlan::where('is_active', true)->orderBy('sort_order')->get();
+        if ($plans->isEmpty()) {
+            $plans = SaasPlan::orderBy('sort_order')->get();
+        }
         return view('saas.admin.tenants.create', compact('plans'));
     }
 
@@ -106,7 +112,10 @@ class SaasTenantController extends Controller
 
     public function edit(SaasTenant $tenant)
     {
-        $plans = SaasPlan::where('is_active', true)->get();
+        $plans = SaasPlan::where('is_active', true)->orderBy('sort_order')->get();
+        if ($plans->isEmpty()) {
+            $plans = SaasPlan::orderBy('sort_order')->get();
+        }
         return view('saas.admin.tenants.edit', compact('tenant', 'plans'));
     }
 

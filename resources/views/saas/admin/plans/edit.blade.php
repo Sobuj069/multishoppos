@@ -84,6 +84,18 @@
                             <input type="checkbox" name="is_featured" value="1" class="mr-2" {{ $plan->is_featured ? 'checked' : '' }}> {{ __('Feature on Landing (Popular)') }}
                         </label>
                     </div>
+                    <div class="col-md-4 mb-2">
+                        <label class="d-flex align-items-center cursor-pointer font-weight-bold text-success">
+                            <input type="checkbox" name="is_active" value="1" class="mr-2" {{ $plan->is_active ? 'checked' : '' }}> {{ __('Active Plan (সক্রিয় প্যাকেজ)') }}
+                        </label>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-4">
+                        <label class="font-weight-bold small">{{ __('Display Order (প্রদর্শনের ক্রম)') }}</label>
+                        <input type="number" name="sort_order" class="form-control" value="{{ $plan->sort_order ?? 1 }}">
+                    </div>
                 </div>
 
                 <div class="d-flex justify-content-end mt-4" style="gap: 10px;">

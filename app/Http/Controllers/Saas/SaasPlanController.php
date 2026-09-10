@@ -53,9 +53,9 @@ class SaasPlanController extends Controller
             'has_crm' => $request->boolean('has_crm'),
             'has_fraud_check' => $request->boolean('has_fraud_check'),
             'has_custom_domain' => $request->boolean('has_custom_domain'),
-            'is_active' => $request->boolean('is_active'),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
             'is_featured' => $request->boolean('is_featured'),
-            'sort_order' => (int) $request->sort_order,
+            'sort_order' => (int) ($request->sort_order ?? 1),
         ]);
 
         return redirect()->route('saas.plans.index')->with('success', 'Plan created successfully!');
@@ -93,9 +93,9 @@ class SaasPlanController extends Controller
             'has_crm' => $request->boolean('has_crm'),
             'has_fraud_check' => $request->boolean('has_fraud_check'),
             'has_custom_domain' => $request->boolean('has_custom_domain'),
-            'is_active' => $request->boolean('is_active'),
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
             'is_featured' => $request->boolean('is_featured'),
-            'sort_order' => (int) $request->sort_order,
+            'sort_order' => (int) ($request->sort_order ?? $plan->sort_order ?? 1),
         ]);
 
         return redirect()->route('saas.plans.index')->with('success', 'Plan updated successfully!');

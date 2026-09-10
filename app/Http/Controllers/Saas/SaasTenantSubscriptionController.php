@@ -97,8 +97,15 @@ class SaasTenantSubscriptionController extends Controller
             }
         }
 
+        if (SaasPlan::count() > 0 && SaasPlan::where('is_active', true)->count() === 0) {
+            SaasPlan::query()->update(['is_active' => true]);
+        }
+
         $tenant = TenantManager::getTenant();
         $plans = SaasPlan::where('is_active', true)->orderBy('sort_order')->get();
+        if ($plans->isEmpty()) {
+            $plans = SaasPlan::orderBy('sort_order')->get();
+        }
 
         $data['tenant'] = $tenant;
         $data['plan'] = $tenant?->plan;

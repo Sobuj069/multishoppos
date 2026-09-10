@@ -3,9 +3,24 @@
 
 @section('content')
 @php
+    try {
+        $dbPlans = \App\Models\SaasPlan::all();
+        if ($dbPlans->isNotEmpty()) {
+            if ($dbPlans->where('is_active', true)->isEmpty()) {
+                \App\Models\SaasPlan::query()->update(['is_active' => true]);
+                $plans = \App\Models\SaasPlan::orderBy('sort_order')->get();
+            } else {
+                $plans = $dbPlans->where('is_active', true)->sortBy('sort_order');
+            }
+        }
+    } catch (\Throwable $e) {}
+
     if (!isset($plans) || $plans->isEmpty()) {
         try {
             $plans = \App\Models\SaasPlan::where('is_active', true)->orderBy('sort_order')->get();
+            if ($plans->isEmpty()) {
+                $plans = \App\Models\SaasPlan::orderBy('sort_order')->get();
+            }
         } catch (\Throwable $e) {
             $plans = collect();
         }
@@ -516,6 +531,14 @@
 
     function onPlanDropdownChange(planId) {
         selectedPlanId = String(planId);
+        recalculateEverything();
+    }
+
+    function syncPlanSelection() {
+        var checkedRadio = document.querySelector('.plan-radio:checked');
+        if (checkedRadio) {
+            selectedPlanId = String(checkedRadio.value);
+        }
         recalculateEverything();
     }
 
