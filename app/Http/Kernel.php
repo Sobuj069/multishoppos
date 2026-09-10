@@ -41,6 +41,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\Localization::class,
             SetActiveBranch::class,
             \App\Http\Middleware\BranchCheck::class,
+            \App\Http\Middleware\IdentifyTenant::class,
         ],
 
         'api' => [
@@ -71,5 +72,8 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'permission' => \App\Http\Middleware\Permission::class,
         'branch.check' => \App\Http\Middleware\BranchCheck::class,
+        'tenant.identify' => \App\Http\Middleware\IdentifyTenant::class,
+        'tenant.subscription' => \App\Http\Middleware\CheckSubscriptionStatus::class,
+        'tenant.quota' => \App\Http\Middleware\EnforcePlanQuota::class,
     ];
 }

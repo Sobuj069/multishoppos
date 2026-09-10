@@ -1115,6 +1115,48 @@
         </div>
         @endif
 
+        {{-- SAAS PLATFORM & SUBSCRIPTION NAVIGATION --}}
+        @if(auth()->user()->branch_id == 1 || \App\Services\TenantManager::isImpersonating())
+        <div class="sidebar-item has-submenu {{ str_starts_with(request()->path(), 'saas-admin') ? 'open active' : '' }}">
+            <div class="sidebar-item-header" onclick="toggleSubmenu(this)">
+                <div class="sidebar-icon-wrap" style="background: rgba(255,255,255,0.2);">
+                    <i class="fas fa-cloud text-warning"></i>
+                </div>
+                <span class="sidebar-label font-weight-bold">{{ __('SaaS Platform Hub') }}</span>
+                <span class="badge badge-warning text-dark font-weight-bold px-1.5 py-0.5 ml-auto mr-2" style="font-size: 0.6rem;">OWNER</span>
+                <i class="fas fa-chevron-right sidebar-arrow"></i>
+            </div>
+            <div class="sidebar-submenu">
+                <a href="{{ route('saas.dashboard') }}" class="{{ Route::is('saas.dashboard') ? 'active-sub' : '' }}">
+                    <i class="fas fa-gauge"></i> <span>{{ __('SaaS Command Center') }}</span>
+                </a>
+                <a href="{{ route('saas.tenants.index') }}" class="{{ Route::is('saas.tenants.*') ? 'active-sub' : '' }}">
+                    <i class="fas fa-store"></i> <span>{{ __('Merchant Directory') }}</span>
+                </a>
+                <a href="{{ route('saas.plans.index') }}" class="{{ Route::is('saas.plans.*') ? 'active-sub' : '' }}">
+                    <i class="fas fa-cubes"></i> <span>{{ __('Subscription Plans') }}</span>
+                </a>
+                <a href="{{ route('saas.billing.index') }}" class="{{ Route::is('saas.billing.*') ? 'active-sub' : '' }}">
+                    <i class="fas fa-receipt"></i> <span>{{ __('Billing Ledger') }}</span>
+                </a>
+                <a href="{{ route('saas.pricing') }}" target="_blank">
+                    <i class="fas fa-globe"></i> <span>{{ __('Public Pricing Page') }} &nearr;</span>
+                </a>
+            </div>
+        </div>
+        @endif
+
+        {{-- Merchant's My Subscription Link --}}
+        <div class="sidebar-item {{ Route::is('saas.tenant.subscription') ? 'active' : '' }}">
+            <a href="{{ route('saas.tenant.subscription') }}" class="sidebar-item-header text-decoration-none">
+                <div class="sidebar-icon-wrap" style="background: rgba(16, 185, 129, 0.2);">
+                    <i class="fas fa-shield-halved text-success"></i>
+                </div>
+                <span class="sidebar-label">{{ __('My Subscription') }}</span>
+                <span class="badge badge-success px-1.5 py-0.5 ml-auto" style="font-size: 0.6rem;">PRO</span>
+            </a>
+        </div>
+
     </nav>
 
     {{-- Sidebar Bottom: User Profile & Direct Sign Out --}}

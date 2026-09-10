@@ -1,0 +1,141 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\SaasTenant;
+use App\Models\Branch;
+use App\Models\Product;
+use App\Models\Invoice;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class TenantManager
+{
+    protected static ?SaasTenant $currentTenant = null;
+
+    /**
+     * Resolve the active tenant from request (Subdomain, Custom Domain, Session, or Default)
+     */
+    public function resolveTenant(Request $request): ?SaasTenant
+    {
+        // 1. Check Session (Impersonation or Manual switch)
+        if (session()->has('saas_active_tenant_id')) {
+            $tenant = SaasTenant::find(session('saas_active_tenant_id'));
+            if ($tenant) {
+                static::$currentTenant = $tenant;
+                return $tenant;
+            }
+        }
+
+        // 2. Check Host / Subdomain
+        $host = $request->getHost();
+        $appHost = parse_url(config('app.url', 'http://localhost'), PHP_URL_HOST) ?? 'localhost';
+
+        // Check if custom domain
+        if ($host !== $appHost && $host !== 'localhost' && $host !== '127.0.0.1') {
+            $customTenant = SaasTenant::where('custom_domain', $host)->first();
+            if ($customTenant) {
+                static::$currentTenant = $customTenant;
+                return $customTenant;
+            }
+
+            // Check if subdomain (e.g. "aarongpos.posapp.com")
+            if (str_contains($host, '.' . $appHost)) {
+                $subdomain = str_replace('.' . $appHost, '', $host);
+                $subTenant = SaasTenant::where('domain_slug', $subdomain)->first();
+                if ($subTenant) {
+                    static::$currentTenant = $subTenant;
+                    return $subTenant;
+                }
+            }
+        }
+
+        // 3. Fallback: Use demo tenant or first active tenant in development
+        if (!static::$currentTenant) {
+            static::$currentTenant = SaasTenant::first();
+        }
+
+        return static::$currentTenant;
+    }
+
+    public static function getTenant(): ?SaasTenant
+    {
+        if (!static::$currentTenant) {
+            static::$currentTenant = SaasTenant::first();
+        }
+        return static::$currentTenant;
+    }
+
+    public static function setTenant(SaasTenant $tenant): void
+    {
+        static::$currentTenant = $tenant;
+        session(['saas_active_tenant_id' => $tenant->id]);
+    }
+
+    public static function impersonate(SaasTenant $tenant): void
+    {
+        session(['saas_impersonator_id' => auth()->id()]);
+        session(['saas_active_tenant_id' => $tenant->id]);
+        static::$currentTenant = $tenant;
+    }
+
+    public static function stopImpersonating(): void
+    {
+        session()->forget(['saas_impersonator_id', 'saas_active_tenant_id']);
+        static::$currentTenant = null;
+    }
+
+    public static function isImpersonating(): bool
+    {
+        return session()->has('saas_impersonator_id');
+    }
+
+    // ==========================================
+    // PLAN LIMITS & FEATURE GATES
+    // ==========================================
+
+    public static function canCreateBranch(): bool
+    {
+        $tenant = static::getTenant();
+        if (!$tenant || !$tenant->plan) return true;
+
+        $max = (int) $tenant->plan->max_branches;
+        if ($max === 0) return true; // 0 = unlimited
+
+        return Branch::count() < $max;
+    }
+
+    public static function canCreateProduct(): bool
+    {
+        $tenant = static::getTenant();
+        if (!$tenant || !$tenant->plan) return true;
+
+        $max = (int) $tenant->plan->max_products;
+        if ($max === 0) return true; // 0 = unlimited
+
+        return Product::count() < $max;
+    }
+
+    public static function canCreateInvoice(): bool
+    {
+        $tenant = static::getTenant();
+        if (!$tenant || !$tenant->plan) return true;
+
+        $max = (int) $tenant->plan->max_invoices_per_month;
+        if ($max === 0) return true; // 0 = unlimited
+
+        $monthCount = Invoice::whereMonth('date', Carbon::now()->month)
+            ->whereYear('date', Carbon::now()->year)
+            ->count();
+
+        return $monthCount < $max;
+    }
+
+    public static function hasFeature(string $featureName): bool
+    {
+        $tenant = static::getTenant();
+        if (!$tenant || !$tenant->plan) return true;
+
+        return (bool) ($tenant->plan->{$featureName} ?? true);
+    }
+}

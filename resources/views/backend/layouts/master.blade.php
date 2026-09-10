@@ -28,8 +28,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Start css -->
-
-    <!-- Slick css -->
     <link href="{{ asset('backend') }}/plugins/slick/slick.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('backend') }}/css/all.min.css">
     <link href="{{ asset('backend') }}/plugins/slick/slick-theme.css" rel="stylesheet">
@@ -74,6 +72,17 @@
         <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
         @include('backend.layouts.includes.sidebar')
         <div class="rightbar">
+            @if(\App\Services\TenantManager::isImpersonating())
+                <div class="alert alert-warning m-0 rounded-0 d-flex align-items-center justify-content-between px-3 py-2 shadow-sm" style="background: #fef3c7; color: #92400e; border-bottom: 1px solid #fde68a; font-size: 0.85rem; font-weight: 700; z-index: 1050; position: relative;">
+                    <div>
+                        <i class="fas fa-user-secret mr-2"></i>
+                        <span>{{ __('You are currently impersonating merchant store:') }} <b>{{ \App\Services\TenantManager::getTenant()?->company_name }}</b></span>
+                    </div>
+                    <a href="{{ route('saas.tenants.stop-impersonate') }}" class="btn btn-sm btn-danger font-weight-bold px-3 py-1" style="border-radius: 6px;">
+                        <i class="fas fa-right-from-bracket mr-1"></i> {{ __('Exit Store & Return to SaaS Admin') }}
+                    </a>
+                </div>
+            @endif
 
             @include('backend.layouts.includes.header')
             @if ($route == 'invoice.create'|| $route == 'quotation.create' || $route == 'quotation.edit' || $route == 'quotation.print' || $route == 'purchase.return.print' || $route == 'stock-adjust.show' ||$route == 'stock-adjust.create'||$route == 'employee.salary.details'|| $route == 'transfer.print'|| $route == 'transfer.create' || $route == 'purchase.imei-print' || $route == 'due.invoice.print' || $route == 'used.create' || $route == 'return.create' || $route == 'damage.create' || $route == 'invoice.exchange' || $route == 'inv.edit' || $route == 'invoice.print' || $route == 'purchase.print')
@@ -184,24 +193,13 @@
     <script src="{{ asset('backend') }}/js/core.js"></script>
     <script src="{{ asset('backend') }}/js/bootstrap-fileupload.js"></script>
     <script src="{{ asset('backend') }}/js/status-update.js"></script>
-    <!-- toggle js -->
-    <script src="{{ asset('backend') }}/js/bootstrap-toggle.min.js"></script>
-    <!-- ToastMagic js -->
+    <!-- Toaster js -->
     {!! ToastMagic::scripts() !!}
-    <!-- iziToast js -->
     <script src="{{ asset('backend') }}/plugins/iziToast/js/iziToast.js"></script>
-
-    <!-- Toast Notifications Handler -->
-    @include('backend.layouts.includes.toasts')
-    
-    <!-- End js -->
-    <!-- Navigation & UI Scripts -->
-    @include('backend.layouts.includes.sidebar-scripts')
-    @include('backend.layouts.includes.button-loader-scripts')
-    @include('backend.layouts.includes.barcode-scanner-scripts')
-    @include('backend.layouts.includes.auto-filter-scripts')
-    @include('backend.layouts.includes.report-export-scripts')
+    <!-- Bootstrap Toggle js -->
+    <script src="{{ asset('backend') }}/js/bootstrap-toggle.min.js"></script>
+    @include('vendor.lara-izitoast.toast')
     @stack('js')
-</body>
 
+</body>
 </html>

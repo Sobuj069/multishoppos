@@ -903,3 +903,38 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/landing/create', [\App\Http\Controllers\Backend\EcomDrive\LandingPageController::class, 'create'])->name('landing.create');
     Route::post('/landing/store', [\App\Http\Controllers\Backend\EcomDrive\LandingPageController::class, 'store'])->name('landing.store');
 });
+
+// =========================================================================
+// SAAS MULTI-TENANT PLATFORM ROUTES
+// =========================================================================
+
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
+    // Tenant-Facing Subscription Management
+    Route::get('/my-subscription', [\App\Http\Controllers\Saas\SaasTenantSubscriptionController::class, 'index'])->name('saas.tenant.subscription');
+    Route::post('/my-subscription/upgrade', [\App\Http\Controllers\Saas\SaasTenantSubscriptionController::class, 'upgradePlan'])->name('saas.tenant.subscription.upgrade');
+
+    // SaaS SuperAdmin Platform Owner Routes
+    Route::prefix('saas-admin')->name('saas.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Saas\SaasDashboardController::class, 'index'])->name('dashboard');
+        
+        // Tenant Management & Impersonation
+        Route::resource('tenants', \App\Http\Controllers\Saas\SaasTenantController::class);
+        Route::post('tenants/{tenant}/toggle-status', [\App\Http\Controllers\Saas\SaasTenantController::class, 'toggleStatus'])->name('tenants.toggle-status');
+        Route::get('tenants/{tenant}/impersonate', [\App\Http\Controllers\Saas\SaasTenantController::class, 'impersonate'])->name('tenants.impersonate');
+        Route::get('stop-impersonation', [\App\Http\Controllers\Saas\SaasTenantController::class, 'stopImpersonation'])->name('tenants.stop-impersonate');
+
+        // Subscription Plans Builder
+        Route::resource('plans', \App\Http\Controllers\Saas\SaasPlanController::class);
+
+        // Billing & Invoices
+        Route::get('billing', [\App\Http\Controllers\Saas\SaasBillingController::class, 'index'])->name('billing.index');
+        Route::post('billing/{payment}/approve', [\App\Http\Controllers\Saas\SaasBillingController::class, 'approveManualPayment'])->name('billing.approve');
+    });
+});
+
+// Public SaaS Onboarding & Pricing Routes (Unauthenticated)
+Route::get('/pricing', [\App\Http\Controllers\Saas\SaasSignupController::class, 'pricing'])->name('saas.pricing');
+Route::get('/register-shop', [\App\Http\Controllers\Saas\SaasSignupController::class, 'showSignup'])->name('saas.signup');
+Route::post('/register-shop', [\App\Http\Controllers\Saas\SaasSignupController::class, 'processSignup'])->name('saas.signup.process');
+
+
