@@ -1117,8 +1117,8 @@
         </div>
         @endif
 
-        {{-- SAAS PLATFORM & SUBSCRIPTION NAVIGATION --}}
-        @if(auth()->user()->branch_id == 1 || \App\Services\TenantManager::isImpersonating())
+        {{-- SAAS PLATFORM HUB (STRICTLY SUPERADMIN ONLY) --}}
+        @if(auth()->check() && (auth()->user()->isSuperAdmin() || (auth()->user()->role && in_array(strtolower(trim(auth()->user()->role->slug)), ['superadmin', 'super-admin', 'super_admin']))))
         <div class="has-submenu {{ $isSaasActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isSaasActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -1157,7 +1157,8 @@
         </div>
         @endif
 
-        {{-- Merchant's My Subscription Link --}}
+        {{-- Merchant's My Subscription Link (For Shop Admin / SuperAdmin) --}}
+        @if(auth()->check() && auth()->user()->isAdminOrSuperAdmin())
         <div class="mb-1">
             <a href="{{ route('saas.tenant.subscription') }}"
                 class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isSubscriptionActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
@@ -1172,6 +1173,7 @@
                 <span class="sidebar-label bg-emerald-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm flex-shrink-0">PRO</span>
             </a>
         </div>
+        @endif
 
     </nav>
 

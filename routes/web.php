@@ -913,8 +913,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/my-subscription', [\App\Http\Controllers\Saas\SaasTenantSubscriptionController::class, 'index'])->name('saas.tenant.subscription');
     Route::post('/my-subscription/upgrade', [\App\Http\Controllers\Saas\SaasTenantSubscriptionController::class, 'upgradePlan'])->name('saas.tenant.subscription.upgrade');
 
-    // SaaS SuperAdmin Platform Owner Routes
-    Route::prefix('saas-admin')->name('saas.')->group(function () {
+    // SaaS SuperAdmin Platform Owner Routes (Strictly SuperAdmin Only)
+    Route::prefix('saas-admin')->name('saas.')->middleware(['superadmin'])->group(function () {
         Route::get('/', [\App\Http\Controllers\Saas\SaasDashboardController::class, 'index'])->name('dashboard');
         
         // Tenant Management & Impersonation

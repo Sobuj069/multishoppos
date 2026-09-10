@@ -75,5 +75,6 @@ class Kernel extends HttpKernel
         'tenant.identify' => \App\Http\Middleware\IdentifyTenant::class,
         'tenant.subscription' => \App\Http\Middleware\CheckSubscriptionStatus::class,
         'tenant.quota' => \App\Http\Middleware\EnforcePlanQuota::class,
+        'superadmin' => \App\Http\Middleware\CheckSuperAdmin::class,
     ];
 }
