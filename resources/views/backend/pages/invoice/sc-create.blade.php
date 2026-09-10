@@ -21,9 +21,9 @@
         /* Product catalog (Left 40%) — visually displayed on the LEFT */
         .sidebar-pos-col {
             order: 1 !important;
-            flex: 0 0 40% !important;
-            width: 40% !important;
-            max-width: 40% !important;
+            flex: 0 0 calc(40% - 6px) !important;
+            width: calc(40% - 6px) !important;
+            max-width: calc(40% - 6px) !important;
             min-width: 320px !important;
             padding: 0 !important;
             box-sizing: border-box !important;
@@ -34,9 +34,9 @@
         /* Cart & Billing (Right 60%) — visually displayed on the RIGHT */
         .main-pos-col {
             order: 2 !important;
-            flex: 1 1 60% !important;
-            width: 60% !important;
-            max-width: 60% !important;
+            flex: 1 1 calc(60% - 6px) !important;
+            width: calc(60% - 6px) !important;
+            max-width: calc(60% - 6px) !important;
             min-width: 420px !important;
             padding: 0 !important;
             box-sizing: border-box !important;
@@ -4851,7 +4851,7 @@
                                                     <i id="kiosk-btn-icon" class="fa-solid fa-expand"></i>
                                                 </button>
                                             </div>
-                                            <div class="col-auto px-1" style="width: 115px;">
+                                            <div class="col-auto px-1" style="width: 135px;">
                                                 <input type="date" class="form-control" id="date"
                                                     value="{{ date('Y-m-d') }}" name="date" max="{{ date('Y-m-d') }}" required style="padding: 5px;">
                                             </div>
@@ -5423,7 +5423,7 @@
                                                 <i id="kiosk-btn-icon" class="fa-solid fa-expand"></i>
                                             </button>
                                         </div>
-                                        <div class="col-auto px-1" style="width: 115px;">
+                                        <div class="col-auto px-1" style="width: 135px;">
                                             <input type="date" class="form-control" id="date"
                                                 value="{{ date('Y-m-d') }}" name="date" max="{{ date('Y-m-d') }}" required style="padding: 5px;">
                                         </div>
@@ -5522,13 +5522,14 @@
                                 </div>
                                 <div class="cart-head">
                                     <div class="table-responsive">
+                                        @php
+                                            $show_imei = trim(strtolower(env('APP_IMEI'))) == 'yes';
+                                            $show_warranty = trim(strtolower(env('APP_WARRANTY'))) == 'yes';
+                                            $extra_cols = ($show_imei ? 1 : 0) + ($show_warranty ? 1 : 0);
+                                        @endphp
                                         <table class="table table-striped text-center">
                                             <thead>
-                                                @php
-                                                    $show_imei = trim(strtolower(env('APP_IMEI'))) == 'yes';
-                                                    $show_warranty = trim(strtolower(env('APP_WARRANTY'))) == 'yes';
-                                                    $extra_cols = ($show_imei ? 1 : 0) + ($show_warranty ? 1 : 0);
-                                                @endphp<table class="table table-bordered text-center"><thead><tr class="header_bg text-white">
+                                                <tr class="header_bg text-white">
                                                     <th class="header_style_left" width="32%">{{ __('Product') }}</th>
                                                     <th width="10%">{{ __('Rate') }}</th>
                                                     @if ($show_imei)
@@ -5547,6 +5548,7 @@
 
                                             </tbody>
                                         </table>
+                                    </div>
                                                         {{-- Unified Checkout Panel --}}
                                     <div class="pos-summary-panel">
                                         <div class="pos-checkout-master-flex">
@@ -5930,7 +5932,8 @@
                     </div>
                 </div>
             </div>
-            <!-- End col -->
+        </div>
+        <!-- End col -->
     @endif
 
     <!-- Floating Bottom Sticky Cart Bar on Mobile (Step 1 -> Step 2 trigger) -->
