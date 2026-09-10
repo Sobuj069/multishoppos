@@ -44,12 +44,26 @@ class SaasBillingController extends Controller
             $tenant = $payment->tenant;
             if ($tenant) {
                 $tenant->update([
+                    'plan_id' => $payment->subscription->plan_id,
                     'status' => 'active',
                     'subscription_ends_at' => $payment->subscription->ends_at,
                 ]);
             }
         }
 
-        return redirect()->back()->with('success', 'Payment verified and tenant subscription activated!');
+        return redirect()->back()->with('success', "Payment of ৳{$payment->amount} verified and merchant ({$payment->tenant?->company_name}) plan activated!");
+    }
+
+    public function rejectManualPayment(SaasPayment $payment)
+    {
+        $payment->update([
+            'status' => 'failed',
+        ]);
+
+        if ($payment->subscription) {
+            $payment->subscription->update(['payment_status' => 'failed']);
+        }
+
+        return redirect()->back()->with('error', "Payment for {$payment->tenant?->company_name} was marked as rejected/failed.");
     }
 }

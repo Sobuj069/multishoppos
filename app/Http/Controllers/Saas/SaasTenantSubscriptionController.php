@@ -65,11 +65,11 @@ class SaasTenantSubscriptionController extends Controller
             'ends_at' => $endsAt,
             'billing_cycle' => $request->billing_cycle,
             'amount' => $amount,
-            'payment_status' => 'paid', // In production, webhook handles confirmation
+            'payment_status' => 'pending',
             'payment_method' => $request->payment_method,
             'transaction_id' => $request->transaction_id ?: ('TRX-' . strtoupper(Str::random(10))),
             'invoice_no' => 'INV-' . strtoupper(Str::random(8)),
-            'notes' => 'Plan upgraded by merchant',
+            'notes' => 'Plan upgrade requested by merchant',
         ]);
 
         SaasPayment::create([
@@ -78,16 +78,10 @@ class SaasTenantSubscriptionController extends Controller
             'amount' => $amount,
             'payment_method' => $request->payment_method,
             'gateway_trx_id' => $sub->transaction_id,
-            'status' => 'success',
-            'paid_at' => Carbon::now(),
+            'status' => 'pending',
+            'paid_at' => null,
         ]);
 
-        $tenant->update([
-            'plan_id' => $newPlan->id,
-            'status' => 'active',
-            'subscription_ends_at' => $endsAt,
-        ]);
-
-        return redirect()->route('saas.tenant.subscription')->with('success', "Congratulations! Your plan has been upgraded to {$newPlan->name}.");
+        return redirect()->route('saas.tenant.subscription')->with('success', "Payment request submitted for {$newPlan->name} (৳{$amount})! SuperAdmin will verify the Transaction ID and activate your plan shortly.");
     }
 }

@@ -929,6 +929,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         // Billing & Invoices
         Route::get('billing', [\App\Http\Controllers\Saas\SaasBillingController::class, 'index'])->name('billing.index');
         Route::post('billing/{payment}/approve', [\App\Http\Controllers\Saas\SaasBillingController::class, 'approveManualPayment'])->name('billing.approve');
+        Route::post('billing/{payment}/reject', [\App\Http\Controllers\Saas\SaasBillingController::class, 'rejectManualPayment'])->name('billing.reject');
     });
 });
 
