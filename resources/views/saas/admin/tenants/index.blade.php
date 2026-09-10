@@ -89,7 +89,7 @@
                             @php
                                 $tenantUser = $tenant->ownerUser();
                             @endphp
-                            @if($tenantUser)
+                            @if($tenantUser && auth()->check() && auth()->user()->isSuperAdmin())
                                 <a href="{{ route('user.permissions', $tenantUser->id) }}" class="btn btn-sm btn-warning text-dark font-weight-bold" title="{{ __('Manage User Permissions for ' . $tenant->company_name) }}">
                                     <i class="fas fa-user-shield mr-1"></i> {{ __('Permissions') }}
                                 </a>

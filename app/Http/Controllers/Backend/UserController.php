@@ -167,6 +167,10 @@ class UserController extends Controller
     public function permissions($id)
     {
         $authUser = auth()->user();
+        if (!$authUser || !$authUser->isSuperAdmin()) {
+            abort(403, __('Unauthorized access. Only SuperAdmin can manage user permissions.'));
+        }
+
         $user = User::with(['role', 'tenant'])->findOrFail($id);
         if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
             abort(403);
@@ -198,6 +202,10 @@ class UserController extends Controller
     public function updatePermissions(Request $request, $id)
     {
         $authUser = auth()->user();
+        if (!$authUser || !$authUser->isSuperAdmin()) {
+            abort(403, __('Unauthorized access. Only SuperAdmin can manage user permissions.'));
+        }
+
         $user = User::findOrFail($id);
         if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
             abort(403);
@@ -227,6 +235,10 @@ class UserController extends Controller
     public function resetPermissions($id)
     {
         $authUser = auth()->user();
+        if (!$authUser || !$authUser->isSuperAdmin()) {
+            abort(403, __('Unauthorized access. Only SuperAdmin can manage user permissions.'));
+        }
+
         $user = User::findOrFail($id);
         if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
             abort(403);
