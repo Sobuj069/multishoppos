@@ -732,6 +732,9 @@
                         <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-dark font-weight-bold" style="font-size: 0.82rem; gap: 8px;">
                             <i class="far fa-user" style="color: #872c00; width: 16px;"></i> {{ __('My Profile') }}
                         </a>
+                        <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-dark font-weight-bold" style="font-size: 0.82rem; gap: 8px;">
+                            <i class="fas fa-key" style="color: #ea580c; width: 16px;"></i> {{ __('Change Password') }}
+                        </a>
                         @endif
                         <div class="dropdown-divider my-1"></div>
                         <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topbarLogoutForm').submit();" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-danger font-weight-bold" style="font-size: 0.82rem; gap: 8px; background: #fef2f2;">

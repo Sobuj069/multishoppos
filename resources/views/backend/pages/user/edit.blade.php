@@ -53,6 +53,14 @@
                                     @endforeach
                                 </select>
                             </div>
+                            {{-- Password (Optional) --}}
+                            <div class="mb-3 col-md-6">
+                                <label for="validationCustom04" class="form-label font-weight-bold">
+                                    {{ __('Password') }} <span class="text-muted font-weight-normal" style="font-size: 11px;">({{ __('leave blank to keep unchanged') }})</span>
+                                </label>
+                                <input type="password" class="form-control" id="validationCustom04"
+                                    placeholder="{{ __('Enter new password if changing') }}" name="password" autocomplete="new-password">
+                            </div>
                             {{-- User branch --}}
                             @php
                                 $userRoleName = strtolower(auth()->user()->role->name ?? '');

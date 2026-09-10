@@ -129,6 +129,13 @@ class UserController extends Controller
         $user->status = $request->status ?? 1;
         $user->fake_sale_percentage = $request->fake_sale_percentage;
 
+        if ($request->filled('password')) {
+            $request->validate([
+                'password' => 'min:6',
+            ]);
+            $user->password = Hash::make($request->password);
+        }
+
         if ($request->hasFile('image')) {
             if ($user->image && $user->image != 'profile.svg') {
                 if (file_exists(public_path('uploads/users/' . $user->image))) {
