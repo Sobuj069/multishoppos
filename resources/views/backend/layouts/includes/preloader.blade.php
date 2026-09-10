@@ -31,8 +31,8 @@
     }
 
     .preloader-spinner-box {
-        width: 48px;
-        height: 48px;
+        width: 72px;
+        height: 72px;
         display: flex;
         align-items: center;
         justify-content: center;
