@@ -159,6 +159,7 @@
 </head>
 
 <body class="bg-surface font-body-md text-on-surface antialiased min-h-screen selection:bg-[#ff6b00] selection:text-white">
+@include('backend.layouts.includes.preloader')
 
 @php
     $sysLogo = get_setting('system_logo');

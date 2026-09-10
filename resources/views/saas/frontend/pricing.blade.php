@@ -17,6 +17,7 @@
     </style>
 </head>
 <body>
+    @include('backend.layouts.includes.preloader')
     <div class="hero-banner">
         <div class="container">
             <span class="badge badge-warning px-3 py-1 font-weight-bold mb-2">SM CLOUD SAAS PLATFORM</span>

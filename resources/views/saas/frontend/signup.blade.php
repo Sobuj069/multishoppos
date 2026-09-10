@@ -15,6 +15,7 @@
     </style>
 </head>
 <body>
+    @include('backend.layouts.includes.preloader')
     <div class="container signup-container">
         <div class="text-center mb-4">
             <h3 class="font-weight-bold" style="color: #872c00;"><i class="fas fa-cloud mr-1"></i> MultiShop POS Cloud</h3>
