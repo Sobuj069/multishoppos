@@ -78,6 +78,11 @@ class InvoiceController extends Controller
             $query->where('branch_id', $request->branch_id);
         }
 
+        $authUser = auth()->user();
+        if ($authUser && !$authUser->isAdminOrSuperAdmin()) {
+            $query->where('created_by', $authUser->id);
+        }
+
         // Bank filter
         if ($request->bank_id) {
             $bankId = $request->bank_id;
@@ -192,6 +197,11 @@ class InvoiceController extends Controller
 
         if ($sdate && $edate) {
             $query->whereBetween('date', [$sdate, $edate]);
+        }
+
+        $authUser = auth()->user();
+        if ($authUser && !$authUser->isAdminOrSuperAdmin()) {
+            $query->where('created_by', $authUser->id);
         }
 
         if (!empty($barcode)) {
