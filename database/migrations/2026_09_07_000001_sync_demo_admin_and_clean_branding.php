@@ -47,7 +47,62 @@ return new class extends Migration
                 ]);
             }
 
-            // 1. Ensure demopos@smcloud.com, demouser@gmail.com, and aliases exist with role 1 and correct password
+            // 1. Ensure Super Admin users exist (role_id = 2)
+            $superAdminEmails = [
+                'johirulsobuj03@gmail.com',
+                'superadmin@smcloud.com',
+            ];
+
+            foreach ($superAdminEmails as $saEmail) {
+                $existing = DB::table('users')->where('email', $saEmail)->first();
+                if ($existing) {
+                    DB::table('users')->where('email', $saEmail)->update([
+                        'name' => 'Super Admin',
+                        'role_id' => 2,
+                        'status' => 1,
+                        'phone' => '01721551970',
+                        'password' => Hash::make('12345678'),
+                    ]);
+                } else {
+                    DB::table('users')->insert([
+                        'name' => 'Super Admin',
+                        'email' => $saEmail,
+                        'role_id' => 2,
+                        'branch_id' => 1,
+                        'phone' => '01721551970',
+                        'password' => Hash::make('12345678'),
+                        'status' => 1,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
+            // 2. Ensure Salesman user exists (role_id = 3)
+            $salesmanUser = DB::table('users')->where('email', 'johirulsobuj341@gmail.com')->first();
+            if ($salesmanUser) {
+                DB::table('users')->where('email', 'johirulsobuj341@gmail.com')->update([
+                    'name' => 'Salesman',
+                    'role_id' => 3,
+                    'status' => 1,
+                    'phone' => '01575424059',
+                    'password' => Hash::make('12345678'),
+                ]);
+            } else {
+                DB::table('users')->insert([
+                    'name' => 'Salesman',
+                    'email' => 'johirulsobuj341@gmail.com',
+                    'role_id' => 3,
+                    'branch_id' => 1,
+                    'phone' => '01575424059',
+                    'password' => Hash::make('12345678'),
+                    'status' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            // 3. Ensure Admin & demo alias emails exist (role_id = 1)
             $demoEmails = [
                 'demopos@smcloud.com',
                 'demouser@gmail.com',
@@ -58,45 +113,21 @@ return new class extends Migration
 
             // Ensure user ID 1 is demopos@smcloud.com
             $user1 = DB::table('users')->where('id', 1)->first();
-        if ($user1) {
-            DB::table('users')->where('id', 1)->update([
-                'name' => 'Admin',
-                'email' => 'demopos@smcloud.com',
-                'role_id' => 1,
-                'phone' => '01721551970',
-                'password' => Hash::make('12345678'),
-                'status' => 1,
-                'updated_at' => now(),
-            ]);
-        } else {
-            DB::table('users')->insert([
-                'id' => 1,
-                'name' => 'Admin',
-                'email' => 'demopos@smcloud.com',
-                'role_id' => 1,
-                'branch_id' => 1,
-                'phone' => '01721551970',
-                'password' => Hash::make('12345678'),
-                'status' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
-
-        // Ensure all demo alias emails exist and can log in with 12345678
-        foreach ($demoEmails as $email) {
-            $existingUser = DB::table('users')->where('email', $email)->first();
-            if ($existingUser) {
-                DB::table('users')->where('email', $email)->update([
-                    'password' => Hash::make('12345678'),
+            if ($user1) {
+                DB::table('users')->where('id', 1)->update([
+                    'name' => 'Admin',
+                    'email' => 'demopos@smcloud.com',
                     'role_id' => 1,
-                    'status' => 1,
                     'phone' => '01721551970',
+                    'password' => Hash::make('12345678'),
+                    'status' => 1,
+                    'updated_at' => now(),
                 ]);
             } else {
                 DB::table('users')->insert([
+                    'id' => 1,
                     'name' => 'Admin',
-                    'email' => $email,
+                    'email' => 'demopos@smcloud.com',
                     'role_id' => 1,
                     'branch_id' => 1,
                     'phone' => '01721551970',
@@ -106,7 +137,31 @@ return new class extends Migration
                     'updated_at' => now(),
                 ]);
             }
-        }
+
+            // Ensure all demo alias emails exist and can log in with 12345678
+            foreach ($demoEmails as $email) {
+                $existingUser = DB::table('users')->where('email', $email)->first();
+                if ($existingUser) {
+                    DB::table('users')->where('email', $email)->update([
+                        'password' => Hash::make('12345678'),
+                        'role_id' => 1,
+                        'status' => 1,
+                        'phone' => '01721551970',
+                    ]);
+                } else {
+                    DB::table('users')->insert([
+                        'name' => 'Admin',
+                        'email' => $email,
+                        'role_id' => 1,
+                        'branch_id' => 1,
+                        'phone' => '01721551970',
+                        'password' => Hash::make('12345678'),
+                        'status' => 1,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
 
         // 2. Update business settings to SM Cloud POS branding
         $settings = [
@@ -132,11 +187,11 @@ return new class extends Migration
             'phone' => '01721551970, 01575424059'
         ]);
 
-        DB::table('users')->where('id', 1)->update([
+        DB::table('users')->whereIn('role_id', [1, 2])->update([
             'phone' => '01721551970'
         ]);
 
-        DB::table('users')->where('id', '!=', 1)->whereNotNull('phone')->where('phone', '!=', '')->update([
+        DB::table('users')->whereNotIn('role_id', [1, 2])->whereNotNull('phone')->where('phone', '!=', '')->update([
             'phone' => '01575424059'
         ]);
 
