@@ -243,7 +243,7 @@ body.dark-theme .btn-edit-role:hover {
             <div class="role-hero-kpi kpi-users d-flex align-items-center justify-content-between">
                 <div>
                     <div class="role-kpi-label">{{ __('Total Staff Users') }}</div>
-                    <div class="role-kpi-val text-warning">{{ $roles->sum(function($r) { return $r->users ? $r->users->count() : 0; }) }}</div>
+                    <div class="role-kpi-val text-warning">{{ $roles->sum(function($r) { return $r->scoped_users_count; }) }}</div>
                     <small class="text-muted">{{ __('Users mapped to roles') }}</small>
                 </div>
                 <div class="role-kpi-icon">
@@ -303,7 +303,7 @@ body.dark-theme .btn-edit-role:hover {
                             <td class="text-center">
                                 <span class="role-user-pill">
                                     <i class="feather icon-user text-muted"></i>
-                                    <span>{{ $role->users ? $role->users->count() : 0 }} {{ __('Users') }}</span>
+                                    <span>{{ $role->scoped_users_count }} {{ __('Users') }}</span>
                                 </span>
                             </td>
                             <td class="text-center">

@@ -11,7 +11,20 @@ class RolesPermissionController extends Controller
     public function index()
     {
         $routeList = get_route_list();
-        $roles = Role::where('id','!=','2')->get();
+        $authUser = auth()->user();
+        $tenantId = $authUser?->tenant_id ?? session('saas_active_tenant_id');
+
+        $roles = Role::where('id', '!=', '2')
+            ->withCount(['users' => function ($q) use ($authUser, $tenantId) {
+                $q->where('status', 1)->where('id', '!=', 2);
+                if ($tenantId) {
+                    $q->where('tenant_id', $tenantId);
+                } elseif ($authUser && !$authUser->isSuperAdmin() && $authUser->branch_id != 1) {
+                    $q->where('branch_id', $authUser->branch_id);
+                }
+            }])
+            ->get();
+
         return view('backend.pages.roles-permission.index', compact('roles', 'routeList'));
     }
 
