@@ -14,17 +14,50 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // 1. Ensure demopos@smcloud.com, demouser@gmail.com, and aliases exist with role 1 and correct password
-        $demoEmails = [
-            'demopos@smcloud.com',
-            'demouser@gmail.com',
-            'dreampos@smcloud.com',
-            'admin@smcloud.com',
-            'demopos@smcloudit.top',
-        ];
+        Schema::disableForeignKeyConstraints();
 
-        // Ensure user ID 1 is demopos@smcloud.com
-        $user1 = DB::table('users')->where('id', 1)->first();
+        try {
+            // Ensure default role exists so foreign key constraints are satisfied
+            if (Schema::hasTable('roles') && !DB::table('roles')->where('id', 1)->exists()) {
+                if (class_exists(\Database\Seeders\RolesTableSeeder::class)) {
+                    (new \Database\Seeders\RolesTableSeeder())->run();
+                } else {
+                    DB::table('roles')->insertOrIgnore([
+                        'id' => 1,
+                        'name' => 'Admin',
+                        'slug' => 'admin',
+                        'status' => 1,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+            }
+
+            // Ensure default branch exists
+            if (Schema::hasTable('branches') && !DB::table('branches')->where('id', 1)->exists()) {
+                DB::table('branches')->insertOrIgnore([
+                    'id' => 1,
+                    'name' => 'Admin Branch',
+                    'phone' => '01721551970, 01575424059',
+                    'address' => 'Dhaka, Bangladesh',
+                    'status' => 1,
+                    'created_by' => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            // 1. Ensure demopos@smcloud.com, demouser@gmail.com, and aliases exist with role 1 and correct password
+            $demoEmails = [
+                'demopos@smcloud.com',
+                'demouser@gmail.com',
+                'dreampos@smcloud.com',
+                'admin@smcloud.com',
+                'demopos@smcloudit.top',
+            ];
+
+            // Ensure user ID 1 is demopos@smcloud.com
+            $user1 = DB::table('users')->where('id', 1)->first();
         if ($user1) {
             DB::table('users')->where('id', 1)->update([
                 'name' => 'Admin',
@@ -116,6 +149,9 @@ return new class extends Migration
 
         // 5. Clear cache
         Cache::forget('business_settings');
+        } finally {
+            Schema::enableForeignKeyConstraints();
+        }
     }
 
     /**
