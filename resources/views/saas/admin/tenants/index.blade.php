@@ -94,6 +94,9 @@
                                     <i class="fas fa-user-shield mr-1"></i> {{ __('Permissions') }}
                                 </a>
                             @endif
+                            <button type="button" class="btn btn-sm btn-outline-warning" data-toggle="modal" data-target="#resetPasswordModal{{ $tenant->id }}" title="{{ __('Set / Reset Store Password') }}">
+                                <i class="fas fa-key"></i>
+                            </button>
                             <a href="{{ route('saas.tenants.impersonate', $tenant->id) }}" class="btn btn-sm btn-primary" title="{{ __('Login into Store Dashboard') }}">
                                 <i class="fas fa-right-to-bracket mr-1"></i> {{ __('Login') }}
                             </a>
@@ -106,6 +109,54 @@
                             <a href="{{ route('saas.tenants.edit', $tenant->id) }}" class="btn btn-sm btn-outline-secondary" title="{{ __('Edit Store Details') }}">
                                 <i class="fas fa-edit"></i>
                             </a>
+
+                            <!-- Quick Reset Password Modal -->
+                            <div class="modal fade text-left" id="resetPasswordModal{{ $tenant->id }}" tabindex="-1" role="dialog" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered" role="document">
+                                    <div class="modal-content border-0 shadow">
+                                        <div class="modal-header bg-light">
+                                            <h5 class="modal-title font-weight-bold" style="color: #872c00;">
+                                                <i class="fas fa-key mr-1 text-warning"></i> {{ __('Reset Password') }}
+                                            </h5>
+                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <form action="{{ route('saas.tenants.reset-password', $tenant->id) }}" method="POST">
+                                            @csrf
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Store & Owner') }}</label>
+                                                    <div class="font-weight-bold text-dark">{{ $tenant->company_name }}</div>
+                                                    <div class="small text-muted">{{ $tenant->name }}</div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Login Email') }}</label>
+                                                    <input type="text" class="form-control bg-light" readonly value="{{ $tenantUser ? $tenantUser->email : $tenant->email }}">
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label font-weight-bold">{{ __('New Password') }} <span class="text-danger">*</span></label>
+                                                    <div class="input-group">
+                                                        <input type="text" name="password" id="modal_pass_{{ $tenant->id }}" class="form-control font-weight-bold" required minlength="6" placeholder="{{ __('e.g. 12345678') }}" value="12345678">
+                                                        <div class="input-group-append">
+                                                            <button class="btn btn-outline-secondary" type="button" onclick="var p = document.getElementById('modal_pass_{{ $tenant->id }}'); if(p) p.value = '12345678';" title="Use 12345678">
+                                                                {{ __('12345678') }}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <small class="text-muted">{{ __('Minimum 6 characters. Enter any new password or keep default 12345678.') }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer bg-light py-2">
+                                                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">{{ __('Cancel') }}</button>
+                                                <button type="submit" class="btn btn-primary btn-sm font-weight-bold px-3" style="background: #872c00; border-color: #872c00;">
+                                                    <i class="fas fa-save mr-1"></i> {{ __('Save New Password') }}
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                     @empty

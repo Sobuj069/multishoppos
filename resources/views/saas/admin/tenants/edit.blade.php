@@ -85,6 +85,40 @@
                     </div>
                 </div>
 
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <div class="p-3 rounded border" style="background-color: #fff9f5; border-color: #ffe8db !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label font-weight-bold mb-0" style="color: #872c00;">
+                                    <i class="fas fa-key mr-1"></i> {{ __('Merchant Admin Password (Reset / Change)') }}
+                                </label>
+                                @php
+                                    $owner = $tenant->ownerUser();
+                                @endphp
+                                @if($owner)
+                                    <span class="badge badge-success px-2 py-1"><i class="fas fa-check-circle mr-1"></i> {{ __('Linked User:') }} {{ $owner->email }}</span>
+                                @else
+                                    <span class="badge badge-warning px-2 py-1"><i class="fas fa-exclamation-triangle mr-1"></i> {{ __('No User Linked Yet') }}</span>
+                                @endif
+                            </div>
+                            <div class="input-group">
+                                <input type="text" name="password" id="reset_password" class="form-control font-weight-bold" placeholder="{{ __('Type new password to change (leave blank to keep unchanged)...') }}" minlength="6" autocomplete="new-password">
+                                <div class="input-group-append">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="generateRandomPass()" title="Generate Random Password">
+                                        <i class="fas fa-random"></i> {{ __('Generate') }}
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted d-block mt-1">
+                                {{ __('Entering a new password here will immediately update this merchant store\'s login password. If left blank, the existing password remains unchanged.') }}
+                                @if(!$owner)
+                                    <span class="text-danger font-weight-bold ml-1">{{ __('Saving will automatically create the admin login account for this merchant.') }}</span>
+                                @endif
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="d-flex justify-content-end mt-4" style="gap: 10px;">
                     <a href="{{ route('saas.tenants.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
                     <button type="submit" class="btn btn-primary px-4" style="background: #872c00; border-color: #872c00;">{{ __('Update Merchant') }}</button>
@@ -134,5 +168,18 @@
             });
         }
     })();
+
+    function generateRandomPass() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$';
+        var pass = '';
+        for (var i = 0; i < 10; i++) {
+            pass += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        var el = document.getElementById('reset_password');
+        if (el) {
+            el.value = pass;
+            el.type = 'text';
+        }
+    }
 </script>
 @endsection

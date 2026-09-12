@@ -77,6 +77,28 @@
                     </div>
                 </div>
 
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">
+                            <i class="fas fa-lock text-warning mr-1"></i> {{ __('Merchant Store Password') }} <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <input type="text" name="password" id="merchant_password" class="form-control font-weight-bold" required placeholder="{{ __('e.g. 12345678') }}" value="{{ old('password', '12345678') }}" minlength="6">
+                            <div class="input-group-append">
+                                <button class="btn btn-outline-secondary" type="button" onclick="generateRandomPass()" title="Generate Random Password">
+                                    <i class="fas fa-random"></i> {{ __('Generate') }}
+                                </button>
+                            </div>
+                        </div>
+                        <small class="text-muted">{{ __('Initial login password for this merchant. Default is ') }}<strong>12345678</strong></small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label font-weight-bold">{{ __('Initial Branch Name (Optional)') }}</label>
+                        <input type="text" name="branch_name" class="form-control" placeholder="{{ __('e.g. Main Branch / Head Office') }}" value="{{ old('branch_name') }}">
+                        <small class="text-muted">{{ __('Leave blank to use the Company Name.') }}</small>
+                    </div>
+                </div>
+
                 <div class="d-flex justify-content-end mt-4" style="gap: 10px;">
                     <a href="{{ route('saas.tenants.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
                     <button type="submit" class="btn btn-primary px-4" style="background: #872c00; border-color: #872c00;">{{ __('Provision Merchant Account') }}</button>
@@ -126,5 +148,18 @@
             });
         }
     })();
+
+    function generateRandomPass() {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$';
+        var pass = '';
+        for (var i = 0; i < 10; i++) {
+            pass += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        var el = document.getElementById('merchant_password');
+        if (el) {
+            el.value = pass;
+            el.type = 'text';
+        }
+    }
 </script>
 @endsection

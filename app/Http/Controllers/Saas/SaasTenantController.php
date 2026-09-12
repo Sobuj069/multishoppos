@@ -6,10 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\SaasTenant;
 use App\Models\SaasPlan;
 use App\Models\SaasSubscription;
+use App\Models\Branch;
+use App\Models\Customer;
+use App\Models\User;
 use App\Services\TenantManager;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
 class SaasTenantController extends Controller
 {
@@ -68,6 +72,7 @@ class SaasTenantController extends Controller
             'company_name' => 'required|string|max:255',
             'email' => 'required|email|unique:saas_tenants,email',
             'phone' => 'nullable|string|max:30',
+            'password' => 'nullable|string|min:6',
             'domain_slug' => 'required|string|max:60|unique:saas_tenants,domain_slug',
             'custom_domain' => 'nullable|string|max:255|unique:saas_tenants,custom_domain',
             'plan_id' => 'required|exists:saas_plans,id',
@@ -105,9 +110,68 @@ class SaasTenantController extends Controller
                 'invoice_no' => 'INV-' . strtoupper(Str::random(8)),
                 'notes' => 'Admin manual provision',
             ]);
+        } elseif ($request->status === 'trial') {
+            SaasSubscription::create([
+                'tenant_id' => $tenant->id,
+                'plan_id' => $plan->id,
+                'starts_at' => Carbon::now(),
+                'ends_at' => Carbon::now()->addDays(14),
+                'billing_cycle' => 'trial',
+                'amount' => 0,
+                'payment_status' => 'paid',
+                'payment_method' => 'trial',
+                'invoice_no' => 'TRIAL-' . strtoupper(Str::random(6)),
+                'notes' => '14-Day Free Trial Provision',
+            ]);
         }
 
-        return redirect()->route('saas.tenants.index')->with('success', 'Tenant account provisioned successfully!');
+        // Dedicated Branch for this Merchant Store
+        $branch = Branch::create([
+            'name' => $request->branch_name ?: $request->company_name,
+            'phone' => $request->phone,
+            'email' => $request->email,
+            'address' => 'Head Office',
+            'tenant_id' => $tenant->id,
+            'status' => 1,
+        ]);
+
+        // Default Walk-in Customer for POS operations
+        Customer::firstOrCreate(
+            ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+            [
+                'phone' => $request->phone ?: '0000000000',
+                'address' => 'Dhaka, Bangladesh',
+                'status' => 1,
+            ]
+        );
+
+        // Merchant Admin User
+        $plainPassword = $request->filled('password') ? $request->password : '12345678';
+        $user = User::where('email', $request->email)->first();
+        if ($user) {
+            $user->update([
+                'name' => $request->name,
+                'phone' => $request->phone,
+                'password' => Hash::make($plainPassword),
+                'branch_id' => $branch->id,
+                'tenant_id' => $tenant->id,
+                'role_id' => 1,
+                'status' => 1,
+            ]);
+        } else {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'password' => Hash::make($plainPassword),
+                'branch_id' => $branch->id,
+                'tenant_id' => $tenant->id,
+                'role_id' => 1,
+                'status' => 1,
+            ]);
+        }
+
+        return redirect()->route('saas.tenants.index')->with('success', "Tenant account for '{$tenant->company_name}' provisioned successfully! Login: {$user->email} | Password: {$plainPassword}");
     }
 
     public function edit(SaasTenant $tenant)
@@ -133,6 +197,7 @@ class SaasTenantController extends Controller
             'company_name' => 'required|string|max:255',
             'email' => 'required|email|unique:saas_tenants,email,' . $tenant->id,
             'phone' => 'nullable|string|max:30',
+            'password' => 'nullable|string|min:6',
             'domain_slug' => 'required|string|max:60|unique:saas_tenants,domain_slug,' . $tenant->id,
             'custom_domain' => 'nullable|string|max:255|unique:saas_tenants,custom_domain,' . $tenant->id,
             'plan_id' => 'required|exists:saas_plans,id',
@@ -157,7 +222,101 @@ class SaasTenantController extends Controller
             $tenant->update(['subscription_ends_at' => Carbon::parse($request->subscription_ends_at)]);
         }
 
-        return redirect()->route('saas.tenants.index')->with('success', 'Tenant account updated successfully!');
+        // Ensure Branch exists for this tenant
+        $branch = Branch::where('tenant_id', $tenant->id)->first();
+        if (!$branch) {
+            $branch = Branch::create([
+                'name' => $tenant->company_name,
+                'phone' => $tenant->phone,
+                'email' => $tenant->email,
+                'address' => 'Head Office',
+                'tenant_id' => $tenant->id,
+                'status' => 1,
+            ]);
+            Customer::firstOrCreate(
+                ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+                ['phone' => $tenant->phone ?: '0000000000', 'address' => 'Dhaka, Bangladesh', 'status' => 1]
+            );
+        }
+
+        // Ensure Owner User exists and update password if provided
+        $tenantUser = $tenant->ownerUser() ?? User::where('email', $tenant->email)->first();
+        if ($tenantUser) {
+            $userData = [
+                'name' => $request->name,
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'tenant_id' => $tenant->id,
+                'branch_id' => $branch->id,
+            ];
+            if ($request->filled('password')) {
+                $userData['password'] = Hash::make($request->password);
+            }
+            $tenantUser->update($userData);
+        } else {
+            User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'password' => Hash::make($request->password ?: '12345678'),
+                'branch_id' => $branch->id,
+                'tenant_id' => $tenant->id,
+                'role_id' => 1,
+                'status' => 1,
+            ]);
+        }
+
+        $msg = 'Merchant account updated successfully!';
+        if ($request->filled('password')) {
+            $msg .= ' Password has been reset to: ' . $request->password;
+        }
+
+        return redirect()->route('saas.tenants.index')->with('success', $msg);
+    }
+
+    public function resetPassword(Request $request, SaasTenant $tenant)
+    {
+        $request->validate([
+            'password' => 'required|string|min:6',
+        ]);
+
+        $branch = Branch::where('tenant_id', $tenant->id)->first();
+        if (!$branch) {
+            $branch = Branch::create([
+                'name' => $tenant->company_name,
+                'phone' => $tenant->phone,
+                'email' => $tenant->email,
+                'address' => 'Head Office',
+                'tenant_id' => $tenant->id,
+                'status' => 1,
+            ]);
+            Customer::firstOrCreate(
+                ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+                ['phone' => $tenant->phone ?: '0000000000', 'address' => 'Dhaka, Bangladesh', 'status' => 1]
+            );
+        }
+
+        $tenantUser = $tenant->ownerUser() ?? User::where('email', $tenant->email)->first();
+        if ($tenantUser) {
+            $tenantUser->update([
+                'password' => Hash::make($request->password),
+                'tenant_id' => $tenant->id,
+                'branch_id' => $branch->id,
+            ]);
+        } else {
+            $tenantUser = User::create([
+                'name' => $tenant->name,
+                'email' => $tenant->email,
+                'phone' => $tenant->phone,
+                'password' => Hash::make($request->password),
+                'branch_id' => $branch->id,
+                'tenant_id' => $tenant->id,
+                'role_id' => 1,
+                'status' => 1,
+            ]);
+        }
+
+        return redirect()->back()->with('success', "Password for merchant '{$tenant->company_name}' ({$tenantUser->email}) has been updated to: {$request->password}");
     }
 
     public function toggleStatus(SaasTenant $tenant)

@@ -981,6 +981,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         // Tenant Management & Impersonation
         Route::resource('tenants', \App\Http\Controllers\Saas\SaasTenantController::class);
         Route::post('tenants/{tenant}/toggle-status', [\App\Http\Controllers\Saas\SaasTenantController::class, 'toggleStatus'])->name('tenants.toggle-status');
+        Route::post('tenants/{tenant}/reset-password', [\App\Http\Controllers\Saas\SaasTenantController::class, 'resetPassword'])->name('tenants.reset-password');
         Route::get('tenants/{tenant}/impersonate', [\App\Http\Controllers\Saas\SaasTenantController::class, 'impersonate'])->name('tenants.impersonate');
         Route::get('stop-impersonation', [\App\Http\Controllers\Saas\SaasTenantController::class, 'stopImpersonation'])->name('tenants.stop-impersonate');
 
