@@ -141,14 +141,70 @@ Route::get('/clear', function () {
         ['type' => 'com_address'], ['value' => 'Dhaka, Bangladesh']
     );
 
-    // 3. Ensure demouser@gmail.com is Admin
-    \Illuminate\Support\Facades\DB::table('users')->where('id', 1)->update([
-        'name' => 'Admin',
-        'email' => 'demouser@gmail.com',
-        'role_id' => 1,
-        'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
-        'status' => 1
-    ]);
+    // 3. Ensure Super Admin, Admin, and Salesman users exist and have correct credentials
+    try {
+        \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
+
+        // Ensure roles exist
+        if (\Illuminate\Support\Facades\Schema::hasTable('roles')) {
+            if (!\Illuminate\Support\Facades\DB::table('roles')->where('id', 2)->exists()) {
+                \Illuminate\Support\Facades\DB::table('roles')->insertOrIgnore([
+                    'id' => 2, 'name' => 'Super Admin', 'slug' => 'superadmin', 'status' => 1, 'created_at' => now(), 'updated_at' => now()
+                ]);
+            }
+            if (!\Illuminate\Support\Facades\DB::table('roles')->where('id', 1)->exists()) {
+                \Illuminate\Support\Facades\DB::table('roles')->insertOrIgnore([
+                    'id' => 1, 'name' => 'Admin', 'slug' => 'admin', 'status' => 1, 'created_at' => now(), 'updated_at' => now()
+                ]);
+            }
+        }
+
+        // Super Admin (Role 2)
+        foreach (['johirulsobuj03@gmail.com', 'superadmin@smcloud.com'] as $saEmail) {
+            $existing = \Illuminate\Support\Facades\DB::table('users')->where('email', $saEmail)->first();
+            if ($existing) {
+                \Illuminate\Support\Facades\DB::table('users')->where('email', $saEmail)->update([
+                    'name' => 'Super Admin', 'role_id' => 2, 'branch_id' => 1, 'phone' => '01721551970',
+                    'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'updated_at' => now()
+                ]);
+            } else {
+                \Illuminate\Support\Facades\DB::table('users')->insert([
+                    'name' => 'Super Admin', 'email' => $saEmail, 'role_id' => 2, 'branch_id' => 1, 'phone' => '01721551970',
+                    'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'created_at' => now(), 'updated_at' => now()
+                ]);
+            }
+        }
+
+        // Admin (Role 1)
+        $admin = \Illuminate\Support\Facades\DB::table('users')->where('email', 'demopos@smcloud.com')->first();
+        if ($admin) {
+            \Illuminate\Support\Facades\DB::table('users')->where('email', 'demopos@smcloud.com')->update([
+                'name' => 'Admin', 'role_id' => 1, 'branch_id' => 1, 'phone' => '01721551970',
+                'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'updated_at' => now()
+            ]);
+        } else {
+            \Illuminate\Support\Facades\DB::table('users')->insert([
+                'id' => 1, 'name' => 'Admin', 'email' => 'demopos@smcloud.com', 'role_id' => 1, 'branch_id' => 1, 'phone' => '01721551970',
+                'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'created_at' => now(), 'updated_at' => now()
+            ]);
+        }
+
+        // Salesman (Role 3)
+        $salesman = \Illuminate\Support\Facades\DB::table('users')->where('email', 'johirulsobuj341@gmail.com')->first();
+        if ($salesman) {
+            \Illuminate\Support\Facades\DB::table('users')->where('email', 'johirulsobuj341@gmail.com')->update([
+                'name' => 'Salesman', 'role_id' => 3, 'branch_id' => 1, 'phone' => '01575424059',
+                'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'updated_at' => now()
+            ]);
+        } else {
+            \Illuminate\Support\Facades\DB::table('users')->insert([
+                'name' => 'Salesman', 'email' => 'johirulsobuj341@gmail.com', 'role_id' => 3, 'branch_id' => 1, 'phone' => '01575424059',
+                'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'created_at' => now(), 'updated_at' => now()
+            ]);
+        }
+    } finally {
+        \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
+    }
 
     \Illuminate\Support\Facades\Cache::flush();
     Artisan::call('cache:clear');
