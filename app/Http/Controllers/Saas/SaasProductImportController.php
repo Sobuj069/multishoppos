@@ -1,0 +1,331 @@
+<?php
+
+namespace App\Http\Controllers\Saas;
+
+use App\Http\Controllers\Controller;
+use App\Models\SaasTenant;
+use App\Models\Branch;
+use App\Models\Product;
+use App\Models\Category;
+use App\Models\Brand;
+use App\Models\Unit;
+use App\Models\BranchProduct;
+use App\Services\GeminiService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+class SaasProductImportController extends Controller
+{
+    protected GeminiService $geminiService;
+
+    public function __construct(GeminiService $geminiService)
+    {
+        $this->geminiService = $geminiService;
+    }
+
+    public function index()
+    {
+        $tenants = SaasTenant::orderBy('company_name', 'asc')->get();
+        $apiKey = env('GEMINI_API_KEY', '');
+        return view('saas.admin.importer.index', compact('tenants', 'apiKey'));
+    }
+
+    public function analyze(Request $request)
+    {
+        $request->validate([
+            'tenant_id' => 'required|exists:saas_tenants,id',
+            'excel_file' => 'required|file|max:25600', // up to 25MB
+            'prompt' => 'nullable|string|max:2000',
+            'gemini_api_key' => 'nullable|string|max:255',
+        ]);
+
+        $tenant = SaasTenant::findOrFail($request->tenant_id);
+
+        // Store file temporarily in storage/app/temp_imports
+        $path = $request->file('excel_file')->store('temp_imports');
+        $fullPath = storage_path('app/' . $path);
+
+        // Read headers & sample rows
+        try {
+            $spreadsheet = IOFactory::load($fullPath);
+            $sheet = $spreadsheet->getActiveSheet();
+            $rows = $sheet->toArray(null, true, true, false);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Could not read spreadsheet file: ' . $e->getMessage());
+        }
+
+        if (empty($rows)) {
+            return back()->with('error', 'The uploaded file is empty.');
+        }
+
+        // Find header row (first non-empty row)
+        $headerRowIndex = 0;
+        $headers = [];
+        foreach ($rows as $idx => $row) {
+            $nonEmpty = array_filter($row, fn($cell) => $cell !== null && trim((string)$cell) !== '');
+            if (!empty($nonEmpty)) {
+                $headerRowIndex = $idx;
+                $headers = array_map(fn($cell) => trim((string)$cell), $row);
+                break;
+            }
+        }
+
+        // Clean headers (remove completely empty trailing columns)
+        $headers = array_filter($headers, fn($h) => $h !== '');
+        $sampleRows = [];
+        for ($i = $headerRowIndex + 1; $i < count($rows); $i++) {
+            if (count($sampleRows) >= 5) break;
+            $row = $rows[$i];
+            $sampleAssoc = [];
+            foreach ($headers as $colIdx => $headerName) {
+                $sampleAssoc[$headerName] = $row[$colIdx] ?? '';
+            }
+            if (!empty(array_filter($sampleAssoc, fn($v) => $v !== ''))) {
+                $sampleRows[] = $sampleAssoc;
+            }
+        }
+
+        $totalDataRows = count($rows) - ($headerRowIndex + 1);
+
+        // Run Gemini AI mapping
+        $customApiKey = $request->filled('gemini_api_key') ? $request->gemini_api_key : null;
+        if ($customApiKey) {
+            $this->geminiService = new GeminiService($customApiKey);
+        }
+
+        $mapping = $this->geminiService->mapColumns(array_values($headers), $sampleRows, $request->prompt);
+
+        return view('saas.admin.importer.mapping', [
+            'tenant' => $tenant,
+            'tempPath' => $path,
+            'fileName' => $request->file('excel_file')->getClientOriginalName(),
+            'headers' => array_values($headers),
+            'sampleRows' => $sampleRows,
+            'mapping' => $mapping,
+            'totalDataRows' => max(0, $totalDataRows),
+            'prompt' => $request->prompt,
+        ]);
+    }
+
+    public function process(Request $request)
+    {
+        $request->validate([
+            'tenant_id' => 'required|exists:saas_tenants,id',
+            'temp_path' => 'required|string',
+            'mapping' => 'required|array',
+            'mapping.name' => 'required|string',
+        ]);
+
+        $tenant = SaasTenant::findOrFail($request->tenant_id);
+        $fullPath = storage_path('app/' . $request->temp_path);
+
+        if (!file_exists($fullPath)) {
+            return redirect()->route('saas.product-importer.index')->with('error', 'Uploaded session file has expired. Please upload again.');
+        }
+
+        // Ensure Tenant Branch exists
+        $branch = Branch::where('tenant_id', $tenant->id)->first();
+        if (!$branch) {
+            $branch = Branch::create([
+                'name' => $tenant->company_name,
+                'phone' => $tenant->phone,
+                'email' => $tenant->email,
+                'address' => 'Head Office',
+                'tenant_id' => $tenant->id,
+                'status' => 1,
+            ]);
+        }
+
+        // Load sheet
+        try {
+            $spreadsheet = IOFactory::load($fullPath);
+            $sheet = $spreadsheet->getActiveSheet();
+            $rows = $sheet->toArray(null, true, true, false);
+        } catch (\Throwable $e) {
+            return redirect()->route('saas.product-importer.index')->with('error', 'Error reading file: ' . $e->getMessage());
+        }
+
+        // Find header index
+        $headerRowIndex = 0;
+        $headers = [];
+        foreach ($rows as $idx => $row) {
+            $nonEmpty = array_filter($row, fn($cell) => $cell !== null && trim((string)$cell) !== '');
+            if (!empty($nonEmpty)) {
+                $headerRowIndex = $idx;
+                $headers = array_map(fn($cell) => trim((string)$cell), $row);
+                break;
+            }
+        }
+
+        // Map column header strings to row indices
+        $headerIndexMap = [];
+        foreach ($headers as $colIdx => $headerName) {
+            $headerIndexMap[trim((string)$headerName)] = $colIdx;
+        }
+
+        $mapping = $request->mapping;
+        $defaultUnit = Unit::firstOrCreate(['name' => 'Pcs'], ['status' => 1]);
+
+        $importedCount = 0;
+        $categoriesCreated = 0;
+        $brandsCreated = 0;
+        $skippedCount = 0;
+
+        DB::beginTransaction();
+        try {
+            for ($i = $headerRowIndex + 1; $i < count($rows); $i++) {
+                $row = $rows[$i];
+
+                // Extract product name
+                $nameCol = $mapping['name'] ?? null;
+                $nameIdx = ($nameCol !== null && isset($headerIndexMap[$nameCol])) ? $headerIndexMap[$nameCol] : null;
+                $productName = $nameIdx !== null ? trim((string)($row[$nameIdx] ?? '')) : '';
+
+                if (empty($productName)) {
+                    $skippedCount++;
+                    continue;
+                }
+
+                // Category
+                $categoryId = null;
+                $catCol = $mapping['category'] ?? null;
+                $catIdx = ($catCol !== null && isset($headerIndexMap[$catCol])) ? $headerIndexMap[$catCol] : null;
+                $catName = $catIdx !== null ? trim((string)($row[$catIdx] ?? '')) : '';
+
+                if (!empty($catName)) {
+                    $category = Category::firstOrCreate(
+                        ['name' => $catName]
+                    );
+                    if ($category->wasRecentlyCreated) {
+                        $categoriesCreated++;
+                    }
+                    $categoryId = $category->id;
+
+                    // Bind category to tenant's branch
+                    DB::table('branch_categories')->updateOrInsert(
+                        ['branch_id' => $branch->id, 'category_id' => $categoryId],
+                        ['created_at' => now(), 'updated_at' => now()]
+                    );
+                }
+
+                // Brand
+                $brandId = null;
+                $brandCol = $mapping['brand'] ?? null;
+                $brandIdx = ($brandCol !== null && isset($headerIndexMap[$brandCol])) ? $headerIndexMap[$brandCol] : null;
+                $brandName = $brandIdx !== null ? trim((string)($row[$brandIdx] ?? '')) : '';
+
+                if (!empty($brandName)) {
+                    $brand = Brand::firstOrCreate(
+                        ['name' => $brandName],
+                        ['slug' => \Illuminate\Support\Str::slug($brandName)]
+                    );
+                    if ($brand->wasRecentlyCreated) {
+                        $brandsCreated++;
+                    }
+                    $brandId = $brand->id;
+
+                    // Bind brand to tenant's branch
+                    DB::table('branch_brands')->updateOrInsert(
+                        ['branch_id' => $branch->id, 'brand_id' => $brandId],
+                        ['created_at' => now(), 'updated_at' => now()]
+                    );
+                }
+
+                // Barcode
+                $barcodeCol = $mapping['barcode'] ?? null;
+                $barcodeIdx = ($barcodeCol !== null && isset($headerIndexMap[$barcodeCol])) ? $headerIndexMap[$barcodeCol] : null;
+                $barcode = $barcodeIdx !== null ? trim((string)($row[$barcodeIdx] ?? '')) : '';
+                if (empty($barcode)) {
+                    $barcode = $this->generateUniqueBarcode();
+                } else {
+                    // If barcode already exists in DB, append random digit to avoid collision
+                    if (Product::where('barcode', $barcode)->exists()) {
+                        $barcode = $barcode . '-' . mt_rand(10, 99);
+                    }
+                }
+
+                // Purchase Price
+                $pCol = $mapping['purchase_price'] ?? null;
+                $pIdx = ($pCol !== null && isset($headerIndexMap[$pCol])) ? $headerIndexMap[$pCol] : null;
+                $purchasePrice = $pIdx !== null ? (float)preg_replace('/[^0-9.]/', '', (string)($row[$pIdx] ?? 0)) : 0;
+
+                // Selling Price
+                $sCol = $mapping['selling_price'] ?? null;
+                $sIdx = ($sCol !== null && isset($headerIndexMap[$sCol])) ? $headerIndexMap[$sCol] : null;
+                $sellingPrice = $sIdx !== null ? (float)preg_replace('/[^0-9.]/', '', (string)($row[$sIdx] ?? 0)) : 0;
+                if ($sellingPrice <= 0 && $purchasePrice > 0) {
+                    $sellingPrice = $purchasePrice;
+                }
+
+                // Opening Stock / Quantity
+                $qCol = $mapping['main_qty'] ?? null;
+                $qIdx = ($qCol !== null && isset($headerIndexMap[$qCol])) ? $headerIndexMap[$qCol] : null;
+                $mainQty = $qIdx !== null ? (float)preg_replace('/[^0-9.]/', '', (string)($row[$qIdx] ?? 0)) : 0;
+
+                // Unit
+                $unitCol = $mapping['unit'] ?? null;
+                $unitIdx = ($unitCol !== null && isset($headerIndexMap[$unitCol])) ? $headerIndexMap[$unitCol] : null;
+                $unitName = $unitIdx !== null ? trim((string)($row[$unitIdx] ?? '')) : '';
+                $unitId = $defaultUnit->id;
+                if (!empty($unitName)) {
+                    $unit = Unit::firstOrCreate(['name' => $unitName], ['status' => 1]);
+                    $unitId = $unit->id;
+                }
+
+                // Description
+                $dCol = $mapping['description'] ?? null;
+                $dIdx = ($dCol !== null && isset($headerIndexMap[$dCol])) ? $headerIndexMap[$dCol] : null;
+                $description = $dIdx !== null ? trim((string)($row[$dIdx] ?? '')) : null;
+
+                // Create Product
+                $product = new Product();
+                $product->name = $productName;
+                $product->barcode = $barcode;
+                $product->date = date('Y-m-d');
+                $product->is_service = 0;
+                $product->category_id = $categoryId;
+                $product->brand_id = $brandId;
+                $product->unit_id = $unitId;
+                $product->purchase_price = $purchasePrice;
+                $product->dis_selling_price = $sellingPrice;
+                $product->discount = 0;
+                $product->selling_price = $sellingPrice;
+                $product->main_qty = $mainQty;
+                $product->status = 1;
+                $product->description = $description;
+                $product->created_by = auth()->id();
+                $product->save();
+
+                // STRICT STORE ISOLATION: Bind Product ONLY to the Target Tenant Branch
+                BranchProduct::create([
+                    'product_id' => $product->id,
+                    'branch_id' => $branch->id,
+                ]);
+
+                $importedCount++;
+            }
+
+            DB::commit();
+
+            // Clean up temp file
+            @unlink($fullPath);
+
+            logActivity('SaaS Product Import', "Imported {$importedCount} products for {$tenant->company_name}", $tenant);
+
+            return redirect()->route('saas.product-importer.index')->with('success', "Import Complete! {$importedCount} products successfully imported and bound exclusively to '{$tenant->company_name}'. ({$categoriesCreated} new categories, {$brandsCreated} new brands created).");
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return redirect()->route('saas.product-importer.index')->with('error', 'Import failed: ' . $e->getMessage());
+        }
+    }
+
+    protected function generateUniqueBarcode(): string
+    {
+        do {
+            $code = mt_rand(10000000, 99999999);
+        } while (Product::where('barcode', $code)->exists());
+
+        return (string)$code;
+    }
+}

@@ -9,14 +9,13 @@ use Illuminate\Support\Facades\DB;
 class GeminiService
 {
     protected $apiUrl;
-    protected $apiKey;
-    protected $model;
+    protected ?string $apiKey;
+    protected string $model = 'gemini-flash-latest';
 
-    public function __construct()
+    public function __construct(?string $apiKey = null)
     {
         $this->apiUrl = 'https://text.pollinations.ai/';
-        $this->model = 'openai'; 
-        $this->apiKey = env('AI_API_KEY', '');
+        $this->apiKey = $apiKey ?: config('services.gemini.key', env('GEMINI_API_KEY', env('AI_API_KEY', '')));
     }
 
     public function analyzeDiscrepancy($auditData)
@@ -79,7 +78,9 @@ class GeminiService
                 $totalBalance = 0;
                 $details = "";
                 foreach ($accounts as $acc) {
-                    $bal = current_balance($acc->id);
+                    $bal = (function_exists('current_balance') && auth()->check()) 
+                        ? current_balance($acc->id) 
+                        : ($acc->opening_balance + \App\Models\BankTransaction::where('bank_id', $acc->id)->where('trans_type', 'deposit')->sum('amount') - \App\Models\BankTransaction::where('bank_id', $acc->id)->where('trans_type', 'withdraw')->sum('amount'));
                     $totalBalance += $bal;
                     $details .= "• {$acc->bank_name}: " . number_format($bal, 2) . " টাকা\n";
                 }
@@ -141,15 +142,15 @@ class GeminiService
                 return "📦 **আজকের পারচেজ সামারি:**\n\n" .
                        "• মোট পারচেজ চালান: {$todayCount} টি\n" .
                        "• মোট পারচেজ অ্যামাউন্ট: " . number_format($todayPurchases, 2) . " টাকা\n" .
-                       "• সাপ্লায়ারকে পেইড: " . number_format($todayPaid, 2) . " টাকা\n" .
-                       "• সাপ্লায়ার ডিউ: " . number_format($todayDue, 2) . " টাকা";
+                       "• সাপ্লায়ারকে পেইড: " . number_format($todayPaid, 2) . " টাকা\n" .
+                       "• সাপ্লায়ার ডিউ: " . number_format($todayDue, 2) . " টাকা";
             } catch (\Exception $e) {
                 // fall through
             }
         }
 
         // 9. Expenses Today / Breakdown Query
-        if (str_contains($promptText, 'expense') || str_contains($promptText, 'khoroch') || str_contains($promptText, 'খরচ') || str_contains($promptText, 'ব্যয়')) {
+        if (str_contains($promptText, 'expense') || str_contains($promptText, 'khoroch') || str_contains($promptText, 'খরচ') || str_contains($promptText, 'ব্যয়')) {
             try {
                 $todayExpenses = \App\Models\Expense::whereDate('created_at', today())->sum('amount');
                 $recentExpenses = \App\Models\Expense::whereDate('created_at', today())->latest()->take(5)->get();
@@ -193,7 +194,7 @@ class GeminiService
                 $totalSupplierDue = \App\Models\Supplier::sum('due_amount') + \App\Models\Purchase::sum('total_due');
                 $topDueSuppliers = \App\Models\Supplier::where('due_amount', '>', 0)->orderBy('due_amount', 'desc')->take(5)->get();
 
-                $msg = "🏭 **সাপ্লায়ারদের মোট প্রদেয় (Payables / Due):** " . number_format($totalSupplierDue, 2) . " টাকা।\n";
+                $msg = "🏬 **সাপ্লায়ারদের মোট প্রদেয় (Payables / Due):** " . number_format($totalSupplierDue, 2) . " টাকা।\n";
                 if ($topDueSuppliers->count() > 0) {
                     $msg .= "\nশীর্ষ প্রদেয় সাপ্লায়ারগণ:\n";
                     foreach ($topDueSuppliers as $s) {
@@ -221,7 +222,7 @@ class GeminiService
                     }
                     return $msg;
                 }
-                return "🎉 মাশাল্লাহ! বর্তমানে আপনার সব প্রোডাক্টের স্টক সচল আছে, কোনো প্রোডাক্টই আউট-অফ-স্টক নেই।";
+                return "🎉 মাশাল্লাহ! বর্তমানে আপনার সব প্রোডাক্টের স্টক সচল আছে, কোনো প্রোডাক্টই আউট-অব-স্টক নেই।";
             } catch (\Exception $e) {
                 // fall through
             }
@@ -234,7 +235,7 @@ class GeminiService
                 if ($lowStock->count() > 0) {
                     $msg = "🔔 **লো-স্টক অ্যালার্ট (৫ বা তার কম কোয়ান্টিটি):**\n\n";
                     foreach($lowStock as $p) {
-                        $msg .= "• {$p->name}: মাত্র {$p->main_qty} পিস বাকি।\n";
+                        $msg .= "• {$p->name}: মাত্র {$p->main_qty} পিস বাকী।\n";
                     }
                     return $msg;
                 }
@@ -445,5 +446,157 @@ class GeminiService
         Product: {$productName}.
         Theoretical: {$theor}, Actual: {$actual}.
         Analyze this inventory discrepancy and provide a clear solution in Bengali.";
+    }
+
+    /**
+     * Intelligently map Excel headers to POS product attributes
+     * using Gemini AI with fallback heuristic matching.
+     *
+     * @param array $headers
+     * @param array $sampleRows
+     * @param string|null $userPrompt
+     * @return array
+     */
+    public function mapColumns(array $headers, array $sampleRows = [], ?string $userPrompt = null): array
+    {
+        $aiMapping = null;
+        if (!empty($this->apiKey)) {
+            try {
+                $aiMapping = $this->callGeminiMapping($headers, $sampleRows, $userPrompt);
+            } catch (\Throwable $e) {
+                Log::warning('Gemini AI mapping error: ' . $e->getMessage());
+            }
+        }
+
+        // Fallback / merge with fuzzy heuristic matching
+        $heuristicMapping = $this->heuristicMapping($headers);
+
+        if (!empty($aiMapping) && is_array($aiMapping)) {
+            // Keep AI mappings that actually match available headers
+            $sanitized = [];
+            foreach ($heuristicMapping as $field => $fallbackCol) {
+                if (isset($aiMapping[$field]) && in_array($aiMapping[$field], $headers, true)) {
+                    $sanitized[$field] = $aiMapping[$field];
+                } else {
+                    $sanitized[$field] = $fallbackCol;
+                }
+            }
+            return $sanitized;
+        }
+
+        return $heuristicMapping;
+    }
+
+    /**
+     * Query Gemini API for mapping
+     */
+    protected function callGeminiMapping(array $headers, array $sampleRows, ?string $userPrompt): ?array
+    {
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $this->model . ':generateContent?key=' . urlencode($this->apiKey);
+
+        $promptText = "You are an intelligent data migration assistant for a multi-tenant Point of Sale (POS) system.\n";
+        $promptText .= "An Excel file was uploaded with the following column headers:\n";
+        $promptText .= json_encode($headers) . "\n\n";
+
+        if (!empty($sampleRows)) {
+            $promptText .= "Here are the first few sample rows from the spreadsheet for context:\n";
+            $promptText .= json_encode(array_slice($sampleRows, 0, 3), JSON_PRETTY_PRINT) . "\n\n";
+        }
+
+        if (!empty($userPrompt)) {
+            $promptText .= "IMPORTANT - The user gave the following explicit instructions on how to map the columns:\n";
+            $promptText .= "\"" . trim($userPrompt) . "\"\n\n";
+        }
+
+        $promptText .= "Map the Excel column headers to these standard product fields:\n";
+        $promptText .= "- name: Product or item title / description (Required)\n";
+        $promptText .= "- category: Product category or department name\n";
+        $promptText .= "- brand: Brand or manufacturer name\n";
+        $promptText .= "- purchase_price: Cost price / buying rate / wholesale price\n";
+        $promptText .= "- selling_price: Retail price / sales price / MRP\n";
+        $promptText .= "- main_qty: Opening stock / quantity / inventory balance\n";
+        $promptText .= "- barcode: Product barcode / SKU / Item code\n";
+        $promptText .= "- unit: Unit of measurement (e.g. Pcs, Kg, Box)\n";
+        $promptText .= "- description: Detailed description or notes\n\n";
+        $promptText .= "Return ONLY a valid, raw JSON object where keys are the field names above and values are the exact matching Excel column header string, or null if no appropriate column exists. Do not wrap in markdown quotes if possible, or use standard ```json block.";
+
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+            'contents' => [
+                ['parts' => [['text' => $promptText]]]
+            ],
+            'generationConfig' => [
+                'temperature' => 0.1,
+            ]
+        ]));
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode !== 200 || empty($response)) {
+            return null;
+        }
+
+        $data = json_decode($response, true);
+        $rawText = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+        if (empty($rawText)) {
+            return null;
+        }
+
+        // Clean markdown code fence if present
+        $cleanJson = preg_replace('/^```(?:json)?\s*/i', '', trim($rawText));
+        $cleanJson = preg_replace('/\s*```$/', '', $cleanJson);
+
+        $parsed = json_decode(trim($cleanJson), true);
+        return is_array($parsed) ? $parsed : null;
+    }
+
+    /**
+     * Robust heuristic rule-based mapping fallback
+     */
+    public function heuristicMapping(array $headers): array
+    {
+        $mapping = [
+            'name' => null,
+            'category' => null,
+            'brand' => null,
+            'purchase_price' => null,
+            'selling_price' => null,
+            'main_qty' => null,
+            'barcode' => null,
+            'unit' => null,
+            'description' => null,
+        ];
+
+        $fieldPatterns = [
+            'name' => ['product', 'name', 'item', 'title', 'description', 'particular'],
+            'category' => ['category', 'cat', 'group', 'type', 'class'],
+            'brand' => ['brand', 'manufacturer', 'make', 'company'],
+            'purchase_price' => ['purchase', 'cost', 'buy', 'buying', 'wholesale', 'p_price', 'c_price', 'cp'],
+            'selling_price' => ['selling', 'sale', 'sales', 'retail', 'mrp', 'price', 'rate', 's_price', 'sp'],
+            'main_qty' => ['stock', 'qty', 'quantity', 'balance', 'opening', 'count', 'inventory'],
+            'barcode' => ['barcode', 'code', 'sku', 'upc', 'ean', 'item_code', 'id'],
+            'unit' => ['unit', 'uom', 'measure', 'pcs'],
+            'description' => ['detail', 'remarks', 'spec', 'info', 'note'],
+        ];
+
+        foreach ($fieldPatterns as $field => $patterns) {
+            foreach ($headers as $h) {
+                $hClean = strtolower(trim((string)$h));
+                foreach ($patterns as $pat) {
+                    if (str_contains($hClean, $pat)) {
+                        $mapping[$field] = $h;
+                        break 2;
+                    }
+                }
+            }
+        }
+
+        return $mapping;
     }
 }

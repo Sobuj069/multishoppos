@@ -1255,6 +1255,9 @@
                 <a href="{{ route('saas.tenants.index') }}" class="{{ Route::is('saas.tenants.*') ? 'active-sub' : '' }}">
                     <i class="feather icon-users"></i> <span>{{ __('Merchant Directory') }}</span>
                 </a>
+                <a href="{{ route('saas.product-importer.index') }}" class="{{ Route::is('saas.product-importer.*') ? 'active-sub' : '' }}">
+                    <i class="feather icon-upload-cloud"></i> <span>{{ __('AI Excel Importer') }}</span>
+                </a>
                 <a href="{{ route('saas.plans.index') }}" class="{{ Route::is('saas.plans.*') ? 'active-sub' : '' }}">
                     <i class="feather icon-layers"></i> <span>{{ __('Subscription Plans') }}</span>
                 </a>

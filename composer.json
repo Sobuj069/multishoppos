@@ -21,6 +21,7 @@
         "laravel/tinker": "^2.8",
         "livewire/livewire": "^3.0",
         "orangehill/iseed": "^3.0",
+        "phpoffice/phpspreadsheet": "^5.9",
         "picqer/php-barcode-generator": "^2.4",
         "spatie/laravel-backup": "^8.6",
         "stichoza/google-translate-php": "^5.2",
