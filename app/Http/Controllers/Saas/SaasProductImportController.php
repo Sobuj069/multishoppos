@@ -13,7 +13,10 @@ use App\Models\BranchProduct;
 use App\Services\GeminiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class SaasProductImportController extends Controller
 {
@@ -42,8 +45,86 @@ class SaasProductImportController extends Controller
 
         $tenant = SaasTenant::findOrFail($request->tenant_id);
 
+        $customApiKey = $request->filled('gemini_api_key') ? $request->gemini_api_key : null;
+        if ($customApiKey) {
+            $this->geminiService = new GeminiService($customApiKey);
+        }
+
+        $uploadedFile = $request->file('excel_file');
+        $ext = strtolower($uploadedFile->getClientOriginalExtension());
+
+        // Handle PDF Files via Gemini Multimodal AI
+        if ($ext === 'pdf') {
+            $tempPdfPath = $uploadedFile->store('temp_imports');
+            $fullPdfPath = storage_path('app/' . $tempPdfPath);
+
+            $extractedProducts = $this->geminiService->extractProductsFromPdf($fullPdfPath, $request->prompt);
+            @unlink($fullPdfPath);
+
+            if (empty($extractedProducts)) {
+                return back()->with('error', 'Gemini AI could not extract product records from the uploaded PDF. Please make sure the PDF has readable product tables, or convert it to Excel (.xlsx) and try again.');
+            }
+
+            // Create temporary spreadsheet for consistent preview & batch execution
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $headers = ['Product Name', 'Category', 'Brand', 'Purchase Price', 'Selling Price', 'Stock Qty', 'Barcode', 'Unit', 'Description'];
+            $sheet->fromArray([$headers], null, 'A1');
+
+            $sheetData = [];
+            foreach ($extractedProducts as $item) {
+                $sheetData[] = [
+                    $item['name'] ?? '',
+                    $item['category'] ?? '',
+                    $item['brand'] ?? '',
+                    $item['purchase_price'] ?? 0,
+                    $item['selling_price'] ?? 0,
+                    $item['main_qty'] ?? 0,
+                    $item['barcode'] ?? '',
+                    $item['unit'] ?? 'Pcs',
+                    $item['description'] ?? '',
+                ];
+            }
+            $sheet->fromArray($sheetData, null, 'A2');
+
+            $xlsxName = 'temp_imports/pdf_converted_' . Str::random(20) . '.xlsx';
+            $xlsxFullPath = storage_path('app/' . $xlsxName);
+
+            $writer = new Xlsx($spreadsheet);
+            $writer->save($xlsxFullPath);
+
+            $mapping = [
+                'name' => 'Product Name',
+                'category' => 'Category',
+                'brand' => 'Brand',
+                'purchase_price' => 'Purchase Price',
+                'selling_price' => 'Selling Price',
+                'main_qty' => 'Stock Qty',
+                'barcode' => 'Barcode',
+                'unit' => 'Unit',
+                'description' => 'Description',
+            ];
+
+            $sampleRows = [];
+            foreach (array_slice($sheetData, 0, 5) as $row) {
+                $sampleRows[] = array_combine($headers, $row);
+            }
+
+            return view('saas.admin.importer.mapping', [
+                'tenant' => $tenant,
+                'tempPath' => $xlsxName,
+                'fileName' => $uploadedFile->getClientOriginalName() . ' (AI Extracted from PDF)',
+                'headers' => $headers,
+                'sampleRows' => $sampleRows,
+                'mapping' => $mapping,
+                'totalDataRows' => count($sheetData),
+                'prompt' => $request->prompt,
+            ]);
+        }
+
         // Store file temporarily in storage/app/temp_imports
-        $path = $request->file('excel_file')->store('temp_imports');
+        $path = $uploadedFile->store('temp_imports');
         $fullPath = storage_path('app/' . $path);
 
         // Read headers & sample rows

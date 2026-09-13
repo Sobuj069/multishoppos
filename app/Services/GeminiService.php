@@ -599,4 +599,109 @@ class GeminiService
 
         return $mapping;
     }
+
+    /**
+     * Extract product data directly from a PDF file using Gemini Multimodal AI
+     */
+    public function extractProductsFromPdf(string $pdfPath, ?string $userPrompt = null): ?array
+    {
+        if (empty($this->apiKey) || !file_exists($pdfPath)) {
+            return null;
+        }
+
+        $pdfBytes = file_get_contents($pdfPath);
+        if (empty($pdfBytes)) {
+            return null;
+        }
+
+        $base64Data = base64_encode($pdfBytes);
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $this->model . ':generateContent?key=' . urlencode($this->apiKey);
+
+        $promptText = "You are an expert data migration assistant for a multi-tenant Point of Sale (POS) system.\n";
+        $promptText .= "Extract all distinct product records/items found in this PDF document (e.g. price list, invoice, catalog, or inventory report).\n";
+
+        if (!empty($userPrompt)) {
+            $promptText .= "User instructions: " . trim($userPrompt) . "\n";
+        }
+
+        $promptText .= "Return a raw JSON array of objects. Each object MUST have the following keys:\n";
+        $promptText .= "- name: Product or item name (string, required)\n";
+        $promptText .= "- category: Category name (string or null)\n";
+        $promptText .= "- brand: Brand name (string or null)\n";
+        $promptText .= "- purchase_price: Buying/cost price as number (numeric or 0)\n";
+        $promptText .= "- selling_price: Selling/retail/MRP price as number (numeric or 0)\n";
+        $promptText .= "- main_qty: Stock quantity / count (numeric or 0)\n";
+        $promptText .= "- barcode: Barcode or SKU code (string or null)\n";
+        $promptText .= "- unit: Unit of measurement (e.g. Pcs, Box, Kg or null)\n";
+        $promptText .= "- description: Description or notes (string or null)\n\n";
+        $promptText .= "Return ONLY the raw JSON array (e.g. [{\"name\": \"...\", ...}]). Do not include explanation or markdown code fences.";
+
+        $payload = [
+            'contents' => [
+                [
+                    'parts' => [
+                        [
+                            'inline_data' => [
+                                'mime_type' => 'application/pdf',
+                                'data' => $base64Data,
+                            ]
+                        ],
+                        [
+                            'text' => $promptText,
+                        ]
+                    ]
+                ]
+            ],
+            'generationConfig' => [
+                'temperature' => 0.1,
+            ]
+        ];
+
+        // Retry up to 3 times in case of temporary 503 spike
+        $maxRetries = 3;
+        $attempt = 0;
+        $response = null;
+        $httpCode = 0;
+
+        while ($attempt < $maxRetries) {
+            $attempt++;
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($httpCode === 200 && !empty($response)) {
+                break;
+            }
+
+            if ($httpCode === 503 && $attempt < $maxRetries) {
+                sleep(2); // wait 2s before retry
+                continue;
+            }
+            break;
+        }
+
+        if ($httpCode !== 200 || empty($response)) {
+            Log::warning("Gemini PDF extraction failed with HTTP {$httpCode}: " . substr((string)$response, 0, 200));
+            return null;
+        }
+
+        $data = json_decode($response, true);
+        $rawText = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+        if (empty($rawText)) {
+            return null;
+        }
+
+        $cleanJson = preg_replace('/^```(?:json)?\s*/i', '', trim($rawText));
+        $cleanJson = preg_replace('/\s*```$/', '', $cleanJson);
+
+        $parsed = json_decode(trim($cleanJson), true);
+        return is_array($parsed) ? $parsed : null;
+    }
 }

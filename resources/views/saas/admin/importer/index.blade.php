@@ -70,17 +70,17 @@
                 </div>
 
                 <div class="row">
-                    {{-- Excel File Upload --}}
+                    {{-- Excel / CSV / PDF File Upload --}}
                     <div class="col-md-6 mb-4">
                         <label class="form-label font-weight-bold text-dark mb-1">
-                            <i class="fas fa-file-excel text-success mr-1"></i> {{ __('Client Excel or CSV File') }} <span class="text-danger">*</span>
+                            <i class="fas fa-file-invoice text-success mr-1"></i> {{ __('Client Excel, CSV, or PDF File') }} <span class="text-danger">*</span>
                         </label>
                         <div class="custom-file">
-                            <input type="file" name="excel_file" id="excel_file" class="custom-file-input" accept=".xlsx,.xls,.csv" required onchange="updateFileName(this)">
-                            <label class="custom-file-label" id="file_label" for="excel_file">{{ __('Choose .xlsx, .xls, or .csv file...') }}</label>
+                            <input type="file" name="excel_file" id="excel_file" class="custom-file-input" accept=".xlsx,.xls,.csv,.pdf" required onchange="updateFileName(this)">
+                            <label class="custom-file-label" id="file_label" for="excel_file">{{ __('Choose .xlsx, .xls, .csv, or .pdf file...') }}</label>
                         </div>
                         <small class="text-muted d-block mt-1">
-                            {{ __('Supports standard spreadsheets up to 25MB (unlimited rows).') }}
+                            {{ __('Supports Excel spreadsheets, CSV, and PDF catalogs/price lists up to 25MB.') }}
                         </small>
                     </div>
 
