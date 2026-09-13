@@ -10,7 +10,12 @@ class GeminiService
 {
     protected $apiUrl;
     protected ?string $apiKey;
-    protected string $model = 'gemini-flash-latest';
+    protected string $model = 'gemini-3.5-flash';
+    protected array $candidateModels = [
+        'gemini-3.5-flash',
+        'gemini-3-flash-preview',
+        'gemini-flash-latest',
+    ];
 
     public function __construct(?string $apiKey = null)
     {
@@ -520,42 +525,52 @@ class GeminiService
         $promptText .= "- description: Detailed description or notes\n\n";
         $promptText .= "Return ONLY a valid, raw JSON object where keys are the field names above and values are the exact matching Excel column header string, or null if no appropriate column exists. Do not wrap in markdown quotes if possible, or use standard ```json block.";
 
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+        $payload = [
             'contents' => [
                 ['parts' => [['text' => $promptText]]]
             ],
             'generationConfig' => [
                 'temperature' => 0.1,
             ]
-        ]));
+        ];
 
-        $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        foreach ($this->candidateModels as $candidateModel) {
+            $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $candidateModel . ':generateContent?key=' . urlencode($this->apiKey);
 
-        if ($httpCode !== 200 || empty($response)) {
-            return null;
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($httpCode === 200 && !empty($response)) {
+                $data = json_decode($response, true);
+                $rawText = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+                if (!empty($rawText)) {
+                    $cleanJson = preg_replace('/^```(?:json)?\s*/i', '', trim($rawText));
+                    $cleanJson = preg_replace('/\s*```$/', '', $cleanJson);
+                    $parsed = json_decode(trim($cleanJson), true);
+                    if (is_array($parsed)) {
+                        $this->model = $candidateModel;
+                        return $parsed;
+                    }
+                }
+            }
+
+            if ($httpCode === 429 || $httpCode === 503) {
+                sleep(2);
+                continue;
+            }
         }
 
-        $data = json_decode($response, true);
-        $rawText = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-        if (empty($rawText)) {
-            return null;
-        }
-
-        // Clean markdown code fence if present
-        $cleanJson = preg_replace('/^```(?:json)?\s*/i', '', trim($rawText));
-        $cleanJson = preg_replace('/\s*```$/', '', $cleanJson);
-
-        $parsed = json_decode(trim($cleanJson), true);
-        return is_array($parsed) ? $parsed : null;
+        return null;
     }
 
     /**
@@ -639,8 +654,6 @@ class GeminiService
         }
 
         $base64Data = base64_encode($pdfBytes);
-        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $this->model . ':generateContent?key=' . urlencode($this->apiKey);
-
         $promptText = "You are an expert data migration assistant for a Point of Sale (POS) system.\n";
         $promptText .= "Analyze this PDF document (which may be an invoice, price list, quotation, catalog, or stock sheet).\n";
         $promptText .= "Extract all distinct product records/line items into a JSON array of objects.\n";
@@ -684,39 +697,49 @@ class GeminiService
             ]
         ];
 
-        // Retry up to 3 times in case of temporary 503 spike
-        $maxRetries = 3;
-        $attempt = 0;
         $response = null;
         $httpCode = 0;
         $curlErr = null;
+        $lastApiMsg = null;
 
-        while ($attempt < $maxRetries) {
-            $attempt++;
-            $ch = curl_init($url);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 120);
-            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 30);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+        foreach ($this->candidateModels as $candidateModel) {
+            $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $candidateModel . ':generateContent?key=' . urlencode($this->apiKey);
 
-            $response = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            $curlErr = curl_error($ch);
-            curl_close($ch);
+            for ($attempt = 1; $attempt <= 2; $attempt++) {
+                $ch = curl_init($url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 120);
+                curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 30);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
 
-            if ($httpCode === 200 && !empty($response)) {
+                $response = curl_exec($ch);
+                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                $curlErr = curl_error($ch);
+                curl_close($ch);
+
+                if ($httpCode === 200 && !empty($response)) {
+                    $this->model = $candidateModel;
+                    break 2;
+                }
+
+                if ($httpCode === 429 || $httpCode === 503) {
+                    $errData = json_decode((string)$response, true);
+                    $lastApiMsg = $errData['error']['message'] ?? substr((string)$response, 0, 200);
+                    $sleepSeconds = 3;
+                    if (preg_match('/retry in ([0-9]+(?:\.[0-9]+)?)s/i', (string)$lastApiMsg, $m)) {
+                        $sleepSeconds = max(2, ceil((float)$m[1]));
+                    }
+                    sleep($sleepSeconds);
+                    continue;
+                }
+
+                // Non-retryable error on this model (e.g. 404), try next model
                 break;
             }
-
-            if ($httpCode === 503 && $attempt < $maxRetries) {
-                sleep(2);
-                continue;
-            }
-            break;
         }
 
         if (!empty($curlErr)) {
@@ -727,13 +750,13 @@ class GeminiService
 
         if ($httpCode !== 200 || empty($response)) {
             $errData = json_decode((string)$response, true);
-            $apiMsg = $errData['error']['message'] ?? substr((string)$response, 0, 200);
+            $apiMsg = $errData['error']['message'] ?? $lastApiMsg ?? substr((string)$response, 0, 200);
             if ($httpCode === 503) {
                 $this->lastError = "Gemini AI is temporarily experiencing high traffic (503 Service Unavailable). Please click Analyze again in a few seconds.";
             } elseif ($httpCode === 400) {
                 $this->lastError = "Gemini API rejected request (400): " . $apiMsg;
             } elseif ($httpCode === 429) {
-                $this->lastError = "Gemini API rate limit reached (429). Please wait a few seconds and try again.";
+                $this->lastError = "Google Gemini free quota / rate limit reached (429). Google limits free requests per minute. Please wait 15-30 seconds and try again, or enter another Gemini API key in the form.";
             } else {
                 $this->lastError = "Gemini API error (HTTP {$httpCode}): " . $apiMsg;
             }
