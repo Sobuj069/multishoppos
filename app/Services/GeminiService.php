@@ -531,6 +531,9 @@ class GeminiService
             ],
             'generationConfig' => [
                 'temperature' => 0.1,
+                'thinkingConfig' => [
+                    'thinkingBudget' => 0,
+                ],
             ]
         ];
 
@@ -694,6 +697,9 @@ class GeminiService
             ],
             'generationConfig' => [
                 'temperature' => 0.1,
+                'thinkingConfig' => [
+                    'thinkingBudget' => 0,
+                ],
             ]
         ];
 

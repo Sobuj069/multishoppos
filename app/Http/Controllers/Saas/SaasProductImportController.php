@@ -36,9 +36,13 @@ class SaasProductImportController extends Controller
 
     public function analyze(Request $request)
     {
-        @ini_set('max_execution_time', 300);
-        @set_time_limit(300);
+        @ini_set('max_execution_time', 600);
+        @set_time_limit(600);
         @ini_set('memory_limit', '512M');
+        if (function_exists('apache_setenv')) {
+            @apache_setenv('no-gzip', '1');
+            @apache_setenv('noconntimeout', '1');
+        }
 
         try {
             $request->validate([
@@ -207,6 +211,8 @@ class SaasProductImportController extends Controller
                 'totalDataRows' => max(0, $totalDataRows),
                 'prompt' => $request->prompt,
             ]);
+        } catch (\Illuminate\Validation\ValidationException $ve) {
+            return back()->withErrors($ve->validator)->withInput();
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error("Product Importer Analyze Error: " . $e->getMessage() . "\n" . $e->getTraceAsString());
             return redirect()->route('saas.product-importer.index')->with('error', 'Error analyzing file: ' . $e->getMessage());
@@ -218,6 +224,10 @@ class SaasProductImportController extends Controller
         @ini_set('max_execution_time', 600);
         @set_time_limit(600);
         @ini_set('memory_limit', '512M');
+        if (function_exists('apache_setenv')) {
+            @apache_setenv('no-gzip', '1');
+            @apache_setenv('noconntimeout', '1');
+        }
 
         $request->validate([
             'tenant_id' => 'required|exists:saas_tenants,id',

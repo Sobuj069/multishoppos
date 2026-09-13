@@ -119,8 +119,8 @@
                     <span class="text-muted small">
                         <i class="fas fa-info-circle mr-1"></i> {{ __('Next step: You will preview and confirm the column mappings before products are inserted into database.') }}
                     </span>
-                    <button type="submit" class="btn btn-primary px-4 py-2 font-weight-bold" style="background: #872c00; border-color: #872c00; border-radius: 8px;">
-                        <i class="fas fa-wand-magic-sparkles mr-1"></i> {{ __('Analyze & Map Columns (Next Step)') }}
+                    <button type="submit" id="submit_btn" class="btn btn-primary px-4 py-2 font-weight-bold" style="background: #872c00; border-color: #872c00; border-radius: 8px;">
+                        <i class="fas fa-wand-magic-sparkles mr-1"></i> <span id="btn_text">{{ __('Analyze & Map Columns (Next Step)') }}</span>
                     </button>
                 </div>
             </form>
@@ -147,5 +147,13 @@
             icon.classList.add('fa-eye');
         }
     }
+
+    document.querySelector('form').addEventListener('submit', function() {
+        var btn = document.getElementById('submit_btn');
+        var btnText = document.getElementById('btn_text');
+        btn.disabled = true;
+        btnText.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> AI is analyzing your file, please wait...';
+        this.submit();
+    });
 </script>
 @endsection
