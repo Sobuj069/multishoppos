@@ -55,8 +55,13 @@ class SaasProductImportController extends Controller
 
         // Handle PDF Files via Gemini Multimodal AI
         if ($ext === 'pdf') {
-            $tempPdfPath = $uploadedFile->store('temp_imports');
-            $fullPdfPath = storage_path('app/' . $tempPdfPath);
+            $destDir = storage_path('app/temp_imports');
+            if (!is_dir($destDir)) {
+                @mkdir($destDir, 0777, true);
+            }
+            $tempPdfName = Str::random(24) . '.pdf';
+            $uploadedFile->move($destDir, $tempPdfName);
+            $fullPdfPath = $destDir . DIRECTORY_SEPARATOR . $tempPdfName;
 
             $extractedProducts = $this->geminiService->extractProductsFromPdf($fullPdfPath, $request->prompt);
             @unlink($fullPdfPath);
@@ -124,8 +129,14 @@ class SaasProductImportController extends Controller
         }
 
         // Store file temporarily in storage/app/temp_imports
-        $path = $uploadedFile->store('temp_imports');
-        $fullPath = storage_path('app/' . $path);
+        $destDir = storage_path('app/temp_imports');
+        if (!is_dir($destDir)) {
+            @mkdir($destDir, 0777, true);
+        }
+        $tempExcelName = Str::random(24) . '.' . ($ext ?: 'xlsx');
+        $uploadedFile->move($destDir, $tempExcelName);
+        $path = 'temp_imports/' . $tempExcelName;
+        $fullPath = $destDir . DIRECTORY_SEPARATOR . $tempExcelName;
 
         // Read headers & sample rows
         try {
