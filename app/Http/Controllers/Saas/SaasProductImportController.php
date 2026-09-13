@@ -36,173 +36,189 @@ class SaasProductImportController extends Controller
 
     public function analyze(Request $request)
     {
-        $request->validate([
-            'tenant_id' => 'required|exists:saas_tenants,id',
-            'excel_file' => 'required|file|max:25600', // up to 25MB
-            'prompt' => 'nullable|string|max:2000',
-            'gemini_api_key' => 'nullable|string|max:255',
-        ]);
+        @ini_set('max_execution_time', 300);
+        @set_time_limit(300);
+        @ini_set('memory_limit', '512M');
 
-        $tenant = SaasTenant::findOrFail($request->tenant_id);
+        try {
+            $request->validate([
+                'tenant_id' => 'required|exists:saas_tenants,id',
+                'excel_file' => 'required|file|max:25600', // up to 25MB
+                'prompt' => 'nullable|string|max:2000',
+                'gemini_api_key' => 'nullable|string|max:255',
+            ]);
 
-        $customApiKey = $request->filled('gemini_api_key') ? $request->gemini_api_key : null;
-        if ($customApiKey) {
-            $this->geminiService = new GeminiService($customApiKey);
-        }
+            $tenant = SaasTenant::findOrFail($request->tenant_id);
 
-        $uploadedFile = $request->file('excel_file');
-        $ext = strtolower($uploadedFile->getClientOriginalExtension());
+            $customApiKey = $request->filled('gemini_api_key') ? $request->gemini_api_key : null;
+            if ($customApiKey) {
+                $this->geminiService = new GeminiService($customApiKey);
+            }
 
-        // Handle PDF Files via Gemini Multimodal AI
-        if ($ext === 'pdf') {
+            $uploadedFile = $request->file('excel_file');
+            $ext = strtolower($uploadedFile->getClientOriginalExtension());
+
+            // Handle PDF Files via Gemini Multimodal AI
+            if ($ext === 'pdf') {
+                $destDir = storage_path('app/temp_imports');
+                if (!is_dir($destDir)) {
+                    @mkdir($destDir, 0777, true);
+                }
+                $tempPdfName = Str::random(24) . '.pdf';
+                $uploadedFile->move($destDir, $tempPdfName);
+                $fullPdfPath = $destDir . DIRECTORY_SEPARATOR . $tempPdfName;
+
+                $extractedProducts = $this->geminiService->extractProductsFromPdf($fullPdfPath, $request->prompt);
+                @unlink($fullPdfPath);
+
+                if (empty($extractedProducts)) {
+                    $errorMsg = $this->geminiService->getLastError() ?: 'Gemini AI could not extract product records from the uploaded PDF. Please make sure the PDF has readable product tables, or convert it to Excel (.xlsx) and try again.';
+                    return back()->with('error', $errorMsg);
+                }
+
+                $headers = ['Product Name', 'Category', 'Brand', 'Purchase Price', 'Selling Price', 'Stock Qty', 'Barcode', 'Unit', 'Description'];
+                $sheetData = [];
+                foreach ($extractedProducts as $item) {
+                    $sheetData[] = [
+                        $item['name'] ?? '',
+                        $item['category'] ?? '',
+                        $item['brand'] ?? '',
+                        $item['purchase_price'] ?? 0,
+                        $item['selling_price'] ?? 0,
+                        $item['main_qty'] ?? 0,
+                        $item['barcode'] ?? '',
+                        $item['unit'] ?? 'Pcs',
+                        $item['description'] ?? '',
+                    ];
+                }
+
+                // Save as lightweight native CSV (no PhpSpreadsheet dependency!)
+                $csvName = 'temp_imports/pdf_converted_' . Str::random(20) . '.csv';
+                $csvFullPath = storage_path('app/' . $csvName);
+                $fp = fopen($csvFullPath, 'w');
+                fputcsv($fp, $headers);
+                foreach ($sheetData as $row) {
+                    fputcsv($fp, $row);
+                }
+                fclose($fp);
+
+                $mapping = [
+                    'name' => 'Product Name',
+                    'category' => 'Category',
+                    'brand' => 'Brand',
+                    'purchase_price' => 'Purchase Price',
+                    'selling_price' => 'Selling Price',
+                    'main_qty' => 'Stock Qty',
+                    'barcode' => 'Barcode',
+                    'unit' => 'Unit',
+                    'description' => 'Description',
+                ];
+
+                $sampleRows = [];
+                foreach (array_slice($sheetData, 0, 5) as $row) {
+                    $sampleRows[] = array_combine($headers, $row);
+                }
+
+                return view('saas.admin.importer.mapping', [
+                    'tenant' => $tenant,
+                    'tempPath' => $csvName,
+                    'fileName' => $uploadedFile->getClientOriginalName() . ' (AI Extracted from PDF)',
+                    'headers' => $headers,
+                    'sampleRows' => $sampleRows,
+                    'mapping' => $mapping,
+                    'totalDataRows' => count($sheetData),
+                    'prompt' => $request->prompt,
+                ]);
+            }
+
+            // Store file temporarily in storage/app/temp_imports
             $destDir = storage_path('app/temp_imports');
             if (!is_dir($destDir)) {
                 @mkdir($destDir, 0777, true);
             }
-            $tempPdfName = Str::random(24) . '.pdf';
-            $uploadedFile->move($destDir, $tempPdfName);
-            $fullPdfPath = $destDir . DIRECTORY_SEPARATOR . $tempPdfName;
+            $tempExcelName = Str::random(24) . '.' . ($ext ?: 'xlsx');
+            $uploadedFile->move($destDir, $tempExcelName);
+            $path = 'temp_imports/' . $tempExcelName;
+            $fullPath = $destDir . DIRECTORY_SEPARATOR . $tempExcelName;
 
-            $extractedProducts = $this->geminiService->extractProductsFromPdf($fullPdfPath, $request->prompt);
-            @unlink($fullPdfPath);
-
-            if (empty($extractedProducts)) {
-                $errorMsg = $this->geminiService->getLastError() ?: 'Gemini AI could not extract product records from the uploaded PDF. Please make sure the PDF has readable product tables, or convert it to Excel (.xlsx) and try again.';
-                return back()->with('error', $errorMsg);
+            // Read headers & sample rows natively for CSV or with PhpSpreadsheet for Excel
+            $rows = [];
+            if ($ext === 'csv') {
+                if (($handle = fopen($fullPath, 'r')) !== false) {
+                    while (($r = fgetcsv($handle, 10000, ',')) !== false) {
+                        $rows[] = $r;
+                    }
+                    fclose($handle);
+                }
+            } else {
+                if (!class_exists('\PhpOffice\PhpSpreadsheet\IOFactory')) {
+                    @unlink($fullPath);
+                    return back()->with('error', 'Spreadsheet library is not installed on the server. Please run "composer install" on your server, or upload as CSV / PDF.');
+                }
+                $spreadsheet = IOFactory::load($fullPath);
+                $sheet = $spreadsheet->getActiveSheet();
+                $rows = $sheet->toArray(null, true, true, false);
             }
 
-            // Create temporary spreadsheet for consistent preview & batch execution
-            $spreadsheet = new Spreadsheet();
-            $sheet = $spreadsheet->getActiveSheet();
-
-            $headers = ['Product Name', 'Category', 'Brand', 'Purchase Price', 'Selling Price', 'Stock Qty', 'Barcode', 'Unit', 'Description'];
-            $sheet->fromArray([$headers], null, 'A1');
-
-            $sheetData = [];
-            foreach ($extractedProducts as $item) {
-                $sheetData[] = [
-                    $item['name'] ?? '',
-                    $item['category'] ?? '',
-                    $item['brand'] ?? '',
-                    $item['purchase_price'] ?? 0,
-                    $item['selling_price'] ?? 0,
-                    $item['main_qty'] ?? 0,
-                    $item['barcode'] ?? '',
-                    $item['unit'] ?? 'Pcs',
-                    $item['description'] ?? '',
-                ];
+            if (empty($rows)) {
+                @unlink($fullPath);
+                return back()->with('error', 'The uploaded file is empty.');
             }
-            $sheet->fromArray($sheetData, null, 'A2');
 
-            $xlsxName = 'temp_imports/pdf_converted_' . Str::random(20) . '.xlsx';
-            $xlsxFullPath = storage_path('app/' . $xlsxName);
+            // Find header row (first non-empty row)
+            $headerRowIndex = 0;
+            $headers = [];
+            foreach ($rows as $idx => $row) {
+                $nonEmpty = array_filter($row, fn($cell) => $cell !== null && trim((string)$cell) !== '');
+                if (!empty($nonEmpty)) {
+                    $headerRowIndex = $idx;
+                    $headers = array_map(fn($cell) => trim(preg_replace('/^\xEF\xBB\xBF/', '', (string)$cell)), $row);
+                    break;
+                }
+            }
 
-            $writer = new Xlsx($spreadsheet);
-            $writer->save($xlsxFullPath);
-
-            $mapping = [
-                'name' => 'Product Name',
-                'category' => 'Category',
-                'brand' => 'Brand',
-                'purchase_price' => 'Purchase Price',
-                'selling_price' => 'Selling Price',
-                'main_qty' => 'Stock Qty',
-                'barcode' => 'Barcode',
-                'unit' => 'Unit',
-                'description' => 'Description',
-            ];
-
+            // Clean headers (remove completely empty trailing columns)
+            $headers = array_filter($headers, fn($h) => $h !== '');
             $sampleRows = [];
-            foreach (array_slice($sheetData, 0, 5) as $row) {
-                $sampleRows[] = array_combine($headers, $row);
+            for ($i = $headerRowIndex + 1; $i < count($rows); $i++) {
+                if (count($sampleRows) >= 5) break;
+                $row = $rows[$i];
+                $sampleAssoc = [];
+                foreach ($headers as $colIdx => $headerName) {
+                    $sampleAssoc[$headerName] = $row[$colIdx] ?? '';
+                }
+                if (!empty(array_filter($sampleAssoc, fn($v) => $v !== ''))) {
+                    $sampleRows[] = $sampleAssoc;
+                }
             }
+
+            $totalDataRows = count($rows) - ($headerRowIndex + 1);
+
+            // Run Gemini AI mapping
+            $mapping = $this->geminiService->mapColumns(array_values($headers), $sampleRows, $request->prompt);
 
             return view('saas.admin.importer.mapping', [
                 'tenant' => $tenant,
-                'tempPath' => $xlsxName,
-                'fileName' => $uploadedFile->getClientOriginalName() . ' (AI Extracted from PDF)',
-                'headers' => $headers,
+                'tempPath' => $path,
+                'fileName' => $uploadedFile->getClientOriginalName(),
+                'headers' => array_values($headers),
                 'sampleRows' => $sampleRows,
                 'mapping' => $mapping,
-                'totalDataRows' => count($sheetData),
+                'totalDataRows' => max(0, $totalDataRows),
                 'prompt' => $request->prompt,
             ]);
-        }
-
-        // Store file temporarily in storage/app/temp_imports
-        $destDir = storage_path('app/temp_imports');
-        if (!is_dir($destDir)) {
-            @mkdir($destDir, 0777, true);
-        }
-        $tempExcelName = Str::random(24) . '.' . ($ext ?: 'xlsx');
-        $uploadedFile->move($destDir, $tempExcelName);
-        $path = 'temp_imports/' . $tempExcelName;
-        $fullPath = $destDir . DIRECTORY_SEPARATOR . $tempExcelName;
-
-        // Read headers & sample rows
-        try {
-            $spreadsheet = IOFactory::load($fullPath);
-            $sheet = $spreadsheet->getActiveSheet();
-            $rows = $sheet->toArray(null, true, true, false);
         } catch (\Throwable $e) {
-            return back()->with('error', 'Could not read spreadsheet file: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error("Product Importer Analyze Error: " . $e->getMessage() . "\n" . $e->getTraceAsString());
+            return redirect()->route('saas.product-importer.index')->with('error', 'Error analyzing file: ' . $e->getMessage());
         }
-
-        if (empty($rows)) {
-            return back()->with('error', 'The uploaded file is empty.');
-        }
-
-        // Find header row (first non-empty row)
-        $headerRowIndex = 0;
-        $headers = [];
-        foreach ($rows as $idx => $row) {
-            $nonEmpty = array_filter($row, fn($cell) => $cell !== null && trim((string)$cell) !== '');
-            if (!empty($nonEmpty)) {
-                $headerRowIndex = $idx;
-                $headers = array_map(fn($cell) => trim((string)$cell), $row);
-                break;
-            }
-        }
-
-        // Clean headers (remove completely empty trailing columns)
-        $headers = array_filter($headers, fn($h) => $h !== '');
-        $sampleRows = [];
-        for ($i = $headerRowIndex + 1; $i < count($rows); $i++) {
-            if (count($sampleRows) >= 5) break;
-            $row = $rows[$i];
-            $sampleAssoc = [];
-            foreach ($headers as $colIdx => $headerName) {
-                $sampleAssoc[$headerName] = $row[$colIdx] ?? '';
-            }
-            if (!empty(array_filter($sampleAssoc, fn($v) => $v !== ''))) {
-                $sampleRows[] = $sampleAssoc;
-            }
-        }
-
-        $totalDataRows = count($rows) - ($headerRowIndex + 1);
-
-        // Run Gemini AI mapping
-        $customApiKey = $request->filled('gemini_api_key') ? $request->gemini_api_key : null;
-        if ($customApiKey) {
-            $this->geminiService = new GeminiService($customApiKey);
-        }
-
-        $mapping = $this->geminiService->mapColumns(array_values($headers), $sampleRows, $request->prompt);
-
-        return view('saas.admin.importer.mapping', [
-            'tenant' => $tenant,
-            'tempPath' => $path,
-            'fileName' => $request->file('excel_file')->getClientOriginalName(),
-            'headers' => array_values($headers),
-            'sampleRows' => $sampleRows,
-            'mapping' => $mapping,
-            'totalDataRows' => max(0, $totalDataRows),
-            'prompt' => $request->prompt,
-        ]);
     }
 
     public function process(Request $request)
     {
+        @ini_set('max_execution_time', 600);
+        @set_time_limit(600);
+        @ini_set('memory_limit', '512M');
+
         $request->validate([
             'tenant_id' => 'required|exists:saas_tenants,id',
             'temp_path' => 'required|string',
@@ -230,11 +246,24 @@ class SaasProductImportController extends Controller
             ]);
         }
 
-        // Load sheet
+        // Load rows natively for CSV or via PhpSpreadsheet for Excel
         try {
-            $spreadsheet = IOFactory::load($fullPath);
-            $sheet = $spreadsheet->getActiveSheet();
-            $rows = $sheet->toArray(null, true, true, false);
+            $rows = [];
+            if (str_ends_with(strtolower($fullPath), '.csv')) {
+                if (($handle = fopen($fullPath, 'r')) !== false) {
+                    while (($r = fgetcsv($handle, 10000, ',')) !== false) {
+                        $rows[] = $r;
+                    }
+                    fclose($handle);
+                }
+            } else {
+                if (!class_exists('\PhpOffice\PhpSpreadsheet\IOFactory')) {
+                    return redirect()->route('saas.product-importer.index')->with('error', 'Spreadsheet library is not installed on the server.');
+                }
+                $spreadsheet = IOFactory::load($fullPath);
+                $sheet = $spreadsheet->getActiveSheet();
+                $rows = $sheet->toArray(null, true, true, false);
+            }
         } catch (\Throwable $e) {
             return redirect()->route('saas.product-importer.index')->with('error', 'Error reading file: ' . $e->getMessage());
         }
@@ -246,7 +275,7 @@ class SaasProductImportController extends Controller
             $nonEmpty = array_filter($row, fn($cell) => $cell !== null && trim((string)$cell) !== '');
             if (!empty($nonEmpty)) {
                 $headerRowIndex = $idx;
-                $headers = array_map(fn($cell) => trim((string)$cell), $row);
+                $headers = array_map(fn($cell) => trim(preg_replace('/^\xEF\xBB\xBF/', '', (string)$cell)), $row);
                 break;
             }
         }
@@ -254,7 +283,7 @@ class SaasProductImportController extends Controller
         // Map column header strings to row indices
         $headerIndexMap = [];
         foreach ($headers as $colIdx => $headerName) {
-            $headerIndexMap[trim((string)$headerName)] = $colIdx;
+            $headerIndexMap[trim(preg_replace('/^\xEF\xBB\xBF/', '', (string)$headerName))] = $colIdx;
         }
 
         $mapping = $request->mapping;
