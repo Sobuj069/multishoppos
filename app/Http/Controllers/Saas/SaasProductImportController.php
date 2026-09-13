@@ -67,7 +67,8 @@ class SaasProductImportController extends Controller
             @unlink($fullPdfPath);
 
             if (empty($extractedProducts)) {
-                return back()->with('error', 'Gemini AI could not extract product records from the uploaded PDF. Please make sure the PDF has readable product tables, or convert it to Excel (.xlsx) and try again.');
+                $errorMsg = $this->geminiService->getLastError() ?: 'Gemini AI could not extract product records from the uploaded PDF. Please make sure the PDF has readable product tables, or convert it to Excel (.xlsx) and try again.';
+                return back()->with('error', $errorMsg);
             }
 
             // Create temporary spreadsheet for consistent preview & batch execution

@@ -524,7 +524,9 @@ class GeminiService
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
         curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
             'contents' => [
                 ['parts' => [['text' => $promptText]]]
@@ -600,41 +602,66 @@ class GeminiService
         return $mapping;
     }
 
+    protected ?string $lastError = null;
+
+    public function getLastError(): ?string
+    {
+        return $this->lastError;
+    }
+
     /**
      * Extract product data directly from a PDF file using Gemini Multimodal AI
      */
     public function extractProductsFromPdf(string $pdfPath, ?string $userPrompt = null): ?array
     {
-        if (empty($this->apiKey) || !file_exists($pdfPath)) {
+        $this->lastError = null;
+
+        if (empty($this->apiKey)) {
+            $this->lastError = 'Gemini API key is not configured. Please enter your Gemini API key.';
+            return null;
+        }
+
+        if (!file_exists($pdfPath)) {
+            $this->lastError = 'Uploaded PDF file was not found on the server.';
+            return null;
+        }
+
+        $fileSize = filesize($pdfPath);
+        if ($fileSize === 0) {
+            $this->lastError = 'Uploaded PDF file is 0 bytes (empty).';
             return null;
         }
 
         $pdfBytes = file_get_contents($pdfPath);
         if (empty($pdfBytes)) {
+            $this->lastError = 'Could not read PDF contents.';
             return null;
         }
 
         $base64Data = base64_encode($pdfBytes);
         $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $this->model . ':generateContent?key=' . urlencode($this->apiKey);
 
-        $promptText = "You are an expert data migration assistant for a multi-tenant Point of Sale (POS) system.\n";
-        $promptText .= "Extract all distinct product records/items found in this PDF document (e.g. price list, invoice, catalog, or inventory report).\n";
+        $promptText = "You are an expert data migration assistant for a Point of Sale (POS) system.\n";
+        $promptText .= "Analyze this PDF document (which may be an invoice, price list, quotation, catalog, or stock sheet).\n";
+        $promptText .= "Extract all distinct product records/line items into a JSON array of objects.\n";
 
         if (!empty($userPrompt)) {
-            $promptText .= "User instructions: " . trim($userPrompt) . "\n";
+            $promptText .= "Special User Instructions: " . trim($userPrompt) . "\n";
         }
 
-        $promptText .= "Return a raw JSON array of objects. Each object MUST have the following keys:\n";
-        $promptText .= "- name: Product or item name (string, required)\n";
-        $promptText .= "- category: Category name (string or null)\n";
-        $promptText .= "- brand: Brand name (string or null)\n";
-        $promptText .= "- purchase_price: Buying/cost price as number (numeric or 0)\n";
-        $promptText .= "- selling_price: Selling/retail/MRP price as number (numeric or 0)\n";
-        $promptText .= "- main_qty: Stock quantity / count (numeric or 0)\n";
-        $promptText .= "- barcode: Barcode or SKU code (string or null)\n";
-        $promptText .= "- unit: Unit of measurement (e.g. Pcs, Box, Kg or null)\n";
-        $promptText .= "- description: Description or notes (string or null)\n\n";
-        $promptText .= "Return ONLY the raw JSON array (e.g. [{\"name\": \"...\", ...}]). Do not include explanation or markdown code fences.";
+        $promptText .= "\nEach object in the array MUST have the following structure:\n";
+        $promptText .= "{\n";
+        $promptText .= "  \"name\": \"Product or item name (Required)\",\n";
+        $promptText .= "  \"category\": \"Category name if present, or null\",\n";
+        $promptText .= "  \"brand\": \"Brand/Manufacturer if present, or null\",\n";
+        $promptText .= "  \"purchase_price\": 0.00,\n";
+        $promptText .= "  \"selling_price\": 0.00,\n";
+        $promptText .= "  \"main_qty\": 1,\n";
+        $promptText .= "  \"barcode\": \"Barcode/SKU if present, or null\",\n";
+        $promptText .= "  \"unit\": \"Pcs\",\n";
+        $promptText .= "  \"description\": null\n";
+        $promptText .= "}\n\n";
+        $promptText .= "Return ONLY the JSON array starting with [ and ending with ]. Do not wrap in markdown or include any other text.";
 
         $payload = [
             'contents' => [
@@ -662,6 +689,7 @@ class GeminiService
         $attempt = 0;
         $response = null;
         $httpCode = 0;
+        $curlErr = null;
 
         while ($attempt < $maxRetries) {
             $attempt++;
@@ -669,11 +697,15 @@ class GeminiService
             curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
             curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 120);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 30);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
 
             $response = curl_exec($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErr = curl_error($ch);
             curl_close($ch);
 
             if ($httpCode === 200 && !empty($response)) {
@@ -681,27 +713,112 @@ class GeminiService
             }
 
             if ($httpCode === 503 && $attempt < $maxRetries) {
-                sleep(2); // wait 2s before retry
+                sleep(2);
                 continue;
             }
             break;
         }
 
+        if (!empty($curlErr)) {
+            $this->lastError = "Connection error to Gemini AI: " . $curlErr;
+            Log::error("Gemini PDF cURL Error: " . $curlErr);
+            return null;
+        }
+
         if ($httpCode !== 200 || empty($response)) {
-            Log::warning("Gemini PDF extraction failed with HTTP {$httpCode}: " . substr((string)$response, 0, 200));
+            $errData = json_decode((string)$response, true);
+            $apiMsg = $errData['error']['message'] ?? substr((string)$response, 0, 200);
+            if ($httpCode === 503) {
+                $this->lastError = "Gemini AI is temporarily experiencing high traffic (503 Service Unavailable). Please click Analyze again in a few seconds.";
+            } elseif ($httpCode === 400) {
+                $this->lastError = "Gemini API rejected request (400): " . $apiMsg;
+            } elseif ($httpCode === 429) {
+                $this->lastError = "Gemini API rate limit reached (429). Please wait a few seconds and try again.";
+            } else {
+                $this->lastError = "Gemini API error (HTTP {$httpCode}): " . $apiMsg;
+            }
+            Log::warning("Gemini PDF extraction failed with HTTP {$httpCode}: " . $apiMsg);
             return null;
         }
 
         $data = json_decode($response, true);
         $rawText = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
         if (empty($rawText)) {
+            $this->lastError = "Gemini AI returned an empty response. The PDF may not contain recognizable text or table data.";
             return null;
         }
 
-        $cleanJson = preg_replace('/^```(?:json)?\s*/i', '', trim($rawText));
-        $cleanJson = preg_replace('/\s*```$/', '', $cleanJson);
+        // Robust JSON extraction
+        $parsed = $this->parseJsonArrayFromText($rawText);
+        if (empty($parsed)) {
+            $this->lastError = "Gemini AI could not find product items in the PDF. Response snippet: " . substr(strip_tags($rawText), 0, 200);
+            return null;
+        }
 
-        $parsed = json_decode(trim($cleanJson), true);
-        return is_array($parsed) ? $parsed : null;
+        return $parsed;
+    }
+
+    /**
+     * Extract array of product objects from text even if surrounded by commentary
+     */
+    protected function parseJsonArrayFromText(string $text): ?array
+    {
+        // 1. Direct decode if already pure JSON
+        $trimmed = trim($text);
+        $direct = json_decode($trimmed, true);
+        if (is_array($direct)) {
+            return $this->normalizeProductList($direct);
+        }
+
+        // 2. Strip code fences
+        $clean = preg_replace('/```(?:json)?\s*/i', '', $trimmed);
+        $clean = preg_replace('/\s*```/', '', $clean);
+        $direct = json_decode(trim($clean), true);
+        if (is_array($direct)) {
+            return $this->normalizeProductList($direct);
+        }
+
+        // 3. Extract bracketed array [ ... ]
+        if (preg_match('/\[\s*\{.*\}\s*\]/s', $trimmed, $m)) {
+            $bracketed = json_decode($m[0], true);
+            if (is_array($bracketed)) {
+                return $this->normalizeProductList($bracketed);
+            }
+        }
+
+        // 4. Extract wrapped object { "products": [ ... ] } or { "items": [ ... ] }
+        if (preg_match('/\{.*\}/s', $trimmed, $m)) {
+            $obj = json_decode($m[0], true);
+            if (is_array($obj)) {
+                return $this->normalizeProductList($obj);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Normalize extracted list into a flat list of products
+     */
+    protected function normalizeProductList(array $data): ?array
+    {
+        // If data is keyed like ['products' => [...]] or ['items' => [...]]
+        if (isset($data['products']) && is_array($data['products'])) {
+            $data = $data['products'];
+        } elseif (isset($data['items']) && is_array($data['items'])) {
+            $data = $data['items'];
+        } elseif (isset($data['data']) && is_array($data['data'])) {
+            $data = $data['data'];
+        }
+
+        // Filter valid objects that have at least a name
+        $valid = [];
+        foreach ($data as $item) {
+            if (is_array($item) && !empty($item['name'])) {
+                $valid[] = $item;
+            }
+        }
+
+        return !empty($valid) ? $valid : null;
     }
 }
