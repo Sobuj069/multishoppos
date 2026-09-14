@@ -12,6 +12,9 @@
             <p class="text-muted small mb-0">{{ __('Global merchant ecosystem, subscription revenue & tenant health monitor') }}</p>
         </div>
         <div class="d-flex align-items-center" style="gap: 8px;">
+            <a href="{{ route('saas.product-importer.index') }}" class="btn btn-sm btn-warning font-weight-bold px-3 text-dark shadow-sm" style="border-radius: 8px;">
+                <i class="fas fa-robot mr-1"></i> {{ __('AI Product Importer') }}
+            </a>
             <a href="{{ route('saas.tenants.create') }}" class="btn btn-sm text-white font-weight-bold px-3" style="background: #872c00; border-radius: 8px;">
                 <i class="fas fa-plus mr-1"></i> {{ __('New Tenant') }}
             </a>

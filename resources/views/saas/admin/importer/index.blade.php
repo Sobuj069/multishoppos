@@ -60,7 +60,7 @@
                     <select name="tenant_id" id="tenant_select" class="form-control form-control-lg" required>
                         <option value="">-- {{ __('Choose Merchant Store to Receive Products') }} --</option>
                         @foreach($tenants as $t)
-                            <option value="{{ $t->id }}" {{ old('tenant_id') == $t->id ? 'selected' : '' }}>
+                            <option value="{{ $t->id }}" {{ (old('tenant_id', request('tenant_id')) == $t->id) ? 'selected' : '' }}>
                                 {{ $t->company_name }} ({{ $t->name }} • {{ $t->domain_slug }} • {{ ucfirst($t->status) }})
                             </option>
                         @endforeach

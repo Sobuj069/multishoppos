@@ -8,7 +8,10 @@
             <h4 class="font-weight-bold mb-1" style="color: #872c00;"><i class="fas fa-store mr-1"></i> {{ __('Merchant Store Directory') }}</h4>
             <p class="text-muted small mb-0">{{ __('Manage all registered SaaS tenants, subscriptions, and quotas') }}</p>
         </div>
-        <div>
+        <div class="d-flex align-items-center" style="gap: 8px;">
+            <a href="{{ route('saas.product-importer.index') }}" class="btn btn-sm btn-warning font-weight-bold px-3 text-dark shadow-sm" style="border-radius: 8px;">
+                <i class="fas fa-robot mr-1"></i> {{ __('AI Product Importer') }}
+            </a>
             <a href="{{ route('saas.tenants.create') }}" class="btn btn-sm text-white font-weight-bold px-3" style="background: #872c00; border-radius: 8px;">
                 <i class="fas fa-plus mr-1"></i> {{ __('Add New Merchant') }}
             </a>
@@ -94,6 +97,9 @@
                                     <i class="fas fa-user-shield mr-1"></i> {{ __('Permissions') }}
                                 </a>
                             @endif
+                            <a href="{{ route('saas.product-importer.index', ['tenant_id' => $tenant->id]) }}" class="btn btn-sm btn-outline-warning" title="{{ __('Import Products with AI for ' . $tenant->company_name) }}">
+                                <i class="fas fa-robot"></i>
+                            </a>
                             <button type="button" class="btn btn-sm btn-outline-warning" data-toggle="modal" data-target="#resetPasswordModal{{ $tenant->id }}" title="{{ __('Set / Reset Store Password') }}">
                                 <i class="fas fa-key"></i>
                             </button>

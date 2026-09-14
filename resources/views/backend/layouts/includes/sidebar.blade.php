@@ -851,6 +851,14 @@
                         <i class="feather icon-cpu"></i> <span>AI Stock Auditor ✨</span>
                     </a>
                 @endif
+                @if($isSuperAdmin)
+                    <a href="{{ route('saas.product-importer.index') }}" class="{{ Route::is('saas.product-importer.*') ? 'active-sub' : '' }} flex items-center justify-between">
+                        <div class="flex items-center gap-2 overflow-hidden">
+                            <i class="feather icon-upload-cloud text-amber-300"></i> <span class="truncate">{{ __('AI Product Importer') }}</span>
+                        </div>
+                        <span class="sidebar-label bg-amber-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">AI</span>
+                    </a>
+                @endif
             </div>
         </div>
         @endif
@@ -1255,8 +1263,11 @@
                 <a href="{{ route('saas.tenants.index') }}" class="{{ Route::is('saas.tenants.*') ? 'active-sub' : '' }}">
                     <i class="feather icon-users"></i> <span>{{ __('Merchant Directory') }}</span>
                 </a>
-                <a href="{{ route('saas.product-importer.index') }}" class="{{ Route::is('saas.product-importer.*') ? 'active-sub' : '' }}">
-                    <i class="feather icon-upload-cloud"></i> <span>{{ __('AI Excel Importer') }}</span>
+                <a href="{{ route('saas.product-importer.index') }}" class="{{ Route::is('saas.product-importer.*') ? 'active-sub' : '' }} flex items-center justify-between">
+                    <div class="flex items-center gap-2 overflow-hidden">
+                        <i class="feather icon-upload-cloud text-amber-300"></i> <span class="truncate">{{ __('AI Product Importer') }}</span>
+                    </div>
+                    <span class="sidebar-label bg-amber-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">AI</span>
                 </a>
                 <a href="{{ route('saas.plans.index') }}" class="{{ Route::is('saas.plans.*') ? 'active-sub' : '' }}">
                     <i class="feather icon-layers"></i> <span>{{ __('Subscription Plans') }}</span>
@@ -1268,6 +1279,22 @@
                     <i class="feather icon-external-link"></i> <span>{{ __('Public Pricing Page') }}</span>
                 </a>
             </div>
+        </div>
+
+        {{-- Top-level Direct Link for SuperAdmin AI Product Importer --}}
+        <div class="mb-1">
+            <a href="{{ route('saas.product-importer.index') }}"
+                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ Route::is('saas.product-importer.*') ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <span class="sidebar-line-icon text-amber-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+                        </svg>
+                    </span>
+                    <span class="sidebar-label truncate text-amber-100 font-bold">{{ __('AI Product Importer') }}</span>
+                </div>
+                <span class="sidebar-label bg-amber-400 text-slate-900 text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm flex-shrink-0">EXCEL / PDF</span>
+            </a>
         </div>
         @endif
 
