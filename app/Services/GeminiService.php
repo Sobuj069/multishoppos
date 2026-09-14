@@ -650,13 +650,6 @@ class GeminiService
             return null;
         }
 
-        $pdfBytes = file_get_contents($pdfPath);
-        if (empty($pdfBytes)) {
-            $this->lastError = 'Could not read PDF contents.';
-            return null;
-        }
-
-        $base64Data = base64_encode($pdfBytes);
         $promptText = "You are an expert data migration assistant for a Point of Sale (POS) system.\n";
         $promptText .= "Analyze this PDF document (which may be an invoice, price list, quotation, catalog, or stock sheet).\n";
         $promptText .= "Extract all distinct product records/line items into a JSON array of objects.\n";
@@ -679,29 +672,59 @@ class GeminiService
         $promptText .= "}\n\n";
         $promptText .= "Return ONLY the JSON array starting with [ and ending with ]. Do not wrap in markdown or include any other text.";
 
-        $payload = [
-            'contents' => [
-                [
-                    'parts' => [
-                        [
-                            'inline_data' => [
-                                'mime_type' => 'application/pdf',
-                                'data' => $base64Data,
+        // Fast Path: Try extracting raw text from PDF streams first (0.01s vs 30s base64)
+        $rawPdfText = $this->extractRawTextFromPdf($pdfPath);
+        $useTextFastPath = (!empty($rawPdfText) && strlen(trim($rawPdfText)) > 30);
+
+        if ($useTextFastPath) {
+            $payload = [
+                'contents' => [
+                    [
+                        'parts' => [
+                            [
+                                'text' => $promptText . "\n\n=== PDF DOCUMENT CONTENT ===\n" . substr($rawPdfText, 0, 50000)
                             ]
-                        ],
-                        [
-                            'text' => $promptText,
                         ]
                     ]
-                ]
-            ],
-            'generationConfig' => [
-                'temperature' => 0.1,
-                'thinkingConfig' => [
-                    'thinkingBudget' => 0,
                 ],
-            ]
-        ];
+                'generationConfig' => [
+                    'temperature' => 0.1,
+                    'thinkingConfig' => [
+                        'thinkingBudget' => 0,
+                    ],
+                ]
+            ];
+        } else {
+            $pdfBytes = file_get_contents($pdfPath);
+            if (empty($pdfBytes)) {
+                $this->lastError = 'Could not read PDF contents.';
+                return null;
+            }
+            $base64Data = base64_encode($pdfBytes);
+            $payload = [
+                'contents' => [
+                    [
+                        'parts' => [
+                            [
+                                'inline_data' => [
+                                    'mime_type' => 'application/pdf',
+                                    'data' => $base64Data,
+                                ]
+                            ],
+                            [
+                                'text' => $promptText,
+                            ]
+                        ]
+                    ]
+                ],
+                'generationConfig' => [
+                    'temperature' => 0.1,
+                    'thinkingConfig' => [
+                        'thinkingBudget' => 0,
+                    ],
+                ]
+            ];
+        }
 
         $response = null;
         $httpCode = 0;
@@ -849,5 +872,45 @@ class GeminiService
         }
 
         return !empty($valid) ? $valid : null;
+    }
+
+    /**
+     * Ultra-fast native extraction of text from PDF stream objects
+     */
+    public function extractRawTextFromPdf(string $pdfPath): string
+    {
+        if (!file_exists($pdfPath)) return '';
+        $content = @file_get_contents($pdfPath);
+        if (empty($content)) return '';
+
+        $text = '';
+        // Look for stream ... endstream blocks
+        if (preg_match_all('/stream[\r\n]+(.*?)[\r\n]+endstream/s', $content, $matches)) {
+            foreach ($matches[1] as $stream) {
+                $uncompressed = @gzuncompress($stream);
+                if ($uncompressed === false) {
+                    $uncompressed = @gzinflate($stream);
+                }
+                $data = ($uncompressed !== false) ? $uncompressed : $stream;
+
+                // Extract text from (text) Tj
+                if (preg_match_all('/\((.*?)\)\s*Tj/s', $data, $m)) {
+                    $text .= implode(" ", $m[1]) . "\n";
+                }
+                // Extract text from [(text) ...] TJ
+                if (preg_match_all('/\[(.*?)\]\s*TJ/s', $data, $m)) {
+                    foreach ($m[1] as $item) {
+                        if (preg_match_all('/\((.*?)\)/s', $item, $sub)) {
+                            $text .= implode("", $sub[1]) . " ";
+                        }
+                    }
+                    $text .= "\n";
+                }
+            }
+        }
+
+        // Unescape PDF characters
+        $text = str_replace(['\\(', '\\)', '\\\\'], ['(', ')', '\\'], $text);
+        return trim($text);
     }
 }

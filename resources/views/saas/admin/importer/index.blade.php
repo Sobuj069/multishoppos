@@ -38,6 +38,8 @@
         </div>
     @endif
 
+    <div id="ajax_alert" class="d-none"></div>
+
     <div class="card border-0 shadow-sm rounded-lg overflow-hidden">
         <div class="card-header bg-white py-3 border-bottom">
             <div class="d-flex align-items-center">
@@ -126,6 +128,27 @@
             </form>
         </div>
     </div>
+
+    {{-- Diagnostic Activity Logs for SuperAdmin --}}
+    @if(!empty($recentLogs))
+    <div class="card border-0 shadow-sm rounded-lg mt-4 mb-4">
+        <div class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center" style="cursor: pointer;" data-toggle="collapse" data-target="#importerLogsCollapse">
+            <span class="small font-weight-bold text-muted">
+                <i class="fas fa-terminal mr-1 text-secondary"></i> {{ __('Recent Importer & AI Diagnostic Logs (Click to expand)') }}
+            </span>
+            <span class="badge badge-light border text-muted"><i class="fas fa-chevron-down"></i></span>
+        </div>
+        <div id="importerLogsCollapse" class="collapse">
+            <div class="card-body p-3 bg-dark text-white rounded-bottom" style="font-family: monospace; font-size: 11px; max-height: 200px; overflow-y: auto;">
+                @foreach($recentLogs as $log)
+                    <div class="text-truncate text-monospace mb-1" title="{{ $log }}">
+                        {{ $log }}
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    @endif
 </div>
 
 <script>
@@ -148,12 +171,104 @@
         }
     }
 
-    document.querySelector('form').addEventListener('submit', function() {
+    // Bulletproof AJAX submission: prevents page navigation into blank/black screen!
+    document.querySelector('form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        var form = this;
         var btn = document.getElementById('submit_btn');
         var btnText = document.getElementById('btn_text');
+        var alertBox = document.getElementById('ajax_alert');
+
+        var fileInput = document.getElementById('excel_file');
+        if (!fileInput.files || !fileInput.files.length) {
+            alert('Please select a file first.');
+            return;
+        }
+
         btn.disabled = true;
         btnText.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> AI is analyzing your file, please wait...';
-        this.submit();
+
+        if (alertBox) {
+            alertBox.className = 'alert alert-info border-0 shadow-sm mb-4';
+            alertBox.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> <strong>Analyzing Document:</strong> Gemini AI is parsing the product tables and mapping columns. Please do not close this window...';
+            alertBox.classList.remove('d-none');
+            alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        var formData = new FormData(form);
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json, text/html'
+            }
+        })
+        .then(function(response) {
+            var contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+                return response.json().then(function(data) {
+                    return { status: response.status, data: data, isJson: true };
+                });
+            } else {
+                return response.text().then(function(text) {
+                    return { status: response.status, text: text, isJson: false };
+                });
+            }
+        })
+        .then(function(res) {
+            if (res.status === 200) {
+                var htmlContent = (res.isJson && res.data && res.data.html) ? res.data.html : res.text;
+                if (htmlContent && (htmlContent.includes('Column Mapping') || htmlContent.includes('mapping['))) {
+                    // Seamlessly replace content with Step 2 Mapping View
+                    document.open();
+                    document.write(htmlContent);
+                    document.close();
+                    window.scrollTo(0, 0);
+                    return;
+                }
+            }
+
+            // Error occurred
+            btn.disabled = false;
+            btnText.innerHTML = '<i class="fas fa-wand-magic-sparkles mr-1"></i> Analyze & Map Columns (Next Step)';
+
+            var errorMsg = 'An unexpected response was received from the server (HTTP ' + res.status + ').';
+            if (res.isJson && res.data && res.data.error) {
+                errorMsg = res.data.error;
+            } else if (!res.isJson && res.text) {
+                // Check for CSRF 419
+                if (res.status === 419 || res.text.includes('Page Expired') || res.text.includes('419')) {
+                    errorMsg = 'Session Expired (419). Please refresh this page and re-upload your file.';
+                } else if (res.status === 405) {
+                    errorMsg = 'Method not allowed (405). Please refresh the page.';
+                }
+            }
+
+            if (alertBox) {
+                alertBox.className = 'alert alert-danger border-0 shadow-sm mb-4';
+                alertBox.innerHTML = '<i class="fas fa-exclamation-triangle mr-2"></i> <strong>Import Notice:</strong> ' + errorMsg.replace(/\n/g, '<br>');
+                alertBox.classList.remove('d-none');
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                alert(errorMsg);
+            }
+        })
+        .catch(function(err) {
+            btn.disabled = false;
+            btnText.innerHTML = '<i class="fas fa-wand-magic-sparkles mr-1"></i> Analyze & Map Columns (Next Step)';
+            var msg = 'Connection timed out or network error: ' + (err.message || 'Please check your internet or try saving the PDF as an Excel (.xlsx) file.');
+            if (alertBox) {
+                alertBox.className = 'alert alert-danger border-0 shadow-sm mb-4';
+                alertBox.innerHTML = '<i class="fas fa-exclamation-triangle mr-2"></i> <strong>Network Notice:</strong> ' + msg;
+                alertBox.classList.remove('d-none');
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                alert(msg);
+            }
+        });
     });
 </script>
 @endsection

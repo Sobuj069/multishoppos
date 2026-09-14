@@ -31,11 +31,29 @@ class SaasProductImportController extends Controller
     {
         $tenants = SaasTenant::orderBy('company_name', 'asc')->get();
         $apiKey = env('GEMINI_API_KEY', '');
-        return view('saas.admin.importer.index', compact('tenants', 'apiKey'));
+
+        // Read recent importer logs for SuperAdmin diagnostics
+        $recentLogs = [];
+        $logFile = storage_path('logs/laravel.log');
+        if (file_exists($logFile)) {
+            $lines = array_slice(@file($logFile) ?: [], -150);
+            foreach ($lines as $line) {
+                if (str_contains($line, 'Product Importer') || str_contains($line, 'Gemini') || str_contains($line, 'Analyze Error')) {
+                    $recentLogs[] = trim($line);
+                }
+            }
+            $recentLogs = array_slice($recentLogs, -10);
+        }
+
+        return view('saas.admin.importer.index', compact('tenants', 'apiKey', 'recentLogs'));
     }
 
     public function analyze(Request $request)
     {
+        if ($request->isMethod('get')) {
+            return redirect()->route('saas.product-importer.index');
+        }
+
         @ini_set('max_execution_time', 600);
         @set_time_limit(600);
         @ini_set('memory_limit', '512M');
@@ -77,6 +95,9 @@ class SaasProductImportController extends Controller
 
                 if (empty($extractedProducts)) {
                     $errorMsg = $this->geminiService->getLastError() ?: 'Gemini AI could not extract product records from the uploaded PDF. Please make sure the PDF has readable product tables, or convert it to Excel (.xlsx) and try again.';
+                    if ($request->ajax() || $request->wantsJson()) {
+                        return response()->json(['success' => false, 'error' => $errorMsg], 422);
+                    }
                     return back()->with('error', $errorMsg);
                 }
 
@@ -123,7 +144,7 @@ class SaasProductImportController extends Controller
                     $sampleRows[] = array_combine($headers, $row);
                 }
 
-                return view('saas.admin.importer.mapping', [
+                $pdfViewData = [
                     'tenant' => $tenant,
                     'tempPath' => $csvName,
                     'fileName' => $uploadedFile->getClientOriginalName() . ' (AI Extracted from PDF)',
@@ -132,7 +153,16 @@ class SaasProductImportController extends Controller
                     'mapping' => $mapping,
                     'totalDataRows' => count($sheetData),
                     'prompt' => $request->prompt,
-                ]);
+                ];
+
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json([
+                        'success' => true,
+                        'html' => view('saas.admin.importer.mapping', $pdfViewData)->render(),
+                    ]);
+                }
+
+                return view('saas.admin.importer.mapping', $pdfViewData);
             }
 
             // Store file temporarily in storage/app/temp_imports
@@ -201,7 +231,7 @@ class SaasProductImportController extends Controller
             // Run Gemini AI mapping
             $mapping = $this->geminiService->mapColumns(array_values($headers), $sampleRows, $request->prompt);
 
-            return view('saas.admin.importer.mapping', [
+            $excelViewData = [
                 'tenant' => $tenant,
                 'tempPath' => $path,
                 'fileName' => $uploadedFile->getClientOriginalName(),
@@ -210,11 +240,32 @@ class SaasProductImportController extends Controller
                 'mapping' => $mapping,
                 'totalDataRows' => max(0, $totalDataRows),
                 'prompt' => $request->prompt,
-            ]);
+            ];
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'html' => view('saas.admin.importer.mapping', $excelViewData)->render(),
+                ]);
+            }
+
+            return view('saas.admin.importer.mapping', $excelViewData);
         } catch (\Illuminate\Validation\ValidationException $ve) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => implode("\n", $ve->validator->errors()->all()),
+                ], 422);
+            }
             return back()->withErrors($ve->validator)->withInput();
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error("Product Importer Analyze Error: " . $e->getMessage() . "\n" . $e->getTraceAsString());
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'error' => 'Error analyzing file: ' . $e->getMessage(),
+                ], 500);
+            }
             return redirect()->route('saas.product-importer.index')->with('error', 'Error analyzing file: ' . $e->getMessage());
         }
     }

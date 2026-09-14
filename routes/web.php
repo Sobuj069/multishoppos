@@ -995,7 +995,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
         // AI Excel Product Importer (SuperAdmin Multi-Tenant Provisioner)
         Route::get('product-importer', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'index'])->name('product-importer.index');
-        Route::post('product-importer/analyze', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'analyze'])->name('product-importer.analyze');
+        Route::match(['get', 'post'], 'product-importer/analyze', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'analyze'])->name('product-importer.analyze');
         Route::post('product-importer/process', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'process'])->name('product-importer.process');
     });
 });
