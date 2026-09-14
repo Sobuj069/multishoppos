@@ -10,8 +10,9 @@ class GeminiService
 {
     protected $apiUrl;
     protected ?string $apiKey;
-    protected string $model = 'gemini-3.5-flash';
+    protected string $model = 'gemini-3.6-flash';
     protected array $candidateModels = [
+        'gemini-3.6-flash',
         'gemini-3.5-flash',
         'gemini-3-flash-preview',
         'gemini-flash-latest',
@@ -500,12 +501,12 @@ class GeminiService
         $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $this->model . ':generateContent?key=' . urlencode($this->apiKey);
 
         $promptText = "You are an intelligent data migration assistant for a multi-tenant Point of Sale (POS) system.\n";
-        $promptText .= "An Excel file was uploaded with the following column headers:\n";
-        $promptText .= json_encode($headers) . "\n\n";
+        $promptText .= "The uploaded spreadsheet has these columns:\n";
+        $promptText .= json_encode($headers, JSON_INVALID_UTF8_SUBSTITUTE) . "\n\n";
 
         if (!empty($sampleRows)) {
-            $promptText .= "Here are the first few sample rows from the spreadsheet for context:\n";
-            $promptText .= json_encode(array_slice($sampleRows, 0, 3), JSON_PRETTY_PRINT) . "\n\n";
+            $promptText .= "Here are the first few rows of data from the file:\n";
+            $promptText .= json_encode(array_slice($sampleRows, 0, 3), JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE) . "\n\n";
         }
 
         if (!empty($userPrompt)) {
@@ -547,7 +548,7 @@ class GeminiService
             curl_setopt($ch, CURLOPT_TIMEOUT, 30);
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE));
 
             $response = curl_exec($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -674,15 +675,16 @@ class GeminiService
 
         // Fast Path: Try extracting raw text from PDF streams first (0.01s vs 30s base64)
         $rawPdfText = $this->extractRawTextFromPdf($pdfPath);
-        $useTextFastPath = (!empty($rawPdfText) && strlen(trim($rawPdfText)) > 30);
+        $useTextFastPath = (!empty($rawPdfText) && mb_strlen(trim($rawPdfText)) > 30);
 
+        $payload = null;
         if ($useTextFastPath) {
             $payload = [
                 'contents' => [
                     [
                         'parts' => [
                             [
-                                'text' => $promptText . "\n\n=== PDF DOCUMENT CONTENT ===\n" . substr($rawPdfText, 0, 50000)
+                                'text' => $promptText . "\n\n=== PDF DOCUMENT CONTENT ===\n" . mb_substr($rawPdfText, 0, 40000)
                             ]
                         ]
                     ]
@@ -694,7 +696,13 @@ class GeminiService
                     ],
                 ]
             ];
-        } else {
+        }
+
+        // Validate JSON encoding of fast-path text
+        $jsonPayload = $payload ? json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE) : false;
+
+        // Fallback to multimodal inline_data if no text or if text cannot be cleanly encoded
+        if (!$jsonPayload || empty($jsonPayload) || $jsonPayload === 'false') {
             $pdfBytes = file_get_contents($pdfPath);
             if (empty($pdfBytes)) {
                 $this->lastError = 'Could not read PDF contents.';
@@ -724,6 +732,12 @@ class GeminiService
                     ],
                 ]
             ];
+            $jsonPayload = json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
+        }
+
+        if (empty($jsonPayload) || $jsonPayload === 'false') {
+            $this->lastError = 'Unable to prepare request payload for Gemini AI (JSON encoding error: ' . json_last_error_msg() . ').';
+            return null;
         }
 
         $response = null;
@@ -743,7 +757,7 @@ class GeminiService
                 curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 30);
                 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
                 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+                curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonPayload);
 
                 $response = curl_exec($ch);
                 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -910,7 +924,19 @@ class GeminiService
         }
 
         // Unescape PDF characters
-        $text = str_replace(['\\(', '\\)', '\\\\'], ['(', ')', '\\'], $text);
+        $text = str_replace(['\\(', '\\)', '\\\\', '\\r', '\\n', '\\t'], ['(', ')', '\\', "\r", "\n", "\t"], $text);
+
+        // Ensure valid UTF-8 encoding
+        if (function_exists('mb_convert_encoding')) {
+            $text = @mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+        }
+
+        // Strip non-printable ASCII / binary control characters (preserve tabs and newlines)
+        $text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', ' ', $text);
+        // Collapse excessive whitespace
+        $text = preg_replace('/[ \t]+/', ' ', $text);
+        $text = preg_replace('/(\r?\n){3,}/', "\n\n", $text);
+
         return trim($text);
     }
 }
