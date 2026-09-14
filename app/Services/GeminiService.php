@@ -653,25 +653,15 @@ class GeminiService
 
         $promptText = "You are an expert data migration assistant for a Point of Sale (POS) system.\n";
         $promptText .= "Analyze this PDF document (which may be an invoice, price list, quotation, catalog, or stock sheet).\n";
-        $promptText .= "Extract all distinct product records/line items into a JSON array of objects.\n";
+        $promptText .= "CRITICAL COMPLETENESS INSTRUCTION: You MUST extract EVERY SINGLE product and line item from the document from page 1 to the very last page. DO NOT STOP at 20 or 30 items! Do not summarize or sample. Even if there are hundreds of products, extract every item completely.\n";
 
         if (!empty($userPrompt)) {
             $promptText .= "Special User Instructions: " . trim($userPrompt) . "\n";
         }
 
-        $promptText .= "\nEach object in the array MUST have the following structure:\n";
-        $promptText .= "{\n";
-        $promptText .= "  \"name\": \"Product or item name (Required)\",\n";
-        $promptText .= "  \"category\": \"Category name if present, or null\",\n";
-        $promptText .= "  \"brand\": \"Brand/Manufacturer if present, or null\",\n";
-        $promptText .= "  \"purchase_price\": 0.00,\n";
-        $promptText .= "  \"selling_price\": 0.00,\n";
-        $promptText .= "  \"main_qty\": 1,\n";
-        $promptText .= "  \"barcode\": \"Barcode/SKU if present, or null\",\n";
-        $promptText .= "  \"unit\": \"Pcs\",\n";
-        $promptText .= "  \"description\": null\n";
-        $promptText .= "}\n\n";
-        $promptText .= "Return ONLY the JSON array starting with [ and ending with ]. Do not wrap in markdown or include any other text.";
+        $promptText .= "\nReturn a compact JSON array of objects without extra indentation. Each object should have keys:\n";
+        $promptText .= '{"name":"Required Product Name","category":"Category or null","brand":"Brand or null","purchase_price":0.00,"selling_price":0.00,"main_qty":1,"barcode":"Barcode/SKU or null","unit":"Pcs","description":null}' . "\n\n";
+        $promptText .= "Return ONLY the raw JSON array starting with [ and ending with ]. No markdown formatting, code fences, or commentary. Capture ALL items from the entire document!";
 
         // Fast Path: Try extracting raw text from PDF streams first (0.01s vs 30s base64)
         $rawPdfText = $this->extractRawTextFromPdf($pdfPath);
@@ -684,13 +674,14 @@ class GeminiService
                     [
                         'parts' => [
                             [
-                                'text' => $promptText . "\n\n=== PDF DOCUMENT CONTENT ===\n" . mb_substr($rawPdfText, 0, 40000)
+                                'text' => $promptText . "\n\n=== PDF DOCUMENT CONTENT ===\n" . mb_substr($rawPdfText, 0, 800000)
                             ]
                         ]
                     ]
                 ],
                 'generationConfig' => [
                     'temperature' => 0.1,
+                    'maxOutputTokens' => 65536,
                     'thinkingConfig' => [
                         'thinkingBudget' => 0,
                     ],
@@ -727,6 +718,7 @@ class GeminiService
                 ],
                 'generationConfig' => [
                     'temperature' => 0.1,
+                    'maxOutputTokens' => 65536,
                     'thinkingConfig' => [
                         'thinkingBudget' => 0,
                     ],
@@ -857,6 +849,23 @@ class GeminiService
             $obj = json_decode($m[0], true);
             if (is_array($obj)) {
                 return $this->normalizeProductList($obj);
+            }
+        }
+
+        // 5. Truncated array repair: If JSON ends abruptly before closing bracket
+        $cleanBracket = preg_replace('/```(?:json)?\s*/i', '', $trimmed);
+        $cleanBracket = preg_replace('/\s*```/', '', $cleanBracket);
+        $cleanBracket = trim($cleanBracket);
+        $firstBracket = strpos($cleanBracket, '[');
+        if ($firstBracket !== false) {
+            $slice = substr($cleanBracket, $firstBracket);
+            $lastBrace = strrpos($slice, '}');
+            if ($lastBrace !== false) {
+                $repaired = substr($slice, 0, $lastBrace + 1) . ']';
+                $repairedArr = json_decode($repaired, true);
+                if (is_array($repairedArr)) {
+                    return $this->normalizeProductList($repairedArr);
+                }
             }
         }
 
