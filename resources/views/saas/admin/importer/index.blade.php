@@ -49,7 +49,7 @@
         </div>
 
         <div class="card-body p-4">
-            <form action="{{ route('saas.product-importer.analyze') }}" method="POST" enctype="multipart/form-data">
+            <form id="product_importer_form" action="{{ route('saas.product-importer.analyze') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
                 {{-- Target Merchant Selection --}}
@@ -172,64 +172,63 @@
     }
 
     // Bulletproof AJAX submission: prevents page navigation into blank/black screen!
-    document.querySelector('form').addEventListener('submit', function(e) {
-        e.preventDefault();
+    var importerForm = document.getElementById('product_importer_form');
+    if (importerForm) {
+        importerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
 
-        var form = this;
-        var btn = document.getElementById('submit_btn');
-        var btnText = document.getElementById('btn_text');
-        var alertBox = document.getElementById('ajax_alert');
+            var form = this;
+            var btn = document.getElementById('submit_btn');
+            var btnText = document.getElementById('btn_text');
+            var alertBox = document.getElementById('ajax_alert');
 
-        var fileInput = document.getElementById('excel_file');
-        if (!fileInput.files || !fileInput.files.length) {
-            alert('Please select a file first.');
-            return;
-        }
-
-        btn.disabled = true;
-        btnText.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> AI is analyzing your file, please wait...';
-
-        if (alertBox) {
-            alertBox.className = 'alert alert-info border-0 shadow-sm mb-4';
-            alertBox.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> <strong>Analyzing Document:</strong> Gemini AI is parsing the product tables and mapping columns. Please do not close this window...';
-            alertBox.classList.remove('d-none');
-            alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        var formData = new FormData(form);
-
-        fetch(form.action, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json, text/html'
+            var fileInput = document.getElementById('excel_file');
+            if (!fileInput.files || !fileInput.files.length) {
+                alert('Please select a file first.');
+                return;
             }
-        })
-        .then(function(response) {
-            var contentType = response.headers.get('content-type') || '';
-            if (contentType.includes('application/json')) {
-                return response.json().then(function(data) {
-                    return { status: response.status, data: data, isJson: true };
-                });
-            } else {
-                return response.text().then(function(text) {
-                    return { status: response.status, text: text, isJson: false };
-                });
+
+            btn.disabled = true;
+            btnText.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> AI is analyzing your file, please wait...';
+
+            if (alertBox) {
+                alertBox.className = 'alert alert-info border-0 shadow-sm mb-4';
+                alertBox.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> <strong>Analyzing Document:</strong> Gemini AI is parsing the product tables and mapping columns. Please do not close this window...';
+                alertBox.classList.remove('d-none');
+                alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
-        })
-        .then(function(res) {
-            if (res.status === 200) {
-                var htmlContent = (res.isJson && res.data && res.data.html) ? res.data.html : res.text;
-                if (htmlContent && (htmlContent.includes('Column Mapping') || htmlContent.includes('mapping['))) {
-                    // Seamlessly replace content with Step 2 Mapping View
-                    document.open();
-                    document.write(htmlContent);
-                    document.close();
-                    window.scrollTo(0, 0);
+
+            var formData = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json, text/html'
+                }
+            })
+            .then(function(response) {
+                var contentType = response.headers.get('content-type') || '';
+                if (contentType.includes('application/json')) {
+                    return response.json().then(function(data) {
+                        return { status: response.status, data: data, isJson: true };
+                    });
+                } else {
+                    return response.text().then(function(text) {
+                        return { status: response.status, text: text, isJson: false };
+                    });
+                }
+            })
+            .then(function(res) {
+                if (res.status === 200) {
+                    if (res.isJson && res.data && res.data.redirect_url) {
+                        window.location.href = res.data.redirect_url;
+                        return;
+                    }
+                    window.location.href = '{{ route("saas.product-importer.mapping") }}';
                     return;
                 }
-            }
 
             // Error occurred
             btn.disabled = false;

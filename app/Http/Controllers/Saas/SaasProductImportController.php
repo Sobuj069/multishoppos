@@ -155,14 +155,16 @@ class SaasProductImportController extends Controller
                     'prompt' => $request->prompt,
                 ];
 
+                session(['saas_importer_data' => $pdfViewData]);
+
                 if ($request->ajax() || $request->wantsJson()) {
                     return response()->json([
                         'success' => true,
-                        'html' => view('saas.admin.importer.mapping', $pdfViewData)->render(),
+                        'redirect_url' => route('saas.product-importer.mapping'),
                     ]);
                 }
 
-                return view('saas.admin.importer.mapping', $pdfViewData);
+                return redirect()->route('saas.product-importer.mapping');
             }
 
             // Store file temporarily in storage/app/temp_imports
@@ -242,14 +244,16 @@ class SaasProductImportController extends Controller
                 'prompt' => $request->prompt,
             ];
 
+            session(['saas_importer_data' => $excelViewData]);
+
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'success' => true,
-                    'html' => view('saas.admin.importer.mapping', $excelViewData)->render(),
+                    'redirect_url' => route('saas.product-importer.mapping'),
                 ]);
             }
 
-            return view('saas.admin.importer.mapping', $excelViewData);
+            return redirect()->route('saas.product-importer.mapping');
         } catch (\Illuminate\Validation\ValidationException $ve) {
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
@@ -268,6 +272,16 @@ class SaasProductImportController extends Controller
             }
             return redirect()->route('saas.product-importer.index')->with('error', 'Error analyzing file: ' . $e->getMessage());
         }
+    }
+
+    public function mapping()
+    {
+        $data = session('saas_importer_data');
+        if (empty($data) || empty($data['tenant'])) {
+            return redirect()->route('saas.product-importer.index')->with('error', 'No active file import session found. Please upload your spreadsheet or PDF file.');
+        }
+
+        return view('saas.admin.importer.mapping', $data);
     }
 
     public function process(Request $request)
@@ -493,6 +507,7 @@ class SaasProductImportController extends Controller
 
             // Clean up temp file
             @unlink($fullPath);
+            session()->forget('saas_importer_data');
 
             logActivity('SaaS Product Import', "Imported {$importedCount} products for {$tenant->company_name}", $tenant);
 
