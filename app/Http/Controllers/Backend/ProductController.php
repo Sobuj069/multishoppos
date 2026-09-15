@@ -36,40 +36,52 @@ class ProductController extends Controller
         $data['category_id'] = $request->category_id;
         $data['sub_category_id'] = $request->sub_category_id;
         $data['barcode'] = $request->barcode;
-        $data['subCategories'] = $request->category_id ? SubCategory::where('category_id', $request->category_id)->orderBy('name', 'asc')->get() : SubCategory::orderBy('name', 'asc')->get();
-        $query = Product::with(['brand', 'category', 'subCategory', 'unit.related_unit'])->where('is_service', 0);
+        $data['subCategories'] = $request->filled('category_id') ? SubCategory::where('category_id', $request->category_id)->orderBy('name', 'asc')->get() : SubCategory::orderBy('name', 'asc')->get();
 
         $scopedBranchIds = get_scoped_branch_ids();
         $isGlobalSuperAdmin = empty($scopedBranchIds);
+
+        $scopedProductQuery = Product::where('is_service', 0);
+        $query = Product::with([
+            'brand',
+            'category',
+            'subCategory',
+            'unit.related_unit',
+            'product_variations.size',
+            'product_variations.color'
+        ])->where('is_service', 0);
 
         if (!$isGlobalSuperAdmin) {
             $productIds = BranchProduct::whereIn('branch_id', $scopedBranchIds)->pluck('product_id');
             $categoryds = BranchCategory::whereIn('branch_id', $scopedBranchIds)->pluck('category_id');
             $query->whereIn('id', $productIds);
-            $data['produc'] = (clone $query)->orderBy('id', 'desc')->paginate(20);
-            $data['categories'] = Category::whereIn('id', $categoryds)->orderBy('id', 'desc')->get();
+            $scopedProductQuery->whereIn('id', $productIds);
+            $data['categories'] = Category::whereIn('id', $categoryds)->orderBy('name', 'asc')->get();
         } else {
-            if ($filterBranchId && empty($request->barcode) && empty($request->product_id)) {
+            if ($filterBranchId) {
                 $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
                 $categoryds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
                 $query->whereIn('id', $productIds);
-                $data['produc'] = (clone $query)->orderBy('id', 'desc')->paginate(20);
-                $data['categories'] = Category::whereIn('id', $categoryds)->orderBy('id', 'desc')->get();
+                $scopedProductQuery->whereIn('id', $productIds);
+                $data['categories'] = Category::whereIn('id', $categoryds)->orderBy('name', 'asc')->get();
             } else {
-                $data['produc'] = (clone $query)->orderBy('id', 'desc')->paginate(20);
-                $data['categories'] = Category::orderBy('id', 'desc')->get();
+                $data['categories'] = Category::orderBy('name', 'asc')->get();
             }
         }
 
+        // Dropdown list of all products for this branch/scope
+        $data['produc'] = $scopedProductQuery->orderBy('name', 'asc')->get(['id', 'name']);
         $data['com'] = BusinessSetting::where('id', 6)->first();
 
-        if ($request->product_id != null) {
+        // Filters
+        if ($request->filled('product_id')) {
             $query->where('id', $request->product_id);
         }
+
         if ($request->filled('barcode')) {
             $barcodeVal = trim($request->barcode);
             $resolved = function_exists('resolveProductAndVariationFromBarcode') ? resolveProductAndVariationFromBarcode($barcodeVal) : ['product_id' => null];
-            if ($resolved['product_id']) {
+            if (!empty($resolved['product_id'])) {
                 $query->where('id', $resolved['product_id']);
             } else {
                 $query->where(function($q) use ($barcodeVal) {
@@ -82,18 +94,41 @@ class ProductController extends Controller
                 });
             }
         }
-        if ($request->category_id != null) {
+
+        if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
         }
-        if ($request->sub_category_id != null) {
+
+        if ($request->filled('sub_category_id')) {
             $query->where('sub_category_id', $request->sub_category_id);
         }
-        if ($request->category_id != null && $request->product_id != null) {
-            $query->where('category_id', $request->category_id)->where('id', $request->product_id);
+
+        $perPage = 20;
+        $products = $query->orderBy('created_at', 'DESC')
+                          ->orderBy('id', 'DESC')
+                          ->paginate($perPage)
+                          ->appends($request->all());
+
+        $data['products'] = $products;
+
+        if ($request->ajax() || $request->wantsJson() || $request->has('ajax_rows')) {
+            $html = view('backend.pages.product.partials.product_rows', [
+                'products' => $products,
+                'com' => $data['com'],
+            ])->render();
+
+            return response()->json([
+                'success' => true,
+                'html' => $html,
+                'current_page' => $products->currentPage(),
+                'has_more' => $products->hasMorePages(),
+                'next_page' => $products->currentPage() + 1,
+                'total' => $products->total(),
+                'count' => $products->count(),
+                'from' => $products->firstItem() ?? 0,
+                'to' => $products->lastItem() ?? 0,
+            ]);
         }
-        $data['products'] = $query
-            ->orderBy('created_at', 'DESC')
-            ->paginate(10)->appends($request->all());
 
         return view('backend.pages.product.index', $data);
     }
