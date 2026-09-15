@@ -134,9 +134,13 @@
                 });
             }
 
-            // Auto-submit filter forms on select or date change (instant filtering)
-            $(document).on('change', 'form.auto-submit select, form.auto-submit input[type="date"]', function() {
-                $(this).closest('form').submit();
+            // Auto-submit filter forms on select or date change (instant filtering across all modules)
+            $(document).on('change', 'form.auto-submit select, form.auto-submit input[type="date"], form[method="GET"] select:not(.no-auto-submit):not(.variation_select):not([name^="variation"]), form[method="get"] select:not(.no-auto-submit):not(.variation_select):not([name^="variation"]), form[method="GET"] input[type="date"]:not(.no-auto-submit), form[method="get"] input[type="date"]:not(.no-auto-submit)', function() {
+                var $form = $(this).closest('form');
+                if ($form.hasClass('ajax-filter') || $form.attr('id') === 'productFilterForm') {
+                    return;
+                }
+                $form.submit();
             });
 
             // Auto-open modal if 'add=1' is in URL

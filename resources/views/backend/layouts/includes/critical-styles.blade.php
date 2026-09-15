@@ -849,31 +849,9 @@
     }
 
     /* =========================================================
-       GLOBAL AUTO-FILTER: HIDE ALL MANUAL "FILTER" BUTTONS
+       MANUAL FILTER BUTTONS: ALLOW VISIBLE FILTERING
        ========================================================= */
-    form[method="GET"] button[type="submit"]:not(.keep-btn):not([data-toggle="modal"]):not([data-target]),
-    form[method="GET"] input[type="submit"]:not(.keep-btn),
-    form[method="get"] button[type="submit"]:not(.keep-btn):not([data-toggle="modal"]):not([data-target]),
-    form[method="get"] input[type="submit"]:not(.keep-btn),
-    form[method="GET"] .add_list_btn[type="submit"]:not(.keep-btn),
-    form[method="get"] .add_list_btn[type="submit"]:not(.keep-btn),
-    form[method="GET"] .btn-filter-action,
-    form[method="get"] .btn-filter-action,
-    .report-filter-card button[type="submit"]:not([data-toggle="modal"]):not([data-target]):not(.keep-btn),
-    .filter-card button[type="submit"]:not([data-toggle="modal"]):not([data-target]):not(.keep-btn),
-    .pos-modern-card form[method="GET"] button[type="submit"]:not([data-toggle="modal"]):not([data-target]),
-    .pos-modern-card form[method="get"] button[type="submit"]:not([data-toggle="modal"]):not([data-target]),
-    .btn-filter-action,
-    .btn-filter-submit,
-    .filter-submit-btn,
-    .btn-filter,
-    .btn_filter {
+    .btn-filter-hidden {
         display: none !important;
-        visibility: hidden !important;
-        width: 0 !important;
-        height: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        border: none !important;
     }
 </style>
