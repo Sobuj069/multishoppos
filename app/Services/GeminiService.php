@@ -18,7 +18,6 @@ class GeminiService
         'gemini-3.1-flash-lite',
         'gemini-flash-lite-latest',
         'gemini-3-flash-preview',
-        'gemini-flash-latest',
     ];
 
     public function __construct(?string $apiKey = null)
@@ -535,9 +534,6 @@ class GeminiService
             ],
             'generationConfig' => [
                 'temperature' => 0.1,
-                'thinkingConfig' => [
-                    'thinkingBudget' => 0,
-                ],
             ]
         ];
 
@@ -688,10 +684,7 @@ class GeminiService
                 ],
                 'generationConfig' => [
                     'temperature' => 0.1,
-                    'maxOutputTokens' => 65536,
-                    'thinkingConfig' => [
-                        'thinkingBudget' => 0,
-                    ],
+                    'maxOutputTokens' => 8192,
                 ]
             ];
         }
@@ -725,10 +718,7 @@ class GeminiService
                 ],
                 'generationConfig' => [
                     'temperature' => 0.1,
-                    'maxOutputTokens' => 65536,
-                    'thinkingConfig' => [
-                        'thinkingBudget' => 0,
-                    ],
+                    'maxOutputTokens' => 8192,
                 ]
             ];
             $jsonPayload = json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
@@ -762,6 +752,8 @@ class GeminiService
                 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
                 $curlErr = curl_error($ch);
                 curl_close($ch);
+
+                Log::info("Gemini Model Attempt: {$candidateModel} (attempt {$attempt}) -> HTTP {$httpCode}");
 
                 if ($httpCode === 200 && !empty($response)) {
                     $this->model = $candidateModel;
