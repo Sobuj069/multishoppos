@@ -14,6 +14,9 @@ class GeminiService
     protected array $candidateModels = [
         'gemini-3.6-flash',
         'gemini-3.5-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-3.1-flash-lite',
+        'gemini-flash-lite-latest',
         'gemini-3-flash-preview',
         'gemini-flash-latest',
     ];
@@ -568,7 +571,11 @@ class GeminiService
                 }
             }
 
-            if ($httpCode === 429 || $httpCode === 503) {
+            if ($httpCode === 503) {
+                continue; // Fast failover to next candidate model
+            }
+
+            if ($httpCode === 429) {
                 sleep(2);
                 continue;
             }
@@ -761,12 +768,19 @@ class GeminiService
                     break 2;
                 }
 
-                if ($httpCode === 429 || $httpCode === 503) {
+                if ($httpCode === 503) {
                     $errData = json_decode((string)$response, true);
                     $lastApiMsg = $errData['error']['message'] ?? substr((string)$response, 0, 200);
-                    $sleepSeconds = 3;
+                    // Fast failover: immediately try next candidate model instead of blocking on overloaded model
+                    break;
+                }
+
+                if ($httpCode === 429) {
+                    $errData = json_decode((string)$response, true);
+                    $lastApiMsg = $errData['error']['message'] ?? substr((string)$response, 0, 200);
+                    $sleepSeconds = 2;
                     if (preg_match('/retry in ([0-9]+(?:\.[0-9]+)?)s/i', (string)$lastApiMsg, $m)) {
-                        $sleepSeconds = max(2, ceil((float)$m[1]));
+                        $sleepSeconds = max(1, ceil((float)$m[1]));
                     }
                     sleep($sleepSeconds);
                     continue;
@@ -787,7 +801,7 @@ class GeminiService
             $errData = json_decode((string)$response, true);
             $apiMsg = $errData['error']['message'] ?? $lastApiMsg ?? substr((string)$response, 0, 200);
             if ($httpCode === 503) {
-                $this->lastError = "Gemini AI is temporarily experiencing high traffic (503 Service Unavailable). Please click Analyze again in a few seconds.";
+                $this->lastError = "Google Gemini AI servers are currently experiencing high traffic (503 Service Unavailable). Please click Analyze again in a few seconds, or try entering an alternate Gemini API key.";
             } elseif ($httpCode === 400) {
                 $this->lastError = "Gemini API rejected request (400): " . $apiMsg;
             } elseif ($httpCode === 429) {
