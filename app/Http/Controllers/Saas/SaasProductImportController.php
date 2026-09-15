@@ -518,6 +518,220 @@ class SaasProductImportController extends Controller
         }
     }
 
+    public function importViaApi(Request $request)
+    {
+        @ini_set('max_execution_time', 600);
+        @set_time_limit(600);
+        @ini_set('memory_limit', '512M');
+
+        $request->validate([
+            'tenant_id' => 'required|exists:saas_tenants,id',
+            'api_source' => 'nullable|string',
+            'api_url' => 'nullable|string',
+            'raw_json' => 'nullable|string',
+            'cost_price' => 'nullable|numeric|min:0',
+        ]);
+
+        $tenant = SaasTenant::findOrFail($request->tenant_id);
+
+        $productsData = [];
+        $sourceType = $request->input('api_source', 'marcel_catalog');
+
+        if ($sourceType === 'raw_json' && $request->filled('raw_json')) {
+            $decoded = json_decode($request->raw_json, true);
+            $productsData = $decoded['data'] ?? $decoded;
+        } elseif ($sourceType === 'custom_url' && $request->filled('api_url')) {
+            $url = trim($request->api_url);
+            try {
+                if (str_contains($url, 'marcel_catalog.json') || str_contains($url, 'marcel-catalog')) {
+                    $jsonPath = public_path('api/marcel_catalog.json');
+                    $raw = file_get_contents($jsonPath);
+                } else {
+                    $raw = @file_get_contents($url);
+                    if ($raw === false) {
+                        $client = new \GuzzleHttp\Client(['timeout' => 30, 'verify' => false]);
+                        $res = $client->get($url);
+                        $raw = $res->getBody()->getContents();
+                    }
+                }
+                $decoded = json_decode($raw, true);
+                $productsData = $decoded['data'] ?? $decoded;
+            } catch (\Throwable $e) {
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json(['success' => false, 'error' => 'Failed to fetch from API URL: ' . $e->getMessage()], 422);
+                }
+                return redirect()->back()->with('error', 'Failed to fetch from API URL: ' . $e->getMessage());
+            }
+        } else {
+            // Default: local Marcel Catalog
+            $jsonPath = public_path('api/marcel_catalog.json');
+            if (!file_exists($jsonPath)) {
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json(['success' => false, 'error' => 'Marcel catalog JSON file not found.'], 404);
+                }
+                return redirect()->back()->with('error', 'Marcel catalog JSON file not found.');
+            }
+            $decoded = json_decode(file_get_contents($jsonPath), true);
+            $productsData = $decoded['data'] ?? [];
+        }
+
+        if (!is_array($productsData) || empty($productsData)) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'error' => 'No valid products found in API / JSON data.'], 422);
+            }
+            return redirect()->back()->with('error', 'No valid products found in API / JSON data.');
+        }
+
+        // Branch resolution for Tenant
+        $branch = Branch::where('tenant_id', $tenant->id)->first();
+        if (!$branch) {
+            $branch = Branch::create([
+                'name' => $tenant->company_name,
+                'phone' => $tenant->phone,
+                'email' => $tenant->email,
+                'address' => 'Head Office',
+                'tenant_id' => $tenant->id,
+                'status' => 1,
+            ]);
+        }
+
+        $defaultUnit = Unit::firstOrCreate(['name' => 'Pcs'], ['status' => 1]);
+        $defaultCostPrice = $request->filled('cost_price') ? (float)$request->cost_price : 0;
+
+        $categoryCache = [];
+        $brandCache = [];
+        $unitCache = ['Pcs' => $defaultUnit->id];
+
+        $importedCount = 0;
+        $categoriesCreated = 0;
+        $brandsCreated = 0;
+        $skippedCount = 0;
+
+        DB::beginTransaction();
+        try {
+            foreach ($productsData as $item) {
+                $name = trim($item['name'] ?? $item['product_name'] ?? $item['model'] ?? '');
+                if (empty($name)) {
+                    $skippedCount++;
+                    continue;
+                }
+
+                // Category
+                $catName = trim($item['category'] ?? $item['category_name'] ?? '');
+                $categoryId = null;
+                if (!empty($catName)) {
+                    if (!isset($categoryCache[$catName])) {
+                        $catObj = Category::firstOrCreate(['name' => $catName]);
+                        if ($catObj->wasRecentlyCreated) {
+                            $categoriesCreated++;
+                        }
+                        $categoryCache[$catName] = $catObj->id;
+                        DB::table('branch_categories')->updateOrInsert(
+                            ['branch_id' => $branch->id, 'category_id' => $catObj->id],
+                            ['created_at' => now(), 'updated_at' => now()]
+                        );
+                    }
+                    $categoryId = $categoryCache[$catName];
+                }
+
+                // Brand
+                $brandName = trim($item['brand'] ?? $item['brand_name'] ?? 'Marcel');
+                $brandId = null;
+                if (!empty($brandName)) {
+                    if (!isset($brandCache[$brandName])) {
+                        $brandObj = Brand::firstOrCreate(
+                            ['name' => $brandName],
+                            ['slug' => Str::slug($brandName)]
+                        );
+                        if ($brandObj->wasRecentlyCreated) {
+                            $brandsCreated++;
+                        }
+                        $brandCache[$brandName] = $brandObj->id;
+                        DB::table('branch_brands')->updateOrInsert(
+                            ['branch_id' => $branch->id, 'brand_id' => $brandObj->id],
+                            ['created_at' => now(), 'updated_at' => now()]
+                        );
+                    }
+                    $brandId = $brandCache[$brandName];
+                }
+
+                // Unit
+                $unitName = trim($item['unit'] ?? 'Pcs');
+                if (!isset($unitCache[$unitName])) {
+                    $unitObj = Unit::firstOrCreate(['name' => $unitName], ['status' => 1]);
+                    $unitCache[$unitName] = $unitObj->id;
+                }
+                $unitId = $unitCache[$unitName] ?? $defaultUnit->id;
+
+                // Prices: user requested cost_price (purchase_price) strictly 0
+                $purchasePrice = isset($item['purchase_price']) ? (float)$item['purchase_price'] : (isset($item['cost_price']) ? (float)$item['cost_price'] : $defaultCostPrice);
+                $sellingPrice = isset($item['selling_price']) ? (float)$item['selling_price'] : (isset($item['price']) ? (float)$item['price'] : 0);
+
+                // Barcode
+                $barcode = trim((string)($item['barcode'] ?? ''));
+                if (empty($barcode) || Product::where('barcode', $barcode)->exists()) {
+                    $barcode = $this->generateUniqueBarcode();
+                }
+
+                // Main Qty
+                $mainQty = isset($item['stock_qty']) ? (float)$item['stock_qty'] : (isset($item['quantity']) ? (float)$item['quantity'] : 0);
+
+                // Create Product
+                $product = new Product();
+                $product->name = $name;
+                $product->barcode = $barcode;
+                $product->date = date('Y-m-d');
+                $product->is_service = 0;
+                $product->category_id = $categoryId;
+                $product->brand_id = $brandId;
+                $product->unit_id = $unitId;
+                $product->purchase_price = $purchasePrice;
+                $product->dis_selling_price = $sellingPrice;
+                $product->discount = 0;
+                $product->selling_price = $sellingPrice;
+                $product->main_qty = $mainQty;
+                $product->status = 1;
+                $product->description = $item['description'] ?? null;
+                $product->created_by = auth()->id() ?? 1;
+                $product->save();
+
+                // Bind strictly to target tenant branch
+                BranchProduct::create([
+                    'product_id' => $product->id,
+                    'branch_id' => $branch->id,
+                ]);
+
+                $importedCount++;
+            }
+
+            DB::commit();
+
+            if (function_exists('logActivity')) {
+                logActivity('SaaS API Product Import', "Imported {$importedCount} products via API for {$tenant->company_name}", $tenant);
+            }
+
+            $msg = "Import Complete! {$importedCount} products successfully imported and bound exclusively to '{$tenant->company_name}'. ({$categoriesCreated} new categories, {$brandsCreated} new brands).";
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $msg,
+                    'imported_count' => $importedCount,
+                    'tenant_name' => $tenant->company_name,
+                ]);
+            }
+
+            return redirect()->route('saas.product-importer.index')->with('success', $msg);
+
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'error' => 'Import failed: ' . $e->getMessage()], 500);
+            }
+            return redirect()->route('saas.product-importer.index')->with('error', 'Import failed: ' . $e->getMessage());
+        }
+    }
+
     protected function generateUniqueBarcode(): string
     {
         do {

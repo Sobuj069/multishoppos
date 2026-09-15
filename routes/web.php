@@ -998,8 +998,21 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::match(['get', 'post'], 'product-importer/analyze', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'analyze'])->name('product-importer.analyze');
         Route::get('product-importer/mapping', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'mapping'])->name('product-importer.mapping');
         Route::post('product-importer/process', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'process'])->name('product-importer.process');
+        Route::post('product-importer/import-api', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'importViaApi'])->name('product-importer.import-api');
     });
 });
+
+// Marcel Product Catalog Public JSON API
+Route::get('/api/marcel-catalog', function () {
+    $path = public_path('api/marcel_catalog.json');
+    if (!file_exists($path)) {
+        return response()->json(['status' => 'error', 'message' => 'Catalog not found'], 404);
+    }
+    return response(file_get_contents($path), 200, [
+        'Content-Type' => 'application/json',
+        'Access-Control-Allow-Origin' => '*',
+    ]);
+})->name('api.marcel-catalog');
 
 // Public SaaS Onboarding & Pricing Routes (Unauthenticated)
 Route::get('/pricing', [\App\Http\Controllers\Saas\SaasSignupController::class, 'pricing'])->name('saas.pricing');
