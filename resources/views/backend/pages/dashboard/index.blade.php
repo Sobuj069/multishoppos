@@ -223,31 +223,7 @@
     }
 
     .cc-strip-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .dhaka-time-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 5px 12px;
-        background: #ffffff;
-        border: 1px solid var(--cc-border);
-        border-radius: 8px;
-        font-size: 0.76rem;
-        font-weight: 700;
-    }
-    .dark-theme .dhaka-time-badge { background: #1c140f; }
-    .dhaka-pulse-dot {
-        width: 7px; height: 7px; border-radius: 50%;
-        background: var(--cc-emerald);
-        box-shadow: 0 0 8px var(--cc-emerald);
-        animation: pulseDhaka 2s infinite ease-in-out;
-    }
-    @keyframes pulseDhaka {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.3); opacity: 0.6; }
-    }
-    .dhaka-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.5px; color: var(--cc-text-muted); }
-    .dhaka-clock-val { color: var(--cc-text-dark); font-family: monospace; font-weight: 800; }
-
+    
     .cc-filter-dropdown-box {
         display: inline-flex; align-items: center; gap: 6px;
         background: #ffffff; border: 1px solid var(--cc-border);
@@ -256,6 +232,169 @@
     .dark-theme .cc-filter-dropdown-box { background: #1c140f; }
     .cc-filter-select { background: transparent; border: none; outline: none; font-size: 0.78rem; font-weight: 700; color: var(--cc-text-dark); cursor: pointer; }
     .dark-theme .cc-filter-select option { background: #18120e; color: #ffffff; }
+
+    /* ==========================================================================
+       bKash / Nagad Style Core Services & Quick Navigation Grid
+       ========================================================================== */
+    .bkash-services-card {
+        background: var(--cc-bg-card);
+        border: 1px solid var(--cc-border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    .dark-theme .bkash-services-card {
+        background: #18120e;
+        border-color: #2e2118;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .bkash-services-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--cc-border);
+    }
+    .bkash-services-title {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: var(--cc-text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+    .bkash-services-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 12px 8px;
+    }
+    .bkash-service-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none !important;
+        padding: 8px 4px;
+        border-radius: 12px;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        cursor: pointer;
+        position: relative;
+    }
+    .bkash-service-item:hover {
+        transform: translateY(-3px);
+        background: rgba(135, 44, 0, 0.04);
+    }
+    .dark-theme .bkash-service-item:hover {
+        background: rgba(255, 107, 0, 0.1);
+    }
+    .bkash-icon-circle {
+        width: 50px;
+        height: 50px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 7px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+        border: 1px solid transparent;
+        transition: all 0.25s ease;
+        flex-shrink: 0;
+    }
+    .bkash-service-item:hover .bkash-icon-circle {
+        transform: scale(1.08);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    }
+    .bkash-icon-circle svg {
+        width: 23px;
+        height: 23px;
+        transition: transform 0.2s ease;
+    }
+    .bkash-service-label {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--cc-text-dark);
+        text-align: center;
+        line-height: 1.2;
+        max-width: 90px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Color variations for bKash style icons */
+    .bk-icon-orange  { background: #fff7ed; border-color: #ffedd5; color: #872c00; }
+    .bk-icon-blue    { background: #eff6ff; border-color: #dbeafe; color: #2563eb; }
+    .bk-icon-emerald { background: #ecfdf5; border-color: #d1fae5; color: #059669; }
+    .bk-icon-amber   { background: #fef3c7; border-color: #fde68a; color: #d97706; }
+    .bk-icon-purple  { background: #faf5ff; border-color: #f3e8ff; color: #7c3aed; }
+    .bk-icon-cyan    { background: #ecfeff; border-color: #cffafe; color: #0891b2; }
+    .bk-icon-indigo  { background: #eef2ff; border-color: #e0e7ff; color: #4f46e5; }
+    .bk-icon-rose    { background: #fff1f2; border-color: #ffe4e6; color: #e11d48; }
+    .bk-icon-slate   { background: #f8fafc; border-color: #e2e8f0; color: #334155; }
+    .bk-icon-teal    { background: #f0fdfa; border-color: #ccfbf1; color: #0d9488; }
+    .bk-icon-red     { background: #fef2f2; border-color: #fee2e2; color: #dc2626; }
+    .bk-icon-violet  { background: #f5f3ff; border-color: #ede9fe; color: #6d28d9; }
+
+    .dark-theme .bk-icon-orange  { background: rgba(255, 107, 0, 0.16); border-color: rgba(255, 107, 0, 0.3); color: #ff8c3a; }
+    .dark-theme .bk-icon-blue    { background: rgba(37, 99, 235, 0.16); border-color: rgba(37, 99, 235, 0.3); color: #60a5fa; }
+    .dark-theme .bk-icon-emerald { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.3); color: #34d399; }
+    .dark-theme .bk-icon-amber   { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.3); color: #fbbf24; }
+    .dark-theme .bk-icon-purple  { background: rgba(124, 58, 237, 0.16); border-color: rgba(124, 58, 237, 0.3); color: #a78bfa; }
+    .dark-theme .bk-icon-cyan    { background: rgba(8, 145, 178, 0.16); border-color: rgba(8, 145, 178, 0.3); color: #22d3ee; }
+    .dark-theme .bk-icon-indigo  { background: rgba(79, 70, 229, 0.16); border-color: rgba(79, 70, 229, 0.3); color: #818cf8; }
+    .dark-theme .bk-icon-rose    { background: rgba(225, 29, 72, 0.16); border-color: rgba(225, 29, 72, 0.3); color: #fb7185; }
+    .dark-theme .bk-icon-slate   { background: rgba(148, 163, 184, 0.16); border-color: rgba(148, 163, 184, 0.3); color: #cbd5e1; }
+    .dark-theme .bk-icon-teal    { background: rgba(13, 148, 136, 0.16); border-color: rgba(13, 148, 136, 0.3); color: #2dd4bf; }
+    .dark-theme .bk-icon-red     { background: rgba(220, 38, 38, 0.16); border-color: rgba(220, 38, 38, 0.3); color: #f87171; }
+    .dark-theme .bk-icon-violet  { background: rgba(109, 40, 217, 0.16); border-color: rgba(109, 40, 217, 0.3); color: #c4b5fd; }
+
+    @media (max-width: 991.98px) {
+        .bkash-services-grid {
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 10px 6px;
+        }
+        .bkash-icon-circle {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            margin-bottom: 6px;
+        }
+        .bkash-icon-circle svg {
+            width: 21px;
+            height: 21px;
+        }
+        .bkash-service-label {
+            font-size: 0.68rem;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .bkash-services-card {
+            padding: 12px 8px !important;
+            border-radius: 12px !important;
+            margin-bottom: 0.75rem !important;
+        }
+        .bkash-services-grid {
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 8px 3px !important;
+        }
+        .bkash-icon-circle {
+            width: 44px !important;
+            height: 44px !important;
+            border-radius: 13px !important;
+            margin-bottom: 4px !important;
+        }
+        .bkash-icon-circle svg {
+            width: 20px !important;
+            height: 20px !important;
+        }
+        .bkash-service-label {
+            font-size: 0.64rem !important;
+            max-width: 72px !important;
+        }
+    }
 
     .btn-dash-refresh {
         width: 34px; height: 34px; border-radius: 8px;
@@ -861,14 +1000,8 @@
             <li><button class="cc-nav-tab-btn" onclick="switchMainTab('activity', this)"><i class="fas fa-clock-rotate-left"></i> {{ __('Activity') }}</button></li>
         </ul>
 
-        {{-- Right: Live Dhaka Time, Global Period Filter & Refresh --}}
+        {{-- Right: Global Period Filter & Refresh --}}
         <div class="cc-strip-controls">
-            <div class="dhaka-time-badge" title="{{ __('Bangladesh Standard Time') }}">
-                <span class="dhaka-pulse-dot"></span>
-                <span class="dhaka-label">{{ __('DHAKA TIME') }}</span>
-                <span id="dhakaClock" class="dhaka-clock-val">--:--:--</span>
-            </div>
-
             <div class="cc-filter-dropdown-box">
                 <i class="fas fa-calendar-days" style="color: #872c00; font-size: 0.8rem;"></i>
                 <select id="globalPeriodSelect" class="cc-filter-select" onchange="changeGlobalFilter(this.value)">
@@ -980,6 +1113,167 @@
                         <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevProfit">{{ __('Previous') }} ৳ {{ number_format($data['prev_profit'] ?? 0, 2) }}</span>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        {{-- ==========================================================================
+             bKash / Nagad Style Core Services & Quick Navigation Grid
+             ========================================================================== --}}
+        <div class="bkash-services-card">
+            <div class="bkash-services-header">
+                <h6 class="bkash-services-title">
+                    <span style="color: #872c00;"><i class="fas fa-cubes-stacked"></i></span>
+                    <span>{{ __('Quick Services & Direct Actions') }}</span>
+                </h6>
+                <span class="text-muted" style="font-size: 0.7rem; font-weight: 700;">
+                    {{ __('Click to Open Module') }}
+                </span>
+            </div>
+
+            <div class="bkash-services-grid">
+                {{-- 1. POS Sale --}}
+                @if(check_permission('invoice.create'))
+                <a href="{{ route('invoice.create') }}" class="bkash-service-item" title="{{ __('POS Terminal') }}">
+                    <div class="bkash-icon-circle bk-icon-orange">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5M5.25 3.75v16.5m13.5-16.5v16.5" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('POS Sale') }}</span>
+                </a>
+                @endif
+
+                {{-- 2. Purchase --}}
+                @if(check_permission('purchase.create') || check_permission('purchase.index'))
+                <a href="{{ route('purchase.create') }}" class="bkash-service-item" title="{{ __('Purchase Entry') }}">
+                    <div class="bkash-icon-circle bk-icon-blue">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Purchase') }}</span>
+                </a>
+                @endif
+
+                {{-- 3. Products --}}
+                @if(check_permission('product.index'))
+                <a href="{{ route('product.index') }}" class="bkash-service-item" title="{{ __('Product List') }}">
+                    <div class="bkash-icon-circle bk-icon-emerald">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Products') }}</span>
+                </a>
+                @endif
+
+                {{-- 4. Live Stock --}}
+                @if(check_permission('report.stock') || check_permission('product.index'))
+                <a href="{{ route('report.stock') }}" class="bkash-service-item" title="{{ __('Live Stock Inventory') }}">
+                    <div class="bkash-icon-circle bk-icon-amber">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Stock') }}</span>
+                </a>
+                @endif
+
+                {{-- 5. Bank & Accounts --}}
+                @if(check_permission('bank-account.index') || main_menu_permission('bank-account') || main_menu_permission('financial'))
+                <a href="{{ url('bank-account') }}" class="bkash-service-item" title="{{ __('Bank Accounts & Capital') }}">
+                    <div class="bkash-icon-circle bk-icon-purple">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.5m-15 10.5V10.5m-1.5 0h18" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Bank & Acc') }}</span>
+                </a>
+                @endif
+
+                {{-- 6. Customers --}}
+                @if(check_permission('customer.index'))
+                <a href="{{ route('customer.index') }}" class="bkash-service-item" title="{{ __('Customer Management') }}">
+                    <div class="bkash-icon-circle bk-icon-cyan">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Customers') }}</span>
+                </a>
+                @endif
+
+                {{-- 7. Suppliers --}}
+                @if(check_permission('supplier.index'))
+                <a href="{{ route('supplier.index') }}" class="bkash-service-item" title="{{ __('Supplier Directory') }}">
+                    <div class="bkash-icon-circle bk-icon-indigo">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.25V4.125C14.25 3.504 13.746 3 13.125 3h-9.75C2.754 3 2.25 3.504 2.25 4.125v10.125c0 .621.504 1.125 1.125 1.125h.375m10.5-7.5h2.625c.621 0 1.125.504 1.125 1.125v3.375H14.25V7.875z" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Suppliers') }}</span>
+                </a>
+                @endif
+
+                {{-- 8. Expenses --}}
+                @if(check_permission('expense.index'))
+                <a href="{{ route('expense.index') }}" class="bkash-service-item" title="{{ __('Expense Tracker') }}">
+                    <div class="bkash-icon-circle bk-icon-rose">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Expenses') }}</span>
+                </a>
+                @endif
+
+                {{-- 9. Sales History --}}
+                @if(check_permission('invoice.index'))
+                <a href="{{ route('invoice.index') }}" class="bkash-service-item" title="{{ __('Sales Orders History') }}">
+                    <div class="bkash-icon-circle bk-icon-slate">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Sales List') }}</span>
+                </a>
+                @endif
+
+                {{-- 10. Quotations --}}
+                @if(check_permission('quotation.index'))
+                <a href="{{ route('quotation.index') }}" class="bkash-service-item" title="{{ __('Quotations & Estimates') }}">
+                    <div class="bkash-icon-circle bk-icon-teal">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Quotations') }}</span>
+                </a>
+                @endif
+
+                {{-- 11. Reports --}}
+                @if(check_permission('report.sale') || check_permission('report.index'))
+                <a href="{{ route('report.sale') }}" class="bkash-service-item" title="{{ __('Sales Reports & Analytics') }}">
+                    <div class="bkash-icon-circle bk-icon-red">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Reports') }}</span>
+                </a>
+                @endif
+
+                {{-- 12. Settings --}}
+                @if(check_permission('setting.index'))
+                <a href="{{ route('setting.index') }}" class="bkash-service-item" title="{{ __('Settings & Configurations') }}">
+                    <div class="bkash-icon-circle bk-icon-violet">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+                        </svg>
+                    </div>
+                    <span class="bkash-service-label">{{ __('Settings') }}</span>
+                </a>
+                @endif
             </div>
         </div>
 
@@ -1102,74 +1396,7 @@
         </div>
         @endif
 
-        {{-- 5. ADVANCED MODULES: COURIER FULFILLMENT & SALES FUNNEL ANALYTICS --}}
-        <div class="row mb-3">
-            @if(is_online_enabled())
-            {{-- Courier & Delivery Performance (EcomDrive Core Module) --}}
-            <div class="col-12 col-lg-6 mb-3 mb-lg-0">
-                <div class="modern-card h-100 mb-0">
-                    <div class="modern-card-header">
-                        <span class="modern-card-title">
-                            <i class="fas fa-truck-ramp-box" style="color: #872c00;"></i> {{ __('Courier & Fulfillment Performance') }}
-                        </span>
-                        <span class="badge badge-success" style="font-size: 0.72rem; font-weight: 800;">
-                            <i class="fas fa-circle-check mr-1"></i> {{ $delRate }}% {{ __('Success') }}
-                        </span>
-                    </div>
-                    <div class="modern-card-body">
-                        <div class="ecom-stat-row">
-                            <span class="ecom-stat-label"><i class="fas fa-paper-plane text-info"></i> {{ __('Total Shipped / In-Transit') }}</span>
-                            <span class="ecom-stat-val text-info" id="shippedCountVal">{{ $shipped_orders_count }}</span>
-                        </div>
-                        <div class="ecom-stat-row">
-                            <span class="ecom-stat-label"><i class="fas fa-circle-check text-success"></i> {{ __('Delivered Successfully') }}</span>
-                            <span class="ecom-stat-val text-success">{{ $completed_delivered_count }}</span>
-                        </div>
-                        <div class="ecom-stat-row">
-                            <span class="ecom-stat-label"><i class="fas fa-rotate-left text-danger"></i> {{ __('Returned / Rejected') }}</span>
-                            <span class="ecom-stat-val text-danger">{{ $returned_orders_count }}</span>
-                        </div>
-                        <div class="ecom-stat-row">
-                            <span class="ecom-stat-label"><i class="fas fa-triangle-exclamation text-warning"></i> {{ __('Courier Failed Placement') }}</span>
-                            <span class="ecom-stat-val text-warning">{{ $courier_pending_count }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            @endif
 
-            {{-- E-Commerce Conversion & AOV (EcomDrive Core Module) --}}
-            <div class="col-12 {{ is_online_enabled() ? 'col-lg-6' : 'col-lg-12' }}">
-                <div class="modern-card h-100 mb-0">
-                    <div class="modern-card-header">
-                        <span class="modern-card-title">
-                            <i class="fas fa-chart-line-up" style="color: #10b981;"></i> {{ __('Sales Funnel & Metrics') }}
-                        </span>
-                        <span class="badge badge-light border" style="font-size: 0.72rem; font-weight: 700;">
-                            {{ __('Analytics') }}
-                        </span>
-                    </div>
-                    <div class="modern-card-body">
-                        <div class="ecom-stat-row">
-                            <span class="ecom-stat-label"><i class="fas fa-receipt text-success"></i> {{ __('Average Order Value (AOV)') }}</span>
-                            <span class="ecom-stat-val font-weight-bold" style="color: #872c00;">{{ $currency }} <span id="aovMetricVal">{{ number_format($aovVal, 2) }}</span></span>
-                        </div>
-                        <div class="ecom-stat-row">
-                            <span class="ecom-stat-label"><i class="fas fa-percent text-info"></i> {{ __('Gross Profit Margin') }}</span>
-                            <span class="ecom-stat-val text-success">+{{ $totalSalesVal > 0 ? round(($data['profit'] / $totalSalesVal) * 100, 1) : 0 }}%</span>
-                        </div>
-                        <div class="ecom-stat-row">
-                            <span class="ecom-stat-label"><i class="fas fa-users-viewfinder text-warning"></i> {{ __('Active Customer Base') }}</span>
-                            <span class="ecom-stat-val">{{ $customersCountVal }} {{ __('Buyers') }}</span>
-                        </div>
-                        <div class="ecom-stat-row">
-                            <span class="ecom-stat-label"><i class="fas fa-boxes-stacked text-dark"></i> {{ __('Catalog Product Range') }}</span>
-                            <span class="ecom-stat-val">{{ $productsCountVal }} {{ __('Items') }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
 
         {{-- 6. ONLINE PIPELINE QUICK COUNTERS STRIP --}}
         @if(is_online_enabled())
@@ -2147,26 +2374,7 @@
 @push('js')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
 <script>
-    // ==========================================================================
-    // 1. LIVE DHAKA TIME CLOCK
-    // ==========================================================================
-    function updateDhakaClock() {
-        const now = new Date();
-        const options = {
-            timeZone: 'Asia/Dhaka',
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: true
-        };
-        const formatter = new Intl.DateTimeFormat([], options);
-        const clockEl = document.getElementById('dhakaClock');
-        if (clockEl) {
-            clockEl.innerText = formatter.format(now);
-        }
-    }
-    setInterval(updateDhakaClock, 1000);
-    updateDhakaClock();
+
 
     // ==========================================================================
     // 2. SUB-NAVIGATION MAIN TAB SWITCHING
