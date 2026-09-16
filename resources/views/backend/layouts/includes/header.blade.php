@@ -709,19 +709,12 @@
             </div>
         @endif
 
-        {{-- Right Section: Calculator, Ask SM Cloud AI, Message, Bell, Theme, Profile --}}
+        {{-- Right Section: Calculator, Notifications, Profile --}}
         <div class="d-flex align-items-center" style="gap: 8px;">
             
             {{-- Quick Calculator Trigger Button --}}
             <button type="button" class="topbar-calc-btn" id="calculator-toggle" title="{{ __('Quick Calculator') }}">
                 <i class="fas fa-calculator"></i>
-            </button>
-
-            {{-- Ask SM Cloud AI Trigger Button --}}
-            <button class="topbar-ai-btn" onclick="toggleAIChat()" title="{{ __('Ask AI Assistant for analytics & advice') }}">
-                <i class="fas fa-wand-magic-sparkles"></i>
-                <span class="d-none d-sm-inline">{{ __('Ask SM Cloud') }}</span>
-                <span class="d-inline d-sm-none font-weight-bold">{{ __('AI') }}</span>
             </button>
 
             {{-- Notifications Dropdown --}}
@@ -810,6 +803,15 @@
                                 <input type="checkbox" class="custom-control-input" id="themeSwitchCheckbox">
                                 <label class="custom-control-label" for="themeSwitchCheckbox"></label>
                             </div>
+                        </div>
+
+                        {{-- Ask SM Cloud AI Assistant in Dropdown --}}
+                        <div class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" onclick="toggleAIChat()" style="font-size: 0.82rem; cursor: pointer; user-select: none;">
+                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                <i class="fas fa-wand-magic-sparkles" style="color: #872c00; width: 16px;"></i>
+                                <span>{{ __('Ask SM Cloud AI') }}</span>
+                            </div>
+                            <span class="badge badge-pill badge-primary" style="background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%); font-size: 0.65rem;">AI</span>
                         </div>
 
                         <div class="dropdown-divider my-1"></div>
@@ -932,11 +934,17 @@
     // AI Chat Drawer Toggle & AJAX Handling
     function toggleAIChat() {
         const drawer = document.getElementById('aiChatDrawer');
+        if (window.jQuery) {
+            $('.dropdown.show, .dropdown-menu.show').removeClass('show');
+            $('#userDropdown').dropdown('hide');
+        }
         if (drawer.style.display === 'flex') {
             drawer.style.display = 'none';
         } else {
             drawer.style.display = 'flex';
-            document.getElementById('aiInputText')?.focus();
+            setTimeout(() => {
+                document.getElementById('aiInputText')?.focus();
+            }, 100);
         }
     }
 
