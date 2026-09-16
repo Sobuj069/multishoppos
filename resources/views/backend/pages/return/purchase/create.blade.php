@@ -119,7 +119,7 @@
         width: 100% !important;
     }
     .procurement-matrix-table thead th {
-        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%) !important;
+        background: linear-gradient(135deg, var(--theme-color, #872c00) 0%, #a03802 100%) !important;
         color: #ffffff !important;
         font-size: 11.5px !important;
         font-weight: 700 !important;
@@ -232,7 +232,7 @@
         border-color: #2b1b14;
     }
     .settlement-card-header {
-        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
+        background: linear-gradient(135deg, var(--theme-color, #872c00) 0%, #a03802 100%);
         padding: 14px 18px;
         color: #ffffff;
         font-weight: 800;
@@ -240,6 +240,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     }
     .settlement-card-body {
         padding: 20px 18px;
@@ -275,28 +276,35 @@
 
     /* Hero Net Payable Banner */
     .hero-payable-box {
-        background: linear-gradient(135deg, #18120e 0%, #0f172a 100%);
+        background: linear-gradient(135deg, var(--theme-color, #872c00) 0%, #682200 100%);
         border-radius: 12px;
         padding: 16px;
         margin: 16px 0;
         color: #ffffff;
-        border: 1px solid #334155;
+        border: 1.5px solid rgba(223, 183, 108, 0.35);
         text-align: center;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+        box-shadow: 0 4px 16px rgba(135, 44, 0, 0.25);
     }
     .hero-payable-title {
         font-size: 11.5px;
         text-transform: uppercase;
         letter-spacing: 0.8px;
-        color: #94a3b8;
-        font-weight: 700;
+        color: #fed7aa;
+        font-weight: 800;
         margin-bottom: 4px;
     }
     .hero-payable-amount {
         font-size: 26px;
         font-weight: 800;
-        color: #ef4444;
+        color: #ffffff;
         letter-spacing: -0.5px;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+    .hero-payable-amount .currency-symbol {
+        color: #fed7aa;
+        font-size: 18px;
+        font-weight: 700;
+        margin-right: 2px;
     }
 
     .btn-submit-return {
