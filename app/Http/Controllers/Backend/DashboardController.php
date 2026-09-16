@@ -12,6 +12,7 @@ use App\Models\Purchase;
 use App\Models\ReturnItem;
 use App\Models\ReturnPurchase;
 use App\Models\BankTransaction;
+use App\Models\BankAccount;
 use App\Models\Customer;
 use App\Models\ReturnTbl;
 use Carbon\Carbon;
@@ -115,7 +116,25 @@ class DashboardController extends Controller
         }
         $data['total_suppliers'] = $suppQ->count();
 
-        $recentInvoicesQ = Invoice::with(['customer', 'branch', 'user']);
+        // Digital payment calculation for today
+        $digitalBankIds = BankAccount::where(function($q) {
+            $q->where('bank_name', 'like', '%bkash%')
+              ->orWhere('bank_name', 'like', '%nagad%')
+              ->orWhere('bank_name', 'like', '%rocket%')
+              ->orWhere('bank_name', 'like', '%card%')
+              ->orWhere('bank_name', 'like', '%bank%')
+              ->orWhere('bank_name', 'like', '%digital%')
+              ->orWhere('bank_name', 'like', '%upay%');
+        })->pluck('id');
+
+        $digitalPayQ = BankTransaction::whereIn('bank_id', $digitalBankIds)->where('date', date('Y-m-d'))->where('trans_type', 'deposit');
+        if (!$isGlobalSuperAdmin) {
+            $digitalPayQ->whereIn('branch_id', $scopedBranchIds);
+        }
+        $data['digital_sales'] = (float)$digitalPayQ->sum('amount');
+        $data['opening_cash'] = 5000;
+
+        $recentInvoicesQ = Invoice::with(['customer', 'branch', 'user', 'invoiceItems', 'bankTransactions.bank_account']);
         if (!$isGlobalSuperAdmin) {
             $recentInvoicesQ->whereIn('branch_id', $scopedBranchIds);
         }
@@ -378,11 +397,30 @@ public static function getRealSum($query, $column)
         $revenue_growth = $prev_sale > 0 ? round((($total_sale_today - $prev_sale) / $prev_sale) * 100, 1) : 0;
         $profit_growth = $prev_profit > 0 ? round((($profit - $prev_profit) / max(1, abs($prev_profit))) * 100, 1) : 0;
 
+        $digitalBankIds = BankAccount::where(function($q) {
+            $q->where('bank_name', 'like', '%bkash%')
+              ->orWhere('bank_name', 'like', '%nagad%')
+              ->orWhere('bank_name', 'like', '%rocket%')
+              ->orWhere('bank_name', 'like', '%card%')
+              ->orWhere('bank_name', 'like', '%bank%')
+              ->orWhere('bank_name', 'like', '%digital%')
+              ->orWhere('bank_name', 'like', '%upay%');
+        })->pluck('id');
+
+        $digitalPayQ = BankTransaction::whereIn('bank_id', $digitalBankIds)->whereBetween('date', $dateRange)->where('trans_type', 'deposit');
+        if (!$isGlobalSuperAdmin) {
+            $digitalPayQ->whereIn('branch_id', $scopedBranchIds);
+        }
+        $digitalSales = (float)$digitalPayQ->sum('amount');
+        $cashSales = max(0, $total_sale_today - $digitalSales);
+
         return [
             'sale'                  => $total_sale_today,
             'purchase'              => $totalpurchase,
             'expense'               => $totalExpense,
             'profit'                => $profit,
+            'digital_sales'         => $digitalSales,
+            'cash_sales'            => $cashSales,
             'total_orders'          => $total_orders,
             'prev_orders'           => $prev_orders,
             'orders_growth'         => $orders_growth,
