@@ -43,15 +43,15 @@
 
 <style>
     /* ==========================================================================
-       AKIJ iBOS MANAGERIUM STYLE SIDEBAR THEME
-       Deep Rich Terracotta Gradient + Clean Enterprise ERP Navigation
+       DEEP NAVY & GOLD BOUTIQUE ERP SIDEBAR THEME
+       Background: Flat Dark Navy (#14181f)
+       Accents: Warm Gold (#dfb76c), Muted Slate (#8a99ad, #64748b)
        ========================================================================== */
-    .sidebar-orange-gradient,
     .modern-sidebar {
         width: 275px;
         min-height: 100vh;
-        background: linear-gradient(180deg, #9e3602 0%, #872c00 45%, #6f2200 85%, #561900 100%) !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.15) !important;
+        background: #14181f !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
         display: flex;
         flex-direction: column;
         position: fixed;
@@ -59,10 +59,10 @@
         top: 0;
         bottom: 0;
         z-index: 1100;
-        transition: width 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         overflow: hidden;
-        color: #ffffff !important;
-        box-shadow: 4px 0 25px rgba(0, 0, 0, 0.35);
+        color: #f1f5f9 !important;
+        box-shadow: 4px 0 30px rgba(0, 0, 0, 0.4);
     }
 
     .modern-sidebar.mini {
@@ -72,7 +72,7 @@
     /* Hover effect for mini sidebar */
     .modern-sidebar.mini:hover {
         width: 275px;
-        box-shadow: 10px 0 35px rgba(0, 0, 0, 0.6);
+        box-shadow: 10px 0 40px rgba(0, 0, 0, 0.65);
     }
 
     .modern-sidebar.mini .sidebar-label,
@@ -87,14 +87,16 @@
         display: inline-block !important;
     }
 
-    .modern-sidebar.mini .sidebar-nav a {
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
+    .modern-sidebar.mini .sidebar-nav > a,
+    .modern-sidebar.mini .has-submenu > a {
+        justify-content: center !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
     }
 
-    .modern-sidebar.mini:hover .sidebar-nav a {
-        justify-content: flex-start !important;
+    .modern-sidebar.mini:hover .sidebar-nav > a,
+    .modern-sidebar.mini:hover .has-submenu > a {
+        justify-content: space-between !important;
         padding-left: 0.75rem !important;
         padding-right: 0.75rem !important;
     }
@@ -107,8 +109,8 @@
 
     .modern-sidebar.mini:hover .sidebar-submenu {
         padding-left: 0.75rem !important;
-        border-left: 2px solid rgba(255, 255, 255, 0.3) !important;
-        margin-left: 1.4rem !important;
+        border-left: 1.5px solid rgba(223, 183, 108, 0.2) !important;
+        margin-left: 1.25rem !important;
     }
 
     .modern-sidebar.mini .sidebar-submenu a {
@@ -134,12 +136,12 @@
 
     .modern-sidebar.mini .logo-area-wrapper {
         justify-content: center;
-        padding: 10px 0;
+        padding: 14px 0;
     }
 
     .modern-sidebar.mini:hover .logo-area-wrapper {
         justify-content: space-between;
-        padding: 12px 1rem;
+        padding: 14px 1rem;
     }
 
     .modern-sidebar.mini .logo-area-wrapper a {
@@ -174,12 +176,33 @@
         display: none !important;
     }
 
+    /* Category Labels / Section Dividers */
+    .sidebar-category-label {
+        font-size: 9.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.08em !important;
+        color: #64748b !important;
+        text-transform: uppercase !important;
+        padding: 16px 12px 6px 12px !important;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sidebar-category-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
     /* Scrollbar */
     .sidebar-nav {
         flex: 1;
         overflow-y: auto;
         overflow-x: hidden;
-        padding: 0.5rem 0.75rem;
+        padding: 0.5rem 0.65rem;
     }
 
     .sidebar-nav::-webkit-scrollbar {
@@ -188,16 +211,16 @@
     }
 
     .sidebar-nav::-webkit-scrollbar-track {
-        background: rgba(0, 0, 0, 0.15);
+        background: #101319;
     }
 
     .sidebar-nav::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.25);
+        background: rgba(223, 183, 108, 0.25);
         border-radius: 9999px;
     }
 
     .sidebar-nav::-webkit-scrollbar-thumb:hover {
-        background: rgba(255, 255, 255, 0.45);
+        background: rgba(223, 183, 108, 0.45);
     }
 
     /* Submenu Tree Pattern */
@@ -208,7 +231,7 @@
         opacity: 0;
         margin-left: 1.25rem !important;
         padding-left: 0.75rem !important;
-        border-left: 2px solid rgba(255, 255, 255, 0.25) !important;
+        border-left: 1.5px solid rgba(223, 183, 108, 0.2) !important;
         padding-top: 0;
         padding-bottom: 0;
     }
@@ -222,13 +245,17 @@
     }
 
     .has-submenu > a .chevron {
-        transition: transform 0.3s ease;
-        color: rgba(255, 255, 255, 0.7);
+        transition: transform 0.3s ease, color 0.2s ease;
+        color: #64748b !important;
+    }
+
+    .has-submenu:hover > a .chevron {
+        color: #dfb76c !important;
     }
 
     .has-submenu.open > a .chevron {
         transform: rotate(90deg);
-        color: #ffffff;
+        color: #dfb76c !important;
     }
 
     .sidebar-submenu a {
@@ -236,65 +263,92 @@
         align-items: center;
         gap: 0.5rem;
         padding: 0.42rem 0.7rem;
-        border-radius: 8px;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: rgba(255, 255, 255, 0.88) !important;
+        border-radius: 7px;
+        font-size: 0.81rem;
+        font-weight: 500;
+        color: #8a99ad !important;
         transition: all 0.2s ease;
         margin-bottom: 2px;
         text-decoration: none !important;
+        border-left: 2px solid transparent;
     }
 
     .sidebar-submenu a:hover {
-        background: rgba(255, 255, 255, 0.15) !important;
-        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.04) !important;
+        color: #f1f5f9 !important;
         transform: translateX(3px);
     }
 
-    /* Active States */
-    .sidebar-nav > a.active {
-        background: #ffffff !important;
-        color: #872c00 !important;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2) !important;
-        font-weight: 800 !important;
-        border: 1px solid #ffffff !important;
-    }
-
-    .sidebar-nav > a.active .sidebar-line-icon,
-    .sidebar-nav > a.active .sidebar-icon-box {
-        background: #872c00 !important;
-        color: #ffffff !important;
-        border-color: #872c00 !important;
-        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.4) !important;
-    }
-
-    .sidebar-nav > a.active .sidebar-label {
-        color: #872c00 !important;
-    }
-
+    /* Active Submenu */
     .sidebar-submenu a.active-sub {
-        background: #ffffff !important;
-        color: #872c00 !important;
-        font-weight: 800 !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
-        border-radius: 8px !important;
+        background: rgba(223, 183, 108, 0.12) !important;
+        color: #dfb76c !important;
+        font-weight: 600 !important;
+        border-left: 2px solid #dfb76c !important;
     }
 
     .sidebar-submenu a.active-sub i,
     .sidebar-submenu a.active-sub span,
     .sidebar-submenu a.active-sub svg {
-        color: #872c00 !important;
+        color: #dfb76c !important;
+        opacity: 1 !important;
+    }
+
+    /* Direct Navigation Links & Submenu Parents */
+    .sidebar-nav > a,
+    .has-submenu > a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.5rem 0.75rem;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #8a99ad !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+        border-left: 3.5px solid transparent !important;
+        margin-bottom: 2px;
+    }
+
+    .sidebar-nav > a:hover,
+    .has-submenu > a:hover {
+        background: rgba(223, 183, 108, 0.06) !important;
+        color: #f1f5f9 !important;
+        border-left: 3.5px solid rgba(223, 183, 108, 0.4) !important;
+    }
+
+    .has-submenu.open > a {
+        background: rgba(255, 255, 255, 0.03) !important;
+        color: #f1f5f9 !important;
+        border-left: 3.5px solid rgba(223, 183, 108, 0.5) !important;
+    }
+
+    /* Active Direct Navigation Links */
+    .sidebar-nav > a.active {
+        background: rgba(223, 183, 108, 0.12) !important;
+        color: #dfb76c !important;
+        font-weight: 600 !important;
+        border: 1px solid rgba(223, 183, 108, 0.15) !important;
+        border-left: 3.5px solid #dfb76c !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2) !important;
+    }
+
+    .sidebar-nav > a.active .sidebar-label {
+        color: #dfb76c !important;
     }
 
     /* Icon Box & Line Icons */
     .sidebar-line-icon,
     .sidebar-icon-box {
-        width: 30px !important;
-        height: 30px !important;
-        border-radius: 8px !important;
-        background: rgba(255, 255, 255, 0.12) !important;
-        color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 7px !important;
+        background: rgba(255, 255, 255, 0.03) !important;
+        color: #8a99ad !important;
+        border: 1px solid rgba(255, 255, 255, 0.06) !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -304,26 +358,40 @@
 
     .sidebar-line-icon svg,
     .sidebar-icon-box svg {
-        width: 16px !important;
-        height: 16px !important;
+        width: 15px !important;
+        height: 15px !important;
+        stroke-width: 1.8;
     }
 
     .sidebar-nav a:hover .sidebar-line-icon,
     .has-submenu a:hover .sidebar-line-icon,
     .sidebar-nav a:hover .sidebar-icon-box,
     .has-submenu a:hover .sidebar-icon-box {
-        background: #ffffff !important;
-        color: #872c00 !important;
-        border-color: #ffffff !important;
-        transform: scale(1.08);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        background: rgba(223, 183, 108, 0.12) !important;
+        color: #dfb76c !important;
+        border-color: rgba(223, 183, 108, 0.3) !important;
+        transform: scale(1.05);
     }
 
     .sidebar-nav a:hover .sidebar-line-icon svg,
     .has-submenu a:hover .sidebar-line-icon svg,
     .sidebar-nav a:hover .sidebar-line-icon i,
     .has-submenu a:hover .sidebar-line-icon i {
-        color: #872c00 !important;
+        color: #dfb76c !important;
+    }
+
+    .sidebar-nav > a.active .sidebar-line-icon,
+    .has-submenu.open > a .sidebar-line-icon {
+        background: rgba(223, 183, 108, 0.15) !important;
+        color: #dfb76c !important;
+        border-color: rgba(223, 183, 108, 0.35) !important;
+    }
+
+    .sidebar-nav > a.active .sidebar-line-icon svg,
+    .has-submenu.open > a .sidebar-line-icon svg,
+    .sidebar-nav > a.active .sidebar-line-icon i,
+    .has-submenu.open > a .sidebar-line-icon i {
+        color: #dfb76c !important;
     }
 
     /* Submenu Icons */
@@ -331,49 +399,15 @@
         font-size: 11px;
         width: 14px;
         text-align: center;
-        opacity: 0.85;
-        color: rgba(255, 255, 255, 0.85);
+        opacity: 0.7;
+        color: #8a99ad;
         transition: all 0.2s ease;
     }
 
     .sidebar-submenu a:hover i {
         opacity: 1;
-        color: #ffffff;
-        transform: scale(1.15);
-    }
-
-    /* Links Default */
-    .sidebar-nav > a:not(.active),
-    .has-submenu > a {
-        color: #ffffff !important;
-        text-decoration: none !important;
-        transition: all 0.2s ease;
-    }
-
-    .sidebar-nav > a:not(.active):hover,
-    .has-submenu > a:hover {
-        background: rgba(255, 255, 255, 0.15) !important;
-        border-color: rgba(255, 255, 255, 0.2) !important;
-        color: #ffffff !important;
-    }
-
-    .has-submenu.open > a {
-        background: rgba(255, 255, 255, 0.18) !important;
-        border-color: rgba(255, 255, 255, 0.25) !important;
-        color: #ffffff !important;
-        font-weight: 700 !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .has-submenu.open > a .sidebar-line-icon {
-        background: #ffffff !important;
-        color: #872c00 !important;
-        border-color: #ffffff !important;
-    }
-
-    .has-submenu.open > a .sidebar-line-icon svg,
-    .has-submenu.open > a .sidebar-line-icon i {
-        color: #872c00 !important;
+        color: #dfb76c;
+        transform: scale(1.1);
     }
 
     /* Main content offset */
@@ -387,33 +421,35 @@
     }
 </style>
 
-<div class="modern-sidebar sidebar-orange-gradient" id="modernSidebar">
+<div class="modern-sidebar" id="modernSidebar">
 
     {{-- ===== BRAND HEADER ===== --}}
-    <div class="logo-area-wrapper px-3.5 py-3 border-b border-white/15 flex items-center justify-between relative overflow-hidden bg-black/20 backdrop-blur-sm w-full">
-        <a href="{{ route('dashboard') }}" class="flex items-center justify-center relative z-10 overflow-hidden group flex-1 h-12">
+    <div class="logo-area-wrapper px-4 py-3.5 border-b border-white/[0.07] flex items-center justify-between relative overflow-hidden bg-[#101319] w-full">
+        <a href="{{ route('dashboard') }}" class="flex items-center justify-center relative z-10 overflow-hidden group flex-1 h-11">
             <!-- Full Logo -->
             <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : (file_exists(public_path('backend/images/stitch_orange_logo.png')) ? url('backend/images/stitch_orange_logo.png') : url('backend/images/logo.png')) }}"
                  onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;"
-                 class="w-full h-full object-contain rounded-lg sidebar-logo transition-transform duration-200 group-hover:scale-[1.02] filter drop-shadow-sm" alt="logo">
+                 class="w-full h-full object-contain sidebar-logo transition-transform duration-200 group-hover:scale-[1.02] filter drop-shadow-sm" alt="logo">
             <!-- Mini Icon -->
             <img src="{{ !empty(get_setting('system_icon')) ? url('uploads/logo/' . get_setting('system_icon')) : url('backend/images/favicon.png') }}"
                  onerror="this.style.display='none';"
-                 class="w-9 h-9 rounded-xl object-contain flex-shrink-0 sidebar-icon" alt="icon">
+                 class="w-8 h-8 rounded-lg object-contain flex-shrink-0 sidebar-icon" alt="icon">
         </a>
-        <button onclick="toggleSidebar()" class="sidebar-label w-7 h-7 rounded-lg bg-white/15 hover:bg-white/30 border border-white/25 text-white flex items-center justify-center transition-all duration-200 shadow-sm flex-shrink-0 cursor-pointer ml-2" title="Toggle Compact Mode" id="toggleIcon">
+        <button onclick="toggleSidebar()" class="sidebar-label w-7 h-7 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] hover:border-[#dfb76c]/40 hover:text-[#dfb76c] border border-white/10 text-slate-400 flex items-center justify-center transition-all duration-200 shadow-sm flex-shrink-0 cursor-pointer ml-2" title="Toggle Compact Mode" id="toggleIcon">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7" />
             </svg>
         </button>
     </div>
 
-    {{-- ===== NAVIGATION (AKIJ iBOS MANAGERIUM ORDER) ===== --}}
-    <nav class="sidebar-nav py-3">
+    {{-- ===== NAVIGATION ===== --}}
+    <nav class="sidebar-nav py-2">
+
+        <div class="sidebar-category-label">{{ __('CORE & OPERATIONS') }}</div>
 
         {{-- 1. HOME --}}
         <a href="{{ route('dashboard') }}"
-           class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 group mb-1 {{ $currentRoute === 'dashboard' ? 'active' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+           class="{{ $currentRoute === 'dashboard' ? 'active' : '' }} group mb-1">
             <div class="flex items-center gap-3 overflow-hidden">
                 <span class="sidebar-line-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -422,14 +458,14 @@
                 </span>
                 <span class="sidebar-label truncate">{{ __('Home') }}</span>
             </div>
-            <i class="fas fa-chevron-right text-[10px] text-white/70 group-hover:text-white group-hover:translate-x-0.5 transition-transform sidebar-label flex-shrink-0"></i>
+            <i class="fas fa-chevron-right text-[10px] text-slate-500 group-hover:text-[#dfb76c] group-hover:translate-x-0.5 transition-transform sidebar-label flex-shrink-0"></i>
         </a>
 
-        {{-- 2. PURCHASE (AKIJ iBOS STYLE) --}}
+        {{-- 2. PURCHASE --}}
         @if(!in_array('purchase', $hiddenModules) && (main_menu_permission('purchase') || main_menu_permission('rtnPurchase')))
         <div class="has-submenu {{ $isPurchaseActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isPurchaseActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -438,7 +474,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('Purchase') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -493,7 +529,7 @@
         @if(!in_array('sale_list', $hiddenModules) && (main_menu_permission('invoice') || main_menu_permission('quotation') || main_menu_permission('return') || main_menu_permission('pre-orders')))
         <div class="has-submenu {{ $isSalesActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isSalesActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -502,7 +538,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('Sales') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -561,7 +597,7 @@
         @if(!in_array('pos', $hiddenModules) && (check_permission('invoice.create') || main_menu_permission('retail')))
         <div class="has-submenu {{ $isPosActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isPosActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -570,7 +606,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('POS') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -609,7 +645,7 @@
         @if((env('APP_INSTALLMENT') == 'yes' || $isSuperAdmin) && !in_array('installment', $hiddenModules) && main_menu_permission('installments'))
         <div class="has-submenu {{ $isInstallmentActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isInstallmentActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -620,9 +656,9 @@
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
                     @if(isset($todayDueCount) && $todayDueCount > 0)
-                        <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-bold text-white bg-amber-500 rounded-full shadow-sm" title="{{ __('Today\'s Due') }}">{{ $todayDueCount }}</span>
+                        <span class="sidebar-label px-1.5 py-0.5 text-[10px] font-bold text-slate-900 bg-[#dfb76c] rounded-full shadow-sm" title="{{ __('Today\'s Due') }}">{{ $todayDueCount }}</span>
                     @endif
-                    <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                 </div>
@@ -640,7 +676,7 @@
                         <i class="feather icon-calendar"></i>
                         <span>{{ __('Today\'s Due') }}</span>
                     </div>
-                    <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-amber-500 rounded-full shadow-sm">{{ $todayDueCount ?? 0 }}</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold text-slate-900 bg-[#dfb76c] rounded-full shadow-sm">{{ $todayDueCount ?? 0 }}</span>
                 </a>
                 @endif
                 @if(check_permission('installments.today-collection'))
@@ -649,7 +685,7 @@
                         <i class="feather icon-check-square"></i>
                         <span>{{ __('Today\'s Collection') }}</span>
                     </div>
-                    <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-emerald-500 rounded-full shadow-sm">{{ $todayCollectionCount ?? 0 }}</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold text-white bg-emerald-500 rounded-full shadow-sm">{{ $todayCollectionCount ?? 0 }}</span>
                 </a>
                 @endif
                 @if(check_permission('installments.overdue'))
@@ -658,7 +694,7 @@
                         <i class="feather icon-alert-circle"></i>
                         <span>{{ __('Overdue Accounts') }}</span>
                     </div>
-                    <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-rose-500 rounded-full shadow-sm">{{ $overdueCount ?? 0 }}</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold text-white bg-rose-500 rounded-full shadow-sm">{{ $overdueCount ?? 0 }}</span>
                 </a>
                 @endif
                 @if(check_permission('installments.completed'))
@@ -667,18 +703,20 @@
                         <i class="feather icon-check-circle"></i>
                         <span>{{ __('Completed Accounts') }}</span>
                     </div>
-                    <span class="px-2 py-0.5 text-[10.5px] font-bold text-white bg-sky-500 rounded-full shadow-sm">{{ $completedCount ?? 0 }}</span>
+                    <span class="px-2 py-0.5 text-[10px] font-bold text-white bg-sky-500 rounded-full shadow-sm">{{ $completedCount ?? 0 }}</span>
                 </a>
                 @endif
             </div>
         </div>
         @endif
 
-        {{-- 5. ACCOUNT --}}
+        <div class="sidebar-category-label">{{ __('FINANCE & ACCOUNTS') }}</div>
+
+        {{-- 6. ACCOUNT --}}
         @if(!in_array('finance', $hiddenModules) && (main_menu_permission('bank-account') || main_menu_permission('payment') || main_menu_permission('financial') || main_menu_permission('ownership')))
         <div class="has-submenu {{ $isAccountActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isAccountActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -687,7 +725,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('Account') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -755,11 +793,13 @@
         </div>
         @endif
 
-        {{-- 6. INVENTORY --}}
+        <div class="sidebar-category-label">{{ __('INVENTORY & CATALOG') }}</div>
+
+        {{-- 7. INVENTORY --}}
         @if((!in_array('product', $hiddenModules) || !in_array('stock_report', $hiddenModules)) && (main_menu_permission('product') || main_menu_permission('category') || main_menu_permission('sub-category') || main_menu_permission('brand') || main_menu_permission('unit') || main_menu_permission('stock-adjust') || main_menu_permission('stock-audit') || main_menu_permission('transfer') || main_menu_permission('damage') || main_menu_permission('rack') || main_menu_permission('multiple') || main_menu_permission('ai-auditor')))
         <div class="has-submenu {{ $isInventoryActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isInventoryActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -768,7 +808,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('Inventory') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -856,18 +896,20 @@
                         <div class="flex items-center gap-2 overflow-hidden">
                             <i class="feather icon-upload-cloud text-amber-300"></i> <span class="truncate">{{ __('AI Product Importer') }}</span>
                         </div>
-                        <span class="sidebar-label bg-amber-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">AI</span>
+                        <span class="sidebar-label bg-[#dfb76c] text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">AI</span>
                     </a>
                 @endif
             </div>
         </div>
         @endif
 
-        {{-- 7. PAYROLL --}}
+        <div class="sidebar-category-label">{{ __('WORKFORCE & SERVICES') }}</div>
+
+        {{-- 8. PAYROLL --}}
         @if(!in_array('payroll', $hiddenModules) && (main_menu_permission('payroll') || main_menu_permission('employee')))
         <div class="has-submenu {{ $isPayrollActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isPayrollActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -876,7 +918,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('Payroll') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -920,11 +962,11 @@
         </div>
         @endif
 
-        {{-- 8. ASSET --}}
+        {{-- 9. ASSET --}}
         @if((!in_array('asset', $hiddenModules) || !in_array('expense', $hiddenModules)) && (main_menu_permission('asset') || main_menu_permission('expense')))
         <div class="has-submenu {{ $isAssetActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isAssetActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -933,7 +975,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('Asset') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -971,11 +1013,11 @@
         </div>
         @endif
 
-        {{-- 9. PRODUCTION & SERVICES --}}
+        {{-- 10. PRODUCTION & SERVICES --}}
         @if((((env('APP_SERVICE') == 'yes' || $isSuperAdmin) && !in_array('service', $hiddenModules) && main_menu_permission('service')) || (!in_array('warranty_management', $hiddenModules) && (main_menu_permission('warranty') || main_menu_permission('warranty-claim') || main_menu_permission('warranty-delivery') || main_menu_permission('supplier-claim')))))
         <div class="has-submenu {{ $isProductionActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isProductionActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -984,7 +1026,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('Production') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -1021,11 +1063,13 @@
         </div>
         @endif
 
-        {{-- 10. POST CRM --}}
+        <div class="sidebar-category-label">{{ __('CRM & MARKETING') }}</div>
+
+        {{-- 11. POST CRM --}}
         @if(!in_array('crm', $hiddenModules) && (main_menu_permission('crm') || main_menu_permission('customer') || main_menu_permission('supplier') || main_menu_permission('discount-group')))
         <div class="has-submenu {{ $isCrmActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isCrmActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -1034,7 +1078,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('POST CRM') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -1076,11 +1120,11 @@
         </div>
         @endif
 
-        {{-- 11. RTM --}}
+        {{-- 12. RTM --}}
         @if((is_online_enabled() || $isSuperAdmin) && !in_array('rtm', $hiddenModules) && !in_array('ecomdrive', $hiddenModules) && (main_menu_permission('ecomdrive') || main_menu_permission('courier') || main_menu_permission('ad-cost') || main_menu_permission('roi') || main_menu_permission('platform')))
         <div class="has-submenu {{ $isRtmActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isRtmActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -1089,7 +1133,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('RTM') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -1128,11 +1172,13 @@
         </div>
         @endif
 
-        {{-- 12. CONFIGURATION --}}
+        <div class="sidebar-category-label">{{ __('SYSTEM & INTELLIGENCE') }}</div>
+
+        {{-- 13. CONFIGURATION --}}
         @if((!in_array('setting', $hiddenModules) || !in_array('branch', $hiddenModules) || !in_array('user', $hiddenModules) || !in_array('roles_permission', $hiddenModules)) && (main_menu_permission('setting') || main_menu_permission('branch') || main_menu_permission('user') || main_menu_permission('roles-permission') || main_menu_permission('activity-log') || check_permission('status.download.backup') || $isSuperAdmin))
         <div class="has-submenu {{ $isConfigActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isConfigActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -1141,7 +1187,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('Configuration') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -1171,11 +1217,11 @@
         </div>
         @endif
 
-        {{-- 13. REPORT / ANALYTICS --}}
+        {{-- 14. REPORT / ANALYTICS --}}
         @if(!in_array('report', $hiddenModules) && main_menu_permission('report'))
         <div class="has-submenu {{ $isReportActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isReportActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -1185,7 +1231,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('Report') }}</span>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -1240,7 +1286,7 @@
         @if($isSuperAdmin)
         <div class="has-submenu {{ $isSaasActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isSaasActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="cursor-pointer">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -1250,8 +1296,8 @@
                     <span class="sidebar-label truncate">{{ __('SaaS Platform Hub') }}</span>
                 </div>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <span class="sidebar-label bg-amber-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">OWNER</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 text-white/70 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
+                    <span class="sidebar-label bg-[#dfb76c] text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">OWNER</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                     </svg>
                 </div>
@@ -1267,7 +1313,7 @@
                     <div class="flex items-center gap-2 overflow-hidden">
                         <i class="feather icon-upload-cloud text-amber-300"></i> <span class="truncate">{{ __('AI Product Importer') }}</span>
                     </div>
-                    <span class="sidebar-label bg-amber-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">AI</span>
+                    <span class="sidebar-label bg-[#dfb76c] text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">AI</span>
                 </a>
                 <a href="{{ route('saas.plans.index') }}" class="{{ Route::is('saas.plans.*') ? 'active-sub' : '' }}">
                     <i class="feather icon-layers"></i> <span>{{ __('Subscription Plans') }}</span>
@@ -1284,16 +1330,16 @@
         {{-- Top-level Direct Link for SuperAdmin AI Product Importer --}}
         <div class="mb-1">
             <a href="{{ route('saas.product-importer.index') }}"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ Route::is('saas.product-importer.*') ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="{{ Route::is('saas.product-importer.*') ? 'active' : '' }}">
                 <div class="flex items-center gap-3 overflow-hidden">
-                    <span class="sidebar-line-icon text-amber-300">
+                    <span class="sidebar-line-icon text-[#dfb76c]">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
                         </svg>
                     </span>
-                    <span class="sidebar-label truncate text-amber-100 font-bold">{{ __('AI Product Importer') }}</span>
+                    <span class="sidebar-label truncate font-semibold">{{ __('AI Product Importer') }}</span>
                 </div>
-                <span class="sidebar-label bg-amber-400 text-slate-900 text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm flex-shrink-0">EXCEL / PDF</span>
+                <span class="sidebar-label bg-[#dfb76c] text-slate-900 text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm flex-shrink-0">EXCEL / PDF</span>
             </a>
         </div>
         @endif
@@ -1302,7 +1348,7 @@
         @if(auth()->check() && auth()->user()->isAdminOrSuperAdmin())
         <div class="mb-1">
             <a href="{{ route('saas.tenant.subscription') }}"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold transition-all duration-200 cursor-pointer {{ $isSubscriptionActive ? 'bg-white/18 text-white' : 'text-white hover:bg-white/15 border border-transparent hover:border-white/20' }}">
+                class="{{ $isSubscriptionActive ? 'active' : '' }}">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <span class="sidebar-line-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -1311,7 +1357,7 @@
                     </span>
                     <span class="sidebar-label truncate">{{ __('My Subscription') }}</span>
                 </div>
-                <span class="sidebar-label bg-emerald-400 text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm flex-shrink-0">PRO</span>
+                <span class="sidebar-label bg-[#dfb76c] text-slate-900 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-sm flex-shrink-0">PRO</span>
             </a>
         </div>
         @endif
@@ -1319,27 +1365,27 @@
     </nav>
 
     {{-- Sidebar Bottom: User Profile & Direct Sign Out --}}
-    <div class="p-3 border-t border-white/20 bg-black/20 backdrop-blur-md mt-auto flex flex-col gap-2 flex-shrink-0">
-        <div class="flex items-center justify-between p-2 rounded-xl bg-white/15 border border-white/25 hover:bg-white/25 transition-all">
+    <div class="p-3 border-t border-white/[0.07] bg-[#0f1217] mt-auto flex flex-col gap-2 flex-shrink-0">
+        <div class="flex items-center justify-between p-2 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] hover:border-[#dfb76c]/30 transition-all">
             <a href="{{ route('profile') }}" class="flex items-center gap-2.5 overflow-hidden flex-1 cursor-pointer no-underline group" title="{{ __('Manage Profile & Password') }}">
                 <div class="relative flex-shrink-0">
-                    <div class="w-8 h-8 rounded-xl bg-white text-[#EA580C] flex items-center justify-center font-black text-sm shadow-md group-hover:scale-105 transition-transform">
+                    <div class="w-8 h-8 rounded-full bg-[#14181f] text-[#dfb76c] border border-[#dfb76c] flex items-center justify-center font-bold text-xs shadow-sm group-hover:scale-105 transition-transform">
                         {{ strtoupper(substr(Auth::user()?->name ?? 'S', 0, 1)) }}
                     </div>
-                    <span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 bg-emerald-400 rounded-full border border-white"></span>
+                    <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#0f1217]"></span>
                 </div>
                 <div class="sidebar-label overflow-hidden">
-                    <div class="font-bold text-xs text-white truncate group-hover:text-amber-200 transition-colors">{{ Auth::user()?->name ?? __('User') }}</div>
-                    <div class="text-[10px] text-white/80 font-mono truncate">{{ Auth::user()?->email ?? (Auth::user()?->role?->name ?? __('Admin')) }}</div>
+                    <div class="font-semibold text-xs text-slate-200 truncate group-hover:text-[#dfb76c] transition-colors">{{ Auth::user()?->name ?? __('User') }}</div>
+                    <div class="text-[10px] text-slate-400 font-mono truncate">{{ Auth::user()?->email ?? (Auth::user()?->role?->name ?? __('Admin')) }}</div>
                 </div>
             </a>
-            <button onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="sidebar-label w-7 h-7 rounded-lg bg-white/20 hover:bg-white hover:text-[#EA580C] text-white border border-white/30 flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ml-1.5" title="{{ __('Sign Out') }}">
+            <button onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="sidebar-label w-7 h-7 rounded-lg bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/30 text-slate-400 hover:text-rose-400 flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ml-1.5" title="{{ __('Sign Out') }}">
                 <i class="fas fa-arrow-right-from-bracket text-xs"></i>
             </button>
         </div>
-        <div class="sidebar-label flex items-center justify-between px-1 text-[10px] text-white/80 font-mono font-medium">
-            <span>v3.4.2 Enterprise</span>
-            <a class="hover:text-white flex items-center gap-1 underline underline-offset-2 text-white/90" href="tel:01721551970">
+        <div class="sidebar-label flex items-center justify-between px-1 text-[10px] text-slate-500 font-mono font-medium">
+            <span>v3.4.2 Boutique ERP</span>
+            <a class="hover:text-[#dfb76c] flex items-center gap-1 text-slate-400 transition-colors" href="tel:01721551970">
                 <i class="fas fa-headset text-[10px]"></i> Support
             </a>
         </div>
