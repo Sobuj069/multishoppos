@@ -372,17 +372,17 @@
     }
     @media (max-width: 575.98px) {
         .bkash-services-card {
-            padding: 12px 8px !important;
-            border-radius: 12px !important;
-            margin-bottom: 0.75rem !important;
+            padding: 14px 10px !important;
+            border-radius: 14px !important;
+            margin-bottom: 0.85rem !important;
         }
         .bkash-services-grid {
             grid-template-columns: repeat(4, 1fr) !important;
-            gap: 8px 3px !important;
+            gap: 10px 4px !important;
         }
         .bkash-icon-circle {
-            width: 44px !important;
-            height: 44px !important;
+            width: 45px !important;
+            height: 45px !important;
             border-radius: 13px !important;
             margin-bottom: 4px !important;
         }
@@ -391,8 +391,8 @@
             height: 20px !important;
         }
         .bkash-service-label {
-            font-size: 0.64rem !important;
-            max-width: 72px !important;
+            font-size: 0.66rem !important;
+            max-width: 74px !important;
         }
     }
 
@@ -796,16 +796,25 @@
        ========================================================================== */
     @media (max-width: 767.98px) {
         .cc-dashboard-wrapper {
-            padding-bottom: 0.5rem !important;
+            padding: 0 8px 1.5rem 8px !important;
+        }
+        .cc-dashboard-wrapper .row {
+            margin-left: -4px !important;
+            margin-right: -4px !important;
+        }
+        .cc-dashboard-wrapper .row > [class*="col"] {
+            padding-left: 4px !important;
+            padding-right: 4px !important;
         }
         .cc-command-strip {
             display: flex !important;
             flex-direction: column !important;
             align-items: stretch !important;
-            padding: 8px 8px !important;
+            padding: 8px 10px !important;
             gap: 8px !important;
             margin-bottom: 0.75rem !important;
             overflow: hidden !important;
+            border-radius: 14px !important;
         }
         .cc-nav-tabs {
             display: flex !important;
@@ -828,10 +837,11 @@
             list-style: none !important;
         }
         .cc-nav-tab-btn {
-            padding: 5px 11px !important;
-            font-size: 0.74rem !important;
+            padding: 6px 12px !important;
+            font-size: 0.75rem !important;
             flex-shrink: 0 !important;
             white-space: nowrap !important;
+            border-radius: 9px !important;
         }
         .cc-strip-controls {
             display: flex !important;
@@ -840,15 +850,10 @@
             width: 100% !important;
             gap: 6px !important;
         }
-        .dhaka-time-badge {
-            padding: 4px 8px !important;
-            font-size: 0.68rem !important;
-            flex: 1 !important;
-            justify-content: center !important;
-        }
         .cc-filter-dropdown-box {
             flex: 1 !important;
             min-width: 0 !important;
+            border-radius: 9px !important;
         }
         .cc-filter-select {
             width: 100% !important;
@@ -858,9 +863,11 @@
             flex-shrink: 0 !important;
             width: 32px !important;
             height: 32px !important;
+            border-radius: 9px !important;
         }
         .exec-pulse-card {
-            padding: 0.75rem 0.85rem !important;
+            padding: 0.85rem 0.95rem !important;
+            border-radius: 14px !important;
         }
         .exec-title {
             font-size: 1.05rem !important;
@@ -868,11 +875,12 @@
 
         /* 4-Tier Top KPI Cards (Revenue, Profit, Invoices) */
         .cc-kpi-card {
-            padding: 0.65rem 0.75rem !important;
-            border-radius: 10px !important;
+            padding: 0.75rem 0.85rem !important;
+            border-radius: 14px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
         }
         .kpi-card-header {
-            margin-bottom: 0.2rem !important;
+            margin-bottom: 0.25rem !important;
         }
         .kpi-card-title {
             font-size: 0.72rem !important;
@@ -880,100 +888,113 @@
         .kpi-mini-period-select {
             font-size: 0.65rem !important;
             padding: 1px 4px !important;
+            border-radius: 6px !important;
         }
         .kpi-metric-val {
-            font-size: 1.1rem !important;
+            font-size: 1.15rem !important;
             margin: 0.2rem 0 0.35rem 0 !important;
         }
         .kpi-growth-row {
-            font-size: 0.65rem !important;
+            font-size: 0.66rem !important;
             flex-wrap: wrap !important;
             gap: 4px !important;
         }
         .kpi-growth-pill {
-            font-size: 0.62rem !important;
-            padding: 1px 5px !important;
+            font-size: 0.64rem !important;
+            padding: 1px 6px !important;
+            border-radius: 6px !important;
         }
 
         /* Dual Tier Hero Cards (Total Gross Sales, Total Purchase, Total Expense, Stock Valuation) */
         .kpi-hero-card {
-            border-radius: 10px !important;
-            margin-bottom: 0.5rem !important;
+            border-radius: 14px !important;
+            margin-bottom: 0.6rem !important;
+            overflow: hidden !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
         }
         .kpi-hero-top {
-            padding: 0.55rem 0.65rem !important;
+            padding: 0.65rem 0.75rem !important;
         }
         .kpi-hero-top-label {
-            font-size: 0.64rem !important;
+            font-size: 0.66rem !important;
+            white-space: nowrap;
         }
         .kpi-hero-top-val {
-            font-size: 1.05rem !important;
-            margin-top: 0.1rem !important;
+            font-size: 1.1rem !important;
+            margin-top: 0.15rem !important;
         }
         .kpi-hero-bottom {
-            padding: 0.45rem 0.65rem !important;
+            padding: 0.55rem 0.75rem !important;
         }
         .kpi-hero-bottom-label {
-            font-size: 0.62rem !important;
+            font-size: 0.64rem !important;
         }
         .kpi-hero-bottom-val {
-            font-size: 0.92rem !important;
+            font-size: 0.95rem !important;
         }
         .kpi-hero-link-btn {
-            width: 24px !important;
-            height: 24px !important;
-            font-size: 0.65rem !important;
-            border-radius: 6px !important;
+            width: 26px !important;
+            height: 26px !important;
+            font-size: 0.68rem !important;
+            border-radius: 7px !important;
         }
 
         /* Operations Summary Cards (Total Sale, Customer Due, Purchase, Supplier Due, Stock, Sales Return) */
         .modern-op-card {
-            padding: 0.5rem 0.55rem !important;
-            border-radius: 9px !important;
+            padding: 0.6rem 0.65rem !important;
+            border-radius: 12px !important;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03) !important;
         }
         .summary-op-icon {
-            width: 28px !important;
-            height: 28px !important;
-            border-radius: 7px !important;
-            font-size: 0.75rem !important;
-            margin-right: 6px !important;
+            width: 32px !important;
+            height: 32px !important;
+            border-radius: 8px !important;
+            font-size: 0.8rem !important;
+            margin-right: 8px !important;
         }
         .modern-op-card .text-truncate > div:nth-child(1) {
-            font-size: 0.64rem !important;
+            font-size: 0.66rem !important;
         }
         .modern-op-card .text-truncate > div:nth-child(2) {
-            font-size: 0.88rem !important;
+            font-size: 0.92rem !important;
         }
         .modern-op-card .text-truncate > div:nth-child(3) {
-            font-size: 0.6rem !important;
+            font-size: 0.62rem !important;
         }
         .modern-op-card .fa-chevron-right {
-            font-size: 0.65rem !important;
+            font-size: 0.68rem !important;
         }
 
         /* Quick Launchers */
         .dash-quick-tile {
-            padding: 0.65rem 0.35rem !important;
-            font-size: 0.7rem !important;
+            padding: 0.75rem 0.45rem !important;
+            font-size: 0.72rem !important;
+            border-radius: 12px !important;
         }
         .dash-quick-tile i {
-            font-size: 1.3rem !important;
-            margin-bottom: 0.3rem !important;
+            font-size: 1.35rem !important;
+            margin-bottom: 0.35rem !important;
         }
 
-        /* Modern general cards */
-        .modern-card {
-            margin-bottom: 0.75rem !important;
-            border-radius: 10px !important;
+        /* Modern general cards & Bento */
+        .modern-card, .cc-bento-card {
+            margin-bottom: 0.85rem !important;
+            border-radius: 14px !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
         }
-        .modern-card-header {
-            padding: 0.65rem 0.75rem !important;
+        .modern-card-header, .cc-bento-header {
+            padding: 0.75rem 0.85rem !important;
         }
         .modern-card-body {
-            padding: 0.75rem !important;
+            padding: 0.85rem !important;
         }
         .dash-list-item {
-            padding: 0.45rem 0.55rem !important;
+            padding: 0.55rem 0.65rem !important;
+            border-radius: 10px !important;
+        }
+        .launcher-analytics-drawer {
+            border-radius: 14px !important;
+            padding: 12px 14px !important;
         }
     }
 </style>
