@@ -1004,13 +1004,6 @@
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-sack-dollar mr-1" style="color: #872c00;"></i> {{ __('Total Sale') }}</span>
-                        <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="1D" selected>1D</option>
-                            <option value="2D">2D</option>
-                            <option value="7D">7D</option>
-                            <option value="30D">30D</option>
-                            <option value="365D">365D</option>
-                        </select>
                     </div>
                     <div class="kpi-metric-val text-success" id="kpiSale">৳ {{ number_format($data['sale'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
@@ -1027,13 +1020,6 @@
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-cart-shopping mr-1" style="color: #475569;"></i> {{ __('Total Purchase') }}</span>
-                        <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="1D" selected>1D</option>
-                            <option value="2D">2D</option>
-                            <option value="7D">7D</option>
-                            <option value="30D">30D</option>
-                            <option value="365D">365D</option>
-                        </select>
                     </div>
                     <div class="kpi-metric-val" id="kpiPurchase">৳ {{ number_format($data['purchase'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
@@ -1050,13 +1036,6 @@
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-file-invoice-dollar mr-1" style="color: #ef4444;"></i> {{ __('Total Expense') }}</span>
-                        <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="1D" selected>1D</option>
-                            <option value="2D">2D</option>
-                            <option value="7D">7D</option>
-                            <option value="30D">30D</option>
-                            <option value="365D">365D</option>
-                        </select>
                     </div>
                     <div class="kpi-metric-val text-danger" id="kpiExpense">৳ {{ number_format($data['expense'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
@@ -1073,13 +1052,6 @@
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-chart-line mr-1" style="color: #10b981;"></i> {{ __('Net Profit') }}</span>
-                        <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="1D" selected>1D</option>
-                            <option value="2D">2D</option>
-                            <option value="7D">7D</option>
-                            <option value="30D">30D</option>
-                            <option value="365D">365D</option>
-                        </select>
                     </div>
                     <div class="kpi-metric-val text-success" id="kpiProfit">৳ {{ number_format($data['profit'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
