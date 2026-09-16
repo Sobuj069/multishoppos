@@ -772,18 +772,13 @@
                 </div>
             </div>
 
-            {{-- Theme Toggle Circle Button --}}
-            <button id="theme-toggle" class="topbar-circle-btn" title="{{ __('Switch Theme') }}">
-                <i class="fas fa-moon"></i>
-            </button>
-
             {{-- User Profile Avatar Dropdown --}}
             <div class="dropdown">
                 <div class="topbar-avatar-circle" id="userDropdown" data-toggle="dropdown" data-display="static" role="button" title="{{ Auth::user()?->name }}">
                     {{ strtoupper(substr(Auth::user()?->name ?? 'A', 0, 1)) }}
                 </div>
 
-                <div class="dropdown-menu dropdown-menu-right topbar-dropdown-menu p-0" style="min-width: 230px; right: 0; left: auto !important;">
+                <div class="dropdown-menu dropdown-menu-right topbar-dropdown-menu p-0" style="min-width: 240px; right: 0; left: auto !important;">
                     <div class="p-3 border-bottom d-flex align-items-center" style="background: #f8fafc;">
                         <div class="topbar-avatar-circle mr-2.5" style="width: 38px; height: 38px; font-size: 0.95rem;">
                             {{ strtoupper(substr(Auth::user()?->name ?? 'A', 0, 1)) }}
@@ -797,13 +792,26 @@
 
                     <div class="p-2">
                         @if (env('APP_MODE') != 'demo')
-                        <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-dark font-weight-bold" style="font-size: 0.82rem; gap: 8px;">
+                        <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; gap: 8px;">
                             <i class="far fa-user" style="color: #872c00; width: 16px;"></i> {{ __('My Profile') }}
                         </a>
-                        <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-dark font-weight-bold" style="font-size: 0.82rem; gap: 8px;">
+                        <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; gap: 8px;">
                             <i class="fas fa-key" style="color: #ea580c; width: 16px;"></i> {{ __('Change Password') }}
                         </a>
                         @endif
+
+                        {{-- Dark / Light Theme Mode Toggle in Dropdown --}}
+                        <div class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" onclick="toggleTheme(event)" id="dropdown-theme-toggle" style="font-size: 0.82rem; cursor: pointer; user-select: none;">
+                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                <i class="fas fa-moon" id="theme-dropdown-icon" style="color: #872c00; width: 16px;"></i>
+                                <span id="theme-dropdown-text">{{ __('Dark Mode') }}</span>
+                            </div>
+                            <div class="custom-control custom-switch m-0" style="pointer-events: none;">
+                                <input type="checkbox" class="custom-control-input" id="themeSwitchCheckbox">
+                                <label class="custom-control-label" for="themeSwitchCheckbox"></label>
+                            </div>
+                        </div>
+
                         <div class="dropdown-divider my-1"></div>
                         <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topbarLogoutForm').submit();" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-danger font-weight-bold" style="font-size: 0.82rem; gap: 8px; background: #fef2f2;">
                             <i class="fas fa-arrow-right-from-bracket text-danger" style="width: 16px;"></i> {{ __('Sign Out') }}
@@ -865,31 +873,60 @@
 @push('js')
 <script>
     // Theme Toggle Logic
-    function toggleTheme() {
-        const body = document.body;
-        const html = document.documentElement;
-        const icon = document.getElementById('theme-toggle')?.querySelector('i');
-        
-        if(body.classList.contains('dark-theme')) {
-            body.classList.remove('dark-theme');
-            html.classList.remove('dark-theme');
-            if(icon) { icon.classList.remove('fa-sun'); icon.classList.add('fa-moon'); }
-            localStorage.setItem('theme', 'light');
-        } else {
-            body.classList.add('dark-theme');
-            html.classList.add('dark-theme');
-            if(icon) { icon.classList.remove('fa-moon'); icon.classList.add('fa-sun'); }
-            localStorage.setItem('theme', 'dark');
+    function updateThemeUI(isDark) {
+        const dropdownIcon = document.getElementById('theme-dropdown-icon');
+        const dropdownText = document.getElementById('theme-dropdown-text');
+        const switchCheckbox = document.getElementById('themeSwitchCheckbox');
+
+        if (dropdownIcon) {
+            if (isDark) {
+                dropdownIcon.classList.remove('fa-moon');
+                dropdownIcon.classList.add('fa-sun');
+                dropdownIcon.style.color = '#ff8c3a';
+            } else {
+                dropdownIcon.classList.remove('fa-sun');
+                dropdownIcon.classList.add('fa-moon');
+                dropdownIcon.style.color = '#872c00';
+            }
+        }
+
+        if (dropdownText) {
+            dropdownText.innerText = isDark ? '{{ __('Light Mode') }}' : '{{ __('Dark Mode') }}';
+        }
+
+        if (switchCheckbox) {
+            switchCheckbox.checked = isDark;
         }
     }
 
-    document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
+    function toggleTheme(e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        const body = document.body;
+        const html = document.documentElement;
+        const isDark = body.classList.contains('dark-theme');
+        
+        if (isDark) {
+            body.classList.remove('dark-theme');
+            html.classList.remove('dark-theme');
+            localStorage.setItem('theme', 'light');
+            updateThemeUI(false);
+        } else {
+            body.classList.add('dark-theme');
+            html.classList.add('dark-theme');
+            localStorage.setItem('theme', 'dark');
+            updateThemeUI(true);
+        }
+    }
 
     if (localStorage.getItem('theme') === 'dark') {
         document.body.classList.add('dark-theme');
         document.documentElement.classList.add('dark-theme');
-        const themeBtnI = document.getElementById('theme-toggle')?.querySelector('i');
-        if(themeBtnI) { themeBtnI.classList.remove('fa-moon'); themeBtnI.classList.add('fa-sun'); }
+        updateThemeUI(true);
+    } else {
+        updateThemeUI(false);
     }
 
     // AI Chat Drawer Toggle & AJAX Handling
