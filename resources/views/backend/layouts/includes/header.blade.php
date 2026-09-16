@@ -208,33 +208,51 @@
     .topbar-ai-btn {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
+        justify-content: center;
+        gap: 6px;
         height: 36px;
         padding: 0 14px;
         border-radius: 9px;
         font-size: 0.8rem;
         font-weight: 800;
         text-decoration: none !important;
-        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
+        background: #872c00;
         color: #ffffff !important;
         border: none;
         cursor: pointer;
-        box-shadow: 0 2px 10px rgba(135, 44, 0, 0.28);
+        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.28);
         transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
         white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .dark-theme .topbar-ai-btn {
+        background: #ff6b00;
+        box-shadow: 0 2px 10px rgba(255, 107, 0, 0.35);
     }
     .topbar-ai-btn:hover {
         transform: translateY(-2px);
-        box-shadow: 0 4px 16px rgba(255, 107, 0, 0.45);
+        box-shadow: 0 4px 14px rgba(135, 44, 0, 0.4);
         color: #ffffff !important;
     }
+    .dark-theme .topbar-ai-btn:hover {
+        box-shadow: 0 4px 16px rgba(255, 107, 0, 0.5);
+    }
     .topbar-ai-btn i {
-        font-size: 0.9rem;
+        font-size: 0.88rem;
         animation: aiSparkle 2.5s infinite ease-in-out;
     }
     @keyframes aiSparkle {
         0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
         50% { transform: scale(1.25) rotate(15deg); opacity: 0.85; }
+    }
+    @media (max-width: 575.98px) {
+        .topbar-ai-btn {
+            height: 34px;
+            padding: 0 9px;
+            font-size: 0.75rem;
+            gap: 5px;
+            border-radius: 8px;
+        }
     }
 
     /* Right Action Circle Buttons */
@@ -652,8 +670,9 @@
             
             {{-- Ask SM Cloud AI Trigger Button --}}
             <button class="topbar-ai-btn" onclick="toggleAIChat()" title="{{ __('Ask AI Assistant for analytics & advice') }}">
-                <i class="fas fa-sparkles"></i>
+                <i class="fas fa-wand-magic-sparkles"></i>
                 <span class="d-none d-sm-inline">{{ __('Ask SM Cloud') }}</span>
+                <span class="d-inline d-sm-none font-weight-bold">{{ __('AI') }}</span>
             </button>
 
             {{-- Notifications Dropdown --}}
@@ -755,7 +774,7 @@
 <div id="aiChatDrawer" class="ai-chat-drawer">
     <div class="ai-chat-header">
         <div class="d-flex align-items-center" style="gap: 8px;">
-            <i class="fas fa-sparkles" style="font-size: 1.1rem;"></i>
+            <i class="fas fa-wand-magic-sparkles" style="font-size: 1.1rem;"></i>
             <div>
                 <div class="font-weight-bold" style="font-size: 0.9rem; line-height: 1.1;">Ask SM Cloud AI</div>
                 <div style="font-size: 0.68rem; opacity: 0.85;">Intelligent Business Assistant</div>

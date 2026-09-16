@@ -168,16 +168,28 @@
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
     }
     .cc-nav-tabs {
-        display: flex;
+        display: flex !important;
+        flex-wrap: nowrap !important;
         align-items: center;
-        gap: 4px;
-        overflow-x: auto;
-        padding-bottom: 2px;
+        gap: 6px;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x !important;
+        padding: 0 0 2px 0;
         margin: 0;
-        list-style: none;
+        list-style: none !important;
+        max-width: 100%;
+        scrollbar-width: thin;
+        scrollbar-color: var(--cc-border) transparent;
     }
-    .cc-nav-tabs::-webkit-scrollbar { height: 3px; }
+    .cc-nav-tabs::-webkit-scrollbar { height: 4px; }
     .cc-nav-tabs::-webkit-scrollbar-thumb { background: var(--cc-border); border-radius: 4px; }
+    .cc-nav-tabs li {
+        flex-shrink: 0 !important;
+        list-style: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
     .cc-nav-tab-btn {
         font-size: 0.78rem;
         font-weight: 700;
@@ -187,11 +199,13 @@
         padding: 6px 13px;
         border-radius: 8px;
         cursor: pointer;
-        white-space: nowrap;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
         transition: all 0.2s ease;
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        user-select: none;
     }
     .cc-nav-tab-btn:hover { color: var(--cc-text-dark); background: rgba(135, 44, 0, 0.06); }
     .dark-theme .cc-nav-tab-btn:hover { background: rgba(255, 107, 0, 0.12); color: #ffffff; }
@@ -646,17 +660,65 @@
             padding-bottom: 0.5rem !important;
         }
         .cc-command-strip {
-            padding: 6px 8px !important;
-            gap: 6px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            padding: 8px 8px !important;
+            gap: 8px !important;
             margin-bottom: 0.75rem !important;
+            overflow: hidden !important;
+        }
+        .cc-nav-tabs {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            touch-action: pan-x !important;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 2px 2px 5px 2px !important;
+            margin: 0 !important;
+        }
+        .cc-nav-tabs::-webkit-scrollbar {
+            display: none !important;
+        }
+        .cc-nav-tabs li {
+            flex-shrink: 0 !important;
+            list-style: none !important;
         }
         .cc-nav-tab-btn {
-            padding: 4px 8px !important;
-            font-size: 0.72rem !important;
+            padding: 5px 11px !important;
+            font-size: 0.74rem !important;
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+        }
+        .cc-strip-controls {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            gap: 6px !important;
         }
         .dhaka-time-badge {
-            padding: 3px 8px !important;
-            font-size: 0.7rem !important;
+            padding: 4px 8px !important;
+            font-size: 0.68rem !important;
+            flex: 1 !important;
+            justify-content: center !important;
+        }
+        .cc-filter-dropdown-box {
+            flex: 1 !important;
+            min-width: 0 !important;
+        }
+        .cc-filter-select {
+            width: 100% !important;
+            font-size: 0.74rem !important;
+        }
+        .btn-dash-refresh {
+            flex-shrink: 0 !important;
+            width: 32px !important;
+            height: 32px !important;
         }
         .exec-pulse-card {
             padding: 0.75rem 0.85rem !important;
@@ -2111,7 +2173,12 @@
     // ==========================================================================
     function switchMainTab(tabKey, btn) {
         document.querySelectorAll('.cc-nav-tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        if (btn) {
+            btn.classList.add('active');
+            if (btn.scrollIntoView) {
+                btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
 
         document.querySelectorAll('.tab-content-panel').forEach(p => p.classList.remove('active'));
         const targetPanel = document.getElementById('tab-panel-' + tabKey);
@@ -2559,6 +2626,28 @@
     document.addEventListener('DOMContentLoaded', function() {
         initCharts();
         renderLauncherChart('pos');
+
+        // Mouse Drag to Scroll for Tab Bar
+        const tabsSlider = document.getElementById('commandTabs');
+        if (tabsSlider) {
+            let isDown = false;
+            let startX, scrollLeft;
+            tabsSlider.addEventListener('mousedown', (e) => {
+                isDown = true;
+                tabsSlider.style.cursor = 'grabbing';
+                startX = e.pageX - tabsSlider.offsetLeft;
+                scrollLeft = tabsSlider.scrollLeft;
+            });
+            tabsSlider.addEventListener('mouseleave', () => { isDown = false; tabsSlider.style.cursor = 'default'; });
+            tabsSlider.addEventListener('mouseup', () => { isDown = false; tabsSlider.style.cursor = 'default'; });
+            tabsSlider.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - tabsSlider.offsetLeft;
+                const walk = (x - startX) * 1.5;
+                tabsSlider.scrollLeft = scrollLeft - walk;
+            });
+        }
     });
 
     // ==========================================================================
