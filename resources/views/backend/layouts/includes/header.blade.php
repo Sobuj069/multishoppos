@@ -245,12 +245,56 @@
         0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
         50% { transform: scale(1.25) rotate(15deg); opacity: 0.85; }
     }
-    @media (max-width: 575.98px) {
+        @media (max-width: 575.98px) {
         .topbar-ai-btn {
             height: 34px;
             padding: 0 9px;
             font-size: 0.75rem;
             gap: 5px;
+            border-radius: 8px;
+        }
+    }
+
+    /* Quick Calculator Button */
+    .topbar-calc-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        color: #872c00;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+        flex-shrink: 0;
+    }
+    .dark-theme .topbar-calc-btn {
+        border-color: #3a281d;
+        background: #231913;
+        color: #ff8c3a;
+    }
+    .topbar-calc-btn:hover {
+        background: #fff7ed;
+        border-color: #fed7aa;
+        color: #872c00;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(135, 44, 0, 0.15);
+    }
+    .dark-theme .topbar-calc-btn:hover {
+        background: #872c00;
+        border-color: #ff6b00;
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(135, 44, 0, 0.4);
+    }
+    @media (max-width: 575.98px) {
+        .topbar-calc-btn {
+            width: 34px;
+            height: 34px;
+            font-size: 0.88rem;
             border-radius: 8px;
         }
     }
@@ -665,9 +709,14 @@
             </div>
         @endif
 
-        {{-- Right Section: Ask SM Cloud AI, Message, Bell, Theme, Profile --}}
+        {{-- Right Section: Calculator, Ask SM Cloud AI, Message, Bell, Theme, Profile --}}
         <div class="d-flex align-items-center" style="gap: 8px;">
             
+            {{-- Quick Calculator Trigger Button --}}
+            <button type="button" class="topbar-calc-btn" id="calculator-toggle" onclick="toggleCalculator()" title="{{ __('Quick Calculator') }}">
+                <i class="fas fa-calculator"></i>
+            </button>
+
             {{-- Ask SM Cloud AI Trigger Button --}}
             <button class="topbar-ai-btn" onclick="toggleAIChat()" title="{{ __('Ask AI Assistant for analytics & advice') }}">
                 <i class="fas fa-wand-magic-sparkles"></i>

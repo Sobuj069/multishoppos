@@ -204,6 +204,7 @@
     <!-- Bootstrap Toggle js -->
     <script src="{{ asset('backend') }}/js/bootstrap-toggle.min.js"></script>
     @include('vendor.lara-izitoast.toast')
+    @include('backend.layouts.includes.calculator')
     @stack('js')
 
 </body>
