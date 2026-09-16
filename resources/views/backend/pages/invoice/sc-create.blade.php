@@ -482,11 +482,11 @@
             display: inline-block;
             font-size: 0.8rem;
             font-weight: 800;
-            color: #7c3aed;
-            background: #f5f3ff;
+            color: #ea580c;
+            background: #fff7ed;
             padding: 2px 8px;
             border-radius: 6px;
-            border: 1px solid #ddd6fe;
+            border: 1px solid #ffedd5;
         }
         .dark-theme .product-price-badge {
             color: #ff6b00;
@@ -639,15 +639,15 @@
         }
 
         .btn-tool-holdlist {
-            background: #f5f3ff !important;
-            color: #7c3aed !important;
-            border: 1.5px solid #ddd6fe !important;
-            box-shadow: 0 1px 3px rgba(124, 58, 237, 0.1) !important;
+            background: #fff7ed !important;
+            color: #c2410c !important;
+            border: 1.5px solid #fed7aa !important;
+            box-shadow: 0 1px 3px rgba(234, 88, 12, 0.1) !important;
         }
         .btn-tool-holdlist:hover {
-            background: #ede9fe !important;
-            border-color: #8b5cf6 !important;
-            box-shadow: 0 3px 8px rgba(124, 58, 237, 0.2) !important;
+            background: #ffedd5 !important;
+            border-color: #f97316 !important;
+            box-shadow: 0 3px 8px rgba(234, 88, 12, 0.2) !important;
         }
 
         .btn-tool-sync {
@@ -697,9 +697,9 @@
         }
 
         .pos-summary-banner-item.item-qty {
-            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+            background: linear-gradient(135deg, #475569 0%, #334155 100%) !important;
             border: none !important;
-            box-shadow: 0 2px 6px rgba(99, 102, 241, 0.25) !important;
+            box-shadow: 0 2px 6px rgba(51, 65, 85, 0.25) !important;
         }
         .pos-summary-banner-item.item-qty .banner-label { color: rgba(255, 255, 255, 0.85) !important; }
         .pos-summary-banner-item.item-qty .banner-value { color: #ffffff !important; }
@@ -721,9 +721,9 @@
         .pos-summary-banner-item.item-disc .banner-value { color: #ffffff !important; }
 
         .pos-summary-banner-item.item-net {
-            background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%) !important;
+            background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%) !important;
             border: none !important;
-            box-shadow: 0 3px 10px rgba(124, 58, 237, 0.35) !important;
+            box-shadow: 0 3px 10px rgba(255, 107, 0, 0.35) !important;
         }
         .pos-summary-banner-item.item-net .banner-label { color: rgba(255, 255, 255, 0.9) !important; }
         .pos-summary-banner-item.item-net .banner-value { color: #ffffff !important; }
@@ -831,13 +831,13 @@
         }
 
         .pos-clean-input:focus {
-            border-color: #7c3aed !important;
-            box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.15) !important;
+            border-color: #ff6b00 !important;
+            box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.15) !important;
         }
 
         .pos-grand-total-hero {
-            background: #f5f3ff !important;
-            border: 1.5px solid #ddd6fe !important;
+            background: #fff7ed !important;
+            border: 1.5px solid #fed7aa !important;
             border-radius: 6px !important;
             padding: 2px 4px !important;
             text-align: center !important;
@@ -848,14 +848,14 @@
         }
 
         .dark-theme .pos-grand-total-hero {
-            background: rgba(124, 58, 237, 0.15) !important;
-            border-color: rgba(124, 58, 237, 0.35) !important;
+            background: rgba(255, 107, 0, 0.15) !important;
+            border-color: rgba(255, 107, 0, 0.35) !important;
         }
 
         .pos-hero-amount {
             font-size: 13px !important;
             font-weight: 900 !important;
-            color: #7c3aed !important;
+            color: #c2410c !important;
             line-height: 1 !important;
         }
 
@@ -2916,9 +2916,9 @@
             height: 36px !important;
         }
 
-        /* Add Customer Plus Button */
         .extra_btn {
-            background-color: #2563eb !important;
+            background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%) !important;
+            background-color: #ff6b00 !important;
             border: none !important;
             color: #ffffff !important;
             border-radius: 6px !important;
@@ -2928,10 +2928,13 @@
             align-items: center !important;
             justify-content: center !important;
             transition: all 0.2s ease !important;
+            box-shadow: 0 2px 6px rgba(255, 107, 0, 0.3) !important;
         }
 
         .extra_btn:hover {
-            background-color: #1d4ed8 !important;
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
+            background-color: #ea580c !important;
+            transform: translateY(-1px);
         }
 
         /* Barcode Scanner Input Group */
@@ -3269,9 +3272,9 @@
         }
 
         .productcss:hover {
-            border-color: #7c3aed !important;
+            border-color: #ff6b00 !important;
             transform: translateY(-2px) !important;
-            box-shadow: 0 6px 16px rgba(124, 58, 237, 0.15) !important;
+            box-shadow: 0 6px 16px rgba(255, 107, 0, 0.15) !important;
         }
 
         .productcss .product-head {
@@ -4999,7 +5002,7 @@
                                                 <div class="pos-billing-grid">
                                                     <!-- DISCOUNT -->
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-percent text-indigo-500"></i> {{ __('Discount') }}</label>
+                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-percent" style="color: #ea580c;"></i> {{ __('Discount') }}</label>
                                                         <input type="text" class="form-control pos-clean-input discount_amount"
                                                             name="discount_amount" placeholder="0%" autocomplete="off">
                                                         <input type="hidden" class="form-control discount"
@@ -5007,13 +5010,13 @@
                                                     </div>
                                                     <!-- DELIVERY -->
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-truck text-indigo-500"></i> {{ __('Delivery') }}</label>
+                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-truck" style="color: #ea580c;"></i> {{ __('Delivery') }}</label>
                                                         <input type="text" class="form-control pos-clean-input delivery_charge"
                                                             name="delivery_charge" placeholder="0" value="0" autocomplete="off">
                                                     </div>
                                                     <!-- BANK ACCOUNT -->
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-university text-indigo-500"></i> {{ __('Account') }}</label>
+                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-university" style="color: #ea580c;"></i> {{ __('Account') }}</label>
                                                         <div id="inline-pos-section">
                                                             <select class="form-control select2" name="bank_id" required>
                                                                 @foreach ($bank_accounts as $bank_account)
@@ -5042,7 +5045,7 @@
                                                     <!-- VAT / POINTS / NOTE -->
                                                     @if (is_vat_enabled())
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-receipt text-indigo-500"></i> {{ __('VAT') }}</label>
+                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-receipt" style="color: #ea580c;"></i> {{ __('VAT') }}</label>
                                                         <input type="text" class="form-control pos-clean-input vat"
                                                             name="vat" placeholder="0%" value="0" autocomplete="off">
                                                         <input type="hidden" class="form-control vat_amount"
@@ -5063,18 +5066,16 @@
                                                         </div>
                                                     </div>
                                                     @else
-                                                    <input type="hidden" class="form-control vat" name="vat" value="0">
-                                                    <input type="hidden" class="form-control vat_amount" name="vat_amount" value="0">
                                                     <input type="hidden" class="pay_point" name="pay_point" value="0">
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-500 font-bold"><i class="fa fa-tag text-indigo-500"></i> {{ __('Type') }}</label>
+                                                        <label class="pos-field-label text-slate-500 font-bold"><i class="fa fa-tag" style="color: #ea580c;"></i> {{ __('Type') }}</label>
                                                         <input type="text" class="form-control pos-clean-input text-muted" readonly value="Standard Sale" style="background: #f8fafc; font-size: 11px;">
                                                     </div>
                                                     @endif
 
                                                     <!-- GRAND TOTAL -->
                                                     <div class="pos-field-box pos-grand-total-hero">
-                                                        <label class="pos-field-label text-indigo-600 font-extrabold uppercase mb-0">{{ __('Grand Total') }}</label>
+                                                        <label class="pos-field-label font-extrabold uppercase mb-0" style="color: #c2410c;">{{ __('Grand Total') }}</label>
                                                         <div class="pos-hero-amount">
                                                             <span class="payable_amount">0.00</span> <small style="font-size: 10px;">Tk</small>
                                                         </div>
@@ -5256,7 +5257,7 @@
                                         <div class="input-group flex-grow-1">
                                             <div class="input-group-prepend">
                                                 <span class="input-group-text bg-white border-right-0 text-muted" style="border-radius: 10px 0 0 10px;">
-                                                    <i class="fa fa-search text-indigo-500"></i>
+                                                    <i class="fa fa-search" style="color: #ea580c;"></i>
                                                 </span>
                                             </div>
                                             <input type="text" class="form-control border-left-0 pl-0 live-product-search-input" placeholder="{{ __('Search products by name / code...') }}" style="border-radius: 0 10px 10px 0; height: 38px; font-size: 13px;">
@@ -5564,7 +5565,7 @@
                                                 <div class="pos-billing-grid">
                                                     <!-- DISCOUNT -->
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-percent text-indigo-500"></i> {{ __('Discount') }}</label>
+                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-percent" style="color: #ea580c;"></i> {{ __('Discount') }}</label>
                                                         <input type="text" class="form-control pos-clean-input discount_amount"
                                                             name="discount_amount" placeholder="0%" autocomplete="off">
                                                         <input type="hidden" class="form-control discount"
@@ -5572,13 +5573,13 @@
                                                     </div>
                                                     <!-- DELIVERY -->
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-truck text-indigo-500"></i> {{ __('Delivery') }}</label>
+                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-truck" style="color: #ea580c;"></i> {{ __('Delivery') }}</label>
                                                         <input type="text" class="form-control pos-clean-input delivery_charge"
                                                             name="delivery_charge" placeholder="0" value="0" autocomplete="off">
                                                     </div>
                                                     <!-- BANK ACCOUNT -->
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-university text-indigo-500"></i> {{ __('Account') }}</label>
+                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-university" style="color: #ea580c;"></i> {{ __('Account') }}</label>
                                                         <div id="inline-pos-section">
                                                             <select class="form-control select2" name="bank_id" required>
                                                                 @foreach ($bank_accounts as $bank_account)
@@ -5607,7 +5608,7 @@
                                                     <!-- VAT / POINTS / NOTE -->
                                                     @if (is_vat_enabled())
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-receipt text-indigo-500"></i> {{ __('VAT') }}</label>
+                                                        <label class="pos-field-label text-slate-600 font-bold"><i class="fa fa-receipt" style="color: #ea580c;"></i> {{ __('VAT') }}</label>
                                                         <input type="text" class="form-control pos-clean-input vat"
                                                             name="vat" placeholder="0%" value="0" autocomplete="off">
                                                         <input type="hidden" class="form-control vat_amount"
@@ -5630,14 +5631,14 @@
                                                     @else
                                                     <input type="hidden" class="pay_point" name="pay_point" value="0">
                                                     <div class="pos-field-box">
-                                                        <label class="pos-field-label text-slate-500 font-bold"><i class="fa fa-tag text-indigo-500"></i> {{ __('Type') }}</label>
+                                                        <label class="pos-field-label text-slate-500 font-bold"><i class="fa fa-tag" style="color: #ea580c;"></i> {{ __('Type') }}</label>
                                                         <input type="text" class="form-control pos-clean-input text-muted" readonly value="Standard Sale" style="background: #f8fafc; font-size: 11px;">
                                                     </div>
                                                     @endif
 
                                                     <!-- GRAND TOTAL -->
                                                     <div class="pos-field-box pos-grand-total-hero">
-                                                        <label class="pos-field-label text-indigo-600 font-extrabold uppercase mb-0">{{ __('Grand Total') }}</label>
+                                                        <label class="pos-field-label font-extrabold uppercase mb-0" style="color: #c2410c;">{{ __('Grand Total') }}</label>
                                                         <div class="pos-hero-amount">
                                                             <span class="payable_amount">0.00</span> <small style="font-size: 10px;">Tk</small>
                                                         </div>
@@ -5821,7 +5822,7 @@
                                     <div class="input-group flex-grow-1">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text bg-white border-right-0 text-muted" style="border-radius: 10px 0 0 10px;">
-                                                <i class="fa fa-search text-indigo-500"></i>
+                                                <i class="fa fa-search" style="color: #ea580c;"></i>
                                             </span>
                                         </div>
                                         <input type="text" class="form-control border-left-0 pl-0 live-product-search-input" placeholder="{{ __('Search products by name / code...') }}" style="border-radius: 0 10px 10px 0; height: 38px; font-size: 13px;">

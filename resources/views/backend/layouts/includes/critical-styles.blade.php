@@ -849,6 +849,34 @@
     }
 
     /* =========================================================
+       ADD CUSTOMER EXTRA_BTN THEME STYLING
+       ========================================================= */
+    .extra_btn,
+    a.extra_btn,
+    button.extra_btn {
+        background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%) !important;
+        background-color: #ff6b00 !important;
+        border-color: #ea580c !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 6px rgba(255, 107, 0, 0.3) !important;
+    }
+    .extra_btn:hover,
+    a.extra_btn:hover,
+    button.extra_btn:hover {
+        background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
+        background-color: #ea580c !important;
+        border-color: #c2410c !important;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(234, 88, 12, 0.35) !important;
+    }
+    .extra_btn *,
+    a.extra_btn *,
+    button.extra_btn * {
+        color: #ffffff !important;
+    }
+
+    /* =========================================================
        MANUAL FILTER BUTTONS: ALLOW VISIBLE FILTERING
        ========================================================= */
     .btn-filter-hidden {
