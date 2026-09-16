@@ -534,21 +534,6 @@
     .dark-theme .dash-order-stat-tile.red { background: rgba(239, 68, 68, 0.15); color: #f87171; border-color: rgba(239, 68, 68, 0.3); }
     .dark-theme .dash-order-stat-tile.slate { background: #231913; color: #cbd5e1; border-color: #3a281d; }
 
-    /* Dual Tier Hero Cards */
-    .kpi-hero-card { border-radius: 12px; overflow: hidden; border: 1px solid var(--cc-border); background: var(--cc-bg-card); margin-bottom: 1.25rem; transition: transform 0.2s ease; }
-    .kpi-hero-card:hover { transform: translateY(-2px); }
-    .kpi-hero-top { padding: 0.9rem 1.15rem; color: #ffffff !important; }
-    .kpi-hero-top.orange { background: #872c00 !important; }
-    .kpi-hero-top.navy { background: #1e293b !important; }
-    .kpi-hero-top.teal { background: #047857 !important; }
-    .kpi-hero-top.purple { background: #9e3602 !important; }
-    .kpi-hero-top-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: #ffffff !important; }
-    .kpi-hero-top-val { font-size: 1.45rem; font-weight: 800; margin-top: 0.2rem; color: #ffffff !important; }
-    .kpi-hero-bottom { padding: 0.8rem 1.15rem; display: flex; align-items: center; justify-content: space-between; background: var(--cc-bg-card); }
-    .kpi-hero-bottom-label { font-size: 0.72rem; font-weight: 600; color: var(--cc-text-muted); text-transform: uppercase; }
-    .kpi-hero-bottom-val { font-size: 1.2rem; font-weight: 800; color: var(--cc-text-dark); }
-    .kpi-hero-link-btn { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #fff7ed; color: #872c00; text-decoration: none !important; transition: all 0.2s ease; }
-    .kpi-hero-link-btn:hover { background: #872c00; color: #ffffff; }
 
     /* Summary Operations Hub Toggle */
     .sum-view-toggle-wrap {
@@ -905,39 +890,6 @@
             border-radius: 6px !important;
         }
 
-        /* Dual Tier Hero Cards (Total Gross Sales, Total Purchase, Total Expense, Stock Valuation) */
-        .kpi-hero-card {
-            border-radius: 14px !important;
-            margin-bottom: 0.6rem !important;
-            overflow: hidden !important;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
-        }
-        .kpi-hero-top {
-            padding: 0.65rem 0.75rem !important;
-        }
-        .kpi-hero-top-label {
-            font-size: 0.66rem !important;
-            white-space: nowrap;
-        }
-        .kpi-hero-top-val {
-            font-size: 1.1rem !important;
-            margin-top: 0.15rem !important;
-        }
-        .kpi-hero-bottom {
-            padding: 0.55rem 0.75rem !important;
-        }
-        .kpi-hero-bottom-label {
-            font-size: 0.64rem !important;
-        }
-        .kpi-hero-bottom-val {
-            font-size: 0.95rem !important;
-        }
-        .kpi-hero-link-btn {
-            width: 26px !important;
-            height: 26px !important;
-            font-size: 0.68rem !important;
-            border-radius: 7px !important;
-        }
 
         /* Operations Summary Cards (Total Sale, Customer Due, Purchase, Supplier Due, Stock, Sales Return) */
         .modern-op-card {
@@ -1473,96 +1425,6 @@
         </div>
         @endif
 
-        {{-- 7. ORIGINAL DUAL-TIER FINANCIAL METRICS (HERO TIERS) --}}
-        <div class="row mb-2">
-            {{-- Total Sales --}}
-            <div class="col-6 col-md-6 col-xl-3 mb-2 px-1 px-sm-2">
-                <div class="kpi-hero-card">
-                    <div class="kpi-hero-top orange">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="kpi-hero-top-label">{{ __('Total Gross Sales') }}</span>
-                            <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('All Time') }}</span>
-                        </div>
-                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</div>
-                    </div>
-                    <div class="kpi-hero-bottom">
-                        <div>
-                            <div class="kpi-hero-bottom-label">{{ __('Today Sale') }}</div>
-                            <div class="kpi-hero-bottom-val">{{ $currency }} {{ number_format($data['sale'] ?? 0, 0) }}</div>
-                        </div>
-                        <a href="{{ route('invoice.index') }}" class="kpi-hero-link-btn" title="{{ __('View Sales') }}">
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Total Purchase --}}
-            <div class="col-6 col-md-6 col-xl-3 mb-2 px-1 px-sm-2">
-                <div class="kpi-hero-card">
-                    <div class="kpi-hero-top navy">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="kpi-hero-top-label">{{ __('Total Purchase') }}</span>
-                            <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('Procurement') }}</span>
-                        </div>
-                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</div>
-                    </div>
-                    <div class="kpi-hero-bottom">
-                        <div>
-                            <div class="kpi-hero-bottom-label">{{ __('Today Purchase') }}</div>
-                            <div class="kpi-hero-bottom-val">{{ $currency }} {{ number_format($data['purchase'] ?? 0, 0) }}</div>
-                        </div>
-                        <a href="{{ route('purchase.index') }}" class="kpi-hero-link-btn" title="{{ __('View Purchases') }}">
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Total Expense & Profit --}}
-            <div class="col-6 col-md-6 col-xl-3 mb-2 px-1 px-sm-2">
-                <div class="kpi-hero-card">
-                    <div class="kpi-hero-top teal">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="kpi-hero-top-label">{{ __('Total Expense') }}</span>
-                            <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('Bills') }}</span>
-                        </div>
-                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($data['expense'] ?? 0, 0) }}</div>
-                    </div>
-                    <div class="kpi-hero-bottom">
-                        <div>
-                            <div class="kpi-hero-bottom-label">{{ __('Today Profit') }}</div>
-                            <div class="kpi-hero-bottom-val text-success">{{ $currency }} {{ number_format($data['profit'] ?? 0, 0) }}</div>
-                        </div>
-                        <a href="{{ route('report.profit-loss') }}" class="kpi-hero-link-btn" title="{{ __('Profit Report') }}">
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Stock Valuation --}}
-            <div class="col-6 col-md-6 col-xl-3 mb-2 px-1 px-sm-2">
-                <div class="kpi-hero-card">
-                    <div class="kpi-hero-top purple">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="kpi-hero-top-label">{{ __('Stock Valuation') }}</span>
-                            <span class="badge badge-light text-dark font-weight-bold" style="font-size: 0.65rem;">{{ __('Asset') }}</span>
-                        </div>
-                        <div class="kpi-hero-top-val">{{ $currency }} {{ number_format($stockCostVal, 0) }}</div>
-                    </div>
-                    <div class="kpi-hero-bottom">
-                        <div>
-                            <div class="kpi-hero-bottom-label">{{ __('Sales Due') }}</div>
-                            <div class="kpi-hero-bottom-val text-danger">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</div>
-                        </div>
-                        <a href="{{ route('report.stock') }}" class="kpi-hero-link-btn" title="{{ __('Stock Report') }}">
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
 
         {{-- 8. SALES & PURCHASE BAR CHART + OVERALL INFO SNAPSHOT --}}
         <div class="row mb-3">
