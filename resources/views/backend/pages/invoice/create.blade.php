@@ -525,8 +525,12 @@
                                                 </div>
                                             <!-- End col -->
                                         @empty
-                                            <div class="col-md-12" style="padding-bottom: 30px;">
-                                                <div class="alert alert-danger text-center" role="alert"> {{ __('Products not available!') }}</div>
+                                            <div class="col-12 text-center py-4 my-2 pos-empty-product-state">
+                                                <div style="width: 54px; height: 54px; margin: 0 auto 10px auto; border-radius: 50%; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08);">
+                                                    <i class="fas fa-boxes-stacked"></i>
+                                                </div>
+                                                <div class="font-weight-bold" style="font-size: 13.5px; color: #1e293b;">{{ __('Empty Product') }}</div>
+                                                <div class="text-muted mt-1" style="font-size: 11.5px;">{{ __('No products available in this category or branch') }}</div>
                                             </div>
                                         @endforelse
                                         <div class="pagination justify-content-center">
@@ -783,8 +787,12 @@
                                             </div>
                                         <!-- End col -->
                                     @empty
-                                        <div class="col-md-12" style="padding-bottom: 30px;">
-                                            <div class="alert alert-danger text-center" role="alert"> {{ __('Products not available!') }}</div>
+                                        <div class="col-12 text-center py-4 my-2 pos-empty-product-state">
+                                            <div style="width: 54px; height: 54px; margin: 0 auto 10px auto; border-radius: 50%; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08);">
+                                                <i class="fas fa-boxes-stacked"></i>
+                                            </div>
+                                            <div class="font-weight-bold" style="font-size: 13.5px; color: #1e293b;">{{ __('Empty Product') }}</div>
+                                            <div class="text-muted mt-1" style="font-size: 11.5px;">{{ __('No products available in this category or branch') }}</div>
                                         </div>
                                     @endforelse
                                     <div class="pagination justify-content-center">
@@ -829,8 +837,12 @@
                                             @endif
                                             <!-- End col -->
                                         @empty
-                                            <div class="col-md-12" style="padding-bottom: 30px;">
-                                                <div class="alert alert-danger text-center" role="alert"> {{ __('Products not available!') }}</div>
+                                            <div class="col-12 text-center py-4 my-2 pos-empty-product-state">
+                                                <div style="width: 54px; height: 54px; margin: 0 auto 10px auto; border-radius: 50%; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08);">
+                                                    <i class="fas fa-boxes-stacked"></i>
+                                                </div>
+                                                <div class="font-weight-bold" style="font-size: 13.5px; color: #1e293b;">{{ __('Empty Product') }}</div>
+                                                <div class="text-muted mt-1" style="font-size: 11.5px;">{{ __('No products available in this category or branch') }}</div>
                                             </div>
                                         @endforelse
                                         <div class="pagination justify-content-center">

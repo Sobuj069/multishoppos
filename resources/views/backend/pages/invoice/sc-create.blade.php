@@ -4585,16 +4585,17 @@
             cursor: pointer;
         }
         .pos-mobile-tab-btn.active {
-            background: #4f46e5;
+            background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
             color: #ffffff !important;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            box-shadow: 0 4px 12px rgba(135, 44, 0, 0.3);
         }
         .dark-theme .pos-mobile-tab-btn {
             color: #cbd5e1;
         }
         .dark-theme .pos-mobile-tab-btn.active {
-            background: #6366f1;
+            background: linear-gradient(135deg, #ff6b00 0%, #ff8c3a 100%);
             color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(255, 107, 0, 0.4);
         }
 
         .mobile-cart-badge {
@@ -4608,7 +4609,7 @@
         }
         .pos-mobile-tab-btn.active .mobile-cart-badge {
             background: #ffffff;
-            color: #4f46e5;
+            color: #872c00;
         }
 
         /* Floating Sticky Bottom Cart Bar on Mobile */
@@ -4619,16 +4620,21 @@
             left: 12px;
             right: 12px;
             z-index: 1050;
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-            border: 1.5px solid #6366f1;
+            background: linear-gradient(135deg, #18120e 0%, #291a12 100%);
+            border: 1.5px solid #872c00;
             border-radius: 16px;
             padding: 10px 16px;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.45);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             align-items: center;
             justify-content: space-between;
             color: #ffffff;
             cursor: pointer;
             transition: all 0.25s ease;
+        }
+        .dark-theme .mobile-floating-cart-bar {
+            background: linear-gradient(135deg, #140e0b 0%, #20130d 100%);
+            border-color: #ff6b00;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
         }
         .mobile-floating-cart-bar:active {
             transform: scale(0.98);
@@ -4637,7 +4643,7 @@
             width: 38px;
             height: 38px;
             border-radius: 10px;
-            background: #4f46e5;
+            background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -4645,6 +4651,7 @@
             color: #ffffff;
             position: relative;
             flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(135, 44, 0, 0.35);
         }
         .cart-pill-badge {
             position: absolute;
@@ -4660,7 +4667,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            border: 2px solid #1e1b4b;
+            border: 2px solid #18120e;
         }
         .cart-pill-title {
             font-size: 10.5px;
@@ -4686,6 +4693,24 @@
             align-items: center;
             gap: 6px;
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .pos-empty-product-state div:first-child {
+            transition: transform 0.2s ease;
+        }
+        .pos-empty-product-state:hover div:first-child {
+            transform: scale(1.08);
+        }
+        .dark-theme .pos-empty-product-state div:first-child {
+            background: #231913 !important;
+            color: #ff8c3a !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+        }
+        .dark-theme .pos-empty-product-state .font-weight-bold {
+            color: #f1f5f9 !important;
+        }
+        .dark-theme .pos-empty-product-state .text-muted {
+            color: #94a3b8 !important;
         }
 
         @media (max-width: 991.98px) {
@@ -4837,11 +4862,11 @@
                                 @endif
                                 <div class="cart-container">
                                     <!-- Mobile Back to Products Pill Bar -->
-                                    <div class="d-flex d-lg-none mb-2 justify-content-between align-items-center bg-indigo-50 dark:bg-indigo-950/40 p-2 rounded-xl border border-indigo-200 dark:border-indigo-800/40">
-                                        <button type="button" class="btn btn-sm btn-primary font-weight-bold shadow-sm" onclick="switchMobilePosMode('products')" style="border-radius: 8px; font-size: 12px; padding: 5px 12px;">
+                                    <div class="d-flex d-lg-none mb-2 justify-content-between align-items-center p-2 rounded" style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px !important;">
+                                        <button type="button" class="btn btn-sm font-weight-bold shadow-sm" onclick="switchMobilePosMode('products')" style="border-radius: 8px; font-size: 12px; padding: 5px 12px; background: #872c00; color: #ffffff; border: none;">
                                             <i class="fa fa-arrow-left mr-1"></i> {{ __('Add More Products') }}
                                         </button>
-                                        <span class="text-indigo-700 dark:text-indigo-300 font-weight-bold" style="font-size: 12px;">
+                                        <span class="font-weight-bold" style="font-size: 12px; color: #872c00;">
                                             <span class="total_item">0</span> {{ __('Items in Cart') }}
                                         </span>
                                     </div>
@@ -5333,8 +5358,12 @@
                                                 <!-- End col -->
                                             @endif
                                         @empty
-                                            <div class="col-md-12" style="padding-bottom: 30px;">
-                                                <div class="alert alert-danger text-center" role="alert"> {{ __('Products not available!') }}</div>
+                                            <div class="col-12 text-center py-4 my-2 pos-empty-product-state">
+                                                <div style="width: 54px; height: 54px; margin: 0 auto 10px auto; border-radius: 50%; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08);">
+                                                    <i class="fas fa-boxes-stacked"></i>
+                                                </div>
+                                                <div class="font-weight-bold" style="font-size: 13.5px; color: #1e293b;">{{ __('Empty Product') }}</div>
+                                                <div class="text-muted mt-1" style="font-size: 11.5px;">{{ __('No products available in this category or branch') }}</div>
                                             </div>
                                         @endforelse
                                     </div>
@@ -5407,11 +5436,11 @@
                             @csrf
                             <div class="cart-container">
                                 <!-- Mobile Back to Products Pill Bar -->
-                                <div class="d-flex d-lg-none mb-2 justify-content-between align-items-center bg-indigo-50 dark:bg-indigo-950/40 p-2 rounded-xl border border-indigo-200 dark:border-indigo-800/40">
-                                    <button type="button" class="btn btn-sm btn-primary font-weight-bold shadow-sm" onclick="switchMobilePosMode('products')" style="border-radius: 8px; font-size: 12px; padding: 5px 12px;">
+                                <div class="d-flex d-lg-none mb-2 justify-content-between align-items-center p-2 rounded" style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px !important;">
+                                    <button type="button" class="btn btn-sm font-weight-bold shadow-sm" onclick="switchMobilePosMode('products')" style="border-radius: 8px; font-size: 12px; padding: 5px 12px; background: #872c00; color: #ffffff; border: none;">
                                         <i class="fa fa-arrow-left mr-1"></i> {{ __('Add More Products') }}
                                     </button>
-                                    <span class="text-indigo-700 dark:text-indigo-300 font-weight-bold" style="font-size: 12px;">
+                                    <span class="font-weight-bold" style="font-size: 12px; color: #872c00;">
                                         <span class="total_item">0</span> {{ __('Items in Cart') }}
                                     </span>
                                 </div>
@@ -5897,8 +5926,12 @@
                                             <!-- End col -->
                                         @endif
                                     @empty
-                                        <div class="col-md-12" style="padding-bottom: 30px;">
-                                            <div class="alert alert-danger text-center" role="alert"> {{ __('Products not available!') }}</div>
+                                        <div class="col-12 text-center py-4 my-2 pos-empty-product-state">
+                                            <div style="width: 54px; height: 54px; margin: 0 auto 10px auto; border-radius: 50%; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08);">
+                                                <i class="fas fa-boxes-stacked"></i>
+                                            </div>
+                                            <div class="font-weight-bold" style="font-size: 13.5px; color: #1e293b;">{{ __('Empty Product') }}</div>
+                                            <div class="text-muted mt-1" style="font-size: 11.5px;">{{ __('No products available in this category or branch') }}</div>
                                         </div>
                                     @endforelse
                                 </div>
