@@ -337,6 +337,15 @@ public static function getRealSum($query, $column)
         $prevReturnSale = $prevReturnSaleQ->sum('subtotal');
         $prev_sale = max(0, $prevGrossSale - $prevReturnSale);
 
+        $prevPurchaseQ = Purchase::whereBetween('date', $prevDateRange);
+        $prevExpenseQ = Expense::whereBetween('date', $prevDateRange);
+        if (!$isGlobalSuperAdmin) {
+            $prevPurchaseQ->whereIn('branch_id', $scopedBranchIds);
+            $prevExpenseQ->whereIn('branch_id', $scopedBranchIds);
+        }
+        $prev_purchase = (float) $prevPurchaseQ->sum('total_amount');
+        $prev_expense = (float) $prevExpenseQ->sum('amount');
+
         $profit = $this->calculateProfit($dateRange);
         $prev_profit = $this->calculateProfit($prevDateRange);
 
@@ -377,6 +386,8 @@ public static function getRealSum($query, $column)
         $orders_growth = $prev_orders > 0 ? round((($total_orders - $prev_orders) / $prev_orders) * 100, 1) : 0;
         $revenue_growth = $prev_sale > 0 ? round((($total_sale_today - $prev_sale) / $prev_sale) * 100, 1) : 0;
         $profit_growth = $prev_profit > 0 ? round((($profit - $prev_profit) / max(1, abs($prev_profit))) * 100, 1) : 0;
+        $purchase_growth = $prev_purchase > 0 ? round((($totalpurchase - $prev_purchase) / $prev_purchase) * 100, 1) : 0;
+        $expense_growth = $prev_expense > 0 ? round((($totalExpense - $prev_expense) / $prev_expense) * 100, 1) : 0;
 
         return [
             'sale'                  => $total_sale_today,
@@ -388,6 +399,10 @@ public static function getRealSum($query, $column)
             'orders_growth'         => $orders_growth,
             'prev_sale'             => $prev_sale,
             'revenue_growth'        => $revenue_growth,
+            'prev_purchase'         => $prev_purchase,
+            'purchase_growth'       => $purchase_growth,
+            'prev_expense'          => $prev_expense,
+            'expense_growth'        => $expense_growth,
             'prev_profit'           => $prev_profit,
             'profit_growth'         => $profit_growth,
             'pending_orders'        => $pending_orders,

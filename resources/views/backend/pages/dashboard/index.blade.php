@@ -794,13 +794,13 @@
          ========================================================================== --}}
     <div id="tab-panel-mydashboard" class="tab-content-panel active">
         
-        {{-- 3. ECOMDRIVE 4-TIER KPI METRIC CARDS --}}
+        {{-- 3. ECOMDRIVE 4-TIER KPI METRIC CARDS (SALE, PURCHASE, EXPENSE, PROFIT) --}}
         <div class="row row-deck mb-2">
-            {{-- Total Orders --}}
+            {{-- 1. Total Sale --}}
             <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
-                        <span class="kpi-card-title"><i class="fas fa-cart-shopping mr-1" style="color: #872c00;"></i> {{ __('Total Orders') }}</span>
+                        <span class="kpi-card-title"><i class="fas fa-sack-dollar mr-1" style="color: #872c00;"></i> {{ __('Total Sale') }}</span>
                         <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
                             <option value="Today" selected>{{ __('Today') }}</option>
                             <option value="Yesterday">{{ __('Yesterday') }}</option>
@@ -808,43 +808,21 @@
                             <option value="This-month">{{ __('Month') }}</option>
                         </select>
                     </div>
-                    <div class="kpi-metric-val" id="kpiTotalOrders">{{ number_format($data['total_orders'] ?? 0) }}</div>
+                    <div class="kpi-metric-val text-success" id="kpiSale">৳ {{ number_format($data['sale'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
-                        <span class="kpi-growth-pill positive" id="kpiOrdersGrowth">
-                            <i class="fas fa-arrow-trend-up"></i> {{ $data['orders_growth'] ?? 100 }}%
-                        </span>
-                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevOrders">{{ __('Previous') }} {{ number_format($data['prev_orders'] ?? 0) }}</span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Revenue --}}
-            <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
-                <div class="cc-kpi-card">
-                    <div class="kpi-card-header">
-                        <span class="kpi-card-title"><i class="fas fa-bangladeshi-taka-sign mr-1" style="color: #10b981;"></i> {{ __('Revenue') }}</span>
-                        <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="Today" selected>{{ __('Today') }}</option>
-                            <option value="Yesterday">{{ __('Yesterday') }}</option>
-                            <option value="7-days">{{ __('7 Days') }}</option>
-                            <option value="This-month">{{ __('Month') }}</option>
-                        </select>
-                    </div>
-                    <div class="kpi-metric-val" id="kpiRevenue">৳ {{ number_format($data['sale'] ?? 0, 2) }}</div>
-                    <div class="kpi-growth-row">
-                        <span class="kpi-growth-pill positive" id="kpiRevenueGrowth">
+                        <span class="kpi-growth-pill positive" id="kpiSaleGrowth">
                             <i class="fas fa-arrow-trend-up"></i> {{ $data['revenue_growth'] ?? 100 }}%
                         </span>
-                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevRevenue">{{ __('Previous') }} ৳ {{ number_format($data['prev_sale'] ?? 0, 2) }}</span>
+                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevSale">{{ __('Previous') }} ৳ {{ number_format($data['prev_sale'] ?? 0, 2) }}</span>
                     </div>
                 </div>
             </div>
 
-            {{-- Profit --}}
+            {{-- 2. Total Purchase --}}
             <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
-                        <span class="kpi-card-title"><i class="fas fa-sack-dollar mr-1" style="color: #ff6b00;"></i> {{ __('Profit') }}</span>
+                        <span class="kpi-card-title"><i class="fas fa-cart-shopping mr-1" style="color: #475569;"></i> {{ __('Total Purchase') }}</span>
                         <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
                             <option value="Today" selected>{{ __('Today') }}</option>
                             <option value="Yesterday">{{ __('Yesterday') }}</option>
@@ -852,42 +830,57 @@
                             <option value="This-month">{{ __('Month') }}</option>
                         </select>
                     </div>
-                    <div class="kpi-metric-val" id="kpiProfit">৳ {{ number_format($data['profit'] ?? 0, 2) }}</div>
+                    <div class="kpi-metric-val" id="kpiPurchase">৳ {{ number_format($data['purchase'] ?? 0, 2) }}</div>
+                    <div class="kpi-growth-row">
+                        <span class="kpi-growth-pill positive" id="kpiPurchaseGrowth">
+                            <i class="fas fa-arrow-trend-up"></i> {{ $data['purchase_growth'] ?? 100 }}%
+                        </span>
+                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevPurchase">{{ __('Previous') }} ৳ {{ number_format($data['prev_purchase'] ?? 0, 2) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 3. Total Expense --}}
+            <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
+                <div class="cc-kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-title"><i class="fas fa-file-invoice-dollar mr-1" style="color: #ef4444;"></i> {{ __('Total Expense') }}</span>
+                        <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
+                            <option value="Today" selected>{{ __('Today') }}</option>
+                            <option value="Yesterday">{{ __('Yesterday') }}</option>
+                            <option value="7-days">{{ __('7 Days') }}</option>
+                            <option value="This-month">{{ __('Month') }}</option>
+                        </select>
+                    </div>
+                    <div class="kpi-metric-val text-danger" id="kpiExpense">৳ {{ number_format($data['expense'] ?? 0, 2) }}</div>
+                    <div class="kpi-growth-row">
+                        <span class="kpi-growth-pill positive" id="kpiExpenseGrowth">
+                            <i class="fas fa-arrow-trend-up"></i> {{ $data['expense_growth'] ?? 100 }}%
+                        </span>
+                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevExpense">{{ __('Previous') }} ৳ {{ number_format($data['prev_expense'] ?? 0, 2) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            {{-- 4. Net Profit --}}
+            <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
+                <div class="cc-kpi-card">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-title"><i class="fas fa-chart-line mr-1" style="color: #10b981;"></i> {{ __('Net Profit') }}</span>
+                        <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
+                            <option value="Today" selected>{{ __('Today') }}</option>
+                            <option value="Yesterday">{{ __('Yesterday') }}</option>
+                            <option value="7-days">{{ __('7 Days') }}</option>
+                            <option value="This-month">{{ __('Month') }}</option>
+                        </select>
+                    </div>
+                    <div class="kpi-metric-val text-success" id="kpiProfit">৳ {{ number_format($data['profit'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
                         <span class="kpi-growth-pill positive" id="kpiProfitGrowth">
                             <i class="fas fa-arrow-trend-up"></i> {{ $data['profit_growth'] ?? 100 }}%
                         </span>
                         <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevProfit">{{ __('Previous') }} ৳ {{ number_format($data['prev_profit'] ?? 0, 2) }}</span>
                     </div>
-                </div>
-            </div>
-
-            {{-- Pending Web Orders / Total Invoices --}}
-            <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
-                <div class="cc-kpi-card">
-                    @if(is_online_enabled())
-                        <div class="kpi-card-header">
-                            <span class="kpi-card-title"><i class="fas fa-clock mr-1" style="color: #ef4444;"></i> {{ __('Pending Web Orders') }}</span>
-                            <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                                <option value="Today" selected>{{ __('Today') }}</option>
-                                <option value="Yesterday">{{ __('Yesterday') }}</option>
-                                <option value="7-days">{{ __('7 Days') }}</option>
-                                <option value="This-month">{{ __('Month') }}</option>
-                            </select>
-                        </div>
-                        <div class="kpi-metric-val" id="kpiPendingOrders">{{ number_format($data['pending_orders'] ?? 0) }}</div>
-                        <div class="kpi-growth-row text-muted">
-                            <i class="fas fa-info-circle mr-1" style="color: #872c00;"></i> {{ __('Awaiting fulfillment & confirmation') }}
-                        </div>
-                    @else
-                        <div class="kpi-card-header">
-                            <span class="kpi-card-title"><i class="fas fa-file-invoice mr-1" style="color: #6366f1;"></i> {{ __('Total Invoices') }}</span>
-                        </div>
-                        <div class="kpi-metric-val">{{ number_format($invoicesCountVal) }}</div>
-                        <div class="kpi-growth-row text-muted">
-                            <i class="fas fa-receipt mr-1" style="color: #872c00;"></i> {{ __('Total store billing orders') }}
-                        </div>
-                    @endif
                 </div>
             </div>
         </div>
@@ -2587,20 +2580,50 @@
             .then(res => {
                 if (spinIcon) spinIcon.classList.remove('fa-spin');
 
-                document.getElementById('kpiTotalOrders').innerText = (res.total_orders || 0).toLocaleString();
-                document.getElementById('kpiPrevOrders').innerText = 'Previous ' + (res.prev_orders || 0).toLocaleString();
-                document.getElementById('kpiOrdersGrowth').innerHTML = '<i class="fas fa-arrow-trend-up"></i> ' + (res.orders_growth || 0) + '%';
+                document.querySelectorAll('.kpi-mini-period-select').forEach(s => s.value = period);
 
-                document.getElementById('kpiRevenue').innerText = '৳ ' + (res.sale || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                document.getElementById('kpiPrevRevenue').innerText = 'Previous ৳ ' + (res.prev_sale || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                document.getElementById('kpiRevenueGrowth').innerHTML = '<i class="fas fa-arrow-trend-up"></i> ' + (res.revenue_growth || 0) + '%';
+                // 1. Sale
+                if (document.getElementById('kpiSale')) {
+                    document.getElementById('kpiSale').innerText = '৳ ' + (res.sale || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+                if (document.getElementById('kpiPrevSale')) {
+                    document.getElementById('kpiPrevSale').innerText = 'Previous ৳ ' + (res.prev_sale || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+                if (document.getElementById('kpiSaleGrowth')) {
+                    document.getElementById('kpiSaleGrowth').innerHTML = '<i class="fas fa-arrow-trend-up"></i> ' + (res.revenue_growth || 0) + '%';
+                }
 
-                document.getElementById('kpiProfit').innerText = '৳ ' + (res.profit || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                document.getElementById('kpiPrevProfit').innerText = 'Previous ৳ ' + (res.prev_profit || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                document.getElementById('kpiProfitGrowth').innerHTML = '<i class="fas fa-arrow-trend-up"></i> ' + (res.profit_growth || 0) + '%';
+                // 2. Purchase
+                if (document.getElementById('kpiPurchase')) {
+                    document.getElementById('kpiPurchase').innerText = '৳ ' + (res.purchase || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+                if (document.getElementById('kpiPrevPurchase')) {
+                    document.getElementById('kpiPrevPurchase').innerText = 'Previous ৳ ' + (res.prev_purchase || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+                if (document.getElementById('kpiPurchaseGrowth')) {
+                    document.getElementById('kpiPurchaseGrowth').innerHTML = '<i class="fas fa-arrow-trend-up"></i> ' + (res.purchase_growth || 0) + '%';
+                }
 
-                if (document.getElementById('kpiPendingOrders')) {
-                    document.getElementById('kpiPendingOrders').innerText = (res.pending_orders || 0).toLocaleString();
+                // 3. Expense
+                if (document.getElementById('kpiExpense')) {
+                    document.getElementById('kpiExpense').innerText = '৳ ' + (res.expense || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+                if (document.getElementById('kpiPrevExpense')) {
+                    document.getElementById('kpiPrevExpense').innerText = 'Previous ৳ ' + (res.prev_expense || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+                if (document.getElementById('kpiExpenseGrowth')) {
+                    document.getElementById('kpiExpenseGrowth').innerHTML = '<i class="fas fa-arrow-trend-up"></i> ' + (res.expense_growth || 0) + '%';
+                }
+
+                // 4. Profit
+                if (document.getElementById('kpiProfit')) {
+                    document.getElementById('kpiProfit').innerText = '৳ ' + (res.profit || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+                if (document.getElementById('kpiPrevProfit')) {
+                    document.getElementById('kpiPrevProfit').innerText = 'Previous ৳ ' + (res.prev_profit || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+                if (document.getElementById('kpiProfitGrowth')) {
+                    document.getElementById('kpiProfitGrowth').innerHTML = '<i class="fas fa-arrow-trend-up"></i> ' + (res.profit_growth || 0) + '%';
                 }
 
                 if (document.getElementById('donutStatusTotalCount')) {
