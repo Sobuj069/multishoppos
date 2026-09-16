@@ -143,6 +143,7 @@ class CustomerController extends Controller
             $customer->branch_id = $authUser->branch_id;
         }
         $customer->name = $request->filled('name') ? $request->name : ('Customer ' . $request->phone);
+        $customer->customer_type = $request->customer_type ?: 'regular';
         $customer->email = $request->email;
         $customer->member_id = rand(100000000, 999999999);
         $customer->phone = $request->phone;
