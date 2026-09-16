@@ -264,7 +264,7 @@
     .exec-avatar-ring { position: relative; flex-shrink: 0; }
     .exec-avatar-inner {
         width: 44px; height: 44px; border-radius: 12px;
-        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
+        background: #872c00;
         color: #ffffff; display: flex; align-items: center; justify-content: center;
         font-size: 1.25rem; box-shadow: 0 3px 10px rgba(135, 44, 0, 0.3);
     }
@@ -283,12 +283,12 @@
     .exec-title { font-size: 1.2rem; font-weight: 800; color: var(--cc-text-dark); letter-spacing: -0.3px; }
     .btn-exec-pos-launch {
         display: flex; align-items: center; justify-content: space-between;
-        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%) !important;
+        background: #872c00 !important;
         color: #ffffff !important; padding: 0.65rem 1.1rem; border-radius: 12px;
         text-decoration: none !important; box-shadow: 0 3px 12px rgba(135, 44, 0, 0.3);
         transition: all 0.25s ease;
     }
-    .btn-exec-pos-launch:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 107, 0, 0.45); }
+    .btn-exec-pos-launch:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(135, 44, 0, 0.45); background: #702400 !important; }
 
     /* 4-Tier KPI Cards */
     .cc-kpi-card {
@@ -385,10 +385,10 @@
     .kpi-hero-card { border-radius: 12px; overflow: hidden; border: 1px solid var(--cc-border); background: var(--cc-bg-card); margin-bottom: 1.25rem; transition: transform 0.2s ease; }
     .kpi-hero-card:hover { transform: translateY(-2px); }
     .kpi-hero-top { padding: 0.9rem 1.15rem; color: #ffffff !important; }
-    .kpi-hero-top.orange { background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%) !important; }
-    .kpi-hero-top.navy { background: linear-gradient(135deg, #18120e 0%, #334155 100%) !important; }
-    .kpi-hero-top.teal { background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important; }
-    .kpi-hero-top.purple { background: linear-gradient(135deg, #872c00 0%, #ea580c 100%) !important; }
+    .kpi-hero-top.orange { background: #872c00 !important; }
+    .kpi-hero-top.navy { background: #1e293b !important; }
+    .kpi-hero-top.teal { background: #047857 !important; }
+    .kpi-hero-top.purple { background: #9e3602 !important; }
     .kpi-hero-top-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: #ffffff !important; }
     .kpi-hero-top-val { font-size: 1.45rem; font-weight: 800; margin-top: 0.2rem; color: #ffffff !important; }
     .kpi-hero-bottom { padding: 0.8rem 1.15rem; display: flex; align-items: center; justify-content: space-between; background: var(--cc-bg-card); }
@@ -601,6 +601,144 @@
     .tab-content-panel { display: none; animation: fadeInTab 0.2s ease-in-out; }
     .tab-content-panel.active { display: block; }
     @keyframes fadeInTab { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ==========================================================================
+       RESPONSIVE MOBILE DASHBOARD ADJUSTMENTS (2-COLUMN CARDS & COMPACT FIT)
+       ========================================================================== */
+    @media (max-width: 767.98px) {
+        .cc-dashboard-wrapper {
+            padding-bottom: 0.5rem !important;
+        }
+        .cc-command-strip {
+            padding: 6px 8px !important;
+            gap: 6px !important;
+            margin-bottom: 0.75rem !important;
+        }
+        .cc-nav-tab-btn {
+            padding: 4px 8px !important;
+            font-size: 0.72rem !important;
+        }
+        .dhaka-time-badge {
+            padding: 3px 8px !important;
+            font-size: 0.7rem !important;
+        }
+        .exec-pulse-card {
+            padding: 0.75rem 0.85rem !important;
+        }
+        .exec-title {
+            font-size: 1.05rem !important;
+        }
+
+        /* 4-Tier Top KPI Cards (Revenue, Profit, Invoices) */
+        .cc-kpi-card {
+            padding: 0.65rem 0.75rem !important;
+            border-radius: 10px !important;
+        }
+        .kpi-card-header {
+            margin-bottom: 0.2rem !important;
+        }
+        .kpi-card-title {
+            font-size: 0.72rem !important;
+        }
+        .kpi-mini-period-select {
+            font-size: 0.65rem !important;
+            padding: 1px 4px !important;
+        }
+        .kpi-metric-val {
+            font-size: 1.1rem !important;
+            margin: 0.2rem 0 0.35rem 0 !important;
+        }
+        .kpi-growth-row {
+            font-size: 0.65rem !important;
+            flex-wrap: wrap !important;
+            gap: 4px !important;
+        }
+        .kpi-growth-pill {
+            font-size: 0.62rem !important;
+            padding: 1px 5px !important;
+        }
+
+        /* Dual Tier Hero Cards (Total Gross Sales, Total Purchase, Total Expense, Stock Valuation) */
+        .kpi-hero-card {
+            border-radius: 10px !important;
+            margin-bottom: 0.5rem !important;
+        }
+        .kpi-hero-top {
+            padding: 0.55rem 0.65rem !important;
+        }
+        .kpi-hero-top-label {
+            font-size: 0.64rem !important;
+        }
+        .kpi-hero-top-val {
+            font-size: 1.05rem !important;
+            margin-top: 0.1rem !important;
+        }
+        .kpi-hero-bottom {
+            padding: 0.45rem 0.65rem !important;
+        }
+        .kpi-hero-bottom-label {
+            font-size: 0.62rem !important;
+        }
+        .kpi-hero-bottom-val {
+            font-size: 0.92rem !important;
+        }
+        .kpi-hero-link-btn {
+            width: 24px !important;
+            height: 24px !important;
+            font-size: 0.65rem !important;
+            border-radius: 6px !important;
+        }
+
+        /* Operations Summary Cards (Total Sale, Customer Due, Purchase, Supplier Due, Stock, Sales Return) */
+        .modern-op-card {
+            padding: 0.5rem 0.55rem !important;
+            border-radius: 9px !important;
+        }
+        .summary-op-icon {
+            width: 28px !important;
+            height: 28px !important;
+            border-radius: 7px !important;
+            font-size: 0.75rem !important;
+            margin-right: 6px !important;
+        }
+        .modern-op-card .text-truncate > div:nth-child(1) {
+            font-size: 0.64rem !important;
+        }
+        .modern-op-card .text-truncate > div:nth-child(2) {
+            font-size: 0.88rem !important;
+        }
+        .modern-op-card .text-truncate > div:nth-child(3) {
+            font-size: 0.6rem !important;
+        }
+        .modern-op-card .fa-chevron-right {
+            font-size: 0.65rem !important;
+        }
+
+        /* Quick Launchers */
+        .dash-quick-tile {
+            padding: 0.65rem 0.35rem !important;
+            font-size: 0.7rem !important;
+        }
+        .dash-quick-tile i {
+            font-size: 1.3rem !important;
+            margin-bottom: 0.3rem !important;
+        }
+
+        /* Modern general cards */
+        .modern-card {
+            margin-bottom: 0.75rem !important;
+            border-radius: 10px !important;
+        }
+        .modern-card-header {
+            padding: 0.65rem 0.75rem !important;
+        }
+        .modern-card-body {
+            padding: 0.75rem !important;
+        }
+        .dash-list-item {
+            padding: 0.45rem 0.55rem !important;
+        }
+    }
 </style>
 @endpush
 
@@ -726,9 +864,9 @@
         </div>
 
         {{-- 3. ECOMDRIVE 4-TIER KPI METRIC CARDS --}}
-        <div class="row row-deck mb-3">
+        <div class="row row-deck mb-2">
             {{-- Total Orders --}}
-            <div class="col-12 col-sm-6 col-lg-3 mb-3 mb-lg-0">
+            <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-cart-shopping mr-1" style="color: #872c00;"></i> {{ __('Total Orders') }}</span>
@@ -750,7 +888,7 @@
             </div>
 
             {{-- Revenue --}}
-            <div class="col-12 col-sm-6 col-lg-3 mb-3 mb-lg-0">
+            <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-bangladeshi-taka-sign mr-1" style="color: #10b981;"></i> {{ __('Revenue') }}</span>
@@ -772,7 +910,7 @@
             </div>
 
             {{-- Profit --}}
-            <div class="col-12 col-sm-6 col-lg-3 mb-3 mb-lg-0">
+            <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
                 <div class="cc-kpi-card">
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-sack-dollar mr-1" style="color: #ff6b00;"></i> {{ __('Profit') }}</span>
@@ -794,7 +932,7 @@
             </div>
 
             {{-- Pending Web Orders / Total Invoices --}}
-            <div class="col-12 col-sm-6 col-lg-3 mb-3 mb-lg-0">
+            <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
                 <div class="cc-kpi-card">
                     @if(is_online_enabled())
                         <div class="kpi-card-header">
@@ -1066,9 +1204,9 @@
         @endif
 
         {{-- 7. ORIGINAL DUAL-TIER FINANCIAL METRICS (HERO TIERS) --}}
-        <div class="row mb-3">
+        <div class="row mb-2">
             {{-- Total Sales --}}
-            <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+            <div class="col-6 col-md-6 col-xl-3 mb-2 px-1 px-sm-2">
                 <div class="kpi-hero-card">
                     <div class="kpi-hero-top orange">
                         <div class="d-flex justify-content-between align-items-center">
@@ -1090,7 +1228,7 @@
             </div>
 
             {{-- Total Purchase --}}
-            <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+            <div class="col-6 col-md-6 col-xl-3 mb-2 px-1 px-sm-2">
                 <div class="kpi-hero-card">
                     <div class="kpi-hero-top navy">
                         <div class="d-flex justify-content-between align-items-center">
@@ -1112,7 +1250,7 @@
             </div>
 
             {{-- Total Expense & Profit --}}
-            <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+            <div class="col-6 col-md-6 col-xl-3 mb-2 px-1 px-sm-2">
                 <div class="kpi-hero-card">
                     <div class="kpi-hero-top teal">
                         <div class="d-flex justify-content-between align-items-center">
@@ -1134,7 +1272,7 @@
             </div>
 
             {{-- Stock Valuation --}}
-            <div class="col-xl-3 col-lg-6 col-md-6 mb-3">
+            <div class="col-6 col-md-6 col-xl-3 mb-2 px-1 px-sm-2">
                 <div class="kpi-hero-card">
                     <div class="kpi-hero-top purple">
                         <div class="d-flex justify-content-between align-items-center">
@@ -1248,7 +1386,7 @@
             <div class="modern-card-body">
                 <div id="summaryViewAnalytics">
                     <div class="row">
-                        <div class="col-md-6 col-lg-4 mb-2.5">
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
                             <a href="{{ route('invoice.index') }}" class="modern-op-card">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon green"><i class="fas fa-sack-dollar"></i></div>
@@ -1262,7 +1400,7 @@
                             </a>
                         </div>
 
-                        <div class="col-md-6 col-lg-4 mb-2.5">
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
                             <a href="{{ route('report.customer-due') }}" class="modern-op-card">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon rose"><i class="fas fa-hand-holding-usd"></i></div>
@@ -1276,7 +1414,7 @@
                             </a>
                         </div>
 
-                        <div class="col-md-6 col-lg-4 mb-2.5">
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
                             <a href="{{ route('purchase.index') }}" class="modern-op-card">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon slate"><i class="fas fa-shopping-cart"></i></div>
@@ -1290,7 +1428,7 @@
                             </a>
                         </div>
 
-                        <div class="col-md-6 col-lg-4 mb-2.5">
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
                             <a href="{{ route('report.supplier-due') }}" class="modern-op-card">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon red"><i class="fas fa-history"></i></div>
@@ -1304,7 +1442,7 @@
                             </a>
                         </div>
 
-                        <div class="col-md-6 col-lg-4 mb-2.5">
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
                             <a href="{{ route('report.stock') }}" class="modern-op-card">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon purple"><i class="fas fa-layer-group"></i></div>
@@ -1318,7 +1456,7 @@
                             </a>
                         </div>
 
-                        <div class="col-md-6 col-lg-4 mb-2.5">
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
                             <a href="{{ route('return.sale') }}" class="modern-op-card">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon amber"><i class="fas fa-undo"></i></div>
@@ -1337,21 +1475,21 @@
                 {{-- 10-Metric Grid --}}
                 <div id="summaryViewGrid" style="display: none;">
                     <div class="row">
-                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Total Sales') }}:</b> <span class="text-success font-weight-bold float-right">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</span></div></div>
-                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Customer Dues') }}:</b> <span class="text-danger font-weight-bold float-right">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</span></div></div>
-                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Purchases') }}:</b> <span class="font-weight-bold float-right">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</span></div></div>
-                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Supplier Due') }}:</b> <span class="text-danger font-weight-bold float-right">{{ $currency }} {{ number_format($totalPurchaseDueVal, 0) }}</span></div></div>
-                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Stock at Cost') }}:</b> <span class="font-weight-bold float-right" style="color: #872c00;">{{ $currency }} {{ number_format($stockCostVal, 0) }}</span></div></div>
-                        <div class="col-md-6 col-lg-4 mb-2"><div class="p-3 border rounded"><b>{{ __('Stock at Sale') }}:</b> <span class="text-success font-weight-bold float-right">{{ $currency }} {{ number_format($stockSaleVal, 0) }}</span></div></div>
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2"><div class="p-2.5 border rounded"><b>{{ __('Total Sales') }}:</b> <span class="text-success font-weight-bold float-right">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</span></div></div>
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2"><div class="p-2.5 border rounded"><b>{{ __('Customer Dues') }}:</b> <span class="text-danger font-weight-bold float-right">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</span></div></div>
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2"><div class="p-2.5 border rounded"><b>{{ __('Purchases') }}:</b> <span class="font-weight-bold float-right">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</span></div></div>
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2"><div class="p-2.5 border rounded"><b>{{ __('Supplier Due') }}:</b> <span class="text-danger font-weight-bold float-right">{{ $currency }} {{ number_format($totalPurchaseDueVal, 0) }}</span></div></div>
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2"><div class="p-2.5 border rounded"><b>{{ __('Stock at Cost') }}:</b> <span class="font-weight-bold float-right" style="color: #872c00;">{{ $currency }} {{ number_format($stockCostVal, 0) }}</span></div></div>
+                        <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2"><div class="p-2.5 border rounded"><b>{{ __('Stock at Sale') }}:</b> <span class="text-success font-weight-bold float-right">{{ $currency }} {{ number_format($stockSaleVal, 0) }}</span></div></div>
                     </div>
                 </div>
             </div>
         </div>
 
         {{-- 10. TOP PRODUCTS, LOW STOCK & RECENT INVOICES (3 COLS) --}}
-        <div class="row mb-3">
+        <div class="row mb-2">
             {{-- Top Selling Products --}}
-            <div class="col-xl-4 col-lg-4 col-md-6 mb-3">
+            <div class="col-12 col-md-6 col-xl-4 mb-2 px-1 px-sm-2">
                 <div class="modern-card h-100 mb-0">
                     <div class="modern-card-header">
                         <h5 class="modern-card-title">
@@ -1383,7 +1521,7 @@
             </div>
 
             {{-- Low Stock Products --}}
-            <div class="col-xl-4 col-lg-4 col-md-6 mb-3">
+            <div class="col-12 col-md-6 col-xl-4 mb-2 px-1 px-sm-2">
                 <div class="modern-card h-100 mb-0">
                     <div class="modern-card-header">
                         <h5 class="modern-card-title">
@@ -1417,7 +1555,7 @@
             </div>
 
             {{-- Recent Invoices --}}
-            <div class="col-xl-4 col-lg-4 col-md-12 mb-3">
+            <div class="col-12 col-md-12 col-xl-4 mb-2 px-1 px-sm-2">
                 <div class="modern-card h-100 mb-0">
                     <div class="modern-card-header">
                         <h5 class="modern-card-title">

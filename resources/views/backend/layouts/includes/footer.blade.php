@@ -101,11 +101,11 @@
         transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
     }
     .footer-scroll-top:hover {
-        background: #7c3aed !important;
+        background: #872c00 !important;
         color: #ffffff !important;
-        border-color: #7c3aed !important;
+        border-color: #872c00 !important;
         transform: translateY(-2px) !important;
-        box-shadow: 0 4px 10px rgba(124, 58, 237, 0.35) !important;
+        box-shadow: 0 4px 10px rgba(135, 44, 0, 0.35) !important;
     }
     .dark-theme .footer-scroll-top {
         background: rgba(255, 255, 255, 0.06) !important;
@@ -113,10 +113,10 @@
         border-color: rgba(255, 255, 255, 0.1) !important;
     }
     .dark-theme .footer-scroll-top:hover {
-        background: #ff6b00 !important;
+        background: #872c00 !important;
         color: #ffffff !important;
-        border-color: #ff6b00 !important;
-        box-shadow: 0 4px 12px rgba(255, 107, 0, 0.4) !important;
+        border-color: #872c00 !important;
+        box-shadow: 0 4px 12px rgba(135, 44, 0, 0.4) !important;
     }
 
     /* Mobile Floating Dock */
@@ -155,21 +155,21 @@
         color: #94a3b8 !important;
     }
     .mobile-dock-btn.active {
-        color: #7c3aed !important;
+        color: #872c00 !important;
     }
     .dark-theme .mobile-dock-btn.active {
-        color: #ff6b00 !important;
+        color: #ff782e !important;
     }
     .mobile-dock-btn.active .dock-icon-box {
-        background: #f5f3ff !important;
-        color: #7c3aed !important;
+        background: #fff7ed !important;
+        color: #872c00 !important;
         transform: translateY(-3px) scale(1.08) !important;
-        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25) !important;
+        box-shadow: 0 4px 12px rgba(135, 44, 0, 0.25) !important;
     }
     .dark-theme .mobile-dock-btn.active .dock-icon-box {
-        background: rgba(255, 107, 0, 0.16) !important;
-        color: #ff6b00 !important;
-        box-shadow: 0 4px 14px rgba(255, 107, 0, 0.3) !important;
+        background: rgba(135, 44, 0, 0.2) !important;
+        color: #ff782e !important;
+        box-shadow: 0 4px 14px rgba(135, 44, 0, 0.35) !important;
     }
 
     .dock-icon-box {
@@ -183,7 +183,7 @@
         transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
     }
     .mobile-dock-btn:hover .dock-icon-box {
-        color: #ff6b00 !important;
+        color: #872c00 !important;
         transform: translateY(-2px) !important;
     }
 
@@ -193,24 +193,26 @@
         width: 52px !important;
         height: 52px !important;
         border-radius: 50% !important;
-        background: linear-gradient(135deg, #7c3aed 0%, #ff6b00 100%) !important;
+        background: #872c00 !important;
         color: #ffffff !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        box-shadow: 0 8px 22px rgba(124, 58, 237, 0.48), 0 2px 6px rgba(255, 107, 0, 0.35) !important;
+        box-shadow: 0 8px 20px rgba(135, 44, 0, 0.45) !important;
         border: 3.5px solid #ffffff !important;
         transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
         text-decoration: none !important;
     }
     .dark-theme .dock-center-action {
+        background: #872c00 !important;
         border-color: #0c0a1f !important;
-        box-shadow: 0 8px 25px rgba(255, 107, 0, 0.45), 0 2px 8px rgba(124, 58, 237, 0.4) !important;
+        box-shadow: 0 8px 25px rgba(135, 44, 0, 0.5) !important;
     }
     .dock-center-action:hover,
     .dock-center-action:active {
         transform: scale(1.12) rotate(-5deg) !important;
-        box-shadow: 0 10px 28px rgba(255, 107, 0, 0.65) !important;
+        box-shadow: 0 10px 28px rgba(135, 44, 0, 0.65) !important;
+        background: #702400 !important;
     }
 
     .dock-label {
@@ -300,6 +302,6 @@
 </nav>
 
 <!-- Spacer for mobile dock -->
-<div class="md:hidden h-20"></div>
+<div class="md:hidden" style="height: calc(52px + env(safe-area-inset-bottom, 0px));"></div>
 
 
