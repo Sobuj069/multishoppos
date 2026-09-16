@@ -397,10 +397,46 @@
     .kpi-hero-link-btn { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #fff7ed; color: #872c00; text-decoration: none !important; transition: all 0.2s ease; }
     .kpi-hero-link-btn:hover { background: #872c00; color: #ffffff; }
 
-    /* Summary Operations Hub */
-    .sum-view-btn { background: var(--cc-subnav-bg); border: 1px solid var(--cc-border); padding: 0.35rem 0.85rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; color: var(--cc-text-muted); cursor: pointer; transition: all 0.2s ease; }
-    .sum-view-btn.active { background: #872c00; color: #ffffff !important; border-color: #872c00; }
-    .dark-theme .sum-view-btn.active { background: #ff6b00; border-color: #ff6b00; color: #ffffff !important; }
+    /* Summary Operations Hub Toggle */
+    .sum-view-toggle-wrap {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        background: var(--cc-subnav-bg);
+        border: 1px solid var(--cc-border);
+        border-radius: 9px;
+        padding: 3px;
+        gap: 4px;
+    }
+    .dark-theme .sum-view-toggle-wrap {
+        background: #140e0b;
+    }
+    .sum-view-btn {
+        flex: 1 1 0%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap !important;
+        text-align: center;
+        background: transparent;
+        border: none;
+        padding: 0.45rem 0.75rem;
+        border-radius: 7px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: var(--cc-text-muted);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .sum-view-btn.active {
+        background: #872c00;
+        color: #ffffff !important;
+        box-shadow: 0 1px 4px rgba(135, 44, 0, 0.25);
+    }
+    .dark-theme .sum-view-btn.active {
+        background: #ff6b00;
+        color: #ffffff !important;
+    }
     .modern-op-card { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0.9rem; background: var(--cc-bg-card); border: 1px solid var(--cc-border); border-radius: 11px; text-decoration: none !important; transition: all 0.2s ease; height: 100%; color: var(--cc-text-dark); }
     .modern-op-card:hover { transform: translateY(-2px); border-color: #872c00; color: #872c00; box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08); }
     .summary-op-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1rem; margin-right: 10px; flex-shrink: 0; }
@@ -1290,19 +1326,13 @@
 
         {{-- 9. SUMMARY & OPERATIONS INTELLIGENCE HUB --}}
         <div class="modern-card mb-3">
-            <div class="modern-card-header">
-                <div>
-                    <h5 class="modern-card-title">
-                        <i class="fas fa-chart-pie" style="color: #872c00;"></i> {{ __('Summary & Operations Intelligence') }}
-                    </h5>
-                    <p class="modern-card-subtitle">{{ __('Visual flow of sales, procurement, dues recovery & inventory valuation') }}</p>
-                </div>
-                <div class="btn-group">
+            <div class="modern-card-header p-2 border-bottom-0">
+                <div class="sum-view-toggle-wrap">
                     <button type="button" class="sum-view-btn active" id="btnSumAnalytics" onclick="switchSummaryView('analytics')">
-                        <i class="fas fa-chart-line mr-1"></i> {{ __('Flow Matrix') }}
+                        <i class="fas fa-chart-line mr-1.5"></i> {{ __('Flow Matrix') }}
                     </button>
                     <button type="button" class="sum-view-btn" id="btnSumGrid" onclick="switchSummaryView('grid')">
-                        <i class="fas fa-th-large mr-1"></i> {{ __('10-Metric Cards') }}
+                        <i class="fas fa-th-large mr-1.5"></i> {{ __('10-Metric Cards') }}
                     </button>
                 </div>
             </div>
