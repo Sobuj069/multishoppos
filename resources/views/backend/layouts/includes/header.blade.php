@@ -713,7 +713,7 @@
         <div class="d-flex align-items-center" style="gap: 8px;">
             
             {{-- Quick Calculator Trigger Button --}}
-            <button type="button" class="topbar-calc-btn" id="calculator-toggle" onclick="toggleCalculator()" title="{{ __('Quick Calculator') }}">
+            <button type="button" class="topbar-calc-btn" id="calculator-toggle" title="{{ __('Quick Calculator') }}">
                 <i class="fas fa-calculator"></i>
             </button>
 

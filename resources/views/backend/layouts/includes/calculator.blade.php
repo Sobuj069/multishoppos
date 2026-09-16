@@ -244,11 +244,16 @@ body:not(.dark-theme) #calculator-close { color: #475569; }
         setTimeout(() => wrapper.style.display = 'none', 200);
     }
 
+    let lastToggleTime = 0;
     const toggleCalc = (e) => {
         if (e) {
             e.preventDefault();
             e.stopPropagation();
         }
+        const now = Date.now();
+        if (now - lastToggleTime < 300) return;
+        lastToggleTime = now;
+
         if (!wrapper) return;
         (wrapper.style.display === 'none' || !wrapper.style.display) ? openCalc() : closeCalc();
     };
@@ -258,13 +263,7 @@ body:not(.dark-theme) #calculator-close { color: #475569; }
     window.closeCalculator = closeCalc;
 
     if (toggleBtn) toggleBtn.addEventListener('click', toggleCalc);
-    if (toggleBtnMobile) {
-        toggleBtnMobile.addEventListener('click', toggleCalc);
-        toggleBtnMobile.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            toggleCalc();
-        }, { passive: false });
-    }
+    if (toggleBtnMobile) toggleBtnMobile.addEventListener('click', toggleCalc);
     if (closeBtn) closeBtn.addEventListener('click', closeCalc);
 
     const opSym = {'+':'+', '-':'−', '*':'×', '/':'÷'};
