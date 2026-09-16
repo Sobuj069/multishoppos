@@ -366,10 +366,10 @@
             box-shadow: 0 4px 8px rgba(255, 107, 0, 0.15);
         }
         .pos-cat-pill.active {
-            background: linear-gradient(135deg, #7c3aed 0%, #ff6b00 100%);
+            background: linear-gradient(135deg, #ff6b00 0%, #c2410c 100%) !important;
             color: #ffffff !important;
-            border-color: transparent;
-            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+            border-color: transparent !important;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.35) !important;
         }
         .dark-theme .pos-cat-pill {
             background: #130f2e;
@@ -377,7 +377,7 @@
             color: #cbd5e1;
         }
         .dark-theme .pos-cat-pill.active {
-            background: linear-gradient(135deg, #7c3aed 0%, #ff6b00 100%);
+            background: linear-gradient(135deg, #ff6b00 0%, #c2410c 100%) !important;
             color: #ffffff !important;
         }
 
@@ -595,15 +595,15 @@
         }
 
         .btn-pos-action.btn-full-due {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+            background: linear-gradient(135deg, #c2410c 0%, #7c2d12 100%) !important;
             color: #ffffff !important;
-            box-shadow: 0 3px 10px rgba(239, 68, 68, 0.35) !important;
+            box-shadow: 0 3px 10px rgba(194, 65, 12, 0.35) !important;
         }
 
         .btn-pos-action.btn-checkout {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+            background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%) !important;
             color: #ffffff !important;
-            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45) !important;
+            box-shadow: 0 4px 14px rgba(255, 107, 0, 0.45) !important;
             font-weight: 800 !important;
             padding: 0 20px !important;
         }
@@ -1029,23 +1029,23 @@
         }
 
         .btn-pos-footer.btn-full-due {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
+            background: linear-gradient(135deg, #c2410c, #7c2d12);
             color: #ffffff !important;
         }
         .btn-pos-footer.btn-full-due:hover {
-            background: linear-gradient(135deg, #f87171, #ef4444);
+            background: linear-gradient(135deg, #ea580c, #c2410c);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
+            box-shadow: 0 6px 20px rgba(194, 65, 12, 0.35);
         }
 
         .btn-pos-footer.btn-checkout {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            background: linear-gradient(135deg, #ff6b00, #ea580c);
             color: #ffffff !important;
         }
         .btn-pos-footer.btn-checkout:hover {
-            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            background: linear-gradient(135deg, #ff8533, #ff6b00);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+            box-shadow: 0 6px 20px rgba(255, 107, 0, 0.35);
         }
 
         @media (max-width: 1200px) {
@@ -3177,18 +3177,24 @@
         }
 
         .btn-pos-action.btn-full-due {
-            background-color: #ef4444 !important;
+            background: linear-gradient(135deg, #c2410c 0%, #7c2d12 100%) !important;
+            background-color: #c2410c !important;
+            color: #ffffff !important;
         }
         .btn-pos-action.btn-full-due:hover {
-            background-color: #dc2626 !important;
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
+            background-color: #9a3412 !important;
             transform: translateY(-1px) !important;
         }
 
         .btn-pos-action.btn-checkout {
-            background-color: #2563eb !important;
+            background: linear-gradient(135deg, #ff6b00 0%, #ea580c 100%) !important;
+            background-color: #ff6b00 !important;
+            color: #ffffff !important;
         }
         .btn-pos-action.btn-checkout:hover {
-            background-color: #1d4ed8 !important;
+            background: linear-gradient(135deg, #ff8533 0%, #ff6b00 100%) !important;
+            background-color: #ea580c !important;
             transform: translateY(-1px) !important;
         }
 

@@ -113,8 +113,8 @@
     }
     .pos-control:focus {
         background-color: #ffffff !important;
-        border-color: #10b981 !important;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+        border-color: #ff6b00 !important;
+        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.15) !important;
     }
     .pos-control-textarea {
         height: auto !important;
@@ -150,7 +150,7 @@
     }
     .pos-pill-option.active {
         background: #ffffff;
-        color: #047857;
+        color: #c2410c;
         font-weight: 700;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
@@ -161,8 +161,8 @@
         width: 72px;
         height: 72px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 50%, #f8fafc 100%);
-        border: 2px dashed #6ee7b7;
+        background: linear-gradient(135deg, #ffedd5 0%, #fff7ed 50%, #f8fafc 100%);
+        border: 2px dashed #fdba74;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -180,8 +180,8 @@
     .pos-badge-sms {
         font-size: 10.5px;
         font-weight: 600;
-        background: #ecfdf5;
-        color: #059669;
+        background: #fff7ed;
+        color: #c2410c;
         padding: 2px 8px;
         border-radius: 9999px;
     }
@@ -247,10 +247,10 @@
                     {{-- Customer Avatar & Type Selector --}}
                     <div class="text-center mb-3">
                         <div class="pos-avatar-ring">
-                            <svg style="width: 34px; height: 34px; color: #10b981;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg style="width: 34px; height: 34px; color: #ea580c;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
                             </svg>
-                            <span style="position: absolute; bottom: -2px; right: -2px; width: 24px; height: 24px; background: #059669; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+                            <span style="position: absolute; bottom: -2px; right: -2px; width: 24px; height: 24px; background: #c2410c; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
                                 <svg style="width: 12px; height: 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
                                     <path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"></path>
@@ -498,7 +498,7 @@
                     <button type="button" class="btn btn-light pos-btn-touch text-muted font-weight-bold flex-fill py-2.5" data-dismiss="modal" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 13px;">
                         {{ __('Cancel') }}
                     </button>
-                    <button type="submit" id="btn_save_customer_pos" class="btn text-white pos-btn-touch font-weight-bold flex-fill py-2.5 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); border: none; border-radius: 12px; font-size: 13px; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); flex: 2;">
+                    <button type="submit" id="btn_save_customer_pos" class="btn text-white pos-btn-touch font-weight-bold flex-fill py-2.5 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #ff6b00 0%, #c2410c 100%); border: none; border-radius: 12px; font-size: 13px; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35); flex: 2;">
                         <span class="spinner-border spinner-border-sm mr-1 d-none" id="save_cust_spinner" role="status" aria-hidden="true"></span>
                         <span id="save_cust_btn_text" class="d-flex align-items-center" style="gap: 6px;">
                             <svg style="width: 15px; height: 15px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
