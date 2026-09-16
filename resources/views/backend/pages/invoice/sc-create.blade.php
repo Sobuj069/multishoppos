@@ -5953,74 +5953,246 @@
         </button>
     </div>
 
-    {{-- Add Modal --}}
+    {{-- Add Customer Modal (Premium POS Redesign) --}}
     <form id="customerForm" action="{{ route('customer.store') }}" method="POST">
         @csrf
-        <x-add-modal title="{{ __('Add Customer') }}" sizeClass="modal-xl">
-            <div class="row">
-                @if (auth()->user()->branch_id == 1)
-                    <x-select label="{{ __('Branch *') }}" name="branch_id" md="6">
-                        @foreach ($allBranch as $data)
-                            <option value="{{ $data->id }}">{{ $data->name }}</option>
-                        @endforeach
-                    </x-select>
-                @endif
-                @php $phoneOnlyAllowed = (env('APP_CUSTOMER_PHONE_ONLY') == 'yes' && env('APP_ONLINE') != 'yes'); @endphp
-                @if(env('APP_COMPACT_CUSTOMER') != 'yes')
-                @if ($phoneOnlyAllowed)
-                    <x-input label="{{ __('Customer Name') }}" type="text" name="name" placeholder="{{ __('Enter Customer Name') }}" md="6" />
-                @else
-                    <x-input label="{{ __('Customer Name *') }}" type="text" name="name" placeholder="{{ __('Enter Customer Name') }}" required md="6" />
-                @endif
-                @endif
-                <x-input label="{{ __('Phone *') }}" type="text" name="phone" placeholder="{{ __('Enter Phone') }}" required md="6" />
-                @if(env('APP_COMPACT_CUSTOMER') != 'yes')
-                <x-input label="{{ __('Email') }}" type="email" name="email" placeholder="{{ __('Enter Email') }}" md="6" />
-                <x-input label="{{ __('Address') }}" type="text" name="address" placeholder="{{ __('Enter Address') }}" md="6" />
-                @if(!is_hide_customer_dates())
-                <x-input label="{{ __('Birth Date') }}" type="date" name="birth_date" md="6" />
-                @endif
-                <x-input label="{{ __('Due Amount') }}" type="text" name="due_amount" value="0" md="6" />
-                @if (env('APP_DISCOUNT_GROUP') == 'yes')
-                <div class="form-group col-md-6 text-left">
-                    <label class="font-weight-bold">{{ __('Discount Group') }}</label>
-                    <select name="discount_group_id" class="form-control">
-                        <option value="">{{ __('Select Discount Group') }}</option>
-                        @foreach ($discountGroups as $dg)
-                            <option value="{{ $dg->id }}">{{ $dg->name }} ({{ $dg->type == 'percentage' ? number_format($dg->value, 0).'%' : 'Tk '.number_format($dg->value, 0) }})</option>
-                        @endforeach
-                    </select>
-                </div>
-                @endif
-                @endif
+        <div class="modal fade pos-customer-modal" id="addModal" tabindex="-1" role="dialog" aria-labelledby="addCustomerModalLabel" aria-hidden="true" style="z-index: 10050;">
+            <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+                <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden; background: #f8fafc;">
+                    
+                    {{-- Modal Header --}}
+                    <div class="modal-header px-4 py-3 text-white position-relative" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-bottom: 3px solid #2563eb;">
+                        <div class="d-flex align-items-center">
+                            <div class="mr-3 d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px; background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 12px;">
+                                <i class="fa-solid fa-user-plus text-primary" style="font-size: 20px; color: #60a5fa !important;"></i>
+                            </div>
+                            <div>
+                                <h5 class="modal-title font-weight-bold text-white mb-0" id="addCustomerModalLabel" style="letter-spacing: -0.3px;">
+                                    {{ __('Add New Customer') }}
+                                </h5>
+                                <div class="small d-flex align-items-center mt-0.5" style="color: #94a3b8; font-size: 12px; gap: 6px;">
+                                    <span class="badge badge-pill badge-primary" style="font-size: 10px; padding: 2px 8px; background: #2563eb;">POS Quick Registration</span>
+                                    <span>•</span>
+                                    <span>{{ __('Customer will be auto-selected for this sale') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="close text-white opacity-75 hover-opacity-100" data-dismiss="modal" aria-label="Close" style="font-size: 24px; line-height: 1; text-shadow: none; border: none; background: transparent; padding: 12px;">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
 
-                @if(env('APP_AUTOMOBILE') == 'yes')
-                <div class="col-md-12 text-left">
-                    <h6 class="font-weight-bold text-primary mt-3">{{ __('Vehicle Details') }}</h6>
-                </div>
-                <div class="col-md-12">
-                    <div class="vehicle-container">
-                        <div class="row col-md-12 vehicle-block position-relative border p-2 mb-3 rounded" style="border-style: dashed !important; border-width: 1.5px !important; border-color: #cbd5e1 !important; margin-left: 0; margin-right: 0;">
-                            <button type="button" class="btn btn-sm btn-danger remove-vehicle-btn position-absolute" style="top: -10px; right: -10px; z-index: 10; border-radius: 50%; width: 24px; height: 24px; padding: 0; display: none;"><i class="fa-solid fa-xmark"></i></button>
-                            <x-input label="{{ __('Vehicle Name') }}" type="text" name="vehicle_name[]" placeholder="{{ __('Vehicle Name') }}" md="3" />
-                            <x-input label="{{ __('Reg No') }}" type="text" name="reg_no[]" placeholder="{{ __('Reg No') }}" md="3" />
-                            <x-input label="{{ __('Model') }}" type="text" name="model[]" placeholder="{{ __('Model') }}" md="3" />
-                            <x-input label="{{ __('Made In') }}" type="text" name="made_in[]" placeholder="{{ __('Made In') }}" md="3" />
-                            <x-input label="{{ __('Engine No') }}" type="text" name="engine_no[]" placeholder="{{ __('Engine No') }}" md="3" />
-                            <x-input label="{{ __('Chassis No') }}" type="text" name="chassis_no[]" placeholder="{{ __('Chassis No') }}" md="3" />
-                            <x-input label="{{ __('Milage') }}" type="text" name="milage[]" placeholder="{{ __('Milage') }}" md="3" />
-                            <x-input label="{{ __('Driver Name') }}" type="text" name="driver_name[]" placeholder="{{ __('Driver Name') }}" md="3" />
-                            <x-input label="{{ __('Driver Phone') }}" type="text" name="driver_phone[]" placeholder="{{ __('Driver Phone') }}" md="3" />
+                    {{-- Modal Body --}}
+                    <div class="modal-body px-4 py-3" style="max-height: 75vh; overflow-y: auto;">
+                        
+                        {{-- Section 1: Primary Contact Information --}}
+                        <div class="card border-0 shadow-xs rounded-lg mb-3 bg-white" style="border: 1px solid #e2e8f0 !important; border-radius: 12px;">
+                            <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center" style="border-top-left-radius: 12px; border-top-right-radius: 12px;">
+                                <span class="badge badge-primary mr-2" style="width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px;">1</span>
+                                <span class="font-weight-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">{{ __('Contact & Identification Details') }}</span>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row">
+                                    @if (auth()->user()->branch_id == 1)
+                                    <div class="col-md-12 mb-3">
+                                        <label class="form-label font-weight-bold text-dark small mb-1">
+                                            <i class="fas fa-building text-primary mr-1"></i> {{ __('Branch *') }}
+                                        </label>
+                                        <select class="form-control" name="branch_id" required style="border-radius: 8px; height: 42px;">
+                                            @foreach ($allBranch as $data)
+                                                <option value="{{ $data->id }}" {{ (auth()->user()->branch_id == $data->id) ? 'selected' : '' }}>{{ $data->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    @endif
+
+                                    @php $phoneOnlyAllowed = (env('APP_CUSTOMER_PHONE_ONLY') == 'yes' && env('APP_ONLINE') != 'yes'); @endphp
+                                    
+                                    {{-- Customer Name --}}
+                                    @if(env('APP_COMPACT_CUSTOMER') != 'yes')
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label font-weight-bold text-dark small mb-1">
+                                            <i class="fa-solid fa-user text-primary mr-1"></i> {{ __('Customer Name') }} {!! $phoneOnlyAllowed ? '' : '<span class="text-danger">*</span>' !!}
+                                        </label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1;">
+                                                    <i class="fa-regular fa-user text-muted"></i>
+                                                </span>
+                                            </div>
+                                            <input type="text" id="cust_modal_name" class="form-control border-left-0" name="name" placeholder="{{ __('e.g. Rahim Ahmed') }}" {!! $phoneOnlyAllowed ? '' : 'required' !!} style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; height: 42px;">
+                                        </div>
+                                    </div>
+                                    @endif
+
+                                    {{-- Phone Number --}}
+                                    <div class="{{ env('APP_COMPACT_CUSTOMER') == 'yes' ? 'col-md-12' : 'col-md-6' }} mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label class="form-label font-weight-bold text-dark small mb-0">
+                                                <i class="fa-solid fa-phone text-success mr-1"></i> {{ __('Mobile / Phone') }} <span class="text-danger">*</span>
+                                            </label>
+                                            <span class="badge badge-light border text-muted" style="font-size: 10px;">11 Digits</span>
+                                        </div>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1;">
+                                                    <i class="fa-solid fa-phone text-success"></i>
+                                                </span>
+                                            </div>
+                                            <input type="tel" id="cust_modal_phone" class="form-control border-left-0 font-weight-bold text-dark" name="phone" placeholder="{{ __('01XXXXXXXXX') }}" required minlength="11" maxlength="15" style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; height: 42px;">
+                                        </div>
+                                    </div>
+
+                                    @if(env('APP_COMPACT_CUSTOMER') != 'yes')
+                                    {{-- Delivery Address --}}
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label font-weight-bold text-dark small mb-1">
+                                            <i class="fa-solid fa-location-dot text-danger mr-1"></i> {{ __('Delivery / Customer Address') }}
+                                        </label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1;">
+                                                    <i class="fa-regular fa-map text-muted"></i>
+                                                </span>
+                                            </div>
+                                            <input type="text" class="form-control border-left-0" name="address" placeholder="{{ __('House, Road, Area, District') }}" style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; height: 42px;">
+                                        </div>
+                                    </div>
+
+                                    {{-- Email Address --}}
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label font-weight-bold text-dark small mb-1">
+                                            <i class="fa-solid fa-envelope text-info mr-1"></i> {{ __('Email Address') }} <span class="text-muted font-weight-normal">({{ __('Optional') }})</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1;">
+                                                    <i class="fa-regular fa-envelope text-muted"></i>
+                                                </span>
+                                            </div>
+                                            <input type="email" class="form-control border-left-0" name="email" placeholder="{{ __('customer@example.com') }}" style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; height: 42px;">
+                                        </div>
+                                    </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Section 2: Financial & Preference Settings --}}
+                        <div class="card border-0 shadow-xs rounded-lg mb-0 bg-white" style="border: 1px solid #e2e8f0 !important; border-radius: 12px;">
+                            <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center" style="border-top-left-radius: 12px; border-top-right-radius: 12px;">
+                                <span class="badge badge-success mr-2" style="width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px;">2</span>
+                                <span class="font-weight-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;">{{ __('Financial & Account Settings') }}</span>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row">
+                                    {{-- Opening Due Amount --}}
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label font-weight-bold text-dark small mb-1">
+                                            <i class="fa-solid fa-coins text-warning mr-1"></i> {{ __('Previous Opening Due') }}
+                                        </label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-light border-right-0 font-weight-bold text-muted" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1;">৳</span>
+                                            </div>
+                                            <input type="number" step="0.01" class="form-control border-left-0" name="due_amount" value="0" min="0" placeholder="0.00" style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; height: 42px;">
+                                        </div>
+                                        <small class="text-muted">{{ __('Initial ledger opening receivable balance') }}</small>
+                                    </div>
+
+                                    {{-- Discount Group --}}
+                                    @if (env('APP_DISCOUNT_GROUP') == 'yes')
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label font-weight-bold text-dark small mb-1">
+                                            <i class="fa-solid fa-percent text-purple mr-1" style="color: #8b5cf6;"></i> {{ __('Customer Discount Group') }}
+                                        </label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-light border-right-0" style="border-radius: 8px 0 0 8px; border-color: #cbd5e1;">
+                                                    <i class="fa-solid fa-tag text-purple" style="color: #8b5cf6;"></i>
+                                                </span>
+                                            </div>
+                                            <select name="discount_group_id" class="form-control border-left-0" style="border-radius: 0 8px 8px 0; border-color: #cbd5e1; height: 42px;">
+                                                <option value="">{{ __('No Discount Group (Default)') }}</option>
+                                                @foreach ($discountGroups as $dg)
+                                                    <option value="{{ $dg->id }}">{{ $dg->name }} ({{ $dg->type == 'percentage' ? number_format($dg->value, 0).'%' : 'Tk '.number_format($dg->value, 0) }})</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+                                    @endif
+
+                                    {{-- Dates --}}
+                                    @if(!is_hide_customer_dates() && env('APP_COMPACT_CUSTOMER') != 'yes')
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label font-weight-bold text-dark small mb-1">
+                                            <i class="fa-regular fa-calendar-days text-info mr-1"></i> {{ __('Date of Birth') }}
+                                        </label>
+                                        <input type="date" class="form-control" name="birth_date" style="border-radius: 8px; border-color: #cbd5e1; height: 42px;">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label font-weight-bold text-dark small mb-1">
+                                            <i class="fa-solid fa-cake-candles text-danger mr-1"></i> {{ __('Anniversary Date') }}
+                                        </label>
+                                        <input type="date" class="form-control" name="anni_date" style="border-radius: 8px; border-color: #cbd5e1; height: 42px;">
+                                    </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        {{-- Section 3: Automobile / Vehicle Details (if enabled) --}}
+                        @if(env('APP_AUTOMOBILE') == 'yes')
+                        <div class="card border-0 shadow-xs rounded-lg mt-3 bg-white" style="border: 1px solid #e2e8f0 !important; border-radius: 12px;">
+                            <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between" style="border-top-left-radius: 12px; border-top-right-radius: 12px;">
+                                <div class="d-flex align-items-center">
+                                    <span class="badge badge-info mr-2" style="width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px;">3</span>
+                                    <span class="font-weight-bold text-dark small text-uppercase" style="letter-spacing: 0.5px;"><i class="fa-solid fa-car text-primary mr-1"></i> {{ __('Vehicle / Automobile Details') }}</span>
+                                </div>
+                                <button type="button" class="btn btn-outline-info btn-xs add-vehicle-btn" style="border-radius: 6px; font-size: 11px; padding: 2px 8px;">
+                                    <i class="fa fa-plus mr-1"></i> {{ __('Add Vehicle') }}
+                                </button>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="vehicle-container">
+                                    <div class="row col-md-12 vehicle-block position-relative border p-3 mb-2 rounded" style="background: #f8fafc; border-style: dashed !important; border-width: 1.5px !important; border-color: #cbd5e1 !important; margin: 0;">
+                                        <button type="button" class="btn btn-sm btn-danger remove-vehicle-btn position-absolute" style="top: -10px; right: -10px; z-index: 10; border-radius: 50%; width: 24px; height: 24px; padding: 0; display: none;"><i class="fa-solid fa-xmark"></i></button>
+                                        <div class="col-md-4 mb-2"><label class="small text-muted mb-0">{{ __('Vehicle Name') }}</label><input type="text" name="vehicle_name[]" class="form-control form-control-sm" placeholder="e.g. Toyota Corolla"></div>
+                                        <div class="col-md-4 mb-2"><label class="small text-muted mb-0">{{ __('Reg No') }}</label><input type="text" name="reg_no[]" class="form-control form-control-sm" placeholder="Dhaka Metro-GA-11-2233"></div>
+                                        <div class="col-md-4 mb-2"><label class="small text-muted mb-0">{{ __('Model') }}</label><input type="text" name="model[]" class="form-control form-control-sm" placeholder="2022"></div>
+                                        <div class="col-md-3 mb-2"><label class="small text-muted mb-0">{{ __('Made In') }}</label><input type="text" name="made_in[]" class="form-control form-control-sm" placeholder="Japan"></div>
+                                        <div class="col-md-3 mb-2"><label class="small text-muted mb-0">{{ __('Engine No') }}</label><input type="text" name="engine_no[]" class="form-control form-control-sm" placeholder="1NZ-FE-..."></div>
+                                        <div class="col-md-3 mb-2"><label class="small text-muted mb-0">{{ __('Chassis No') }}</label><input type="text" name="chassis_no[]" class="form-control form-control-sm" placeholder="NZE141-..."></div>
+                                        <div class="col-md-3 mb-2"><label class="small text-muted mb-0">{{ __('Mileage (km)') }}</label><input type="text" name="milage[]" class="form-control form-control-sm" placeholder="45000"></div>
+                                        <div class="col-md-6 mb-2"><label class="small text-muted mb-0">{{ __('Driver Name') }}</label><input type="text" name="driver_name[]" class="form-control form-control-sm" placeholder="Driver Name"></div>
+                                        <div class="col-md-6 mb-2"><label class="small text-muted mb-0">{{ __('Driver Phone') }}</label><input type="text" name="driver_phone[]" class="form-control form-control-sm" placeholder="01XXXXXXXXX"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
+
+                    </div>
+
+                    {{-- Modal Footer --}}
+                    <div class="modal-footer px-4 py-3 bg-white border-top d-flex justify-content-between align-items-center flex-wrap" style="gap: 10px;">
+                        <div class="text-muted small d-none d-sm-block">
+                            <i class="fa fa-keyboard text-secondary mr-1"></i> {{ __('Press') }} <kbd class="bg-light text-dark border px-1.5 py-0.5 rounded shadow-xs" style="font-size: 11px;">Enter</kbd> {{ __('to save & select') }}
+                        </div>
+                        <div class="d-flex" style="gap: 8px;">
+                            <button type="button" class="btn btn-light px-3 py-2 font-weight-bold border" data-dismiss="modal" style="border-radius: 8px;">
+                                <i class="fas fa-times mr-1"></i> {{ __('Cancel') }}
+                            </button>
+                            <button type="submit" id="btn_save_customer_pos" class="btn btn-primary px-4 py-2 font-weight-bold shadow-sm" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; border-radius: 8px;">
+                                <span class="spinner-border spinner-border-sm mr-1 d-none" id="save_cust_spinner" role="status" aria-hidden="true"></span>
+                                <span id="save_cust_btn_text"><i class="fas fa-check-circle mr-1"></i> {{ __('Save & Select Customer') }}</span>
+                            </button>
                         </div>
                     </div>
+
                 </div>
-                
-                <div class="col-md-12 mt-2 text-left">
-                    <button type="button" class="btn btn-info btn-sm add-vehicle-btn" style="border-radius: 6px;"><i class="fa fa-plus mr-1"></i>{{ __('Add Another Vehicle') }}</button>
-                </div>
-                @endif
             </div>
-        </x-add-modal>
+        </div>
     </form>
 
     <!-- Hold List Modal -->
@@ -6470,8 +6642,33 @@
     </script>
     <script>
         $(document).ready(function() {
+            // Autofocus when modal opens
+            $('#addModal').on('shown.bs.modal', function () {
+                var $name = $('#cust_modal_name');
+                var $phone = $('#cust_modal_phone');
+                if ($name.length && $name.is(':visible')) {
+                    $name.focus();
+                } else if ($phone.length) {
+                    $phone.focus();
+                }
+            });
+
             $("#customerForm").submit(function(e) {
                 e.preventDefault(); // Stopped page reload
+
+                var $btn = $("#btn_save_customer_pos");
+                var $spinner = $("#save_cust_spinner");
+                var $btnText = $("#save_cust_btn_text");
+
+                $btn.prop("disabled", true);
+                $spinner.removeClass("d-none");
+                $btnText.text("{{ __('Saving Customer...') }}");
+
+                function resetBtn() {
+                    $btn.prop("disabled", false);
+                    $spinner.addClass("d-none");
+                    $btnText.html('<i class="fas fa-check-circle mr-1"></i> {{ __("Save & Select Customer") }}');
+                }
 
                 if (!navigator.onLine) {
                     let name = $(this).find('input[name="name"]').val() || '';
@@ -6491,6 +6688,7 @@
                     
                     $("#addModal").modal("hide");
                     $("#customerForm")[0].reset();
+                    resetBtn();
                     iziToast.success({ title: "{{ __('Customer saved offline!') }}", position: "topRight" });
                     return;
                 }
@@ -6500,8 +6698,9 @@
                 $.ajax({
                     url: $(this).attr("action"),
                     type: "POST",
-                    data: $(this).serialize(),
+                    data: formData,
                     success: function(res) {
+                        resetBtn();
                         if (res.success) {
                             // Closing the Modal
                             $("#addModal").modal("hide");
@@ -6536,6 +6735,7 @@
                         }
                     },
                     error: function(xhr) {
+                        resetBtn();
                         if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
                             var errors = xhr.responseJSON.errors;
                             var errMsgs = [];
