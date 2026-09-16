@@ -255,20 +255,22 @@ public static function getRealSum($query, $column)
     {
         $filterKey = strtolower(str_replace(' ', '-', trim($filter ?: 'today')));
         switch ($filterKey) {
+            case '1d':
             case 'today':
                 $sdate = Carbon::today()->toDateString();
                 $edate = Carbon::today()->toDateString();
                 $prevSdate = Carbon::yesterday()->toDateString();
                 $prevEdate = Carbon::yesterday()->toDateString();
                 break;
+            case '2d':
             case 'yesterday':
                 $sdate = Carbon::yesterday()->toDateString();
                 $edate = Carbon::yesterday()->toDateString();
                 $prevSdate = Carbon::yesterday()->subDay()->toDateString();
                 $prevEdate = Carbon::yesterday()->subDay()->toDateString();
                 break;
+            case '7d':
             case '7-days':
-            case 'last-7-days':
             case 'last-7-days':
                 $sdate = Carbon::now()->subDays(6)->toDateString();
                 $edate = Carbon::now()->toDateString();
@@ -281,12 +283,14 @@ public static function getRealSum($query, $column)
                 $prevSdate = Carbon::now()->subWeek()->startOfWeek()->toDateString();
                 $prevEdate = Carbon::now()->subWeek()->endOfWeek()->toDateString();
                 break;
+            case '30d':
             case 'this-month':
                 $sdate = Carbon::now()->startOfMonth()->toDateString();
                 $edate = Carbon::now()->endOfMonth()->toDateString();
                 $prevSdate = Carbon::now()->subMonth()->startOfMonth()->toDateString();
                 $prevEdate = Carbon::now()->subMonth()->endOfMonth()->toDateString();
                 break;
+            case '365d':
             case 'this-year':
                 $sdate = Carbon::now()->startOfYear()->toDateString();
                 $edate = Carbon::now()->endOfYear()->toDateString();

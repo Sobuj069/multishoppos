@@ -978,12 +978,11 @@
             <div class="cc-filter-dropdown-box">
                 <i class="fas fa-calendar-days" style="color: #872c00; font-size: 0.8rem;"></i>
                 <select id="globalPeriodSelect" class="cc-filter-select" onchange="changeGlobalFilter(this.value)">
-                    <option value="Today" {{ ($filter ?? 'Today') == 'Today' ? 'selected' : '' }}>{{ __('Today') }}</option>
-                    <option value="Yesterday" {{ ($filter ?? '') == 'Yesterday' ? 'selected' : '' }}>{{ __('Yesterday') }}</option>
-                    <option value="7-days" {{ ($filter ?? '') == '7-days' ? 'selected' : '' }}>{{ __('Last 7 Days') }}</option>
-                    <option value="This-week" {{ ($filter ?? '') == 'This-week' ? 'selected' : '' }}>{{ __('This Week') }}</option>
-                    <option value="This-month" {{ ($filter ?? '') == 'This-month' ? 'selected' : '' }}>{{ __('This Month') }}</option>
-                    <option value="This-year" {{ ($filter ?? '') == 'This-year' ? 'selected' : '' }}>{{ __('This Year') }}</option>
+                    <option value="1D" {{ in_array(($filter ?? '1D'), ['1D', 'Today', 'today']) ? 'selected' : '' }}>1D</option>
+                    <option value="2D" {{ in_array(($filter ?? ''), ['2D', 'Yesterday', 'yesterday']) ? 'selected' : '' }}>2D</option>
+                    <option value="7D" {{ in_array(($filter ?? ''), ['7D', '7-days', 'last-7-days']) ? 'selected' : '' }}>7D</option>
+                    <option value="30D" {{ in_array(($filter ?? ''), ['30D', 'This-month', 'this-month']) ? 'selected' : '' }}>30D</option>
+                    <option value="365D" {{ in_array(($filter ?? ''), ['365D', 'This-year', 'this-year']) ? 'selected' : '' }}>365D</option>
                 </select>
             </div>
 
@@ -1006,10 +1005,11 @@
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-sack-dollar mr-1" style="color: #872c00;"></i> {{ __('Total Sale') }}</span>
                         <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="Today" selected>{{ __('Today') }}</option>
-                            <option value="Yesterday">{{ __('Yesterday') }}</option>
-                            <option value="7-days">{{ __('7 Days') }}</option>
-                            <option value="This-month">{{ __('Month') }}</option>
+                            <option value="1D" selected>1D</option>
+                            <option value="2D">2D</option>
+                            <option value="7D">7D</option>
+                            <option value="30D">30D</option>
+                            <option value="365D">365D</option>
                         </select>
                     </div>
                     <div class="kpi-metric-val text-success" id="kpiSale">৳ {{ number_format($data['sale'] ?? 0, 2) }}</div>
@@ -1028,10 +1028,11 @@
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-cart-shopping mr-1" style="color: #475569;"></i> {{ __('Total Purchase') }}</span>
                         <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="Today" selected>{{ __('Today') }}</option>
-                            <option value="Yesterday">{{ __('Yesterday') }}</option>
-                            <option value="7-days">{{ __('7 Days') }}</option>
-                            <option value="This-month">{{ __('Month') }}</option>
+                            <option value="1D" selected>1D</option>
+                            <option value="2D">2D</option>
+                            <option value="7D">7D</option>
+                            <option value="30D">30D</option>
+                            <option value="365D">365D</option>
                         </select>
                     </div>
                     <div class="kpi-metric-val" id="kpiPurchase">৳ {{ number_format($data['purchase'] ?? 0, 2) }}</div>
@@ -1050,10 +1051,11 @@
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-file-invoice-dollar mr-1" style="color: #ef4444;"></i> {{ __('Total Expense') }}</span>
                         <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="Today" selected>{{ __('Today') }}</option>
-                            <option value="Yesterday">{{ __('Yesterday') }}</option>
-                            <option value="7-days">{{ __('7 Days') }}</option>
-                            <option value="This-month">{{ __('Month') }}</option>
+                            <option value="1D" selected>1D</option>
+                            <option value="2D">2D</option>
+                            <option value="7D">7D</option>
+                            <option value="30D">30D</option>
+                            <option value="365D">365D</option>
                         </select>
                     </div>
                     <div class="kpi-metric-val text-danger" id="kpiExpense">৳ {{ number_format($data['expense'] ?? 0, 2) }}</div>
@@ -1072,10 +1074,11 @@
                     <div class="kpi-card-header">
                         <span class="kpi-card-title"><i class="fas fa-chart-line mr-1" style="color: #10b981;"></i> {{ __('Net Profit') }}</span>
                         <select class="kpi-mini-period-select" onchange="changeGlobalFilter(this.value)">
-                            <option value="Today" selected>{{ __('Today') }}</option>
-                            <option value="Yesterday">{{ __('Yesterday') }}</option>
-                            <option value="7-days">{{ __('7 Days') }}</option>
-                            <option value="This-month">{{ __('Month') }}</option>
+                            <option value="1D" selected>1D</option>
+                            <option value="2D">2D</option>
+                            <option value="7D">7D</option>
+                            <option value="30D">30D</option>
+                            <option value="365D">365D</option>
                         </select>
                     </div>
                     <div class="kpi-metric-val text-success" id="kpiProfit">৳ {{ number_format($data['profit'] ?? 0, 2) }}</div>
@@ -2893,7 +2896,7 @@
     }
 
     function refreshDashboardAJAX() {
-        const curFilter = document.getElementById('globalPeriodSelect')?.value || 'Today';
+        const curFilter = document.getElementById('globalPeriodSelect')?.value || '1D';
         changeGlobalFilter(curFilter);
     }
 </script>
