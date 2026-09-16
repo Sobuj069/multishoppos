@@ -45,13 +45,13 @@
     /* ==========================================================================
        DEEP NAVY & GOLD BOUTIQUE ERP SIDEBAR THEME
        Background: Flat Dark Navy (#14181f)
-       Accents: Warm Gold (#dfb76c), Muted Slate (#8a99ad, #64748b)
+       Accents: Warm Gold (#dfb76c), Crisp Slate (#e2e8f0, #94a3b8)
        ========================================================================== */
     .modern-sidebar {
         width: 275px;
         min-height: 100vh;
         background: #14181f !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+        border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
         display: flex;
         flex-direction: column;
         position: fixed;
@@ -61,8 +61,8 @@
         z-index: 1100;
         transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         overflow: hidden;
-        color: #f1f5f9 !important;
-        box-shadow: 4px 0 30px rgba(0, 0, 0, 0.4);
+        color: #f8fafc !important;
+        box-shadow: 4px 0 30px rgba(0, 0, 0, 0.45);
     }
 
     .modern-sidebar.mini {
@@ -109,7 +109,7 @@
 
     .modern-sidebar.mini:hover .sidebar-submenu {
         padding-left: 0.75rem !important;
-        border-left: 1.5px solid rgba(223, 183, 108, 0.2) !important;
+        border-left: 1.5px solid rgba(223, 183, 108, 0.25) !important;
         margin-left: 1.25rem !important;
     }
 
@@ -120,7 +120,7 @@
 
     .modern-sidebar.mini:hover .sidebar-submenu a {
         justify-content: flex-start !important;
-        font-size: 0.82rem !important;
+        font-size: 0.83rem !important;
     }
 
     .modern-sidebar.mini .sidebar-submenu a i {
@@ -136,52 +136,32 @@
 
     .modern-sidebar.mini .logo-area-wrapper {
         justify-content: center;
-        padding: 14px 0;
+        padding: 12px 0;
     }
 
     .modern-sidebar.mini:hover .logo-area-wrapper {
         justify-content: space-between;
-        padding: 14px 1rem;
+        padding: 12px 0.85rem;
     }
 
     .modern-sidebar.mini .logo-area-wrapper a {
         justify-content: center;
     }
 
+    .modern-sidebar.mini:hover .logo-area-wrapper a {
+        justify-content: flex-start;
+    }
+
     .modern-sidebar.mini .logo-area-wrapper button {
         margin: 0 auto;
     }
 
-    /* Logo / Icon visibility */
-    .sidebar-icon {
-        display: none !important;
-    }
-    
-    .modern-sidebar.mini .sidebar-logo {
-        display: none !important;
-    }
-    
-    .modern-sidebar.mini .sidebar-icon {
-        display: block !important;
-        width: 34px;
-        height: 34px;
-        margin: 0 auto;
-    }
-    
-    .modern-sidebar.mini:hover .sidebar-logo {
-        display: block !important;
-    }
-    
-    .modern-sidebar.mini:hover .sidebar-icon {
-        display: none !important;
-    }
-
     /* Category Labels / Section Dividers */
     .sidebar-category-label {
-        font-size: 9.5px !important;
+        font-size: 10px !important;
         font-weight: 700 !important;
         letter-spacing: 0.08em !important;
-        color: #64748b !important;
+        color: #94a3b8 !important;
         text-transform: uppercase !important;
         padding: 16px 12px 6px 12px !important;
         user-select: none;
@@ -194,7 +174,7 @@
         content: '';
         flex: 1;
         height: 1px;
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.08);
     }
 
     /* Scrollbar */
@@ -215,12 +195,12 @@
     }
 
     .sidebar-nav::-webkit-scrollbar-thumb {
-        background: rgba(223, 183, 108, 0.25);
+        background: rgba(223, 183, 108, 0.3);
         border-radius: 9999px;
     }
 
     .sidebar-nav::-webkit-scrollbar-thumb:hover {
-        background: rgba(223, 183, 108, 0.45);
+        background: rgba(223, 183, 108, 0.5);
     }
 
     /* Submenu Tree Pattern */
@@ -231,7 +211,7 @@
         opacity: 0;
         margin-left: 1.25rem !important;
         padding-left: 0.75rem !important;
-        border-left: 1.5px solid rgba(223, 183, 108, 0.2) !important;
+        border-left: 1.5px solid rgba(223, 183, 108, 0.25) !important;
         padding-top: 0;
         padding-bottom: 0;
     }
@@ -246,7 +226,7 @@
 
     .has-submenu > a .chevron {
         transition: transform 0.3s ease, color 0.2s ease;
-        color: #64748b !important;
+        color: #94a3b8 !important;
     }
 
     .has-submenu:hover > a .chevron {
@@ -262,11 +242,11 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.42rem 0.7rem;
+        padding: 0.45rem 0.7rem;
         border-radius: 7px;
-        font-size: 0.81rem;
-        font-weight: 500;
-        color: #8a99ad !important;
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: #cbd5e1 !important;
         transition: all 0.2s ease;
         margin-bottom: 2px;
         text-decoration: none !important;
@@ -274,16 +254,16 @@
     }
 
     .sidebar-submenu a:hover {
-        background: rgba(255, 255, 255, 0.04) !important;
-        color: #f1f5f9 !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        color: #ffffff !important;
         transform: translateX(3px);
     }
 
     /* Active Submenu */
     .sidebar-submenu a.active-sub {
-        background: rgba(223, 183, 108, 0.12) !important;
+        background: rgba(223, 183, 108, 0.15) !important;
         color: #dfb76c !important;
-        font-weight: 600 !important;
+        font-weight: 700 !important;
         border-left: 2px solid #dfb76c !important;
     }
 
@@ -301,11 +281,11 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.5rem 0.75rem;
+        padding: 0.55rem 0.75rem;
         border-radius: 9px;
-        font-size: 13px;
-        font-weight: 500;
-        color: #8a99ad !important;
+        font-size: 13.5px;
+        font-weight: 600 !important;
+        color: #e2e8f0 !important;
         text-decoration: none !important;
         transition: all 0.2s ease;
         border: 1px solid transparent;
@@ -315,40 +295,41 @@
 
     .sidebar-nav > a:hover,
     .has-submenu > a:hover {
-        background: rgba(223, 183, 108, 0.06) !important;
-        color: #f1f5f9 !important;
-        border-left: 3.5px solid rgba(223, 183, 108, 0.4) !important;
+        background: rgba(223, 183, 108, 0.08) !important;
+        color: #ffffff !important;
+        border-left: 3.5px solid rgba(223, 183, 108, 0.6) !important;
     }
 
     .has-submenu.open > a {
-        background: rgba(255, 255, 255, 0.03) !important;
-        color: #f1f5f9 !important;
-        border-left: 3.5px solid rgba(223, 183, 108, 0.5) !important;
+        background: rgba(255, 255, 255, 0.04) !important;
+        color: #ffffff !important;
+        border-left: 3.5px solid rgba(223, 183, 108, 0.6) !important;
     }
 
     /* Active Direct Navigation Links */
     .sidebar-nav > a.active {
-        background: rgba(223, 183, 108, 0.12) !important;
+        background: rgba(223, 183, 108, 0.15) !important;
         color: #dfb76c !important;
-        font-weight: 600 !important;
-        border: 1px solid rgba(223, 183, 108, 0.15) !important;
+        font-weight: 700 !important;
+        border: 1px solid rgba(223, 183, 108, 0.22) !important;
         border-left: 3.5px solid #dfb76c !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2) !important;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25) !important;
     }
 
     .sidebar-nav > a.active .sidebar-label {
         color: #dfb76c !important;
+        font-weight: 700 !important;
     }
 
     /* Icon Box & Line Icons */
     .sidebar-line-icon,
     .sidebar-icon-box {
-        width: 28px !important;
-        height: 28px !important;
-        border-radius: 7px !important;
-        background: rgba(255, 255, 255, 0.03) !important;
-        color: #8a99ad !important;
-        border: 1px solid rgba(255, 255, 255, 0.06) !important;
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 8px !important;
+        background: rgba(255, 255, 255, 0.05) !important;
+        color: #cbd5e1 !important;
+        border: 1px solid rgba(255, 255, 255, 0.09) !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -358,18 +339,18 @@
 
     .sidebar-line-icon svg,
     .sidebar-icon-box svg {
-        width: 15px !important;
-        height: 15px !important;
-        stroke-width: 1.8;
+        width: 16px !important;
+        height: 16px !important;
+        stroke-width: 2;
     }
 
     .sidebar-nav a:hover .sidebar-line-icon,
     .has-submenu a:hover .sidebar-line-icon,
     .sidebar-nav a:hover .sidebar-icon-box,
     .has-submenu a:hover .sidebar-icon-box {
-        background: rgba(223, 183, 108, 0.12) !important;
+        background: rgba(223, 183, 108, 0.15) !important;
         color: #dfb76c !important;
-        border-color: rgba(223, 183, 108, 0.3) !important;
+        border-color: rgba(223, 183, 108, 0.4) !important;
         transform: scale(1.05);
     }
 
@@ -382,9 +363,9 @@
 
     .sidebar-nav > a.active .sidebar-line-icon,
     .has-submenu.open > a .sidebar-line-icon {
-        background: rgba(223, 183, 108, 0.15) !important;
+        background: rgba(223, 183, 108, 0.2) !important;
         color: #dfb76c !important;
-        border-color: rgba(223, 183, 108, 0.35) !important;
+        border-color: rgba(223, 183, 108, 0.45) !important;
     }
 
     .sidebar-nav > a.active .sidebar-line-icon svg,
@@ -399,8 +380,8 @@
         font-size: 11px;
         width: 14px;
         text-align: center;
-        opacity: 0.7;
-        color: #8a99ad;
+        opacity: 0.85;
+        color: #cbd5e1;
         transition: all 0.2s ease;
     }
 
@@ -424,19 +405,29 @@
 <div class="modern-sidebar" id="modernSidebar">
 
     {{-- ===== BRAND HEADER ===== --}}
-    <div class="logo-area-wrapper px-4 py-3.5 border-b border-white/[0.07] flex items-center justify-between relative overflow-hidden bg-[#101319] w-full">
-        <a href="{{ route('dashboard') }}" class="flex items-center justify-center relative z-10 overflow-hidden group flex-1 h-11">
-            <!-- Full Logo -->
-            <img src="{{ !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : (file_exists(public_path('backend/images/stitch_orange_logo.png')) ? url('backend/images/stitch_orange_logo.png') : url('backend/images/logo.png')) }}"
-                 onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;"
-                 class="w-full h-full object-contain sidebar-logo transition-transform duration-200 group-hover:scale-[1.02] filter drop-shadow-sm" alt="logo">
-            <!-- Mini Icon -->
-            <img src="{{ !empty(get_setting('system_icon')) ? url('uploads/logo/' . get_setting('system_icon')) : url('backend/images/favicon.png') }}"
-                 onerror="this.style.display='none';"
-                 class="w-8 h-8 rounded-lg object-contain flex-shrink-0 sidebar-icon" alt="icon">
+    <div class="logo-area-wrapper px-3.5 py-3 border-b border-white/[0.08] flex items-center justify-between relative overflow-hidden bg-[#101319] w-full min-h-[58px]">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 relative z-10 overflow-hidden group flex-1 no-underline">
+            <!-- Brand Icon / Mini Logo -->
+            @php
+                $sysIcon = !empty(get_setting('system_icon')) ? url('uploads/logo/' . get_setting('system_icon')) : (!empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : url('backend/images/favicon.png'));
+                $comName = get_setting('com_name') ?: config('app.name', 'SM Cloud POS');
+            @endphp
+            <div class="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center flex-shrink-0 overflow-hidden shadow-sm group-hover:border-[#dfb76c]/50 group-hover:bg-[#dfb76c]/10 transition-all">
+                <img src="{{ $sysIcon }}" onerror="this.src='{{ url('backend/images/favicon.png') }}'; this.onerror=null;" class="w-7 h-7 object-contain rounded-md" alt="{{ $comName }}">
+            </div>
+
+            <!-- Company Name & ERP Subtitle -->
+            <div class="sidebar-label overflow-hidden flex flex-col justify-center min-w-0">
+                <span class="font-extrabold text-[14px] text-white tracking-tight truncate leading-tight group-hover:text-[#dfb76c] transition-colors">
+                    {{ $comName }}
+                </span>
+                <span class="text-[9.5px] font-bold text-[#dfb76c] tracking-widest uppercase truncate leading-tight mt-0.5">
+                    {{ get_setting('com_tagline') ?: 'CLOUD POS ERP' }}
+                </span>
+            </div>
         </a>
-        <button onclick="toggleSidebar()" class="sidebar-label w-7 h-7 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] hover:border-[#dfb76c]/40 hover:text-[#dfb76c] border border-white/10 text-slate-400 flex items-center justify-center transition-all duration-200 shadow-sm flex-shrink-0 cursor-pointer ml-2" title="Toggle Compact Mode" id="toggleIcon">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <button onclick="toggleSidebar()" class="sidebar-label w-7 h-7 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] hover:border-[#dfb76c]/40 hover:text-[#dfb76c] border border-white/10 text-slate-300 flex items-center justify-center transition-all duration-200 shadow-sm flex-shrink-0 cursor-pointer ml-1.5" title="Toggle Compact Mode" id="toggleIcon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h7" />
             </svg>
         </button>
