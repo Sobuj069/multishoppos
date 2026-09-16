@@ -15,29 +15,40 @@
         border-color: #334155;
     }
     .fin-pill-btn {
-        padding: 6px 14px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        border: 1px solid #e2e8f0;
+        padding: 4px 11px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid #cbd5e1;
         background: #f8fafc;
         color: #475569;
-        transition: all 0.2s ease;
+        transition: all 0.15s ease;
         text-decoration: none !important;
         display: inline-flex;
         align-items: center;
-        gap: 5px;
+        justify-content: center;
+        min-width: 38px;
     }
-    .fin-pill-btn:hover, .fin-pill-btn.active {
-        background: #4f46e5;
-        color: #ffffff;
-        border-color: #4f46e5;
-        box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+    .fin-pill-btn:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-color: #94a3b8;
+    }
+    .fin-pill-btn.active {
+        background: var(--theme-color, #872c00) !important;
+        color: #ffffff !important;
+        border-color: var(--theme-color, #872c00) !important;
+        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.25) !important;
     }
     .dark-theme .fin-pill-btn {
         background: #0f172a;
         border-color: #334155;
         color: #cbd5e1;
+    }
+    .dark-theme .fin-pill-btn.active {
+        background: var(--theme-color, #872c00) !important;
+        color: #ffffff !important;
+        border-color: var(--theme-color, #872c00) !important;
     }
     .trial-table {
         width: 100%;
@@ -99,17 +110,17 @@
             <div class="card-body p-3">
                 <form action="{{ route('financial.trial-balance') }}" method="GET">
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <span class="font-weight-bold text-muted small uppercase mr-2"><i class="feather icon-calendar mr-1"></i>{{ __('Quick Interval:') }}</span>
-                            <a href="{{ route('financial.trial-balance', ['quick_filter' => 'today', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ $quickFilter == 'today' ? 'active' : '' }}">{{ __('Today') }}</a>
-                            <a href="{{ route('financial.trial-balance', ['quick_filter' => 'this_week', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ $quickFilter == 'this_week' ? 'active' : '' }}">{{ __('This Week') }}</a>
-                            <a href="{{ route('financial.trial-balance', ['quick_filter' => 'this_month', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ $quickFilter == 'this_month' ? 'active' : '' }}">{{ __('This Month') }}</a>
-                            <a href="{{ route('financial.trial-balance', ['quick_filter' => 'this_quarter', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ $quickFilter == 'this_quarter' ? 'active' : '' }}">{{ __('This Quarter') }}</a>
-                            <a href="{{ route('financial.trial-balance', ['quick_filter' => 'this_year', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ $quickFilter == 'this_year' ? 'active' : '' }}">{{ __('This Year') }}</a>
-                            <a href="{{ route('financial.trial-balance', ['quick_filter' => 'all_time', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ $quickFilter == 'all_time' ? 'active' : '' }}">{{ __('All Time') }}</a>
+                        <div class="d-flex flex-wrap align-items-center gap-1.5">
+                            <a href="{{ route('financial.trial-balance', ['quick_filter' => '1d', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ in_array($quickFilter, ['1d', 'today']) ? 'active' : '' }}">1D</a>
+                            <a href="{{ route('financial.trial-balance', ['quick_filter' => '2d', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ in_array($quickFilter, ['2d', 'yesterday']) ? 'active' : '' }}">2D</a>
+                            <a href="{{ route('financial.trial-balance', ['quick_filter' => '7d', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ in_array($quickFilter, ['7d', 'this_week']) ? 'active' : '' }}">7D</a>
+                            <a href="{{ route('financial.trial-balance', ['quick_filter' => '30d', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ in_array($quickFilter, ['30d', 'this_month']) ? 'active' : '' }}">30D</a>
+                            <a href="{{ route('financial.trial-balance', ['quick_filter' => '90d', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ in_array($quickFilter, ['90d', 'this_quarter']) ? 'active' : '' }}">90D</a>
+                            <a href="{{ route('financial.trial-balance', ['quick_filter' => '365d', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ in_array($quickFilter, ['365d', 'this_year']) ? 'active' : '' }}">365D</a>
+                            <a href="{{ route('financial.trial-balance', ['quick_filter' => 'all', 'branch_id' => $branchId]) }}" class="fin-pill-btn {{ in_array($quickFilter, ['all', 'all_time']) ? 'active' : '' }}">All</a>
                         </div>
                         <div class="d-flex align-items-center gap-2">
-                            <button type="button" class="btn btn-outline-primary btn-sm rounded-lg" onclick="window.print()">
+                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-lg font-weight-bold" onclick="window.print()">
                                 <i class="feather icon-printer mr-1"></i> {{ __('Print Trial Balance') }}
                             </button>
                         </div>
@@ -184,18 +195,19 @@
                 <p class="mb-0 text-muted">{{ __('As of: ') }} {{ date('d M Y', strtotime($endDate)) }}</p>
             </div>
 
-            <div class="card-header bg-transparent py-3 border-bottom d-flex align-items-center justify-content-between" id="h-hide">
-                <div>
-                    <h5 class="font-weight-bold mb-0 text-slate-800">{{ __('Trial Balance Sheet') }}</h5>
-                    <p class="text-muted small mb-0">{{ __('Debit and credit balances for all active general ledger accounts') }}</p>
+            <div class="card-header bg-transparent py-2.5 px-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" id="h-hide">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h5 class="font-weight-bold mb-0 text-slate-800" style="font-size: 15px;">{{ __('Trial Balance Sheet') }}</h5>
+                    <span class="badge badge-light px-2.5 py-1 font-weight-bold text-muted border" style="font-size: 11px;">
+                        {{ __('As of:') }} {{ date('d M Y', strtotime($endDate)) }}
+                    </span>
                 </div>
-                <div class="badge badge-light px-3 py-2 font-weight-bold">
-                    {{ __('As of:') }} {{ date('d M Y', strtotime($endDate)) }}
+                <div class="d-flex align-items-center">
+                    @include('backend.layouts.includes.report-export-toolbar')
                 </div>
             </div>
 
             <div class="card-body p-0">
-                <div class="d-flex justify-content-end mb-2 d-print-none">@include('backend.layouts.includes.report-export-toolbar')</div>
 <div class="table-responsive">
                     <table class="table trial-table mb-0">
                         <thead>

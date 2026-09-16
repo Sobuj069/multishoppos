@@ -46,7 +46,25 @@ class FinancialStatementController extends Controller
         }
 
         // Date interval
-        $quickFilter = $request->get('quick_filter', 'this_month');
+        $rawFilter = strtolower($request->get('quick_filter', '30d'));
+        $filterMap = [
+            'today'        => '1d',
+            '1d'           => '1d',
+            'yesterday'    => '2d',
+            '2d'           => '2d',
+            'this_week'    => '7d',
+            '7d'           => '7d',
+            'this_month'   => '30d',
+            '30d'          => '30d',
+            'last_month'   => 'last_month',
+            'this_quarter' => '90d',
+            '90d'          => '90d',
+            'this_year'    => '365d',
+            '365d'         => '365d',
+            'all_time'     => 'all',
+            'all'          => 'all',
+        ];
+        $quickFilter = $filterMap[$rawFilter] ?? '30d';
         $now = Carbon::now();
 
         if ($request->filled('start_date') && $request->filled('end_date')) {
@@ -55,15 +73,19 @@ class FinancialStatementController extends Controller
             $quickFilter = 'custom';
         } else {
             switch ($quickFilter) {
-                case 'today':
+                case '1d':
                     $startDate = $now->toDateString();
                     $endDate   = $now->toDateString();
                     break;
-                case 'this_week':
-                    $startDate = $now->copy()->startOfWeek()->toDateString();
-                    $endDate   = $now->copy()->endOfWeek()->toDateString();
+                case '2d':
+                    $startDate = $now->copy()->subDay()->toDateString();
+                    $endDate   = $now->toDateString();
                     break;
-                case 'this_month':
+                case '7d':
+                    $startDate = $now->copy()->subDays(6)->toDateString();
+                    $endDate   = $now->toDateString();
+                    break;
+                case '30d':
                     $startDate = $now->copy()->startOfMonth()->toDateString();
                     $endDate   = $now->copy()->endOfMonth()->toDateString();
                     break;
@@ -71,15 +93,15 @@ class FinancialStatementController extends Controller
                     $startDate = $now->copy()->subMonth()->startOfMonth()->toDateString();
                     $endDate   = $now->copy()->subMonth()->endOfMonth()->toDateString();
                     break;
-                case 'this_quarter':
+                case '90d':
                     $startDate = $now->copy()->firstOfQuarter()->toDateString();
                     $endDate   = $now->copy()->lastOfQuarter()->toDateString();
                     break;
-                case 'this_year':
+                case '365d':
                     $startDate = $now->copy()->startOfYear()->toDateString();
                     $endDate   = $now->copy()->endOfYear()->toDateString();
                     break;
-                case 'all_time':
+                case 'all':
                     $startDate = '2000-01-01';
                     $endDate   = $now->copy()->endOfDay()->toDateString();
                     break;

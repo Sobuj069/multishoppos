@@ -11,6 +11,8 @@
     border-radius: 8px;
     border: 1px solid #cbd5e1;
     box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .report-export-btn {
     padding: 4px 10px;
@@ -24,6 +26,8 @@
     align-items: center;
     gap: 4px;
     text-decoration: none !important;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 .report-export-csv {
     background: #f0fdf4;
