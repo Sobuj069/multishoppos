@@ -3,11 +3,12 @@
     $sysIcon = get_setting('system_icon');
     $systemLogo = (!empty($sysLogo) && file_exists(public_path('uploads/logo/' . $sysLogo))) 
         ? url('uploads/logo/' . $sysLogo) 
-        : (file_exists(public_path('backend/images/stitch_orange_logo.png')) ? url('backend/images/stitch_orange_logo.png') : 'https://lh3.googleusercontent.com/aida/AEtjO1VB_e0XMpZ8xKRmWmTDbx34p0O5WxVwm8Fb9xP0I8ahuu8DqapFqqkC6O0bVYvdGqP274Cm_Wxy8Fr-LZ3SmIE075_xHPzRjMTR0A9zRs4JBxXi9TUEecbhIDMG8l0e8kdtKMxBbbpMZdK96Tc-9uG9NAhrMXOwcO41e2_6dH-Z9TTx4xl52NrvdgDHv8zmnHSGDFMZzZYElFIcxy4BzhrhpZCq1Tfy1EN4phqxbCMmpl36CpTe4GuxcHY');
-    $favicon = (!empty($sysIcon) && file_exists(public_path('uploads/logo/' . $sysIcon)))
+        : (file_exists(public_path('backend/images/stitch_orange_logo.png')) ? url('backend/images/stitch_orange_logo.png') : url('backend/images/logo.png'));
+    $systemIcon = (!empty($sysIcon) && file_exists(public_path('uploads/logo/' . $sysIcon)))
         ? url('uploads/logo/' . $sysIcon)
-        : url('backend/images/favicon.png');
-    $comName = get_setting('com_name') ?: 'GetCommerce';
+        : (file_exists(public_path('uploads/logo/' . $sysLogo)) ? url('uploads/logo/' . $sysLogo) : url('backend/images/favicon.png'));
+    $favicon = $systemIcon;
+    $comName = get_setting('com_name') ?: 'SM Cloud POS';
     $comPhone = get_setting('com_phone') ?: '01721551970, 01575424059';
     $comEmail = get_setting('com_email') ?: 'info@smcloudit.top';
     $comAddress = get_setting('com_address') ?: 'Dhaka, Bangladesh';
@@ -43,7 +44,7 @@
         .material-symbols-fill {
             font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
-        /* Custom scrollbar for modern feel */
+        /* Custom scrollbar */
         ::-webkit-scrollbar { width: 8px; }
         ::-webkit-scrollbar-track { background: #070826; }
         ::-webkit-scrollbar-thumb { background: #1f235a; border-radius: 4px; }
@@ -153,23 +154,29 @@
 
     <!-- ================= STICKY HEADER ================= -->
     <header class="fixed top-0 left-0 w-full z-50 bg-surface-dark-elevated/90 backdrop-blur-xl border-b border-white/5 shadow-[0_4px_24px_rgba(7,8,38,0.35)] transition-all">
-        <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-6">
-                <a href="{{ url('/') }}" class="flex items-center gap-3 transition-opacity hover:opacity-90">
-                    <img src="{{ $systemLogo }}" alt="{{ $comName }} Logo" class="h-8 md:h-9 w-auto object-contain max-w-[160px]"/>
-                    <span class="font-headline-sm text-lg md:text-xl font-bold text-white tracking-tight">{{ $comName }}</span>
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+            
+            <!-- Brand Logo & Single-Line Name -->
+            <div class="flex items-center gap-4 lg:gap-6 shrink-0">
+                <a href="{{ url('/') }}" class="flex items-center gap-2.5 transition-all hover:opacity-95 shrink-0 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/10 border border-orange-500/30 flex items-center justify-center p-1.5 shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+                        <img src="{{ $systemIcon }}" alt="{{ $comName }}" class="w-full h-full object-contain"/>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-headline-sm text-base md:text-lg font-extrabold text-white tracking-tight leading-tight whitespace-nowrap">{{ $comName }}</span>
+                        <span class="text-[10px] font-bold text-cta-vibrant-orange uppercase tracking-wider leading-none">Cloud POS &amp; ERP</span>
+                    </div>
                 </a>
 
                 <!-- Desktop Nav Menu -->
-                <nav class="hidden lg:flex items-center gap-1 ml-4">
-                    <a href="#home" class="px-3.5 py-2 rounded-lg bg-surface-dark text-cta-vibrant-orange font-semibold text-sm transition-colors">
+                <nav class="hidden lg:flex items-center gap-1 ml-2">
+                    <a href="#home" class="px-3 py-2 rounded-lg bg-surface-dark text-cta-vibrant-orange font-semibold text-sm transition-colors">
                         {{ __('Home') }}
                     </a>
                     
                     <!-- Solutions Dropdown -->
                     <div class="relative group">
-                        <button type="button" class="flex items-center gap-1 px-3.5 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors cursor-pointer">
+                        <button type="button" class="flex items-center gap-1 px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors cursor-pointer">
                             {{ __('Solutions') }}
                             <span class="material-symbols-outlined text-[18px]">expand_more</span>
                         </button>
@@ -195,44 +202,51 @@
                         </div>
                     </div>
 
-                    <a href="#features" class="px-3.5 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
+                    <a href="#features" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
                         {{ __('Features') }}
                     </a>
                     
-                    <a href="{{ route('saas.pricing') }}" class="px-3.5 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
+                    <a href="{{ route('saas.pricing') }}" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
                         {{ __('Pricing') }}
                     </a>
 
-                    <a href="#demo" class="px-3.5 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
+                    <a href="#action-tabs" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
                         {{ __('Demo') }}
                     </a>
 
-                    <a href="#contact" class="px-3.5 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
+                    <a href="{{ route('login') }}" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">lock_open</span>
+                        {{ __('Login') }}
+                    </a>
+
+                    <a href="#contact" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
                         {{ __('Contact') }}
                     </a>
                 </nav>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-3">
+            <!-- Action Buttons: Login Always Visible & Highlighted -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                
+                <!-- Dedicated Login Button -->
+                <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-3.5 sm:px-4 py-2 font-bold text-xs sm:text-sm text-white bg-surface-dark hover:bg-surface-dark-elevated border border-white/20 hover:border-cta-vibrant-orange rounded-lg shadow-sm transition-all hover:text-cta-vibrant-orange group" title="Sign In to POS & Dashboard">
+                    <span class="material-symbols-outlined text-[18px] mr-1.5 text-cta-vibrant-orange group-hover:rotate-12 transition-transform">login</span>
+                    {{ __('Login') }}
+                </a>
+
                 @auth
-                    <a href="{{ url('/dashboard') }}" class="inline-flex items-center justify-center px-4 py-2 font-semibold text-sm text-white bg-surface-dark hover:bg-surface-dark/80 border border-white/10 rounded-lg shadow-sm transition-all">
-                        <span class="material-symbols-outlined text-[18px] mr-1.5 text-cta-vibrant-orange">dashboard</span>
+                    <a href="{{ url('/dashboard') }}" class="inline-flex items-center justify-center px-3.5 sm:px-4 py-2 font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-orange-600 to-amber-600 hover:brightness-110 rounded-lg shadow-sm transition-all" title="Go to Dashboard">
+                        <span class="material-symbols-outlined text-[18px] mr-1.5 text-white">dashboard</span>
                         {{ __('Dashboard') }}
-                    </a>
-                @else
-                    <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center justify-center px-4 py-2 font-semibold text-sm text-white bg-surface-dark hover:bg-surface-dark/80 border border-white/10 rounded-lg shadow-sm transition-all">
-                        <span class="material-symbols-outlined text-[18px] mr-1.5 text-white/80">lock</span>
-                        {{ __('Sign In') }}
                     </a>
                 @endauth
 
-                <button type="button" onclick="openDemoModal()" class="hidden md:inline-flex items-center justify-center px-4 py-2 font-semibold text-sm text-white bg-surface-dark hover:bg-surface-dark-elevated border border-white/10 rounded-lg shadow-sm transition-all cursor-pointer">
+                <button type="button" onclick="openDemoModal()" class="hidden xl:inline-flex items-center justify-center px-4 py-2 font-bold text-sm text-white bg-surface-dark hover:bg-surface-dark-elevated border border-white/10 rounded-lg shadow-sm transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-[18px] mr-1.5 text-cta-vibrant-orange">play_circle</span>
                     {{ __('Book a demo') }}
                 </button>
 
-                <a href="{{ route('saas.signup') }}" class="inline-flex items-center justify-center px-4 md:px-5 py-2 font-semibold text-sm text-white bg-cta-vibrant-orange hover:bg-secondary-container shadow-[0_4px_16px_rgba(254,107,37,0.35)] hover:shadow-[0_6px_20px_rgba(254,107,37,0.45)] rounded-lg transition-all transform hover:-translate-y-0.5">
+                <a href="{{ route('saas.signup') }}" class="inline-flex items-center justify-center px-3.5 sm:px-5 py-2 font-bold text-xs sm:text-sm text-white bg-cta-vibrant-orange hover:bg-secondary-container shadow-[0_4px_16px_rgba(254,107,37,0.35)] hover:shadow-[0_6px_20px_rgba(254,107,37,0.45)] rounded-lg transition-all transform hover:-translate-y-0.5 whitespace-nowrap">
                     {{ __('Get Started') }}
                     <span class="material-symbols-outlined text-[18px] ml-1">arrow_forward</span>
                 </a>
@@ -250,15 +264,24 @@
             <a href="#solutions" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Solutions') }}</a>
             <a href="#features" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Features') }}</a>
             <a href="{{ route('saas.pricing') }}" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Pricing') }}</a>
+            <a href="{{ route('login') }}" class="block px-3 py-2 rounded-lg text-white font-bold text-sm bg-surface-dark/70 border border-white/10 flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">login</span>
+                {{ __('Login / Sign In') }}
+            </a>
             <a href="#demo" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Interactive Demo') }}</a>
             <a href="#contact" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Contact Us') }}</a>
             <div class="pt-2 border-t border-white/10 flex flex-col gap-2">
+                <a href="{{ route('login') }}" class="w-full text-center px-4 py-2.5 rounded-lg bg-surface-dark hover:bg-surface-dark/80 border border-white/20 text-white font-bold text-sm flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">login</span>
+                    {{ __('Merchant / Admin Login') }}
+                </a>
                 @auth
-                    <a href="{{ url('/dashboard') }}" class="w-full text-center px-4 py-2.5 rounded-lg bg-surface-dark text-white font-semibold text-sm">{{ __('Go to Dashboard') }}</a>
-                @else
-                    <a href="{{ route('login') }}" class="w-full text-center px-4 py-2.5 rounded-lg bg-surface-dark text-white font-semibold text-sm">{{ __('Sign In') }}</a>
+                    <a href="{{ url('/dashboard') }}" class="w-full text-center px-4 py-2.5 rounded-lg bg-gradient-to-r from-orange-600 to-amber-600 text-white font-bold text-sm flex items-center justify-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                        {{ __('Go to Dashboard') }}
+                    </a>
                 @endauth
-                <a href="{{ route('saas.signup') }}" class="w-full text-center px-4 py-2.5 rounded-lg bg-cta-vibrant-orange text-white font-semibold text-sm">{{ __('Start 14-Day Free Trial') }}</a>
+                <a href="{{ route('saas.signup') }}" class="w-full text-center px-4 py-2.5 rounded-lg bg-cta-vibrant-orange text-white font-bold text-sm">{{ __('Start 14-Day Free Trial') }}</a>
             </div>
         </div>
     </header>
@@ -296,10 +319,10 @@
                             {{ __('Get Started Free') }}
                             <span class="material-symbols-outlined ml-2 text-[20px]">arrow_forward</span>
                         </a>
-                        <button type="button" onclick="openDemoModal()" class="inline-flex items-center justify-center px-8 py-3.5 font-bold text-base text-white bg-surface-dark-elevated hover:bg-surface-dark border border-white/10 rounded-xl transition-all shadow-md cursor-pointer">
-                            <span class="material-symbols-outlined mr-2 text-cta-vibrant-orange text-[22px]">play_circle</span>
-                            {{ __('Book a demo') }}
-                        </button>
+                        <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-8 py-3.5 font-bold text-base text-white bg-surface-dark-elevated hover:bg-surface-dark border border-white/20 rounded-xl transition-all shadow-md">
+                            <span class="material-symbols-outlined mr-2 text-cta-vibrant-orange text-[22px]">login</span>
+                            {{ __('Merchant Login') }}
+                        </a>
                     </div>
 
                     <!-- Floating Stat Callouts -->
@@ -1031,7 +1054,7 @@
                                     Ready to Scale Your Retail Business with {{ $comName }}?
                                 </h2>
                                 <p class="text-sm sm:text-base md:text-lg text-surface-variant mb-8 max-w-xl leading-relaxed">
-                                    Get a free consultation and see how {{ $comName }} simplifies your retail counters, billing, couriers, and finances. Book a demo today.
+                                    Get a free consultation and see how {{ $comName }} simplifies your retail counters, billing, couriers, and finances.
                                 </p>
                                 
                                 <div class="flex flex-wrap items-center gap-4">
@@ -1039,10 +1062,10 @@
                                         {{ __('Start 14-Day Free Trial') }}
                                         <span class="material-symbols-outlined ml-2 text-[20px]">rocket_launch</span>
                                     </a>
-                                    <button type="button" onclick="openDemoModal()" class="inline-flex items-center justify-center px-8 py-3.5 font-bold text-sm sm:text-base text-white bg-surface-dark hover:bg-surface-dark-elevated border border-white/10 rounded-xl shadow-md transition-all cursor-pointer">
-                                        <span class="material-symbols-outlined mr-2 text-cta-vibrant-orange text-[20px]">calendar_month</span>
-                                        {{ __('Book a Live Demo') }}
-                                    </button>
+                                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-8 py-3.5 font-bold text-sm sm:text-base text-white bg-surface-dark hover:bg-surface-dark-elevated border border-white/20 rounded-xl shadow-md transition-all">
+                                        <span class="material-symbols-outlined mr-2 text-cta-vibrant-orange text-[20px]">login</span>
+                                        {{ __('Sign In to POS') }}
+                                    </a>
                                 </div>
                             </div>
 
@@ -1062,13 +1085,18 @@
 
     <!-- ================= FOOTER ================= -->
     <footer class="w-full bg-surface-dark text-inverse-on-surface border-t border-white/5" id="contact">
-        <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 mb-12">
                 
                 <div class="lg:col-span-4 flex flex-col gap-4">
-                    <div class="flex items-center gap-3">
-                        <img src="{{ $systemLogo }}" alt="{{ $comName }}" class="h-8 md:h-9 w-auto object-contain max-w-[160px]"/>
-                        <span class="font-headline-sm text-lg font-bold text-white tracking-tight">{{ $comName }}</span>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/10 border border-orange-500/30 flex items-center justify-center p-1.5 shadow-sm shrink-0">
+                            <img src="{{ $systemIcon }}" alt="{{ $comName }}" class="w-full h-full object-contain"/>
+                        </div>
+                        <div class="flex flex-col min-w-0">
+                            <span class="font-headline-sm text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight whitespace-nowrap">{{ $comName }}</span>
+                            <span class="text-[10px] font-bold text-cta-vibrant-orange uppercase tracking-wider leading-none">Cloud POS &amp; ERP</span>
+                        </div>
                     </div>
                     <p class="text-xs sm:text-sm text-surface-variant max-w-sm leading-relaxed">
                         {{ $comName }} is an enterprise-grade cloud POS & commerce engine powering retail shops, multi-branch inventory, couriers, and accounting across Bangladesh.
@@ -1098,7 +1126,10 @@
 
                 <div class="lg:col-span-2 flex flex-col gap-2">
                     <span class="font-bold text-sm sm:text-base text-white mb-2">Quick Links</span>
-                    <a href="{{ route('login') }}" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Sign In</a>
+                    <a href="{{ route('login') }}" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors font-semibold flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px] text-cta-vibrant-orange">lock_open</span>
+                        Sign In / Login
+                    </a>
                     <a href="{{ route('saas.signup') }}" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Register Shop</a>
                     <a href="{{ route('saas.pricing') }}" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Plans & Pricing</a>
                     <a href="#features" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Features List</a>
