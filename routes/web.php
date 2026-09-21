@@ -90,8 +90,8 @@ use App\Http\Controllers\Backend\FinancialStatementController;
 
 
 Route::get('/', function () {
-    return view('auth.login');
-});
+    return view('welcome');
+})->name('landing');
 
 // Clear & Self-Healing Sync
 
