@@ -86,7 +86,7 @@
             @endif
 
             @include('backend.layouts.includes.header')
-            @if ($route == 'invoice.create'|| $route == 'quotation.create' || $route == 'quotation.edit' || $route == 'quotation.print' || $route == 'purchase.return.print' || $route == 'stock-adjust.show' ||$route == 'stock-adjust.create'||$route == 'employee.salary.details'|| $route == 'transfer.print'|| $route == 'transfer.create' || $route == 'purchase.imei-print' || $route == 'due.invoice.print' || $route == 'used.create' || $route == 'return.create' || $route == 'damage.create' || $route == 'invoice.exchange' || $route == 'inv.edit' || $route == 'invoice.print' || $route == 'purchase.print')
+            @if (request()->is('system-preview/pos') || $route == 'invoice.create'|| $route == 'quotation.create' || $route == 'quotation.edit' || $route == 'quotation.print' || $route == 'purchase.return.print' || $route == 'stock-adjust.show' ||$route == 'stock-adjust.create'||$route == 'employee.salary.details'|| $route == 'transfer.print'|| $route == 'transfer.create' || $route == 'purchase.imei-print' || $route == 'due.invoice.print' || $route == 'used.create' || $route == 'return.create' || $route == 'damage.create' || $route == 'invoice.exchange' || $route == 'inv.edit' || $route == 'invoice.print' || $route == 'purchase.print')
                 <div class="flex-grow w-full">
                     @yield('invoice')
                 </div>

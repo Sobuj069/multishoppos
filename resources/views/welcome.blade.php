@@ -343,7 +343,7 @@
 
                     <!-- Hero Video / Dashboard Display Card -->
                     <div class="relative w-full max-w-5xl rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.6)] bg-surface-dark-elevated border border-white/10 group cursor-pointer" onclick="openDemoModal()">
-                        <img alt="{{ $comName }} High Velocity Operations Dashboard" class="w-full h-auto object-cover transform transition-transform duration-700 group-hover:scale-[1.01]" src="https://lh3.googleusercontent.com/aida/AEtjO1VuR4D_UJZqdmzkE9Zgy-0b0xmd7CKAOlNFkQB6GX-IxnFk5DvR3RahyB7iKs7j9f4z6B5a8-33YDnjVq-1aAbhff6J6M-GLiSjNYGE-75WloQhBTfADeQrkw8d8emk6QMtPcn0-meoTjWH7f_B797JNWnze2ZketbWXLE8gLuac1_Sbdql8gjYd0tX8MchKswDECJzokVxh_2B108lBQwC6VHczxgiu7W41hrkJyJ1hSKfc21IuERdnnM"/>
+                        <img alt="{{ $comName }} High Velocity Operations Dashboard" class="w-full h-auto object-cover transform transition-transform duration-700 group-hover:scale-[1.01]" src="{{ asset('backend/images/landing/dashboard_hero.png') }}"/>
                         <div class="absolute inset-0 bg-gradient-to-t from-surface-dark/90 via-surface-dark/20 to-transparent flex items-center justify-center">
                             <div class="w-16 sm:w-20 h-16 sm:h-20 rounded-full bg-cta-vibrant-orange text-white flex items-center justify-center shadow-[0_0_35px_rgba(255,106,0,0.7)] group-hover:scale-110 transition-transform">
                                 <span class="material-symbols-outlined text-[32px] sm:text-[36px] material-symbols-fill">play_arrow</span>
@@ -390,7 +390,7 @@
                         <div class="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-border-subtle/60">
                             <div>
                                 <div class="rounded-xl overflow-hidden mb-4 bg-surface-container-low aspect-[16/10]">
-                                    <img alt="Perfect Dashboard Interface" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/AEtjO1WfRlmUIbm-NxUhIugKwbMziPvL02Dnva1WQ9qgFQjOlnpKO707RKnAzoAaFdz0wFEzMsOdPTOZFuBgO64ogqkICKPyz1P4apIrwimnglMeyKQcc1sF7jLSbbxSjVkdP9qVXC0Uobb0B-cHSWqWE9fE82OqbTw7NS6lLq4YHjjGl8AIVLueYW4q33HF5KYrQR9f6gX7xWIKHkM_HZzLHiUPazmsWscuh-12eqeXQ6DTDx6DK0dFLdfm5ew"/>
+                                    <img alt="Perfect Dashboard Interface" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ asset('backend/images/landing/pos_dashboard.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Omnichannel POS & Dashboard</h3>
                                 <p class="text-sm text-text-secondary-slate leading-relaxed">Instant real-time sales overview, branch switches, cash counter shifts, and visual profit analytics.</p>
@@ -405,7 +405,7 @@
                         <div class="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-border-subtle/60">
                             <div>
                                 <div class="rounded-xl overflow-hidden mb-4 bg-surface-container-low aspect-[16/10]">
-                                    <img alt="Customizable Frontend Builder" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/AEtjO1UZk-mH51JD5npZME-AZ4HDDvjGhG9ioq67htDJpu5m3yey8vwsNpv8C23BgWdWE5JdFDI6Sq785f8e2gVQ5VOxvXOJmC7hY8VphTtBD-Pbbjckb5fJY2SLC4uOtbtGWhyrYxAXER2zSjZVYlRdjsywDANw96RJqohrLkVn8hSXOw5eCC-Wvozs25QEvUttXi5AP07knggwSeLFsagjGVsNNtEzzHO1kFhG6IMcuYoTBPwZFJ9vvEg8JIw"/>
+                                    <img alt="Customizable Frontend Builder" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ asset('backend/images/landing/online_store.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Customizable Online Store</h3>
                                 <p class="text-sm text-text-secondary-slate leading-relaxed">Modern web storefront optimized for super-fast browsing, mobile conversions, and customer checkout.</p>
@@ -420,7 +420,7 @@
                         <div class="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-border-subtle/60">
                             <div>
                                 <div class="rounded-xl overflow-hidden mb-4 bg-surface-container-low aspect-[16/10]">
-                                    <img alt="Product Catalog Management" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/AEtjO1Vq1NgkuLAPkdtyCgVUURsIyclQ0d7xRmPNHjG_a8WN8kaMDppo4oAJALsgagqOk8GlvJaGAoK1GYSRghT821vC2Upm7HwzJ5XODaOUKz2l_wnA7JUYsjl1NGiey3pAZbbJ3o1jDv7crcW8sTMeM49ShYNceI_GJW7ZNxn_6z99AFpICUDD0NLCPfKj0rYhT5HW2af0derYn6gj0n8lBu0TomFLF4_HadwL9KdphuO8uDNCxy6OJAujnw"/>
+                                    <img alt="Product Catalog Management" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ asset('backend/images/landing/product_management.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Product & Stock Management</h3>
                                 <p class="text-sm text-text-secondary-slate leading-relaxed">Add, edit, barcode scan, and manage product variations, batch numbers, serials, and low-stock alerts.</p>
@@ -435,7 +435,7 @@
                         <div class="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-border-subtle/60">
                             <div>
                                 <div class="rounded-xl overflow-hidden mb-4 bg-surface-container-low aspect-[16/10]">
-                                    <img alt="Order Management Flow" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/AEtjO1Xc925JlX911mnOKrpNNLrdOzsEh84io1XYXPODL-QmqCzLKdSzh-ucnxHOlA7ffVePU1LmEqELTz6Clw1w61kmNYtduEmqKMrGzduMhSxZnA6FVfKOoysP7c-EPo66uAsf568CI1FiVFwtaAazpWuuAM8DLO9XBtiSrzGBv0UR5ywjamItO9z8rHmk5r4AuivG9St_vL1F6vhkL9AXAivfYyQty_Od8rXpRQa5wxQA95-xPQprrBvbVI0"/>
+                                    <img alt="Order Management Flow" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ asset('backend/images/landing/order_management.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Order Management & Invoicing</h3>
                                 <p class="text-sm text-text-secondary-slate leading-relaxed">Track and process POS sales, online orders, quotations, and returns with automated thermal & A4 print.</p>
@@ -450,7 +450,7 @@
                         <div class="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-border-subtle/60">
                             <div>
                                 <div class="rounded-xl overflow-hidden mb-4 bg-surface-container-low aspect-[16/10]">
-                                    <img alt="Integrated Payment Gateways" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/AEtjO1Wb64dqnUctE795WqhBsfuKYU0nCEFJYuM6CEoMrpvxaxLTBISDm0ZXEBkA5X923PRqxcvmfK7dJH9YGxZ-3v5bvv0nm0R4nLDLrxsi_HZ2gH-0TWaGN6J_EU0-cqPbzmbS--LymYBYOUWUhn3O7k7uDivfcqqBjjyQGF9i0sj24Cyr6kIO2DUio7EzSxQGHESNgkWQY2VeUmxpjVQpguuw128etpVBSq2izFtj9d9ukDXLF9vistsznLA"/>
+                                    <img alt="Integrated Payment Gateways" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ asset('backend/images/landing/payment_gateway.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Integrated Payment Gateways</h3>
                                 <p class="text-sm text-text-secondary-slate leading-relaxed">Accept payments via bKash, Nagad, SSLCommerz, Stripe, debit/credit cards, and multi-bank accounts.</p>
@@ -465,7 +465,7 @@
                         <div class="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-border-subtle/60">
                             <div>
                                 <div class="rounded-xl overflow-hidden mb-4 bg-surface-container-low aspect-[16/10]">
-                                    <img alt="Fast OTP Authentication" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/AEtjO1V0mUFQoUlaZz6dpo-SrW8Kl0WH1K84IRRxBBMg5vGx2FfhZgAp-kvccHMZvewnQQcxS1QbggxHMOgBpTfMPu3eaab0e7VMi9Piht6tiEPbDTUHL5NLylT11_7ywpQ0YIlp1s-58nppdsy2wHidVN0LfHT_6Xs2ST9pEC5-7gHBEQMFWua7TMhn_J_D2GUUSHmLM8FXeWyBWrp_i-zGpzHotB7JIlnEVQg68akivQidW0O_H6AZmahrxT0"/>
+                                    <img alt="Fast OTP Authentication" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ asset('backend/images/landing/sms_otp.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Easy OTP & SMS Notifications</h3>
                                 <p class="text-sm text-text-secondary-slate leading-relaxed">Instant customer verification with secure one-time password and automatic SMS order status updates.</p>
@@ -480,7 +480,7 @@
                         <div class="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-border-subtle/60">
                             <div>
                                 <div class="rounded-xl overflow-hidden mb-4 bg-surface-container-low aspect-[16/10]">
-                                    <img alt="Support Ticket Resolution Center" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/AEtjO1XqMaQ_TfWikKtp83CHGrNG-DWcmWDbmL6gxvjL2dQvKxzEWclno4a2_a1Vpd3aFOIGKdKy-SgbB17n4aw91TdxP2fffz5PB6IBnV8ptECfjChTnoAaFY23OFwgvNKeLqSJzJ_J648LZOqGNcvRyBntx_s1I-BG2kcBRfKPuUyrnSM5DjiJKZ3uLMnLe79z8ZdDOMtuiELUXRG8n7rOzWcx3ds2kbt03MyqdTk_DpP9ZiEqH_IEOU2bafo"/>
+                                    <img alt="Support Ticket Resolution Center" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ asset('backend/images/landing/crm_warranty.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">CRM & Warranty Claim Management</h3>
                                 <p class="text-sm text-text-secondary-slate leading-relaxed">Centralize customer inquiries, repair service tracking, and supplier warranty replacements in one place.</p>
@@ -495,7 +495,7 @@
                         <div class="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-border-subtle/60">
                             <div>
                                 <div class="rounded-xl overflow-hidden mb-4 bg-surface-container-low aspect-[16/10]">
-                                    <img alt="Customer Analytics & Profile Hub" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/AEtjO1XHDNIUhfajTjhLW1uCnGbdxdQMMaTpOuyLfkx7PnBR6ueAW_PvBZBKicf53wV7AtFpf0Ynvj0WN-7pwxva8qKHO-WFa5HTa8aO3m2GbeNq35-3cAxouod36YLKgG1NYhqvCS5uqQf-FRyasuF94LdO_lNqBREidijBOIDi8zRqhXjYetqxMD_eZrs_DpS6XC6FbwP0ChtNV8uCiCHRZlF2dUYR-nGPMNv8HMjUcLa4xJsQyWmaclzYOsM"/>
+                                    <img alt="Customer Analytics & Profile Hub" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ asset('backend/images/landing/customer_ledger.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Customer & Due Ledger</h3>
                                 <p class="text-sm text-text-secondary-slate leading-relaxed">Complete customer purchase history, due balance ledger, installment payment schedules, and loyalty points.</p>
@@ -510,7 +510,7 @@
                         <div class="group bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between border border-border-subtle/60">
                             <div>
                                 <div class="rounded-xl overflow-hidden mb-4 bg-surface-container-low aspect-[16/10]">
-                                    <img alt="Delivery Courier Dispatching" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida/AEtjO1V0KnWB4TrVW2ymyTjaHWZL8o3qJOQn-kuJM1HnDFihRCpbSPr_a72lB1D0alIeCprNSZuyaOpt4eeX8OYTyjUOXl0jVEsv6BRUxaVCoGaVpL4BFT7VTlVbmdYk-51YA6fELrIh5nPzwbXt3Wd4dPlRQkYXg4VMfkaZLy4QY_gRKvsfJQ7nlR3qjgnwGTViB4XO8vtb3n_637yertA8URYS8tQw-tyLNbYK5AlfFQNtUpLVLmGSyUAg4W8"/>
+                                    <img alt="Delivery Courier Dispatching" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="{{ asset('backend/images/landing/courier_hub.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Automated Courier Dispatch</h3>
                                 <p class="text-sm text-text-secondary-slate leading-relaxed">1-click order consignment to SteadFast, Pathao, and RedX with real-time parcel delivery tracking.</p>
@@ -543,7 +543,7 @@
                         <!-- Visual Column -->
                         <div class="lg:col-span-6 relative">
                             <div class="relative rounded-2xl overflow-hidden shadow-xl bg-surface-container-lowest p-2 border border-border-subtle">
-                                <img alt="{{ $comName }} ecosystem mockup" class="w-full h-auto rounded-xl object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1VgomnxYWOsdgYswK_HB0yUwhj2O2UQG2ikUcob1O1ya2xkS8QNcNEJuFXv63VK4UVX5osl_XLJYJKmbzSa_YCN0q7_FfhROc34KmQjJu0Am6zs7W12qve8dt0NRdG--XVfJYENlNReUVdTwrc0I-8G2TCoZhXI0D5PNz7Jz29C7Egy11fNaz1FkqlTig9w_3z7TS67eodtnnkjhfDsacH9WygIthZwX_x4qMCMGdvJGrvZPf6IwSa_gWg"/>
+                                <img alt="{{ $comName }} ecosystem mockup" class="w-full h-auto rounded-xl object-cover" src="{{ asset('backend/images/landing/ecosystem_mockup.png') }}"/>
                             </div>
                             
                             <!-- Quick stats overlay -->
@@ -621,7 +621,7 @@
                         <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group border border-border-subtle/60">
                             <div>
                                 <div class="h-44 flex items-center justify-center bg-surface-container-low rounded-xl mb-4 p-3">
-                                    <img alt="Single Vendor Solution" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="https://lh3.googleusercontent.com/aida/AEtjO1XArb-izBkUl8f8t2UNv2sw_bA9NQi2IunoXjJNczTA-Uodf1KGshKtVDlLRXEP9Sh2opCUDhibiolJ5u9xWeIKJgF5o05EgROYCqZyyzv8yhL9jDz3eaji1FpTdzT598VD8s_I0iWDU1k_nO6izDeudF5DKp-EbGeBZ_XtgSn4dmcLdW7KvlsdQwUDT63G0ClFer9HC_KatO2eYMge0-uo_zdgarh7h4IhHwts96vCnIt-p65GoO9QEQ"/>
+                                    <img alt="Single Vendor Solution" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="{{ asset('backend/images/landing/solution_single_vendor.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Single Vendor Retail</h3>
                                 <p class="text-xs sm:text-sm text-text-secondary-slate leading-relaxed">Perfect for retail brands selling products through their physical shops and online storefront directly.</p>
@@ -636,7 +636,7 @@
                         <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group border border-border-subtle/60">
                             <div>
                                 <div class="h-44 flex items-center justify-center bg-surface-container-low rounded-xl mb-4 p-3">
-                                    <img alt="Multi-Vendor Marketplace" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="https://lh3.googleusercontent.com/aida/AEtjO1Xva-gSTL_WN3NAWrZrQNP9cxsH14z0oCNRYrA-cwvbS_YW_4I6mNOuULsRZuiJYlO4mnUsq5h08OoLnBVujRYVYpuDsbK1e3pdzargZ9dIADc2GXFMt1wlFGsjvDMp2V4dXxgPZ1DYQd8iSP6CBcOFEZ7PCrhtwnW2jpNMJICYs6UweYiimZLdkL3EAv8wb6f6FqYdHuw-mYjCu6M2PDLwmKQXr-c7IP_9T2FLZEMMpm70RUOzsT_Wg20"/>
+                                    <img alt="Multi-Vendor Marketplace" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="{{ asset('backend/images/landing/solution_multivendor.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Multi-Vendor Marketplace</h3>
                                 <p class="text-xs sm:text-sm text-text-secondary-slate leading-relaxed">Build a full-fledged enterprise online marketplace with individual vendor portals, commission splits, and payouts.</p>
@@ -651,7 +651,7 @@
                         <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group border border-border-subtle/60">
                             <div>
                                 <div class="h-44 flex items-center justify-center bg-surface-container-low rounded-xl mb-4 p-3">
-                                    <img alt="Mobile eCommerce Apps" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="https://lh3.googleusercontent.com/aida/AEtjO1UD-KoYnx56LIFF9NgFVFCn2fKtM0hPFBIYF-ArP-KiUpndldXdRQMpUPcbARbnW1kdLsRnZE4VYX6MLvPn3fKGC5pa5czlUbZ--CV1gLydJfTzrXzXlTJ_RS7QDbYPlnCNq36A28U1l9n60XO7Fjfge-MTgYaqOjSTvXHi3MlH8JxHxxanRgLBdKIKJnpZ1CrgtUJFdRhqDQst1IVeRmjmyWMISxBUqVg5Pth-661VGjIfc3Om9-QOsw"/>
+                                    <img alt="Mobile eCommerce Apps" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="{{ asset('backend/images/landing/solution_mobile.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Native Mobile Apps</h3>
                                 <p class="text-xs sm:text-sm text-text-secondary-slate leading-relaxed">Native Flutter Android & iOS apps with push alerts, one-tap orders, and seamless backend synchronization.</p>
@@ -666,7 +666,7 @@
                         <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group border border-border-subtle/60">
                             <div>
                                 <div class="h-44 flex items-center justify-center bg-surface-container-low rounded-xl mb-4 p-3">
-                                    <img alt="Custom Engineered eCommerce" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="https://lh3.googleusercontent.com/aida/AEtjO1Wb-JpinpQfmThQdoDAoxIqZ9XLrIsdK-B9jZSXEs14VzTXEF91DlEXNR2vWux7gpkr5LJ0f5Cuf6P7UaDWU_ppHj_ip90St-LXNkf4xQRb35C5Msx7ct9DQp9-kbtcsQ5sV9RBMGj2ptEy1PZdCF90Sk0UYLFUaOysI3qj492xzeeXCyAVnYvItWL-6lVPNNTDiOcgBr5SHZP0mrFi1y5MdNDRT7EZbXLiYIplD-KhtFF2NIB-HFk06TQ"/>
+                                    <img alt="Custom Engineered eCommerce" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="{{ asset('backend/images/landing/solution_erp.png') }}"/>
                                 </div>
                                 <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Custom ERP Integration</h3>
                                 <p class="text-xs sm:text-sm text-text-secondary-slate leading-relaxed">Custom-tailored business workflows, wholesale distributions, accounting books, and automated stock audits.</p>
@@ -788,7 +788,7 @@
 
                         <div class="lg:col-span-6 flex justify-center mt-6 lg:mt-0">
                             <div class="max-w-md w-full">
-                                <img alt="Mobile app preview interface" class="w-full h-auto drop-shadow-2xl rounded-2xl border border-white/5" src="https://lh3.googleusercontent.com/aida/AEtjO1XW74KVcO43x_GXrsxMHzhFNkjG-A2hbU-kvQ0GUGWsOdjmnpk9ENtDyLNAc6xTP3pm4HSBsMdrP_BrWGV6byM3F-qIZA5KjpUfmksTC_lkzgW00GrxQsqHM4qFC2xZUvIo9m_kvbeKzY430NfRqsJaplT_Iy0s1fpKE6ZAKMa_BqdLO55guxN2mHg3A4pw4ndBzYb0zBNJa5UgBiH8U2kcRydapczz4XeLdeM109ae7I3pDEB-PyimiQ"/>
+                                <img alt="Mobile app preview interface" class="w-full h-auto drop-shadow-2xl rounded-2xl border border-white/5" src="{{ asset('backend/images/landing/solution_mobile.png') }}"/>
                             </div>
                         </div>
                     </div>
@@ -889,7 +889,7 @@
                         </div>
                         <div class="lg:col-span-6 flex justify-center">
                             <div class="relative w-full max-w-lg bg-surface-container-lowest p-4 rounded-2xl shadow-lg border border-border-subtle">
-                                <img alt="Biznify ERP Integration Interface" class="w-full h-auto rounded-xl object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1XGRIJSStTm50PQWAiWE3ZkPZO6vKEbmrYr6aLlyt4dImFgxFxh3kHPyVEBgC_8fhWDLOQhQahCoI_bWFN0w2-3sQrSMNCnrbtjuV99uDKxodDG_4s_f6TR8YwHyK4vFbSXe3cv_AyCxOcC2qjFre2OjhaHlUIKojugtX4EPo2gCr4lp8nF6sEb9secC8BP9cqnC2ew7ESy51gU8uAfu0_bjE9SaytRccmHd1qOucclr2L8nQtzBnMDaOc"/>
+                                <img alt="Biznify ERP Integration Interface" class="w-full h-auto rounded-xl object-cover" src="{{ asset('backend/images/landing/erp_sync.png') }}"/>
                                 <div class="absolute -top-3.5 right-4 bg-cta-vibrant-orange text-white px-3.5 py-1.5 rounded-full font-bold text-xs shadow-md flex items-center gap-1.5">
                                     <span class="material-symbols-outlined text-[16px]">sync_alt</span>
                                     Integrated ERP Sync
@@ -1025,13 +1025,13 @@
                     <!-- Screen Container -->
                     <div class="rounded-3xl overflow-hidden shadow-2xl bg-surface-container-lowest p-2 sm:p-4 max-w-5xl mx-auto border border-border-subtle">
                         <div class="w-full transition-all duration-300" id="view-admin">
-                            <img alt="{{ $comName }} Admin Panel UI" class="w-full h-auto rounded-2xl object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1WL3W1mvLb45UMop8s4n0gO2o0bp02GdYHzu1BdQUO70Sbs0KidgSsi8ECdgjbE9_rSIgTwrte5dkrYQkARPBMjpvsBAD83xVkjG4mMh2Cat86FGPFTgnHNyNJt8p7RKRafPDMqYrfbcmalqc7eTM41JD6YS-K_Udm3JN9kU7oB0aI7ZRp6F-r6GJsaMUc_8rjIfRQGkBB3iEzOl63dQaTpRnDTg3mfd0pO2xS-xVlWtULPgGJyLv6pcfo"/>
+                            <img alt="{{ $comName }} Admin Panel UI" class="w-full h-auto rounded-2xl object-cover" src="{{ asset('backend/images/landing/action_admin.png') }}"/>
                         </div>
                         <div class="hidden w-full transition-all duration-300" id="view-store">
-                            <img alt="{{ $comName }} Storefront Templates" class="w-full h-auto rounded-2xl object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1UZk-mH51JD5npZME-AZ4HDDvjGhG9ioq67htDJpu5m3yey8vwsNpv8C23BgWdWE5JdFDI6Sq785f8e2gVQ5VOxvXOJmC7hY8VphTtBD-Pbbjckb5fJY2SLC4uOtbtGWhyrYxAXER2zSjZVYlRdjsywDANw96RJqohrLkVn8hSXOw5eCC-Wvozs25QEvUttXi5AP07knggwSeLFsagjGVsNNtEzzHO1kFhG6IMcuYoTBPwZFJ9vvEg8JIw"/>
+                            <img alt="{{ $comName }} Storefront Templates" class="w-full h-auto rounded-2xl object-cover" src="{{ asset('backend/images/landing/action_store.png') }}"/>
                         </div>
                         <div class="hidden w-full transition-all duration-300" id="view-mobile">
-                            <img alt="{{ $comName }} Native Mobile App Screens" class="w-full h-auto rounded-2xl object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1WigVLEhcYCqZTqWWmUSntmb1vbzGuZS0V-Vaou6EQsM0eTYMvn4Y_8V7f53PPfrNfKJj7GXfWahV5fADj4XACi64_E4HvkT8z921aLwOekE-D0TiHRdJaCcXhmJvUs3u1ZbWqCA_tfQXQRzuXQCjBj4yNXNOOCmZUiM66c3yM4e-3Uw7zwIP0nxeEUmgb05WW5oh9GgrqN_3xzsGRN_G_rfzMrpZsxHbvmC817ccLPyoAFFBXsPBT-DA"/>
+                            <img alt="{{ $comName }} Native Mobile App Screens" class="w-full h-auto rounded-2xl object-cover" src="{{ asset('backend/images/landing/action_mobile.png') }}"/>
                         </div>
                     </div>
 
@@ -1071,7 +1071,7 @@
 
                             <div class="lg:col-span-5 flex justify-center mt-6 lg:mt-0">
                                 <div class="relative w-full max-w-md">
-                                    <img alt="{{ $comName }} ready to launch shopping illustration" class="w-full h-auto drop-shadow-2xl" src="https://lh3.googleusercontent.com/aida/AEtjO1VoQuf0J5uwA70AwS6WsPgqrmVCt3jNb5jFIJh3OL2SR4DG3eE-g8OgVsiUCnVl1cTWT_MG6qp1AqAgGrDY73heBWK09p1bLnWuYh696kAeaaU6UTUndotVgH5OYal8O7OQMY8Y4qUXb8x0g4V7OQM-CNaN8xtJbnHBwBseixFjRfLZzvZl9ZvAS_wQCoQSle6M_WCWzzDSo6jqVR-Cywjkwuaa-rRqh12bz_HLypN22yDuwa-hT_Y9nxs"/>
+                                    <img alt="{{ $comName }} ready to launch shopping illustration" class="w-full h-auto drop-shadow-2xl" src="{{ asset('backend/images/landing/ecosystem_mockup.png') }}"/>
                                 </div>
                             </div>
 

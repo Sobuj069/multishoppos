@@ -20,3 +20,4 @@ yarn-error.log
 
 .git_corrupted_bak/
 *.zip
+/scratch

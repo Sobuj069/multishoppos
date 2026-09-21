@@ -93,6 +93,8 @@ Route::get('/', function () {
     return view('welcome');
 })->name('landing');
 
+Route::get('/system-preview/{page}', [\App\Http\Controllers\Backend\SystemPreviewController::class, 'preview'])->name('system.preview');
+
 // Clear & Self-Healing Sync
 
 // Automated Database Migration Web Runner
