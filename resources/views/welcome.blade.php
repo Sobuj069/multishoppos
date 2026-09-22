@@ -1744,46 +1744,28 @@
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
                     <!-- bKash -->
-                    <div class="h-8 px-2.5 rounded-lg bg-surface-card border border-border-subtle flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs hover:border-[#E2136E]/40 transition-all cursor-default" title="bKash Merchant">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#E2136E]"></span>
-                        <span class="text-xs font-black text-[#E2136E] tracking-tight">bKash</span>
+                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="bKash">
+                        <img src="{{ asset('images/payments/bkash.png') }}" alt="bKash" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
+                    </div>
+                    <!-- VISA -->
+                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="VISA">
+                        <img src="{{ asset('images/payments/visa.png') }}" alt="VISA" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
+                    </div>
+                    <!-- MasterCard -->
+                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="MasterCard">
+                        <img src="{{ asset('images/payments/mastercard.png') }}" alt="MasterCard" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
+                    </div>
+                    <!-- American Express -->
+                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="American Express">
+                        <img src="{{ asset('images/payments/amex.png') }}" alt="American Express" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
                     </div>
                     <!-- Nagad -->
-                    <div class="h-8 px-2.5 rounded-lg bg-surface-card border border-border-subtle flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs hover:border-[#F7941D]/40 transition-all cursor-default" title="Nagad Payment">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#F7941D]"></span>
-                        <span class="text-xs font-black text-[#F7941D] tracking-tight">নগদ</span>
-                    </div>
-                    <!-- Rocket -->
-                    <div class="h-8 px-2.5 rounded-lg bg-surface-card border border-border-subtle flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs hover:border-[#8C3494]/40 transition-all cursor-default" title="Dutch Bangla Bank Rocket">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#8C3494]"></span>
-                        <span class="text-xs font-black text-[#8C3494] tracking-tight">Rocket</span>
+                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="নগদ (Nagad)">
+                        <img src="{{ asset('images/payments/nagad.png') }}" alt="নগদ" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
                     </div>
                     <!-- Upay -->
-                    <div class="h-8 px-2.5 rounded-lg bg-surface-card border border-border-subtle flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs hover:border-[#005F9E]/40 transition-all cursor-default" title="UCB upay">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#005F9E]"></span>
-                        <span class="text-xs font-black text-[#005F9E] tracking-tight">upay</span>
-                    </div>
-                    <!-- Visa Card -->
-                    <div class="h-8 px-2.5 rounded-lg bg-surface-card border border-border-subtle flex items-center justify-center shadow-2xs hover:shadow-xs hover:border-[#1A1F71]/40 transition-all cursor-default" title="Visa Card">
-                        <span class="text-xs font-black italic tracking-widest text-[#1A1F71]">VISA</span>
-                    </div>
-                    <!-- Mastercard -->
-                    <div class="h-8 px-2.5 rounded-lg bg-surface-card border border-border-subtle flex items-center justify-center gap-1 shadow-2xs hover:shadow-xs hover:border-amber-400 transition-all cursor-default" title="Mastercard">
-                        <div class="flex -space-x-1.5">
-                            <span class="w-3.5 h-3.5 rounded-full bg-[#EB001B] opacity-90"></span>
-                            <span class="w-3.5 h-3.5 rounded-full bg-[#F79E1B] opacity-90"></span>
-                        </div>
-                        <span class="text-[10px] font-extrabold text-slate-800">Mastercard</span>
-                    </div>
-                    <!-- Bank Transfer / Islami Bank / DBBL -->
-                    <div class="h-8 px-2.5 rounded-lg bg-surface-card border border-border-subtle flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs hover:border-primary/40 transition-all cursor-default" title="Bank Transfer / DBBL / Islami Bank">
-                        <span class="material-symbols-outlined text-[16px] text-primary">account_balance</span>
-                        <span class="text-xs font-bold text-on-surface">Bank Transfer</span>
-                    </div>
-                    <!-- Cash on Delivery -->
-                    <div class="h-8 px-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center gap-1 shadow-2xs hover:shadow-xs transition-all cursor-default" title="Cash on Delivery (ক্যাশ অন ডেলিভারি)">
-                        <span class="material-symbols-outlined text-[16px]">payments</span>
-                        <span class="text-xs font-bold">ক্যাশ অন ডেলিভারি</span>
+                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="উপায় (Upay)">
+                        <img src="{{ asset('images/payments/upay.png') }}" alt="উপায়" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
                     </div>
                 </div>
             </div>
