@@ -329,7 +329,7 @@
                                     <span class="font-caption text-caption text-tertiary font-bold">Live Sync</span>
                                 </div>
                             </div>
-                            <img alt="{{ $comName }} Command Center Dashboard" class="w-full h-auto object-cover rounded-lg shadow-inner" src="{{ asset('backend/images/landing/pos_dashboard.png') }}"/>
+                            <img alt="{{ $comName }} Command Center Dashboard" class="w-full h-auto object-cover rounded-lg shadow-inner" src="{{ asset('backend/images/landing/dashboard_hero.png') }}"/>
                         </div>
 
                         <!-- Overlapping Mobile Phone Mockup (Native Mobile POS & Storefront) -->
