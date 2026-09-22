@@ -52,6 +52,63 @@
             align-items: center;
             justify-content: center;
         }
+
+        /* Traveling packets along the connectors */
+        @keyframes sst-flow { 
+            0% { left: -6%; opacity: 0; } 
+            12% { opacity: 1; } 
+            88% { opacity: 1; } 
+            100% { left: 102%; opacity: 0; } 
+        }
+        .sst-dot { 
+            position: absolute; 
+            top: 50%; 
+            margin-top: -3.5px; 
+            height: 7px; 
+            width: 7px; 
+            border-radius: 9999px; 
+            animation: sst-flow 2.4s linear infinite; 
+        }
+
+        /* Old-way packet: travels halfway, breaks, flashes out */
+        @keyframes sst-blocked { 
+            0% { left: -6%; opacity: 0; } 
+            12% { opacity: 1; } 
+            46% { left: 46%; opacity: 1; transform: scale(1); } 
+            54% { left: 48%; opacity: 1; transform: scale(1.9); } 
+            62% { left: 48%; opacity: 0; transform: scale(.4); } 
+            100% { left: 48%; opacity: 0; } 
+        }
+        .sst-dot-blocked { 
+            position: absolute; 
+            top: 50%; 
+            margin-top: -3.5px; 
+            height: 7px; 
+            width: 7px; 
+            border-radius: 9999px; 
+            animation: sst-blocked 3.4s linear infinite; 
+        }
+
+        /* Breathing glow on the Core */
+        @keyframes sst-breathe { 
+            0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); } 
+            50% { box-shadow: 0 0 0 16px rgba(99, 102, 241, 0); } 
+        }
+        .sst-core { 
+            animation: sst-breathe 2.6s ease-in-out infinite; 
+        }
+
+        /* Feature pills hover and rise */
+        @keyframes sst-rise { 
+            from { opacity: 0; transform: translateX(10px); } 
+            to { opacity: 1; transform: translateX(0); } 
+        }
+        .sst-feature { 
+            animation: sst-rise .6s cubic-bezier(.21,.6,.35,1) both; 
+        }
+        @media (prefers-reduced-motion: reduce) { 
+            .sst-dot, .sst-dot-blocked, .sst-core, .sst-feature { animation: none; } 
+        }
     </style>
 
     <!-- Tailwind Config with Custom System Design Tokens -->
@@ -407,6 +464,177 @@
                         </div>
                         <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low font-label-md text-label-md text-on-surface font-bold shadow-xs">
                             <span class="w-3 h-3 rounded-full bg-primary-container"></span> Flutter iOS &amp; Android
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= UNIFIED ARCHITECTURE FLOW (STOREA STYLE) ================= -->
+            <section class="relative overflow-hidden bg-slate-950 py-20 sm:py-28 text-white border-y border-slate-800/80" id="unified-system">
+                <!-- Background Ambient Glows & Grid -->
+                <div class="pointer-events-none absolute inset-0 opacity-[0.25] [mask-image:radial-gradient(70%_70%_at_50%_35%,white,transparent)]" style="background-image: linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 36px 36px;"></div>
+                <div aria-hidden="true" class="pointer-events-none absolute top-10 -left-20 h-80 w-80 rounded-full bg-primary/25 blur-3xl"></div>
+                <div aria-hidden="true" class="pointer-events-none absolute bottom-10 -right-20 h-80 w-80 rounded-full bg-sky-500/20 blur-3xl"></div>
+
+                <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Heading -->
+                    <div class="max-w-3xl mx-auto text-center">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/20 border border-primary/40 text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-4 shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping"></span>
+                            The Unified Engine
+                        </div>
+                        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight font-headline">
+                            One system runs your whole business
+                        </h2>
+                        <p class="mt-4 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                            কাউন্টার সেলস, অনলাইন স্টোর, মাল্টি-আউটলেট ওয়্যারহাউজ বা কুরিয়ার ট্র্যাকিং — <span class="text-white font-semibold">SM Cloud POS</span> সব এক জায়গায় পরিচালনা করে। কোনো আলাদা সফটওয়্যার বা সাবস্ক্রিপশন জট নেই।
+                        </p>
+                    </div>
+
+                    <!-- Comparison Track: The Old Way vs The Automated Way -->
+                    <div class="items-center hidden max-w-4xl gap-4 mx-auto mt-14 sm:flex">
+                        <div class="w-48 shrink-0 text-right text-xs font-semibold text-slate-400 flex items-center justify-end gap-1.5">
+                            <span>The old way · ৫+ আলাদা সফটওয়্যার</span>
+                        </div>
+                        <div class="relative flex-1 h-px bg-gradient-to-r from-slate-700 via-rose-500/40 to-slate-800">
+                            <span class="sst-dot-blocked bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.8)]"></span>
+                            <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-rose-500/40 bg-rose-950/80 backdrop-blur px-2.5 py-0.5 text-[10px] font-bold text-rose-300 shadow-sm flex items-center gap-1">
+                                <span class="material-symbols-outlined text-xs">close</span>
+                                Data Conflicts · ৫টি বিল · Out of Sync
+                            </span>
+                        </div>
+                        <div class="w-48 shrink-0 text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span>A store that runs itself</span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Animated 3-Column Architecture Flow -->
+                    <div class="max-w-4xl mx-auto mt-6">
+                        <div class="flex flex-col items-stretch gap-6 sm:flex-row sm:items-center sm:gap-4">
+                            
+                            <!-- Left: Your Store / Source -->
+                            <div class="flex items-center w-full gap-3 p-4 sm:p-5 border rounded-2xl border-slate-800/90 bg-slate-900/90 shadow-xl backdrop-blur sm:w-48 sm:shrink-0 sm:flex-col sm:gap-2.5 sm:text-center transition-all hover:border-slate-700">
+                                <span class="flex items-center justify-center w-12 h-12 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 shadow-inner">
+                                    <span class="material-symbols-outlined text-2xl">storefront</span>
+                                </span>
+                                <div>
+                                    <div class="text-sm sm:text-base font-bold text-white font-headline">Your Store</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5 font-medium">Physical Shop · Online · Multi Branch</div>
+                                </div>
+                            </div>
+
+                            <!-- Desktop Flow Connector: Left -> Center Core -->
+                            <div class="relative flex-1 hidden h-0.5 bg-gradient-to-r from-sky-500/60 to-primary/80 sm:block rounded-full">
+                                <span class="sst-dot bg-sky-400 shadow-[0_0_10px_#38bdf8]" style="animation-delay: 0s;"></span>
+                                <span class="sst-dot bg-sky-400 shadow-[0_0_10px_#38bdf8]" style="animation-delay: 0.8s;"></span>
+                                <span class="sst-dot bg-sky-400 shadow-[0_0_10px_#38bdf8]" style="animation-delay: 1.6s;"></span>
+                            </div>
+
+                            <!-- Mobile Down Arrow Connector -->
+                            <div class="flex justify-center sm:hidden -my-2 text-sky-400 animate-bounce">
+                                <span class="material-symbols-outlined text-2xl">keyboard_double_arrow_down</span>
+                            </div>
+
+                            <!-- Center: SM Cloud POS Core Engine -->
+                            <div class="relative flex items-center w-full gap-3.5 p-4 sm:p-5 border rounded-2xl border-primary/40 bg-gradient-to-b from-primary/15 to-slate-900/95 shadow-2xl backdrop-blur sm:w-52 sm:shrink-0 sm:flex-col sm:gap-3 sm:text-center sst-core">
+                                <span class="flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-indigo-600 to-sky-500 text-white shadow-lg shadow-primary/40">
+                                    <span class="material-symbols-outlined text-3xl font-bold">hub</span>
+                                </span>
+                                <div>
+                                    <div class="text-sm sm:text-base font-extrabold text-white font-headline tracking-wide flex items-center justify-center gap-1">
+                                        SM Cloud POS
+                                    </div>
+                                    <div class="text-[11px] text-sky-300 mt-0.5 font-semibold bg-sky-500/10 px-2 py-0.5 rounded-full border border-sky-500/20">
+                                        1 login · 1 unified database
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right: 5 Staggered Modules Flowing from Core -->
+                            <div class="flex-1 space-y-3">
+                                
+                                <!-- Module 1: POS & Receipts -->
+                                <div class="flex items-center gap-3">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(99, 102, 241, 0.6), rgba(56, 189, 248, 0.4));">
+                                        <span class="sst-dot" style="background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 0s;"></span>
+                                    </div>
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 backdrop-blur sm:w-60 shadow-md hover:border-sky-500/40 transition-colors" style="animation-delay: 0.15s;">
+                                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 shrink-0">
+                                            <span class="material-symbols-outlined text-lg">point_of_sale</span>
+                                        </span>
+                                        <div class="text-left">
+                                            <div class="text-xs sm:text-sm font-semibold text-slate-100">POS &amp; Thermal Receipts</div>
+                                            <div class="text-[10px] text-slate-400">Barcode, 80mm/58mm Print</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Module 2: Inventory & Stock -->
+                                <div class="flex items-center gap-3">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(99, 102, 241, 0.6), rgba(245, 158, 11, 0.4));">
+                                        <span class="sst-dot" style="background: #f59e0b; box-shadow: 0 0 8px #f59e0b; animation-delay: 0.45s;"></span>
+                                    </div>
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 backdrop-blur sm:w-60 shadow-md hover:border-amber-500/40 transition-colors" style="animation-delay: 0.27s;">
+                                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 shrink-0">
+                                            <span class="material-symbols-outlined text-lg">inventory_2</span>
+                                        </span>
+                                        <div class="text-left">
+                                            <div class="text-xs sm:text-sm font-semibold text-slate-100">Inventory &amp; Batch Stock</div>
+                                            <div class="text-[10px] text-slate-400">Multi-warehouse &amp; Low alerts</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Module 3: Courier Automation -->
+                                <div class="flex items-center gap-3">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(99, 102, 241, 0.6), rgba(129, 140, 248, 0.4));">
+                                        <span class="sst-dot" style="background: #818cf8; box-shadow: 0 0 8px #818cf8; animation-delay: 0.9s;"></span>
+                                    </div>
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 backdrop-blur sm:w-60 shadow-md hover:border-indigo-400/40 transition-colors" style="animation-delay: 0.39s;">
+                                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-400 shrink-0">
+                                            <span class="material-symbols-outlined text-lg">local_shipping</span>
+                                        </span>
+                                        <div class="text-left">
+                                            <div class="text-xs sm:text-sm font-semibold text-slate-100">SteadFast &amp; Couriers</div>
+                                            <div class="text-[10px] text-slate-400">1-Click Booking &amp; Live Tracking</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Module 4: SMS & Customer Engagements -->
+                                <div class="flex items-center gap-3">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(99, 102, 241, 0.6), rgba(244, 114, 182, 0.4));">
+                                        <span class="sst-dot" style="background: #f472b6; box-shadow: 0 0 8px #f472b6; animation-delay: 1.35s;"></span>
+                                    </div>
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 backdrop-blur sm:w-60 shadow-md hover:border-pink-400/40 transition-colors" style="animation-delay: 0.51s;">
+                                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-pink-500/15 text-pink-400 shrink-0">
+                                            <span class="material-symbols-outlined text-lg">sms</span>
+                                        </span>
+                                        <div class="text-left">
+                                            <div class="text-xs sm:text-sm font-semibold text-slate-100">SMS &amp; Due Reminders</div>
+                                            <div class="text-[10px] text-slate-400">Auto Invoice, OTP &amp; WhatsApp</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Module 5: Real-time Profit & Reports -->
+                                <div class="flex items-center gap-3">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(99, 102, 241, 0.6), rgba(52, 211, 153, 0.4));">
+                                        <span class="sst-dot" style="background: #34d399; box-shadow: 0 0 8px #34d399; animation-delay: 1.8s;"></span>
+                                    </div>
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-2.5 backdrop-blur sm:w-60 shadow-md hover:border-emerald-400/40 transition-colors" style="animation-delay: 0.63s;">
+                                        <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 shrink-0">
+                                            <span class="material-symbols-outlined text-lg">trending_up</span>
+                                        </span>
+                                        <div class="text-left">
+                                            <div class="text-xs sm:text-sm font-semibold text-slate-100">Live Profit &amp; P&amp;L Reports</div>
+                                            <div class="text-[10px] text-slate-400">Expense, Loss &amp; Tax Calculation</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
                         </div>
                     </div>
                 </div>
