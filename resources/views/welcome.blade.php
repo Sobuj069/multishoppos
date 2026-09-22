@@ -21,10 +21,10 @@
     }
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth min-w-[1280px]">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
     <meta charset="utf-8"/>
-    <meta content="width=1280, initial-scale=0.3, minimum-scale=0.2, maximum-scale=3.0, user-scalable=yes" name="viewport"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <meta content="web_standard" name="shell-type"/>
     <title>{{ $comName }} — All-in-One Cloud POS, Single Shop, Multi-Outlet &amp; eCommerce Platform</title>
     <meta name="description" content="Build and scale your single shop retail, multi-shop outlet sales, counter POS billing, inventory, couriers &amp; online store with {{ $comName }} Cloud POS." />
@@ -39,7 +39,8 @@
 
     <style>
         @layer base {
-            html, body { min-width: 1280px; width: 100%; margin: 0; padding: 0; }
+            html, body { margin: 0; padding: 0; }
+            body { overscroll-behavior: none; }
             main > :first-child { margin-top: 0 !important; }
             main > :last-child { margin-bottom: 0 !important; }
         }
@@ -226,16 +227,16 @@
         };
     </script>
 </head>
-<body class="bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary min-w-[1280px]">
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased selection:bg-primary-container selection:text-on-primary">
 
     <!-- ================= STICKY HEADER ================= -->
-    <header class="fixed top-0 left-0 w-full min-w-[1280px] z-50 bg-surface-card/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(19,27,46,0.05)] border-b border-border-subtle/80">
-        <div class="h-20 max-w-[1280px] mx-auto px-8 flex items-center justify-between">
-            <div class="flex items-center gap-6">
+    <header class="fixed top-0 left-0 w-full z-50 bg-surface-card/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(19,27,46,0.05)] border-b border-border-subtle/80">
+        <div class="h-16 sm:h-20 max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+            <div class="flex items-center gap-3 sm:gap-6">
                 <a class="flex items-center group py-1" href="{{ url('/') }}" title="{{ $comName }}">
-                    <img alt="{{ $comName }}" class="h-12 md:h-14 w-auto object-contain max-h-16 transition-transform hover:scale-105" src="{{ $systemLogo }}"/>
+                    <img alt="{{ $comName }}" class="h-9 sm:h-12 md:h-14 w-auto object-contain max-h-16 transition-transform hover:scale-105" src="{{ $systemLogo }}"/>
                 </a>
-                <nav class="flex items-center gap-6" data-active-classes="text-primary font-label-md">
+                <nav class="hidden xl:flex items-center gap-6" data-active-classes="text-primary font-label-md">
                     <a aria-current="page" class="transition-colors text-primary font-label-md" href="{{ url('/') }}">Home</a>
                     <div class="relative group py-2">
                         <a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1" href="#solutions">
@@ -256,9 +257,9 @@
                 </nav>
             </div>
 
-            <div class="flex items-center gap-4">
-                <a class="inline-flex items-center px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="{{ route('login') }}">Login</a>
-                <a class="inline-flex items-center px-5 py-2.5 rounded-lg font-label-md text-label-md text-on-primary bg-gradient-to-r from-primary-container via-indigo-electric to-secondary-container shadow-[0_2px_8px_rgba(79,70,229,0.25)] hover:shadow-[0_8px_20px_rgba(255,106,0,0.3)] transition-all transform hover:-translate-y-0.5" href="{{ route('saas.signup') }}">Start 14-Day Free Trial</a>
+            <div class="flex items-center gap-2 sm:gap-4">
+                <a class="hidden sm:inline-flex items-center px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="{{ route('login') }}">Login</a>
+                <a class="hidden sm:inline-flex items-center px-5 py-2.5 rounded-lg font-label-md text-label-md text-on-primary bg-gradient-to-r from-primary-container via-indigo-electric to-secondary-container shadow-[0_2px_8px_rgba(79,70,229,0.25)] hover:shadow-[0_8px_20px_rgba(255,106,0,0.3)] transition-all transform hover:-translate-y-0.5" href="{{ route('saas.signup') }}">Start 14-Day Free Trial</a>
                 
                 @auth
                     <a href="{{ url('/dashboard') }}" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 hover:scale-105 transition-transform" title="Go to Dashboard">
@@ -269,11 +270,33 @@
                         <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
                     </a>
                 @endauth
+
+                <!-- Mobile Menu Toggle Button -->
+                <button type="button" onclick="toggleMobileMenu()" class="xl:hidden p-2 rounded-lg text-on-surface hover:bg-surface-container transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40" aria-label="Toggle Navigation">
+                    <span class="material-symbols-outlined text-[26px]">menu</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Drawer Dropdown -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-surface-card border-t border-border-subtle px-4 py-4 space-y-2 shadow-2xl animate-in slide-in-from-top duration-200">
+            <a href="{{ url('/') }}" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg bg-surface-container-low text-primary font-bold text-sm">Home</a>
+            <a href="#solutions" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low text-sm font-semibold">Solutions</a>
+            <a href="#modules-grid" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low text-sm font-semibold">Features</a>
+            <a href="#hardware-section" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low text-sm font-semibold">Hardware &amp; Devices</a>
+            <a href="{{ route('saas.pricing') }}" class="block px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low text-sm font-semibold">Pricing</a>
+            <a href="{{ route('login') }}" class="block px-3.5 py-2.5 rounded-lg text-on-surface font-bold text-sm bg-surface-container-low border border-border-subtle flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-primary">login</span>
+                Merchant Login
+            </a>
+            <a href="#contact-us" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low text-sm font-semibold">Contact Us</a>
+            <div class="pt-2 border-t border-border-subtle">
+                <a href="{{ route('saas.signup') }}" class="w-full text-center px-4 py-3 rounded-xl bg-primary-container text-on-primary font-bold text-sm block shadow-md">Start 14-Day Free Trial</a>
             </div>
         </div>
     </header>
 
-    <main class="w-full min-w-[1280px] pt-20 bg-surface min-h-[calc(100vh-80px)]">
+    <main class="w-full pt-16 sm:pt-20 bg-surface min-h-[calc(100vh-80px)]">
         <div class="flex flex-col w-full">
 
             <!-- ================= HERO SECTION ================= -->
@@ -295,17 +318,17 @@
                     </div>
 
                     <!-- Main Headline & Bilingual Subtitle -->
-                    <div class="text-center max-w-4xl mx-auto space-y-4 mb-10">
-                        <h1 class="text-4xl md:text-5xl lg:text-6xl text-on-surface font-extrabold tracking-tight leading-[1.2] font-headline">
+                    <div class="text-center max-w-4xl mx-auto space-y-3 sm:space-y-4 mb-8 sm:mb-10">
+                        <h1 class="text-2xl sm:text-4xl md:text-5xl lg:text-6xl text-on-surface font-extrabold tracking-tight leading-[1.2] font-headline">
                             Build &amp; Scale Your Single Shop, <span class="bg-gradient-to-r from-primary via-indigo-electric to-secondary-container bg-clip-text text-transparent">Multi-Shop Chain</span> &amp; Online Store
                         </h1>
-                        <p class="text-base md:text-lg text-on-surface-variant font-medium max-w-3xl mx-auto leading-relaxed px-2">
+                        <p class="text-sm sm:text-base md:text-lg text-on-surface-variant font-medium max-w-3xl mx-auto leading-relaxed px-2">
                             কাউন্টার পিওএস বিলিং, মাল্টি-আউটলেট স্টক সিন্ক, কুরিয়ার অটোমেশন ও সম্পূর্ণ হিসাব রাখুন এক ক্লিকে। {{ $comName }} brings zero-latency billing, warehouse transfers &amp; bKash direct checkout.
                         </p>
                     </div>
 
-                    <!-- Hero Call-To-Actions (Desktop Row) -->
-                    <div class="flex items-center justify-center gap-4 max-w-none mx-auto mb-14">
+                    <!-- Hero Call-To-Actions (Stack nicely on mobile) -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto mb-10 sm:mb-14">
                         <a class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-label-md text-label-md text-on-primary bg-primary-container shadow-md hover:shadow-xl hover:-translate-y-0.5 transition-all text-center" href="{{ route('saas.signup') }}">
                             <span>Start 14-Day Free Trial</span>
                             <span class="material-symbols-outlined text-[18px]">rocket_launch</span>
@@ -320,94 +343,94 @@
                         </a>
                     </div>
 
-                    <!-- Trust Metrics Pills (4 Columns) -->
-                    <div class="grid grid-cols-4 gap-4 max-w-3xl mx-auto mb-16">
-                        <div class="p-4 rounded-xl bg-surface-card shadow-sm text-center border border-border-subtle/60">
-                            <p class="text-2xl lg:text-3xl text-primary font-bold">150+</p>
-                            <p class="text-xs text-on-surface-variant uppercase tracking-wider mt-0.5 font-semibold">Active Retailers</p>
+                    <!-- Trust Metrics Pills -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 max-w-3xl mx-auto mb-12 sm:mb-16">
+                        <div class="p-3 sm:p-4 rounded-xl bg-surface-card shadow-sm text-center border border-border-subtle/60">
+                            <p class="text-xl sm:text-2xl lg:text-3xl text-primary font-bold">150+</p>
+                            <p class="text-[10px] sm:text-xs text-on-surface-variant uppercase tracking-wider mt-0.5 font-semibold">Active Retailers</p>
                         </div>
-                        <div class="p-4 rounded-xl bg-surface-card shadow-sm text-center border border-border-subtle/60">
-                            <p class="text-2xl lg:text-3xl text-secondary-container font-bold">10x</p>
-                            <p class="text-xs text-on-surface-variant uppercase tracking-wider mt-0.5 font-semibold">Faster Counter Sales</p>
+                        <div class="p-3 sm:p-4 rounded-xl bg-surface-card shadow-sm text-center border border-border-subtle/60">
+                            <p class="text-xl sm:text-2xl lg:text-3xl text-secondary-container font-bold">10x</p>
+                            <p class="text-[10px] sm:text-xs text-on-surface-variant uppercase tracking-wider mt-0.5 font-semibold">Faster Counter Sales</p>
                         </div>
-                        <div class="p-4 rounded-xl bg-surface-card shadow-sm text-center border border-border-subtle/60">
-                            <p class="text-2xl lg:text-3xl text-tertiary font-bold">99.9%</p>
-                            <p class="text-xs text-on-surface-variant uppercase tracking-wider mt-0.5 font-semibold">Cloud Uptime SLA</p>
+                        <div class="p-3 sm:p-4 rounded-xl bg-surface-card shadow-sm text-center border border-border-subtle/60">
+                            <p class="text-xl sm:text-2xl lg:text-3xl text-tertiary font-bold">99.9%</p>
+                            <p class="text-[10px] sm:text-xs text-on-surface-variant uppercase tracking-wider mt-0.5 font-semibold">Cloud Uptime SLA</p>
                         </div>
-                        <div class="p-4 rounded-xl bg-surface-card shadow-sm text-center border border-border-subtle/60">
-                            <p class="text-2xl lg:text-3xl text-indigo-electric font-bold">Zero</p>
-                            <p class="text-xs text-on-surface-variant uppercase tracking-wider mt-0.5 font-semibold">Hardware Lock-in</p>
+                        <div class="p-3 sm:p-4 rounded-xl bg-surface-card shadow-sm text-center border border-border-subtle/60">
+                            <p class="text-xl sm:text-2xl lg:text-3xl text-indigo-electric font-bold">Zero</p>
+                            <p class="text-[10px] sm:text-xs text-on-surface-variant uppercase tracking-wider mt-0.5 font-semibold">Hardware Lock-in</p>
                         </div>
                     </div>
 
                     <!-- Hero Visual Showcase Mockup Container with Floating Micro-Cards -->
-                    <div class="relative max-w-5xl mx-auto mt-4">
+                    <div class="relative max-w-5xl mx-auto mt-2 sm:mt-4">
                         <!-- Ambient decorative glow -->
                         <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-full h-72 bg-primary/10 blur-3xl rounded-full pointer-events-none -z-0"></div>
                         
                         <!-- Main Desktop Command Center Mockup Window -->
-                        <div class="relative rounded-2xl p-3 bg-surface-card/90 backdrop-blur-md shadow-2xl border border-border-subtle overflow-hidden z-10">
-                            <div class="flex items-center justify-between px-3 py-2 border-b border-border-subtle bg-surface-container-low rounded-t-xl mb-1.5">
+                        <div class="relative rounded-xl sm:rounded-2xl p-1.5 sm:p-3 bg-surface-card/90 backdrop-blur-md shadow-2xl border border-border-subtle overflow-hidden z-10">
+                            <div class="flex items-center justify-between px-2.5 sm:px-3 py-1.5 sm:py-2 border-b border-border-subtle bg-surface-container-low rounded-t-lg sm:rounded-t-xl mb-1 sm:mb-1.5">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded-full bg-error/70"></span>
-                                    <span class="w-3 h-3 rounded-full bg-secondary-container/70"></span>
-                                    <span class="w-3 h-3 rounded-full bg-tertiary/70"></span>
+                                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-error/70"></span>
+                                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-secondary-container/70"></span>
+                                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-tertiary/70"></span>
                                 </div>
-                                <span class="text-xs text-on-surface-variant font-medium flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[14px] text-tertiary">lock</span>
+                                <span class="text-[10px] sm:text-xs text-on-surface-variant font-medium flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[12px] sm:text-[14px] text-tertiary">lock</span>
                                     {{ url('/admin/dashboard') }}
                                 </span>
-                                <div class="flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
-                                    <span class="text-xs text-tertiary font-bold">Live Sync</span>
+                                <div class="flex items-center gap-1.5 sm:gap-2">
+                                    <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-tertiary animate-pulse"></span>
+                                    <span class="text-[10px] sm:text-xs text-tertiary font-bold">Live Sync</span>
                                 </div>
                             </div>
-                            <img alt="{{ $comName }} Command Center Dashboard" class="w-full h-auto object-cover rounded-lg shadow-inner" src="{{ asset('backend/images/landing/dashboard_hero.png') }}"/>
+                            <img alt="{{ $comName }} Command Center Dashboard" class="w-full h-auto object-cover rounded-md sm:rounded-lg shadow-inner" src="{{ asset('backend/images/landing/dashboard_hero.png') }}"/>
                         </div>
 
-                        <!-- Overlapping Mobile Phone Mockup -->
-                        <div class="absolute -bottom-10 -right-8 w-60 z-20 rounded-[2.2rem] p-2 bg-inverse-surface shadow-[0_25px_50px_-12px_rgba(0,0,0,0.4)] border-4 border-slate-subtle/30 transform hover:scale-105 transition-all duration-300 block">
-                            <div class="relative rounded-[1.8rem] overflow-hidden bg-surface-canvas shadow-inner border border-surface-card/20">
-                                <div class="absolute top-1.5 left-1/2 -translate-x-1/2 w-16 h-3.5 bg-inverse-surface rounded-full z-30 flex items-center justify-center">
-                                    <div class="w-2 h-2 rounded-full bg-surface-variant/30"></div>
+                        <!-- Overlapping Mobile Phone Mockup (Hidden on mobile to save space, visible on tablet/desktop) -->
+                        <div class="absolute -bottom-8 sm:-bottom-10 -right-2 sm:-right-6 md:-right-8 w-36 sm:w-52 md:w-60 z-20 rounded-[1.8rem] sm:rounded-[2.2rem] p-1.5 sm:p-2 bg-inverse-surface shadow-[0_25px_50px_-12px_rgba(0,0,0,0.4)] border-2 sm:border-4 border-slate-subtle/30 transform hover:scale-105 transition-all duration-300 hidden sm:block">
+                            <div class="relative rounded-[1.5rem] sm:rounded-[1.8rem] overflow-hidden bg-surface-canvas shadow-inner border border-surface-card/20">
+                                <div class="absolute top-1.5 left-1/2 -translate-x-1/2 w-12 sm:w-16 h-3 sm:h-3.5 bg-inverse-surface rounded-full z-30 flex items-center justify-center">
+                                    <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-surface-variant/30"></div>
                                 </div>
                                 <img alt="{{ $comName }} Mobile App &amp; Fast Cashier Terminal" class="w-full h-auto object-cover" src="{{ asset('backend/images/landing/solution_mobile.png') }}"/>
                             </div>
                             <!-- Mobile Badge Pill -->
-                            <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-on-primary rounded-full shadow-lg text-xs font-bold flex items-center gap-1 whitespace-nowrap">
-                                <span class="material-symbols-outlined text-[13px]">phone_iphone</span>
+                            <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 sm:px-3 sm:py-1 bg-primary text-on-primary rounded-full shadow-lg text-[10px] sm:text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                                <span class="material-symbols-outlined text-[12px] sm:text-[13px]">phone_iphone</span>
                                 <span>Mobile POS</span>
                             </div>
                         </div>
 
-                        <!-- Floating Glassmorphism Metric Badges -->
-                        <div class="flex items-center gap-3 absolute -top-5 -left-6 bg-surface-card/95 backdrop-blur-md p-3.5 rounded-xl shadow-lg border border-border-subtle z-30 animate-bounce" style="animation-duration: 4s;">
+                        <!-- Floating Glassmorphism Metric Badges (Desktop Only) -->
+                        <div class="hidden md:flex items-center gap-3 absolute -top-5 -left-6 bg-surface-card/95 backdrop-blur-md p-3.5 rounded-xl shadow-lg border border-border-subtle z-30 animate-bounce" style="animation-duration: 4s;">
                             <div class="w-9 h-9 rounded-lg bg-tertiary-container flex items-center justify-center text-on-tertiary shrink-0">
                                 <span class="material-symbols-outlined text-[20px]">sync_saved_locally</span>
                             </div>
                             <div>
                                 <p class="text-[10px] text-tertiary font-bold uppercase tracking-wide">Live Multi-Branch Sync</p>
-                                <p class="text-sm text-on-surface font-bold">50+ Counters Connected</p>
+                                <p class="text-xs sm:text-sm text-on-surface font-bold">50+ Counters Connected</p>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3 absolute top-1/2 -left-8 -translate-y-1/2 bg-surface-card/95 backdrop-blur-md p-3.5 rounded-xl shadow-lg border border-border-subtle z-30">
+                        <div class="hidden lg:flex items-center gap-3 absolute top-1/2 -left-8 -translate-y-1/2 bg-surface-card/95 backdrop-blur-md p-3.5 rounded-xl shadow-lg border border-border-subtle z-30">
                             <div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0">
                                 <span class="material-symbols-outlined text-[20px]">devices</span>
                             </div>
                             <div>
                                 <p class="text-[10px] text-on-surface-variant uppercase font-semibold">Unified Engine</p>
-                                <p class="text-sm text-on-surface font-bold">Mobile &amp; Counter Unified</p>
+                                <p class="text-xs sm:text-sm text-on-surface font-bold">Mobile &amp; Counter Unified</p>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-3 absolute bottom-4 left-6 bg-surface-card/95 backdrop-blur-md p-3.5 rounded-xl shadow-lg border border-border-subtle z-30">
+                        <div class="hidden md:flex items-center gap-3 absolute bottom-4 left-6 bg-surface-card/95 backdrop-blur-md p-3.5 rounded-xl shadow-lg border border-border-subtle z-30">
                             <div class="w-9 h-9 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary shrink-0">
                                 <span class="material-symbols-outlined text-[20px]">payments</span>
                             </div>
                             <div>
                                 <p class="text-[10px] text-on-surface-variant uppercase font-semibold">Instant Reconciliation</p>
-                                <p class="text-sm text-on-surface font-bold">bKash &amp; Courier 1-Click</p>
+                                <p class="text-xs sm:text-sm text-on-surface font-bold">bKash &amp; Courier 1-Click</p>
                             </div>
                         </div>
                     </div>
@@ -415,31 +438,31 @@
             </section>
 
             <!-- ================= TRUSTED INTEGRATIONS & LOGO MARQUEE ================= -->
-            <section class="w-full bg-surface-card py-10 shadow-xs border-y border-border-subtle/80">
-                <div class="max-w-[1280px] mx-auto px-8">
-                    <p class="text-center text-xs text-on-surface-variant font-bold tracking-widest uppercase mb-8">
+            <section class="w-full bg-surface-card py-8 sm:py-10 shadow-xs border-y border-border-subtle/80">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                    <p class="text-center text-[10px] sm:text-xs text-on-surface-variant font-bold tracking-widest uppercase mb-6 sm:mb-8">
                         Integrated Local Gateways, Automated Couriers &amp; Scalable Tech Stack
                     </p>
-                    <div class="flex flex-wrap items-center justify-center gap-4 lg:gap-8">
-                        <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low text-sm text-on-surface font-bold shadow-xs">
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 lg:gap-8">
+                        <div class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-surface-container-low text-xs sm:text-sm text-on-surface font-bold shadow-xs">
                             <span class="w-2.5 h-2.5 rounded-full bg-secondary-container shrink-0"></span> bKash Direct Merchant
                         </div>
-                        <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low text-sm text-on-surface font-bold shadow-xs">
+                        <div class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-surface-container-low text-xs sm:text-sm text-on-surface font-bold shadow-xs">
                             <span class="w-2.5 h-2.5 rounded-full bg-secondary shrink-0"></span> Nagad API
                         </div>
-                        <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low text-sm text-on-surface font-bold shadow-xs">
+                        <div class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-surface-container-low text-xs sm:text-sm text-on-surface font-bold shadow-xs">
                             <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span> SSLCommerz
                         </div>
-                        <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low text-sm text-on-surface font-bold shadow-xs">
+                        <div class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-surface-container-low text-xs sm:text-sm text-on-surface font-bold shadow-xs">
                             <span class="w-2.5 h-2.5 rounded-full bg-indigo-electric shrink-0"></span> Stripe Cards
                         </div>
-                        <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low text-sm text-on-surface font-bold shadow-xs">
+                        <div class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-surface-container-low text-xs sm:text-sm text-on-surface font-bold shadow-xs">
                             <span class="w-2.5 h-2.5 rounded-full bg-tertiary shrink-0"></span> SteadFast Logistics
                         </div>
-                        <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low text-sm text-on-surface font-bold shadow-xs">
+                        <div class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-surface-container-low text-xs sm:text-sm text-on-surface font-bold shadow-xs">
                             <span class="w-2.5 h-2.5 rounded-full bg-error shrink-0"></span> Pathao Courier
                         </div>
-                        <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container-low text-sm text-on-surface font-bold shadow-xs">
+                        <div class="flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 rounded-lg bg-surface-container-low text-xs sm:text-sm text-on-surface font-bold shadow-xs">
                             <span class="w-2.5 h-2.5 rounded-full bg-primary-container shrink-0"></span> Flutter iOS &amp; Android
                         </div>
                     </div>
@@ -447,29 +470,29 @@
             </section>
 
             <!-- ================= UNIFIED ARCHITECTURE FLOW (STOREA STYLE) ================= -->
-            <section class="relative overflow-hidden bg-white py-20 lg:py-28 text-slate-800 border-y border-slate-200/80" id="unified-system">
+            <section class="relative overflow-hidden bg-white py-14 sm:py-20 lg:py-28 text-slate-800 border-y border-slate-200/80" id="unified-system">
                 <!-- Background Subtle Warm Grid & Ambient Glows -->
                 <div class="pointer-events-none absolute inset-0 opacity-[0.4] [mask-image:radial-gradient(70%_70%_at_50%_35%,black,transparent)]" style="background-image: linear-gradient(to right, rgba(234,88,12,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(234,88,12,0.08) 1px, transparent 1px); background-size: 32px 32px;"></div>
                 <div aria-hidden="true" class="pointer-events-none absolute top-10 -left-20 h-80 w-80 rounded-full bg-orange-500/10 blur-3xl"></div>
                 <div aria-hidden="true" class="pointer-events-none absolute bottom-10 -right-20 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl"></div>
 
-                <div class="relative max-w-6xl mx-auto px-8">
+                <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                     <!-- Heading -->
                     <div class="max-w-3xl mx-auto text-center">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-[11px] font-bold uppercase tracking-wider text-orange-700 mb-4 shadow-xs">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-[11px] font-bold uppercase tracking-wider text-orange-700 mb-3 sm:mb-4 shadow-xs">
                             <span class="w-1.5 h-1.5 rounded-full bg-orange-600 animate-ping"></span>
                             The Unified Engine
                         </div>
-                        <h2 class="text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight font-headline">
+                        <h2 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight font-headline">
                             One system runs your <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600">whole business</span>
                         </h2>
-                        <p class="mt-4 text-base text-slate-600 max-w-2xl mx-auto leading-relaxed px-2">
+                        <p class="mt-3 sm:mt-4 text-xs sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed px-2">
                             কাউন্টার সেলস, অনলাইন স্টোর, মাল্টি-আউটলেট ওয়্যারহাউজ বা কুরিয়ার ট্র্যাকিং — <span class="text-orange-700 font-bold">SM Cloud POS</span> সব এক জায়গায় পরিচালনা করে। কোনো আলাদা সফটওয়্যার বা সাবস্ক্রিপশন জট নেই।
                         </p>
                     </div>
 
-                    <!-- Comparison Track: The Old Way vs The Automated Way -->
-                    <div class="flex items-center max-w-4xl gap-4 mx-auto mt-12">
+                    <!-- Comparison Track: The Old Way vs The Automated Way (Desktop) -->
+                    <div class="items-center hidden max-w-4xl gap-4 mx-auto mt-12 sm:flex">
                         <div class="w-48 shrink-0 text-right text-xs font-semibold text-slate-500 flex items-center justify-end gap-1.5">
                             <span>The old way · ৫+ আলাদা সফটওয়্যার</span>
                         </div>
@@ -486,57 +509,79 @@
                         </div>
                     </div>
 
+                    <!-- Comparison Badges for Mobile View -->
+                    <div class="sm:hidden flex flex-col items-center gap-2 mt-6 mb-4">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-bold">
+                            <span class="material-symbols-outlined text-[14px]">close</span>
+                            The old way: Conflicts &amp; ৫টি আলাদা বিল
+                        </div>
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            SM Cloud POS: ১০০% অটোমেটেড এক সিস্টেম
+                        </div>
+                    </div>
+
                     <!-- Interactive Animated 3-Column Architecture Flow -->
-                    <div class="max-w-4xl mx-auto mt-6">
-                        <div class="flex items-center gap-4">
+                    <div class="max-w-4xl mx-auto mt-4 sm:mt-6">
+                        <div class="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:gap-4">
                             
                             <!-- Left: Your Store / Source -->
-                            <div class="flex flex-col items-center justify-center gap-2.5 p-5 border-2 border-slate-200 bg-white shadow-lg rounded-2xl w-48 shrink-0 text-center transition-all hover:border-orange-500/60 hover:shadow-xl">
-                                <span class="flex items-center justify-center w-12 h-12 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 shadow-xs shrink-0">
+                            <div class="flex items-center w-full max-w-sm sm:max-w-none mx-auto gap-3 p-4 sm:p-5 border-2 border-slate-200 bg-white shadow-md sm:shadow-lg rounded-2xl sm:w-48 sm:shrink-0 sm:flex-col sm:gap-2.5 sm:text-center transition-all hover:border-orange-500/60 hover:shadow-xl">
+                                <span class="flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 shadow-xs shrink-0">
                                     <span class="material-symbols-outlined text-2xl">storefront</span>
                                 </span>
                                 <div>
-                                    <div class="text-base font-bold text-slate-900 font-headline">Your Store</div>
+                                    <div class="text-sm sm:text-base font-bold text-slate-900 font-headline">Your Store</div>
                                     <div class="text-[11px] text-slate-500 mt-0.5 font-medium">Physical Shop · Online · Multi Branch</div>
                                 </div>
                             </div>
 
-                            <!-- Flow Connector: Left -> Center Core -->
-                            <div class="relative flex-1 h-0.5 bg-gradient-to-r from-orange-300 via-orange-400 to-orange-500 rounded-full">
+                            <!-- Desktop Flow Connector: Left -> Center Core -->
+                            <div class="relative flex-1 hidden h-0.5 bg-gradient-to-r from-orange-300 via-orange-400 to-orange-500 sm:block rounded-full">
                                 <span class="sst-dot bg-orange-600 shadow-[0_0_10px_#ea580c]" style="animation-delay: 0s;"></span>
                                 <span class="sst-dot bg-orange-600 shadow-[0_0_10px_#ea580c]" style="animation-delay: 0.8s;"></span>
                                 <span class="sst-dot bg-orange-600 shadow-[0_0_10px_#ea580c]" style="animation-delay: 1.6s;"></span>
                             </div>
 
+                            <!-- Mobile Down Arrow Connector -->
+                            <div class="flex justify-center sm:hidden -my-1 text-orange-600 animate-bounce">
+                                <span class="material-symbols-outlined text-2xl">keyboard_double_arrow_down</span>
+                            </div>
+
                             <!-- Center: SM Cloud POS Core Engine (Dark Orange Gradient + Glowing Pulse) -->
-                            <div class="relative flex flex-col items-center justify-center gap-3 p-5 border-2 border-orange-400 bg-gradient-to-br from-orange-600 via-orange-600 to-amber-700 shadow-2xl shadow-orange-500/25 rounded-2xl w-52 shrink-0 text-center sst-core">
-                                <span class="flex items-center justify-center w-14 h-14 rounded-2xl bg-white text-orange-600 shadow-md shrink-0">
-                                    <span class="material-symbols-outlined text-3xl font-bold">hub</span>
+                            <div class="relative flex items-center w-full max-w-sm sm:max-w-none mx-auto gap-3 p-4 sm:p-5 border-2 border-orange-400 bg-gradient-to-br from-orange-600 via-orange-600 to-amber-700 shadow-xl sm:shadow-2xl shadow-orange-500/25 rounded-2xl sm:w-52 sm:shrink-0 sm:flex-col sm:gap-3 sm:text-center sst-core">
+                                <span class="flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white text-orange-600 shadow-md shrink-0">
+                                    <span class="material-symbols-outlined text-2xl sm:text-3xl font-bold">hub</span>
                                 </span>
                                 <div>
-                                    <div class="text-base font-extrabold text-white font-headline tracking-wide flex items-center justify-center gap-1">
+                                    <div class="text-sm sm:text-base font-extrabold text-white font-headline tracking-wide flex items-center justify-start sm:justify-center gap-1">
                                         SM Cloud POS
                                     </div>
-                                    <div class="text-[11px] text-orange-100 mt-0.5 font-semibold bg-orange-800/40 px-2 py-0.5 rounded-full border border-orange-300/40 inline-block">
+                                    <div class="text-[10px] sm:text-[11px] text-orange-100 mt-0.5 font-semibold bg-orange-800/40 px-2 py-0.5 rounded-full border border-orange-300/40 inline-block">
                                         1 login · 1 unified database
                                     </div>
                                 </div>
                             </div>
 
+                            <!-- Mobile Down Arrow to Features -->
+                            <div class="flex justify-center sm:hidden -my-1 text-orange-600 animate-bounce">
+                                <span class="material-symbols-outlined text-2xl">keyboard_double_arrow_down</span>
+                            </div>
+
                             <!-- Right: 5 Staggered Modules Flowing from Core -->
-                            <div class="flex-1 space-y-3">
+                            <div class="w-full sm:flex-1 space-y-2.5 sm:space-y-3 max-w-sm sm:max-w-none mx-auto">
                                 
                                 <!-- Module 1: POS & Receipts -->
                                 <div class="flex items-center gap-3">
-                                    <div class="relative flex-1 h-0.5 rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(234, 88, 12, 0.35));">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(234, 88, 12, 0.35));">
                                         <span class="sst-dot" style="background: #ea580c; box-shadow: 0 0 8px #ea580c; animation-delay: 0s;"></span>
                                     </div>
-                                    <div class="sst-feature flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 w-60 shadow-xs hover:shadow-md hover:border-orange-500 transition-all" style="animation-delay: 0.15s;">
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 sm:w-60 shadow-xs hover:shadow-md hover:border-orange-500 transition-all" style="animation-delay: 0.15s;">
                                         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-orange-50 text-orange-600 border border-orange-100 shrink-0">
                                             <span class="material-symbols-outlined text-lg">point_of_sale</span>
                                         </span>
                                         <div class="text-left">
-                                            <div class="text-sm font-bold text-slate-900">POS &amp; Thermal Receipts</div>
+                                            <div class="text-xs sm:text-sm font-bold text-slate-900">POS &amp; Thermal Receipts</div>
                                             <div class="text-[10px] text-slate-500 font-medium">Barcode, 80mm/58mm Print</div>
                                         </div>
                                     </div>
@@ -544,15 +589,15 @@
 
                                 <!-- Module 2: Inventory & Stock -->
                                 <div class="flex items-center gap-3">
-                                    <div class="relative flex-1 h-0.5 rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(217, 119, 6, 0.35));">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(217, 119, 6, 0.35));">
                                         <span class="sst-dot" style="background: #d97706; box-shadow: 0 0 8px #d97706; animation-delay: 0.45s;"></span>
                                     </div>
-                                    <div class="sst-feature flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 w-60 shadow-xs hover:shadow-md hover:border-amber-500 transition-all" style="animation-delay: 0.27s;">
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 sm:w-60 shadow-xs hover:shadow-md hover:border-amber-500 transition-all" style="animation-delay: 0.27s;">
                                         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 text-amber-600 border border-amber-100 shrink-0">
                                             <span class="material-symbols-outlined text-lg">inventory_2</span>
                                         </span>
                                         <div class="text-left">
-                                            <div class="text-sm font-bold text-slate-900">Inventory &amp; Batch Stock</div>
+                                            <div class="text-xs sm:text-sm font-bold text-slate-900">Inventory &amp; Batch Stock</div>
                                             <div class="text-[10px] text-slate-500 font-medium">Multi-warehouse &amp; Low alerts</div>
                                         </div>
                                     </div>
@@ -560,15 +605,15 @@
 
                                 <!-- Module 3: Courier Automation -->
                                 <div class="flex items-center gap-3">
-                                    <div class="relative flex-1 h-0.5 rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(194, 65, 12, 0.35));">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(194, 65, 12, 0.35));">
                                         <span class="sst-dot" style="background: #c2410c; box-shadow: 0 0 8px #c2410c; animation-delay: 0.9s;"></span>
                                     </div>
-                                    <div class="sst-feature flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 w-60 shadow-xs hover:shadow-md hover:border-orange-600 transition-all" style="animation-delay: 0.39s;">
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 sm:w-60 shadow-xs hover:shadow-md hover:border-orange-600 transition-all" style="animation-delay: 0.39s;">
                                         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 shrink-0">
                                             <span class="material-symbols-outlined text-lg">local_shipping</span>
                                         </span>
                                         <div class="text-left">
-                                            <div class="text-sm font-bold text-slate-900">SteadFast &amp; Couriers</div>
+                                            <div class="text-xs sm:text-sm font-bold text-slate-900">SteadFast &amp; Couriers</div>
                                             <div class="text-[10px] text-slate-500 font-medium">1-Click Booking &amp; Live Tracking</div>
                                         </div>
                                     </div>
@@ -576,15 +621,15 @@
 
                                 <!-- Module 4: SMS & Customer Engagements -->
                                 <div class="flex items-center gap-3">
-                                    <div class="relative flex-1 h-0.5 rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(225, 29, 72, 0.35));">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(225, 29, 72, 0.35));">
                                         <span class="sst-dot" style="background: #e11d48; box-shadow: 0 0 8px #e11d48; animation-delay: 1.35s;"></span>
                                     </div>
-                                    <div class="sst-feature flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 w-60 shadow-xs hover:shadow-md hover:border-rose-500 transition-all" style="animation-delay: 0.51s;">
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 sm:w-60 shadow-xs hover:shadow-md hover:border-rose-500 transition-all" style="animation-delay: 0.51s;">
                                         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 shrink-0">
                                             <span class="material-symbols-outlined text-lg">sms</span>
                                         </span>
                                         <div class="text-left">
-                                            <div class="text-sm font-bold text-slate-900">SMS &amp; Due Reminders</div>
+                                            <div class="text-xs sm:text-sm font-bold text-slate-900">SMS &amp; Due Reminders</div>
                                             <div class="text-[10px] text-slate-500 font-medium">Auto Invoice, OTP &amp; WhatsApp</div>
                                         </div>
                                     </div>
@@ -592,15 +637,15 @@
 
                                 <!-- Module 5: Real-time Profit & Reports -->
                                 <div class="flex items-center gap-3">
-                                    <div class="relative flex-1 h-0.5 rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(16, 185, 129, 0.35));">
+                                    <div class="relative flex-1 hidden h-0.5 sm:block rounded-full" style="background: linear-gradient(to right, rgba(234, 88, 12, 0.7), rgba(16, 185, 129, 0.35));">
                                         <span class="sst-dot" style="background: #10b981; box-shadow: 0 0 8px #10b981; animation-delay: 1.8s;"></span>
                                     </div>
-                                    <div class="sst-feature flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 w-60 shadow-xs hover:shadow-md hover:border-emerald-500 transition-all" style="animation-delay: 0.63s;">
+                                    <div class="sst-feature flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2 sm:px-4 sm:py-2.5 sm:w-60 shadow-xs hover:shadow-md hover:border-emerald-500 transition-all" style="animation-delay: 0.63s;">
                                         <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 shrink-0">
                                             <span class="material-symbols-outlined text-lg">trending_up</span>
                                         </span>
                                         <div class="text-left">
-                                            <div class="text-sm font-bold text-slate-900">Live Profit &amp; P&amp;L Reports</div>
+                                            <div class="text-xs sm:text-sm font-bold text-slate-900">Live Profit &amp; P&amp;L Reports</div>
                                             <div class="text-[10px] text-slate-500 font-medium">Expense, Loss &amp; Tax Calculation</div>
                                         </div>
                                     </div>
@@ -613,92 +658,92 @@
             </section>
 
             <!-- ================= CORE SOLUTIONS ARCHITECTURE ================= -->
-            <section class="w-full py-20 bg-surface" id="solutions">
-                <div class="max-w-[1280px] mx-auto px-8">
-                    <div class="flex items-end justify-between mb-12 gap-4">
+            <section class="w-full py-14 sm:py-20 bg-surface" id="solutions">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-12 gap-3 sm:gap-4">
                         <div>
-                            <span class="font-label-sm text-sm uppercase tracking-wider text-primary font-bold">Engineered For Every Retail Model</span>
-                            <h2 class="text-3xl lg:text-4xl text-on-surface font-bold tracking-tight mt-1 font-headline">
+                            <span class="font-label-sm text-xs sm:text-sm uppercase tracking-wider text-primary font-bold">Engineered For Every Retail Model</span>
+                            <h2 class="text-2xl sm:text-3xl md:text-4xl text-on-surface font-bold tracking-tight mt-1 font-headline">
                                 Complete Omnichannel Operating Modules
                             </h2>
                         </div>
-                        <p class="text-sm text-on-surface-variant max-w-md leading-relaxed">
+                        <p class="text-xs sm:text-sm text-on-surface-variant max-w-md leading-relaxed">
                             Modular cloud architecture tailored for single counters, 50+ outlet branch chains, and automated mobile stores.
                         </p>
                     </div>
 
-                    <div class="grid grid-cols-4 gap-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                         <!-- Card 1 -->
-                        <div class="p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group">
+                        <div class="p-5 sm:p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group">
                             <div>
-                                <div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary mb-5 group-hover:scale-110 transition-transform">
-                                    <span class="material-symbols-outlined text-[28px]">point_of_sale</span>
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
+                                    <span class="material-symbols-outlined text-[24px] sm:text-[28px]">point_of_sale</span>
                                 </div>
-                                <h3 class="text-xl text-on-surface font-bold mb-2">Single Shop &amp; Retail POS</h3>
-                                <p class="text-sm text-on-surface-variant mb-4 leading-relaxed">
+                                <h3 class="text-lg sm:text-xl text-on-surface font-bold mb-2">Single Shop &amp; Retail POS</h3>
+                                <p class="text-xs sm:text-sm text-on-surface-variant mb-4 leading-relaxed">
                                     Lightning fast barcode counter billing, instant thermal receipt slip, custom VAT calculation, and cash drawer auto-kick.
                                 </p>
                             </div>
-                            <a href="{{ route('saas.signup') }}" class="pt-4 flex items-center justify-between text-primary text-sm font-semibold group-hover:translate-x-1 transition-transform border-t border-border-subtle/50">
+                            <a href="{{ route('saas.signup') }}" class="pt-3 sm:pt-4 flex items-center justify-between text-primary text-xs sm:text-sm font-semibold group-hover:translate-x-1 transition-transform border-t border-border-subtle/50">
                                 <span>Explore Counter POS</span>
-                                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[16px] sm:text-[18px]">arrow_forward</span>
                             </a>
                         </div>
 
                         <!-- Card 2 -->
-                        <div class="p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group">
+                        <div class="p-5 sm:p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group">
                             <div>
-                                <div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary-container mb-5 group-hover:scale-110 transition-transform">
-                                    <span class="material-symbols-outlined text-[28px]">hub</span>
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary-container mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
+                                    <span class="material-symbols-outlined text-[24px] sm:text-[28px]">hub</span>
                                 </div>
-                                <h3 class="text-xl text-on-surface font-bold mb-2">Multi-Shop Outlets Chain</h3>
-                                <p class="text-sm text-on-surface-variant mb-4 leading-relaxed">
+                                <h3 class="text-lg sm:text-xl text-on-surface font-bold mb-2">Multi-Shop Outlets Chain</h3>
+                                <p class="text-xs sm:text-sm text-on-surface-variant mb-4 leading-relaxed">
                                     Manage central warehouse transfers, inter-branch requisition, cashier day-shifts, and consolidated live profit/loss.
                                 </p>
                             </div>
-                            <a href="{{ route('saas.signup') }}" class="pt-4 flex items-center justify-between text-primary text-sm font-semibold group-hover:translate-x-1 transition-transform border-t border-border-subtle/50">
+                            <a href="{{ route('saas.signup') }}" class="pt-3 sm:pt-4 flex items-center justify-between text-primary text-xs sm:text-sm font-semibold group-hover:translate-x-1 transition-transform border-t border-border-subtle/50">
                                 <span>Multi-Outlet Setup</span>
-                                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[16px] sm:text-[18px]">arrow_forward</span>
                             </a>
                         </div>
 
                         <!-- Card 3: Mobile Apps with Mockup -->
-                        <div class="p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group">
+                        <div class="p-5 sm:p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group">
                             <div>
-                                <div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary mb-5 group-hover:scale-110 transition-transform">
-                                    <span class="material-symbols-outlined text-[28px]">phone_iphone</span>
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
+                                    <span class="material-symbols-outlined text-[24px] sm:text-[28px]">phone_iphone</span>
                                 </div>
-                                <h3 class="text-xl text-on-surface font-bold mb-2">Native Mobile Store App</h3>
-                                <p class="text-sm text-on-surface-variant mb-4 leading-relaxed">
+                                <h3 class="text-lg sm:text-xl text-on-surface font-bold mb-2">Native Mobile Store App</h3>
+                                <p class="text-xs sm:text-sm text-on-surface-variant mb-4 leading-relaxed">
                                     Real-time catalog sync, direct push notifications for flash discounts, and 1-tap customer checkout on iOS &amp; Android.
                                 </p>
                                 <div class="overflow-hidden rounded-xl bg-surface-canvas p-2 mb-2 border border-border-subtle/60">
-                                    <img alt="Native Mobile eCommerce App interface" class="w-full h-36 object-contain rounded-lg" src="{{ asset('backend/images/landing/solution_mobile.png') }}"/>
+                                    <img alt="Native Mobile eCommerce App interface" class="w-full h-32 sm:h-36 object-contain rounded-lg" src="{{ asset('backend/images/landing/solution_mobile.png') }}"/>
                                 </div>
                             </div>
-                            <a href="{{ route('saas.signup') }}" class="pt-2 flex items-center justify-between text-primary text-sm font-semibold group-hover:translate-x-1 transition-transform border-t border-border-subtle/50">
+                            <a href="{{ route('saas.signup') }}" class="pt-2 flex items-center justify-between text-primary text-xs sm:text-sm font-semibold group-hover:translate-x-1 transition-transform border-t border-border-subtle/50">
                                 <span>Get Native App</span>
-                                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[16px] sm:text-[18px]">arrow_forward</span>
                             </a>
                         </div>
 
                         <!-- Card 4: Accounting Sync with Balance Sheet Preview -->
-                        <div class="p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group">
+                        <div class="p-5 sm:p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-lg transition-all flex flex-col justify-between group">
                             <div>
-                                <div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary mb-5 group-hover:scale-110 transition-transform">
-                                    <span class="material-symbols-outlined text-[28px]">account_balance</span>
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
+                                    <span class="material-symbols-outlined text-[24px] sm:text-[28px]">account_balance</span>
                                 </div>
-                                <h3 class="text-xl text-on-surface font-bold mb-2">Full ERP &amp; Due Ledger</h3>
-                                <p class="text-sm text-on-surface-variant mb-4 leading-relaxed">
+                                <h3 class="text-lg sm:text-xl text-on-surface font-bold mb-2">Full ERP &amp; Due Ledger</h3>
+                                <p class="text-xs sm:text-sm text-on-surface-variant mb-4 leading-relaxed">
                                     Real-time Double-Entry Balance Sheet, automated ledger reconciliation, due customer SMS reminders, and vendor payables.
                                 </p>
                                 <div class="overflow-hidden rounded-xl bg-surface-canvas p-2 mb-2 border border-border-subtle/60">
-                                    <img alt="Real-time Balance Sheet &amp; ERP Accounting module" class="w-full h-36 object-cover object-top rounded-lg" src="{{ asset('backend/images/landing/erp_sync.png') }}"/>
+                                    <img alt="Real-time Balance Sheet &amp; ERP Accounting module" class="w-full h-32 sm:h-36 object-cover object-top rounded-lg" src="{{ asset('backend/images/landing/erp_sync.png') }}"/>
                                 </div>
                             </div>
-                            <a href="{{ route('saas.signup') }}" class="pt-2 flex items-center justify-between text-primary text-sm font-semibold group-hover:translate-x-1 transition-transform border-t border-border-subtle/50">
+                            <a href="{{ route('saas.signup') }}" class="pt-2 flex items-center justify-between text-primary text-xs sm:text-sm font-semibold group-hover:translate-x-1 transition-transform border-t border-border-subtle/50">
                                 <span>Accounting Docs</span>
-                                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[16px] sm:text-[18px]">arrow_forward</span>
                             </a>
                         </div>
                     </div>
@@ -706,224 +751,224 @@
             </section>
 
             <!-- ================= KEY FEATURES 9-GRID MODULE ================= -->
-            <section class="w-full py-20 bg-surface-canvas border-t border-border-subtle/60" id="modules-grid">
-                <div class="max-w-[1280px] mx-auto px-8">
+            <section class="w-full py-14 sm:py-20 bg-surface-canvas border-t border-border-subtle/60" id="modules-grid">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
                     
                     <!-- Section Header Row -->
-                    <div class="flex items-end justify-between mb-12 gap-4">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-12 gap-3 sm:gap-4">
                         <div>
-                            <div class="inline-flex items-center px-3 py-1 rounded-md bg-surface-variant/40 border border-outline-variant/30 text-primary font-caption text-[11px] font-bold tracking-wider uppercase mb-3">
+                            <div class="inline-flex items-center px-3 py-1 rounded-md bg-surface-variant/40 border border-outline-variant/30 text-primary font-caption text-[11px] font-bold tracking-wider uppercase mb-2 sm:mb-3">
                                 KEY FEATURES
                             </div>
-                            <h2 class="text-3xl lg:text-4xl text-on-surface font-bold tracking-tight max-w-2xl leading-tight font-headline">
+                            <h2 class="text-2xl sm:text-3xl md:text-4xl text-on-surface font-bold tracking-tight max-w-2xl leading-tight font-headline">
                                 Everything you need to run and scale your retail business
                             </h2>
                         </div>
-                        <a class="text-sm text-secondary font-bold flex items-center gap-1.5 hover:text-secondary-container transition-colors shrink-0" href="{{ route('saas.signup') }}">
+                        <a class="text-xs sm:text-sm text-secondary font-bold flex items-center gap-1.5 hover:text-secondary-container transition-colors shrink-0" href="{{ route('saas.signup') }}">
                             <span>Explore all modules</span>
-                            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">arrow_forward</span>
                         </a>
                     </div>
 
                     <!-- 3x3 Key Features Grid -->
-                    <div class="grid grid-cols-3 gap-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                         
                         <!-- Card 1: Omnichannel POS & Dashboard -->
-                        <div class="rounded-2xl bg-surface-card p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div class="rounded-2xl bg-surface-card p-4 sm:p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                             <div>
-                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-4 h-44 border border-border-subtle/80">
+                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-3 sm:mb-4 h-36 sm:h-44 border border-border-subtle/80">
                                     <img alt="Omnichannel POS &amp; Dashboard" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" src="{{ asset('backend/images/landing/pos_dashboard.png') }}"/>
                                 </div>
-                                <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-1.5 sm:mb-2 group-hover:text-primary transition-colors">
                                     Omnichannel POS &amp; Dashboard
                                 </h3>
-                                <p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
                                     Instant real-time sales overview, branch switches, cash counter shifts, and visual profit analytics.
                                 </p>
                             </div>
-                            <a class="inline-flex items-center gap-1 text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('login') }}">
+                            <a class="inline-flex items-center gap-1 text-[11px] sm:text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('login') }}">
                                 <span>ENTERPRISE ADMIN</span>
                                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                             </a>
                         </div>
 
                         <!-- Card 2: Customizable Online Store -->
-                        <div class="rounded-2xl bg-surface-card p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div class="rounded-2xl bg-surface-card p-4 sm:p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                             <div>
-                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-4 h-44 border border-border-subtle/80 p-2 flex items-center justify-center bg-gradient-to-br from-surface-canvas to-surface-container-high/40">
+                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-3 sm:mb-4 h-36 sm:h-44 border border-border-subtle/80 p-2 flex items-center justify-center bg-gradient-to-br from-surface-canvas to-surface-container-high/40">
                                     <img alt="Customizable Online Store" class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300" src="{{ asset('backend/images/landing/online_store.png') }}"/>
                                 </div>
-                                <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-1.5 sm:mb-2 group-hover:text-primary transition-colors">
                                     Customizable Online Store
                                 </h3>
-                                <p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
                                     Modern web storefront optimized for super-fast browsing, mobile conversions, and customer checkout.
                                 </p>
                             </div>
-                            <a class="inline-flex items-center gap-1 text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
+                            <a class="inline-flex items-center gap-1 text-[11px] sm:text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
                                 <span>MODULAR LAYOUTS</span>
                                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                             </a>
                         </div>
 
                         <!-- Card 3: Product & Stock Management -->
-                        <div class="rounded-2xl bg-surface-card p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div class="rounded-2xl bg-surface-card p-4 sm:p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                             <div>
-                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-4 h-44 border border-border-subtle/80">
+                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-3 sm:mb-4 h-36 sm:h-44 border border-border-subtle/80">
                                     <img alt="Product &amp; Stock Management" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" src="{{ asset('backend/images/landing/product_management.png') }}"/>
                                 </div>
-                                <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-1.5 sm:mb-2 group-hover:text-primary transition-colors">
                                     Product &amp; Stock Management
                                 </h3>
-                                <p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
                                     Add, edit, barcode scan, and manage product variations, batch numbers, serials, and low-stock alerts.
                                 </p>
                             </div>
-                            <a class="inline-flex items-center gap-1 text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
+                            <a class="inline-flex items-center gap-1 text-[11px] sm:text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
                                 <span>BULK VARIANT &amp; BARCODE</span>
                                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                             </a>
                         </div>
 
                         <!-- Card 4: Order Management & Invoicing -->
-                        <div class="rounded-2xl bg-surface-card p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div class="rounded-2xl bg-surface-card p-4 sm:p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                             <div>
-                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-4 h-44 border border-border-subtle/80">
+                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-3 sm:mb-4 h-36 sm:h-44 border border-border-subtle/80">
                                     <img alt="Order Management &amp; Invoicing" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" src="{{ asset('backend/images/landing/order_management.png') }}"/>
                                 </div>
-                                <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-1.5 sm:mb-2 group-hover:text-primary transition-colors">
                                     Order Management &amp; Invoicing
                                 </h3>
-                                <p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
                                     Track and process POS sales, online orders, quotations, and returns with automated thermal &amp; A4 print.
                                 </p>
                             </div>
-                            <a class="inline-flex items-center gap-1 text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
+                            <a class="inline-flex items-center gap-1 text-[11px] sm:text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
                                 <span>INSTANT POS INVOICING</span>
                                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                             </a>
                         </div>
 
                         <!-- Card 5: Integrated Payment Gateways -->
-                        <div class="rounded-2xl bg-surface-card p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div class="rounded-2xl bg-surface-card p-4 sm:p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                             <div>
-                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-4 h-44 border border-border-subtle/80 p-4 flex flex-col justify-center bg-surface-card">
-                                    <div class="grid grid-cols-2 gap-2.5">
-                                        <div class="p-2.5 rounded-lg bg-surface-container-low flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-full bg-secondary-container shrink-0"></span>
-                                            <span class="text-xs font-bold truncate">bKash Merchant</span>
+                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-3 sm:mb-4 h-36 sm:h-44 border border-border-subtle/80 p-3 sm:p-4 flex flex-col justify-center bg-surface-card">
+                                    <div class="grid grid-cols-2 gap-2 sm:gap-2.5">
+                                        <div class="p-2 sm:p-2.5 rounded-lg bg-surface-container-low flex items-center gap-1.5 sm:gap-2">
+                                            <span class="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-secondary-container shrink-0"></span>
+                                            <span class="text-[11px] sm:text-xs font-bold truncate">bKash Merchant</span>
                                         </div>
-                                        <div class="p-2.5 rounded-lg bg-surface-container-low flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-full bg-secondary shrink-0"></span>
-                                            <span class="text-xs font-bold truncate">Nagad API</span>
+                                        <div class="p-2 sm:p-2.5 rounded-lg bg-surface-container-low flex items-center gap-1.5 sm:gap-2">
+                                            <span class="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-secondary shrink-0"></span>
+                                            <span class="text-[11px] sm:text-xs font-bold truncate">Nagad API</span>
                                         </div>
-                                        <div class="p-2.5 rounded-lg bg-surface-container-low flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-full bg-primary shrink-0"></span>
-                                            <span class="text-xs font-bold truncate">SSLCommerz</span>
+                                        <div class="p-2 sm:p-2.5 rounded-lg bg-surface-container-low flex items-center gap-1.5 sm:gap-2">
+                                            <span class="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-primary shrink-0"></span>
+                                            <span class="text-[11px] sm:text-xs font-bold truncate">SSLCommerz</span>
                                         </div>
-                                        <div class="p-2.5 rounded-lg bg-surface-container-low flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-full bg-tertiary shrink-0"></span>
-                                            <span class="text-xs font-bold truncate">Card POS</span>
+                                        <div class="p-2 sm:p-2.5 rounded-lg bg-surface-container-low flex items-center gap-1.5 sm:gap-2">
+                                            <span class="w-2 sm:w-2.5 h-2 sm:h-2.5 rounded-full bg-tertiary shrink-0"></span>
+                                            <span class="text-[11px] sm:text-xs font-bold truncate">Card POS</span>
                                         </div>
                                     </div>
                                 </div>
-                                <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-1.5 sm:mb-2 group-hover:text-primary transition-colors">
                                     Integrated Payment Gateways
                                 </h3>
-                                <p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
                                     Accept payments via bKash, Nagad, SSLCommerz, Stripe, debit/credit cards, and multi-bank accounts.
                                 </p>
                             </div>
-                            <a class="inline-flex items-center gap-1 text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
+                            <a class="inline-flex items-center gap-1 text-[11px] sm:text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
                                 <span>MULTI-METHOD SUPPORT</span>
                                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                             </a>
                         </div>
 
                         <!-- Card 6: Easy OTP & SMS Notifications -->
-                        <div class="rounded-2xl bg-surface-card p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div class="rounded-2xl bg-surface-card p-4 sm:p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                             <div>
-                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-4 h-44 border border-border-subtle/80 p-3 flex flex-col justify-center space-y-2 bg-surface-card">
-                                    <div class="p-2.5 rounded-lg bg-surface-container-low border border-border-subtle/60 flex items-center justify-between">
-                                        <div class="flex items-center gap-2">
-                                            <span class="material-symbols-outlined text-primary text-[18px]">sms</span>
-                                            <span class="text-xs font-semibold">Due Alert SMS</span>
+                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-3 sm:mb-4 h-36 sm:h-44 border border-border-subtle/80 p-2.5 sm:p-3 flex flex-col justify-center space-y-1.5 sm:space-y-2 bg-surface-card">
+                                    <div class="p-2 sm:p-2.5 rounded-lg bg-surface-container-low border border-border-subtle/60 flex items-center justify-between">
+                                        <div class="flex items-center gap-1.5 sm:gap-2">
+                                            <span class="material-symbols-outlined text-primary text-[16px] sm:text-[18px]">sms</span>
+                                            <span class="text-[11px] sm:text-xs font-semibold">Due Alert SMS</span>
                                         </div>
-                                        <span class="text-xs text-tertiary font-bold">Delivered</span>
+                                        <span class="text-[10px] sm:text-xs text-tertiary font-bold">Delivered</span>
                                     </div>
-                                    <div class="p-2.5 rounded-lg bg-surface-container-low border border-border-subtle/60 flex items-center justify-between">
-                                        <div class="flex items-center gap-2">
-                                            <span class="material-symbols-outlined text-secondary-container text-[18px]">lock</span>
-                                            <span class="text-xs font-semibold">Customer OTP</span>
+                                    <div class="p-2 sm:p-2.5 rounded-lg bg-surface-container-low border border-border-subtle/60 flex items-center justify-between">
+                                        <div class="flex items-center gap-1.5 sm:gap-2">
+                                            <span class="material-symbols-outlined text-secondary-container text-[16px] sm:text-[18px]">lock</span>
+                                            <span class="text-[11px] sm:text-xs font-semibold">Customer OTP</span>
                                         </div>
-                                        <span class="text-xs text-tertiary font-bold">Verified</span>
+                                        <span class="text-[10px] sm:text-xs text-tertiary font-bold">Verified</span>
                                     </div>
                                 </div>
-                                <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-1.5 sm:mb-2 group-hover:text-primary transition-colors">
                                     Easy OTP &amp; SMS Notifications
                                 </h3>
-                                <p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
                                     Instant customer verification with secure one-time password and automatic SMS order status updates.
                                 </p>
                             </div>
-                            <a class="inline-flex items-center gap-1 text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
+                            <a class="inline-flex items-center gap-1 text-[11px] sm:text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
                                 <span>INSTANT SMS ALERTS</span>
                                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                             </a>
                         </div>
 
                         <!-- Card 7: CRM & Warranty Claim Management -->
-                        <div class="rounded-2xl bg-surface-card p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div class="rounded-2xl bg-surface-card p-4 sm:p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                             <div>
-                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-4 h-44 border border-border-subtle/80">
+                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-3 sm:mb-4 h-36 sm:h-44 border border-border-subtle/80">
                                     <img alt="CRM &amp; Warranty Claim Management" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" src="{{ asset('backend/images/landing/crm_warranty.png') }}"/>
                                 </div>
-                                <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-1.5 sm:mb-2 group-hover:text-primary transition-colors">
                                     CRM &amp; Warranty Claim Management
                                 </h3>
-                                <p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
                                     Centralize customer inquiries, repair service tracking, and supplier warranty replacements in one place.
                                 </p>
                             </div>
-                            <a class="inline-flex items-center gap-1 text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
+                            <a class="inline-flex items-center gap-1 text-[11px] sm:text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
                                 <span>WARRANTY &amp; SUPPORT HUB</span>
                                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                             </a>
                         </div>
 
                         <!-- Card 8: Customer & Due Ledger -->
-                        <div class="rounded-2xl bg-surface-card p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div class="rounded-2xl bg-surface-card p-4 sm:p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                             <div>
-                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-4 h-44 border border-border-subtle/80">
+                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-3 sm:mb-4 h-36 sm:h-44 border border-border-subtle/80">
                                     <img alt="Customer &amp; Due Ledger" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" src="{{ asset('backend/images/landing/customer_ledger.png') }}"/>
                                 </div>
-                                <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-1.5 sm:mb-2 group-hover:text-primary transition-colors">
                                     Customer &amp; Due Ledger
                                 </h3>
-                                <p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
                                     Complete customer purchase history, due balance ledger, installment payment schedules, and loyalty points.
                                 </p>
                             </div>
-                            <a class="inline-flex items-center gap-1 text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
+                            <a class="inline-flex items-center gap-1 text-[11px] sm:text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
                                 <span>DUE RECOVERY &amp; RETENTION</span>
                                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                             </a>
                         </div>
 
                         <!-- Card 9: Automated Courier Dispatch -->
-                        <div class="rounded-2xl bg-surface-card p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+                        <div class="rounded-2xl bg-surface-card p-4 sm:p-5 border border-border-subtle shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                             <div>
-                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-4 h-44 border border-border-subtle/80">
+                                <div class="rounded-xl overflow-hidden bg-surface-container-low mb-3 sm:mb-4 h-36 sm:h-44 border border-border-subtle/80">
                                     <img alt="Automated Courier Dispatch" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300" src="{{ asset('backend/images/landing/courier_hub.png') }}"/>
                                 </div>
-                                <h3 class="text-lg font-bold text-on-surface mb-2 group-hover:text-primary transition-colors">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-1.5 sm:mb-2 group-hover:text-primary transition-colors">
                                     Automated Courier Dispatch
                                 </h3>
-                                <p class="text-sm text-on-surface-variant leading-relaxed mb-4">
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
                                     1-click order consignment to SteadFast, Pathao, and RedX with real-time parcel delivery tracking.
                                 </p>
                             </div>
-                            <a class="inline-flex items-center gap-1 text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
+                            <a class="inline-flex items-center gap-1 text-[11px] sm:text-xs text-secondary font-bold tracking-wider uppercase group-hover:text-secondary-container transition-colors pt-2 border-t border-border-subtle/40" href="{{ route('saas.signup') }}">
                                 <span>STEADFAST &amp; PATHAO API</span>
                                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                             </a>
@@ -932,8 +977,8 @@
                     </div>
 
                     <!-- Bottom CTA Button -->
-                    <div class="flex justify-center mt-12">
-                        <a class="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-surface-container-high/60 border border-border-subtle hover:border-primary/40 text-sm text-on-surface font-bold hover:bg-surface-card hover:text-primary transition-all shadow-xs hover:shadow-md" href="{{ route('saas.signup') }}">
+                    <div class="flex justify-center mt-8 sm:mt-12">
+                        <a class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-surface-container-high/60 border border-border-subtle hover:border-primary/40 text-xs sm:text-sm text-on-surface font-bold hover:bg-surface-card hover:text-primary transition-all shadow-xs hover:shadow-md w-full sm:w-auto text-center" href="{{ route('saas.signup') }}">
                             <span>Start Your Free Trial Now</span>
                             <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                         </a>
@@ -943,88 +988,88 @@
             </section>
 
             <!-- ================= FEATURES DEEP DIVE WITH KPI PREVIEW ================= -->
-            <section class="w-full py-20 bg-surface-canvas" id="features">
-                <div class="max-w-[1280px] mx-auto px-8">
-                    <div class="text-center max-w-2xl mx-auto mb-16">
-                        <span class="text-sm uppercase tracking-wider text-secondary-container font-bold font-label-sm">Speed • Accuracy • Automation</span>
-                        <h2 class="text-3xl lg:text-4xl text-on-surface font-bold tracking-tight mt-2 font-headline">
+            <section class="w-full py-12 sm:py-16 lg:py-20 bg-surface-canvas" id="features">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-12 lg:mb-16">
+                        <span class="text-xs sm:text-sm uppercase tracking-wider text-secondary-container font-bold font-label-sm">Speed • Accuracy • Automation</span>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl text-on-surface font-bold tracking-tight mt-1 sm:mt-2 font-headline">
                             Everything You Need to Power Daily Store Operations
                         </h2>
                     </div>
 
-                    <div class="grid grid-cols-12 gap-8 items-center">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
                         <!-- Left: Feature Modules Grid -->
-                        <div class="col-span-7 grid grid-cols-2 gap-5">
-                            <div class="p-5 rounded-2xl bg-surface-card border border-border-subtle shadow-xs space-y-2">
+                        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-surface-card border border-border-subtle shadow-xs space-y-2">
                                 <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
                                     <span class="material-symbols-outlined text-[22px]">barcode_scanner</span>
                                 </div>
-                                <h4 class="text-lg text-on-surface font-bold">100% Offline-Ready Billing</h4>
-                                <p class="text-sm text-on-surface-variant leading-relaxed">
+                                <h4 class="text-base sm:text-lg text-on-surface font-bold">100% Offline-Ready Billing</h4>
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
                                     Internet disconnected? Cashiers can keep scanning and printing bills. Data auto-synchronizes once connection returns.
                                 </p>
                             </div>
-                            <div class="p-5 rounded-2xl bg-surface-card border border-border-subtle shadow-xs space-y-2">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-surface-card border border-border-subtle shadow-xs space-y-2">
                                 <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
                                     <span class="material-symbols-outlined text-[22px]">inventory_2</span>
                                 </div>
-                                <h4 class="text-lg text-on-surface font-bold">Serial &amp; Batch Tracking</h4>
-                                <p class="text-sm text-on-surface-variant leading-relaxed">
+                                <h4 class="text-base sm:text-lg text-on-surface font-bold">Serial &amp; Batch Tracking</h4>
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
                                     Manage IMEI numbers, warranty dates, expiry alerts, and apparel variants (color, size) with zero inventory shrinkage.
                                 </p>
                             </div>
-                            <div class="p-5 rounded-2xl bg-surface-card border border-border-subtle shadow-xs space-y-2">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-surface-card border border-border-subtle shadow-xs space-y-2">
                                 <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-tertiary">
                                     <span class="material-symbols-outlined text-[22px]">local_shipping</span>
                                 </div>
-                                <h4 class="text-lg text-on-surface font-bold">1-Click Courier Consignment</h4>
-                                <p class="text-sm text-on-surface-variant leading-relaxed">
+                                <h4 class="text-base sm:text-lg text-on-surface font-bold">1-Click Courier Consignment</h4>
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
                                     Auto-generate shipping labels and book deliveries directly into SteadFast &amp; Pathao APIs without typing customer addresses.
                                 </p>
                             </div>
-                            <div class="p-5 rounded-2xl bg-surface-card border border-border-subtle shadow-xs space-y-2">
+                            <div class="p-4 sm:p-5 rounded-2xl bg-surface-card border border-border-subtle shadow-xs space-y-2">
                                 <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary-container">
                                     <span class="material-symbols-outlined text-[22px]">receipt_long</span>
                                 </div>
-                                <h4 class="text-lg text-on-surface font-bold">Customer Due &amp; Installments</h4>
-                                <p class="text-sm text-on-surface-variant leading-relaxed">
+                                <h4 class="text-base sm:text-lg text-on-surface font-bold">Customer Due &amp; Installments</h4>
+                                <p class="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
                                     Automatic customer ledgers, due payment schedules, instant collection receipts, and automated payment reminder SMS.
                                 </p>
                             </div>
                         </div>
 
                         <!-- Right: Real-time UI Snapshot Mockup Frame -->
-                        <div class="col-span-5 bg-surface-card border border-border-subtle p-6 rounded-2xl shadow-xl space-y-6">
+                        <div class="lg:col-span-5 bg-surface-card border border-border-subtle p-4 sm:p-6 rounded-2xl shadow-xl space-y-4 sm:space-y-6">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
                                     <span class="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
-                                    <span class="text-sm font-bold text-on-surface">Live Counter Terminal Status</span>
+                                    <span class="text-xs sm:text-sm font-bold text-on-surface">Live Counter Terminal Status</span>
                                 </div>
-                                <span class="px-2.5 py-1 rounded-full bg-surface-container-high text-xs text-primary font-semibold">Active Shift</span>
+                                <span class="px-2.5 py-1 rounded-full bg-surface-container-high text-[11px] sm:text-xs text-primary font-semibold">Active Shift</span>
                             </div>
                             
-                            <div class="grid grid-cols-2 gap-3">
-                                <div class="p-4 rounded-xl bg-surface-container-low">
-                                    <p class="text-xs text-on-surface-variant font-medium">Daily Counter Sales</p>
-                                    <p class="text-2xl font-bold text-primary mt-1">৳ 48,250</p>
-                                    <span class="text-xs text-tertiary font-bold flex items-center gap-1 mt-1">
-                                        <span class="material-symbols-outlined text-[14px]">arrow_upward</span> +18.4% vs yesterday
+                            <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+                                <div class="p-3 sm:p-4 rounded-xl bg-surface-container-low">
+                                    <p class="text-[11px] sm:text-xs text-on-surface-variant font-medium">Daily Counter Sales</p>
+                                    <p class="text-lg sm:text-2xl font-bold text-primary mt-1">৳ 48,250</p>
+                                    <span class="text-[10px] sm:text-xs text-tertiary font-bold flex items-center gap-1 mt-1">
+                                        <span class="material-symbols-outlined text-[13px] sm:text-[14px]">arrow_upward</span> +18.4% vs yesterday
                                     </span>
                                 </div>
-                                <div class="p-4 rounded-xl bg-surface-container-low">
-                                    <p class="text-xs text-on-surface-variant font-medium">Transactions Count</p>
-                                    <p class="text-2xl font-bold text-on-surface mt-1">142 Invoices</p>
-                                    <span class="text-xs text-on-surface-variant font-medium mt-1">Avg ৳ 339 / order</span>
+                                <div class="p-3 sm:p-4 rounded-xl bg-surface-container-low">
+                                    <p class="text-[11px] sm:text-xs text-on-surface-variant font-medium">Transactions Count</p>
+                                    <p class="text-lg sm:text-2xl font-bold text-on-surface mt-1">142 Invoices</p>
+                                    <span class="text-[10px] sm:text-xs text-on-surface-variant font-medium mt-1">Avg ৳ 339 / order</span>
                                 </div>
                             </div>
 
                             <!-- Mini Inline Bar Chart Preview -->
-                            <div class="p-4 rounded-xl bg-surface-container-low space-y-2">
-                                <div class="flex justify-between items-center text-xs text-on-surface-variant">
+                            <div class="p-3 sm:p-4 rounded-xl bg-surface-container-low space-y-2">
+                                <div class="flex justify-between items-center text-[11px] sm:text-xs text-on-surface-variant">
                                     <span>Peak Hourly Billing Velocity</span>
                                     <span class="font-bold text-on-surface">11:00 AM - 1:00 PM</span>
                                 </div>
-                                <div class="flex items-end gap-2 h-20 pt-2">
+                                <div class="flex items-end gap-1.5 sm:gap-2 h-16 sm:h-20 pt-2">
                                     <div class="flex-1 bg-primary/20 rounded-t h-[30%]"></div>
                                     <div class="flex-1 bg-primary/30 rounded-t h-[45%]"></div>
                                     <div class="flex-1 bg-primary/50 rounded-t h-[70%]"></div>
@@ -1035,15 +1080,15 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center justify-between p-3.5 rounded-xl bg-primary text-on-primary">
-                                <div class="flex items-center gap-3">
-                                    <span class="material-symbols-outlined text-[24px]">verified</span>
+                            <div class="flex items-center justify-between p-3 sm:p-3.5 rounded-xl bg-primary text-on-primary">
+                                <div class="flex items-center gap-2.5 sm:gap-3">
+                                    <span class="material-symbols-outlined text-[20px] sm:text-[24px]">verified</span>
                                     <div>
-                                        <p class="text-sm font-bold">100% Tax &amp; NBR Ready</p>
-                                        <p class="text-xs opacity-80">Compliant with Bangladesh VAT Acts</p>
+                                        <p class="text-xs sm:text-sm font-bold">100% Tax &amp; NBR Ready</p>
+                                        <p class="text-[10px] sm:text-xs opacity-80">Compliant with Bangladesh VAT Acts</p>
                                     </div>
                                 </div>
-                                <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                                <span class="material-symbols-outlined text-[18px] sm:text-[20px]">arrow_forward</span>
                             </div>
                         </div>
                     </div>
@@ -1051,269 +1096,269 @@
             </section>
 
             <!-- ================= POS HARDWARE & ACCESSORIES STORE MARKETPLACE ================= -->
-            <section class="w-full py-20 bg-surface" id="hardware-section">
-                <div class="max-w-[1280px] mx-auto px-8">
+            <section class="w-full py-12 sm:py-16 lg:py-20 bg-surface" id="hardware-section">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
                     
                     <!-- Section Header -->
-                    <div class="text-center max-w-3xl mx-auto mb-12">
-                        <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-secondary-fixed text-secondary text-sm font-bold uppercase mb-3">
+                    <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
+                        <div class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-secondary-fixed text-secondary text-xs sm:text-sm font-bold uppercase mb-2 sm:mb-3">
                             <span class="material-symbols-outlined text-[16px]">shopping_bag</span> পিওএস হার্ডওয়্যার ও এক্সেসরিজ মার্কেটপ্লেস
                         </div>
-                        <h2 class="text-3xl lg:text-4xl text-on-surface font-bold tracking-tight font-headline">
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl text-on-surface font-bold tracking-tight font-headline">
                             সুপারশপ ও রিটেইল পিওএস হার্ডওয়্যার ও ডিভাইস
                         </h2>
-                        <p class="text-base text-on-surface-variant mt-2 leading-relaxed px-2">
+                        <p class="text-xs sm:text-sm md:text-base text-on-surface-variant mt-2 leading-relaxed px-2">
                             ১০০% অরিজিনাল ব্র্যান্ডের পিওএস প্রিন্টার, বারকোড স্ক্যানার, টাচ টার্মিনাল, ক্যাশ ড্রয়ার ও রোল পেপার কিনুন সরাসরি ওয়ারেন্টি ও সারা দেশে ক্যাশ অন ডেলিভারি সুবিধায়।
                         </p>
                     </div>
 
                     <!-- Trust Badges Strip -->
-                    <div class="grid grid-cols-4 gap-4 mb-12">
-                        <div class="flex items-center gap-3 p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
-                            <span class="material-symbols-outlined text-primary text-[28px] shrink-0">verified</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8 sm:mb-12">
+                        <div class="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
+                            <span class="material-symbols-outlined text-primary text-[24px] sm:text-[28px] shrink-0">verified</span>
                             <div>
-                                <p class="text-sm font-bold text-on-surface">১০০% অরিজিনাল</p>
-                                <p class="text-xs text-on-surface-variant">ব্র্যান্ড নিউ অফিসিয়াল পণ্য</p>
+                                <p class="text-xs sm:text-sm font-bold text-on-surface">১০০% অরিজিনাল</p>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant">ব্র্যান্ড নিউ অফিসিয়াল পণ্য</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
-                            <span class="material-symbols-outlined text-tertiary text-[28px] shrink-0">local_shipping</span>
+                        <div class="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
+                            <span class="material-symbols-outlined text-tertiary text-[24px] sm:text-[28px] shrink-0">local_shipping</span>
                             <div>
-                                <p class="text-sm font-bold text-on-surface">ক্যাশ অন ডেলিভারি</p>
-                                <p class="text-xs text-on-surface-variant">সারা বাংলাদেশে দ্রুত হোম ডেলিভারি</p>
+                                <p class="text-xs sm:text-sm font-bold text-on-surface">ক্যাশ অন ডেলিভারি</p>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant">সারা বাংলাদেশে দ্রুত হোম ডেলিভারি</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
-                            <span class="material-symbols-outlined text-secondary-container text-[28px] shrink-0">shield</span>
+                        <div class="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
+                            <span class="material-symbols-outlined text-secondary-container text-[24px] sm:text-[28px] shrink-0">shield</span>
                             <div>
-                                <p class="text-sm font-bold text-on-surface">১ বছর ওয়ারেন্টি</p>
-                                <p class="text-xs text-on-surface-variant">অফিসিয়াল রিপ্লেসমেন্ট ওয়ারেন্টি</p>
+                                <p class="text-xs sm:text-sm font-bold text-on-surface">১ বছর ওয়ারেন্টি</p>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant">অফিসিয়াল রিপ্লেসমেন্ট ওয়ারেন্টি</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
-                            <span class="material-symbols-outlined text-indigo-electric text-[28px] shrink-0">settings_suggest</span>
+                        <div class="flex items-center gap-3 p-3.5 sm:p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
+                            <span class="material-symbols-outlined text-indigo-electric text-[24px] sm:text-[28px] shrink-0">settings_suggest</span>
                             <div>
-                                <p class="text-sm font-bold text-on-surface">ফ্রি সেটআপ সাপোর্ট</p>
-                                <p class="text-xs text-on-surface-variant">প্লাগ অ্যান্ড প্লে ইনস্টলেশন গাইড</p>
+                                <p class="text-xs sm:text-sm font-bold text-on-surface">ফ্রি সেটআপ সাপোর্ট</p>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant">প্লাগ অ্যান্ড প্লে ইনস্টলেশন গাইড</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Hardware Products 4-Column Responsive Grid -->
-                    <div class="grid grid-cols-4 gap-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                         
                         <!-- Product Card 1: 80mm Thermal Printer -->
-                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-4 group">
+                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-3.5 sm:p-4 group">
                             <div>
-                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-4 h-48 flex items-center justify-center p-3">
-                                    <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary text-xs font-bold shadow-xs">বেস্ট সেলার</span>
-                                    <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="80mm Thermal POS Receipt Printer with Auto-Cutter" class="object-contain max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_thermal_printer.jpg') }}" loading="lazy"/>
+                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-3 sm:mb-4 h-44 sm:h-48 flex items-center justify-center p-3">
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-secondary-container text-on-secondary text-[10px] sm:text-xs font-bold shadow-xs">বেস্ট সেলার</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[10px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
+                                    <img alt="80mm Thermal POS Receipt Printer with Auto-Cutter" class="object-contain max-h-36 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_thermal_printer.jpg') }}" loading="lazy"/>
                                 </div>
-                                <p class="text-xs text-primary font-bold uppercase tracking-wider">থার্মাল পিওএস প্রিন্টার</p>
-                                <h3 class="text-base font-bold text-on-surface mt-1 line-clamp-2">৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)</h3>
-                                <p class="text-xs text-on-surface-variant mt-1">USB + LAN ডুয়াল পোর্ট • ২০০ মিমি/সেকেন্ড আল্ট্রা ফাস্ট প্রিন্ট</p>
-                                <div class="flex items-baseline gap-2 mt-4">
-                                    <span class="text-lg font-bold text-primary">৳ ৬,৯৫০</span>
-                                    <span class="text-sm line-through text-slate-subtle">৳ ৮,৫০০</span>
-                                    <span class="text-xs text-secondary font-bold ml-auto">সেভ ৳ ১,৫৫০</span>
+                                <p class="text-[10px] sm:text-xs text-primary font-bold uppercase tracking-wider">থার্মাল পিওএস প্রিন্টার</p>
+                                <h3 class="text-sm sm:text-base font-bold text-on-surface mt-1 line-clamp-2">৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)</h3>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant mt-1">USB + LAN ডুয়াল পোর্ট • ২০০ মিমি/সেকেন্ড আল্ট্রা ফাস্ট প্রিন্ট</p>
+                                <div class="flex items-baseline gap-2 mt-3 sm:mt-4">
+                                    <span class="text-base sm:text-lg font-bold text-primary">৳ ৬,৯৫০</span>
+                                    <span class="text-xs sm:text-sm line-through text-slate-subtle">৳ ৮,৫০০</span>
+                                    <span class="text-[10px] sm:text-xs text-secondary font-bold ml-auto">সেভ ৳ ১,৫৫০</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border-subtle/50">
-                                <button class="px-3 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)', '6950')">
+                                <button class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-xs sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)', '6950')">
                                     অর্ডার করুন
                                 </button>
-                                <a class="px-3 py-2.5 rounded-lg bg-surface-container-high text-on-surface text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20৮০মিমি%20থার্মাল%20প্রিন্টার%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[16px] text-tertiary">chat</span> WhatsApp
+                                <a class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-xs sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20৮০মিমি%20থার্মাল%20প্রিন্টার%20অর্ডার%20করতে%20চাই" target="_blank">
+                                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
                                 </a>
                             </div>
                         </div>
 
                         <!-- Product Card 2: Handheld Scanner -->
-                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-4 group">
+                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-3.5 sm:p-4 group">
                             <div>
-                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-4 h-48 flex items-center justify-center p-3">
-                                    <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-error text-on-error text-xs font-bold shadow-xs">হট ডিল -২৫%</span>
-                                    <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Handheld 1D 2D Barcode Scanner with Stand" class="object-contain max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_handheld_scanner.jpg') }}" loading="lazy"/>
+                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-3 sm:mb-4 h-44 sm:h-48 flex items-center justify-center p-3">
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-error text-on-error text-[10px] sm:text-xs font-bold shadow-xs">হট ডিল -২৫%</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[10px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
+                                    <img alt="Handheld 1D 2D Barcode Scanner with Stand" class="object-contain max-h-36 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_handheld_scanner.jpg') }}" loading="lazy"/>
                                 </div>
-                                <p class="text-xs text-primary font-bold uppercase tracking-wider">বারকোড ও কিউআর স্ক্যানার</p>
-                                <h3 class="text-base font-bold text-on-surface mt-1 line-clamp-2">হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার (স্ট্যান্ড সহ)</h3>
-                                <p class="text-xs text-on-surface-variant mt-1">অটো-সেন্স ডিটেকশন • প্লাগ অ্যান্ড প্লে USB • রাবারাইজড বডি</p>
-                                <div class="flex items-baseline gap-2 mt-4">
-                                    <span class="text-lg font-bold text-primary">৳ ২,৮৫০</span>
-                                    <span class="text-sm line-through text-slate-subtle">৳ ৩,৮০০</span>
-                                    <span class="text-xs text-secondary font-bold ml-auto">সেভ ৳ ৯৫০</span>
+                                <p class="text-[10px] sm:text-xs text-primary font-bold uppercase tracking-wider">বারকোড ও কিউআর স্ক্যানার</p>
+                                <h3 class="text-sm sm:text-base font-bold text-on-surface mt-1 line-clamp-2">হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার (স্ট্যান্ড সহ)</h3>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant mt-1">অটো-সেন্স ডিটেকশন • প্লাগ অ্যান্ড প্লে USB • রাবারাইজড বডি</p>
+                                <div class="flex items-baseline gap-2 mt-3 sm:mt-4">
+                                    <span class="text-base sm:text-lg font-bold text-primary">৳ ২,৮৫০</span>
+                                    <span class="text-xs sm:text-sm line-through text-slate-subtle">৳ ৩,৮০০</span>
+                                    <span class="text-[10px] sm:text-xs text-secondary font-bold ml-auto">সেভ ৳ ৯৫০</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border-subtle/50">
-                                <button class="px-3 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার', '2850')">
+                                <button class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-xs sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার', '2850')">
                                     অর্ডার করুন
                                 </button>
-                                <a class="px-3 py-2.5 rounded-lg bg-surface-container-high text-on-surface text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20হ্যান্ডহেল্ড%20স্ক্যানার%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[16px] text-tertiary">chat</span> WhatsApp
+                                <a class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-xs sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20হ্যান্ডহেল্ড%20স্ক্যানার%20অর্ডার%20করতে%20চাই" target="_blank">
+                                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
                                 </a>
                             </div>
                         </div>
 
                         <!-- Product Card 3: Omni-Directional 2D Scanner -->
-                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-4 group">
+                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-3.5 sm:p-4 group">
                             <div>
-                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-4 h-48 flex items-center justify-center p-3">
-                                    <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-bold shadow-xs">সুপারশপ স্পেশাল</span>
-                                    <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Tabletop Omni-Directional 2D Desktop Scanner" class="object-contain max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_omni_scanner.jpg') }}" loading="lazy"/>
+                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-3 sm:mb-4 h-44 sm:h-48 flex items-center justify-center p-3">
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-primary text-on-primary text-[10px] sm:text-xs font-bold shadow-xs">সুপারশপ স্পেশাল</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[10px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
+                                    <img alt="Tabletop Omni-Directional 2D Desktop Scanner" class="object-contain max-h-36 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_omni_scanner.jpg') }}" loading="lazy"/>
                                 </div>
-                                <p class="text-xs text-primary font-bold uppercase tracking-wider">কাউন্টার স্ক্যানার</p>
-                                <h3 class="text-base font-bold text-on-surface mt-1 line-clamp-2">টেবিলটপ অমনি-ডিরেকশনাল ২ডি স্ক্যানার</h3>
-                                <p class="text-xs text-on-surface-variant mt-1">৩৬০° হ্যান্ডস-ফ্রি মাল্টি-লাইন স্ক্যান • মোবাইল স্ক্রিন রিডিং</p>
-                                <div class="flex items-baseline gap-2 mt-4">
-                                    <span class="text-lg font-bold text-primary">৳ ৭,২০০</span>
-                                    <span class="text-sm line-through text-slate-subtle">৳ ৮,৯০০</span>
-                                    <span class="text-xs text-secondary font-bold ml-auto">সেভ ৳ ১,৭০০</span>
+                                <p class="text-[10px] sm:text-xs text-primary font-bold uppercase tracking-wider">কাউন্টার স্ক্যানার</p>
+                                <h3 class="text-sm sm:text-base font-bold text-on-surface mt-1 line-clamp-2">টেবিলটপ অমনি-ডিরেকশনাল ২ডি স্ক্যানার</h3>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant mt-1">৩৬০° হ্যান্ডস-ফ্রি মাল্টি-লাইন স্ক্যান • মোবাইল স্ক্রিন রিডিং</p>
+                                <div class="flex items-baseline gap-2 mt-3 sm:mt-4">
+                                    <span class="text-base sm:text-lg font-bold text-primary">৳ ৭,২০০</span>
+                                    <span class="text-xs sm:text-sm line-through text-slate-subtle">৳ ৮,৯০০</span>
+                                    <span class="text-[10px] sm:text-xs text-secondary font-bold ml-auto">সেভ ৳ ১,৭০০</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border-subtle/50">
-                                <button class="px-3 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('টেবিলটপ অমনি-ডিরেকশনাল ২ডি স্ক্যানার', '7200')">
+                                <button class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-xs sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('টেবিলটপ অমনি-ডিরেকশনাল ২ডি স্ক্যানার', '7200')">
                                     অর্ডার করুন
                                 </button>
-                                <a class="px-3 py-2.5 rounded-lg bg-surface-container-high text-on-surface text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20টেবিলটপ%20অমনি%20স্ক্যানার%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[16px] text-tertiary">chat</span> WhatsApp
+                                <a class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-xs sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20টেবিলটপ%20অমনি%20স্ক্যানার%20অর্ডার%20করতে%20চাই" target="_blank">
+                                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
                                 </a>
                             </div>
                         </div>
 
                         <!-- Product Card 4: All-in-One Touch POS Terminal -->
-                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-4 group">
+                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-3.5 sm:p-4 group">
                             <div>
-                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-4 h-48 flex items-center justify-center p-3">
-                                    <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary text-xs font-bold shadow-xs">ফ্ল্যাগশিপ টার্মিনাল</span>
-                                    <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="All in One Touch POS Terminal PC System" class="object-contain max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_touch_terminal.jpg') }}" loading="lazy"/>
+                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-3 sm:mb-4 h-44 sm:h-48 flex items-center justify-center p-3">
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-secondary-container text-on-secondary text-[10px] sm:text-xs font-bold shadow-xs">ফ্ল্যাগশিপ টার্মিনাল</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[10px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
+                                    <img alt="All in One Touch POS Terminal PC System" class="object-contain max-h-36 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_touch_terminal.jpg') }}" loading="lazy"/>
                                 </div>
-                                <p class="text-xs text-primary font-bold uppercase tracking-wider">টাচ টার্মিনাল পিসি</p>
-                                <h3 class="text-base font-bold text-on-surface mt-1 line-clamp-2">অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল</h3>
-                                <p class="text-xs text-on-surface-variant mt-1">১৫.৬" ক্যাপাসিটিভ টাচ • Intel Core i5 • 8GB RAM • SSD</p>
-                                <div class="flex items-baseline gap-2 mt-4">
-                                    <span class="text-lg font-bold text-primary">৳ ৩৫,৫০০</span>
-                                    <span class="text-sm line-through text-slate-subtle">৳ ৪২,০০০</span>
-                                    <span class="text-xs text-secondary font-bold ml-auto">সেভ ৳ ৬,৫০০</span>
+                                <p class="text-[10px] sm:text-xs text-primary font-bold uppercase tracking-wider">টাচ টার্মিনাল পিসি</p>
+                                <h3 class="text-sm sm:text-base font-bold text-on-surface mt-1 line-clamp-2">অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল</h3>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant mt-1">১৫.৬" ক্যাপাসিটিভ টাচ • Intel Core i5 • 8GB RAM • SSD</p>
+                                <div class="flex items-baseline gap-2 mt-3 sm:mt-4">
+                                    <span class="text-base sm:text-lg font-bold text-primary">৳ ৩৫,৫০০</span>
+                                    <span class="text-xs sm:text-sm line-through text-slate-subtle">৳ ৪২,০০০</span>
+                                    <span class="text-[10px] sm:text-xs text-secondary font-bold ml-auto">সেভ ৳ ৬,৫০০</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border-subtle/50">
-                                <button class="px-3 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল', '35500')">
+                                <button class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-xs sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল', '35500')">
                                     অর্ডার করুন
                                 </button>
-                                <a class="px-3 py-2.5 rounded-lg bg-surface-container-high text-on-surface text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20টাচ%20পিওএস%20টার্মিনাল%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[16px] text-tertiary">chat</span> WhatsApp
+                                <a class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-xs sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20টাচ%20পিওএস%20টার্মিনাল%20অর্ডার%20করতে%20চাই" target="_blank">
+                                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
                                 </a>
                             </div>
                         </div>
 
                         <!-- Product Card 5: Metal Cash Drawer -->
-                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-4 group">
+                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-3.5 sm:p-4 group">
                             <div>
-                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-4 h-48 flex items-center justify-center p-3">
-                                    <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-inverse-surface text-inverse-on-surface text-xs font-bold shadow-xs">হেভি মেটাল</span>
-                                    <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Heavy Duty Metal Cash Drawer with Lock &amp; RJ11" class="object-contain max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_cash_drawer.jpg') }}" loading="lazy"/>
+                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-3 sm:mb-4 h-44 sm:h-48 flex items-center justify-center p-3">
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-inverse-surface text-inverse-on-surface text-[10px] sm:text-xs font-bold shadow-xs">হেভি মেটাল</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[10px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
+                                    <img alt="Heavy Duty Metal Cash Drawer with Lock &amp; RJ11" class="object-contain max-h-36 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_cash_drawer.jpg') }}" loading="lazy"/>
                                 </div>
-                                <p class="text-xs text-primary font-bold uppercase tracking-wider">ক্যাশ ড্রয়ার ও ভল্ট</p>
-                                <h3 class="text-base font-bold text-on-surface mt-1 line-clamp-2">মেটাল ক্যাশ ড্রয়ার (লক ও অটো-ওপেন)</h3>
-                                <p class="text-xs text-on-surface-variant mt-1">৫টি নোট ও ৮টি কয়েন স্পেস • প্রিন্টার সিগন্যালে স্বয়ংক্রিয় ওপেন</p>
-                                <div class="flex items-baseline gap-2 mt-4">
-                                    <span class="text-lg font-bold text-primary">৳ ৪,২০০</span>
-                                    <span class="text-sm line-through text-slate-subtle">৳ ৫,৫০০</span>
-                                    <span class="text-xs text-secondary font-bold ml-auto">সেভ ৳ ১,৩০০</span>
+                                <p class="text-[10px] sm:text-xs text-primary font-bold uppercase tracking-wider">ক্যাশ ড্রয়ার ও ভল্ট</p>
+                                <h3 class="text-sm sm:text-base font-bold text-on-surface mt-1 line-clamp-2">মেটাল ক্যাশ ড্রয়ার (লক ও অটো-ওপেন)</h3>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant mt-1">৫টি নোট ও ৮টি কয়েন স্পেস • প্রিন্টার সিগন্যালে স্বয়ংক্রিয় ওপেন</p>
+                                <div class="flex items-baseline gap-2 mt-3 sm:mt-4">
+                                    <span class="text-base sm:text-lg font-bold text-primary">৳ ৪,২০০</span>
+                                    <span class="text-xs sm:text-sm line-through text-slate-subtle">৳ ৫,৫০০</span>
+                                    <span class="text-[10px] sm:text-xs text-secondary font-bold ml-auto">সেভ ৳ ১,৩০০</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border-subtle/50">
-                                <button class="px-3 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('মেটাল ক্যাশ ড্রয়ার (লক ও অটো-ওপেন)', '4200')">
+                                <button class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-xs sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('মেটাল ক্যাশ ড্রয়ার (লক ও অটো-ওপেন)', '4200')">
                                     অর্ডার করুন
                                 </button>
-                                <a class="px-3 py-2.5 rounded-lg bg-surface-container-high text-on-surface text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20মেটাল%20ক্যাশ%20ড্রয়ার%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[16px] text-tertiary">chat</span> WhatsApp
+                                <a class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-xs sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20মেটাল%20ক্যাশ%20ড্রয়ার%20অর্ডার%20করতে%20চাই" target="_blank">
+                                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
                                 </a>
                             </div>
                         </div>
 
                         <!-- Product Card 6: Digital Weighing Scale -->
-                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-4 group">
+                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-3.5 sm:p-4 group">
                             <div>
-                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-4 h-48 flex items-center justify-center p-3">
-                                    <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-tertiary-container text-on-tertiary text-xs font-bold shadow-xs">গ্রোসারি স্পেশাল</span>
-                                    <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Digital Weighing Scale with POS Serial Cable Sync" class="object-contain max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_weight_scale.jpg') }}" loading="lazy"/>
+                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-3 sm:mb-4 h-44 sm:h-48 flex items-center justify-center p-3">
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-container text-on-tertiary text-[10px] sm:text-xs font-bold shadow-xs">গ্রোসারি স্পেশাল</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[10px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
+                                    <img alt="Digital Weighing Scale with POS Serial Cable Sync" class="object-contain max-h-36 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_weight_scale.jpg') }}" loading="lazy"/>
                                 </div>
-                                <p class="text-xs text-primary font-bold uppercase tracking-wider">ডিজিটাল ওয়েট স্কেল</p>
-                                <h3 class="text-base font-bold text-on-surface mt-1 line-clamp-2">ডিজিটাল ওয়েট স্কেল (পিওএস ইন্টিগ্রেটেড)</h3>
-                                <p class="text-xs text-on-surface-variant mt-1">৪০ কেজি ক্যাপাসিটি • পিওএসে অটো ওজন রিডিং • ব্রাইট এলইডি</p>
-                                <div class="flex items-baseline gap-2 mt-4">
-                                    <span class="text-lg font-bold text-primary">৳ ৫,৮০০</span>
-                                    <span class="text-sm line-through text-slate-subtle">৳ ৭,৫০০</span>
-                                    <span class="text-xs text-secondary font-bold ml-auto">সেভ ৳ ১,৭০০</span>
+                                <p class="text-[10px] sm:text-xs text-primary font-bold uppercase tracking-wider">ডিজিটাল ওয়েট স্কেল</p>
+                                <h3 class="text-sm sm:text-base font-bold text-on-surface mt-1 line-clamp-2">ডিজিটাল ওয়েট স্কেল (পিওএস ইন্টিগ্রেটেড)</h3>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant mt-1">৪০ কেজি ক্যাপাসিটি • পিওএসে অটো ওজন রিডিং • ব্রাইট এলইডি</p>
+                                <div class="flex items-baseline gap-2 mt-3 sm:mt-4">
+                                    <span class="text-base sm:text-lg font-bold text-primary">৳ ৫,৮০০</span>
+                                    <span class="text-xs sm:text-sm line-through text-slate-subtle">৳ ৭,৫০০</span>
+                                    <span class="text-[10px] sm:text-xs text-secondary font-bold ml-auto">সেভ ৳ ১,৭০০</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border-subtle/50">
-                                <button class="px-3 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('ডিজিটাল ওয়েট স্কেল (পিওএস ইন্টিগ্রেটেড)', '5800')">
+                                <button class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-xs sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('ডিজিটাল ওয়েট স্কেল (পিওএস ইন্টিগ্রেটেড)', '5800')">
                                     অর্ডার করুন
                                 </button>
-                                <a class="px-3 py-2.5 rounded-lg bg-surface-container-high text-on-surface text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20ডিজিটাল%20ওয়েট%20স্কেল%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[16px] text-tertiary">chat</span> WhatsApp
+                                <a class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-xs sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20ডিজিটাল%20ওয়েট%20স্কেল%20অর্ডার%20করতে%20চাই" target="_blank">
+                                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
                                 </a>
                             </div>
                         </div>
 
                         <!-- Product Card 7: Barcode Label Sticker Printer -->
-                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-4 group">
+                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-3.5 sm:p-4 group">
                             <div>
-                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-4 h-48 flex items-center justify-center p-3">
-                                    <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-primary-container text-on-primary text-xs font-bold shadow-xs">টপ রেটেড</span>
-                                    <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="High Speed Barcode Label Sticker Thermal Printer" class="object-contain max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_label_printer.jpg') }}" loading="lazy"/>
+                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-3 sm:mb-4 h-44 sm:h-48 flex items-center justify-center p-3">
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-primary-container text-on-primary text-[10px] sm:text-xs font-bold shadow-xs">টপ রেটেড</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[10px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
+                                    <img alt="High Speed Barcode Label Sticker Thermal Printer" class="object-contain max-h-36 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_label_printer.jpg') }}" loading="lazy"/>
                                 </div>
-                                <p class="text-xs text-primary font-bold uppercase tracking-wider">বারকোড স্টিকার প্রিন্টার</p>
-                                <h3 class="text-base font-bold text-on-surface mt-1 line-clamp-2">বারকোড লেবেল স্টিকার প্রিন্টার</h3>
-                                <p class="text-xs text-on-surface-variant mt-1">প্রাইস ট্যাগ ও বারকোড প্রিন্টিং • কোনো রিবন বা কালি লাগে না</p>
-                                <div class="flex items-baseline gap-2 mt-4">
-                                    <span class="text-lg font-bold text-primary">৳ ৯,৯৫০</span>
-                                    <span class="text-sm line-through text-slate-subtle">৳ ১২,৫০০</span>
-                                    <span class="text-xs text-secondary font-bold ml-auto">সেভ ৳ ২,৫৫০</span>
+                                <p class="text-[10px] sm:text-xs text-primary font-bold uppercase tracking-wider">বারকোড স্টিকার প্রিন্টার</p>
+                                <h3 class="text-sm sm:text-base font-bold text-on-surface mt-1 line-clamp-2">বারকোড লেবেল স্টিকার প্রিন্টার</h3>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant mt-1">প্রাইস ট্যাগ ও বারকোড প্রিন্টিং • কোনো রিবন বা কালি লাগে না</p>
+                                <div class="flex items-baseline gap-2 mt-3 sm:mt-4">
+                                    <span class="text-base sm:text-lg font-bold text-primary">৳ ৯,৯৫০</span>
+                                    <span class="text-xs sm:text-sm line-through text-slate-subtle">৳ ১২,৫০০</span>
+                                    <span class="text-[10px] sm:text-xs text-secondary font-bold ml-auto">সেভ ৳ ২,৫৫০</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border-subtle/50">
-                                <button class="px-3 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('বারকোড লেবেল স্টিকার প্রিন্টার', '9950')">
+                                <button class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-xs sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('বারকোড লেবেল স্টিকার প্রিন্টার', '9950')">
                                     অর্ডার করুন
                                 </button>
-                                <a class="px-3 py-2.5 rounded-lg bg-surface-container-high text-on-surface text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20বারকোড%20লেবেল%20প্রিন্টার%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[16px] text-tertiary">chat</span> WhatsApp
+                                <a class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-xs sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20বারকোড%20লেবেল%20প্রিন্টার%20অর্ডার%20করতে%20চাই" target="_blank">
+                                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
                                 </a>
                             </div>
                         </div>
 
                         <!-- Product Card 8: Thermal Paper Roll Pack -->
-                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-4 group">
+                        <div class="flex flex-col justify-between rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-3.5 sm:p-4 group">
                             <div>
-                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-4 h-48 flex items-center justify-center p-3">
-                                    <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-secondary text-on-secondary text-xs font-bold shadow-xs">বান্ডেল অফার</span>
-                                    <span class="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-tertiary-fixed text-tertiary text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Thermal Paper Rolls Pack for POS billing" class="object-contain max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_thermal_paper.jpg') }}" loading="lazy"/>
+                                <div class="relative overflow-hidden rounded-xl bg-surface-container-low mb-3 sm:mb-4 h-44 sm:h-48 flex items-center justify-center p-3">
+                                    <span class="absolute top-2.5 left-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-secondary text-on-secondary text-[10px] sm:text-xs font-bold shadow-xs">বান্ডেল অফার</span>
+                                    <span class="absolute top-2.5 right-2.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[10px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
+                                    <img alt="Thermal Paper Rolls Pack for POS billing" class="object-contain max-h-36 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_thermal_paper.jpg') }}" loading="lazy"/>
                                 </div>
-                                <p class="text-xs text-primary font-bold uppercase tracking-wider">রিসিট পেপার রোল</p>
-                                <h3 class="text-base font-bold text-on-surface mt-1 line-clamp-2">থার্মাল পেপার রোল (১০ পিস প্যাক)</h3>
-                                <p class="text-xs text-on-surface-variant mt-1">৮০মিমি ডাস্ট-ফ্রি স্মুথ রোল • দীর্ঘস্থায়ী স্পষ্ট ডার্ক প্রিন্ট কোয়ালিটি</p>
-                                <div class="flex items-baseline gap-2 mt-4">
-                                    <span class="text-lg font-bold text-primary">৳ ৭৫০</span>
-                                    <span class="text-sm line-through text-slate-subtle">৳ ৯৫০</span>
-                                    <span class="text-xs text-secondary font-bold ml-auto">১০ পিস প্যাক</span>
+                                <p class="text-[10px] sm:text-xs text-primary font-bold uppercase tracking-wider">রিসিট পেপার রোল</p>
+                                <h3 class="text-sm sm:text-base font-bold text-on-surface mt-1 line-clamp-2">থার্মাল পেপার রোল (১০ পিস প্যাক)</h3>
+                                <p class="text-[11px] sm:text-xs text-on-surface-variant mt-1">৮০মিমি ডাস্ট-ফ্রি স্মুথ রোল • দীর্ঘস্থায়ী স্পষ্ট ডার্ক প্রিন্ট কোয়ালিটি</p>
+                                <div class="flex items-baseline gap-2 mt-3 sm:mt-4">
+                                    <span class="text-base sm:text-lg font-bold text-primary">৳ ৭৫০</span>
+                                    <span class="text-xs sm:text-sm line-through text-slate-subtle">৳ ৯৫০</span>
+                                    <span class="text-[10px] sm:text-xs text-secondary font-bold ml-auto">১০ পিস প্যাক</span>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-border-subtle/50">
-                                <button class="px-3 py-2.5 rounded-lg bg-primary-container text-on-primary text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('থার্মাল পেপার রোল (১০ পিস প্যাক)', '750')">
+                                <button class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-xs sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('থার্মাল পেপার রোল (১০ পিস প্যাক)', '750')">
                                     অর্ডার করুন
                                 </button>
-                                <a class="px-3 py-2.5 rounded-lg bg-surface-container-high text-on-surface text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20থার্মাল%20পেপার%20রোল%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[16px] text-tertiary">chat</span> WhatsApp
+                                <a class="px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-xs sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20থার্মাল%20পেপার%20রোল%20অর্ডার%20করতে%20চাই" target="_blank">
+                                    <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
                                 </a>
                             </div>
                         </div>
@@ -1321,25 +1366,25 @@
                     </div>
 
                     <!-- Hardware Consultation CTA Bar -->
-                    <div class="mt-12 p-8 rounded-2xl bg-surface-container-low border border-border-subtle flex items-center justify-between gap-6">
-                        <div class="flex items-center gap-4 text-left flex-row">
-                            <div class="w-14 h-14 rounded-2xl bg-primary text-on-primary flex items-center justify-center shrink-0">
-                                <span class="material-symbols-outlined text-[32px]">headset_mic</span>
+                    <div class="mt-8 sm:mt-12 p-4 sm:p-6 lg:p-8 rounded-2xl bg-surface-container-low border border-border-subtle flex flex-col md:flex-row items-center justify-between gap-5 sm:gap-6">
+                        <div class="flex items-center gap-3.5 sm:gap-4 text-center md:text-left flex-col md:flex-row">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-primary text-on-primary flex items-center justify-center shrink-0">
+                                <span class="material-symbols-outlined text-[28px] sm:text-[32px]">headset_mic</span>
                             </div>
                             <div>
-                                <h4 class="text-xl text-on-surface font-bold font-headline">
+                                <h4 class="text-base sm:text-lg lg:text-xl text-on-surface font-bold font-headline">
                                     আপনার দোকানের জন্য কোন হার্ডওয়্যারটি উপযুক্ত বুঝতে পারছেন না?
                                 </h4>
-                                <p class="text-sm text-on-surface-variant mt-1">
+                                <p class="text-xs sm:text-sm text-on-surface-variant mt-1">
                                     আমাদের পিওএস বিশেষজ্ঞ টিমের সাথে সরাসরি কথা বলে আপনার বাজেটের সেরা প্যাকেজটি বেছে নিন।
                                 </p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0 flex-row w-auto">
-                            <a class="w-auto justify-center px-5 py-3 rounded-xl bg-tertiary text-on-tertiary text-sm font-bold flex items-center gap-2 hover:bg-tertiary-container transition-colors shadow-xs" href="https://wa.me/{{ $cleanPhone }}?text=আসসালামু%20আলাইকুম,%20আমি%20পিওএস%20হার্ডওয়্যার%20প্যাকেজ%20সম্পর্কে%20জানতে%20চাই" target="_blank">
+                        <div class="flex items-center gap-2.5 sm:gap-3 shrink-0 flex-col sm:flex-row w-full md:w-auto">
+                            <a class="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-tertiary text-on-tertiary text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-tertiary-container transition-colors shadow-xs" href="https://wa.me/{{ $cleanPhone }}?text=আসসালামু%20আলাইকুম,%20আমি%20পিওএস%20হার্ডওয়্যার%20প্যাকেজ%20সম্পর্কে%20জানতে%20চাই" target="_blank">
                                 <span class="material-symbols-outlined text-[18px]">chat</span> WhatsApp কনসালটেশন
                             </a>
-                            <a class="w-auto justify-center px-5 py-3 rounded-xl bg-surface-card text-on-surface text-sm font-bold flex items-center gap-2 shadow-xs border border-border-subtle hover:bg-surface-container-high transition-colors" href="tel:{{ $cleanPhone }}">
+                            <a class="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-surface-card text-on-surface text-xs sm:text-sm font-bold flex items-center gap-2 shadow-xs border border-border-subtle hover:bg-surface-container-high transition-colors" href="tel:{{ $cleanPhone }}">
                                 <span class="material-symbols-outlined text-[18px] text-primary">call</span> কল: {{ $primaryPhone }}
                             </a>
                         </div>
@@ -1349,47 +1394,47 @@
             </section>
 
             <!-- ================= INTERACTIVE PLATFORM DEMO BANNER ================= -->
-            <section class="w-full py-20 bg-surface-canvas overflow-hidden" id="demo">
-                <div class="max-w-[1280px] mx-auto px-8">
-                    <div class="rounded-3xl bg-inverse-surface text-inverse-on-surface p-14 relative overflow-hidden shadow-2xl">
-                        <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-primary-container/20 rounded-full blur-3xl pointer-events-none"></div>
-                        <div class="grid grid-cols-12 gap-8 items-center relative z-10">
-                            <div class="col-span-6 space-y-6">
-                                <span class="inline-block px-3.5 py-1.5 rounded-full bg-surface-card/10 text-on-tertiary-container text-xs font-bold uppercase tracking-wider">
+            <section class="w-full py-12 sm:py-16 lg:py-20 bg-surface-canvas overflow-hidden" id="demo">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="rounded-2xl sm:rounded-3xl bg-inverse-surface text-inverse-on-surface p-5 sm:p-8 lg:p-14 relative overflow-hidden shadow-2xl">
+                        <div class="absolute -right-20 -bottom-20 w-72 sm:w-96 h-72 sm:h-96 bg-primary-container/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
+                            <div class="lg:col-span-6 space-y-4 sm:space-y-6">
+                                <span class="inline-block px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-surface-card/10 text-on-tertiary-container text-[11px] sm:text-xs font-bold uppercase tracking-wider">
                                     Interactive System Walkthrough
                                 </span>
-                                <h2 class="text-3xl lg:text-4xl font-bold tracking-tight text-on-primary leading-tight font-headline">
+                                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-on-primary leading-tight font-headline">
                                     Experience the Cloud POS Command Center in Real-Time
                                 </h2>
-                                <p class="text-base text-surface-variant leading-relaxed">
+                                <p class="text-xs sm:text-sm md:text-base text-surface-variant leading-relaxed">
                                     Explore responsive counter checkout, automated cash drawers, customer CRM, balance sheets, and real-time SteadFast courier dispatching.
                                 </p>
-                                <div class="space-y-3 pt-2">
-                                    <div class="flex items-center gap-3 text-sm">
-                                        <span class="material-symbols-outlined text-tertiary-fixed-dim text-[20px] shrink-0">check_circle</span>
+                                <div class="space-y-2 sm:space-y-3 pt-1 sm:pt-2">
+                                    <div class="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+                                        <span class="material-symbols-outlined text-tertiary-fixed-dim text-[18px] sm:text-[20px] shrink-0">check_circle</span>
                                         <span>Zero-Installation: Runs directly on Chrome, Edge, Safari &amp; Android</span>
                                     </div>
-                                    <div class="flex items-center gap-3 text-sm">
-                                        <span class="material-symbols-outlined text-tertiary-fixed-dim text-[20px] shrink-0">check_circle</span>
+                                    <div class="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+                                        <span class="material-symbols-outlined text-tertiary-fixed-dim text-[18px] sm:text-[20px] shrink-0">check_circle</span>
                                         <span>Multi-branch stock transfer with audit trail approval</span>
                                     </div>
-                                    <div class="flex items-center gap-3 text-sm">
-                                        <span class="material-symbols-outlined text-tertiary-fixed-dim text-[20px] shrink-0">check_circle</span>
+                                    <div class="flex items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+                                        <span class="material-symbols-outlined text-tertiary-fixed-dim text-[18px] sm:text-[20px] shrink-0">check_circle</span>
                                         <span>1-Click PDF &amp; Thermal Esc/POS slip generator</span>
                                     </div>
                                 </div>
-                                <div class="pt-4 flex flex-row gap-4">
-                                    <button class="w-auto justify-center px-6 py-3.5 rounded-xl bg-primary text-on-primary text-sm font-bold flex items-center gap-2 hover:bg-primary-container transition-all" onclick="document.getElementById('demo-modal').classList.remove('hidden')">
+                                <div class="pt-2 sm:pt-4 flex flex-col sm:flex-row gap-3 sm:gap-4">
+                                    <button class="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-primary text-on-primary text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-primary-container transition-all" onclick="document.getElementById('demo-modal').classList.remove('hidden')">
                                         <span class="material-symbols-outlined text-[18px]">play_arrow</span> Open Live Demo
                                     </button>
-                                    <a class="w-auto justify-center px-6 py-3.5 rounded-xl bg-surface-card/10 text-inverse-on-surface text-sm font-bold hover:bg-surface-card/20 transition-all flex items-center gap-2 border border-surface-card/20" href="{{ route('login') }}">
+                                    <a class="w-full sm:w-auto justify-center px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-surface-card/10 text-inverse-on-surface text-xs sm:text-sm font-bold hover:bg-surface-card/20 transition-all flex items-center gap-2 border border-surface-card/20" href="{{ route('login') }}">
                                         <span class="material-symbols-outlined text-[18px]">key</span> Merchant Login
                                     </a>
                                 </div>
                             </div>
-                            <div class="col-span-6 mt-0">
-                                <div class="rounded-2xl p-2 bg-surface-card/10 backdrop-blur-md shadow-2xl overflow-hidden border border-surface-card/20">
-                                    <img alt="{{ $comName }} Live System Dashboard Preview" class="w-full h-auto rounded-xl object-cover" src="{{ asset('backend/images/landing/dashboard_hero.png') }}"/>
+                            <div class="lg:col-span-6 mt-4 lg:mt-0">
+                                <div class="rounded-xl sm:rounded-2xl p-1.5 sm:p-2 bg-surface-card/10 backdrop-blur-md shadow-2xl overflow-hidden border border-surface-card/20">
+                                    <img alt="{{ $comName }} Live System Dashboard Preview" class="w-full h-auto rounded-lg sm:rounded-xl object-cover" src="{{ asset('backend/images/landing/dashboard_hero.png') }}"/>
                                 </div>
                             </div>
                         </div>
@@ -1398,17 +1443,17 @@
             </section>
 
             <!-- ================= SOCIAL PROOF & TESTIMONIALS ================= -->
-            <section class="w-full py-20 bg-surface">
-                <div class="max-w-[1280px] mx-auto px-8">
-                    <div class="text-center max-w-2xl mx-auto mb-16">
-                        <span class="text-sm uppercase tracking-wider text-primary font-bold font-label-sm">Trusted Merchants Across Bangladesh</span>
-                        <h2 class="text-3xl lg:text-4xl text-on-surface font-bold tracking-tight mt-2 font-headline">
+            <section class="w-full py-12 sm:py-16 lg:py-20 bg-surface">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-12 lg:mb-16">
+                        <span class="text-xs sm:text-sm uppercase tracking-wider text-primary font-bold font-label-sm">Trusted Merchants Across Bangladesh</span>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl text-on-surface font-bold tracking-tight mt-1 sm:mt-2 font-headline">
                             Powering 150+ Outlets &amp; Retail Stores
                         </h2>
                     </div>
-                    <div class="grid grid-cols-3 gap-6">
-                        <div class="p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex flex-col justify-between">
-                            <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                        <div class="p-5 sm:p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex flex-col justify-between">
+                            <div class="space-y-3 sm:space-y-4">
                                 <div class="flex text-secondary-container">
                                     <span class="material-symbols-outlined text-[20px]">star</span>
                                     <span class="material-symbols-outlined text-[20px]">star</span>
@@ -1416,23 +1461,23 @@
                                     <span class="material-symbols-outlined text-[20px]">star</span>
                                     <span class="material-symbols-outlined text-[20px]">star</span>
                                 </div>
-                                <p class="text-base text-on-surface italic leading-relaxed">
+                                <p class="text-xs sm:text-sm md:text-base text-on-surface italic leading-relaxed">
                                     "{{ $comName }} scaled our multi-branch retail operation seamlessly. The courier automation and instant daily profit &amp; loss reporting saved us hours of daily manual paperwork."
                                 </p>
                             </div>
-                            <div class="pt-6 mt-4 flex items-center gap-3 border-t border-border-subtle/40">
-                                <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary font-bold flex items-center justify-center text-sm shrink-0">
+                            <div class="pt-4 sm:pt-6 mt-4 flex items-center gap-3 border-t border-border-subtle/40">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary-container text-on-primary font-bold flex items-center justify-center text-xs sm:text-sm shrink-0">
                                     TH
                                 </div>
                                 <div>
-                                    <p class="text-sm font-bold text-on-surface">Tanvir Hossain</p>
-                                    <p class="text-xs text-on-surface-variant">Owner, TechXpert Gadget Store (Dhaka)</p>
+                                    <p class="text-xs sm:text-sm font-bold text-on-surface">Tanvir Hossain</p>
+                                    <p class="text-[10px] sm:text-xs text-on-surface-variant">Owner, TechXpert Gadget Store (Dhaka)</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex flex-col justify-between">
-                            <div class="space-y-4">
+                        <div class="p-5 sm:p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex flex-col justify-between">
+                            <div class="space-y-3 sm:space-y-4">
                                 <div class="flex text-secondary-container">
                                     <span class="material-symbols-outlined text-[20px]">star</span>
                                     <span class="material-symbols-outlined text-[20px]">star</span>
@@ -1440,23 +1485,23 @@
                                     <span class="material-symbols-outlined text-[20px]">star</span>
                                     <span class="material-symbols-outlined text-[20px]">star</span>
                                 </div>
-                                <p class="text-base text-on-surface italic leading-relaxed">
+                                <p class="text-xs sm:text-sm md:text-base text-on-surface italic leading-relaxed">
                                     "কাউন্টারের জন্য এদের ৮০মিমি থার্মাল প্রিন্টার আর অমনি স্ক্যানার নিয়েছিলাম। বিলিং এখন আগের চেয়ে ৫ গুণ দ্রুত হয়। আর কাস্টমার ডিউ এসএমএস অপশনটা টাকা আদায়ে দারুণ কাজ করে।"
                                 </p>
                             </div>
-                            <div class="pt-6 mt-4 flex items-center gap-3 border-t border-border-subtle/40">
-                                <div class="w-10 h-10 rounded-full bg-tertiary-container text-on-tertiary font-bold flex items-center justify-center text-sm shrink-0">
+                            <div class="pt-4 sm:pt-6 mt-4 flex items-center gap-3 border-t border-border-subtle/40">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-tertiary-container text-on-tertiary font-bold flex items-center justify-center text-xs sm:text-sm shrink-0">
                                     RK
                                 </div>
                                 <div>
-                                    <p class="text-sm font-bold text-on-surface">Rafiqul Karim</p>
-                                    <p class="text-xs text-on-surface-variant">Managing Director, Green Mart Superstore</p>
+                                    <p class="text-xs sm:text-sm font-bold text-on-surface">Rafiqul Karim</p>
+                                    <p class="text-[10px] sm:text-xs text-on-surface-variant">Managing Director, Green Mart Superstore</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex flex-col justify-between">
-                            <div class="space-y-4">
+                        <div class="p-5 sm:p-6 rounded-2xl bg-surface-card border border-border-subtle shadow-xs flex flex-col justify-between">
+                            <div class="space-y-3 sm:space-y-4">
                                 <div class="flex text-secondary-container">
                                     <span class="material-symbols-outlined text-[20px]">star</span>
                                     <span class="material-symbols-outlined text-[20px]">star</span>
@@ -1464,17 +1509,17 @@
                                     <span class="material-symbols-outlined text-[20px]">star</span>
                                     <span class="material-symbols-outlined text-[20px]">star</span>
                                 </div>
-                                <p class="text-base text-on-surface italic leading-relaxed">
+                                <p class="text-xs sm:text-sm md:text-base text-on-surface italic leading-relaxed">
                                     "The SteadFast and Pathao courier API integration alone saved us 2 staff members. Invoices are booked and barcodes are printed in just one click right from the POS sales window."
                                 </p>
                             </div>
-                            <div class="pt-6 mt-4 flex items-center gap-3 border-t border-border-subtle/40">
-                                <div class="w-10 h-10 rounded-full bg-secondary text-on-secondary font-bold flex items-center justify-center text-sm shrink-0">
+                            <div class="pt-4 sm:pt-6 mt-4 flex items-center gap-3 border-t border-border-subtle/40">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-secondary text-on-secondary font-bold flex items-center justify-center text-xs sm:text-sm shrink-0">
                                     SN
                                 </div>
                                 <div>
-                                    <p class="text-sm font-bold text-on-surface">Sayeda Naznin</p>
-                                    <p class="text-xs text-on-surface-variant">Founder, Modest Fashion Hub</p>
+                                    <p class="text-xs sm:text-sm font-bold text-on-surface">Sayeda Naznin</p>
+                                    <p class="text-[10px] sm:text-xs text-on-surface-variant">Founder, Modest Fashion Hub</p>
                                 </div>
                             </div>
                         </div>
@@ -1483,23 +1528,23 @@
             </section>
 
             <!-- ================= FINAL HIGH-CONVERSION CTA BANNER ================= -->
-            <section class="w-full py-24 bg-gradient-to-r from-primary via-indigo-electric to-primary-container text-on-primary" id="contact-us">
-                <div class="max-w-[1280px] mx-auto px-8 text-center space-y-6">
-                    <span class="inline-block px-4 py-1.5 rounded-full bg-surface-card/20 backdrop-blur-md text-on-primary text-xs font-bold uppercase tracking-wider">
+            <section class="w-full py-12 sm:py-16 lg:py-24 bg-gradient-to-r from-primary via-indigo-electric to-primary-container text-on-primary" id="contact-us">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4 sm:space-y-6">
+                    <span class="inline-block px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-surface-card/20 backdrop-blur-md text-on-primary text-[11px] sm:text-xs font-bold uppercase tracking-wider">
                         🚀 Ready to Transform Your Retail Business?
                     </span>
-                    <h2 class="text-4xl lg:text-5xl font-bold tracking-tight max-w-4xl mx-auto leading-tight font-headline">
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight max-w-4xl mx-auto leading-tight font-headline">
                         আপনার রিটেইল বা সুপারশপ ব্যবসাকে ডিজিটাল ও সম্পূর্ণ অটোমেটেড করুন
                     </h2>
-                    <p class="text-base md:text-lg text-on-primary-container max-w-2xl mx-auto leading-relaxed px-2">
+                    <p class="text-sm sm:text-base md:text-lg text-on-primary-container max-w-2xl mx-auto leading-relaxed px-2">
                         Start your 14-day zero-risk trial or get a tailored hardware &amp; software package for your physical counter today.
                     </p>
-                    <div class="flex flex-row items-center justify-center gap-4 pt-4 max-w-none mx-auto">
-                        <a class="w-auto px-8 py-4 rounded-xl bg-surface-card text-primary text-base font-bold shadow-xl hover:scale-105 transition-all text-center" href="{{ route('saas.signup') }}">
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-2 sm:pt-4 max-w-md sm:max-w-none mx-auto">
+                        <a class="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl bg-surface-card text-primary text-sm sm:text-base font-bold shadow-xl hover:scale-105 transition-all text-center" href="{{ route('saas.signup') }}">
                             Start 14-Day Free Trial
                         </a>
-                        <a class="w-auto px-8 py-4 rounded-xl bg-surface-card/20 backdrop-blur-md text-on-primary text-base font-bold hover:bg-surface-card/30 transition-all flex items-center justify-center gap-2 border border-white/20 text-center" href="tel:{{ $cleanPhone }}">
-                            <span class="material-symbols-outlined text-[24px]">call</span>
+                        <a class="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl bg-surface-card/20 backdrop-blur-md text-on-primary text-sm sm:text-base font-bold hover:bg-surface-card/30 transition-all flex items-center justify-center gap-2 border border-white/20 text-center" href="tel:{{ $cleanPhone }}">
+                            <span class="material-symbols-outlined text-[20px] sm:text-[24px]">call</span>
                             <span>কল করুন: {{ $primaryPhone }}</span>
                         </a>
                     </div>
@@ -1509,45 +1554,45 @@
             <!-- ================= CLIENT-SIDE INTERACTIVE MODALS ================= -->
             
             <!-- 1. Cash on Delivery Order Modal -->
-            <div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto" id="cod-order-modal">
-                <div class="bg-surface-card rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-border-subtle my-auto max-h-[92vh] overflow-y-auto">
-                    <button class="absolute top-4 right-4 text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-low transition-colors" onclick="closeOrderModal()">
-                        <span class="material-symbols-outlined text-[24px]">close</span>
+            <div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto" id="cod-order-modal">
+                <div class="bg-surface-card rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl relative border border-border-subtle my-auto max-h-[92vh] overflow-y-auto">
+                    <button class="absolute top-3 right-3 sm:top-4 sm:right-4 text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-low transition-colors" onclick="closeOrderModal()">
+                        <span class="material-symbols-outlined text-[22px] sm:text-[24px]">close</span>
                     </button>
-                    <div class="flex items-center gap-2 text-primary mb-2 text-sm font-bold">
+                    <div class="flex items-center gap-1.5 sm:gap-2 text-primary mb-1.5 sm:mb-2 text-xs sm:text-sm font-bold">
                         <span class="material-symbols-outlined text-[18px]">local_shipping</span> ক্যাশ অন ডেলিভারি অর্ডার
                     </div>
-                    <h3 class="text-lg font-bold text-on-surface pr-6" id="modal-product-name">প্রোডাক্ট নাম</h3>
-                    <p class="text-sm text-on-surface-variant mt-0.5">ইউনিট মূল্য: ৳ <span id="modal-product-price">0</span></p>
+                    <h3 class="text-base sm:text-lg font-bold text-on-surface pr-6" id="modal-product-name">প্রোডাক্ট নাম</h3>
+                    <p class="text-xs sm:text-sm text-on-surface-variant mt-0.5">ইউনিট মূল্য: ৳ <span id="modal-product-price">0</span></p>
                     
-                    <form class="space-y-3.5 mt-5" onsubmit="handleOrderSubmit(event)">
+                    <form class="space-y-3 sm:space-y-3.5 mt-4 sm:mt-5" onsubmit="handleOrderSubmit(event)">
                         <div>
-                            <label class="text-xs text-on-surface-variant font-bold block mb-1">অর্ডার পরিমাণ (Quantity)</label>
-                            <div class="flex items-center gap-3">
-                                <button class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center font-bold text-lg hover:bg-surface-container-high transition-colors" onclick="adjustQty(-1)" type="button">-</button>
-                                <span class="text-lg font-bold text-on-surface w-8 text-center" id="modal-qty">1</span>
-                                <button class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center font-bold text-lg hover:bg-surface-container-high transition-colors" onclick="adjustQty(1)" type="button">+</button>
-                                <span class="ml-auto text-sm text-primary font-bold">মোট: ৳ <span id="modal-total-price">0</span></span>
+                            <label class="text-[11px] sm:text-xs text-on-surface-variant font-bold block mb-1">অর্ডার পরিমাণ (Quantity)</label>
+                            <div class="flex items-center gap-2.5 sm:gap-3">
+                                <button class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-surface-container flex items-center justify-center font-bold text-base sm:text-lg hover:bg-surface-container-high transition-colors" onclick="adjustQty(-1)" type="button">-</button>
+                                <span class="text-base sm:text-lg font-bold text-on-surface w-8 text-center" id="modal-qty">1</span>
+                                <button class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-surface-container flex items-center justify-center font-bold text-base sm:text-lg hover:bg-surface-container-high transition-colors" onclick="adjustQty(1)" type="button">+</button>
+                                <span class="ml-auto text-xs sm:text-sm text-primary font-bold">মোট: ৳ <span id="modal-total-price">0</span></span>
                             </div>
                         </div>
                         <div>
-                            <label class="text-xs text-on-surface-variant font-bold block mb-1">আপনার নাম / দোকানের নাম *</label>
-                            <input class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="order-customer-name" placeholder="উদাঃ মোঃ তানভীর আহমেদ" required="" type="text"/>
+                            <label class="text-[11px] sm:text-xs text-on-surface-variant font-bold block mb-1">আপনার নাম / দোকানের নাম *</label>
+                            <input class="w-full h-10 sm:h-11 px-3 sm:px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-xs sm:text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="order-customer-name" placeholder="উদাঃ মোঃ তানভীর আহমেদ" required="" type="text"/>
                         </div>
                         <div>
-                            <label class="text-xs text-on-surface-variant font-bold block mb-1">মোবাইল / WhatsApp নম্বর *</label>
-                            <input class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="order-customer-phone" placeholder="017XXXXXXXX" required="" type="tel"/>
+                            <label class="text-[11px] sm:text-xs text-on-surface-variant font-bold block mb-1">মোবাইল / WhatsApp নম্বর *</label>
+                            <input class="w-full h-10 sm:h-11 px-3 sm:px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-xs sm:text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="order-customer-phone" placeholder="017XXXXXXXX" required="" type="tel"/>
                         </div>
                         <div>
-                            <label class="text-xs text-on-surface-variant font-bold block mb-1">ডেলিভারি ঠিকানা (থানা/জেলা সহ) *</label>
-                            <input class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="order-customer-address" placeholder="রোড, বাড়ি নং, থানা ও জেলা" required="" type="text"/>
+                            <label class="text-[11px] sm:text-xs text-on-surface-variant font-bold block mb-1">ডেলিভারি ঠিকানা (থানা/জেলা সহ) *</label>
+                            <input class="w-full h-10 sm:h-11 px-3 sm:px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-xs sm:text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="order-customer-address" placeholder="রোড, বাড়ি নং, থানা ও জেলা" required="" type="text"/>
                         </div>
-                        <div class="pt-2">
-                            <button class="w-full py-3.5 rounded-xl bg-tertiary text-on-tertiary text-sm font-bold flex items-center justify-center gap-2 hover:bg-tertiary-container transition-colors shadow-xs" type="submit">
-                                <span class="material-symbols-outlined text-[20px]">chat</span> WhatsApp এ অর্ডার নিশ্চিত করুন
+                        <div class="pt-1 sm:pt-2">
+                            <button class="w-full py-3 sm:py-3.5 rounded-xl bg-tertiary text-on-tertiary text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-tertiary-container transition-colors shadow-xs" type="submit">
+                                <span class="material-symbols-outlined text-[18px] sm:text-[20px]">chat</span> WhatsApp এ অর্ডার নিশ্চিত করুন
                             </button>
                         </div>
-                        <p class="text-center text-xs text-on-surface-variant">
+                        <p class="text-center text-[10px] sm:text-xs text-on-surface-variant">
                             🛡️ ১ বছরের অফিসিয়াল রিপ্লেসমেন্ট ওয়ারেন্টি ও আনপ্যাকিং চেক সাপোর্ট।
                         </p>
                     </form>
@@ -1555,29 +1600,29 @@
             </div>
 
             <!-- 2. Live Demo Booking Modal -->
-            <div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto" id="demo-modal">
-                <div class="bg-surface-card rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-border-subtle my-auto max-h-[92vh] overflow-y-auto">
-                    <button class="absolute top-4 right-4 text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-low transition-colors" onclick="document.getElementById('demo-modal').classList.add('hidden')">
-                        <span class="material-symbols-outlined text-[24px]">close</span>
+            <div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto" id="demo-modal">
+                <div class="bg-surface-card rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl relative border border-border-subtle my-auto max-h-[92vh] overflow-y-auto">
+                    <button class="absolute top-3 right-3 sm:top-4 sm:right-4 text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-low transition-colors" onclick="document.getElementById('demo-modal').classList.add('hidden')">
+                        <span class="material-symbols-outlined text-[22px] sm:text-[24px]">close</span>
                     </button>
-                    <div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary mb-3">
-                        <span class="material-symbols-outlined text-[22px]">calendar_today</span>
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary mb-2 sm:mb-3">
+                        <span class="material-symbols-outlined text-[20px] sm:text-[22px]">calendar_today</span>
                     </div>
-                    <h3 class="text-lg font-bold text-on-surface">Book a Live Platform Demo</h3>
-                    <p class="text-sm text-on-surface-variant mt-1">Get a 1-on-1 walkthrough tailored to your retail shop, outlet chain, or online store.</p>
+                    <h3 class="text-base sm:text-lg font-bold text-on-surface">Book a Live Platform Demo</h3>
+                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1">Get a 1-on-1 walkthrough tailored to your retail shop, outlet chain, or online store.</p>
                     
-                    <form class="space-y-3.5 mt-5" onsubmit="handleDemoSubmit(event)">
+                    <form class="space-y-3 sm:space-y-3.5 mt-4 sm:mt-5" onsubmit="handleDemoSubmit(event)">
                         <div>
-                            <label class="text-xs text-on-surface-variant font-bold block mb-1">Full Name</label>
-                            <input class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="demo-name" placeholder="Your Name" required="" type="text"/>
+                            <label class="text-[11px] sm:text-xs text-on-surface-variant font-bold block mb-1">Full Name</label>
+                            <input class="w-full h-10 sm:h-11 px-3 sm:px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-xs sm:text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="demo-name" placeholder="Your Name" required="" type="text"/>
                         </div>
                         <div>
-                            <label class="text-xs text-on-surface-variant font-bold block mb-1">Phone / WhatsApp Number</label>
-                            <input class="w-full h-11 px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="demo-phone" placeholder="+8801XXXXXXXXX" required="" type="tel"/>
+                            <label class="text-[11px] sm:text-xs text-on-surface-variant font-bold block mb-1">Phone / WhatsApp Number</label>
+                            <input class="w-full h-10 sm:h-11 px-3 sm:px-3.5 rounded-lg bg-surface-container-low border border-border-subtle text-xs sm:text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" id="demo-phone" placeholder="+8801XXXXXXXXX" required="" type="tel"/>
                         </div>
                         <div>
-                            <label class="text-xs text-on-surface-variant font-bold block mb-1">Business Type</label>
-                            <select id="demo-type" class="w-full h-11 px-3 rounded-lg bg-surface-container-low border border-border-subtle text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary">
+                            <label class="text-[11px] sm:text-xs text-on-surface-variant font-bold block mb-1">Business Type</label>
+                            <select id="demo-type" class="w-full h-10 sm:h-11 px-3 rounded-lg bg-surface-container-low border border-border-subtle text-xs sm:text-sm text-on-surface outline-none focus:ring-2 focus:ring-primary">
                                 <option>Single Retail Shop</option>
                                 <option>Multi-Branch Outlets</option>
                                 <option>Superstore &amp; Grocery</option>
@@ -1585,7 +1630,7 @@
                                 <option>Wholesale &amp; Distribution</option>
                             </select>
                         </div>
-                        <button class="w-full py-3.5 rounded-xl bg-primary-container text-on-primary text-sm font-bold hover:opacity-90 transition-opacity shadow-xs" type="submit">
+                        <button class="w-full py-3 sm:py-3.5 rounded-xl bg-primary-container text-on-primary text-xs sm:text-sm font-bold hover:opacity-90 transition-opacity shadow-xs" type="submit">
                             Submit &amp; Schedule Walkthrough
                         </button>
                     </form>
@@ -1596,21 +1641,21 @@
     </main>
 
     <!-- ================= FOOTER ================= -->
-    <footer class="w-full min-w-[1280px] bg-surface-container-low border-t border-border-subtle py-16">
-        <div class="max-w-[1280px] mx-auto px-8">
-            <div class="grid grid-cols-5 gap-10 mb-12">
+    <footer class="w-full bg-surface-container-low border-t border-border-subtle py-10 sm:py-14 lg:py-16">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10 mb-10 sm:mb-12">
                 
                 <!-- Column 1: Brand & Status -->
-                <div class="col-span-1">
-                    <div class="flex items-center mb-4">
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <div class="flex items-center mb-3 sm:mb-4">
                         <a href="{{ url('/') }}" class="inline-block" title="{{ $comName }}">
-                            <img alt="{{ $comName }}" class="h-12 w-auto object-contain max-h-14" src="{{ $systemLogo }}"/>
+                            <img alt="{{ $comName }}" class="h-9 sm:h-11 md:h-12 w-auto object-contain max-h-14" src="{{ $systemLogo }}"/>
                         </a>
                     </div>
-                    <p class="text-sm text-on-surface-variant mb-4 leading-relaxed">
+                    <p class="text-xs sm:text-sm text-on-surface-variant mb-4 leading-relaxed">
                         Enterprise retail cloud operating system powering superstores, omnichannel merchants, and automated inventories across Bangladesh.
                     </p>
-                    <div class="flex items-center gap-1.5 text-xs text-tertiary bg-surface-card w-fit px-3 py-1 rounded-full border border-border-subtle shadow-xs font-semibold">
+                    <div class="flex items-center gap-1.5 text-[10px] sm:text-xs text-tertiary bg-surface-card w-fit px-3 py-1 rounded-full border border-border-subtle shadow-xs font-semibold">
                         <span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
                         <span>POS CLOUD ACTIVE • 99.98% UPTIME</span>
                     </div>
@@ -1618,8 +1663,8 @@
 
                 <!-- Column 2: Solutions -->
                 <div>
-                    <h4 class="text-base font-bold text-on-surface mb-4">Solutions</h4>
-                    <ul class="space-y-2 text-sm text-on-surface-variant font-medium">
+                    <h4 class="text-sm sm:text-base font-bold text-on-surface mb-3 sm:mb-4">Solutions</h4>
+                    <ul class="space-y-2 text-xs sm:text-sm text-on-surface-variant font-medium">
                         <li><a class="hover:text-primary transition-colors" href="#solutions">Single Shop POS</a></li>
                         <li><a class="hover:text-primary transition-colors" href="#solutions">Multi-Shop Outlets</a></li>
                         <li><a class="hover:text-primary transition-colors" href="#solutions">Mobile POS Android/iOS</a></li>
@@ -1630,8 +1675,8 @@
 
                 <!-- Column 3: Integrations -->
                 <div>
-                    <h4 class="text-base font-bold text-on-surface mb-4">Integrations</h4>
-                    <ul class="space-y-2 text-sm text-on-surface-variant font-medium">
+                    <h4 class="text-sm sm:text-base font-bold text-on-surface mb-3 sm:mb-4">Integrations</h4>
+                    <ul class="space-y-2 text-xs sm:text-sm text-on-surface-variant font-medium">
                         <li><span class="hover:text-on-surface transition-colors cursor-default">bKash Merchant Gateway</span></li>
                         <li><span class="hover:text-on-surface transition-colors cursor-default">Nagad Direct API</span></li>
                         <li><span class="hover:text-on-surface transition-colors cursor-default">SteadFast Logistics Courier</span></li>
@@ -1642,8 +1687,8 @@
 
                 <!-- Column 4: Hardware -->
                 <div>
-                    <h4 class="text-base font-bold text-on-surface mb-4">Hardware</h4>
-                    <ul class="space-y-2 text-sm text-on-surface-variant font-medium">
+                    <h4 class="text-sm sm:text-base font-bold text-on-surface mb-3 sm:mb-4">Hardware</h4>
+                    <ul class="space-y-2 text-xs sm:text-sm text-on-surface-variant font-medium">
                         <li><a class="hover:text-primary transition-colors" href="#hardware-section">Barcode Handheld Scanners</a></li>
                         <li><a class="hover:text-primary transition-colors" href="#hardware-section">Thermal Receipt Printers</a></li>
                         <li><a class="hover:text-primary transition-colors" href="#hardware-section">Heavy Duty Cash Drawers</a></li>
@@ -1654,20 +1699,20 @@
 
                 <!-- Column 5: Support & Contact -->
                 <div>
-                    <h4 class="text-base font-bold text-on-surface mb-4">Support &amp; Contact</h4>
-                    <p class="text-sm text-on-surface-variant mb-1">{{ $comAddress }}</p>
-                    <p class="text-sm text-on-surface-variant mb-3">Helpline: {{ $primaryPhone }}</p>
-                    <a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm text-on-tertiary bg-tertiary-container hover:bg-tertiary transition-colors shadow-xs font-semibold" href="https://wa.me/{{ $cleanPhone }}?text=Hi%20{{ urlencode($comName) }},%20I%20need%20support" target="_blank">
-                        <span class="material-symbols-outlined text-[18px]">chat</span> WhatsApp Quick Chat
+                    <h4 class="text-sm sm:text-base font-bold text-on-surface mb-3 sm:mb-4">Support &amp; Contact</h4>
+                    <p class="text-xs sm:text-sm text-on-surface-variant mb-1">{{ $comAddress }}</p>
+                    <p class="text-xs sm:text-sm text-on-surface-variant mb-3">Helpline: {{ $primaryPhone }}</p>
+                    <a class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm text-on-tertiary bg-tertiary-container hover:bg-tertiary transition-colors shadow-xs font-semibold" href="https://wa.me/{{ $cleanPhone }}?text=Hi%20{{ urlencode($comName) }},%20I%20need%20support" target="_blank">
+                        <span class="material-symbols-outlined text-[16px] sm:text-[18px]">chat</span> WhatsApp Quick Chat
                     </a>
                 </div>
 
             </div>
 
             <!-- Bottom Copyright & Policies -->
-            <div class="pt-8 border-t border-border-subtle flex items-center justify-between gap-4 text-left">
+            <div class="pt-6 sm:pt-8 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
                 <p class="text-xs text-on-surface-variant">© {{ date('Y') }} {{ $comName }}. Developed by SM Cloud IT. All rights reserved.</p>
-                <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-on-surface-variant font-medium">
+                <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-on-surface-variant font-medium">
                     <a class="hover:text-on-surface transition-colors" href="{{ route('saas.pricing') }}">Pricing</a>
                     <a class="hover:text-on-surface transition-colors" href="#contact-us">Privacy Policy</a>
                     <a class="hover:text-on-surface transition-colors" href="#contact-us">Terms of Service</a>
