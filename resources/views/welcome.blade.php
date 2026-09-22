@@ -350,20 +350,15 @@
                         </div>
                     </div>
 
-                    <!-- Hero Video / Dashboard Display Card -->
+                    <!-- Hero Dashboard Display Card -->
                     <div class="relative w-full max-w-5xl rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(15,23,42,0.12)] bg-white border border-slate-200/90 group cursor-pointer" onclick="openDemoModal()">
                         <img alt="{{ $comName }} High Velocity Operations Dashboard" class="w-full h-auto object-cover transform transition-transform duration-700 group-hover:scale-[1.01]" src="{{ asset('backend/images/landing/dashboard_hero.png') }}"/>
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent flex items-center justify-center">
-                            <div class="w-16 sm:w-20 h-16 sm:h-20 rounded-full bg-cta-vibrant-orange text-white flex items-center justify-center shadow-[0_0_35px_rgba(255,106,0,0.7)] group-hover:scale-110 transition-transform">
-                                <span class="material-symbols-outlined text-[32px] sm:text-[36px] material-symbols-fill">play_arrow</span>
-                            </div>
-                        </div>
                         <div class="absolute bottom-4 left-6 right-6 hidden md:flex items-center justify-between pointer-events-none">
                             <div class="px-3.5 py-1.5 rounded-lg bg-white/95 border border-slate-200 backdrop-blur-md text-slate-800 font-bold text-xs shadow-sm">
-                                Interactive Platform Walkthrough • Real-time Demo
+                                High Performance POS &amp; Multi-Store Dashboard
                             </div>
                             <div class="px-3.5 py-1.5 rounded-lg bg-white/95 border border-slate-200 backdrop-blur-md text-cta-vibrant-orange font-bold text-xs flex items-center gap-2 shadow-sm">
-                                <span class="w-2 h-2 rounded-full bg-cta-vibrant-orange animate-ping"></span> Live Cloud POS & Store Feed
+                                <span class="w-2 h-2 rounded-full bg-cta-vibrant-orange animate-ping"></span> Live Cloud POS &amp; Store Feed
                             </div>
                         </div>
                     </div>

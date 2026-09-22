@@ -168,22 +168,27 @@
                                     <tr class="text-center">
                                         <td class="table_data_style_left">{{ $key + 1 }}</td>
                                         <td>{{ $data->date }}</td>
-                                        <td>{{ $data->quotation_no }}</td>
+                                        <td>
+                                            <a href="javascript:void(0)" class="text-primary font-weight-bold" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Click to View Details') }}">
+                                                {{ $data->quotation_no }}
+                                            </a>
+                                        </td>
                                         <td>{{ $data->customer->name }}</td>
                                         <td>{{ number_format($data->estimated_amount, 2) }}</td>
                                         <td>{{ number_format($data->discount_amount, 2) }}</td>
                                         <td>{{ number_format($data->total_amount, 2) }}</td>
                                         <td>{{ $data->user->name }}</td>
                                         <td class="table_data_style_right">
-                                            <button type="button" class="btn btn-info btn-sm mr-1" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Quick View') }}">
-                                                <i class="feather icon-eye"></i>
-                                            </button>
                                             <div class="dropdown d-inline-block">
                                                 <button class="btn add_list_btn btn-sm dropdown-toggle" type="button"
                                                     id="dropdownMenuButton" data-toggle="dropdown" data-boundary="window">
                                                     {{ __('Action') }}
                                                 </button>
                                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                    <a class="dropdown-item text-info font-weight-bold" href="javascript:void(0)" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}">
+                                                        <i class="feather icon-eye"></i> {{ __('View Details') }}
+                                                    </a>
+                                                    <div class="dropdown-divider"></div>
                                                     <a class="dropdown-item text-success" href="{{ route('quotation.print', $data->id) }}">
                                                         <i class="feather icon-printer"></i> {{ __('Print') }}
                                                     </a>

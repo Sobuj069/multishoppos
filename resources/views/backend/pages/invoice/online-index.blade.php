@@ -320,7 +320,9 @@
                                         <td>{{ $key + 1 }}</td>
                                         <td>{{ $data->date }}</td>
                                         <td>
-                                            <strong>{{ $data->invoice_no }}</strong>
+                                            <a href="javascript:void(0)" class="text-primary font-weight-bold" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Click to View Details') }}">
+                                                {{ $data->invoice_no }}
+                                            </a>
                                         </td>
                                         <td>{{ $data->customer->name }}</td>
                                         <td>
@@ -362,21 +364,8 @@
                                         </td>
                                         <td>
                                             @if(!empty($data->consignment_id))
-                                                @php
-                                                    $cType = strtolower(trim($data->courier_type ?? ''));
-                                                @endphp
-                                                @if ($cType == 'pathao')
-                                                    @php
-                                                        $token = getPathaoAccessToken();
-                                                        $orderSummary = $token ? getOrderSummary($data->consignment_id, $token) : null;
-                                                    @endphp
-                                                    <span class="badge bg-info">{{ $orderSummary['data']['order_status'] ?? ($data->order_status ?: 'Submitted') }}</span>
-                                                @elseif(in_array($cType, ['stead fast', 'steadfast', 'stead_fast', 'stead-fast']))
-                                                    @php
-                                                        $orderSummary = status($data->consignment_id);
-                                                        $stStatus = $orderSummary['delivery_status'] ?? $data->order_status ?? 'in_review';
-                                                    @endphp
-                                                    <span class="badge bg-success">{{ ucfirst(str_replace('_', ' ', $stStatus)) }}</span>
+                                                @if(isset($data->order_status))
+                                                    <span class="badge @if($data->order_status == 'delivered') bg-success @elseif(in_array($data->order_status, ['cancelled', 'cancelled_approval_pending'])) bg-danger @else bg-info @endif">{{ ucfirst(str_replace('_', ' ', $data->order_status)) }}</span>
                                                 @else
                                                     <span class="badge bg-secondary">{{ $data->order_status ?? 'Pending' }}</span>
                                                 @endif
@@ -386,16 +375,16 @@
                                         </td>
                                         <td>{{ $data->user->name }}</td>
                                         <td class="table_data_style_right text-center" style="white-space: nowrap;">
-                                            <div class="d-inline-flex align-items-center justify-content-center" style="gap: 4px;">
-                                                <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Quick View') }}" style="padding: 5px 9px;">
-                                                    <i class="feather icon-eye"></i>
+                                            <div class="dropdown d-inline-block">
+                                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button"
+                                                    id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window" style="padding: 5px 10px;">
+                                                    Action
                                                 </button>
-                                                <div class="dropdown d-inline-block">
-                                                    <button class="btn btn-secondary btn-sm dropdown-toggle" type="button"
-                                                        id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window" style="padding: 5px 10px;">
-                                                        Action
-                                                    </button>
-                                                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton-{{ $data->id }}">
+                                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton-{{ $data->id }}">
+                                                    <a class="dropdown-item text-info font-weight-bold" href="javascript:void(0)" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}">
+                                                        <i class="feather icon-eye"></i> View Details
+                                                    </a>
+                                                    <div class="dropdown-divider"></div>
                                                     {{-- pay button  --}}
                                                     @if (check_permission('invoice.pay'))
                                                         @if ($data->total_due > 0)

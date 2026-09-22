@@ -431,20 +431,18 @@
                                 @endif
                             </td>
                             <td class="text-center" style="white-space: nowrap;">
-                                <div class="d-inline-flex align-items-center justify-content-center" style="gap: 5px;">
-                                    <button type="button" class="btn btn-info btn-sm rounded-lg" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Quick View') }}" style="padding: 4px 9px; font-size: 13px;">
-                                        <i class="feather icon-eye"></i>
+                                <div class="dropdown d-inline-block">
+                                    <button class="btn add_list_btn btn-sm dropdown-toggle rounded-lg" type="button"
+                                        id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false" style="padding: 4px 12px; font-weight: 700; font-size: 13px;">
+                                        {{ __('Actions') }}
                                     </button>
-                                    
-                                    <div class="dropdown d-inline-block">
-                                        <button class="btn add_list_btn btn-sm dropdown-toggle rounded-lg" type="button"
-                                            id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window" aria-haspopup="true" aria-expanded="false" style="padding: 4px 12px; font-weight: 700; font-size: 13px;">
-                                            {{ __('Actions') }}
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 rounded-xl" aria-labelledby="dropdownMenuButton-{{ $data->id }}" style="min-width: 200px; z-index: 1060;">
-                                            <a class="dropdown-item py-2" href="{{ route('purchase.show', $data->id) }}">
-                                                <i class="feather icon-file-text mr-2 text-primary"></i> {{ __('Full Details View') }}
-                                            </a>
+                                    <div class="dropdown-menu dropdown-menu-right shadow-lg border-0 rounded-xl" aria-labelledby="dropdownMenuButton-{{ $data->id }}" style="min-width: 200px; z-index: 1060;">
+                                        <a class="dropdown-item py-2 text-info font-weight-bold" href="javascript:void(0)" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}">
+                                            <i class="feather icon-eye mr-2"></i> {{ __('View Details') }}
+                                        </a>
+                                        <a class="dropdown-item py-2" href="{{ route('purchase.show', $data->id) }}">
+                                            <i class="feather icon-file-text mr-2 text-primary"></i> {{ __('Full Details Page') }}
+                                        </a>
                                             @if (check_permission('purchase.pay'))
                                                 @if ($display_due > 0 && $data->status != 1)
                                                     <a class="dropdown-item py-2 text-success font-weight-bold" href="{{ url('purchase/pay/' . $data->id) }}">

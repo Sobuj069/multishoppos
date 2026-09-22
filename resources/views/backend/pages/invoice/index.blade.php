@@ -236,7 +236,9 @@
                                         <td class="table_data_style_left">{{ $key + 1 }}</td>
                                         <td>{{ $data->date }}</td>
                                         <td>
-                                            <strong>{{ $data->invoice_no }}</strong>
+                                            <a href="javascript:void(0)" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" class="text-primary font-weight-bold" title="{{ __('Click to View Details') }}">
+                                                {{ $data->invoice_no }}
+                                            </a>
                                             @if(!empty($data->consignment_id))
                                                 <div><span class="badge bg-primary text-white mt-1" style="font-size: 11px; font-family: monospace;">CID: {{ $data->consignment_id }}</span></div>
                                             @endif
@@ -270,21 +272,17 @@
                                             @endif
                                         </td>
                                         <td class="table_data_style_right text-center" style="white-space: nowrap;">
-                                            <div class="d-inline-flex align-items-center justify-content-center" style="gap: 4px;">
-                                                <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}" title="{{ __('Quick View') }}" style="padding: 5px 9px;">
-                                                    <i class="feather icon-eye"></i>
+                                            <div class="dropdown d-inline-block">
+                                                <button class="btn add_list_btn btn-sm dropdown-toggle" type="button"
+                                                    id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window" style="padding: 5px 12px; font-weight: 600;">
+                                                    {{ __('Action') }}
                                                 </button>
-                                                <div class="dropdown d-inline-block">
-                                                    <button class="btn add_list_btn btn-sm dropdown-toggle" type="button"
-                                                        id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window" style="padding: 5px 10px;">
-                                                        {{ __('Action') }}
-                                                    </button>
-                                                    <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton-{{ $data->id }}">
-                                                    <a class="dropdown-item text-info" href="{{ route('invoice.print', $data->id) }}">
+                                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton-{{ $data->id }}">
+                                                    <a class="dropdown-item text-info font-weight-bold" href="javascript:void(0)" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}">
                                                         <i class="feather icon-eye"></i> {{ __('View Details') }}
                                                     </a>
 
-                                                    <a class="dropdown-item text-success" href="{{ route('invoice.print', $data->id) }}">
+                                                    <a class="dropdown-item text-success" href="{{ route('invoice.print', $data->id) }}" target="_blank">
                                                         <i class="feather icon-printer"></i> {{ __('Print') }}
                                                     </a>
                                                      @if (check_permission('invoice.edit'))
