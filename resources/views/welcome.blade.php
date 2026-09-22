@@ -1119,57 +1119,91 @@
                         
                         <!-- ================= PROJECT 1: E-COMMERCE PLATFORM ================= -->
                         <div class="rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-border-subtle hover:border-primary/50 shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                            <!-- Card Header Bar -->
-                            <div class="p-6 sm:p-7 pb-4">
-                                <div class="flex items-center justify-between gap-3 mb-5">
-                                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-primary text-white flex items-center justify-center shadow-lg shadow-primary/20 group-hover:scale-110 transition-transform">
-                                        <span class="material-symbols-outlined text-[30px]">shopping_bag</span>
+                            <!-- Card Content Top -->
+                            <div class="p-5 sm:p-6 pb-4">
+                                
+                                <!-- Live Browser Preview Mockup Frame -->
+                                <div class="relative rounded-xl sm:rounded-2xl overflow-hidden bg-slate-900 border border-slate-200 shadow-sm mb-5 group/preview">
+                                    <!-- Browser Top Bar -->
+                                    <div class="flex items-center justify-between px-3 py-1.5 bg-slate-100 border-b border-slate-200">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
+                                        </div>
+                                        <div class="px-2.5 py-0.5 rounded-md bg-white text-[10px] text-slate-600 font-mono flex items-center gap-1 shadow-2xs border border-slate-200 max-w-[190px] truncate">
+                                            <span class="material-symbols-outlined text-[12px] text-emerald-600">lock</span>
+                                            <span class="truncate">e-commerce.smcloudit.top</span>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                            <span class="text-[9px] font-bold text-emerald-600 uppercase">Live</span>
+                                        </div>
                                     </div>
-                                    <div class="flex flex-col items-end">
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold tracking-wide">
-                                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                            LIVE SYSTEM
-                                        </span>
-                                        <span class="text-[11px] text-on-surface-variant font-medium mt-1">v3.4 Cloud Release</span>
+                                    <!-- Live Screenshot Container -->
+                                    <div class="relative h-44 sm:h-52 w-full overflow-hidden bg-slate-100">
+                                        <img src="{{ asset('backend/images/projects/ecommerce_preview.png') }}" alt="SM Cloud eCommerce Live Project Screenshot" class="w-full h-full object-cover object-top transition-transform duration-500 group-hover/preview:scale-105" loading="lazy"/>
+                                        <!-- Hover Action Overlay -->
+                                        <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[1.5px]">
+                                            <a href="https://e-commerce.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xl flex items-center gap-1.5 hover:bg-primary hover:text-white transition-all transform hover:scale-105">
+                                                <span>লাইভ ওয়েবসাইট ভিজিট করুন</span>
+                                                <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-primary font-caption">
-                                    Online Store &amp; Multi-Vendor
-                                </span>
-                                <h3 class="text-xl sm:text-2xl font-bold text-on-surface mt-1 group-hover:text-primary transition-colors font-headline">
-                                    SM Cloud eCommerce
-                                </h3>
-                                <p class="text-xs sm:text-sm text-on-surface-variant font-medium mt-1">
+                                <!-- Card Header Info -->
+                                <div class="flex items-center justify-between gap-3 mb-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-primary font-caption block">
+                                                Online Store &amp; Multi-Vendor
+                                            </span>
+                                            <h3 class="text-lg sm:text-xl font-bold text-on-surface group-hover:text-primary transition-colors font-headline leading-tight">
+                                                SM Cloud eCommerce
+                                            </h3>
+                                        </div>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        Live
+                                    </span>
+                                </div>
+
+                                <p class="text-xs sm:text-sm text-on-surface-variant font-medium mt-0.5">
                                     স্মার্ট অনলাইন ই-কমার্স শপ ও কাস্টমার পোর্টাল
                                 </p>
 
-                                <p class="text-xs sm:text-sm text-slate-600 mt-3.5 leading-relaxed">
+                                <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
                                     রেসপনসিভ অনলাইন শপ, ড্রপডাউন ক্যাটাগরি ক্যাটালগ, ১-ক্লিক কার্ট &amp; চেকআউট, পেমেন্ট গেটওয়ে এবং কুরিয়ার ট্র্যাকিং সমন্বিত আধুনিক ই-কমার্স প্ল্যাটফর্ম।
                                 </p>
 
                                 <!-- Key Highlights -->
-                                <div class="mt-5 pt-4 border-t border-border-subtle/70 space-y-2.5">
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                <div class="mt-4 pt-3.5 border-t border-border-subtle/70 space-y-2">
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-primary text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>১-ক্লিক ইনস্ট্যান্ট চেকআউট ও কার্ট ম্যানেজমেন্ট</span>
                                     </div>
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-primary text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>বিকাশ, নগদ, কার্ড ও ক্যাশ অন ডেলিভারি (COD)</span>
                                     </div>
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-primary text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>স্টিডফাস্ট ও পাঠাও অটো কুরিয়ার কনসাইনমেন্ট</span>
                                     </div>
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-primary text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>অটো এসএমএস নোটিফিকেশন ও অর্ডার ট্র্যাকিং</span>
                                     </div>
                                 </div>
 
                                 <!-- Feature Pills -->
-                                <div class="flex flex-wrap gap-1.5 mt-5">
+                                <div class="flex flex-wrap gap-1.5 mt-4">
                                     <span class="px-2.5 py-1 rounded-lg bg-surface-container-low text-[10px] sm:text-[11px] font-semibold text-on-surface-variant">eCommerce</span>
                                     <span class="px-2.5 py-1 rounded-lg bg-surface-container-low text-[10px] sm:text-[11px] font-semibold text-on-surface-variant">Payment Gateways</span>
                                     <span class="px-2.5 py-1 rounded-lg bg-surface-container-low text-[10px] sm:text-[11px] font-semibold text-on-surface-variant">Live Tracking</span>
@@ -1178,10 +1212,10 @@
                             </div>
 
                             <!-- Card Footer & Action Buttons -->
-                            <div class="p-6 sm:p-7 pt-4 bg-surface-container-lowest/50 border-t border-border-subtle/80 space-y-2.5">
-                                <a href="https://e-commerce.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-primary-container text-on-primary text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-primary shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]">
+                            <div class="p-5 sm:p-6 pt-3.5 bg-surface-container-lowest/50 border-t border-border-subtle/80 space-y-2">
+                                <a href="https://e-commerce.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-primary-container text-on-primary text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-primary shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]">
                                     <span>লাইভ প্রজেক্ট ভিজিট করুন</span>
-                                    <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+                                    <span class="material-symbols-outlined text-[17px]">open_in_new</span>
                                 </a>
                                 <div class="flex items-center justify-between text-[11px] text-on-surface-variant px-1 font-mono">
                                     <span class="truncate">https://e-commerce.smcloudit.top/</span>
@@ -1192,57 +1226,91 @@
 
                         <!-- ================= PROJECT 2: RESTAURANT POS ================= -->
                         <div class="rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-orange-200 hover:border-secondary-container shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                            <!-- Card Header Bar -->
-                            <div class="p-6 sm:p-7 pb-4">
-                                <div class="flex items-center justify-between gap-3 mb-5">
-                                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center shadow-lg shadow-orange-500/20 group-hover:scale-110 transition-transform">
-                                        <span class="material-symbols-outlined text-[30px]">restaurant</span>
+                            <!-- Card Content Top -->
+                            <div class="p-5 sm:p-6 pb-4">
+                                
+                                <!-- Live Browser Preview Mockup Frame -->
+                                <div class="relative rounded-xl sm:rounded-2xl overflow-hidden bg-slate-900 border border-orange-200 shadow-sm mb-5 group/preview">
+                                    <!-- Browser Top Bar -->
+                                    <div class="flex items-center justify-between px-3 py-1.5 bg-orange-50 border-b border-orange-200">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
+                                        </div>
+                                        <div class="px-2.5 py-0.5 rounded-md bg-white text-[10px] text-slate-600 font-mono flex items-center gap-1 shadow-2xs border border-orange-200 max-w-[190px] truncate">
+                                            <span class="material-symbols-outlined text-[12px] text-emerald-600">lock</span>
+                                            <span class="truncate">resturentpos.smcloudit.top</span>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
+                                            <span class="text-[9px] font-bold text-orange-600 uppercase">Live</span>
+                                        </div>
                                     </div>
-                                    <div class="flex flex-col items-end">
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-[11px] font-bold tracking-wide">
-                                            <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
-                                            LIVE SYSTEM
-                                        </span>
-                                        <span class="text-[11px] text-on-surface-variant font-medium mt-1">Specialized Edition</span>
+                                    <!-- Live Screenshot Container -->
+                                    <div class="relative h-44 sm:h-52 w-full overflow-hidden bg-slate-100">
+                                        <img src="{{ asset('backend/images/projects/restaurantpos_preview.png') }}" alt="SM Cloud Restaurant POS Live Project Screenshot" class="w-full h-full object-cover object-top transition-transform duration-500 group-hover/preview:scale-105" loading="lazy"/>
+                                        <!-- Hover Action Overlay -->
+                                        <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[1.5px]">
+                                            <a href="https://resturentpos.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xl flex items-center gap-1.5 hover:bg-secondary-container hover:text-white transition-all transform hover:scale-105">
+                                                <span>লাইভ ওয়েবসাইট ভিজিট করুন</span>
+                                                <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-secondary-container font-caption">
-                                    Restaurant POS &amp; KDS Display
-                                </span>
-                                <h3 class="text-xl sm:text-2xl font-bold text-on-surface mt-1 group-hover:text-secondary-container transition-colors font-headline">
-                                    SM Cloud Restaurant POS
-                                </h3>
-                                <p class="text-xs sm:text-sm text-on-surface-variant font-medium mt-1">
+                                <!-- Card Header Info -->
+                                <div class="flex items-center justify-between gap-3 mb-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-[22px]">restaurant</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-secondary-container font-caption block">
+                                                Restaurant POS &amp; KDS Display
+                                            </span>
+                                            <h3 class="text-lg sm:text-xl font-bold text-on-surface group-hover:text-secondary-container transition-colors font-headline leading-tight">
+                                                SM Cloud Restaurant POS
+                                            </h3>
+                                        </div>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 text-[10px] font-bold shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse"></span>
+                                        Live
+                                    </span>
+                                </div>
+
+                                <p class="text-xs sm:text-sm text-on-surface-variant font-medium mt-0.5">
                                     রেস্টুরেন্ট বিলিং, কিচেন ডিসপ্লে (KDS) ও টেবিল ম্যানেজমেন্ট
                                 </p>
 
-                                <p class="text-xs sm:text-sm text-slate-600 mt-3.5 leading-relaxed">
+                                <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
                                     ডাইন-ইন টেবিল লেআউট, কিচেন টোকেন ও KDS ডিসপ্লে স্ক্রিন, ওয়েটার অর্ডার, ফাস্ট কাউন্টার বিলিং এবং ফুড রেসিপি স্টক খরচ নিয়ন্ত্রণের পূর্ণাঙ্গ সিস্টেম।
                                 </p>
 
                                 <!-- Key Highlights -->
-                                <div class="mt-5 pt-4 border-t border-border-subtle/70 space-y-2.5">
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-secondary-container text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                <div class="mt-4 pt-3.5 border-t border-border-subtle/70 space-y-2">
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-secondary-container text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>ডাইন-ইন টেবিল সিলেকশন, টেক-অ্যাওয়ে ও হোম ডেলিভারি</span>
                                     </div>
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-secondary-container text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-secondary-container text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>রিয়েল-টাইম কিচেন ডিসপ্লে সিস্টেম (KDS) ও কিচেন স্লিপ</span>
                                     </div>
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-secondary-container text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-secondary-container text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>ফুড কম্বো, অ্যাড-অন মডিফায়ার ও উপাদান রেসিপি ইনভেন্টরি</span>
                                     </div>
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-secondary-container text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-secondary-container text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>ক্যাশিয়ার শিফট ক্লোজিং, ভ্যাট ও থার্মাল রিসিপ্ট প্রিন্টিং</span>
                                     </div>
                                 </div>
 
                                 <!-- Feature Pills -->
-                                <div class="flex flex-wrap gap-1.5 mt-5">
+                                <div class="flex flex-wrap gap-1.5 mt-4">
                                     <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 text-[10px] sm:text-[11px] font-semibold">Restaurant POS</span>
                                     <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 text-[10px] sm:text-[11px] font-semibold">Kitchen KDS</span>
                                     <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-orange-800 text-[10px] sm:text-[11px] font-semibold">Table Layout</span>
@@ -1251,10 +1319,10 @@
                             </div>
 
                             <!-- Card Footer & Action Buttons -->
-                            <div class="p-6 sm:p-7 pt-4 bg-surface-container-lowest/50 border-t border-border-subtle/80 space-y-2.5">
-                                <a href="https://resturentpos.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-secondary-container to-amber-600 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:opacity-95 shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]">
+                            <div class="p-5 sm:p-6 pt-3.5 bg-surface-container-lowest/50 border-t border-border-subtle/80 space-y-2">
+                                <a href="https://resturentpos.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-gradient-to-r from-secondary-container to-amber-600 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:opacity-95 shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]">
                                     <span>লাইভ প্রজেক্ট ভিজিট করুন</span>
-                                    <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+                                    <span class="material-symbols-outlined text-[17px]">open_in_new</span>
                                 </a>
                                 <div class="flex items-center justify-between text-[11px] text-on-surface-variant px-1 font-mono">
                                     <span class="truncate">https://resturentpos.smcloudit.top/</span>
@@ -1265,57 +1333,91 @@
 
                         <!-- ================= PROJECT 3: SM CLOUD IT CORPORATE HUB ================= -->
                         <div class="rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-emerald-200 hover:border-tertiary-container shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between overflow-hidden group">
-                            <!-- Card Header Bar -->
-                            <div class="p-6 sm:p-7 pb-4">
-                                <div class="flex items-center justify-between gap-3 mb-5">
-                                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center shadow-lg shadow-emerald-600/20 group-hover:scale-110 transition-transform">
-                                        <span class="material-symbols-outlined text-[30px]">cloud_sync</span>
+                            <!-- Card Content Top -->
+                            <div class="p-5 sm:p-6 pb-4">
+                                
+                                <!-- Live Browser Preview Mockup Frame -->
+                                <div class="relative rounded-xl sm:rounded-2xl overflow-hidden bg-slate-900 border border-emerald-200 shadow-sm mb-5 group/preview">
+                                    <!-- Browser Top Bar -->
+                                    <div class="flex items-center justify-between px-3 py-1.5 bg-emerald-50 border-b border-emerald-200">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
+                                            <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
+                                        </div>
+                                        <div class="px-2.5 py-0.5 rounded-md bg-white text-[10px] text-slate-600 font-mono flex items-center gap-1 shadow-2xs border border-emerald-200 max-w-[190px] truncate">
+                                            <span class="material-symbols-outlined text-[12px] text-emerald-600">lock</span>
+                                            <span class="truncate">smcloudit.top</span>
+                                        </div>
+                                        <div class="flex items-center gap-1">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                            <span class="text-[9px] font-bold text-emerald-600 uppercase">Portal</span>
+                                        </div>
                                     </div>
-                                    <div class="flex flex-col items-end">
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold tracking-wide">
-                                            <span class="w-2 h-2 rounded-full bg-teal-600 animate-pulse"></span>
-                                            OFFICIAL PORTAL
-                                        </span>
-                                        <span class="text-[11px] text-on-surface-variant font-medium mt-1">Enterprise Hub</span>
+                                    <!-- Live Screenshot Container -->
+                                    <div class="relative h-44 sm:h-52 w-full overflow-hidden bg-slate-100">
+                                        <img src="{{ asset('backend/images/projects/smcloudit_preview.png') }}" alt="SM Cloud IT Corporate Portal Live Project Screenshot" class="w-full h-full object-cover object-top transition-transform duration-500 group-hover/preview:scale-105" loading="lazy"/>
+                                        <!-- Hover Action Overlay -->
+                                        <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[1.5px]">
+                                            <a href="https://smcloudit.top/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xl flex items-center gap-1.5 hover:bg-tertiary-container hover:text-white transition-all transform hover:scale-105">
+                                                <span>লাইভ ওয়েবসাইট ভিজিট করুন</span>
+                                                <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-tertiary font-caption">
-                                    Enterprise IT Hub &amp; Solutions
-                                </span>
-                                <h3 class="text-xl sm:text-2xl font-bold text-on-surface mt-1 group-hover:text-tertiary transition-colors font-headline">
-                                    SM Cloud IT Official Portal
-                                </h3>
-                                <p class="text-xs sm:text-sm text-on-surface-variant font-medium mt-1">
+                                <!-- Card Header Info -->
+                                <div class="flex items-center justify-between gap-3 mb-3">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-[22px]">cloud_sync</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-tertiary font-caption block">
+                                                Enterprise IT Hub &amp; Solutions
+                                            </span>
+                                            <h3 class="text-lg sm:text-xl font-bold text-on-surface group-hover:text-tertiary transition-colors font-headline leading-tight">
+                                                SM Cloud IT Official Portal
+                                            </h3>
+                                        </div>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold shrink-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-teal-600 animate-pulse"></span>
+                                        Portal
+                                    </span>
+                                </div>
+
+                                <p class="text-xs sm:text-sm text-on-surface-variant font-medium mt-0.5">
                                     এসএম ক্লাউড আইটি কর্পোরেট হাব ও ক্লাউড সার্ভিসেস
                                 </p>
 
-                                <p class="text-xs sm:text-sm text-slate-600 mt-3.5 leading-relaxed">
+                                <p class="text-xs sm:text-sm text-slate-600 mt-2.5 leading-relaxed">
                                     কাস্টম ওয়েব ও এন্টারপ্রাইজ সফটওয়্যার ডেভেলপমেন্ট, হাই-পারফরম্যান্স ক্লাউড সার্ভার, কাস্টম এপিআই ইন্টিগ্রেশন এবং বিজনেস অটোমেশন সার্ভিস হাব।
                                 </p>
 
                                 <!-- Key Highlights -->
-                                <div class="mt-5 pt-4 border-t border-border-subtle/70 space-y-2.5">
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                <div class="mt-4 pt-3.5 border-t border-border-subtle/70 space-y-2">
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-tertiary text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>কাস্টম ওয়েব সফটওয়্যার ও বিজনেস ERP ডেভেলপমেন্ট</span>
                                     </div>
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-tertiary text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>ক্লাউড সার্ভার, ডোমেন হোস্টিং ও ডেটাবেজ ম্যানেজমেন্ট</span>
                                     </div>
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-tertiary text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>পেমেন্ট গেটওয়ে, এসএমএস ও কাস্টম মোবাইল অ্যাপ এপিআই</span>
                                     </div>
-                                    <div class="flex items-start gap-2.5 text-xs text-on-surface font-medium">
-                                        <span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">check_circle</span>
+                                    <div class="flex items-start gap-2 text-xs text-on-surface font-medium">
+                                        <span class="material-symbols-outlined text-tertiary text-[17px] shrink-0 mt-0.5">check_circle</span>
                                         <span>২৪/৭ ডেডিকেটেড এক্সপার্ট টেকনিক্যাল সাপোর্ট ও মেইনটেনেন্স</span>
                                     </div>
                                 </div>
 
                                 <!-- Feature Pills -->
-                                <div class="flex flex-wrap gap-1.5 mt-5">
+                                <div class="flex flex-wrap gap-1.5 mt-4">
                                     <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[10px] sm:text-[11px] font-semibold">Custom Software</span>
                                     <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[10px] sm:text-[11px] font-semibold">Cloud Infrastructure</span>
                                     <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[10px] sm:text-[11px] font-semibold">API Integrations</span>
@@ -1324,10 +1426,10 @@
                             </div>
 
                             <!-- Card Footer & Action Buttons -->
-                            <div class="p-6 sm:p-7 pt-4 bg-surface-container-lowest/50 border-t border-border-subtle/80 space-y-2.5">
-                                <a href="https://smcloudit.top/" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-tertiary-container text-on-tertiary text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-tertiary shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]">
+                            <div class="p-5 sm:p-6 pt-3.5 bg-surface-container-lowest/50 border-t border-border-subtle/80 space-y-2">
+                                <a href="https://smcloudit.top/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-tertiary-container text-on-tertiary text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-tertiary shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]">
                                     <span>অফিশিয়াল ওয়েবসাইট ভিজিট করুন</span>
-                                    <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+                                    <span class="material-symbols-outlined text-[17px]">open_in_new</span>
                                 </a>
                                 <div class="flex items-center justify-between text-[11px] text-on-surface-variant px-1 font-mono">
                                     <span class="truncate">https://smcloudit.top/</span>
