@@ -1025,15 +1025,17 @@
                         
                         <!-- 1. 80mm Thermal Receipt Printer -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="printers">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-cta-vibrant-orange text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-cta-vibrant-orange text-white shadow-xs">
                                     বেস্ট সেলার
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইন স্টক
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_thermal_printer.jpg') }}" alt="80mm Thermal POS Receipt Printer" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_thermal_printer.jpg') }}" alt="80mm Thermal POS Receipt Printer" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
@@ -1070,7 +1072,7 @@
                                             <span class="text-xs text-text-secondary-slate line-through ml-1.5">৳ ৮,৫০০</span>
                                         </div>
                                         <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-50 text-orange-600 border border-orange-200">
-                                            সেভ ৳ ১,৫৫০
+                                             সেভ ৳ ১,৫৫০
                                         </span>
                                     </div>
 
@@ -1090,15 +1092,17 @@
 
                         <!-- 2. Handheld Barcode Scanner -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="printers">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-blue-600 text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-blue-600 text-white shadow-xs">
                                     হট ডিল -২৫%
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইন স্টক
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_handheld_scanner.jpg') }}" alt="Handheld 1D/2D Barcode Scanner" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_handheld_scanner.jpg') }}" alt="Handheld 1D/2D Barcode Scanner" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
@@ -1135,7 +1139,7 @@
                                             <span class="text-xs text-text-secondary-slate line-through ml-1.5">৳ ৩,৮০০</span>
                                         </div>
                                         <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-50 text-orange-600 border border-orange-200">
-                                            সেভ ৳ ৯৫০
+                                             সেভ ৳ ৯৫০
                                         </span>
                                     </div>
 
@@ -1155,15 +1159,17 @@
 
                         <!-- 3. Tabletop Omni Scanner -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="printers">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-purple-600 text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-purple-600 text-white shadow-xs">
                                     সুপারশপ স্পেশাল
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইন স্টক
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_omni_scanner.jpg') }}" alt="Tabletop Omni-Directional 2D Scanner" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_omni_scanner.jpg') }}" alt="Tabletop Omni-Directional 2D Scanner" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
@@ -1200,7 +1206,7 @@
                                             <span class="text-xs text-text-secondary-slate line-through ml-1.5">৳ ৮,৯০০</span>
                                         </div>
                                         <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-50 text-orange-600 border border-orange-200">
-                                            সেভ ৳ ১,৭০০
+                                             সেভ ৳ ১,৭০০
                                         </span>
                                     </div>
 
@@ -1220,15 +1226,17 @@
 
                         <!-- 4. Barcode Label Sticker Printer -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="printers">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-emerald-600 text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-600 text-white shadow-xs">
                                     টপ রেটেড
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইন স্টক
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_label_printer.jpg') }}" alt="Direct Thermal Barcode Label Printer" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_label_printer.jpg') }}" alt="Direct Thermal Barcode Label Printer" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
@@ -1265,7 +1273,7 @@
                                             <span class="text-xs text-text-secondary-slate line-through ml-1.5">৳ ১২,৫০০</span>
                                         </div>
                                         <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-50 text-orange-600 border border-orange-200">
-                                            সেভ ৳ ২,৫৫০
+                                             সেভ ৳ ২,৫৫০
                                         </span>
                                     </div>
 
@@ -1285,15 +1293,17 @@
 
                         <!-- 5. Metal Cash Drawer -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="terminals">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-slate-800 text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-slate-800 text-white shadow-xs">
                                     হেভি মেটাল
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইন স্টক
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_cash_drawer.jpg') }}" alt="Heavy Duty Metal Cash Drawer" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_cash_drawer.jpg') }}" alt="Heavy Duty Metal Cash Drawer" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
@@ -1350,15 +1360,17 @@
 
                         <!-- 6. Digital Weighing Scale -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="scales">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-amber-600 text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-amber-600 text-white shadow-xs">
                                     গ্রোসারি স্পেশাল
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইন স্টক
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_weight_scale.jpg') }}" alt="Digital Weighing Scale for POS" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_weight_scale.jpg') }}" alt="Digital Weighing Scale for POS" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
@@ -1395,7 +1407,7 @@
                                             <span class="text-xs text-text-secondary-slate line-through ml-1.5">৳ ৭,৫০০</span>
                                         </div>
                                         <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-50 text-orange-600 border border-orange-200">
-                                            সেভ ৳ ১,৭০০
+                                             সেভ ৳ ১,৭০০
                                         </span>
                                     </div>
 
@@ -1415,15 +1427,17 @@
 
                         <!-- 7. Thermal Paper Rolls (Bundle) -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="supplies">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-teal-600 text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-teal-600 text-white shadow-xs">
                                     বান্ডেল অফার
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইন স্টক
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_thermal_paper.jpg') }}" alt="Thermal Receipt Paper Roll" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_thermal_paper.jpg') }}" alt="Thermal Receipt Paper Roll" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
@@ -1480,15 +1494,17 @@
 
                         <!-- 8. Barcode Label Sticker Roll -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="supplies">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-indigo-600 text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-indigo-600 text-white shadow-xs">
                                     ইজি পিল
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইন স্টক
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_barcode_stickers.jpg') }}" alt="Barcode Label Sticker Roll" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_barcode_stickers.jpg') }}" alt="Barcode Label Sticker Roll" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
@@ -1545,15 +1561,17 @@
 
                         <!-- 9. All-in-One Touch POS Terminal -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="terminals">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-gradient-to-r from-orange-600 to-amber-600 text-white shadow-xs">
                                     ফ্ল্যাগশিপ টার্মিনাল
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইন স্টক
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_touch_terminal.jpg') }}" alt="All-in-One Touch POS Terminal" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_touch_terminal.jpg') }}" alt="All-in-One Touch POS Terminal" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
@@ -1590,7 +1608,7 @@
                                             <span class="text-xs text-text-secondary-slate line-through ml-1.5">৳ ৪২,০০০</span>
                                         </div>
                                         <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-orange-50 text-orange-600 border border-orange-200">
-                                            সেভ ৳ ৬,৫০০
+                                             সেভ ৳ ৬,৫০০
                                         </span>
                                     </div>
 
@@ -1610,15 +1628,17 @@
 
                         <!-- 10. Multi-Shop POS Software License & Setup Service -->
                         <div class="hw-card group bg-surface-container-lowest rounded-2xl border border-border-subtle/80 hover:border-cta-vibrant-orange/60 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden" data-category="software">
-                            <div class="relative p-4 bg-white flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
-                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wide bg-gradient-to-r from-red-600 to-orange-600 text-white shadow-xs">
+                            <div class="relative p-4 bg-slate-50/60 flex items-center justify-center border-b border-border-subtle/40 overflow-hidden h-52">
+                                <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-gradient-to-r from-red-600 to-orange-600 text-white shadow-xs">
                                     কমপ্লিট প্যাকেজ
                                 </span>
-                                <span class="absolute top-3 right-3 z-10 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-xs">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                                     ইনস্ট্যান্ট সেটআপ
                                 </span>
-                                <img src="{{ asset('backend/images/hardware/pos_software_package.jpg') }}" alt="Multi-Shop POS Software License" class="max-h-44 w-auto object-contain transform group-hover:scale-105 transition-transform duration-300" loading="lazy">
+                                <div class="w-36 h-36 rounded-full bg-white border border-slate-200/90 shadow-sm flex items-center justify-center p-3 group-hover:scale-105 group-hover:border-cta-vibrant-orange/50 group-hover:shadow-md transition-all duration-300">
+                                    <img src="{{ asset('backend/images/hardware/pos_software_package.jpg') }}" alt="Multi-Shop POS Software License" class="max-h-28 max-w-full object-contain transform group-hover:scale-110 transition-transform duration-300" loading="lazy">
+                                </div>
                             </div>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider mb-1">
