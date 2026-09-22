@@ -215,8 +215,81 @@
             transform: translateY(0) scale(1);
         }
 
+        /* Hotspot Pins */
+        .hotspot-pin {
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background: rgba(79, 70, 229, 0.9);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7);
+            animation: hotspot-pulse 2s infinite;
+            cursor: pointer;
+            z-index: 24;
+            transition: transform 0.2s ease;
+        }
+        .hotspot-pin:hover {
+            transform: scale(1.15);
+            background: #4338ca;
+        }
+        @keyframes hotspot-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+
+        /* Custom Modern Range Sliders */
+        input[type=range].modern-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 9999px;
+            outline: none;
+            transition: background 0.2s ease;
+        }
+        input[type=range].modern-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #3525cd;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(53, 37, 205, 0.35);
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        input[type=range].modern-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #ff6a00;
+        }
+        input[type=range].modern-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #3525cd;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(53, 37, 205, 0.35);
+            cursor: pointer;
+        }
+
+        /* Mobile Viewport Simulation for Project Cards */
+        .project-frame-screen.is-mobile-view {
+            max-width: 260px;
+            margin: 0 auto;
+            border-radius: 16px;
+            border: 4px solid #1e293b;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+
         @media (prefers-reduced-motion: reduce) { 
-            .sst-dot, .sst-dot-blocked, .sst-dot-v, .sst-core, .sst-feature, .project-scroll-img, .project-reveal, .project-scanner-beam { animation: none; transition: none; } 
+            .sst-dot, .sst-dot-blocked, .sst-dot-v, .sst-core, .sst-feature, .project-scroll-img, .project-reveal, .project-scanner-beam, .hotspot-pin { animation: none; transition: none; } 
         }
     </style>
 
@@ -1191,7 +1264,7 @@
                 <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     
                     <!-- Section Header -->
-                    <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
+                    <div class="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
                         <div class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-primary-fixed/80 border border-primary/20 text-primary text-xs sm:text-sm font-bold uppercase mb-3 sm:mb-4 shadow-xs">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             <span>OUR LIVE ECOSYSTEM &amp; SPECIALIZED SOLUTIONS</span>
@@ -1202,13 +1275,29 @@
                         <p class="text-xs sm:text-sm md:text-base text-on-surface-variant mt-3 sm:mt-4 leading-relaxed max-w-2xl mx-auto">
                             বিভিন্ন সেক্টর ও বিজনেসের জন্য আমাদের ডেভেলপ করা আধুনিক রেডিমেড সফটওয়্যার ও প্ল্যাটফর্মগুলো সরাসরি লাইভ টেস্ট করে দেখুন।
                         </p>
+
+                        <!-- Category Filter Tabs -->
+                        <div class="flex flex-wrap items-center justify-center gap-2 mt-6 sm:mt-8">
+                            <button type="button" onclick="filterProjects('all')" data-project-filter="all" class="project-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-primary text-white shadow-md transition-all">
+                                🌟 All Projects (3)
+                            </button>
+                            <button type="button" onclick="filterProjects('ecommerce')" data-project-filter="ecommerce" class="project-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface-card text-on-surface-variant hover:text-primary border border-border-subtle hover:bg-surface-container-low transition-all">
+                                🛍️ eCommerce &amp; Online Store
+                            </button>
+                            <button type="button" onclick="filterProjects('restaurant')" data-project-filter="restaurant" class="project-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface-card text-on-surface-variant hover:text-secondary-container border border-border-subtle hover:bg-surface-container-low transition-all">
+                                🍽️ Restaurant POS &amp; KDS
+                            </button>
+                            <button type="button" onclick="filterProjects('corporate')" data-project-filter="corporate" class="project-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface-card text-on-surface-variant hover:text-tertiary border border-border-subtle hover:bg-surface-container-low transition-all">
+                                🏢 Corporate IT &amp; Cloud Portal
+                            </button>
+                        </div>
                     </div>
 
                     <!-- 3-Column Responsive Project Showcase Grid -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+                    <div id="projects-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
                         
                         <!-- ================= PROJECT 1: E-COMMERCE PLATFORM ================= -->
-                        <div class="project-card-3d project-reveal relative rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-border-subtle hover:border-primary/60 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-default" style="transition-delay: 0ms;">
+                        <div data-category="ecommerce" class="project-card-item project-card-3d project-reveal relative rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-border-subtle hover:border-primary/60 shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-default" style="transition-delay: 0ms;">
                             <!-- Dynamic 3D Glare Light Effect -->
                             <div class="project-card-glare"></div>
                             
@@ -1216,6 +1305,18 @@
                                 <!-- Card Content Top -->
                                 <div class="p-5 sm:p-6 pb-4">
                                     
+                                    <!-- Device View Switcher Header -->
+                                    <div class="flex items-center justify-between gap-2 mb-2 px-1">
+                                        <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                                            <span class="material-symbols-outlined text-[15px] text-primary">devices</span>
+                                            <span>Live Mockup Frame</span>
+                                        </div>
+                                        <div class="inline-flex p-0.5 rounded-lg bg-slate-100 border border-slate-200 text-[10px] font-bold">
+                                            <button type="button" onclick="toggleProjectDevice('proj-frame-1', 'desktop', this)" class="px-2 py-0.5 rounded-md bg-white text-primary shadow-2xs">🖥️ Desktop</button>
+                                            <button type="button" onclick="toggleProjectDevice('proj-frame-1', 'mobile', this)" class="px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800">📱 Mobile</button>
+                                        </div>
+                                    </div>
+
                                     <!-- Live Browser Preview Mockup Frame with Auto-Scroll -->
                                     <div class="relative rounded-xl sm:rounded-2xl overflow-hidden bg-slate-900 border border-slate-200/90 shadow-sm mb-5 group/preview">
                                         <!-- Browser Top Bar -->
@@ -1235,10 +1336,26 @@
                                             </div>
                                         </div>
                                         
-                                        <!-- Auto-scrolling Screenshot Screen -->
-                                        <div class="project-frame-screen">
+                                        <!-- Auto-scrolling Screenshot Screen with Hotspots -->
+                                        <div id="proj-frame-1" class="project-frame-screen transition-all duration-300">
                                             <img src="{{ asset('backend/images/projects/ecommerce_preview.png') }}" alt="SM Cloud eCommerce Live Project Screenshot" class="project-scroll-img" loading="lazy"/>
                                             
+                                            <!-- Hotspot Pin 1: Instant Checkout -->
+                                            <div class="hotspot-pin top-1/4 left-1/3 group/pin" title="1-Click Fast Checkout">
+                                                <span class="material-symbols-outlined text-[12px]">shopping_cart</span>
+                                                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover/pin:block px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-semibold whitespace-nowrap shadow-xl z-30">
+                                                    ⚡ ১-ক্লিক ইনস্ট্যান্ট চেকআউট
+                                                </div>
+                                            </div>
+
+                                            <!-- Hotspot Pin 2: bKash Gateway -->
+                                            <div class="hotspot-pin top-2/3 right-1/4 group/pin" title="Multi Payment Gateways">
+                                                <span class="material-symbols-outlined text-[12px]">credit_card</span>
+                                                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover/pin:block px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-semibold whitespace-nowrap shadow-xl z-30">
+                                                    💳 বিকাশ/নগদ/কার্ড অটো পেমেন্ট
+                                                </div>
+                                            </div>
+
                                             <!-- Interactive Badge: Hover to Auto-Scroll -->
                                             <div class="project-scan-badge flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[9px] font-semibold backdrop-blur-xs shadow-xs">
                                                 <span class="material-symbols-outlined text-[11px] animate-bounce">south</span>
@@ -1246,13 +1363,24 @@
                                             </div>
                                             
                                             <!-- Hover Action Overlay -->
-                                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[1px] pointer-events-none group-hover/preview:pointer-events-auto">
-                                                <a href="https://e-commerce.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xl flex items-center gap-1.5 hover:bg-primary hover:text-white transition-all transform hover:scale-105">
-                                                    <span>লাইভ ওয়েবসাইট ভিজিট করুন</span>
-                                                    <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2 backdrop-blur-[1px] pointer-events-none group-hover/preview:pointer-events-auto">
+                                                <button type="button" onclick="openLivePreviewModal('SM Cloud eCommerce Store', 'https://e-commerce.smcloudit.top/', 'eCommerce')" class="px-3 py-2 rounded-xl bg-primary text-white font-bold text-xs shadow-xl flex items-center gap-1 hover:bg-primary-dark transition-all transform hover:scale-105">
+                                                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                                                    <span>Quick Preview</span>
+                                                </button>
+                                                <a href="https://e-commerce.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xl flex items-center gap-1 hover:bg-slate-100 transition-all transform hover:scale-105">
+                                                    <span>Live Tab</span>
+                                                    <span class="material-symbols-outlined text-[14px]">open_in_new</span>
                                                 </a>
                                             </div>
                                         </div>
+                                    </div>
+
+                                    <!-- Speed & Performance Badges -->
+                                    <div class="flex items-center justify-between gap-1.5 mb-3 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200/70 text-[10px] text-slate-600 font-semibold">
+                                        <span class="flex items-center gap-0.5 text-emerald-700 font-bold"><span class="material-symbols-outlined text-[13px]">speed</span> 0.4s Fast Load</span>
+                                        <span class="flex items-center gap-0.5 text-indigo-700 font-bold"><span class="material-symbols-outlined text-[13px]">lock</span> SSL 256-bit</span>
+                                        <span class="flex items-center gap-0.5 text-blue-700 font-bold"><span class="material-symbols-outlined text-[13px]">cloud_done</span> 99.9% Uptime</span>
                                     </div>
 
                                     <!-- Card Header Info -->
@@ -1315,11 +1443,17 @@
 
                                 <!-- Card Footer & Action Buttons -->
                                 <div class="p-5 sm:p-6 pt-3.5 bg-surface-container-lowest/50 border-t border-border-subtle/80 space-y-2">
-                                    <a href="https://e-commerce.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-primary-container text-on-primary text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-primary shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]">
-                                        <span>লাইভ প্রজেক্ট ভিজিট করুন</span>
-                                        <span class="material-symbols-outlined text-[17px]">open_in_new</span>
-                                    </a>
-                                    <div class="flex items-center justify-between text-[11px] text-on-surface-variant px-1 font-mono">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" onclick="openLivePreviewModal('SM Cloud eCommerce Store', 'https://e-commerce.smcloudit.top/', 'eCommerce')" class="py-2.5 px-3 rounded-xl bg-surface-container-high text-primary text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-primary-fixed transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">visibility</span>
+                                            <span>Quick View</span>
+                                        </button>
+                                        <a href="https://e-commerce.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-primary-container text-on-primary text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-primary shadow-sm hover:shadow-md transition-all">
+                                            <span>লাইভ সাইট</span>
+                                            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                        </a>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[11px] text-on-surface-variant px-1 font-mono pt-1">
                                         <span class="truncate">https://e-commerce.smcloudit.top/</span>
                                         <a href="https://wa.me/{{ $cleanPhone }}?text=আসসালামু%20আলাইকুম,%20আমি%20eCommerce%20প্রজেক্টটি%20সম্পর্কে%20জানতে%20চাই" target="_blank" class="text-tertiary font-bold hover:underline shrink-0 ml-2">WhatsApp</a>
                                     </div>
@@ -1328,7 +1462,7 @@
                         </div>
 
                         <!-- ================= PROJECT 2: RESTAURANT POS ================= -->
-                        <div class="project-card-3d project-reveal relative rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-orange-200 hover:border-secondary-container shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-default" style="transition-delay: 150ms;">
+                        <div data-category="restaurant" class="project-card-item project-card-3d project-reveal relative rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-orange-200 hover:border-secondary-container shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-default" style="transition-delay: 150ms;">
                             <!-- Dynamic 3D Glare Light Effect -->
                             <div class="project-card-glare"></div>
                             
@@ -1336,6 +1470,18 @@
                                 <!-- Card Content Top -->
                                 <div class="p-5 sm:p-6 pb-4">
                                     
+                                    <!-- Device View Switcher Header -->
+                                    <div class="flex items-center justify-between gap-2 mb-2 px-1">
+                                        <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                                            <span class="material-symbols-outlined text-[15px] text-orange-600">devices</span>
+                                            <span>Live Mockup Frame</span>
+                                        </div>
+                                        <div class="inline-flex p-0.5 rounded-lg bg-orange-50 border border-orange-200 text-[10px] font-bold">
+                                            <button type="button" onclick="toggleProjectDevice('proj-frame-2', 'desktop', this)" class="px-2 py-0.5 rounded-md bg-white text-secondary-container shadow-2xs">🖥️ Desktop</button>
+                                            <button type="button" onclick="toggleProjectDevice('proj-frame-2', 'mobile', this)" class="px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800">📱 Mobile</button>
+                                        </div>
+                                    </div>
+
                                     <!-- Live Browser Preview Mockup Frame with Auto-Scroll -->
                                     <div class="relative rounded-xl sm:rounded-2xl overflow-hidden bg-slate-900 border border-orange-200/90 shadow-sm mb-5 group/preview">
                                         <!-- Browser Top Bar -->
@@ -1355,10 +1501,26 @@
                                             </div>
                                         </div>
                                         
-                                        <!-- Auto-scrolling Screenshot Screen -->
-                                        <div class="project-frame-screen">
+                                        <!-- Auto-scrolling Screenshot Screen with Hotspots -->
+                                        <div id="proj-frame-2" class="project-frame-screen transition-all duration-300">
                                             <img src="{{ asset('backend/images/projects/restaurantpos_preview.png') }}" alt="SM Cloud Restaurant POS Live Project Screenshot" class="project-scroll-img" loading="lazy"/>
                                             
+                                            <!-- Hotspot Pin 1: Kitchen Display KDS -->
+                                            <div class="hotspot-pin top-1/4 left-1/4 !bg-orange-600 group/pin" title="Kitchen KDS Display">
+                                                <span class="material-symbols-outlined text-[12px]">soup_kitchen</span>
+                                                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover/pin:block px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-semibold whitespace-nowrap shadow-xl z-30">
+                                                    👨‍🍳 রিয়েল-টাইম কিচেন KDS ডিসপ্লে
+                                                </div>
+                                            </div>
+
+                                            <!-- Hotspot Pin 2: Table Layout -->
+                                            <div class="hotspot-pin top-1/2 right-1/3 !bg-orange-600 group/pin" title="Table Management">
+                                                <span class="material-symbols-outlined text-[12px]">table_bar</span>
+                                                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover/pin:block px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-semibold whitespace-nowrap shadow-xl z-30">
+                                                    🪑 ডাইন-ইন টেবিল সিলেকশন ও বিলিং
+                                                </div>
+                                            </div>
+
                                             <!-- Interactive Badge: Hover to Auto-Scroll -->
                                             <div class="project-scan-badge flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[9px] font-semibold backdrop-blur-xs shadow-xs">
                                                 <span class="material-symbols-outlined text-[11px] animate-bounce">south</span>
@@ -1366,13 +1528,24 @@
                                             </div>
                                             
                                             <!-- Hover Action Overlay -->
-                                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[1px] pointer-events-none group-hover/preview:pointer-events-auto">
-                                                <a href="https://resturentpos.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xl flex items-center gap-1.5 hover:bg-secondary-container hover:text-white transition-all transform hover:scale-105">
-                                                    <span>লাইভ ওয়েবসাইট ভিজিট করুন</span>
-                                                    <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2 backdrop-blur-[1px] pointer-events-none group-hover/preview:pointer-events-auto">
+                                                <button type="button" onclick="openLivePreviewModal('SM Cloud Restaurant POS & Kitchen KDS', 'https://resturentpos.smcloudit.top/', 'Restaurant POS')" class="px-3 py-2 rounded-xl bg-secondary-container text-white font-bold text-xs shadow-xl flex items-center gap-1 hover:opacity-90 transition-all transform hover:scale-105">
+                                                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                                                    <span>Quick Preview</span>
+                                                </button>
+                                                <a href="https://resturentpos.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xl flex items-center gap-1 hover:bg-slate-100 transition-all transform hover:scale-105">
+                                                    <span>Live Tab</span>
+                                                    <span class="material-symbols-outlined text-[14px]">open_in_new</span>
                                                 </a>
                                             </div>
                                         </div>
+                                    </div>
+
+                                    <!-- Speed & Performance Badges -->
+                                    <div class="flex items-center justify-between gap-1.5 mb-3 px-2 py-1 rounded-lg bg-orange-50/60 border border-orange-200/70 text-[10px] text-slate-600 font-semibold">
+                                        <span class="flex items-center gap-0.5 text-emerald-700 font-bold"><span class="material-symbols-outlined text-[13px]">speed</span> 0.3s Fast KDS</span>
+                                        <span class="flex items-center gap-0.5 text-indigo-700 font-bold"><span class="material-symbols-outlined text-[13px]">receipt</span> Auto Slip</span>
+                                        <span class="flex items-center gap-0.5 text-blue-700 font-bold"><span class="material-symbols-outlined text-[13px]">cloud_sync</span> Cloud Sync</span>
                                     </div>
 
                                     <!-- Card Header Info -->
@@ -1435,11 +1608,17 @@
 
                                 <!-- Card Footer & Action Buttons -->
                                 <div class="p-5 sm:p-6 pt-3.5 bg-surface-container-lowest/50 border-t border-border-subtle/80 space-y-2">
-                                    <a href="https://resturentpos.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-gradient-to-r from-secondary-container to-amber-600 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:opacity-95 shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]">
-                                        <span>লাইভ প্রজেক্ট ভিজিট করুন</span>
-                                        <span class="material-symbols-outlined text-[17px]">open_in_new</span>
-                                    </a>
-                                    <div class="flex items-center justify-between text-[11px] text-on-surface-variant px-1 font-mono">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" onclick="openLivePreviewModal('SM Cloud Restaurant POS & Kitchen KDS', 'https://resturentpos.smcloudit.top/', 'Restaurant POS')" class="py-2.5 px-3 rounded-xl bg-orange-100 text-orange-800 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-orange-200 transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">visibility</span>
+                                            <span>Quick View</span>
+                                        </button>
+                                        <a href="https://resturentpos.smcloudit.top/" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-secondary-container to-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:opacity-95 shadow-sm hover:shadow-md transition-all">
+                                            <span>লাইভ সাইট</span>
+                                            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                        </a>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[11px] text-on-surface-variant px-1 font-mono pt-1">
                                         <span class="truncate">https://resturentpos.smcloudit.top/</span>
                                         <a href="https://wa.me/{{ $cleanPhone }}?text=আসসালামু%20আলাইকুম,%20আমি%20Restaurant%20POS%20প্রজেক্টটি%20সম্পর্কে%20জানতে%20চাই" target="_blank" class="text-tertiary font-bold hover:underline shrink-0 ml-2">WhatsApp</a>
                                     </div>
@@ -1448,7 +1627,7 @@
                         </div>
 
                         <!-- ================= PROJECT 3: SM CLOUD IT CORPORATE HUB ================= -->
-                        <div class="project-card-3d project-reveal relative rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-emerald-200 hover:border-tertiary-container shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-default" style="transition-delay: 300ms;">
+                        <div data-category="corporate" class="project-card-item project-card-3d project-reveal relative rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-emerald-200 hover:border-tertiary-container shadow-md hover:shadow-2xl transition-all duration-300 flex flex-col justify-between overflow-hidden group cursor-default" style="transition-delay: 300ms;">
                             <!-- Dynamic 3D Glare Light Effect -->
                             <div class="project-card-glare"></div>
                             
@@ -1456,6 +1635,18 @@
                                 <!-- Card Content Top -->
                                 <div class="p-5 sm:p-6 pb-4">
                                     
+                                    <!-- Device View Switcher Header -->
+                                    <div class="flex items-center justify-between gap-2 mb-2 px-1">
+                                        <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+                                            <span class="material-symbols-outlined text-[15px] text-tertiary">devices</span>
+                                            <span>Live Mockup Frame</span>
+                                        </div>
+                                        <div class="inline-flex p-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[10px] font-bold">
+                                            <button type="button" onclick="toggleProjectDevice('proj-frame-3', 'desktop', this)" class="px-2 py-0.5 rounded-md bg-white text-tertiary shadow-2xs">🖥️ Desktop</button>
+                                            <button type="button" onclick="toggleProjectDevice('proj-frame-3', 'mobile', this)" class="px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800">📱 Mobile</button>
+                                        </div>
+                                    </div>
+
                                     <!-- Live Browser Preview Mockup Frame with Auto-Scroll -->
                                     <div class="relative rounded-xl sm:rounded-2xl overflow-hidden bg-slate-900 border border-emerald-200/90 shadow-sm mb-5 group/preview">
                                         <!-- Browser Top Bar -->
@@ -1475,10 +1666,26 @@
                                             </div>
                                         </div>
                                         
-                                        <!-- Auto-scrolling Screenshot Screen -->
-                                        <div class="project-frame-screen">
+                                        <!-- Auto-scrolling Screenshot Screen with Hotspots -->
+                                        <div id="proj-frame-3" class="project-frame-screen transition-all duration-300">
                                             <img src="{{ asset('backend/images/projects/smcloudit_preview.png') }}" alt="SM Cloud IT Corporate Portal Live Project Screenshot" class="project-scroll-img" loading="lazy"/>
                                             
+                                            <!-- Hotspot Pin 1: Cloud Server Infra -->
+                                            <div class="hotspot-pin top-1/4 left-1/3 !bg-emerald-600 group/pin" title="Enterprise Cloud Server">
+                                                <span class="material-symbols-outlined text-[12px]">dns</span>
+                                                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover/pin:block px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-semibold whitespace-nowrap shadow-xl z-30">
+                                                    ☁️ হাই-পারফরম্যান্স ক্লাউড সার্ভার
+                                                </div>
+                                            </div>
+
+                                            <!-- Hotspot Pin 2: Custom API Gateway -->
+                                            <div class="hotspot-pin top-2/3 right-1/4 !bg-emerald-600 group/pin" title="Custom Software & ERP">
+                                                <span class="material-symbols-outlined text-[12px]">integration_instructions</span>
+                                                <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover/pin:block px-2.5 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-semibold whitespace-nowrap shadow-xl z-30">
+                                                    ⚙️ কাস্টম ERP ও API সলিউশন
+                                                </div>
+                                            </div>
+
                                             <!-- Interactive Badge: Hover to Auto-Scroll -->
                                             <div class="project-scan-badge flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900/80 text-white text-[9px] font-semibold backdrop-blur-xs shadow-xs">
                                                 <span class="material-symbols-outlined text-[11px] animate-bounce">south</span>
@@ -1486,13 +1693,24 @@
                                             </div>
                                             
                                             <!-- Hover Action Overlay -->
-                                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[1px] pointer-events-none group-hover/preview:pointer-events-auto">
-                                                <a href="https://smcloudit.top/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xl flex items-center gap-1.5 hover:bg-tertiary-container hover:text-white transition-all transform hover:scale-105">
-                                                    <span>লাইভ ওয়েবসাইট ভিজিট করুন</span>
-                                                    <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                            <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2 backdrop-blur-[1px] pointer-events-none group-hover/preview:pointer-events-auto">
+                                                <button type="button" onclick="openLivePreviewModal('SM Cloud IT Official Corporate Portal', 'https://smcloudit.top/', 'Corporate IT')" class="px-3 py-2 rounded-xl bg-tertiary-container text-white font-bold text-xs shadow-xl flex items-center gap-1 hover:bg-tertiary transition-all transform hover:scale-105">
+                                                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                                                    <span>Quick Preview</span>
+                                                </button>
+                                                <a href="https://smcloudit.top/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs shadow-xl flex items-center gap-1 hover:bg-slate-100 transition-all transform hover:scale-105">
+                                                    <span>Live Tab</span>
+                                                    <span class="material-symbols-outlined text-[14px]">open_in_new</span>
                                                 </a>
                                             </div>
                                         </div>
+                                    </div>
+
+                                    <!-- Speed & Performance Badges -->
+                                    <div class="flex items-center justify-between gap-1.5 mb-3 px-2 py-1 rounded-lg bg-emerald-50/60 border border-emerald-200/70 text-[10px] text-slate-600 font-semibold">
+                                        <span class="flex items-center gap-0.5 text-emerald-700 font-bold"><span class="material-symbols-outlined text-[13px]">speed</span> 0.3s Fast Uptime</span>
+                                        <span class="flex items-center gap-0.5 text-indigo-700 font-bold"><span class="material-symbols-outlined text-[13px]">shield_person</span> ISO Standard</span>
+                                        <span class="flex items-center gap-0.5 text-blue-700 font-bold"><span class="material-symbols-outlined text-[13px]">support_agent</span> 24/7 SLA</span>
                                     </div>
 
                                     <!-- Card Header Info -->
@@ -1555,11 +1773,17 @@
 
                                 <!-- Card Footer & Action Buttons -->
                                 <div class="p-5 sm:p-6 pt-3.5 bg-surface-container-lowest/50 border-t border-border-subtle/80 space-y-2">
-                                    <a href="https://smcloudit.top/" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 sm:py-3 px-4 rounded-xl bg-tertiary-container text-on-tertiary text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:bg-tertiary shadow-md hover:shadow-lg transition-all group-hover:scale-[1.02]">
-                                        <span>অফিশিয়াল ওয়েবসাইট ভিজিট করুন</span>
-                                        <span class="material-symbols-outlined text-[17px]">open_in_new</span>
-                                    </a>
-                                    <div class="flex items-center justify-between text-[11px] text-on-surface-variant px-1 font-mono">
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" onclick="openLivePreviewModal('SM Cloud IT Official Corporate Portal', 'https://smcloudit.top/', 'Corporate IT')" class="py-2.5 px-3 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-emerald-200 transition-all">
+                                            <span class="material-symbols-outlined text-[16px]">visibility</span>
+                                            <span>Quick View</span>
+                                        </button>
+                                        <a href="https://smcloudit.top/" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 rounded-xl bg-tertiary-container text-on-tertiary text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-tertiary shadow-sm hover:shadow-md transition-all">
+                                            <span>লাইভ সাইট</span>
+                                            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                                        </a>
+                                    </div>
+                                    <div class="flex items-center justify-between text-[11px] text-on-surface-variant px-1 font-mono pt-1">
                                         <span class="truncate">https://smcloudit.top/</span>
                                         <a href="https://wa.me/{{ $cleanPhone }}?text=আসসালামু%20আলাইকুম,%20আমি%20SM%20Cloud%20IT%20সার্ভিস%20সম্পর্কে%20জানতে%20চাই" target="_blank" class="text-tertiary font-bold hover:underline shrink-0 ml-2">WhatsApp</a>
                                     </div>
@@ -1594,6 +1818,482 @@
                         </div>
                     </div>
 
+                </div>
+            </section>
+
+            <!-- ================= SECTION: BEFORE VS AFTER TRANSFORMATION ================= -->
+            <section class="w-full py-14 sm:py-20 bg-surface-container-low border-t border-border-subtle/80 relative overflow-hidden" id="before-after">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                    
+                    <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+                        <div class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs sm:text-sm font-bold uppercase mb-3 shadow-xs">
+                            <span class="material-symbols-outlined text-[16px]">compare_arrows</span>
+                            <span>BUSINESS TRANSFORMATION</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl text-on-surface font-extrabold tracking-tight font-headline leading-tight">
+                            ম্যানুয়াল ব্যবসার ঝামেলা বনাম <span class="bg-gradient-to-r from-primary via-indigo-electric to-secondary-container bg-clip-text text-transparent">{{ $comName }} এর আধুনিক রূপান্তর</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm md:text-base text-on-surface-variant mt-3 leading-relaxed max-w-2xl mx-auto">
+                            দেখুন কীভাবে সনাতন খাতা-কলমের হিসাব ও অফলাইন ক্যাশ রেজিস্টার বদলে দিয়ে {{ $comName }} আপনার ব্যবসা পরিচালনাকে সহজ ও শতভাগ ঝামেলামুক্ত করে।
+                        </p>
+                    </div>
+
+                    <!-- 2-Column Side-by-Side Comparison Card -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+                        
+                        <!-- Left: Old Manual Way (Red / Warning Tone) -->
+                        <div class="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-white border-2 border-red-200/80 shadow-md flex flex-col justify-between relative overflow-hidden group">
+                            <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-red-100/50 rounded-full blur-2xl pointer-events-none"></div>
+                            <div>
+                                <div class="flex items-center justify-between pb-4 border-b border-red-100 mb-6">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-[26px]">cancel</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-[11px] font-bold text-red-600 uppercase tracking-wider">পুরনো সনাতন পদ্ধতি</span>
+                                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">ম্যানুয়াল খাতা ও স্লো সফটওয়্যার</h3>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 text-xs font-bold">ঝামেলাপূর্ণ</span>
+                                </div>
+
+                                <ul class="space-y-3.5 text-xs sm:text-sm text-slate-700">
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-red-500 text-[20px] shrink-0 mt-0.5">close</span>
+                                        <span><strong>ক্যাশ ও হিসাবের গরমিল:</strong> দিনশেষে খাতার হিসাব মেলাতে ঘণ্টার পর ঘণ্টা সময় নষ্ট ও ক্যাশ ঘাটতি।</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-red-500 text-[20px] shrink-0 mt-0.5">close</span>
+                                        <span><strong>স্টক চুরি ও লস:</strong> কোন পণ্য কত পিস বিক্রি হলো আর গোডাউনে কত আছে তার সঠিক তথ্য না থাকা।</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-red-500 text-[20px] shrink-0 mt-0.5">close</span>
+                                        <span><strong>ধীরগতির কাউন্টার বিলিং:</strong> কাস্টমারের দীর্ঘ লাইন এবং পেমেন্ট রিসিভ করতে অপ্রয়োজনীয় বিলম্ব।</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-red-500 text-[20px] shrink-0 mt-0.5">close</span>
+                                        <span><strong>ম্যানুয়াল কুরিয়ার এন্ট্রি:</strong> কাস্টমারের নাম-ঠিকানা আবার কুরিয়ার ওয়েবসাইটে টাইপ করার বাড়তি যন্ত্রণা।</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-red-500 text-[20px] shrink-0 mt-0.5">close</span>
+                                        <span><strong>দোকানের বাইরে হিসাব দেখার উপায় নেই:</strong> মালিক দোকানে না থাকলে সেলসের সঠিক রিপোর্ট জানার সুযোগ নেই।</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-red-100 flex items-center justify-between text-xs text-red-600 font-semibold">
+                                <span>⚠️ মানসিক চাপ ও মাসিক স্টক ক্ষতির ঝুঁকি</span>
+                                <span class="material-symbols-outlined text-[18px]">trending_down</span>
+                            </div>
+                        </div>
+
+                        <!-- Right: Modern SM Cloud POS Way (Green / Indigo Tone) -->
+                        <div class="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-white border-2 border-emerald-300 shadow-xl flex flex-col justify-between relative overflow-hidden group">
+                            <div class="absolute -right-10 -top-10 w-40 h-40 bg-emerald-100/60 rounded-full blur-2xl pointer-events-none"></div>
+                            <div>
+                                <div class="flex items-center justify-between pb-4 border-b border-emerald-100 mb-6">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                                            <span class="material-symbols-outlined text-[26px]">verified</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">{{ $comName }} স্মার্ট সমাধান</span>
+                                            <h3 class="text-lg sm:text-xl font-bold text-slate-900">অল-ইন-ওয়ান ক্লাউড অপারেটিং সিস্টেম</h3>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                                        ১০০% অটোমেটেড
+                                    </span>
+                                </div>
+
+                                <ul class="space-y-3.5 text-xs sm:text-sm text-slate-800">
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-emerald-600 text-[20px] shrink-0 mt-0.5">check_circle</span>
+                                        <span><strong>১-সেকেন্ডে ইনভয়েস প্রিন্ট:</strong> বারকোড স্ক্যান করলেই অটো ক্যালকুলেশন ও হাই-স্পিড রিসিপ্ট প্রিন্টিং।</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-emerald-600 text-[20px] shrink-0 mt-0.5">check_circle</span>
+                                        <span><strong>জিরো স্টক লস ও ইনস্ট্যান্ট সিঙ্ক:</strong> প্রতিটি বিক্রির সাথে সাথে স্টক আপডেট ও লো-স্টক অটো অ্যালার্ট।</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-emerald-600 text-[20px] shrink-0 mt-0.5">check_circle</span>
+                                        <span><strong>১-ক্লিকে অটো কুরিয়ার কনসাইনমেন্ট:</strong> স্টিডফাস্ট ও পাঠাও এপিআই-তে এক ক্লিকে পার্সেল বুকিং।</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-emerald-600 text-[20px] shrink-0 mt-0.5">check_circle</span>
+                                        <span><strong>স্মার্টফোন থেকেই লাইভ মনিটরিং:</strong> আপনি যেখানেই থাকুন, রিয়েল-টাইমে ব্রাঞ্চ সেলস ও লাভ দেখুন।</span>
+                                    </li>
+                                    <li class="flex items-start gap-3">
+                                        <span class="material-symbols-outlined text-emerald-600 text-[20px] shrink-0 mt-0.5">check_circle</span>
+                                        <span><strong>বিকাশ ও অনলাইন গেটওয়ে ইন্টিগ্রেশন:</strong> সরাসরি কিউআর কোড বা ডিজিটাল গেটওয়েতে নির্ভুল পেমেন্ট।</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="mt-6 pt-4 border-t border-emerald-100 flex items-center justify-between text-xs text-emerald-700 font-bold">
+                                <span>🚀 ১০ গুণ দ্রুততর ব্যবসা পরিচালনা ও ১০০% মানসিক স্বস্তি</span>
+                                <span class="material-symbols-outlined text-[18px]">trending_up</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SECTION: INTERACTIVE ROI & SAVINGS CALCULATOR ================= -->
+            <section class="w-full py-14 sm:py-20 lg:py-24 bg-surface relative overflow-hidden" id="roi-calculator">
+                <!-- Ambient Glow Elements -->
+                <div class="absolute top-10 left-1/3 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute bottom-10 right-10 w-80 h-80 bg-secondary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    
+                    <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+                        <div class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold uppercase mb-3 shadow-xs">
+                            <span class="material-symbols-outlined text-[16px]">calculate</span>
+                            <span>ROI &amp; COST SAVINGS CALCULATOR</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl text-on-surface font-extrabold tracking-tight font-headline leading-tight">
+                            আপনার ব্যবসার <span class="bg-gradient-to-r from-primary via-indigo-electric to-secondary-container bg-clip-text text-transparent">মাসিক লাভ ও সময় সাশ্রয়</span> হিসেব করুন
+                        </h2>
+                        <p class="text-xs sm:text-sm md:text-base text-on-surface-variant mt-3 leading-relaxed max-w-2xl mx-auto">
+                            নিচের স্লাইডারগুলো পরিবর্তন করে দেখুন {{ $comName }} ক্লাউড পিওএস ব্যবহারে আপনার প্রতিষ্ঠানে প্রতি মাসে কত টাকা ও কর্মঘণ্টা সাশ্রয় হবে।
+                        </p>
+                    </div>
+
+                    <!-- Calculator Grid (2 Columns) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+                        
+                        <!-- Left: Interactive Sliders (7 cols) -->
+                        <div class="lg:col-span-7 p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-surface-card border border-border-subtle shadow-lg space-y-6 flex flex-col justify-between">
+                            
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold text-on-surface mb-6 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary text-[22px]">tune</span>
+                                    <span>আপনার ব্যবসার বর্তমান পরিধি নির্ধারণ করুন</span>
+                                </h3>
+
+                                <div class="space-y-6">
+                                    <!-- Slider 1: Daily Invoices -->
+                                    <div class="space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <label for="roi-orders-slider" class="text-xs sm:text-sm font-bold text-slate-700">
+                                                দৈনিক গড় ইনভয়েস / অর্ডারের সংখ্যা:
+                                            </label>
+                                            <span class="px-3 py-1 rounded-lg bg-primary-fixed text-primary font-bold text-sm font-mono">
+                                                <span id="val-orders">120</span> টি / দিন
+                                            </span>
+                                        </div>
+                                        <input type="range" id="roi-orders-slider" min="20" max="1000" step="10" value="120" class="modern-slider w-full" oninput="calculateROI()"/>
+                                        <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                            <span>২০ টি</span>
+                                            <span>৫০০ টি</span>
+                                            <span>১,০০০+ টি</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Slider 2: Outlets / Branches -->
+                                    <div class="space-y-2 pt-2">
+                                        <div class="flex items-center justify-between">
+                                            <label for="roi-outlets-slider" class="text-xs sm:text-sm font-bold text-slate-700">
+                                                মোট আউটলেট / ব্রাঞ্চ ও কাউন্টার সংখ্যা:
+                                            </label>
+                                            <span class="px-3 py-1 rounded-lg bg-orange-100 text-secondary-container font-bold text-sm font-mono">
+                                                <span id="val-outlets">1</span> টি ব্রাঞ্চ
+                                            </span>
+                                        </div>
+                                        <input type="range" id="roi-outlets-slider" min="1" max="15" step="1" value="1" class="modern-slider w-full" oninput="calculateROI()"/>
+                                        <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                            <span>১ টি (সিঙ্গেল শপ)</span>
+                                            <span>৫ টি</span>
+                                            <span>১৫+ টি চেইন শপ</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Slider 3: Average Order Value -->
+                                    <div class="space-y-2 pt-2">
+                                        <div class="flex items-center justify-between">
+                                            <label for="roi-aov-slider" class="text-xs sm:text-sm font-bold text-slate-700">
+                                                গড় ইনভয়েস মূল্য (Average Order Value):
+                                            </label>
+                                            <span class="px-3 py-1 rounded-lg bg-emerald-100 text-tertiary font-bold text-sm font-mono">
+                                                ৳ <span id="val-aov">850</span> BDT
+                                            </span>
+                                        </div>
+                                        <input type="range" id="roi-aov-slider" min="150" max="4000" step="50" value="850" class="modern-slider w-full" oninput="calculateROI()"/>
+                                        <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                            <span>৳ ১৫০</span>
+                                            <span>৳ ২,০০০</span>
+                                            <span>৳ ৪,০০০+</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center gap-2.5">
+                                <span class="material-symbols-outlined text-primary text-[20px] shrink-0">info</span>
+                                <span>অ্যালগরিদম ক্যালকুলেশন: ইনভেন্টরি লস প্রতিরোধ (৩.৫%), কাউন্টার দ্রুততা সাশ্রয় ও ম্যানুয়াল ভুল কমানোর পরিসংখ্যানের ওপর ভিত্তি করে হিসেবকৃত।</span>
+                            </div>
+                        </div>
+
+                        <!-- Right: Live Output Display Card (5 cols) -->
+                        <div class="lg:col-span-5 p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white shadow-2xl flex flex-col justify-between relative overflow-hidden border border-indigo-900/50">
+                            <!-- Background glow -->
+                            <div class="absolute top-0 right-0 w-60 h-60 bg-primary/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                            <div>
+                                <div class="flex items-center justify-between pb-4 border-b border-indigo-800/60 mb-6">
+                                    <span class="text-xs uppercase font-bold tracking-wider text-indigo-300">আনুমানিক আর্থিক রিটার্ন (ROI)</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">Live Computed</span>
+                                </div>
+
+                                <!-- Big Main Metric: Monthly Savings -->
+                                <div class="text-center py-4 bg-white/5 rounded-2xl border border-white/10 mb-6 backdrop-blur-xs">
+                                    <p class="text-xs text-slate-300 uppercase tracking-wider font-semibold">মাসিক আনুমানিক লাভ ও সাশ্রয়</p>
+                                    <p class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-emerald-400 mt-2 font-mono">
+                                        ৳ <span id="roi-monthly-savings">34,680</span>
+                                    </p>
+                                    <p class="text-[11px] text-slate-400 mt-1 font-medium">ইনভেন্টরি লস প্রতিরোধ + ওভারহেড কমানো</p>
+                                </div>
+
+                                <!-- Sub-metrics Grid -->
+                                <div class="grid grid-cols-2 gap-3 mb-6">
+                                    <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                                        <p class="text-[11px] text-indigo-200">মাসিক বাঁচানো সময়</p>
+                                        <p class="text-xl sm:text-2xl font-bold text-white mt-1">
+                                            <span id="roi-hours-saved">54</span> ঘণ্টা
+                                        </p>
+                                        <p class="text-[9px] text-slate-400 mt-0.5">অটো অডিট ও বিলিং</p>
+                                    </div>
+                                    <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+                                        <p class="text-[11px] text-indigo-200">কাউন্টার গতি বৃদ্ধি</p>
+                                        <p class="text-xl sm:text-2xl font-bold text-amber-400 mt-1">
+                                            <span id="roi-speed-boost">10x</span> গুণ
+                                        </p>
+                                        <p class="text-[9px] text-slate-400 mt-0.5">ফাস্ট বারকোড বিলিং</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CTA in ROI card -->
+                            <div class="space-y-2.5 pt-4 border-t border-indigo-800/60">
+                                <a href="{{ route('saas.signup') }}" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-primary-container via-indigo-600 to-secondary-container text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:opacity-95 shadow-lg transition-all">
+                                    <span>এই লাভ উপভোগ করুন — 14-Day Free Trial</span>
+                                    <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+                                </a>
+                                <a id="roi-whatsapp-btn" href="https://wa.me/{{ $cleanPhone }}?text=আসসালামু%20আলাইকুম,%20আমি%20ROI%20ক্যালকুলেটর%20দেখে%20কাস্টমাইজড%20প্যাকেজ%20সম্পর্কে%20জানতে%20চাই" target="_blank" class="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                                    <span class="material-symbols-outlined text-[16px] text-emerald-400">chat</span>
+                                    <span>ক্যালকুলেশন সহ WhatsApp-এ পরামর্শ নিন</span>
+                                </a>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= SECTION: INTERACTIVE WHATSAPP PROPOSAL & QUOTATION BUILDER ================= -->
+            <section class="w-full py-14 sm:py-20 lg:py-24 bg-surface-canvas border-t border-border-subtle/80 relative overflow-hidden" id="quote-builder">
+                <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+                    
+                    <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+                        <div class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-800 text-xs sm:text-sm font-bold uppercase mb-3 shadow-xs">
+                            <span class="material-symbols-outlined text-[16px]">request_quote</span>
+                            <span>INSTANT QUOTATION BUILDER</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl text-on-surface font-extrabold tracking-tight font-headline leading-tight">
+                            আপনার পছন্দের মডিউল দিয়ে <span class="bg-gradient-to-r from-primary via-indigo-electric to-secondary-container bg-clip-text text-transparent">ইনস্ট্যান্ট প্রপোজাল তৈরি করুন</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm md:text-base text-on-surface-variant mt-3 leading-relaxed max-w-2xl mx-auto">
+                            আপনার প্রয়োজনীয় সফটওয়্যার মডিউল ও হার্ডওয়্যার ডিভাইসগুলো সিলেক্ট করুন, সাথে সাথে স্বয়ংক্রিয় প্রপোজাল জেনারেট করে WhatsApp-এ পাঠান।
+                        </p>
+                    </div>
+
+                    <!-- Quotation Builder Form & Summary (2 Columns) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+                        
+                        <!-- Left: Modular Checkboxes (8 cols) -->
+                        <div class="lg:col-span-8 p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-surface-card border border-border-subtle shadow-md space-y-6">
+                            
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-3 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary">apps</span>
+                                    <span>১. ক্লাউড সফটওয়্যার ফিচার ও অ্যাড-অন মডিউল</span>
+                                </h3>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <!-- Module: Core POS (Always Selected) -->
+                                    <label class="p-3.5 rounded-xl bg-slate-50 border-2 border-primary/40 flex items-start gap-3 cursor-pointer">
+                                        <input type="checkbox" checked disabled class="mt-1 w-4 h-4 text-primary rounded focus:ring-primary"/>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs sm:text-sm font-bold text-slate-900">Cloud POS Core Engine</span>
+                                                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">ইনক্লুডেড</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 mt-0.5">ইনভেন্টরি, বারকোড বিলিং, কাস্টমার বাকি ও দৈনিক সেলস রিপোর্ট</p>
+                                        </div>
+                                    </label>
+
+                                    <!-- Module: Multi-Outlet -->
+                                    <label class="p-3.5 rounded-xl bg-surface-card border border-border-subtle hover:border-primary/60 flex items-start gap-3 cursor-pointer transition-all">
+                                        <input type="checkbox" id="mod-multioutlet" data-price-monthly="500" data-name="Multi-Outlet Sync" onchange="updateQuotation()" class="mt-1 w-4 h-4 text-primary rounded focus:ring-primary"/>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs sm:text-sm font-bold text-slate-900">মাল্টি-আউটলেট সিঙ্ক</span>
+                                                <span class="text-[11px] font-bold text-primary font-mono">+৳ ৫০০/মাস</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 mt-0.5">একাধিক শাখা ও সেন্ট্রাল ওয়্যারহাউস স্টক ট্র্যান্সফার</p>
+                                        </div>
+                                    </label>
+
+                                    <!-- Module: eCommerce Store -->
+                                    <label class="p-3.5 rounded-xl bg-surface-card border border-border-subtle hover:border-primary/60 flex items-start gap-3 cursor-pointer transition-all">
+                                        <input type="checkbox" id="mod-ecommerce" data-price-monthly="1000" data-name="Online eCommerce Web Store" onchange="updateQuotation()" class="mt-1 w-4 h-4 text-primary rounded focus:ring-primary"/>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs sm:text-sm font-bold text-slate-900">অনলাইন ই-কমার্স শপ</span>
+                                                <span class="text-[11px] font-bold text-primary font-mono">+৳ ১,০০০/মাস</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 mt-0.5">কাস্টম ডোমেন, কার্ট, বিকাশ গেটওয়ে ও অনলাইন ক্যাটালগ</p>
+                                        </div>
+                                    </label>
+
+                                    <!-- Module: Restaurant KDS -->
+                                    <label class="p-3.5 rounded-xl bg-surface-card border border-border-subtle hover:border-orange-400 flex items-start gap-3 cursor-pointer transition-all">
+                                        <input type="checkbox" id="mod-restaurant" data-price-monthly="500" data-name="Restaurant KDS & Table Layout" onchange="updateQuotation()" class="mt-1 w-4 h-4 text-orange-600 rounded focus:ring-orange-500"/>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs sm:text-sm font-bold text-slate-900">রেস্টুরেন্ট KDS ও টেবিল</span>
+                                                <span class="text-[11px] font-bold text-secondary-container font-mono">+৳ ৫০০/মাস</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 mt-0.5">কিচেন ডিসপ্লে স্ক্রিন, ডাইন-ইন টেবিল ও ওয়েটার অর্ডারিং</p>
+                                        </div>
+                                    </label>
+
+                                    <!-- Module: SMS Gateway -->
+                                    <label class="p-3.5 rounded-xl bg-surface-card border border-border-subtle hover:border-primary/60 flex items-start gap-3 cursor-pointer transition-all">
+                                        <input type="checkbox" id="mod-sms" data-price-monthly="300" data-name="SMS & WhatsApp Automation" onchange="updateQuotation()" class="mt-1 w-4 h-4 text-primary rounded focus:ring-primary"/>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs sm:text-sm font-bold text-slate-900">অটো এসএমএস ও অ্যালার্ট</span>
+                                                <span class="text-[11px] font-bold text-primary font-mono">+৳ ৩০০/মাস</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 mt-0.5">ইনভয়েস কনফার্মেশন ও বকেয়া তাগাদা এসএমএস</p>
+                                        </div>
+                                    </label>
+
+                                    <!-- Module: Courier Integration -->
+                                    <label class="p-3.5 rounded-xl bg-surface-card border border-border-subtle hover:border-emerald-500 flex items-start gap-3 cursor-pointer transition-all">
+                                        <input type="checkbox" id="mod-courier" data-price-monthly="300" data-name="Courier API Auto-Booking" onchange="updateQuotation()" class="mt-1 w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500"/>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center">
+                                                <span class="text-xs sm:text-sm font-bold text-slate-900">অটো কুরিয়ার এপিআই</span>
+                                                <span class="text-[11px] font-bold text-tertiary font-mono">+৳ ৩০০/মাস</span>
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 mt-0.5">স্টিডফাস্ট ও পাঠাও ১-ক্লিক পার্সেল এন্ট্রি</p>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Hardware Devices Section -->
+                            <div class="pt-4 border-t border-border-subtle">
+                                <h3 class="text-base sm:text-lg font-bold text-on-surface mb-3 flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-secondary-container">print</span>
+                                    <span>২. পিওএস হার্ডওয়্যার ও ডিভাইস (ঐচ্ছিক - এককালীন ক্রয়)</span>
+                                </h3>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <label class="p-3 rounded-xl bg-surface-card border border-border-subtle hover:border-secondary-container/60 flex items-start gap-2.5 cursor-pointer transition-all">
+                                        <input type="checkbox" id="hw-printer" data-price-onetime="6950" data-name="80mm Thermal POS Printer" onchange="updateQuotation()" class="mt-1 w-4 h-4 text-secondary-container rounded focus:ring-secondary-container"/>
+                                        <div>
+                                            <span class="text-xs font-bold text-slate-900 block">৮০মিমি থার্মাল প্রিন্টার</span>
+                                            <span class="text-[11px] text-secondary-container font-bold font-mono">৳ ৬,৯৫০</span>
+                                            <span class="text-[10px] text-slate-400 block mt-0.5">অটো-কাটার সহ</span>
+                                        </div>
+                                    </label>
+
+                                    <label class="p-3 rounded-xl bg-surface-card border border-border-subtle hover:border-secondary-container/60 flex items-start gap-2.5 cursor-pointer transition-all">
+                                        <input type="checkbox" id="hw-scanner" data-price-onetime="2850" data-name="2D Handheld Barcode Scanner" onchange="updateQuotation()" class="mt-1 w-4 h-4 text-secondary-container rounded focus:ring-secondary-container"/>
+                                        <div>
+                                            <span class="text-xs font-bold text-slate-900 block">বারকোড স্ক্যানার</span>
+                                            <span class="text-[11px] text-secondary-container font-bold font-mono">৳ ২,৮৫০</span>
+                                            <span class="text-[10px] text-slate-400 block mt-0.5">1D/2D কিউআর রিডার</span>
+                                        </div>
+                                    </label>
+
+                                    <label class="p-3 rounded-xl bg-surface-card border border-border-subtle hover:border-secondary-container/60 flex items-start gap-2.5 cursor-pointer transition-all">
+                                        <input type="checkbox" id="hw-drawer" data-price-onetime="4250" data-name="Heavy Duty Cash Drawer" onchange="updateQuotation()" class="mt-1 w-4 h-4 text-secondary-container rounded focus:ring-secondary-container"/>
+                                        <div>
+                                            <span class="text-xs font-bold text-slate-900 block">হেভি ডিউটি ক্যাশ ড্রয়ার</span>
+                                            <span class="text-[11px] text-secondary-container font-bold font-mono">৳ ৪,২৫০</span>
+                                            <span class="text-[10px] text-slate-400 block mt-0.5">৫-নোট মেটাল ট্রে</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Right: Real-time Quotation Summary Box (4 cols) -->
+                        <div class="lg:col-span-4 p-6 rounded-2xl sm:rounded-3xl bg-surface-card border-2 border-primary/20 shadow-xl flex flex-col justify-between">
+                            
+                            <div>
+                                <div class="flex items-center justify-between pb-3 border-b border-border-subtle mb-4">
+                                    <h3 class="text-base font-bold text-on-surface flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-primary text-[20px]">receipt</span>
+                                        <span>কোটেশন সারাংশ</span>
+                                    </h3>
+                                    <span class="px-2 py-0.5 rounded bg-primary-fixed text-primary text-[10px] font-bold">ইনস্ট্যান্ট এস্টিমেট</span>
+                                </div>
+
+                                <!-- Cost Summary Cards -->
+                                <div class="space-y-3 mb-5">
+                                    <div class="p-3.5 rounded-xl bg-surface-container-low border border-border-subtle">
+                                        <p class="text-[11px] text-slate-500 font-medium">মাসিক সফটওয়্যার সাবস্ক্রিপশন:</p>
+                                        <p class="text-2xl font-bold text-primary mt-0.5 font-mono">
+                                            ৳ <span id="quote-monthly-total">1,200</span> <span class="text-xs text-slate-500 font-sans font-normal">/ মাস</span>
+                                        </p>
+                                    </div>
+
+                                    <div class="p-3.5 rounded-xl bg-surface-container-low border border-border-subtle">
+                                        <p class="text-[11px] text-slate-500 font-medium">হার্ডওয়্যার ডিভাইস (এককালীন):</p>
+                                        <p class="text-xl font-bold text-secondary-container mt-0.5 font-mono">
+                                            ৳ <span id="quote-hardware-total">0</span> <span class="text-xs text-slate-500 font-sans font-normal">BDT</span>
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Customer Details Inputs -->
+                                <div class="space-y-2.5 mb-4">
+                                    <div>
+                                        <label for="quote-name" class="text-[11px] font-bold text-slate-700 block mb-1">আপনার নাম:</label>
+                                        <input type="text" id="quote-name" placeholder="যেমন: মো: করিম আহমেদ" class="w-full px-3 py-2 rounded-lg border border-border-subtle text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none"/>
+                                    </div>
+                                    <div>
+                                        <label for="quote-business" class="text-[11px] font-bold text-slate-700 block mb-1">প্রতিষ্ঠানের নাম ও ধরণ:</label>
+                                        <input type="text" id="quote-business" placeholder="যেমন: আল-মদিনা সুপারশপ, ঢাকা" class="w-full px-3 py-2 rounded-lg border border-border-subtle text-xs focus:ring-2 focus:ring-primary/40 focus:outline-none"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dispatch Buttons -->
+                            <div class="space-y-2 pt-3 border-t border-border-subtle">
+                                <button type="button" onclick="sendWhatsAppQuotation()" class="w-full py-3 px-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all transform hover:scale-[1.02]">
+                                    <span class="material-symbols-outlined text-[18px]">chat</span>
+                                    <span>WhatsApp-এ প্রপোজাল পাঠান</span>
+                                </button>
+                                <p class="text-[10px] text-center text-slate-400">
+                                    ক্লিক করলে আপনার সিলেক্টেড ফিচারসহ রেডিমেড মেসেজ তৈরি হবে
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
                 </div>
             </section>
 
@@ -2139,6 +2839,124 @@
                 </div>
             </div>
 
+            <!-- 3. Quick Live Interactive Sandbox Preview Lightbox Modal -->
+            <div id="quick-preview-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex flex-col justify-between p-2 sm:p-4 overflow-hidden">
+                <!-- Modal Top Navigation Bar -->
+                <div class="h-14 bg-slate-900 rounded-xl px-3 sm:px-5 flex items-center justify-between border border-slate-800 shadow-xl shrink-0">
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-[#ff5f56]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#ffbd2e]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#27c93f]"></span>
+                        </div>
+                        <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-700">
+                            <span id="preview-modal-title" class="text-xs sm:text-sm font-bold text-white truncate max-w-[200px] md:max-w-[320px]">Live Project Preview</span>
+                            <span id="preview-modal-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">Live</span>
+                        </div>
+                    </div>
+
+                    <!-- Viewport Sizer Buttons -->
+                    <div class="flex items-center gap-1 bg-slate-800/80 p-1 rounded-lg border border-slate-700">
+                        <button type="button" onclick="setModalViewport('desktop')" id="vp-btn-desktop" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-primary text-white flex items-center gap-1 shadow-xs transition-all">
+                            <span class="material-symbols-outlined text-[14px]">desktop_windows</span>
+                            <span class="hidden md:inline">Desktop</span>
+                        </button>
+                        <button type="button" onclick="setModalViewport('tablet')" id="vp-btn-tablet" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white flex items-center gap-1 transition-all">
+                            <span class="material-symbols-outlined text-[14px]">tablet_mac</span>
+                            <span class="hidden md:inline">Tablet</span>
+                        </button>
+                        <button type="button" onclick="setModalViewport('mobile')" id="vp-btn-mobile" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white flex items-center gap-1 transition-all">
+                            <span class="material-symbols-outlined text-[14px]">smartphone</span>
+                            <span class="hidden md:inline">Mobile</span>
+                        </button>
+                    </div>
+
+                    <!-- Actions: Open in new tab and Close -->
+                    <div class="flex items-center gap-2">
+                        <a id="preview-modal-external" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1 border border-slate-700 transition-colors">
+                            <span class="hidden sm:inline">Open Live</span>
+                            <span class="material-symbols-outlined text-[15px]">open_in_new</span>
+                        </a>
+                        <button type="button" onclick="closeLivePreviewModal()" class="w-8 h-8 rounded-lg bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white flex items-center justify-center transition-colors">
+                            <span class="material-symbols-outlined text-[18px]">close</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Modal Body: Centered Iframe Sandbox Frame -->
+                <div class="flex-1 my-2 flex items-center justify-center overflow-hidden relative">
+                    <!-- Loading Spinner Overlay -->
+                    <div id="preview-loading" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 z-20 text-white gap-3">
+                        <div class="w-10 h-10 border-3 border-primary border-t-transparent rounded-full animate-spin"></div>
+                        <p class="text-xs font-semibold text-slate-300">ইন্টারেক্টিভ লাইভ স্যান্ডবক্স লোড হচ্ছে...</p>
+                    </div>
+
+                    <!-- Responsive Sandbox Frame Container -->
+                    <div id="preview-frame-container" class="w-full h-full max-w-full rounded-xl overflow-hidden bg-white shadow-2xl transition-all duration-300 flex flex-col">
+                        <iframe id="preview-iframe" src="about:blank" class="w-full h-full border-0" onload="hidePreviewLoading()"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. 1-Click Instant Demo Credentials Modal -->
+            <div id="instant-demo-modal" class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+                <div class="bg-surface-card rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl relative border border-border-subtle my-auto max-h-[92vh] overflow-y-auto">
+                    <button class="absolute top-4 right-4 text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container-low transition-colors" onclick="document.getElementById('instant-demo-modal').classList.add('hidden')">
+                        <span class="material-symbols-outlined text-[24px]">close</span>
+                    </button>
+                    
+                    <div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary mb-3">
+                        <span class="material-symbols-outlined text-[24px]">key</span>
+                    </div>
+
+                    <h3 class="text-lg sm:text-xl font-bold text-on-surface">1-Click Live Platform Demo Login</h3>
+                    <p class="text-xs sm:text-sm text-on-surface-variant mt-1">
+                        সরাসরি ডেমো রোল সিলেক্ট করে এক ক্লিকে অ্যাডমিন, সেলস কাউন্টার বা কিচেন KDS প্যানেল টেস্ট করুন।
+                    </p>
+
+                    <!-- Role Selector Tabs -->
+                    <div class="grid grid-cols-3 gap-2 mt-5">
+                        <button type="button" onclick="switchDemoRole('admin')" id="demo-tab-admin" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-primary text-white shadow-xs transition-all text-center">
+                            👑 Store Admin
+                        </button>
+                        <button type="button" onclick="switchDemoRole('cashier')" id="demo-tab-cashier" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-surface-container-low text-slate-700 hover:bg-surface-container transition-all text-center">
+                            💳 POS Cashier
+                        </button>
+                        <button type="button" onclick="switchDemoRole('kitchen')" id="demo-tab-kitchen" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-surface-container-low text-slate-700 hover:bg-surface-container transition-all text-center">
+                            👨‍🍳 Kitchen KDS
+                        </button>
+                    </div>
+
+                    <!-- Role Credentials Card -->
+                    <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-slate-500 font-semibold">Demo Role Privilege:</span>
+                            <span id="demo-role-name" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 text-xs font-bold">Full Super-Admin Access</span>
+                        </div>
+                        <div class="space-y-1.5 font-mono text-xs">
+                            <div class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200">
+                                <span class="text-slate-500">Email:</span>
+                                <span id="demo-email-val" class="font-bold text-slate-900 select-all">admin@smcloudit.top</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200">
+                                <span class="text-slate-500">Password:</span>
+                                <span id="demo-pass-val" class="font-bold text-slate-900 select-all">12345678</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 space-y-2">
+                        <a href="{{ route('login') }}" class="w-full py-3 px-4 rounded-xl bg-primary-container text-on-primary text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 shadow-md transition-all">
+                            <span>অটো-লগইন করে ডেমো ওপেন করুন</span>
+                            <span class="material-symbols-outlined text-[18px]">login</span>
+                        </a>
+                        <p class="text-center text-[10px] text-slate-400">
+                            কোনো রেজিস্ট্রেশনের প্রয়োজন নেই, সরাসরি লাইভ স্যান্ডবক্স টেস্ট করুন
+                        </p>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </main>
 
@@ -2305,6 +3123,47 @@
             </svg>
         </a>
 
+    <!-- ================= RECENT ACTIVITY SOCIAL PROOF TOAST NOTIFICATION ================= -->
+    <div id="social-proof-toast" class="fixed bottom-5 left-4 sm:left-6 z-40 max-w-xs sm:max-w-sm bg-white/95 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 shadow-2xl border border-border-subtle transition-all duration-500 transform translate-y-24 opacity-0 pointer-events-none group/toast hover:pointer-events-auto">
+        <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                <span id="toast-icon" class="material-symbols-outlined text-[20px]">shopping_cart_checkout</span>
+            </div>
+            <div class="flex-1 pr-4">
+                <p id="toast-title" class="text-xs font-bold text-slate-900 leading-tight">ঢাকা, মিরপুর থেকে একজন মার্চেন্ট</p>
+                <p id="toast-desc" class="text-[11px] text-slate-600 mt-0.5">14-Day Free Trial অ্যাকাউন্ট শুরু করেছেন</p>
+                <div class="flex items-center gap-2 mt-1 text-[9px] text-slate-400 font-medium">
+                    <span class="flex items-center gap-0.5 text-emerald-600 font-bold">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        ভেরিফায়েড অ্যাক্টিভিটি
+                    </span>
+                    <span>•</span>
+                    <span id="toast-time">৩ মিনিট আগে</span>
+                </div>
+            </div>
+            <button type="button" onclick="dismissToast()" class="absolute top-2 right-2 text-slate-400 hover:text-slate-700 p-0.5 rounded-md hover:bg-slate-100 transition-colors" title="বন্ধ করুন">
+                <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= FLOATING ACTION BUTTONS (CALL, WHATSAPP, SCROLL TO TOP) ================= -->
+    <div class="fixed right-3.5 sm:right-5 bottom-4 sm:bottom-6 z-50 flex flex-col items-center gap-2.5 sm:gap-3 print:hidden">
+        <!-- Call Helpline -->
+        <a href="tel:{{ $primaryPhone }}" class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#1c2433] text-white flex items-center justify-center shadow-lg hover:shadow-2xl hover:bg-[#111827] hover:scale-110 active:scale-95 transition-all duration-200 group" title="কল করুন: {{ $primaryPhone }}">
+            <svg class="w-5 h-5 fill-current text-white transform group-hover:rotate-12 transition-transform duration-200" viewBox="0 0 24 24">
+                <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+            </svg>
+        </a>
+
+        <!-- WhatsApp Chat -->
+        <a href="https://wa.me/{{ $cleanPhone }}?text=Hi%20{{ urlencode($comName) }},%20I%20want%20to%20know%20more%20about%20your%20POS%20software" target="_blank" rel="noopener noreferrer" class="relative w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg hover:shadow-2xl hover:bg-[#20bd5a] hover:scale-110 active:scale-95 transition-all duration-200 group" title="WhatsApp এ মেসেজ দিন">
+            <span class="absolute inset-0 rounded-full bg-[#25D366] animate-ping opacity-30 pointer-events-none"></span>
+            <svg class="w-6 h-6 fill-current text-white relative z-10 transform group-hover:scale-110 transition-transform duration-200" viewBox="0 0 24 24">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+            </svg>
+        </a>
+
         <!-- Scroll to Top -->
         <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#1c2433] text-white flex items-center justify-center shadow-lg hover:shadow-2xl hover:bg-[#111827] hover:scale-110 active:scale-95 transition-all duration-200 group cursor-pointer" title="উপরে যান">
             <svg class="w-6 h-6 stroke-current stroke-[3] fill-none transform group-hover:-translate-y-1 transition-transform duration-200" viewBox="0 0 24 24">
@@ -2320,6 +3179,9 @@
         let currentProdName = "";
         const whatsappNumber = "{{ $cleanPhone }}";
 
+        // ==========================================
+        // 1. ORDER & DEMO MODAL HANDLERS
+        // ==========================================
         function openOrderModal(productName, unitPrice) {
             currentProdName = productName;
             currentUnitCost = parseInt(unitPrice, 10);
@@ -2387,9 +3249,364 @@
         }
 
         // ==========================================
-        // PROJECT SHOWCASE FRAME & 3D ANIMATION ENGINE
+        // 2. PROJECT FILTER TABS & DEVICE TOGGLE
+        // ==========================================
+        function filterProjects(category) {
+            const filterBtns = document.querySelectorAll('.project-filter-btn');
+            filterBtns.forEach((btn) => {
+                const isCurrent = btn.getAttribute('data-project-filter') === category;
+                if (isCurrent) {
+                    btn.className = "project-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-primary text-white shadow-md transition-all";
+                } else {
+                    btn.className = "project-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface-card text-on-surface-variant hover:text-primary border border-border-subtle hover:bg-surface-container-low transition-all";
+                }
+            });
+
+            const cards = document.querySelectorAll('.project-card-item');
+            cards.forEach((card) => {
+                const cardCat = card.getAttribute('data-category');
+                if (category === 'all' || cardCat === category) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function toggleProjectDevice(frameId, deviceType, btn) {
+            const frame = document.getElementById(frameId);
+            if (!frame) return;
+
+            const btnContainer = btn.parentElement;
+            if (btnContainer) {
+                const buttons = btnContainer.querySelectorAll('button');
+                buttons.forEach(b => {
+                    b.className = "px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800";
+                });
+                btn.className = "px-2 py-0.5 rounded-md bg-white text-primary shadow-2xs font-bold";
+            }
+
+            if (deviceType === 'mobile') {
+                frame.classList.add('is-mobile-view');
+            } else {
+                frame.classList.remove('is-mobile-view');
+            }
+        }
+
+        // ==========================================
+        // 3. QUICK LIVE SANDBOX PREVIEW MODAL
+        // ==========================================
+        function openLivePreviewModal(title, url, category) {
+            const modal = document.getElementById('quick-preview-modal');
+            const iframe = document.getElementById('preview-iframe');
+            const titleEl = document.getElementById('preview-modal-title');
+            const badgeEl = document.getElementById('preview-modal-badge');
+            const extEl = document.getElementById('preview-modal-external');
+            const loading = document.getElementById('preview-loading');
+
+            if (!modal || !iframe) return;
+
+            if (titleEl) titleEl.innerText = title;
+            if (badgeEl) badgeEl.innerText = category || 'Live';
+            if (extEl) extEl.href = url;
+
+            if (loading) loading.style.display = 'flex';
+            iframe.src = url;
+
+            setModalViewport('desktop');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLivePreviewModal() {
+            const modal = document.getElementById('quick-preview-modal');
+            const iframe = document.getElementById('preview-iframe');
+            if (modal) modal.classList.add('hidden');
+            if (iframe) iframe.src = 'about:blank';
+            document.body.style.overflow = '';
+        }
+
+        function hidePreviewLoading() {
+            const loading = document.getElementById('preview-loading');
+            if (loading) loading.style.display = 'none';
+        }
+
+        function setModalViewport(type) {
+            const container = document.getElementById('preview-frame-container');
+            const btnDesktop = document.getElementById('vp-btn-desktop');
+            const btnTablet = document.getElementById('vp-btn-tablet');
+            const btnMobile = document.getElementById('vp-btn-mobile');
+
+            [btnDesktop, btnTablet, btnMobile].forEach(b => {
+                if (b) b.className = "px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-300 hover:text-white flex items-center gap-1 transition-all";
+            });
+
+            if (!container) return;
+
+            if (type === 'mobile') {
+                container.style.maxWidth = '390px';
+                container.style.borderRadius = '24px';
+                container.style.border = '6px solid #1e293b';
+                if (btnMobile) btnMobile.className = "px-2.5 py-1 rounded-md text-[11px] font-bold bg-primary text-white flex items-center gap-1 shadow-xs transition-all";
+            } else if (type === 'tablet') {
+                container.style.maxWidth = '768px';
+                container.style.borderRadius = '18px';
+                container.style.border = '4px solid #1e293b';
+                if (btnTablet) btnTablet.className = "px-2.5 py-1 rounded-md text-[11px] font-bold bg-primary text-white flex items-center gap-1 shadow-xs transition-all";
+            } else {
+                container.style.maxWidth = '100%';
+                container.style.borderRadius = '12px';
+                container.style.border = 'none';
+                if (btnDesktop) btnDesktop.className = "px-2.5 py-1 rounded-md text-[11px] font-bold bg-primary text-white flex items-center gap-1 shadow-xs transition-all";
+            }
+        }
+
+        // ==========================================
+        // 4. INSTANT DEMO CREDENTIALS TABS
+        // ==========================================
+        function switchDemoRole(role) {
+            const tabAdmin = document.getElementById('demo-tab-admin');
+            const tabCashier = document.getElementById('demo-tab-cashier');
+            const tabKitchen = document.getElementById('demo-tab-kitchen');
+            const roleName = document.getElementById('demo-role-name');
+            const emailVal = document.getElementById('demo-email-val');
+            const passVal = document.getElementById('demo-pass-val');
+
+            [tabAdmin, tabCashier, tabKitchen].forEach(t => {
+                if (t) t.className = "py-2 px-2.5 rounded-xl text-xs font-bold bg-surface-container-low text-slate-700 hover:bg-surface-container transition-all text-center";
+            });
+
+            if (role === 'cashier') {
+                if (tabCashier) tabCashier.className = "py-2 px-2.5 rounded-xl text-xs font-bold bg-primary text-white shadow-xs transition-all text-center";
+                if (roleName) roleName.innerText = "Billing Counter & POS Terminal Access";
+                if (emailVal) emailVal.innerText = "cashier@smcloudit.top";
+                if (passVal) passVal.innerText = "12345678";
+            } else if (role === 'kitchen') {
+                if (tabKitchen) tabKitchen.className = "py-2 px-2.5 rounded-xl text-xs font-bold bg-secondary-container text-white shadow-xs transition-all text-center";
+                if (roleName) roleName.innerText = "Kitchen KDS Display Screen";
+                if (emailVal) emailVal.innerText = "kitchen@smcloudit.top";
+                if (passVal) passVal.innerText = "12345678";
+            } else {
+                if (tabAdmin) tabAdmin.className = "py-2 px-2.5 rounded-xl text-xs font-bold bg-primary text-white shadow-xs transition-all text-center";
+                if (roleName) roleName.innerText = "Full Super-Admin Access";
+                if (emailVal) emailVal.innerText = "admin@smcloudit.top";
+                if (passVal) passVal.innerText = "12345678";
+            }
+        }
+
+        // ==========================================
+        // 5. INTERACTIVE ROI SAVINGS CALCULATOR
+        // ==========================================
+        function calculateROI() {
+            const ordersEl = document.getElementById('roi-orders-slider');
+            const outletsEl = document.getElementById('roi-outlets-slider');
+            const aovEl = document.getElementById('roi-aov-slider');
+
+            if (!ordersEl || !outletsEl || !aovEl) return;
+
+            const orders = parseInt(ordersEl.value, 10);
+            const outlets = parseInt(outletsEl.value, 10);
+            const aov = parseInt(aovEl.value, 10);
+
+            // Update UI Labels
+            const valOrders = document.getElementById('val-orders');
+            const valOutlets = document.getElementById('val-outlets');
+            const valAov = document.getElementById('val-aov');
+            if (valOrders) valOrders.innerText = orders.toLocaleString();
+            if (valOutlets) valOutlets.innerText = outlets.toLocaleString();
+            if (valAov) valAov.innerText = aov.toLocaleString();
+
+            // Mathematical Model Computation
+            const grossMonthly = orders * aov * 30 * outlets;
+            const savings = Math.round(grossMonthly * 0.034 + outlets * 4500);
+            const hours = Math.round(outlets * 26 + (orders / 25) * 6);
+            const speed = orders >= 250 ? '12x' : '10x';
+
+            const outSavings = document.getElementById('roi-monthly-savings');
+            const outHours = document.getElementById('roi-hours-saved');
+            const outSpeed = document.getElementById('roi-speed-boost');
+            if (outSavings) outSavings.innerText = savings.toLocaleString();
+            if (outHours) outHours.innerText = hours.toLocaleString();
+            if (outSpeed) outSpeed.innerText = speed;
+
+            const waBtn = document.getElementById('roi-whatsapp-btn');
+            if (waBtn) {
+                const msg = `আসসালামু আলাইকুম, আমি {{ $comName }} ROI ক্যালকুলেটরে হিসেব করেছি:\n` +
+                            `• দৈনিক ইনভয়েস: ${orders} টি\n` +
+                            `• ব্রাঞ্চ সংখ্যা: ${outlets} টি\n` +
+                            `• সম্ভাব্য মাসিক সাশ্রয়: ৳ ${savings.toLocaleString()} BDT\n\n` +
+                            `আমি এই প্যাকেজটি নিয়ে আলোচনা করতে চাই।`;
+                waBtn.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+            }
+        }
+
+        // ==========================================
+        // 6. INTERACTIVE WHATSAPP QUOTATION BUILDER
+        // ==========================================
+        function updateQuotation() {
+            let monthlyTotal = 1200; // Base core plan
+            let hardwareTotal = 0;
+
+            // Monthly Addons
+            const multioutlet = document.getElementById('mod-multioutlet');
+            const ecommerce = document.getElementById('mod-ecommerce');
+            const restaurant = document.getElementById('mod-restaurant');
+            const sms = document.getElementById('mod-sms');
+            const courier = document.getElementById('mod-courier');
+
+            if (multioutlet && multioutlet.checked) monthlyTotal += 500;
+            if (ecommerce && ecommerce.checked) monthlyTotal += 1000;
+            if (restaurant && restaurant.checked) monthlyTotal += 500;
+            if (sms && sms.checked) monthlyTotal += 300;
+            if (courier && courier.checked) monthlyTotal += 300;
+
+            // Hardware One-Time
+            const printer = document.getElementById('hw-printer');
+            const scanner = document.getElementById('hw-scanner');
+            const drawer = document.getElementById('hw-drawer');
+
+            if (printer && printer.checked) hardwareTotal += 6950;
+            if (scanner && scanner.checked) hardwareTotal += 2850;
+            if (drawer && drawer.checked) hardwareTotal += 4250;
+
+            const outMonthly = document.getElementById('quote-monthly-total');
+            const outHardware = document.getElementById('quote-hardware-total');
+            if (outMonthly) outMonthly.innerText = monthlyTotal.toLocaleString();
+            if (outHardware) outHardware.innerText = hardwareTotal.toLocaleString();
+        }
+
+        function sendWhatsAppQuotation() {
+            const name = document.getElementById('quote-name') ? document.getElementById('quote-name').value.trim() : '';
+            const business = document.getElementById('quote-business') ? document.getElementById('quote-business').value.trim() : '';
+
+            let monthlyTotal = 1200;
+            let hardwareTotal = 0;
+            let selectedItems = ['• Cloud POS Core Engine (ইনক্লুডেড)'];
+
+            if (document.getElementById('mod-multioutlet')?.checked) {
+                monthlyTotal += 500;
+                selectedItems.push('• মাল্টি-আউটলেট সিঙ্ক (+৳ ৫০০/মাস)');
+            }
+            if (document.getElementById('mod-ecommerce')?.checked) {
+                monthlyTotal += 1000;
+                selectedItems.push('• অনলাইন ই-কমার্স শপ (+৳ ১,০০০/মাস)');
+            }
+            if (document.getElementById('mod-restaurant')?.checked) {
+                monthlyTotal += 500;
+                selectedItems.push('• রেস্টুরেন্ট KDS ও টেবিল (+৳ ৫০০/মাস)');
+            }
+            if (document.getElementById('mod-sms')?.checked) {
+                monthlyTotal += 300;
+                selectedItems.push('• অটো এসএমএস ও অ্যালার্ট (+৳ ৩০০/মাস)');
+            }
+            if (document.getElementById('mod-courier')?.checked) {
+                monthlyTotal += 300;
+                selectedItems.push('• অটো কুরিয়ার এপিআই (+৳ ৩০০/মাস)');
+            }
+
+            let hwItems = [];
+            if (document.getElementById('hw-printer')?.checked) {
+                hardwareTotal += 6950;
+                hwItems.push('• ৮০মিমি থার্মাল প্রিন্টার (৳ ৬,৯৫০)');
+            }
+            if (document.getElementById('hw-scanner')?.checked) {
+                hardwareTotal += 2850;
+                hwItems.push('• বারকোড স্ক্যানার (৳ ২,৮৫০)');
+            }
+            if (document.getElementById('hw-drawer')?.checked) {
+                hardwareTotal += 4250;
+                hwItems.push('• হেভি ডিউটি ক্যাশ ড্রয়ার (৳ ৪,২৫০)');
+            }
+
+            let msg = `আসসালামু আলাইকুম, আমি {{ $comName }} কাস্টম কোটেশন তৈরি করেছি:\n\n`;
+            if (name) msg += `গ্রাহক: ${name}\n`;
+            if (business) msg += `প্রতিষ্ঠান: ${business}\n\n`;
+
+            msg += `📋 নির্বাচিত সফটওয়্যার মডিউল:\n` + selectedItems.join('\n') + `\n\n`;
+            if (hwItems.length > 0) {
+                msg += `🖨️ নির্বাচিত হার্ডওয়্যার:\n` + hwItems.join('\n') + `\n\n`;
+            }
+
+            msg += `💰 হিসাব সারাংশ:\n` +
+                   `• মাসিক সাবস্ক্রিপশন: ৳ ${monthlyTotal.toLocaleString()} BDT / মাস\n` +
+                   `• হার্ডওয়্যার এককালীন: ৳ ${hardwareTotal.toLocaleString()} BDT\n\n` +
+                   `অনুগ্রহ করে প্যাকেজটি অ্যাক্টিভ করার প্রক্রিয়া জানিয়ে সহযোগিতা করবেন।`;
+
+            const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        // ==========================================
+        // 7. RECENT ACTIVITY SOCIAL PROOF TOAST ENGINE
+        // ==========================================
+        const socialProofEvents = [
+            { title: "ঢাকা, মিরপুর থেকে একজন মার্চেন্ট", desc: "14-Day Free Trial অ্যাকাউন্ট শুরু করেছেন", time: "২ মিনিট আগে", icon: "shopping_cart_checkout" },
+            { title: "চট্টগ্রাম, জিইসি থেকে একটি ক্যাফে", desc: "Restaurant POS & KDS ডেমো বুক করেছেন", time: "৫ মিনিট আগে", icon: "restaurant" },
+            { title: "উত্তরা থেকে একটি ফ্যাশন ব্র্যান্ড", desc: "Multi-Outlet POS কানেক্ট করেছে", time: "৮ মিনিট আগে", icon: "store" },
+            { title: "সিলেট থেকে একজন ই-কমার্স ওনার", desc: "Online Web Storefront লাইভ করেছেন", time: "১১ মিনিট আগে", icon: "rocket_launch" },
+            { title: "রাজশাহী থেকে একটি রিটেইল শপ", desc: "৮০মিমি থার্মাল প্রিন্টার অর্ডার করেছেন", time: "১৫ মিনিট আগে", icon: "print" },
+            { title: "ধানমন্ডি থেকে একটি সুপারশপ", desc: "Steadfast Courier API অ্যাক্টিভ করেছে", time: "১৮ মিনিট আগে", icon: "local_shipping" }
+        ];
+
+        let toastIndex = 0;
+        let toastInterval = null;
+        let isToastDismissed = false;
+
+        function showNextToast() {
+            if (isToastDismissed) return;
+            const toast = document.getElementById('social-proof-toast');
+            const titleEl = document.getElementById('toast-title');
+            const descEl = document.getElementById('toast-desc');
+            const timeEl = document.getElementById('toast-time');
+            const iconEl = document.getElementById('toast-icon');
+
+            if (!toast) return;
+
+            const ev = socialProofEvents[toastIndex % socialProofEvents.length];
+            toastIndex++;
+
+            if (titleEl) titleEl.innerText = ev.title;
+            if (descEl) descEl.innerText = ev.desc;
+            if (timeEl) timeEl.innerText = ev.time;
+            if (iconEl) iconEl.innerText = ev.icon;
+
+            // Slide In
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+
+            // Auto Hide after 5.5s
+            setTimeout(() => {
+                if (!isToastDismissed) {
+                    toast.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+                    toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+                }
+            }, 5500);
+        }
+
+        function dismissToast() {
+            isToastDismissed = true;
+            const toast = document.getElementById('social-proof-toast');
+            if (toast) {
+                toast.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+            }
+            if (toastInterval) clearInterval(toastInterval);
+        }
+
+        // ==========================================
+        // 8. PROJECT SHOWCASE FRAME & 3D ANIMATION ENGINE
         // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
+            // Run initial computations
+            calculateROI();
+            updateQuotation();
+
+            // Start Social Proof Toast after 4 seconds, then repeat every 13 seconds
+            setTimeout(() => {
+                showNextToast();
+                toastInterval = setInterval(showNextToast, 13000);
+            }, 4000);
+
             // 1. Intersection Observer for Fluid Staggered Viewport Reveal
             const revealCards = document.querySelectorAll('.project-reveal');
             if ('IntersectionObserver' in window && revealCards.length > 0) {
