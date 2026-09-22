@@ -177,7 +177,7 @@
         <div class="h-20 max-w-[1280px] mx-auto px-margin lg:px-margin-desktop flex items-center justify-between">
             <div class="flex items-center gap-space-lg">
                 <a class="flex items-center group py-1" href="{{ url('/') }}" title="{{ $comName }}">
-                    <img alt="{{ $comName }}" class="h-10 sm:h-11 w-auto object-contain max-h-12" src="{{ $systemLogo }}"/>
+                    <img alt="{{ $comName }}" class="h-12 sm:h-14 w-auto object-contain max-h-16 transition-transform hover:scale-105" src="{{ $systemLogo }}"/>
                 </a>
                 <nav class="hidden xl:flex items-center gap-space-lg" data-active-classes="text-primary font-label-md">
                     <a aria-current="page" class="transition-colors text-primary font-label-md" href="{{ url('/') }}">Home</a>
@@ -1404,7 +1404,7 @@
                 <div>
                     <div class="flex items-center mb-space-md">
                         <a href="{{ url('/') }}" class="inline-block" title="{{ $comName }}">
-                            <img alt="{{ $comName }}" class="h-10 w-auto object-contain max-h-12" src="{{ $systemLogo }}"/>
+                            <img alt="{{ $comName }}" class="h-11 sm:h-12 w-auto object-contain max-h-14" src="{{ $systemLogo }}"/>
                         </a>
                     </div>
                     <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md leading-relaxed">
