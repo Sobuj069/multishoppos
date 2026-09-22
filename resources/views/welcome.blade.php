@@ -46,9 +46,9 @@
         }
         /* Custom scrollbar */
         ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #070826; }
-        ::-webkit-scrollbar-thumb { background: #1f235a; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #ff6a00; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF6A00; }
     </style>
 
     <!-- Tailwind CSS with Custom Design Tokens -->
@@ -152,49 +152,49 @@
 </head>
 <body class="bg-background font-body-md text-on-surface antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
 
-    <!-- ================= STICKY HEADER ================= -->
-    <header class="fixed top-0 left-0 w-full z-50 bg-surface-dark-elevated/90 backdrop-blur-xl border-b border-white/5 shadow-[0_4px_24px_rgba(7,8,38,0.35)] transition-all">
+    <!-- ================= STICKY HEADER (Light Theme) ================= -->
+    <header class="fixed top-0 left-0 w-full z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-xs transition-all">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
             
             <!-- Brand Logo & Single-Line Name -->
             <div class="flex items-center gap-4 lg:gap-6 shrink-0">
                 <a href="{{ url('/') }}" class="flex items-center gap-2.5 transition-all hover:opacity-95 shrink-0 group">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/10 border border-orange-500/30 flex items-center justify-center p-1.5 shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/10 border border-orange-500/30 flex items-center justify-center p-1.5 shadow-xs shrink-0 group-hover:scale-105 transition-transform">
                         <img src="{{ $systemIcon }}" alt="{{ $comName }}" class="w-full h-full object-contain"/>
                     </div>
                     <div class="flex flex-col min-w-0">
-                        <span class="font-headline-sm text-base md:text-lg font-extrabold text-white tracking-tight leading-tight whitespace-nowrap">{{ $comName }}</span>
+                        <span class="font-headline-sm text-base md:text-lg font-extrabold text-slate-900 tracking-tight leading-tight whitespace-nowrap group-hover:text-cta-vibrant-orange transition-colors">{{ $comName }}</span>
                         <span class="text-[10px] font-bold text-cta-vibrant-orange uppercase tracking-wider leading-none">Cloud POS &amp; ERP</span>
                     </div>
                 </a>
 
                 <!-- Desktop Nav Menu -->
                 <nav class="hidden lg:flex items-center gap-1 ml-2">
-                    <a href="#home" class="px-3 py-2 rounded-lg bg-surface-dark text-cta-vibrant-orange font-semibold text-sm transition-colors">
+                    <a href="#home" class="px-3 py-2 rounded-lg bg-orange-50 text-cta-vibrant-orange font-bold text-sm transition-colors">
                         {{ __('Home') }}
                     </a>
                     
                     <!-- Solutions Dropdown -->
                     <div class="relative group">
-                        <button type="button" class="flex items-center gap-1 px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors cursor-pointer">
+                        <button type="button" class="flex items-center gap-1 px-3 py-2 rounded-lg text-slate-700 hover:text-cta-vibrant-orange hover:bg-slate-50 font-semibold text-sm transition-colors cursor-pointer">
                             {{ __('Solutions') }}
                             <span class="material-symbols-outlined text-[18px]">expand_more</span>
                         </button>
-                        <div class="absolute left-0 top-full pt-2 hidden group-hover:block w-60 z-50">
-                            <div class="p-2 bg-surface-dark-elevated rounded-xl shadow-[0_12px_32px_rgba(7,8,38,0.55)] border border-white/10 backdrop-blur-2xl flex flex-col space-y-1">
-                                <a href="#solutions" class="px-3.5 py-2.5 rounded-lg text-sm text-inverse-on-surface hover:bg-surface-dark hover:text-cta-vibrant-orange transition-colors flex items-center gap-2">
+                        <div class="absolute left-0 top-full pt-2 hidden group-hover:block w-64 z-50">
+                            <div class="p-2 bg-white rounded-xl shadow-xl border border-slate-200 backdrop-blur-2xl flex flex-col space-y-1">
+                                <a href="#solutions" class="px-3.5 py-2.5 rounded-lg text-sm text-slate-700 hover:bg-orange-50 hover:text-cta-vibrant-orange transition-colors flex items-center gap-2">
                                     <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">store</span>
-                                    {{ __('Single Vendor Store') }}
+                                    {{ __('Single Shop & Retail POS') }}
                                 </a>
-                                <a href="#solutions" class="px-3.5 py-2.5 rounded-lg text-sm text-inverse-on-surface hover:bg-surface-dark hover:text-cta-vibrant-orange transition-colors flex items-center gap-2">
+                                <a href="#solutions" class="px-3.5 py-2.5 rounded-lg text-sm text-slate-700 hover:bg-orange-50 hover:text-cta-vibrant-orange transition-colors flex items-center gap-2">
                                     <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">hub</span>
-                                    {{ __('Multi Vendor Marketplace') }}
+                                    {{ __('Multi-Shop Outlets Chain') }}
                                 </a>
-                                <a href="#solutions" class="px-3.5 py-2.5 rounded-lg text-sm text-inverse-on-surface hover:bg-surface-dark hover:text-cta-vibrant-orange transition-colors flex items-center gap-2">
+                                <a href="#solutions" class="px-3.5 py-2.5 rounded-lg text-sm text-slate-700 hover:bg-orange-50 hover:text-cta-vibrant-orange transition-colors flex items-center gap-2">
                                     <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">phone_iphone</span>
                                     {{ __('Mobile eCommerce Apps') }}
                                 </a>
-                                <a href="#erp" class="px-3.5 py-2.5 rounded-lg text-sm text-inverse-on-surface hover:bg-surface-dark hover:text-cta-vibrant-orange transition-colors flex items-center gap-2">
+                                <a href="#erp" class="px-3.5 py-2.5 rounded-lg text-sm text-slate-700 hover:bg-orange-50 hover:text-cta-vibrant-orange transition-colors flex items-center gap-2">
                                     <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">sync_alt</span>
                                     {{ __('ERP & Courier Integration') }}
                                 </a>
@@ -202,29 +202,29 @@
                         </div>
                     </div>
 
-                    <a href="#features" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
+                    <a href="#features" class="px-3 py-2 rounded-lg text-slate-700 hover:text-cta-vibrant-orange hover:bg-slate-50 font-semibold text-sm transition-colors">
                         {{ __('Features') }}
                     </a>
 
-                    <a href="#hardware-store" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors flex items-center gap-1.5">
+                    <a href="#hardware-store" class="px-3 py-2 rounded-lg text-slate-700 hover:text-cta-vibrant-orange hover:bg-slate-50 font-semibold text-sm transition-colors flex items-center gap-1.5">
                         <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">devices</span>
                         {{ __('Hardware & Devices') }}
                     </a>
                     
-                    <a href="{{ route('saas.pricing') }}" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
+                    <a href="{{ route('saas.pricing') }}" class="px-3 py-2 rounded-lg text-slate-700 hover:text-cta-vibrant-orange hover:bg-slate-50 font-semibold text-sm transition-colors">
                         {{ __('Pricing') }}
                     </a>
 
-                    <a href="#action-tabs" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
+                    <a href="#action-tabs" class="px-3 py-2 rounded-lg text-slate-700 hover:text-cta-vibrant-orange hover:bg-slate-50 font-semibold text-sm transition-colors">
                         {{ __('Demo') }}
                     </a>
 
-                    <a href="{{ route('login') }}" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors flex items-center gap-1">
+                    <a href="{{ route('login') }}" class="px-3 py-2 rounded-lg text-slate-700 hover:text-cta-vibrant-orange hover:bg-slate-50 font-semibold text-sm transition-colors flex items-center gap-1">
                         <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">lock_open</span>
                         {{ __('Login') }}
                     </a>
 
-                    <a href="#contact" class="px-3 py-2 rounded-lg text-inverse-on-surface hover:text-white font-semibold text-sm transition-colors">
+                    <a href="#contact" class="px-3 py-2 rounded-lg text-slate-700 hover:text-cta-vibrant-orange hover:bg-slate-50 font-semibold text-sm transition-colors">
                         {{ __('Contact') }}
                     </a>
                 </nav>
@@ -234,7 +234,7 @@
             <div class="flex items-center gap-2.5 shrink-0">
                 
                 <!-- Dedicated Login Button -->
-                <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-3.5 sm:px-4 py-2 font-bold text-xs sm:text-sm text-white bg-surface-dark hover:bg-surface-dark-elevated border border-white/20 hover:border-cta-vibrant-orange rounded-lg shadow-sm transition-all hover:text-cta-vibrant-orange group" title="Sign In to POS & Dashboard">
+                <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-3.5 sm:px-4 py-2 font-bold text-xs sm:text-sm text-slate-800 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 hover:border-cta-vibrant-orange rounded-lg shadow-2xs transition-all hover:text-cta-vibrant-orange group" title="Sign In to POS & Dashboard">
                     <span class="material-symbols-outlined text-[18px] mr-1.5 text-cta-vibrant-orange group-hover:rotate-12 transition-transform">login</span>
                     {{ __('Login') }}
                 </a>
@@ -246,7 +246,7 @@
                     </a>
                 @endauth
 
-                <button type="button" onclick="openDemoModal()" class="hidden xl:inline-flex items-center justify-center px-4 py-2 font-bold text-sm text-white bg-surface-dark hover:bg-surface-dark-elevated border border-white/10 rounded-lg shadow-sm transition-all cursor-pointer">
+                <button type="button" onclick="openDemoModal()" class="hidden xl:inline-flex items-center justify-center px-4 py-2 font-bold text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-lg shadow-2xs transition-all cursor-pointer">
                     <span class="material-symbols-outlined text-[18px] mr-1.5 text-cta-vibrant-orange">play_circle</span>
                     {{ __('Book a demo') }}
                 </button>
@@ -257,30 +257,30 @@
                 </a>
 
                 <!-- Mobile Hamburger Toggle -->
-                <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-white hover:bg-surface-dark transition-colors" aria-label="Toggle Menu">
+                <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-800 hover:bg-slate-100 transition-colors" aria-label="Toggle Menu">
                     <span class="material-symbols-outlined text-[26px]">menu</span>
                 </button>
             </div>
         </div>
 
         <!-- Mobile Drawer Navigation -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-surface-dark-elevated border-t border-white/10 px-4 py-4 space-y-2">
-            <a href="#home" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg bg-surface-dark text-cta-vibrant-orange font-semibold text-sm">{{ __('Home') }}</a>
-            <a href="#solutions" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Solutions') }}</a>
-            <a href="#features" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Features') }}</a>
-            <a href="#hardware-store" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold flex items-center gap-1.5">
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-200 px-4 py-4 space-y-2 shadow-lg">
+            <a href="#home" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg bg-orange-50 text-cta-vibrant-orange font-bold text-sm">{{ __('Home') }}</a>
+            <a href="#solutions" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 text-sm font-semibold">{{ __('Solutions') }}</a>
+            <a href="#features" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 text-sm font-semibold">{{ __('Features') }}</a>
+            <a href="#hardware-store" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 text-sm font-semibold flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">devices</span>
                 {{ __('POS Hardware & Devices') }}
             </a>
-            <a href="{{ route('saas.pricing') }}" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Pricing') }}</a>
-            <a href="{{ route('login') }}" class="block px-3 py-2 rounded-lg text-white font-bold text-sm bg-surface-dark/70 border border-white/10 flex items-center gap-2">
+            <a href="{{ route('saas.pricing') }}" class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 text-sm font-semibold">{{ __('Pricing') }}</a>
+            <a href="{{ route('login') }}" class="block px-3 py-2 rounded-lg text-slate-800 font-bold text-sm bg-slate-50 border border-slate-200 flex items-center gap-2">
                 <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">login</span>
                 {{ __('Login / Sign In') }}
             </a>
-            <a href="#demo" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Interactive Demo') }}</a>
-            <a href="#contact" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-white/90 hover:bg-surface-dark text-sm font-semibold">{{ __('Contact Us') }}</a>
-            <div class="pt-2 border-t border-white/10 flex flex-col gap-2">
-                <a href="{{ route('login') }}" class="w-full text-center px-4 py-2.5 rounded-lg bg-surface-dark hover:bg-surface-dark/80 border border-white/20 text-white font-bold text-sm flex items-center justify-center gap-1.5">
+            <a href="#demo" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 text-sm font-semibold">{{ __('Interactive Demo') }}</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-50 text-sm font-semibold">{{ __('Contact Us') }}</a>
+            <div class="pt-2 border-t border-slate-200 flex flex-col gap-2">
+                <a href="{{ route('login') }}" class="w-full text-center px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-bold text-sm flex items-center justify-center gap-1.5">
                     <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">login</span>
                     {{ __('Merchant / Admin Login') }}
                 </a>
@@ -298,27 +298,27 @@
     <main class="w-full pt-20 bg-background" id="home">
         <div class="flex flex-col w-full">
 
-            <!-- ================= 1. HERO SECTION ================= -->
-            <section class="relative w-full bg-surface-dark overflow-hidden text-on-primary">
+            <!-- ================= 1. HERO SECTION (Light Theme) ================= -->
+            <section class="relative w-full bg-gradient-to-b from-orange-50/40 via-white to-slate-50/70 overflow-hidden text-slate-900 border-b border-slate-200/60">
                 <!-- Ambient glowing backgrounds -->
-                <div class="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-surface-dark-elevated blur-[140px] opacity-70 pointer-events-none"></div>
-                <div class="absolute top-1/4 right-0 w-[500px] h-[500px] rounded-full bg-secondary/20 blur-[130px] opacity-50 pointer-events-none"></div>
+                <div class="absolute -top-40 -left-40 w-[600px] h-[600px] rounded-full bg-orange-200/30 blur-[140px] pointer-events-none"></div>
+                <div class="absolute top-1/4 right-0 w-[500px] h-[500px] rounded-full bg-amber-200/25 blur-[130px] pointer-events-none"></div>
 
                 <div class="relative max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-24 pb-20 md:pb-28 flex flex-col items-center text-center">
                     
                     <!-- Enterprise badge -->
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-dark-elevated border border-white/10 text-cta-vibrant-orange font-semibold text-xs md:text-sm mb-6 shadow-md">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-50/90 border border-orange-200 text-cta-vibrant-orange font-bold text-xs md:text-sm mb-6 shadow-xs">
                         <span class="w-2 h-2 rounded-full bg-cta-vibrant-orange animate-pulse"></span>
                         <span>⚡ Cloud POS • Single Shop • Multi-Shop Outlets • eCommerce</span>
                     </div>
 
                     <!-- Main Headline -->
-                    <h1 class="font-display-hero text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white max-w-5xl tracking-tight leading-[1.15] mb-6">
+                    <h1 class="font-display-hero text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 max-w-5xl tracking-tight leading-[1.15] mb-6">
                         Build &amp; Scale Your Single Shop, Multi-Shop Outlet Sales &amp; POS with <span class="text-transparent bg-clip-text bg-gradient-to-r from-cta-vibrant-orange via-secondary-container to-secondary-fixed">{{ $comName }}</span>
                     </h1>
 
                     <!-- Subtitle -->
-                    <p class="text-base sm:text-lg lg:text-xl text-surface-container-high max-w-3xl mx-auto mb-8 leading-relaxed">
+                    <p class="text-base sm:text-lg lg:text-xl text-slate-600 max-w-3xl mx-auto mb-8 leading-relaxed">
                         {{ $comName }} makes it effortless to manage lightning-fast counter POS billing, single shop &amp; multi-outlet sales, centralized warehouse stock, courier automation, and online eCommerce in one unified cloud system.
                     </p>
 
@@ -328,7 +328,7 @@
                             {{ __('Get Started Free') }}
                             <span class="material-symbols-outlined ml-2 text-[20px]">arrow_forward</span>
                         </a>
-                        <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-8 py-3.5 font-bold text-base text-white bg-surface-dark-elevated hover:bg-surface-dark border border-white/20 rounded-xl transition-all shadow-md">
+                        <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-8 py-3.5 font-bold text-base text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 hover:border-cta-vibrant-orange rounded-xl transition-all shadow-sm">
                             <span class="material-symbols-outlined mr-2 text-cta-vibrant-orange text-[22px]">login</span>
                             {{ __('Merchant Login') }}
                         </a>
@@ -336,33 +336,33 @@
 
                     <!-- Floating Stat Callouts -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-xl w-full mx-auto mb-12 text-left">
-                        <div class="p-4 rounded-xl bg-surface-dark-elevated/70 border border-white/5 backdrop-blur-md">
+                        <div class="p-4 rounded-xl bg-white border border-slate-200/90 shadow-md">
                             <div class="text-2xl sm:text-3xl font-extrabold text-cta-vibrant-orange">150+</div>
-                            <div class="text-xs sm:text-sm text-surface-variant font-medium mt-0.5">Cloud POS &amp; Store Features</div>
+                            <div class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">Cloud POS &amp; Store Features</div>
                         </div>
-                        <div class="p-4 rounded-xl bg-surface-dark-elevated/70 border border-white/5 backdrop-blur-md">
-                            <div class="text-2xl sm:text-3xl font-extrabold text-white">Single &amp; Multi</div>
-                            <div class="text-xs sm:text-sm text-surface-variant font-medium mt-0.5">Shop &amp; Outlet Ready</div>
+                        <div class="p-4 rounded-xl bg-white border border-slate-200/90 shadow-md">
+                            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900">Single &amp; Multi</div>
+                            <div class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">Shop &amp; Outlet Ready</div>
                         </div>
-                        <div class="col-span-2 sm:col-span-1 p-4 rounded-xl bg-surface-dark-elevated/70 border border-white/5 backdrop-blur-md">
+                        <div class="col-span-2 sm:col-span-1 p-4 rounded-xl bg-white border border-slate-200/90 shadow-md">
                             <div class="text-2xl sm:text-3xl font-extrabold text-secondary-container">10x</div>
-                            <div class="text-xs sm:text-sm text-surface-variant font-medium mt-0.5">Faster Counter Sales &amp; Billing</div>
+                            <div class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">Faster Counter Sales &amp; Billing</div>
                         </div>
                     </div>
 
                     <!-- Hero Video / Dashboard Display Card -->
-                    <div class="relative w-full max-w-5xl rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.6)] bg-surface-dark-elevated border border-white/10 group cursor-pointer" onclick="openDemoModal()">
+                    <div class="relative w-full max-w-5xl rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(15,23,42,0.12)] bg-white border border-slate-200/90 group cursor-pointer" onclick="openDemoModal()">
                         <img alt="{{ $comName }} High Velocity Operations Dashboard" class="w-full h-auto object-cover transform transition-transform duration-700 group-hover:scale-[1.01]" src="{{ asset('backend/images/landing/dashboard_hero.png') }}"/>
-                        <div class="absolute inset-0 bg-gradient-to-t from-surface-dark/90 via-surface-dark/20 to-transparent flex items-center justify-center">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent flex items-center justify-center">
                             <div class="w-16 sm:w-20 h-16 sm:h-20 rounded-full bg-cta-vibrant-orange text-white flex items-center justify-center shadow-[0_0_35px_rgba(255,106,0,0.7)] group-hover:scale-110 transition-transform">
                                 <span class="material-symbols-outlined text-[32px] sm:text-[36px] material-symbols-fill">play_arrow</span>
                             </div>
                         </div>
                         <div class="absolute bottom-4 left-6 right-6 hidden md:flex items-center justify-between pointer-events-none">
-                            <div class="px-3.5 py-1.5 rounded-lg bg-surface-dark/90 backdrop-blur-md text-white font-medium text-xs">
+                            <div class="px-3.5 py-1.5 rounded-lg bg-white/95 border border-slate-200 backdrop-blur-md text-slate-800 font-bold text-xs shadow-sm">
                                 Interactive Platform Walkthrough • Real-time Demo
                             </div>
-                            <div class="px-3.5 py-1.5 rounded-lg bg-surface-dark/90 backdrop-blur-md text-cta-vibrant-orange font-semibold text-xs flex items-center gap-2">
+                            <div class="px-3.5 py-1.5 rounded-lg bg-white/95 border border-slate-200 backdrop-blur-md text-cta-vibrant-orange font-bold text-xs flex items-center gap-2 shadow-sm">
                                 <span class="w-2 h-2 rounded-full bg-cta-vibrant-orange animate-ping"></span> Live Cloud POS & Store Feed
                             </div>
                         </div>
@@ -555,14 +555,14 @@
                                 <img alt="{{ $comName }} ecosystem mockup" class="w-full h-auto rounded-xl object-cover" src="{{ asset('backend/images/landing/ecosystem_mockup.png') }}"/>
                             </div>
                             
-                            <!-- Quick stats overlay -->
-                            <div class="absolute -bottom-6 -right-2 sm:-right-4 hidden sm:flex items-center gap-4 p-4 rounded-xl bg-surface-dark-elevated text-white shadow-2xl border border-white/10">
-                                <div class="w-12 h-12 rounded-lg bg-cta-vibrant-orange/20 flex items-center justify-center text-cta-vibrant-orange">
+                            <!-- Quick stats overlay (Light Theme) -->
+                            <div class="absolute -bottom-6 -right-2 sm:-right-4 hidden sm:flex items-center gap-3.5 p-4 rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-200/90">
+                                <div class="w-12 h-12 rounded-xl bg-orange-50 border border-orange-200/70 flex items-center justify-center text-cta-vibrant-orange shrink-0">
                                     <span class="material-symbols-outlined text-[28px] material-symbols-fill">verified</span>
                                 </div>
                                 <div>
-                                    <div class="font-bold text-base sm:text-lg">Bangladeshi #1</div>
-                                    <div class="text-xs text-surface-variant">Cloud POS & eCommerce Engine</div>
+                                    <div class="font-extrabold text-base sm:text-lg text-slate-900">Bangladesh's #1</div>
+                                    <div class="text-xs text-slate-500 font-medium">Cloud POS &amp; eCommerce Engine</div>
                                 </div>
                             </div>
                         </div>
@@ -691,105 +691,105 @@
             </section>
 
 
-            <!-- ================= 5. TECHNOLOGY STACK & INTEGRATIONS ================= -->
-            <section class="w-full bg-surface-dark py-16 md:py-24 text-on-primary relative overflow-hidden" id="integrations">
+            <!-- ================= 5. TECHNOLOGY STACK & INTEGRATIONS (Light Theme) ================= -->
+            <section class="w-full bg-slate-50 py-16 md:py-24 text-slate-900 border-t border-b border-slate-200/80 relative overflow-hidden" id="integrations">
                 <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                     
                     <div class="text-center mb-12">
-                        <span class="inline-block px-3.5 py-1 rounded-full bg-surface-dark-elevated text-cta-vibrant-orange font-bold text-xs uppercase tracking-wider mb-2 border border-white/10">
+                        <span class="inline-block px-3.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-cta-vibrant-orange font-bold text-xs uppercase tracking-wider mb-2">
                             Connected Ecosystem
                         </span>
-                        <h2 class="font-headline-xl text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                        <h2 class="font-headline-xl text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
                             Technology Stack &amp; Local Integrations
                         </h2>
                     </div>
 
                     <!-- Integrated Apps Ecosystem Hub -->
-                    <div class="bg-surface-dark-elevated/80 border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl mb-12">
+                    <div class="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-lg mb-12">
                         <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-white flex items-center gap-2 shadow-md">
-                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> bKash Gateway
+                            <div class="px-4 py-2.5 bg-slate-50 hover:bg-orange-50/50 border border-slate-200 rounded-xl font-bold text-sm text-slate-800 flex items-center gap-2 shadow-xs transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> bKash Gateway
                             </div>
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-white flex items-center gap-2 shadow-md">
-                                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Nagad
+                            <div class="px-4 py-2.5 bg-slate-50 hover:bg-orange-50/50 border border-slate-200 rounded-xl font-bold text-sm text-slate-800 flex items-center gap-2 shadow-xs transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Nagad
                             </div>
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-white flex items-center gap-2 shadow-md">
-                                <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span> SSLCommerz
+                            <div class="px-4 py-2.5 bg-slate-50 hover:bg-orange-50/50 border border-slate-200 rounded-xl font-bold text-sm text-slate-800 flex items-center gap-2 shadow-xs transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> SSLCommerz
                             </div>
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-white flex items-center gap-2 shadow-md">
-                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Stripe Card
+                            <div class="px-4 py-2.5 bg-slate-50 hover:bg-orange-50/50 border border-slate-200 rounded-xl font-bold text-sm text-slate-800 flex items-center gap-2 shadow-xs transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Stripe Card
                             </div>
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-white flex items-center gap-2 shadow-md">
-                                <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span> SteadFast Courier
+                            <div class="px-4 py-2.5 bg-slate-50 hover:bg-orange-50/50 border border-slate-200 rounded-xl font-bold text-sm text-slate-800 flex items-center gap-2 shadow-xs transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> SteadFast Courier
                             </div>
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-white flex items-center gap-2 shadow-md">
-                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Pathao Logistics
+                            <div class="px-4 py-2.5 bg-slate-50 hover:bg-orange-50/50 border border-slate-200 rounded-xl font-bold text-sm text-slate-800 flex items-center gap-2 shadow-xs transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Pathao Logistics
                             </div>
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-white flex items-center gap-2 shadow-md">
-                                <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> RedX Courier
+                            <div class="px-4 py-2.5 bg-slate-50 hover:bg-orange-50/50 border border-slate-200 rounded-xl font-bold text-sm text-slate-800 flex items-center gap-2 shadow-xs transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> RedX Courier
                             </div>
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-cta-vibrant-orange flex items-center gap-2 shadow-md">
+                            <div class="px-4 py-2.5 bg-orange-50 border border-orange-200 rounded-xl font-bold text-sm text-cta-vibrant-orange flex items-center gap-2 shadow-xs">
                                 <span class="w-2.5 h-2.5 rounded-full bg-cta-vibrant-orange"></span> Biznify ERP
                             </div>
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-white flex items-center gap-2 shadow-md">
+                            <div class="px-4 py-2.5 bg-slate-50 hover:bg-orange-50/50 border border-slate-200 rounded-xl font-bold text-sm text-slate-800 flex items-center gap-2 shadow-xs transition-colors">
                                 <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Laravel 10
                             </div>
-                            <div class="px-4 py-2.5 bg-surface-dark border border-white/10 rounded-xl font-bold text-sm text-white flex items-center gap-2 shadow-md">
-                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Flutter App
+                            <div class="px-4 py-2.5 bg-slate-50 hover:bg-orange-50/50 border border-slate-200 rounded-xl font-bold text-sm text-slate-800 flex items-center gap-2 shadow-xs transition-colors">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span> Flutter App
                             </div>
                         </div>
                     </div>
 
                     <!-- Mobile App Highlight Showcase -->
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-surface-dark-elevated border border-white/10 rounded-3xl p-6 sm:p-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-gradient-to-br from-white via-orange-50/30 to-amber-50/20 border border-slate-200/90 rounded-3xl p-6 sm:p-10 shadow-lg">
                         <div class="lg:col-span-6 flex flex-col items-start">
                             <span class="text-cta-vibrant-orange font-bold text-xs uppercase tracking-wider mb-2">
                                 Omnichannel Ready
                             </span>
-                            <h3 class="font-headline-xl text-2xl sm:text-4xl font-extrabold text-white mb-4">
+                            <h3 class="font-headline-xl text-2xl sm:text-4xl font-extrabold text-slate-900 mb-4">
                                 Sell Anywhere with Your Mobile App
                             </h3>
                             
                             <ul class="space-y-3.5 mb-8">
                                 <li class="flex items-center gap-3">
-                                    <span class="w-6 h-6 rounded-full bg-cta-vibrant-orange/20 text-cta-vibrant-orange flex items-center justify-center">
+                                    <span class="w-6 h-6 rounded-full bg-orange-100 text-cta-vibrant-orange flex items-center justify-center">
                                         <span class="material-symbols-outlined text-[16px]">sync</span>
                                     </span>
-                                    <span class="text-sm sm:text-base text-surface-variant font-medium">Real-time product catalog and order sync with your physical store</span>
+                                    <span class="text-sm sm:text-base text-slate-700 font-medium">Real-time product catalog and order sync with your physical store</span>
                                 </li>
                                 <li class="flex items-center gap-3">
-                                    <span class="w-6 h-6 rounded-full bg-cta-vibrant-orange/20 text-cta-vibrant-orange flex items-center justify-center">
+                                    <span class="w-6 h-6 rounded-full bg-orange-100 text-cta-vibrant-orange flex items-center justify-center">
                                         <span class="material-symbols-outlined text-[16px]">devices</span>
                                     </span>
-                                    <span class="text-sm sm:text-base text-surface-variant font-medium">Blazing fast native checkout interface for customers & cashiers</span>
+                                    <span class="text-sm sm:text-base text-slate-700 font-medium">Blazing fast native checkout interface for customers & cashiers</span>
                                 </li>
                                 <li class="flex items-center gap-3">
-                                    <span class="w-6 h-6 rounded-full bg-cta-vibrant-orange/20 text-cta-vibrant-orange flex items-center justify-center">
+                                    <span class="w-6 h-6 rounded-full bg-orange-100 text-cta-vibrant-orange flex items-center justify-center">
                                         <span class="material-symbols-outlined text-[16px]">notifications_active</span>
                                     </span>
-                                    <span class="text-sm sm:text-base text-surface-variant font-medium">Instant push notifications for discounts, promotions & flash sales</span>
+                                    <span class="text-sm sm:text-base text-slate-700 font-medium">Instant push notifications for discounts, promotions & flash sales</span>
                                 </li>
                                 <li class="flex items-center gap-3">
-                                    <span class="w-6 h-6 rounded-full bg-cta-vibrant-orange/20 text-cta-vibrant-orange flex items-center justify-center">
+                                    <span class="w-6 h-6 rounded-full bg-orange-100 text-cta-vibrant-orange flex items-center justify-center">
                                         <span class="material-symbols-outlined text-[16px]">phone_iphone</span>
                                     </span>
-                                    <span class="text-sm sm:text-base text-surface-variant font-medium">Fully compatible with Android &amp; Apple iOS platforms</span>
+                                    <span class="text-sm sm:text-base text-slate-700 font-medium">Fully compatible with Android &amp; Apple iOS platforms</span>
                                 </li>
                             </ul>
 
                             <div class="flex flex-wrap items-center gap-4">
-                                <div class="px-4 py-2.5 rounded-xl bg-surface-dark border border-white/10 flex items-center gap-3 shadow-md">
+                                <div class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3 shadow-xs">
                                     <span class="material-symbols-outlined text-secondary-container text-[24px]">android</span>
                                     <div>
-                                        <div class="text-[10px] text-surface-variant uppercase font-medium">Available on</div>
-                                        <div class="text-xs sm:text-sm text-white font-bold">Google Play Store</div>
+                                        <div class="text-[10px] text-slate-500 uppercase font-medium">Available on</div>
+                                        <div class="text-xs sm:text-sm text-slate-900 font-bold">Google Play Store</div>
                                     </div>
                                 </div>
-                                <div class="px-4 py-2.5 rounded-xl bg-surface-dark border border-white/10 flex items-center gap-3 shadow-md">
-                                    <span class="material-symbols-outlined text-surface-variant text-[24px]">terminal</span>
+                                <div class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 flex items-center gap-3 shadow-xs">
+                                    <span class="material-symbols-outlined text-slate-600 text-[24px]">terminal</span>
                                     <div>
-                                        <div class="text-[10px] text-surface-variant uppercase font-medium">Download on</div>
-                                        <div class="text-xs sm:text-sm text-white font-bold">Apple App Store</div>
+                                        <div class="text-[10px] text-slate-500 uppercase font-medium">Download on</div>
+                                        <div class="text-xs sm:text-sm text-slate-900 font-bold">Apple App Store</div>
                                     </div>
                                 </div>
                             </div>
@@ -797,7 +797,7 @@
 
                         <div class="lg:col-span-6 flex justify-center mt-6 lg:mt-0">
                             <div class="max-w-md w-full">
-                                <img alt="Mobile app preview interface" class="w-full h-auto drop-shadow-2xl rounded-2xl border border-white/5" src="{{ asset('backend/images/landing/solution_mobile.png') }}"/>
+                                <img alt="Mobile app preview interface" class="w-full h-auto drop-shadow-xl rounded-2xl border border-slate-200/80" src="{{ asset('backend/images/landing/solution_mobile.png') }}"/>
                             </div>
                         </div>
                     </div>
@@ -1084,7 +1084,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)', '6950', '{{ asset('backend/images/hardware/pos_thermal_printer.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)', '6950', '{{ asset('backend/images/hardware/pos_thermal_printer.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1149,7 +1149,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার (স্ট্যান্ড সহ)', '2850', '{{ asset('backend/images/hardware/pos_handheld_scanner.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার (স্ট্যান্ড সহ)', '2850', '{{ asset('backend/images/hardware/pos_handheld_scanner.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1214,7 +1214,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('টেবিলটপ অমনি-ডিরেকশনাল ২ডি স্ক্যানার', '7200', '{{ asset('backend/images/hardware/pos_omni_scanner.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('টেবিলটপ অমনি-ডিরেকশনাল ২ডি স্ক্যানার', '7200', '{{ asset('backend/images/hardware/pos_omni_scanner.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1279,7 +1279,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('বারকোড লেবেল স্টিকার প্রিন্টার (থার্মাল)', '9950', '{{ asset('backend/images/hardware/pos_label_printer.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('বারকোড লেবেল স্টিকার প্রিন্টার (থার্মাল)', '9950', '{{ asset('backend/images/hardware/pos_label_printer.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1344,7 +1344,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('মেটাল ক্যাশ ড্রয়ার (লক ও অটো-ওপেন)', '4200', '{{ asset('backend/images/hardware/pos_cash_drawer.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('মেটাল ক্যাশ ড্রয়ার (লক ও অটো-ওপেন)', '4200', '{{ asset('backend/images/hardware/pos_cash_drawer.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1409,7 +1409,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('ডিজিটাল ওয়েট স্কেল (পিওএস ইন্টিগ্রেটেড)', '5800', '{{ asset('backend/images/hardware/pos_weight_scale.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('ডিজিটাল ওয়েট স্কেল (পিওএস ইন্টিগ্রেটেড)', '5800', '{{ asset('backend/images/hardware/pos_weight_scale.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1474,7 +1474,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('থার্মাল পেপার রোল (১০ পিস প্যাক)', '750', '{{ asset('backend/images/hardware/pos_thermal_paper.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('থার্মাল পেপার রোল (১০ পিস প্যাক)', '750', '{{ asset('backend/images/hardware/pos_thermal_paper.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1539,7 +1539,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('বারকোড লেবেল স্টিকার রোল (৩৮মিমি × ২৫মিমি)', '240', '{{ asset('backend/images/hardware/pos_barcode_stickers.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('বারকোড লেবেল স্টিকার রোল (৩৮মিমি × ২৫মিমি)', '240', '{{ asset('backend/images/hardware/pos_barcode_stickers.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1604,7 +1604,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল', '35500', '{{ asset('backend/images/hardware/pos_touch_terminal.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল', '35500', '{{ asset('backend/images/hardware/pos_touch_terminal.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1669,7 +1669,7 @@
                                             <span class="material-symbols-outlined text-[16px]">chat</span>
                                             <span>WhatsApp</span>
                                         </a>
-                                        <button type="button" onclick="openHardwareOrderModal('মাল্টি-শপ পিওএস সফটওয়্যার লাইসেন্স ও সেটআপ সার্ভিস', '18500', '{{ asset('backend/images/hardware/pos_software_package.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-surface-dark hover:bg-surface-dark-elevated text-white font-bold text-xs text-center flex items-center justify-center gap-1 border border-white/10 hover:border-cta-vibrant-orange transition-colors cursor-pointer">
+                                        <button type="button" onclick="openHardwareOrderModal('মাল্টি-শপ পিওএস সফটওয়্যার লাইসেন্স ও সেটআপ সার্ভিস', '18500', '{{ asset('backend/images/hardware/pos_software_package.jpg') }}')" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs text-center flex items-center justify-center gap-1 shadow-sm transition-colors cursor-pointer">
                                             <span class="material-symbols-outlined text-[16px] text-cta-vibrant-orange">shopping_cart_checkout</span>
                                             <span>অর্ডার করুন</span>
                                         </button>
@@ -1680,23 +1680,23 @@
 
                     </div>
 
-                    <!-- Hardware Consultation Banner -->
-                    <div class="mt-12 bg-gradient-to-r from-surface-dark to-surface-dark-elevated rounded-2xl p-6 sm:p-8 border border-white/10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+                    <!-- Hardware Consultation Banner (Light Theme) -->
+                    <div class="mt-12 bg-gradient-to-r from-orange-50 via-white to-amber-50 rounded-2xl p-6 sm:p-8 border border-orange-200/90 text-slate-900 flex flex-col md:flex-row items-center justify-between gap-6 shadow-md">
                         <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-cta-vibrant-orange/20 text-cta-vibrant-orange flex items-center justify-center shrink-0">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-orange-100 text-cta-vibrant-orange flex items-center justify-center shrink-0">
                                 <span class="material-symbols-outlined text-[30px]">headset_mic</span>
                             </div>
                             <div>
-                                <h4 class="text-base sm:text-lg font-bold text-white">আপনার দোকানের জন্য কোন হার্ডওয়্যারটি উপযুক্ত বুঝতে পারছেন না?</h4>
-                                <p class="text-xs sm:text-sm text-surface-variant mt-1">আমাদের পিওএস বিশেষজ্ঞ টিমের সাথে সরাসরি কথা বলে আপনার বাজেটের সেরা প্যাকেজটি বেছে নিন।</p>
+                                <h4 class="text-base sm:text-lg font-bold text-slate-900">আপনার দোকানের জন্য কোন হার্ডওয়্যারটি উপযুক্ত বুঝতে পারছেন না?</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-1">আমাদের পিওএস বিশেষজ্ঞ টিমের সাথে সরাসরি কথা বলে আপনার বাজেটের সেরা প্যাকেজটি বেছে নিন।</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3 shrink-0 w-full md:w-auto">
-                            <a href="https://wa.me/8801721551970?text={{ urlencode('আসসালামু আলাইকুম, আমি পিওএস হার্ডওয়্যার ও প্যাকেজ সম্পর্কে পরামর্শ ও বিস্তারিত জানতে চাই।') }}" target="_blank" class="flex-1 md:flex-none px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition-colors">
+                            <a href="https://wa.me/8801721551970?text={{ urlencode('আসসালামু আলাইকুম, আমি পিওএস হার্ডওয়্যার ও প্যাকেজ সম্পর্কে পরামর্শ ও বিস্তারিত জানতে চাই।') }}" target="_blank" class="flex-1 md:flex-none px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors">
                                 <span class="material-symbols-outlined text-[18px]">chat</span>
                                 <span>WhatsApp কনসালটেশন</span>
                             </a>
-                            <a href="tel:01721551970" class="flex-1 md:flex-none px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border border-white/10 transition-colors">
+                            <a href="tel:01721551970" class="flex-1 md:flex-none px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border border-slate-300 shadow-xs transition-colors">
                                 <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">call</span>
                                 <span>সরাসরি কল দিন</span>
                             </a>
@@ -1809,21 +1809,21 @@
             </section>
 
 
-            <!-- ================= 10. FINAL CONVERSION CTA BANNER ================= -->
-            <section class="w-full bg-surface-dark py-16 md:py-24 relative overflow-hidden" id="demo">
+            <!-- ================= 10. FINAL CONVERSION CTA BANNER (Light Theme) ================= -->
+            <section class="w-full bg-slate-50/80 py-16 md:py-24 border-t border-slate-200/80 relative overflow-hidden" id="demo">
                 <div class="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div class="bg-gradient-to-r from-surface-dark-elevated via-surface-dark to-surface-dark-elevated border border-white/10 rounded-3xl p-6 sm:p-12 shadow-2xl overflow-hidden relative">
+                    <div class="bg-gradient-to-r from-orange-50 via-white to-amber-50 border border-orange-200/90 rounded-3xl p-6 sm:p-12 shadow-xl overflow-hidden relative">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                             
                             <div class="lg:col-span-7 text-left">
-                                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary-container/20 text-cta-vibrant-orange font-bold text-xs mb-4 border border-cta-vibrant-orange/30">
+                                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 text-cta-vibrant-orange font-bold text-xs mb-4 border border-orange-200">
                                     <span class="w-2 h-2 rounded-full bg-cta-vibrant-orange animate-ping"></span>
                                     Start your journey today
                                 </div>
-                                <h2 class="font-display-hero text-2xl sm:text-4xl md:text-5xl font-extrabold leading-tight text-white mb-4">
+                                <h2 class="font-display-hero text-2xl sm:text-4xl md:text-5xl font-extrabold leading-tight text-slate-900 mb-4">
                                     Ready to Scale Your Retail Business with {{ $comName }}?
                                 </h2>
-                                <p class="text-sm sm:text-base md:text-lg text-surface-variant mb-8 max-w-xl leading-relaxed">
+                                <p class="text-sm sm:text-base md:text-lg text-slate-600 mb-8 max-w-xl leading-relaxed">
                                     Get a free consultation and see how {{ $comName }} simplifies your retail counters, billing, couriers, and finances.
                                 </p>
                                 
@@ -1832,7 +1832,7 @@
                                         {{ __('Start 14-Day Free Trial') }}
                                         <span class="material-symbols-outlined ml-2 text-[20px]">rocket_launch</span>
                                     </a>
-                                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-8 py-3.5 font-bold text-sm sm:text-base text-white bg-surface-dark hover:bg-surface-dark-elevated border border-white/20 rounded-xl shadow-md transition-all">
+                                    <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-8 py-3.5 font-bold text-sm sm:text-base text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 hover:border-cta-vibrant-orange rounded-xl shadow-xs transition-all">
                                         <span class="material-symbols-outlined mr-2 text-cta-vibrant-orange text-[20px]">login</span>
                                         {{ __('Sign In to POS') }}
                                     </a>
@@ -1841,7 +1841,7 @@
 
                             <div class="lg:col-span-5 flex justify-center mt-6 lg:mt-0">
                                 <div class="relative w-full max-w-md">
-                                    <img alt="{{ $comName }} ready to launch shopping illustration" class="w-full h-auto drop-shadow-2xl" src="{{ asset('backend/images/landing/ecosystem_mockup.png') }}"/>
+                                    <img alt="{{ $comName }} ready to launch shopping illustration" class="w-full h-auto drop-shadow-xl" src="{{ asset('backend/images/landing/ecosystem_mockup.png') }}"/>
                                 </div>
                             </div>
 
@@ -1853,126 +1853,126 @@
         </div>
     </main>
 
-    <!-- ================= FOOTER ================= -->
-    <footer class="w-full bg-surface-dark text-inverse-on-surface border-t border-white/5" id="contact">
+    <!-- ================= FOOTER (Light Theme) ================= -->
+    <footer class="w-full bg-white text-slate-600 border-t border-slate-200" id="contact">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 mb-12">
                 
                 <div class="lg:col-span-4 flex flex-col gap-4">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/10 border border-orange-500/30 flex items-center justify-center p-1.5 shadow-sm shrink-0">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/10 border border-orange-500/30 flex items-center justify-center p-1.5 shadow-xs shrink-0">
                             <img src="{{ $systemIcon }}" alt="{{ $comName }}" class="w-full h-full object-contain"/>
                         </div>
                         <div class="flex flex-col min-w-0">
-                            <span class="font-headline-sm text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight whitespace-nowrap">{{ $comName }}</span>
+                            <span class="font-headline-sm text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight whitespace-nowrap">{{ $comName }}</span>
                             <span class="text-[10px] font-bold text-cta-vibrant-orange uppercase tracking-wider leading-none">Cloud POS &amp; ERP</span>
                         </div>
                     </div>
-                    <p class="text-xs sm:text-sm text-surface-variant max-w-sm leading-relaxed">
+                    <p class="text-xs sm:text-sm text-slate-600 max-w-sm leading-relaxed">
                         {{ $comName }} is an enterprise-grade cloud POS & commerce engine powering retail shops, multi-branch inventory, couriers, and accounting across Bangladesh.
                     </p>
                     <div class="flex items-center gap-3 pt-2">
-                        <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-surface-dark-elevated border border-white/10 flex items-center justify-center text-inverse-on-surface hover:text-cta-vibrant-orange hover:bg-surface-dark transition-colors">
+                        <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-orange-50 border border-slate-200 flex items-center justify-center text-slate-700 hover:text-cta-vibrant-orange transition-colors shadow-2xs">
                             <span class="material-symbols-outlined text-[18px]">public</span>
                         </a>
-                        <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-surface-dark-elevated border border-white/10 flex items-center justify-center text-inverse-on-surface hover:text-cta-vibrant-orange hover:bg-surface-dark transition-colors">
+                        <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-orange-50 border border-slate-200 flex items-center justify-center text-slate-700 hover:text-cta-vibrant-orange transition-colors shadow-2xs">
                             <span class="material-symbols-outlined text-[18px]">share</span>
                         </a>
-                        <a href="https://wa.me/8801721551970" target="_blank" rel="noopener" aria-label="WhatsApp" class="w-9 h-9 rounded-lg bg-surface-dark-elevated border border-white/10 flex items-center justify-center text-inverse-on-surface hover:text-cta-vibrant-orange hover:bg-surface-dark transition-colors">
+                        <a href="https://wa.me/8801721551970" target="_blank" rel="noopener" aria-label="WhatsApp" class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-orange-50 border border-slate-200 flex items-center justify-center text-slate-700 hover:text-cta-vibrant-orange transition-colors shadow-2xs">
                             <span class="material-symbols-outlined text-[18px]">chat</span>
                         </a>
                     </div>
                 </div>
 
                 <div class="lg:col-span-3 flex flex-col gap-2">
-                    <span class="font-bold text-sm sm:text-base text-white mb-2">Solutions & Modules</span>
-                    <a href="#solutions" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Single Vendor POS & Store</a>
-                    <a href="#solutions" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Multi-Branch Outlets</a>
-                    <a href="#hardware-store" class="text-xs sm:text-sm text-surface-variant hover:text-cta-vibrant-orange transition-colors flex items-center gap-1 font-semibold">
+                    <span class="font-bold text-sm sm:text-base text-slate-900 mb-2">Solutions & Modules</span>
+                    <a href="#solutions" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Single Vendor POS & Store</a>
+                    <a href="#solutions" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Multi-Branch Outlets</a>
+                    <a href="#hardware-store" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors flex items-center gap-1 font-semibold">
                         <span class="material-symbols-outlined text-[15px] text-cta-vibrant-orange">devices</span>
                         POS Hardware & Devices
                     </a>
-                    <a href="#solutions" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Native Mobile eCommerce App</a>
-                    <a href="#erp" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">SteadFast & Pathao Courier Sync</a>
-                    <a href="#erp" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Financial Accounting & Ledgers</a>
-                    <a href="{{ route('saas.pricing') }}" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Subscription Pricing</a>
+                    <a href="#solutions" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Native Mobile eCommerce App</a>
+                    <a href="#erp" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">SteadFast & Pathao Courier Sync</a>
+                    <a href="#erp" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Financial Accounting & Ledgers</a>
+                    <a href="{{ route('saas.pricing') }}" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Subscription Pricing</a>
                 </div>
 
                 <div class="lg:col-span-2 flex flex-col gap-2">
-                    <span class="font-bold text-sm sm:text-base text-white mb-2">Quick Links</span>
-                    <a href="{{ route('login') }}" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors font-semibold flex items-center gap-1">
+                    <span class="font-bold text-sm sm:text-base text-slate-900 mb-2">Quick Links</span>
+                    <a href="{{ route('login') }}" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors font-semibold flex items-center gap-1">
                         <span class="material-symbols-outlined text-[14px] text-cta-vibrant-orange">lock_open</span>
                         Sign In / Login
                     </a>
-                    <a href="{{ route('saas.signup') }}" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Register Shop</a>
-                    <a href="#hardware-store" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Hardware Store</a>
-                    <a href="{{ route('saas.pricing') }}" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Plans & Pricing</a>
-                    <a href="#features" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Features List</a>
-                    <a href="#action-tabs" class="text-xs sm:text-sm text-surface-variant hover:text-white transition-colors">Live Demo Screens</a>
+                    <a href="{{ route('saas.signup') }}" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Register Shop</a>
+                    <a href="#hardware-store" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Hardware Store</a>
+                    <a href="{{ route('saas.pricing') }}" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Plans & Pricing</a>
+                    <a href="#features" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Features List</a>
+                    <a href="#action-tabs" class="text-xs sm:text-sm text-slate-600 hover:text-cta-vibrant-orange transition-colors">Live Demo Screens</a>
                 </div>
 
                 <div class="lg:col-span-3 flex flex-col gap-3">
-                    <span class="font-bold text-sm sm:text-base text-white mb-1">Contact Support</span>
-                    <div class="text-xs sm:text-sm text-surface-variant flex items-center gap-2">
+                    <span class="font-bold text-sm sm:text-base text-slate-900 mb-1">Contact Support</span>
+                    <div class="text-xs sm:text-sm text-slate-600 flex items-center gap-2">
                         <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">call</span>
                         <span>{{ $comPhone }}</span>
                     </div>
-                    <div class="text-xs sm:text-sm text-surface-variant flex items-center gap-2">
+                    <div class="text-xs sm:text-sm text-slate-600 flex items-center gap-2">
                         <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">mail</span>
                         <span>{{ $comEmail }}</span>
                     </div>
-                    <div class="text-xs sm:text-sm text-surface-variant flex items-center gap-2">
+                    <div class="text-xs sm:text-sm text-slate-600 flex items-center gap-2">
                         <span class="material-symbols-outlined text-[18px] text-cta-vibrant-orange">location_on</span>
                         <span>{{ $comAddress }}</span>
                     </div>
 
-                    <div class="mt-2 p-3.5 rounded-xl bg-surface-dark-elevated border border-white/10">
+                    <div class="mt-2 p-3.5 rounded-xl bg-orange-50/80 border border-orange-200/90">
                         <span class="text-[11px] font-bold text-cta-vibrant-orange uppercase tracking-wider block mb-1">Ready to start?</span>
-                        <p class="text-xs text-inverse-on-surface">Book an instant online onboarding consultation with our team.</p>
+                        <p class="text-xs text-slate-700">Book an instant online onboarding consultation with our team.</p>
                     </div>
                 </div>
 
             </div>
 
-            <div class="pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
-                <div class="flex flex-wrap items-center gap-4 text-xs text-surface-variant">
-                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
-                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
-                    <a href="#" class="hover:text-white transition-colors">Courier Policies</a>
+            <div class="pt-6 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                    <a href="#" class="hover:text-cta-vibrant-orange transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-cta-vibrant-orange transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-cta-vibrant-orange transition-colors">Courier Policies</a>
                 </div>
-                <p class="text-xs text-surface-variant">
+                <p class="text-xs text-slate-500">
                     © {{ date('Y') }} {{ $comName }}. All rights reserved.
                 </p>
             </div>
         </div>
     </footer>
 
-    <!-- ================= HARDWARE QUICK ORDER MODAL ================= -->
-    <div id="hardware-order-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-surface-dark-elevated border border-white/10 rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative text-white animate-in fade-in zoom-in duration-200">
-            <button type="button" onclick="closeHardwareOrderModal()" class="absolute top-4 right-4 text-surface-variant hover:text-white cursor-pointer" aria-label="Close modal">
+    <!-- ================= HARDWARE QUICK ORDER MODAL (Light Theme) ================= -->
+    <div id="hardware-order-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative text-slate-900 animate-in fade-in zoom-in duration-200">
+            <button type="button" onclick="closeHardwareOrderModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800 cursor-pointer transition-colors" aria-label="Close modal">
                 <span class="material-symbols-outlined text-[24px]">close</span>
             </button>
             
-            <div class="flex items-center gap-3.5 mb-5 pb-4 border-b border-white/10">
-                <div class="w-14 h-14 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 border border-white/15 overflow-hidden">
+            <div class="flex items-center gap-3.5 mb-5 pb-4 border-b border-slate-200">
+                <div class="w-14 h-14 rounded-xl bg-slate-50 p-1.5 flex items-center justify-center shrink-0 border border-slate-200 overflow-hidden">
                     <img id="hw_product_img" src="" alt="Product" class="max-h-full max-w-full object-contain">
                 </div>
                 <div class="pr-6">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-cta-vibrant-orange block mb-0.5">ক্যাশ অন ডেলিভারি অর্ডার</span>
-                    <h3 id="hw_product_name" class="font-bold text-base text-white leading-tight">Product Name</h3>
+                    <h3 id="hw_product_name" class="font-bold text-base text-slate-900 leading-tight">Product Name</h3>
                     <div id="hw_product_price" class="text-sm font-extrabold text-cta-vibrant-orange mt-1">৳ 0</div>
                 </div>
             </div>
 
             <div class="space-y-3.5 my-4">
                 <!-- Quantity & Price Live Calculation -->
-                <div class="flex items-center justify-between p-3 rounded-xl bg-surface-dark border border-white/10">
-                    <label class="text-xs font-semibold text-surface-variant uppercase">অর্ডার পরিমাণ (Quantity)</label>
+                <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <label class="text-xs font-semibold text-slate-700 uppercase">অর্ডার পরিমাণ (Quantity)</label>
                     <div class="flex items-center gap-2.5">
-                        <button type="button" onclick="changeHwQty(-1)" class="w-8 h-8 rounded-lg bg-surface-dark-elevated hover:bg-white/10 text-white font-bold flex items-center justify-center cursor-pointer border border-white/10 transition-colors">−</button>
-                        <input type="number" id="hw_qty" value="1" min="1" onchange="updateHwTotal()" class="w-12 text-center bg-transparent text-white font-bold text-sm focus:outline-none"/>
-                        <button type="button" onclick="changeHwQty(1)" class="w-8 h-8 rounded-lg bg-surface-dark-elevated hover:bg-white/10 text-white font-bold flex items-center justify-center cursor-pointer border border-white/10 transition-colors">+</button>
+                        <button type="button" onclick="changeHwQty(-1)" class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-800 font-bold flex items-center justify-center cursor-pointer border border-slate-300 shadow-2xs transition-colors">−</button>
+                        <input type="number" id="hw_qty" value="1" min="1" onchange="updateHwTotal()" class="w-12 text-center bg-transparent text-slate-900 font-bold text-sm focus:outline-none"/>
+                        <button type="button" onclick="changeHwQty(1)" class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-800 font-bold flex items-center justify-center cursor-pointer border border-slate-300 shadow-2xs transition-colors">+</button>
                     </div>
                 </div>
 
@@ -1981,23 +1981,23 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-surface-variant uppercase mb-1">আপনার নাম / দোকানের নাম</label>
-                    <input type="text" id="hw_cust_name" placeholder="যেমন: তানভীর হাসান / নিউ ফ্যাশন" class="w-full px-4 py-2.5 rounded-xl bg-surface-dark border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:border-cta-vibrant-orange text-sm"/>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">আপনার নাম / দোকানের নাম</label>
+                    <input type="text" id="hw_cust_name" placeholder="যেমন: তানভীর হাসান / নিউ ফ্যাশন" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-cta-vibrant-orange text-sm"/>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-surface-variant uppercase mb-1">মোবাইল / WhatsApp নম্বর <span class="text-red-400">*</span></label>
-                    <input type="tel" id="hw_cust_phone" placeholder="যেমন: 017XXXXXXXX" class="w-full px-4 py-2.5 rounded-xl bg-surface-dark border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:border-cta-vibrant-orange text-sm"/>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">মোবাইল / WhatsApp নম্বর <span class="text-red-500">*</span></label>
+                    <input type="tel" id="hw_cust_phone" placeholder="যেমন: 017XXXXXXXX" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-cta-vibrant-orange text-sm"/>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-surface-variant uppercase mb-1">ডেলিভারি ঠিকানা (থানা/জেলা সহ)</label>
-                    <input type="text" id="hw_cust_address" placeholder="যেমন: শপ #১২, মিরপুর-১০, ঢাকা" class="w-full px-4 py-2.5 rounded-xl bg-surface-dark border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:border-cta-vibrant-orange text-sm"/>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">ডেলিভারি ঠিকানা (থানা/জেলা সহ)</label>
+                    <input type="text" id="hw_cust_address" placeholder="যেমন: শপ #১২, মিরপুর-১০, ঢাকা" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-cta-vibrant-orange text-sm"/>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-surface-variant uppercase mb-1">বিশেষ নোট বা নির্দেশনা (ঐচ্ছিক)</label>
-                    <input type="text" id="hw_cust_note" placeholder="যেমন: জরুরি ডেলিভারি প্রয়োজন" class="w-full px-4 py-2.5 rounded-xl bg-surface-dark border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:border-cta-vibrant-orange text-sm"/>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">বিশেষ নোট বা নির্দেশনা (ঐচ্ছিক)</label>
+                    <input type="text" id="hw_cust_note" placeholder="যেমন: জরুরি ডেলিভারি প্রয়োজন" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-cta-vibrant-orange text-sm"/>
                 </div>
             </div>
 
@@ -2006,46 +2006,46 @@
                     <span class="material-symbols-outlined text-[18px]">chat</span>
                     <span>WhatsApp এ অর্ডার নিশ্চিত করুন</span>
                 </button>
-                <button type="button" onclick="closeHardwareOrderModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-surface-dark hover:bg-surface-dark/80 border border-white/10 text-white font-bold text-sm text-center transition-all cursor-pointer">
+                <button type="button" onclick="closeHardwareOrderModal()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-sm text-center transition-all cursor-pointer">
                     বন্ধ করুন
                 </button>
             </div>
             
-            <p class="text-[11px] text-surface-variant text-center mt-3">
+            <p class="text-[11px] text-slate-500 text-center mt-3">
                 🛡️ ১ বছরের অফিসিয়াল রিপ্লেসমেন্ট ওয়ারেন্টি ও আনপ্যাকিং চেক সাপোর্ট।
             </p>
         </div>
     </div>
 
-    <!-- ================= INTERACTIVE DEMO / CONTACT MODAL ================= -->
-    <div id="demo-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-surface-dark-elevated border border-white/10 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-white animate-in fade-in zoom-in duration-200">
-            <button type="button" onclick="closeDemoModal()" class="absolute top-4 right-4 text-surface-variant hover:text-white cursor-pointer" aria-label="Close modal">
+    <!-- ================= INTERACTIVE DEMO / CONTACT MODAL (Light Theme) ================= -->
+    <div id="demo-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-slate-900 animate-in fade-in zoom-in duration-200">
+            <button type="button" onclick="closeDemoModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-800 cursor-pointer transition-colors" aria-label="Close modal">
                 <span class="material-symbols-outlined text-[24px]">close</span>
             </button>
             
             <div class="flex items-center gap-3 mb-4">
-                <div class="w-10 h-10 rounded-xl bg-cta-vibrant-orange/20 text-cta-vibrant-orange flex items-center justify-center">
+                <div class="w-10 h-10 rounded-xl bg-orange-100 text-cta-vibrant-orange flex items-center justify-center">
                     <span class="material-symbols-outlined text-[24px]">calendar_today</span>
                 </div>
                 <div>
-                    <h3 class="font-bold text-xl text-white">Book a Live Platform Demo</h3>
-                    <p class="text-xs text-surface-variant">Get a 1-on-1 walkthrough tailored to your business.</p>
+                    <h3 class="font-bold text-xl text-slate-900">Book a Live Platform Demo</h3>
+                    <p class="text-xs text-slate-600">Get a 1-on-1 walkthrough tailored to your business.</p>
                 </div>
             </div>
 
             <div class="space-y-4 my-6">
                 <div>
-                    <label class="block text-xs font-semibold text-surface-variant uppercase mb-1">Full Name</label>
-                    <input type="text" id="demo_name" placeholder="e.g. Tanvir Ahmed" class="w-full px-4 py-2.5 rounded-xl bg-surface-dark border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:border-cta-vibrant-orange text-sm"/>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
+                    <input type="text" id="demo_name" placeholder="e.g. Tanvir Ahmed" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-cta-vibrant-orange text-sm"/>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-surface-variant uppercase mb-1">Phone / WhatsApp Number</label>
-                    <input type="tel" id="demo_phone" placeholder="e.g. 017XXXXXXXX" class="w-full px-4 py-2.5 rounded-xl bg-surface-dark border border-white/10 text-white placeholder:text-white/40 focus:outline-none focus:border-cta-vibrant-orange text-sm"/>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Phone / WhatsApp Number</label>
+                    <input type="tel" id="demo_phone" placeholder="e.g. 017XXXXXXXX" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-cta-vibrant-orange text-sm"/>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-surface-variant uppercase mb-1">Business Type</label>
-                    <select id="demo_type" class="w-full px-4 py-2.5 rounded-xl bg-surface-dark border border-white/10 text-white focus:outline-none focus:border-cta-vibrant-orange text-sm">
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Business Type</label>
+                    <select id="demo_type" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:bg-white focus:border-cta-vibrant-orange text-sm">
                         <option value="retail">Single Retail Shop</option>
                         <option value="multibranch">Multi-Branch Outlets</option>
                         <option value="ecommerce">E-Commerce & Online Store</option>
@@ -2059,12 +2059,12 @@
                     <span class="material-symbols-outlined text-[18px]">send</span>
                     <span>Submit Request</span>
                 </button>
-                <a href="{{ route('saas.signup') }}" class="w-full py-3 rounded-xl bg-surface-dark hover:bg-surface-dark/80 border border-white/10 text-white font-bold text-sm text-center transition-all flex items-center justify-center">
+                <a href="{{ route('saas.signup') }}" class="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-bold text-sm text-center transition-all flex items-center justify-center">
                     <span>Or Start Free Trial</span>
                 </a>
             </div>
             
-            <div id="demo-success-msg" class="hidden mt-4 p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs text-center font-medium">
+            <div id="demo-success-msg" class="hidden mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs text-center font-medium">
                 Thank you! Our solution consultant will call/WhatsApp you within 15 minutes.
             </div>
         </div>
