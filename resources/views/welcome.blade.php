@@ -176,9 +176,8 @@
     <header class="fixed top-0 left-0 w-full z-50 bg-surface-card/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(19,27,46,0.05)] border-b border-border-subtle/80">
         <div class="h-20 max-w-[1280px] mx-auto px-margin lg:px-margin-desktop flex items-center justify-between">
             <div class="flex items-center gap-space-lg">
-                <a class="flex items-center gap-space-sm group" href="{{ url('/') }}">
-                    <img alt="{{ $comName }}" class="h-8 w-auto object-contain" src="{{ $systemLogo }}"/>
-                    <span class="font-headline-sm text-headline-sm text-on-surface tracking-tight group-hover:text-primary transition-colors">{{ $comName }}</span>
+                <a class="flex items-center group py-1" href="{{ url('/') }}" title="{{ $comName }}">
+                    <img alt="{{ $comName }}" class="h-10 sm:h-11 w-auto object-contain max-h-12" src="{{ $systemLogo }}"/>
                 </a>
                 <nav class="hidden xl:flex items-center gap-space-lg" data-active-classes="text-primary font-label-md">
                     <a aria-current="page" class="transition-colors text-primary font-label-md" href="{{ url('/') }}">Home</a>
@@ -1403,9 +1402,10 @@
                 
                 <!-- Column 1: Brand & Status -->
                 <div>
-                    <div class="flex items-center gap-space-sm mb-space-md">
-                        <img alt="{{ $comName }}" class="h-8 w-auto object-contain" src="{{ $systemLogo }}"/>
-                        <span class="font-headline-sm text-headline-sm text-on-surface">{{ $comName }}</span>
+                    <div class="flex items-center mb-space-md">
+                        <a href="{{ url('/') }}" class="inline-block" title="{{ $comName }}">
+                            <img alt="{{ $comName }}" class="h-10 w-auto object-contain max-h-12" src="{{ $systemLogo }}"/>
+                        </a>
                     </div>
                     <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md leading-relaxed">
                         Enterprise retail cloud operating system powering superstores, omnichannel merchants, and automated inventories across Bangladesh.
