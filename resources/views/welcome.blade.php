@@ -106,8 +106,27 @@
         .sst-feature { 
             animation: sst-rise .6s cubic-bezier(.21,.6,.35,1) both; 
         }
+        /* Vertical traveling packet for mobile flow */
+        @keyframes sst-flow-v { 
+            0% { top: -10%; opacity: 0; } 
+            20% { opacity: 1; } 
+            80% { opacity: 1; } 
+            100% { top: 105%; opacity: 0; } 
+        }
+        .sst-dot-v { 
+            position: absolute; 
+            left: 50%; 
+            margin-left: -3.5px; 
+            height: 7px; 
+            width: 7px; 
+            border-radius: 9999px; 
+            background: #ea580c;
+            box-shadow: 0 0 8px #ea580c;
+            animation: sst-flow-v 1.6s linear infinite; 
+        }
+
         @media (prefers-reduced-motion: reduce) { 
-            .sst-dot, .sst-dot-blocked, .sst-core, .sst-feature { animation: none; } 
+            .sst-dot, .sst-dot-blocked, .sst-dot-v, .sst-core, .sst-feature { animation: none; } 
         }
     </style>
 
@@ -491,17 +510,134 @@
                         </p>
                     </div>
 
-                    <!-- Mobile Swipe Hint Badge -->
-                    <div class="sm:hidden flex justify-center mt-5 mb-1">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-100/90 text-orange-800 text-[11px] font-bold shadow-xs">
-                            <span class="material-symbols-outlined text-[15px] text-orange-600 animate-pulse">swipe</span>
-                            ডানে-বামে স্ক্রোল করে লাইভ কানেকশন দেখুন
-                        </span>
+                    <!-- Mobile & Tablet Responsive Architecture Flow (lg:hidden) -->
+                    <div class="lg:hidden mt-6 space-y-3">
+                        
+                        <!-- Comparison Bar -->
+                        <div class="p-3 rounded-xl bg-rose-50/90 border border-rose-200 text-center shadow-xs">
+                            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700">
+                                <span class="material-symbols-outlined text-[15px]">close</span>
+                                <span>The old way: ৫+ আলাদা সফটওয়্যার · Data Conflicts · Out of Sync</span>
+                            </div>
+                        </div>
+
+                        <!-- Step 1: Your Store -->
+                        <div class="p-3.5 rounded-xl border-2 border-slate-200 bg-white shadow-sm flex items-center gap-3">
+                            <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 shadow-xs shrink-0">
+                                <span class="material-symbols-outlined text-2xl">storefront</span>
+                            </span>
+                            <div class="flex-1 min-w-0">
+                                <div class="text-sm font-bold text-slate-900 font-headline">Your Store</div>
+                                <div class="text-[11px] text-slate-500 font-medium">Physical Shop · Online Store · Multi Branch</div>
+                            </div>
+                            <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 shrink-0">Source</span>
+                        </div>
+
+                        <!-- Vertical Connector 1 (Source -> Core) -->
+                        <div class="flex justify-center my-0.5 relative h-7">
+                            <div class="w-0.5 h-full bg-gradient-to-b from-orange-300 via-orange-400 to-orange-500 relative overflow-hidden rounded-full">
+                                <span class="sst-dot-v"></span>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: SM Cloud POS Core Engine -->
+                        <div class="p-4 rounded-xl border-2 border-orange-400 bg-gradient-to-br from-orange-600 via-orange-600 to-amber-700 shadow-xl shadow-orange-500/20 text-white text-center sst-core">
+                            <div class="flex items-center justify-center gap-2.5 mb-1.5">
+                                <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-white text-orange-600 shadow-sm shrink-0">
+                                    <span class="material-symbols-outlined text-2xl font-bold">hub</span>
+                                </span>
+                                <div class="text-base font-extrabold font-headline tracking-wide">SM Cloud POS Core Engine</div>
+                            </div>
+                            <div class="text-[11px] text-orange-100 font-semibold bg-orange-800/40 px-3 py-0.5 rounded-full border border-orange-300/40 inline-block">
+                                1 login · 1 unified database · Live Real-time Sync
+                            </div>
+                        </div>
+
+                        <!-- Vertical Connector 2 (Core -> Modules) -->
+                        <div class="flex justify-center my-0.5 relative h-7">
+                            <div class="w-0.5 h-full bg-gradient-to-b from-orange-500 via-emerald-400 to-emerald-500 relative overflow-hidden rounded-full">
+                                <span class="sst-dot-v" style="background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Connected Modules Header -->
+                        <div class="flex items-center justify-between px-1 pt-1">
+                            <span class="text-xs font-bold text-emerald-600 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span>A store that runs itself (৫টি লাইভ মডিউল)</span>
+                            </span>
+                            <span class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">Connected</span>
+                        </div>
+
+                        <!-- 5 Connected Modules in Compact Cards on mobile -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            
+                            <!-- Module 1 -->
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 bg-white shadow-xs">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-orange-50 text-orange-600 border border-orange-100 shrink-0">
+                                    <span class="material-symbols-outlined text-lg">point_of_sale</span>
+                                </span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-bold text-slate-900">POS &amp; Thermal Receipts</div>
+                                    <div class="text-[10px] text-slate-500 font-medium">Barcode, 80mm/58mm Print</div>
+                                </div>
+                                <span class="w-2 h-2 rounded-full bg-orange-500 animate-ping shrink-0"></span>
+                            </div>
+
+                            <!-- Module 2 -->
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 bg-white shadow-xs">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-amber-50 text-amber-600 border border-amber-100 shrink-0">
+                                    <span class="material-symbols-outlined text-lg">inventory_2</span>
+                                </span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-bold text-slate-900">Inventory &amp; Batch Stock</div>
+                                    <div class="text-[10px] text-slate-500 font-medium">Multi-warehouse &amp; Low alerts</div>
+                                </div>
+                                <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping shrink-0"></span>
+                            </div>
+
+                            <!-- Module 3 -->
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 bg-white shadow-xs">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 shrink-0">
+                                    <span class="material-symbols-outlined text-lg">local_shipping</span>
+                                </span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-bold text-slate-900">SteadFast &amp; Couriers</div>
+                                    <div class="text-[10px] text-slate-500 font-medium">1-Click Booking &amp; Live Tracking</div>
+                                </div>
+                                <span class="w-2 h-2 rounded-full bg-orange-600 animate-ping shrink-0"></span>
+                            </div>
+
+                            <!-- Module 4 -->
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 bg-white shadow-xs">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 shrink-0">
+                                    <span class="material-symbols-outlined text-lg">sms</span>
+                                </span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-bold text-slate-900">SMS &amp; Due Reminders</div>
+                                    <div class="text-[10px] text-slate-500 font-medium">Auto Invoice, OTP &amp; WhatsApp</div>
+                                </div>
+                                <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping shrink-0"></span>
+                            </div>
+
+                            <!-- Module 5 -->
+                            <div class="flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 bg-white shadow-xs sm:col-span-2">
+                                <span class="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 shrink-0">
+                                    <span class="material-symbols-outlined text-lg">trending_up</span>
+                                </span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="text-xs font-bold text-slate-900">Live Profit &amp; P&amp;L Reports</div>
+                                    <div class="text-[10px] text-slate-500 font-medium">Expense, Loss &amp; Tax Calculation</div>
+                                </div>
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+                            </div>
+
+                        </div>
                     </div>
 
-                    <!-- Horizontally Scrollable Responsive Flow Container -->
-                    <div class="w-full overflow-x-auto pb-4 pt-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-none">
-                        <div class="min-w-[700px] lg:min-w-0 max-w-4xl mx-auto">
+                    <!-- Desktop 3-Column Architecture Flow (hidden lg:block) -->
+                    <div class="hidden lg:block mt-8">
+                        <div class="max-w-4xl mx-auto">
                             
                             <!-- Comparison Track: The Old Way vs The Automated Way -->
                             <div class="flex items-center max-w-4xl gap-4 mx-auto mb-8">
