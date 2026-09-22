@@ -18,8 +18,8 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>{{ $comName }} — Enterprise eCommerce & Cloud POS Platform</title>
-    <meta name="description" content="Build and scale your eCommerce business with {{ $comName }}. Single-vendor, multi-vendor marketplace, POS, courier & payment integration." />
+    <title>{{ $comName }} — All-in-One Cloud POS, Single Shop, Multi-Outlet &amp; eCommerce Platform</title>
+    <meta name="description" content="Build and scale your single shop retail, multi-shop outlet sales, counter POS billing, inventory, couriers &amp; online store with {{ $comName }} Cloud POS." />
     <link rel="shortcut icon" href="{{ $favicon }}" type="image/x-icon">
 
     <!-- Google Fonts & Material Symbols -->
@@ -309,17 +309,17 @@
                     <!-- Enterprise badge -->
                     <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-dark-elevated border border-white/10 text-cta-vibrant-orange font-semibold text-xs md:text-sm mb-6 shadow-md">
                         <span class="w-2 h-2 rounded-full bg-cta-vibrant-orange animate-pulse"></span>
-                        <span>150+ Enterprise-ready eCommerce & POS Features</span>
+                        <span>⚡ Cloud POS • Single Shop • Multi-Shop Outlets • eCommerce</span>
                     </div>
 
                     <!-- Main Headline -->
-                    <h1 class="font-display-hero text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white max-w-4xl tracking-tight leading-[1.15] mb-6">
-                        Build &amp; Scale Your eCommerce with <span class="text-transparent bg-clip-text bg-gradient-to-r from-cta-vibrant-orange via-secondary-container to-secondary-fixed">{{ $comName }}</span>
+                    <h1 class="font-display-hero text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white max-w-5xl tracking-tight leading-[1.15] mb-6">
+                        Build &amp; Scale Your Single Shop, Multi-Shop Outlet Sales &amp; POS with <span class="text-transparent bg-clip-text bg-gradient-to-r from-cta-vibrant-orange via-secondary-container to-secondary-fixed">{{ $comName }}</span>
                     </h1>
 
                     <!-- Subtitle -->
-                    <p class="text-base sm:text-lg lg:text-xl text-surface-container-high max-w-2xl mx-auto mb-8 leading-relaxed">
-                        {{ $comName }} makes it simple to launch and scale your eCommerce business from a single-vendor retail shop to a robust enterprise-grade multi-branch marketplace.
+                    <p class="text-base sm:text-lg lg:text-xl text-surface-container-high max-w-3xl mx-auto mb-8 leading-relaxed">
+                        {{ $comName }} makes it effortless to manage lightning-fast counter POS billing, single shop &amp; multi-outlet sales, centralized warehouse stock, courier automation, and online eCommerce in one unified cloud system.
                     </p>
 
                     <!-- CTA Row -->
@@ -338,15 +338,15 @@
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-xl w-full mx-auto mb-12 text-left">
                         <div class="p-4 rounded-xl bg-surface-dark-elevated/70 border border-white/5 backdrop-blur-md">
                             <div class="text-2xl sm:text-3xl font-extrabold text-cta-vibrant-orange">150+</div>
-                            <div class="text-xs sm:text-sm text-surface-variant font-medium mt-0.5">Built-in Features</div>
+                            <div class="text-xs sm:text-sm text-surface-variant font-medium mt-0.5">Cloud POS &amp; Store Features</div>
                         </div>
                         <div class="p-4 rounded-xl bg-surface-dark-elevated/70 border border-white/5 backdrop-blur-md">
-                            <div class="text-2xl sm:text-3xl font-extrabold text-white">99.9%</div>
-                            <div class="text-xs sm:text-sm text-surface-variant font-medium mt-0.5">System Uptime</div>
+                            <div class="text-2xl sm:text-3xl font-extrabold text-white">Single &amp; Multi</div>
+                            <div class="text-xs sm:text-sm text-surface-variant font-medium mt-0.5">Shop &amp; Outlet Ready</div>
                         </div>
                         <div class="col-span-2 sm:col-span-1 p-4 rounded-xl bg-surface-dark-elevated/70 border border-white/5 backdrop-blur-md">
                             <div class="text-2xl sm:text-3xl font-extrabold text-secondary-container">10x</div>
-                            <div class="text-xs sm:text-sm text-surface-variant font-medium mt-0.5">Faster Go-to-Market</div>
+                            <div class="text-xs sm:text-sm text-surface-variant font-medium mt-0.5">Faster Counter Sales &amp; Billing</div>
                         </div>
                     </div>
 
@@ -626,14 +626,14 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                         
-                        <!-- Solution 1: Single Vendor -->
+                        <!-- Solution 1: Single Shop POS -->
                         <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group border border-border-subtle/60">
                             <div>
                                 <div class="h-44 flex items-center justify-center bg-surface-container-low rounded-xl mb-4 p-3">
-                                    <img alt="Single Vendor Solution" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="{{ asset('backend/images/landing/solution_single_vendor.png') }}"/>
+                                    <img alt="Single Shop POS Solution" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="{{ asset('backend/images/landing/solution_single_vendor.png') }}"/>
                                 </div>
-                                <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Single Vendor Retail</h3>
-                                <p class="text-xs sm:text-sm text-text-secondary-slate leading-relaxed">Perfect for retail brands selling products through their physical shops and online storefront directly.</p>
+                                <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Single Shop &amp; Retail POS</h3>
+                                <p class="text-xs sm:text-sm text-text-secondary-slate leading-relaxed">Perfect for single retail shops needing high-speed barcode counter billing, cash register, and direct sales management.</p>
                             </div>
                             <a class="pt-4 inline-flex items-center text-cta-vibrant-orange font-bold text-sm group-hover:underline" href="{{ route('saas.signup') }}">
                                 Get Started
@@ -641,14 +641,14 @@
                             </a>
                         </div>
 
-                        <!-- Solution 2: Multi-Vendor -->
+                        <!-- Solution 2: Multi-Shop Outlets -->
                         <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group border border-border-subtle/60">
                             <div>
                                 <div class="h-44 flex items-center justify-center bg-surface-container-low rounded-xl mb-4 p-3">
-                                    <img alt="Multi-Vendor Marketplace" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="{{ asset('backend/images/landing/solution_multivendor.png') }}"/>
+                                    <img alt="Multi-Shop Outlets Chain" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" src="{{ asset('backend/images/landing/solution_multivendor.png') }}"/>
                                 </div>
-                                <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Multi-Vendor Marketplace</h3>
-                                <p class="text-xs sm:text-sm text-text-secondary-slate leading-relaxed">Build a full-fledged enterprise online marketplace with individual vendor portals, commission splits, and payouts.</p>
+                                <h3 class="font-headline-sm text-lg font-bold text-on-surface mb-1.5">Multi-Shop Outlets Chain</h3>
+                                <p class="text-xs sm:text-sm text-text-secondary-slate leading-relaxed">Effortlessly manage multiple branch outlets, central warehouse transfers, branch-wise sales reports, cashier shifts, and custom roles.</p>
                             </div>
                             <a class="pt-4 inline-flex items-center text-cta-vibrant-orange font-bold text-sm group-hover:underline" href="{{ route('saas.signup') }}">
                                 Learn more
