@@ -122,18 +122,20 @@
     <!-- LEFT HALF: Clean Authentication Form (~45% width on desktop) -->
     <section class="lg:col-span-5 xl:col-span-5 2xl:col-span-4 h-full min-h-screen overflow-y-auto px-8 sm:px-14 md:px-20 lg:px-12 xl:px-16 py-10 flex flex-col justify-between bg-white border-r border-slate-100 z-20">
         
-        <!-- Brand Logo Header Only -->
-        <div>
-            <header class="flex items-center">
-                <img alt="{{ $comName }}" class="h-12 sm:h-14 lg:h-16 w-auto max-w-[280px] object-contain" src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;">
+        <!-- Brand Logo Header Only (Centered & Large) -->
+        <div class="w-full">
+            <header class="flex items-center justify-center text-center">
+                <a href="{{ url('/') }}" class="inline-flex items-center justify-center">
+                    <img alt="{{ $comName }}" class="h-20 sm:h-24 md:h-28 w-auto max-w-[340px] sm:max-w-[380px] object-contain" src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;">
+                </a>
             </header>
 
             <!-- Welcome Text & Headings -->
-            <div class="mt-10 lg:mt-12">
-                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 uppercase">
+            <div class="mt-8 text-center">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 uppercase">
                     WELCOME BACK
                 </h1>
-                <p class="mt-2.5 text-sm sm:text-base text-slate-500 font-normal leading-relaxed">
+                <p class="mt-2 text-xs sm:text-sm text-slate-500 font-normal leading-relaxed">
                     Welcome back! Please enter your details to access your account.
                 </p>
             </div>
