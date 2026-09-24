@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html class="dark h-full bg-[#0B0F19]" lang="en">
+<html class="h-full bg-slate-100" lang="en">
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
-    <title>{{ get_setting('com_name') ?: 'MultiShop' }} — Sign In & Point of Sale</title>
+    <title>{{ get_setting('com_name') ?: 'MultiShop' }} — Sign In &amp; Point of Sale</title>
     
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ url('favicon.ico') }}?v={{ time() }}">
@@ -20,7 +20,6 @@
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script id="tailwind-config">
         tailwind.config = {
-            darkMode: "class",
             theme: {
                 extend: {
                     fontFamily: {
@@ -45,35 +44,7 @@
                             emerald: '#10b981',
                             cyan: '#06b6d4',
                             indigo: '#6366f1',
-                        },
-                        dark: {
-                            950: '#070a11',
-                            900: '#0B0F19',
-                            850: '#0F172A',
-                            800: '#1E293B',
-                            750: '#283548',
-                            700: '#334155',
-                            600: '#475569',
-                            500: '#64748B',
                         }
-                    },
-                    keyframes: {
-                        'fade-in': {
-                            '0%': { opacity: '0', transform: 'translateY(12px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' }
-                        },
-                        'slide-track': {
-                            '0%': { transform: 'translateX(0)' },
-                            '100%': { transform: 'translateX(-50%)' }
-                        },
-                        'pulse-glow': {
-                            '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
-                            '50%': { opacity: '0.8', transform: 'scale(1.05)' }
-                        }
-                    },
-                    animation: {
-                        'fade-in': 'fade-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-                        'pulse-glow': 'pulse-glow 4s ease-in-out infinite',
                     }
                 }
             }
@@ -103,7 +74,7 @@
             font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
         }
         .hero-slide {
-            transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .hero-slide.active {
             opacity: 1;
@@ -113,29 +84,17 @@
         }
         .hero-slide.inactive {
             opacity: 0;
-            transform: scale(1.04);
+            transform: scale(1.03);
             pointer-events: none;
             z-index: 1;
         }
         .slide-progress {
             transition: width 5.5s linear;
         }
-        .glass-card {
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .glass-card-light {
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
     </style>
 </head>
 
-<body class="bg-dark-950 font-sans text-slate-100 antialiased min-h-screen selection:bg-brand-500 selection:text-white flex items-center justify-center p-0 sm:p-4 md:p-6 lg:p-8">
+<body class="bg-slate-100 font-sans text-slate-800 antialiased min-h-screen selection:bg-brand-500 selection:text-white flex items-center justify-center p-0 sm:p-4 md:p-6 lg:p-8">
 @include('backend.layouts.includes.preloader')
 
 @php
@@ -148,110 +107,79 @@
     $demoEmail = env('APP_MODE') == 'demo' ? (old('email') ?: 'demopos@smcloud.com') : old('email');
     $demoPassword = env('APP_MODE') == 'demo' ? '12345678' : '';
 
-    // Carousel slides collection with high-res curated industry scenes
+    // High-resolution clean store images for the carousel
     $slides = [
         [
             'id' => 1,
-            'tag' => 'Grocery & Supermarket',
-            'icon' => 'shopping_cart',
-            'title' => 'Super Shop & Grocery Automation',
-            'subtitle' => 'High-speed barcode scanning, digital scale sync, batch expiry tracking & automated billing built for extreme checkout rush.',
-            'badge1' => '⚡ 0.2s Lightning Checkout',
-            'badge2' => '⚖️ Auto Weight Scale & Barcode',
-            'chips' => ['Barcode Scanner', 'Weight Scale', 'Batch Expiry', 'Thermal Receipt'],
-            'image' => 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?q=80&w=1400&auto=format&fit=crop',
-            'accent' => 'from-emerald-500 to-teal-600',
-            'pill_bg' => 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+            'name' => 'Super Shop & Grocery',
+            'image' => 'https://images.unsplash.com/photo-1578916171728-46686eac8d58?q=80&w=1600&auto=format&fit=crop',
         ],
         [
             'id' => 2,
-            'tag' => 'Gadgets & Electronics',
-            'icon' => 'devices',
-            'title' => 'Smart Gadgets & Electronics Hub',
-            'subtitle' => 'Individual IMEI & Serial number tracking, digital warranty management, EMI installment engine & multi-warehouse transfer.',
-            'badge1' => '📱 IMEI & Serial No. Tracking',
-            'badge2' => '🛡️ Warranty & Service Cards',
-            'chips' => ['IMEI Tracker', 'Warranty Cards', 'EMI Engine', 'Multi-Warehouse'],
-            'image' => 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?q=80&w=1400&auto=format&fit=crop',
-            'accent' => 'from-blue-500 to-indigo-600',
-            'pill_bg' => 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+            'name' => 'Gadgets & Electronics Store',
+            'image' => 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?q=80&w=1600&auto=format&fit=crop',
         ],
         [
             'id' => 3,
-            'tag' => 'Cosmetics & Fashion',
-            'icon' => 'styler',
-            'title' => 'Cosmetics & Fashion Boutique POS',
-            'subtitle' => 'Color/Shade/Size matrix inventory, customer loyalty reward points, digital receipts & omnichannel eCommerce live sync.',
-            'badge1' => '💄 Variant & Shade Matrix',
-            'badge2' => '🎁 98.4% Customer Retention',
-            'chips' => ['Color/Size Matrix', 'Loyalty Points', 'Gift Vouchers', 'eCommerce Sync'],
-            'image' => 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1400&auto=format&fit=crop',
-            'accent' => 'from-pink-500 to-rose-600',
-            'pill_bg' => 'bg-pink-500/20 text-pink-300 border-pink-500/30'
+            'name' => 'Cosmetics & Fashion Boutique',
+            'image' => 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1600&auto=format&fit=crop',
         ],
         [
             'id' => 4,
-            'tag' => 'Restaurant & Cafe',
-            'icon' => 'restaurant',
-            'title' => 'Restaurant POS & Kitchen Display',
-            'subtitle' => 'Live Kitchen Display System (KDS), floor table management, waiter mobile ordering & recipe raw material cost tracking.',
-            'badge1' => '🍽️ KDS & Floor Table Matrix',
-            'badge2' => '⏱️ 35% Faster Food Prep',
-            'chips' => ['Kitchen Display (KDS)', 'Table Orders', 'Recipe Costing', 'Split Billing'],
-            'image' => 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1400&auto=format&fit=crop',
-            'accent' => 'from-amber-500 to-orange-600',
-            'pill_bg' => 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+            'name' => 'Restaurant & Cafe POS',
+            'image' => 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1600&auto=format&fit=crop',
+        ],
+        [
+            'id' => 5,
+            'name' => 'Modern Retail Counter',
+            'image' => 'https://images.unsplash.com/photo-1556742049-0a67c5574f73?q=80&w=1600&auto=format&fit=crop',
         ]
     ];
 @endphp
 
 <!-- Main Container -->
-<main class="w-full max-w-[1440px] min-h-screen sm:min-h-[900px] lg:h-[880px] rounded-none sm:rounded-3xl overflow-hidden shadow-2xl bg-dark-900 border border-slate-800/80 grid grid-cols-1 lg:grid-cols-12 relative">
+<main class="w-full max-w-[1380px] min-h-screen sm:min-h-[850px] lg:h-[840px] rounded-none sm:rounded-3xl overflow-hidden shadow-2xl bg-white border border-slate-200/80 grid grid-cols-1 lg:grid-cols-12 relative">
     
-    <!-- LEFT COLUMN: Authentication Form (~46% on desktop = 5 cols or 5.5 cols) -->
-    <div class="lg:col-span-5 xl:col-span-5 flex flex-col justify-between p-6 sm:p-10 lg:p-11 bg-dark-900 z-20 overflow-y-auto relative border-r border-slate-800/80">
+    <!-- LEFT COLUMN: White Authentication Form (~45% on desktop = 5 cols) -->
+    <div class="lg:col-span-5 xl:col-span-5 flex flex-col justify-between p-6 sm:p-10 lg:p-11 bg-white z-20 overflow-y-auto relative border-r border-slate-200">
         
-        <!-- Ambient subtle glow behind form -->
-        <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-brand-500/10 blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-accent-orange/10 blur-3xl pointer-events-none"></div>
-
         <!-- Top Header & Brand Identity -->
         <div class="relative z-10">
-            <div class="flex items-center justify-between gap-3 pb-6 border-b border-slate-800/80">
+            <div class="flex items-center justify-between gap-3 pb-6 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center p-1.5 shadow-lg shadow-brand-500/20 border border-brand-500/30 bg-dark-850">
+                    <div class="w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center p-1.5 shadow-sm border border-slate-200 bg-slate-50">
                         <img alt="{{ $comName }}" class="w-full h-full object-contain" src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;">
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-lg font-bold text-white tracking-tight">{{ $comName }}</span>
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-brand-500/20 text-brand-400 border border-brand-500/30">POS</span>
+                            <span class="text-lg font-bold text-slate-900 tracking-tight">{{ $comName }}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-brand-50 text-brand-600 border border-brand-200">POS</span>
                         </div>
-                        <p class="text-xs text-slate-400 font-medium tracking-wide">Multi-Store Retail &amp; Cloud Platform</p>
+                        <p class="text-xs text-slate-500 font-medium tracking-wide">Multi-Store Retail &amp; Cloud Platform</p>
                     </div>
                 </div>
 
                 <!-- Live Status Pill -->
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-dark-800/90 border border-slate-700/60 shadow-sm">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 shadow-sm">
                     <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
-                    <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">Online</span>
+                    <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Online</span>
                 </div>
             </div>
 
             <!-- Form Introduction -->
             <div class="mt-6 space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold uppercase tracking-widest text-brand-400">Portal Access</span>
-                    <a href="{{ route('saas.pricing') }}" class="text-xs font-semibold text-slate-400 hover:text-white transition-colors flex items-center gap-1">
+                    <span class="text-xs font-bold uppercase tracking-widest text-brand-600">Portal Access</span>
+                    <a href="{{ route('saas.pricing') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors flex items-center gap-1">
                         <span>View Plans</span>
                         <span class="material-symbols-outlined text-xs">arrow_outward</span>
                     </a>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Sign In to Console</h1>
-                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Sign In to Console</h1>
+                <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
                     Access your POS counter, back-office inventory, and multi-branch reports.
                 </p>
             </div>
@@ -264,14 +192,14 @@
             <!-- Field 1: Store / Outlet Location -->
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <label class="text-xs font-semibold text-slate-300" for="branch-id">Store Outlet / Location</label>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1">
+                    <label class="text-xs font-semibold text-slate-700" for="branch-id">Store Outlet / Location</label>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 flex items-center gap-1">
                         <span class="material-symbols-outlined text-xs material-symbols-fill">verified</span> Synced
                     </span>
                 </div>
-                <div class="relative flex items-center rounded-xl bg-dark-850 border border-slate-700/70 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 transition-all">
+                <div class="relative flex items-center rounded-xl bg-slate-50 border border-slate-200 focus-within:bg-white focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 transition-all">
                     <span class="material-symbols-outlined absolute left-3.5 text-slate-400 text-lg pointer-events-none">storefront</span>
-                    <input class="w-full h-11 pl-11 pr-3 bg-transparent text-white text-sm focus:outline-none placeholder:text-slate-500 font-medium" 
+                    <input class="w-full h-11 pl-11 pr-3 bg-transparent text-slate-900 text-sm focus:outline-none placeholder:text-slate-400 font-medium" 
                            id="branch-id" 
                            name="branch_id"
                            placeholder="Branch code or name" 
@@ -282,10 +210,10 @@
 
             <!-- Field 2: Email or Username -->
             <div class="space-y-1.5">
-                <label class="text-xs font-semibold text-slate-300" for="user-id">Email / Username</label>
-                <div class="relative flex items-center rounded-xl bg-dark-850 border border-slate-700/70 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 transition-all">
+                <label class="text-xs font-semibold text-slate-700" for="user-id">Email / Username</label>
+                <div class="relative flex items-center rounded-xl bg-slate-50 border border-slate-200 focus-within:bg-white focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 transition-all">
                     <span class="material-symbols-outlined absolute left-3.5 text-slate-400 text-lg pointer-events-none">alternate_email</span>
-                    <input class="w-full h-11 pl-11 pr-3 bg-transparent text-white text-sm focus:outline-none placeholder:text-slate-500 font-medium" 
+                    <input class="w-full h-11 pl-11 pr-3 bg-transparent text-slate-900 text-sm focus:outline-none placeholder:text-slate-400 font-medium" 
                            id="user-id" 
                            name="email"
                            placeholder="name@company.com" 
@@ -299,23 +227,23 @@
             <!-- Field 3: Password with Eye Toggle -->
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <label class="text-xs font-semibold text-slate-300" for="pass-field">Password</label>
+                    <label class="text-xs font-semibold text-slate-700" for="pass-field">Password</label>
                     @if (Route::has('password.request'))
-                        <a class="text-xs text-brand-400 hover:text-brand-300 transition-colors font-semibold" href="{{ route('password.request') }}">Forgot Password?</a>
+                        <a class="text-xs text-brand-600 hover:text-brand-700 transition-colors font-semibold" href="{{ route('password.request') }}">Forgot Password?</a>
                     @else
-                        <a class="text-xs text-brand-400 hover:text-brand-300 transition-colors font-semibold" href="#">Forgot Password?</a>
+                        <a class="text-xs text-brand-600 hover:text-brand-700 transition-colors font-semibold" href="#">Forgot Password?</a>
                     @endif
                 </div>
-                <div class="relative flex items-center rounded-xl bg-dark-850 border border-slate-700/70 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 transition-all">
+                <div class="relative flex items-center rounded-xl bg-slate-50 border border-slate-200 focus-within:bg-white focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20 transition-all">
                     <span class="material-symbols-outlined absolute left-3.5 text-slate-400 text-lg pointer-events-none">lock</span>
-                    <input class="w-full h-11 pl-11 pr-11 bg-transparent text-white text-sm tracking-wider focus:outline-none placeholder:text-slate-500 font-medium" 
+                    <input class="w-full h-11 pl-11 pr-11 bg-transparent text-slate-900 text-sm tracking-wider focus:outline-none placeholder:text-slate-400 font-medium" 
                            id="pass-field" 
                            name="password"
                            placeholder="••••••••••••" 
                            required="" 
                            type="password" 
                            value="{{ $demoPassword }}">
-                    <button aria-label="Toggle password visibility" class="absolute right-3.5 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer" id="toggle-pwd-btn" type="button">
+                    <button aria-label="Toggle password visibility" class="absolute right-3.5 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-colors cursor-pointer" id="toggle-pwd-btn" type="button">
                         <span class="material-symbols-outlined text-lg" id="pwd-icon">visibility</span>
                     </button>
                 </div>
@@ -325,16 +253,16 @@
             <div class="flex items-center justify-between pt-1">
                 <label class="flex items-center gap-2 cursor-pointer select-none">
                     <input checked="" name="remember" class="sr-only peer" id="remember-device" type="checkbox">
-                    <div class="w-4 h-4 rounded bg-dark-800 border border-slate-600 flex items-center justify-center peer-checked:bg-brand-500 peer-checked:border-brand-500 text-transparent peer-checked:text-white transition-all shadow-sm">
+                    <div class="w-4 h-4 rounded bg-slate-100 border border-slate-300 flex items-center justify-center peer-checked:bg-brand-500 peer-checked:border-brand-500 text-transparent peer-checked:text-white transition-all shadow-sm">
                         <span class="material-symbols-outlined text-xs font-bold">check</span>
                     </div>
-                    <span class="text-xs text-slate-300 font-medium">Keep me signed in</span>
+                    <span class="text-xs text-slate-600 font-medium">Keep me signed in</span>
                 </label>
-                <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 px-2 py-0.5 rounded bg-dark-800 border border-slate-700/70">AES-256 Cloud</span>
+                <span class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-2 py-0.5 rounded bg-slate-100 border border-slate-200">AES-256 Cloud</span>
             </div>
 
             <!-- Sign In Submit Button -->
-            <button class="w-full h-12 rounded-xl bg-gradient-to-r from-brand-500 via-brand-600 to-rose-600 hover:from-brand-600 hover:to-rose-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-500/30 hover:shadow-brand-500/40 active:scale-[0.99] transition-all cursor-pointer mt-2" id="submit-btn" type="submit">
+            <button class="w-full h-12 rounded-xl bg-gradient-to-r from-brand-500 via-brand-600 to-rose-600 hover:from-brand-600 hover:to-rose-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-500/25 hover:shadow-brand-500/35 active:scale-[0.99] transition-all cursor-pointer mt-2" id="submit-btn" type="submit">
                 <span id="btn-text">Sign In to Dashboard</span>
                 <span id="btn-arrow" class="material-symbols-outlined text-lg">arrow_forward</span>
                 <svg id="btn-loader" class="animate-spin h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -346,32 +274,32 @@
             <!-- Quick Demo Login Action -->
             <div class="pt-1">
                 <div class="flex items-center gap-3 my-2">
-                    <div class="h-px bg-slate-800 flex-1"></div>
-                    <span class="text-[10px] uppercase font-bold tracking-widest text-slate-500">Quick Demo Testing</span>
-                    <div class="h-px bg-slate-800 flex-1"></div>
+                    <div class="h-px bg-slate-200 flex-1"></div>
+                    <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400">Quick Demo Testing</span>
+                    <div class="h-px bg-slate-200 flex-1"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="autoFillDemo()" class="h-10 rounded-xl bg-dark-850 hover:bg-dark-800 border border-slate-700/70 hover:border-brand-500/50 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-sm" type="button">
-                        <span class="material-symbols-outlined text-brand-400 text-base">fingerprint</span>
+                    <button onclick="autoFillDemo()" class="h-10 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-brand-500/40 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-sm" type="button">
+                        <span class="material-symbols-outlined text-brand-500 text-base">fingerprint</span>
                         <span>1-Click Demo</span>
                     </button>
-                    <a href="{{ route('saas.pricing') }}" class="h-10 rounded-xl bg-dark-850 hover:bg-dark-800 border border-slate-700/70 hover:border-brand-500/50 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-sm text-decoration-none">
-                        <span class="material-symbols-outlined text-accent-amber text-base">sell</span>
+                    <a href="{{ route('saas.pricing') }}" class="h-10 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-brand-500/40 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-sm text-decoration-none">
+                        <span class="material-symbols-outlined text-amber-500 text-base">sell</span>
                         <span>Pricing &amp; Plans</span>
                     </a>
                 </div>
             </div>
 
             <!-- Merchant Store Registration Banner -->
-            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-dark-850 to-dark-800 border border-brand-500/30 flex items-center justify-between gap-3 shadow-md">
+            <div class="p-3.5 rounded-2xl bg-gradient-to-r from-brand-50/70 via-rose-50/50 to-orange-50/40 border border-brand-100 flex items-center justify-between gap-3 shadow-sm">
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <span class="material-symbols-outlined text-brand-400 text-sm">rocket_launch</span>
-                        <span class="text-xs text-white font-bold truncate">Don't have a store yet?</span>
+                        <span class="material-symbols-outlined text-brand-600 text-sm">rocket_launch</span>
+                        <span class="text-xs text-slate-900 font-bold truncate">Don't have a store yet?</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 truncate mt-0.5">Start 14-Day free trial instantly</p>
+                    <p class="text-[11px] text-slate-500 truncate mt-0.5">Start 14-Day free trial instantly</p>
                 </div>
-                <a href="{{ route('saas.signup') }}" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-500 to-rose-600 hover:brightness-110 text-white text-xs font-bold shadow-md transition-all flex items-center gap-1 shrink-0 text-decoration-none">
+                <a href="{{ route('saas.signup') }}" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-500 to-rose-600 hover:brightness-105 text-white text-xs font-bold shadow-sm transition-all flex items-center gap-1 shrink-0 text-decoration-none">
                     <span>Create Store</span>
                     <span class="material-symbols-outlined text-xs">arrow_forward</span>
                 </a>
@@ -380,131 +308,63 @@
         </form>
 
         <!-- Footer / Contact Support -->
-        <div class="relative z-10 pt-4 border-t border-slate-800/80 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-y-1.5 text-xs text-slate-400">
+        <div class="relative z-10 pt-4 border-t border-slate-100 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-y-1.5 text-xs text-slate-500">
                 <div class="flex items-center gap-3">
-                    <a class="flex items-center gap-1 hover:text-brand-400 transition-colors" href="tel:01721551970">
-                        <span class="material-symbols-outlined text-sm text-brand-400">call</span>
+                    <a class="flex items-center gap-1 hover:text-brand-600 transition-colors" href="tel:01721551970">
+                        <span class="material-symbols-outlined text-sm text-brand-500">call</span>
                         <span>01721551970</span>
                     </a>
-                    <span class="text-slate-600">•</span>
-                    <a class="flex items-center gap-1 hover:text-emerald-400 transition-colors" href="https://wa.me/8801575424059" target="_blank" rel="noopener noreferrer">
-                        <span class="material-symbols-outlined text-sm text-emerald-400">chat</span>
+                    <span class="text-slate-300">•</span>
+                    <a class="flex items-center gap-1 hover:text-emerald-600 transition-colors" href="https://wa.me/8801575424059" target="_blank" rel="noopener noreferrer">
+                        <span class="material-symbols-outlined text-sm text-emerald-500">chat</span>
                         <span>WhatsApp</span>
                     </a>
                 </div>
-                <div class="flex items-center gap-2 text-slate-500 text-[11px]">
-                    <span class="font-mono text-slate-400">{{ $comName }}</span>
+                <div class="flex items-center gap-2 text-slate-400 text-[11px]">
+                    <span class="font-mono text-slate-600">{{ $comName }}</span>
                     <span>•</span>
-                    <span class="text-brand-400 font-bold">v3.5 Pro</span>
+                    <span class="text-brand-600 font-bold">v3.5 Pro</span>
                 </div>
             </div>
         </div>
 
     </div>
 
-    <!-- RIGHT COLUMN: Multi-Store Hero Carousel (~54% on desktop = 7 cols) -->
-    <div class="hidden lg:block lg:col-span-7 xl:col-span-7 relative h-full overflow-hidden bg-dark-950 select-none group" id="hero-carousel-container">
+    <!-- RIGHT COLUMN: 100% Clean Image Showcase Slider (~55% on desktop = 7 cols) -->
+    <div class="hidden lg:block lg:col-span-7 xl:col-span-7 relative h-full overflow-hidden bg-slate-900 select-none group" id="hero-carousel-container">
         
-        <!-- Slides Loop -->
+        <!-- Clean Slides Loop (No text, pure full images) -->
         @foreach($slides as $index => $slide)
             <div class="hero-slide absolute inset-0 w-full h-full {{ $index === 0 ? 'active' : 'inactive' }}" data-slide-index="{{ $index }}">
-                
-                <!-- Background Image with High-Definition Scrim & Gradients -->
                 <div class="absolute inset-0 bg-cover bg-center transition-transform duration-1000 ease-out transform scale-100 group-hover:scale-105" 
                      style="background-image: url('{{ $slide['image'] }}');">
-                </div>
-
-                <!-- Multi-Layer Vignette & Color Glow -->
-                <div class="absolute inset-0 bg-gradient-to-t from-dark-950 via-dark-950/60 to-dark-950/30"></div>
-                <div class="absolute inset-0 bg-gradient-to-r from-dark-900 via-dark-950/40 to-transparent"></div>
-                <div class="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-gradient-to-br {{ $slide['accent'] }} opacity-20 blur-3xl pointer-events-none"></div>
-
-                <!-- Slide Content Container -->
-                <div class="relative z-10 w-full h-full flex flex-col justify-between p-8 xl:p-12 text-white">
-                    
-                    <!-- Top Pill & Category Identifier -->
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full {{ $slide['pill_bg'] }} backdrop-blur-md border text-xs font-bold tracking-wide shadow-lg">
-                            <span class="material-symbols-outlined text-sm">{{ $slide['icon'] }}</span>
-                            <span>{{ $slide['tag'] }}</span>
-                        </div>
-
-                        <!-- Top Floating Metric Badge -->
-                        <div class="glass-card px-4 py-2 rounded-2xl flex items-center gap-2.5 shadow-xl">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span class="text-xs font-semibold text-slate-200">{{ $slide['badge1'] }}</span>
-                        </div>
-                    </div>
-
-                    <!-- Center Floating Cards & Badges -->
-                    <div class="my-auto py-6 space-y-4 max-w-xl">
-                        
-                        <!-- Floating Pill 2 -->
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-xl bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-xs font-semibold text-slate-300 shadow-md animate-fade-in">
-                            <span class="material-symbols-outlined text-sm text-brand-400">check_circle</span>
-                            <span>{{ $slide['badge2'] }}</span>
-                        </div>
-
-                        <!-- Main Title -->
-                        <h2 class="text-3xl xl:text-4xl font-black tracking-tight leading-tight text-white drop-shadow-md">
-                            {{ $slide['title'] }}
-                        </h2>
-
-                        <!-- Subtitle -->
-                        <p class="text-sm xl:text-base text-slate-300 leading-relaxed font-normal drop-shadow">
-                            {{ $slide['subtitle'] }}
-                        </p>
-
-                        <!-- Chips / Feature Tags -->
-                        <div class="flex flex-wrap items-center gap-2 pt-2">
-                            @foreach($slide['chips'] as $chip)
-                                <span class="px-3 py-1 rounded-lg bg-slate-900/70 backdrop-blur-md border border-slate-700/50 text-xs font-semibold text-slate-200 shadow-sm flex items-center gap-1.5">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-400"></span>
-                                    <span>{{ $chip }}</span>
-                                </span>
-                            @endforeach
-                        </div>
-
-                        <!-- CTA Trial Action inside Slide -->
-                        <div class="pt-3">
-                            <a href="{{ route('saas.signup') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/20 text-xs font-bold transition-all shadow-lg hover:shadow-xl group/btn text-decoration-none">
-                                <span class="material-symbols-outlined text-sm text-brand-400 group-hover/btn:scale-110 transition-transform">bolt</span>
-                                <span>Launch Free Store in 60s</span>
-                                <span class="material-symbols-outlined text-xs">arrow_forward</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <!-- Bottom Spacer (Leaves room for controls) -->
-                    <div class="h-10"></div>
-
                 </div>
             </div>
         @endforeach
 
-        <!-- Interactive Carousel Control Footer (Fixed over slides) -->
-        <div class="absolute bottom-8 left-8 right-8 xl:left-12 xl:right-12 z-20 flex items-center justify-between gap-4 pt-4 border-t border-white/10 backdrop-blur-sm">
+        <!-- Minimalist Bottom Indicators (Clean & Non-Intrusive) -->
+        <div class="absolute bottom-6 left-8 right-8 z-20 flex items-center justify-between gap-4">
             
-            <!-- Slide Indicators & Progress Bars -->
-            <div class="flex items-center gap-2 sm:gap-3 flex-1">
+            <!-- Progress Bar Indicators -->
+            <div class="flex items-center gap-2 flex-1 max-w-xs px-3 py-2 rounded-full bg-black/30 backdrop-blur-md border border-white/20 shadow-lg">
                 @foreach($slides as $index => $slide)
-                    <button class="carousel-dot flex-1 h-1.5 rounded-full bg-white/20 overflow-hidden cursor-pointer transition-all hover:bg-white/40 focus:outline-none" 
+                    <button class="carousel-dot flex-1 h-1.5 rounded-full bg-white/30 overflow-hidden cursor-pointer transition-all hover:bg-white/60 focus:outline-none" 
                             data-target-index="{{ $index }}" 
-                            aria-label="Go to slide {{ $index + 1 }}"
+                            aria-label="Slide {{ $index + 1 }}"
                             type="button">
-                        <div class="slide-progress h-full w-0 bg-gradient-to-r from-brand-400 to-accent-orange rounded-full"></div>
+                        <div class="slide-progress h-full w-0 bg-white rounded-full shadow"></div>
                     </button>
                 @endforeach
             </div>
 
-            <!-- Slide Navigation Buttons -->
-            <div class="flex items-center gap-2 pl-4 shrink-0">
-                <button id="prev-slide-btn" class="w-9 h-9 rounded-xl bg-slate-900/80 hover:bg-brand-500 border border-slate-700/60 hover:border-brand-500 text-white flex items-center justify-center transition-all active:scale-95 shadow-lg cursor-pointer" type="button" aria-label="Previous Slide">
-                    <span class="material-symbols-outlined text-base">chevron_left</span>
+            <!-- Subtle Prev/Next Navigation Controls -->
+            <div class="flex items-center gap-2">
+                <button id="prev-slide-btn" class="w-8 h-8 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all active:scale-95 shadow-md cursor-pointer" type="button" aria-label="Previous Slide">
+                    <span class="material-symbols-outlined text-sm">chevron_left</span>
                 </button>
-                <button id="next-slide-btn" class="w-9 h-9 rounded-xl bg-slate-900/80 hover:bg-brand-500 border border-slate-700/60 hover:border-brand-500 text-white flex items-center justify-center transition-all active:scale-95 shadow-lg cursor-pointer" type="button" aria-label="Next Slide">
-                    <span class="material-symbols-outlined text-base">chevron_right</span>
+                <button id="next-slide-btn" class="w-8 h-8 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all active:scale-95 shadow-md cursor-pointer" type="button" aria-label="Next Slide">
+                    <span class="material-symbols-outlined text-sm">chevron_right</span>
                 </button>
             </div>
 
@@ -543,14 +403,14 @@
         if (loginForm && submitBtn) {
             loginForm.addEventListener('submit', function() {
                 submitBtn.disabled = true;
-                submitBtn.classList.add('opacity-80', 'cursor-not-allowed', 'brightness-110');
+                submitBtn.classList.add('opacity-80', 'cursor-not-allowed', 'brightness-105');
                 if (btnText) btnText.textContent = 'Verifying Credentials...';
                 if (btnArrow) btnArrow.classList.add('hidden');
                 if (btnLoader) btnLoader.classList.remove('hidden');
             });
         }
 
-        // Hero Slider Controller
+        // Clean Hero Slider Controller
         const slides = document.querySelectorAll('.hero-slide');
         const dots = document.querySelectorAll('.carousel-dot');
         const prevBtn = document.getElementById('prev-slide-btn');
@@ -666,11 +526,11 @@
             userInput.value = 'demopos@smcloud.com';
             passInput.value = '12345678';
             
-            userInput.parentElement.classList.add('border-brand-500', 'ring-2', 'ring-brand-500/30');
-            passInput.parentElement.classList.add('border-brand-500', 'ring-2', 'ring-brand-500/30');
+            userInput.parentElement.classList.add('border-brand-500', 'ring-2', 'ring-brand-500/20');
+            passInput.parentElement.classList.add('border-brand-500', 'ring-2', 'ring-brand-500/20');
             setTimeout(() => {
-                userInput.parentElement.classList.remove('border-brand-500', 'ring-2', 'ring-brand-500/30');
-                passInput.parentElement.classList.remove('border-brand-500', 'ring-2', 'ring-brand-500/30');
+                userInput.parentElement.classList.remove('border-brand-500', 'ring-2', 'ring-brand-500/20');
+                passInput.parentElement.classList.remove('border-brand-500', 'ring-2', 'ring-brand-500/20');
             }, 600);
         }
     }
