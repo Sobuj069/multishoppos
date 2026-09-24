@@ -124,11 +124,8 @@
         
         <!-- Brand Logo Header Only -->
         <div>
-            <header class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center p-1.5 shadow-sm border border-slate-100 bg-slate-50">
-                    <img alt="{{ $comName }}" class="w-full h-full object-contain" src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;">
-                </div>
-                <span class="text-2xl font-extrabold tracking-tight text-slate-900">{{ $comName }}</span>
+            <header class="flex items-center">
+                <img alt="{{ $comName }}" class="h-12 sm:h-14 lg:h-16 w-auto max-w-[280px] object-contain" src="{{ $systemLogo }}" onerror="this.src='{{ url('backend/images/logo.png') }}'; this.onerror=null;">
             </header>
 
             <!-- Welcome Text & Headings -->
