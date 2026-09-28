@@ -245,6 +245,153 @@ if (!function_exists('get_setting')) {
     }
 }
 
+if (!function_exists('default_landing_hardware_products')) {
+    function default_landing_hardware_products(): array
+    {
+        return [
+            [
+                'id' => 1,
+                'slug' => 'thermal-printer-80mm',
+                'name_bn' => '৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)',
+                'name_en' => '80mm Thermal POS Receipt Printer (Auto-Cutter)',
+                'category_bn' => 'থার্মাল পিওএস প্রিন্টার',
+                'specs_bn' => 'USB + LAN ডুয়াল পোর্ট • ২০০ মিমি/সেকেন্ড আল্ট্রা ফাস্ট প্রিন্ট',
+                'price' => 6950,
+                'regular_price' => 8500,
+                'badge_left' => 'বেস্ট সেলার',
+                'badge_right' => 'ইন স্টক',
+                'image' => 'backend/images/hardware/pos_thermal_printer.jpg',
+                'is_active' => true,
+                'sort_order' => 1,
+            ],
+            [
+                'id' => 2,
+                'slug' => 'handheld-barcode-scanner',
+                'name_bn' => 'হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার (স্ট্যান্ড সহ)',
+                'name_en' => 'Handheld 1D/2D Barcode & QR Scanner with Stand',
+                'category_bn' => 'বারকোড ও কিউআর স্ক্যানার',
+                'specs_bn' => 'অটো-সেন্স ডিটেকশন • প্লাগ অ্যান্ড প্লে USB • রাবারাইজড বডি',
+                'price' => 2850,
+                'regular_price' => 3800,
+                'badge_left' => 'হট ডিল -২৫%',
+                'badge_right' => 'ইন স্টক',
+                'image' => 'backend/images/hardware/pos_handheld_scanner.jpg',
+                'is_active' => true,
+                'sort_order' => 2,
+            ],
+            [
+                'id' => 3,
+                'slug' => 'cash-drawer-metal',
+                'name_bn' => 'হেভি-ডিউটি মেটাল ক্যাশ ড্রয়ার (৫ নোট + ৮ কয়েন)',
+                'name_en' => 'Heavy Duty Metal POS Cash Drawer (5 Bills / 8 Coins)',
+                'category_bn' => 'ক্যাশ ড্রয়ার',
+                'specs_bn' => 'আরজে১১ অটো পপ-আপ পোর্ট • ৩-পজিশন লক • অ্যালয় স্টিল বডি',
+                'price' => 4250,
+                'regular_price' => 5200,
+                'badge_left' => 'হেভি ডিউটি',
+                'badge_right' => 'ইন স্টক',
+                'image' => 'backend/images/hardware/pos_cash_drawer.jpg',
+                'is_active' => true,
+                'sort_order' => 3,
+            ],
+            [
+                'id' => 4,
+                'slug' => 'omni-desktop-scanner',
+                'name_bn' => 'অমনি-ডিরেকশনাল হ্যান্ডস-ফ্রি টেবিল স্ক্যানার',
+                'name_en' => 'Omnidirectional Hands-free Desktop 2D Barcode Scanner',
+                'category_bn' => 'সুপারশপ টেবিল স্ক্যানার',
+                'specs_bn' => '২০-লাইন লেজার ম্যাট্রিক্স • হাই স্পিড রিডিং • মোবাইল স্ক্রিন স্ক্যান',
+                'price' => 5950,
+                'regular_price' => 7500,
+                'badge_left' => 'সুপারশপ চয়েস',
+                'badge_right' => 'ইন স্টক',
+                'image' => 'backend/images/hardware/pos_omni_scanner.jpg',
+                'is_active' => true,
+                'sort_order' => 4,
+            ],
+            [
+                'id' => 5,
+                'slug' => 'touch-pos-terminal',
+                'name_bn' => 'ডুয়াল ডিসপ্লে অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল',
+                'name_en' => 'Dual Display All-in-One Touch POS Cashier Terminal',
+                'category_bn' => 'টাচ টার্মিনাল মেশিন',
+                'specs_bn' => '১৫.৬" ক্যাপাসিটিভ টাচ + কাস্টমার ডিসপ্লে • ইন্টেল কোর i5 / 8GB / 128GB',
+                'price' => 38500,
+                'regular_price' => 45000,
+                'badge_left' => 'ফ্ল্যাগশিপ সেট',
+                'badge_right' => 'প্রি-অর্ডার',
+                'image' => 'backend/images/hardware/pos_touch_terminal.jpg',
+                'is_active' => true,
+                'sort_order' => 5,
+            ],
+            [
+                'id' => 6,
+                'slug' => 'digital-weighing-scale',
+                'name_bn' => 'ডিজিটাল ওয়েইং স্কেল (পিওএস সিরিয়াল কেবল সিঙ্ক)',
+                'name_en' => 'Commercial Digital POS Weighing Scale with Serial Sync',
+                'category_bn' => 'ওয়েট স্কেল মেশিন',
+                'specs_bn' => '৩০ কেজি ক্যাপাসিটি • ৫ গ্রাম অ্যাকুরেসি • সরাসরি পিওএস বিলিং সিঙ্ক',
+                'price' => 7450,
+                'regular_price' => 8900,
+                'badge_left' => 'গ্রোসারি স্পেশাল',
+                'badge_right' => 'ইন স্টক',
+                'image' => 'backend/images/hardware/pos_weight_scale.jpg',
+                'is_active' => true,
+                'sort_order' => 6,
+            ],
+            [
+                'id' => 7,
+                'slug' => 'barcode-label-printer',
+                'name_bn' => 'হাই-স্পিড বারকোড লেবেল স্টিকার প্রিন্টার',
+                'name_en' => 'High Speed Thermal Barcode Label Sticker Printer',
+                'category_bn' => 'লেবেল স্টিকার প্রিন্টার',
+                'specs_bn' => 'সরাসরি থার্মাল লেবেল প্রিন্ট • সাইজ ২০-১০৮ মিমি • রিবন ছাড়া ফ্রি প্রিন্ট',
+                'price' => 8950,
+                'regular_price' => 10500,
+                'badge_left' => 'গার্মেন্টস / জুয়েলারি',
+                'badge_right' => 'ইন স্টক',
+                'image' => 'backend/images/hardware/pos_label_printer.jpg',
+                'is_active' => true,
+                'sort_order' => 7,
+            ],
+            [
+                'id' => 8,
+                'slug' => 'thermal-paper-rolls',
+                'name_bn' => 'থার্মাল পেপার রোল প্যাক (৫০ পিস বক্স)',
+                'name_en' => 'Thermal Receipt Paper Rolls Pack (50 Rolls Box)',
+                'category_bn' => 'রোল পেপার বান্ডেল',
+                'specs_bn' => '৭৯মিমি × ৭০মিমি হাই-গ্রেড পেপার • ডার্ক ও লং-লাস্টিং প্রিন্ট রেজাল্ট',
+                'price' => 3750,
+                'regular_price' => 4500,
+                'badge_left' => '৫০ পিস বক্স',
+                'badge_right' => 'ইন স্টক',
+                'image' => 'backend/images/hardware/pos_thermal_paper.jpg',
+                'is_active' => true,
+                'sort_order' => 8,
+            ],
+        ];
+    }
+}
+
+if (!function_exists('get_landing_hardware_products')) {
+    function get_landing_hardware_products(): array
+    {
+        try {
+            $raw = get_setting('landing_hardware_products');
+            if (!empty($raw)) {
+                $decoded = is_string($raw) ? json_decode($raw, true) : (array)$raw;
+                if (!empty($decoded) && is_array($decoded)) {
+                    usort($decoded, fn($a, $b) => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+                    return $decoded;
+                }
+            }
+        } catch (\Throwable $e) {
+            // fallback
+        }
+        return default_landing_hardware_products();
+    }
+}
+
 //invoiced_qty
 if (!function_exists('invoiced_qty')) {
     function invoiced_qty($product)

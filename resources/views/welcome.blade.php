@@ -2346,225 +2346,55 @@
                         </div>
                     </div>
 
-                    <!-- Hardware Products 4-Column Responsive Grid (2 cols on mobile) -->
+                    <!-- Hardware Products Dynamic Responsive Grid (2 cols on mobile, 4 on desktop) -->
+                    @php
+                        $hardwareProducts = get_landing_hardware_products();
+                        $cleanPhone = preg_replace('/[^0-9]/', '', $primaryPhone ?? '01721551970');
+                    @endphp
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6">
-                        
-                        <!-- Product Card 1: 80mm Thermal Printer -->
+                        @foreach($hardwareProducts as $item)
+                        @if($item['is_active'] ?? true)
+                        @php
+                            $salePrice = (float)($item['price'] ?? 0);
+                            $regPrice = (float)($item['regular_price'] ?? ($salePrice * 1.2));
+                            $saveAmt = max(0, $regPrice - $salePrice);
+                            $imgSrc = (!empty($item['image']) && file_exists(public_path($item['image'])))
+                                ? asset($item['image'])
+                                : asset('backend/images/hardware/pos_thermal_printer.jpg');
+                        @endphp
                         <div class="flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group">
                             <div>
-                                <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-surface-container-low mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3">
-                                    <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-secondary-container text-on-secondary text-[8px] sm:text-xs font-bold shadow-xs">বেস্ট সেলার</span>
-                                    <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="80mm Thermal POS Receipt Printer with Auto-Cutter" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_thermal_printer.jpg') }}" loading="lazy"/>
+                                <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-white border border-slate-100 mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3 shadow-xs">
+                                    @if(!empty($item['badge_left']))
+                                        <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-secondary-container text-on-secondary text-[8px] sm:text-xs font-bold shadow-xs z-10">{{ $item['badge_left'] }}</span>
+                                    @endif
+                                    @if(!empty($item['badge_right']))
+                                        <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs z-10">{{ $item['badge_right'] }}</span>
+                                    @endif
+                                    <img alt="{{ $item['name_bn'] }}" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ $imgSrc }}" loading="lazy"/>
                                 </div>
-                                <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">থার্মাল পিওএস প্রিন্টার</p>
-                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)</h3>
-                                <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">USB + LAN ডুয়াল পোর্ট • ২০০ মিমি/সেকেন্ড আল্ট্রা ফাস্ট প্রিন্ট</p>
+                                <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">{{ $item['category_bn'] ?? 'পিওএস হার্ডওয়্যার' }}</p>
+                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">{{ $item['name_bn'] }}</h3>
+                                <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">{{ $item['specs_bn'] ?? '' }}</p>
                                 <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-2 sm:mt-4">
-                                    <span class="text-xs sm:text-lg font-bold text-primary">৳ ৬,৯৫০</span>
-                                    <span class="text-[10px] sm:text-sm line-through text-slate-subtle">৳ ৮,৫০০</span>
-                                    <span class="text-[8px] sm:text-xs text-secondary font-bold ml-auto hidden xs:inline sm:inline">সেভ ৳ ১,৫৫০</span>
+                                    <span class="text-xs sm:text-lg font-bold text-primary">৳ {{ number_format($salePrice, 0) }}</span>
+                                    @if($regPrice > $salePrice)
+                                        <span class="text-[10px] sm:text-sm line-through text-slate-subtle">৳ {{ number_format($regPrice, 0) }}</span>
+                                        <span class="text-[8px] sm:text-xs text-secondary font-bold ml-auto hidden xs:inline sm:inline">সেভ ৳ {{ number_format($saveAmt, 0) }}</span>
+                                    @endif
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
-                                <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)', '6950')">
+                                <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('{{ addslashes($item['name_bn']) }}', '{{ (int)$salePrice }}')">
                                     অর্ডার করুন
                                 </button>
-                                <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20৮০মিমি%20থার্মাল%20প্রিন্টার%20অর্ডার%20করতে%20চাই" target="_blank">
+                                <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20{{ urlencode($item['name_bn']) }}%20অর্ডার%20করতে%20চাই" target="_blank">
                                     <span class="material-symbols-outlined text-[13px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
                                 </a>
                             </div>
                         </div>
-
-                        <!-- Product Card 2: Handheld Scanner -->
-                        <div class="flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group">
-                            <div>
-                                <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-surface-container-low mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3">
-                                    <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-error text-on-error text-[8px] sm:text-xs font-bold shadow-xs">হট ডিল -২৫%</span>
-                                    <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Handheld 1D 2D Barcode Scanner with Stand" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_handheld_scanner.jpg') }}" loading="lazy"/>
-                                </div>
-                                <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">বারকোড ও কিউআর স্ক্যানার</p>
-                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার (স্ট্যান্ড সহ)</h3>
-                                <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">অটো-সেন্স ডিটেকশন • প্লাগ অ্যান্ড প্লে USB • রাবারাইজড বডি</p>
-                                <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-2 sm:mt-4">
-                                    <span class="text-xs sm:text-lg font-bold text-primary">৳ ২,৮৫০</span>
-                                    <span class="text-[10px] sm:text-sm line-through text-slate-subtle">৳ ৩,৮০০</span>
-                                    <span class="text-[8px] sm:text-xs text-secondary font-bold ml-auto hidden xs:inline sm:inline">সেভ ৳ ৯৫০</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
-                                <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার', '2850')">
-                                    অর্ডার করুন
-                                </button>
-                                <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20হ্যান্ডহেল্ড%20স্ক্যানার%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[13px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Product Card 3: Omni-Directional 2D Scanner -->
-                        <div class="flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group">
-                            <div>
-                                <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-surface-container-low mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3">
-                                    <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-primary text-on-primary text-[8px] sm:text-xs font-bold shadow-xs">সুপারশপ স্পেশাল</span>
-                                    <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Tabletop Omni-Directional 2D Desktop Scanner" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_omni_scanner.jpg') }}" loading="lazy"/>
-                                </div>
-                                <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">কাউন্টার স্ক্যানার</p>
-                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">টেবিলটপ অমনি-ডিরেকশনাল ২ডি স্ক্যানার</h3>
-                                <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">৩৬০° হ্যান্ডস-ফ্রি মাল্টি-লাইন স্ক্যান • মোবাইল স্ক্রিন রিডিং</p>
-                                <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-2 sm:mt-4">
-                                    <span class="text-xs sm:text-lg font-bold text-primary">৳ ৭,২০০</span>
-                                    <span class="text-[10px] sm:text-sm line-through text-slate-subtle">৳ ৮,৯০০</span>
-                                    <span class="text-[8px] sm:text-xs text-secondary font-bold ml-auto hidden xs:inline sm:inline">সেভ ৳ ১,৭০০</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
-                                <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('টেবিলটপ অমনি-ডিরেকশনাল ২ডি স্ক্যানার', '7200')">
-                                    অর্ডার করুন
-                                </button>
-                                <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20টেবিলটপ%20অমনি%20স্ক্যানার%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[13px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Product Card 4: All-in-One Touch POS Terminal -->
-                        <div class="flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group">
-                            <div>
-                                <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-surface-container-low mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3">
-                                    <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-secondary-container text-on-secondary text-[8px] sm:text-xs font-bold shadow-xs">ফ্ল্যাগশিপ টার্মিনাল</span>
-                                    <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="All in One Touch POS Terminal PC System" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_touch_terminal.jpg') }}" loading="lazy"/>
-                                </div>
-                                <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">টাচ টার্মিনাল পিসি</p>
-                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল</h3>
-                                <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">১৫.৬" ক্যাপাসিটিভ টাচ • Intel Core i5 • 8GB RAM • SSD</p>
-                                <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-2 sm:mt-4">
-                                    <span class="text-xs sm:text-lg font-bold text-primary">৳ ৩৫,৫০০</span>
-                                    <span class="text-[10px] sm:text-sm line-through text-slate-subtle">৳ ৪২,০০০</span>
-                                    <span class="text-[8px] sm:text-xs text-secondary font-bold ml-auto hidden xs:inline sm:inline">সেভ ৳ ৬,৫০০</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
-                                <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল', '35500')">
-                                    অর্ডার করুন
-                                </button>
-                                <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20টাচ%20পিওএস%20টার্মিনাল%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[13px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Product Card 5: Metal Cash Drawer -->
-                        <div class="flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group">
-                            <div>
-                                <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-surface-container-low mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3">
-                                    <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-inverse-surface text-inverse-on-surface text-[8px] sm:text-xs font-bold shadow-xs">হেভি মেটাল</span>
-                                    <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Heavy Duty Metal Cash Drawer with Lock &amp; RJ11" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_cash_drawer.jpg') }}" loading="lazy"/>
-                                </div>
-                                <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">ক্যাশ ড্রয়ার ও ভল্ট</p>
-                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">মেটাল ক্যাশ ড্রয়ার (লক ও অটো-ওপেন)</h3>
-                                <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">৫টি নোট ও ৮টি কয়েন স্পেস • প্রিন্টার সিগন্যালে স্বয়ংক্রিয় ওপেন</p>
-                                <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-2 sm:mt-4">
-                                    <span class="text-xs sm:text-lg font-bold text-primary">৳ ৪,২০০</span>
-                                    <span class="text-[10px] sm:text-sm line-through text-slate-subtle">৳ ৫,৫০০</span>
-                                    <span class="text-[8px] sm:text-xs text-secondary font-bold ml-auto hidden xs:inline sm:inline">সেভ ৳ ১,৩০০</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
-                                <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('মেটাল ক্যাশ ড্রয়ার (লক ও অটো-ওপেন)', '4200')">
-                                    অর্ডার করুন
-                                </button>
-                                <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20মেটাল%20ক্যাশ%20ড্রয়ার%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[13px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Product Card 6: Digital Weighing Scale -->
-                        <div class="flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group">
-                            <div>
-                                <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-surface-container-low mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3">
-                                    <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-container text-on-tertiary text-[8px] sm:text-xs font-bold shadow-xs">গ্রোসারি স্পেশাল</span>
-                                    <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Digital Weighing Scale with POS Serial Cable Sync" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_weight_scale.jpg') }}" loading="lazy"/>
-                                </div>
-                                <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">ডিজিটাল ওয়েট স্কেল</p>
-                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">ডিজিটাল ওয়েট স্কেল (পিওএস ইন্টিগ্রেটেড)</h3>
-                                <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">৪০ কেজি ক্যাপাসিটি • পিওএসে অটো ওজন রিডিং • ব্রাইট এলইডি</p>
-                                <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-2 sm:mt-4">
-                                    <span class="text-xs sm:text-lg font-bold text-primary">৳ ৫,৮০০</span>
-                                    <span class="text-[10px] sm:text-sm line-through text-slate-subtle">৳ ৭,৫০০</span>
-                                    <span class="text-[8px] sm:text-xs text-secondary font-bold ml-auto hidden xs:inline sm:inline">সেভ ৳ ১,৭০০</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
-                                <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('ডিজিটাল ওয়েট স্কেল (পিওএস ইন্টিগ্রেটেড)', '5800')">
-                                    অর্ডার করুন
-                                </button>
-                                <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20ডিজিটাল%20ওয়েট%20স্কেল%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[13px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Product Card 7: Barcode Label Sticker Printer -->
-                        <div class="flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group">
-                            <div>
-                                <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-surface-container-low mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3">
-                                    <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-primary-container text-on-primary text-[8px] sm:text-xs font-bold shadow-xs">টপ রেটেড</span>
-                                    <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="High Speed Barcode Label Sticker Thermal Printer" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_label_printer.jpg') }}" loading="lazy"/>
-                                </div>
-                                <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">বারকোড স্টিকার প্রিন্টার</p>
-                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">বারকোড লেবেল স্টিকার প্রিন্টার</h3>
-                                <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">প্রাইস ট্যাগ ও বারকোড প্রিন্টিং • কোনো রিবন বা কালি লাগে না</p>
-                                <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-2 sm:mt-4">
-                                    <span class="text-xs sm:text-lg font-bold text-primary">৳ ৯,৯৫০</span>
-                                    <span class="text-[10px] sm:text-sm line-through text-slate-subtle">৳ ১২,৫০০</span>
-                                    <span class="text-[8px] sm:text-xs text-secondary font-bold ml-auto hidden xs:inline sm:inline">সেভ ৳ ২,৫৫০</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
-                                <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('বারকোড লেবেল স্টিকার প্রিন্টার', '9950')">
-                                    অর্ডার করুন
-                                </button>
-                                <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20বারকোড%20লেবেল%20প্রিন্টার%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[13px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
-                                </a>
-                            </div>
-                        </div>
-
-                        <!-- Product Card 8: Thermal Paper Roll Pack -->
-                        <div class="flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group">
-                            <div>
-                                <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-surface-container-low mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3">
-                                    <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-secondary text-on-secondary text-[8px] sm:text-xs font-bold shadow-xs">বান্ডেল অফার</span>
-                                    <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs">ইন স্টক</span>
-                                    <img alt="Thermal Paper Rolls Pack for POS billing" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ asset('backend/images/hardware/pos_thermal_paper.jpg') }}" loading="lazy"/>
-                                </div>
-                                <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">রিসিট পেপার রোল</p>
-                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">থার্মাল পেপার রোল (১০ পিস প্যাক)</h3>
-                                <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">৮০মিমি ডাস্ট-ফ্রি স্মুথ রোল • দীর্ঘস্থায়ী স্পষ্ট ডার্ক প্রিন্ট কোয়ালিটি</p>
-                                <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-2 sm:mt-4">
-                                    <span class="text-xs sm:text-lg font-bold text-primary">৳ ৭৫০</span>
-                                    <span class="text-[10px] sm:text-sm line-through text-slate-subtle">৳ ৯৫০</span>
-                                    <span class="text-[8px] sm:text-xs text-secondary font-bold ml-auto hidden xs:inline sm:inline">১০ পিস প্যাক</span>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
-                                <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('থার্মাল পেপার রোল (১০ পিস প্যাক)', '750')">
-                                    অর্ডার করুন
-                                </button>
-                                <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20থার্মাল%20পেপার%20রোল%20অর্ডার%20করতে%20চাই" target="_blank">
-                                    <span class="material-symbols-outlined text-[13px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
-                                </a>
-                            </div>
-                        </div>
-
+                        @endif
+                        @endforeach
                     </div>
 
                     <!-- Hardware Consultation CTA Bar -->

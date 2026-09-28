@@ -1001,6 +1001,14 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('product-importer/mapping', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'mapping'])->name('product-importer.mapping');
         Route::post('product-importer/process', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'process'])->name('product-importer.process');
         Route::post('product-importer/import-api', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'importViaApi'])->name('product-importer.import-api');
+
+        // Landing Page Hardware & Dynamic Price Manager (Strictly SuperAdmin Only)
+        Route::get('landing-products', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'index'])->name('landing-products.index');
+        Route::post('landing-products', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'store'])->name('landing-products.store');
+        Route::post('landing-products/quick-price', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'quickPriceUpdate'])->name('landing-products.quick-price');
+        Route::post('landing-products/{id}', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'update'])->name('landing-products.update');
+        Route::delete('landing-products/{id}', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'destroy'])->name('landing-products.destroy');
+        Route::post('landing-products-reset', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'resetDefaults'])->name('landing-products.reset');
     });
 });
 

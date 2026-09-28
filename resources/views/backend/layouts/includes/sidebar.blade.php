@@ -1312,6 +1312,9 @@
                 <a href="{{ route('saas.billing.index') }}" class="{{ Route::is('saas.billing.*') ? 'active-sub' : '' }}">
                     <i class="feather icon-credit-card"></i> <span>{{ __('Billing Ledger') }}</span>
                 </a>
+                <a href="{{ route('saas.landing-products.index') }}" class="{{ Route::is('saas.landing-products.*') ? 'active-sub' : '' }}">
+                    <i class="feather icon-shopping-bag text-emerald-400"></i> <span>{{ __('Hardware & Landing Prices') }}</span>
+                </a>
                 <a href="{{ route('saas.pricing') }}" target="_blank">
                     <i class="feather icon-external-link"></i> <span>{{ __('Public Pricing Page') }}</span>
                 </a>
