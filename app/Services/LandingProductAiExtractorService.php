@@ -320,7 +320,7 @@ class LandingProductAiExtractorService
             $cleanText = preg_replace('/<(script|style|svg|nav|footer|header|iframe|noscript)[^>]*>.*?<\/\\1>/is', '', $html);
             $cleanText = strip_tags($cleanText);
             $cleanText = preg_replace('/\s+/', ' ', $cleanText);
-            $data['sample_text'] = substr($cleanText, 0, 5000);
+            $data['sample_text'] = substr($cleanText, 0, 25000);
 
             $data['images'] = array_values(array_unique(array_filter($data['images'])));
         }
@@ -455,12 +455,14 @@ The user provided the following URL or search page: \"{$rawInput}\"
 Context:
 - Page Title: " . ($pageData['title'] ?? 'N/A') . "
 - Meta: " . json_encode($pageData['meta'] ?? [], JSON_UNESCAPED_UNICODE) . "
-- Web text: " . substr($pageData['sample_text'] ?? '', 0, 4000) . "
+- Web text: " . substr($pageData['sample_text'] ?? '', 0, 20000) . "
 
-TASK: Extract a comprehensive list of 8 to 15 distinct POS hardware / retail technology products available under or relevant to this category / search (such as: 80mm & 58mm Thermal POS Receipt Printers, Handheld 1D/2D Barcode & QR Scanners, Heavy-Duty Metal Cash Drawers, Touch POS Cashier Terminals, Barcode Label Sticker Printers, Commercial Digital Weighing Scales, Thermal Paper Roll Packs, POS Customer Pole Displays).
+CRITICAL MANDATORY INSTRUCTION:
+Extract the FULL, EXHAUSTIVE list of ALL products available on this page or under this category/search (extract 25 to 40+ products, do NOT truncate or stop at 10 or 12).
+Include every distinct POS hardware device, printer, scanner, cash drawer, terminal, label printer, scale, paper roll, and accessory across brands (Xprinter, Rongta, Honeywell, Zebra, Sunmi, Posiflex, TSC, CAS, Gprinter, Bixolon, ZKTeco, etc.).
 
-For EACH product in the list:
-1. 'name_bn': Professional, catchy Bengali product title (e.g. '৮০মিমি অটো-কাটার থার্মাল পিওএস প্রিন্টার')
+For EVERY SINGLE PRODUCT in the list:
+1. 'name_bn': Professional, clean Bengali product title (e.g. '৮০মিমি অটো-কাটার থার্মাল পিওএস প্রিন্টার')
 2. 'name_en': Full English brand & model name (e.g. 'Xprinter XP-Q200II 80mm POS Receipt Printer')
 3. 'price': Realistic current Bangladeshi Market Selling Price in BDT as integer (e.g. 5800)
 4. 'regular_price': Realistic Market MRP/Regular price in BDT (15% to 25% higher than price, e.g. 6900)
@@ -500,6 +502,7 @@ Return ONLY valid JSON in this exact structure:
             'generationConfig' => [
                 'responseMimeType' => 'application/json',
                 'temperature' => 0.2,
+                'maxOutputTokens' => 8192,
             ]
         ];
 
@@ -513,7 +516,7 @@ Return ONLY valid JSON in this exact structure:
                 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
                 curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
                 curl_setopt($ch, CURLOPT_POST, true);
-                curl_setopt($ch, CURLOPT_TIMEOUT, 35);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 60);
                 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
                 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
                 curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE));
