@@ -357,7 +357,7 @@
                                    placeholder="যেকোনো সাইটের প্রোডাক্টের লিংক পেস্ট করুন (যেমন: Daraz, StarTech, Ryans, Amazon...)" 
                                    style="font-size: 13px;">
                             <div class="input-group-append">
-                                <button type="button" id="modalAiExtractBtn" class="btn btn-sm text-white font-weight-bold px-3 d-flex align-items-center" style="background: #872c00;" onclick="runModalAiExtract()">
+                                <button type="button" id="modalAiExtractBtn" class="btn btn-sm text-white font-weight-bold px-3 d-flex align-items-center" style="background: #872c00;">
                                     <i class="fas fa-bolt mr-1"></i>
                                     <span class="btn-text">{{ __('Auto-Fetch') }}</span>
                                     <span class="spinner-border spinner-border-sm ml-1 d-none" role="status" aria-hidden="true"></span>
@@ -458,8 +458,15 @@
     </div>
 </div>
 
-@push('scripts')
+@push('js')
 <script>
+    // Set global AJAX setup for CSRF
+    $.ajaxSetup({
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        }
+    });
+
     // Quick price AJAX save
     function saveQuickPrice(id) {
         const priceInput = document.getElementById('quick-price-' + id);
@@ -480,7 +487,9 @@
                 regular_price: regularPrice
             },
             success: function(response) {
-                if (typeof toastr !== 'undefined') {
+                if (typeof iziToast !== 'undefined') {
+                    iziToast.success({ title: 'Success', message: response.message || 'Price updated successfully!' });
+                } else if (typeof toastr !== 'undefined') {
                     toastr.success(response.message || 'Price updated successfully!');
                 } else {
                     alert('✓ ' + (response.message || 'Price updated successfully!'));
@@ -510,6 +519,13 @@
             $('#modalAiImagePreviewImg').attr('src', data.image_preview_url || ('/' + data.image_path));
             $('#modalAiImagePreviewBox').removeClass('d-none');
         }
+
+        // Add subtle animation effect to show populated fields
+        $('#addProductModal input, #addProductModal textarea').css('transition', 'background-color 0.4s ease');
+        $('#addProductModal input, #addProductModal textarea').css('background-color', '#fff9e6');
+        setTimeout(function() {
+            $('#addProductModal input, #addProductModal textarea').css('background-color', '');
+        }, 1200);
     }
 
     // Run AI Extract from Top Bar Importer
@@ -541,13 +557,14 @@
                 statusBox.addClass('d-none');
 
                 if (res.status === 'success' && res.data) {
-                    // Populate modal and open it
                     $('#modalAiUrlInput').val(inputVal);
                     populateModalWithAiData(res.data);
                     $('#addProductModal').modal('show');
 
-                    if (typeof toastr !== 'undefined') {
-                        toastr.success(res.message || 'Product data & HD photo extracted successfully!');
+                    if (typeof iziToast !== 'undefined') {
+                        iziToast.success({ title: 'AI Success', message: res.message || 'Product data & HD photo extracted!' });
+                    } else if (typeof toastr !== 'undefined') {
+                        toastr.success(res.message || 'Product data & HD photo extracted!');
                     }
                 } else {
                     alert(res.message || 'Could not extract product data.');
@@ -598,8 +615,10 @@
 
                 if (res.status === 'success' && res.data) {
                     populateModalWithAiData(res.data);
-                    if (typeof toastr !== 'undefined') {
-                        toastr.success(res.message || 'Product data & HD photo extracted successfully!');
+                    if (typeof iziToast !== 'undefined') {
+                        iziToast.success({ title: 'AI Success', message: res.message || 'Product data & HD photo extracted!' });
+                    } else if (typeof toastr !== 'undefined') {
+                        toastr.success(res.message || 'Product data & HD photo extracted!');
                     }
                 } else {
                     alert(res.message || 'Could not extract product data.');
@@ -616,6 +635,21 @@
             }
         });
     }
+
+    // Bind event listeners on document ready
+    $(document).ready(function() {
+        $('#modalAiExtractBtn').on('click', function(e) {
+            e.preventDefault();
+            runModalAiExtract();
+        });
+
+        $('#modalAiUrlInput').on('keypress', function(e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                runModalAiExtract();
+            }
+        });
+    });
 </script>
 @endpush
 @endsection
