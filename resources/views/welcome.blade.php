@@ -2376,7 +2376,10 @@
                                     <img alt="{{ $item['name_bn'] }}" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ $imgSrc }}" loading="lazy"/>
                                 </div>
                                 <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">{{ $item['category_bn'] ?? 'পিওএস হার্ডওয়্যার' }}</p>
-                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 h-8 sm:h-auto">{{ $item['name_bn'] }}</h3>
+                                <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 leading-snug">{{ $item['name_bn'] }}</h3>
+                                @if(!empty($item['name_en']) && $item['name_en'] !== $item['name_bn'])
+                                    <p class="text-[9px] sm:text-[11px] text-slate-500 font-medium tracking-tight mt-0.5 line-clamp-1">{{ $item['name_en'] }}</p>
+                                @endif
                                 <p class="text-[10px] sm:text-xs text-on-surface-variant mt-0.5 sm:mt-1 line-clamp-1 sm:line-clamp-2">{{ $item['specs_bn'] ?? '' }}</p>
                                 <div class="flex flex-wrap items-baseline gap-1 sm:gap-2 mt-2 sm:mt-4">
                                     <span class="text-xs sm:text-lg font-bold text-primary">৳ {{ number_format($salePrice, 0) }}</span>
