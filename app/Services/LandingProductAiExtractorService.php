@@ -9,30 +9,47 @@ use Illuminate\Support\Str;
 
 class LandingProductAiExtractorService
 {
-    protected string $apiKey;
+    // The working primary API key provided by user
+    const PRIMARY_API_KEY = 'AQ.Ab8RN6JEed1n4-zE16YW0LmFbtDsCOfHgDTeds2iAOBsfL6ClA';
+
+    protected array $apiKeys = [];
     protected array $models = [
         'gemini-3.8-flash',
         'gemini-flash-latest',
         'gemini-2.5-flash-lite',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash',
         'gemini-3.5-flash',
         'gemini-3.1-flash-lite',
     ];
 
     public function __construct(?string $apiKey = null)
     {
-        $dbKey = null;
-        try {
-            $setting = DB::table('business_settings')->where('type', 'gemini_api_key')->first();
-            if ($setting && !empty($setting->value)) {
-                $dbKey = $setting->value;
-            }
-        } catch (\Throwable $e) {
-            // ignore DB issue if table not accessible
+        $keys = [];
+        if (!empty($apiKey)) {
+            $keys[] = $apiKey;
         }
 
-        $this->apiKey = $apiKey 
-            ?: ($dbKey 
-            ?: config('services.gemini.key', env('GEMINI_API_KEY', 'AQ.Ab8RN6JEed1n4-zE16YW0LmFbtDsCOfHgDTeds2iAOBsfL6ClA')));
+        // 1. User provided primary active key
+        $keys[] = self::PRIMARY_API_KEY;
+
+        // 2. DB setting key if exists
+        try {
+            $dbKey = DB::table('business_settings')->where('type', 'gemini_api_key')->value('value');
+            if (!empty($dbKey) && !in_array($dbKey, $keys)) {
+                $keys[] = $dbKey;
+            }
+        } catch (\Throwable $e) {
+            // ignore DB issue
+        }
+
+        // 3. Env keys
+        $envKey = env('GEMINI_API_KEY');
+        if (!empty($envKey) && !in_array($envKey, $keys)) {
+            $keys[] = $envKey;
+        }
+
+        $this->apiKeys = array_values(array_filter($keys));
     }
 
     /**
@@ -50,18 +67,20 @@ class LandingProductAiExtractorService
             'json_ld' => [],
             'images' => [],
             'sample_text' => null,
+            'slug_keywords' => $isUrl ? $this->extractSlugKeywords($input) : null,
         ];
 
         if ($isUrl) {
-            $pageData = $this->scrapePage($input);
+            $scraped = $this->scrapePage($input);
+            $pageData = array_merge($pageData, $scraped);
         } else {
             $pageData['sample_text'] = $input;
         }
 
-        // Call Gemini to structure data
+        // Call Gemini to extract structured product data
         $extracted = $this->callGeminiForProduct($pageData, $input);
 
-        if (!$extracted) {
+        if (!$extracted || empty($extracted['name_bn'])) {
             throw new \Exception('AI Could not extract product information. Please check the URL or try pasting product details.');
         }
 
@@ -69,7 +88,6 @@ class LandingProductAiExtractorService
         $downloadedImagePath = null;
         $imageUrl = $extracted['image_url'] ?? null;
 
-        // If Gemini didn't find image or URL was relative, try scraped images
         if (empty($imageUrl) && !empty($pageData['images'])) {
             $imageUrl = $pageData['images'][0];
         }
@@ -78,7 +96,7 @@ class LandingProductAiExtractorService
             $downloadedImagePath = $this->downloadAndProcessImage($imageUrl, $extracted['category_bn'] ?? '');
         }
 
-        // Fallback to library default image if image processing failed
+        // Fallback to library default image if image download was blocked or unavailable
         if (empty($downloadedImagePath)) {
             $downloadedImagePath = $this->getMatchingDefaultImage($extracted['category_bn'] ?? '', $extracted['name_en'] ?? '');
         }
@@ -91,6 +109,22 @@ class LandingProductAiExtractorService
     }
 
     /**
+     * Extract human-readable keywords from a URL slug.
+     */
+    protected function extractSlugKeywords(string $url): string
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        if (!$path) return '';
+
+        $segments = array_filter(explode('/', $path));
+        $last = end($segments);
+        if (!$last) return '';
+
+        $last = preg_replace('/\.(html|php|asp|htm|jsp)$/i', '', $last);
+        return trim(str_replace(['-', '_', '+'], ' ', $last));
+    }
+
+    /**
      * Scrapes page title, meta tags, schema.org JSON-LD, and image links.
      */
     protected function scrapePage(string $url): array
@@ -99,7 +133,7 @@ class LandingProductAiExtractorService
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36');
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
             'Accept-Language: en-US,en;q=0.9,bn;q=0.8',
@@ -126,7 +160,10 @@ class LandingProductAiExtractorService
         if ($html && strlen($html) > 100) {
             // 1. Extract <title>
             if (preg_match('/<title[^>]*>(.*?)<\/title>/is', $html, $m)) {
-                $data['title'] = trim(html_entity_decode(strip_tags($m[1])));
+                $titleCandidate = trim(html_entity_decode(strip_tags($m[1])));
+                if (!str_contains(strtolower($titleCandidate), 'just a moment') && !str_contains(strtolower($titleCandidate), 'access denied')) {
+                    $data['title'] = $titleCandidate;
+                }
             }
 
             // 2. Extract OpenGraph & Twitter Meta tags
@@ -156,7 +193,6 @@ class LandingProductAiExtractorService
                     $json = json_decode(trim($ldStr), true);
                     if ($json) {
                         $data['json_ld'][] = $json;
-                        // check if image is inside schema
                         if (!empty($json['image'])) {
                             if (is_string($json['image'])) $data['images'][] = $json['image'];
                             elseif (is_array($json['image'])) {
@@ -170,8 +206,7 @@ class LandingProductAiExtractorService
                 }
             }
 
-            // 4. Extract high quality product images from popular platforms (Amazon, Daraz, StarTech, Ryans, etc.)
-            // Amazon dynamic image json
+            // 4. Extract image URLs
             if (preg_match('/data-a-dynamic-image=["\']({.*?})["\']/is', $html, $m)) {
                 $dynImgs = json_decode(html_entity_decode($m[1]), true);
                 if (is_array($dynImgs)) {
@@ -181,12 +216,10 @@ class LandingProductAiExtractorService
                 }
             }
 
-            // Amazon data-old-hires
             if (preg_match('/data-old-hires=["\'](https?:\/\/[^"\']+)["\']/is', $html, $m)) {
                 $data['images'][] = $m[1];
             }
 
-            // General gallery image selectors
             preg_match_all('/<img[^>]+(?:class|id)=["\'][^"\']*(?:product|gallery|main|zoom|detail)[^"\']*["\'][^>]+src=["\'](https?:\/\/[^"\']+)["\']/is', $html, $mImgs);
             if (!empty($mImgs[1])) {
                 foreach ($mImgs[1] as $imgUrl) {
@@ -200,7 +233,6 @@ class LandingProductAiExtractorService
             $cleanText = preg_replace('/\s+/', ' ', $cleanText);
             $data['sample_text'] = substr($cleanText, 0, 5000);
 
-            // Deduplicate image URLs
             $data['images'] = array_values(array_unique(array_filter($data['images'])));
         }
 
@@ -208,18 +240,18 @@ class LandingProductAiExtractorService
     }
 
     /**
-     * Call Gemini API to extract and structure product details.
+     * Call Gemini API to extract and structure product details with multiple keys & model failover.
      */
     protected function callGeminiForProduct(array $pageData, string $rawInput): ?array
     {
         $prompt = "You are an expert e-commerce product catalog extractor for a POS hardware and software SaaS system in Bangladesh.
-Your task is to analyze the provided product details (URL, title, metadata, JSON-LD schema, page text, and images) and extract comprehensive, high-converting product information.
+Your task is to analyze the provided product details (URL, title, keywords, metadata, JSON-LD schema, page text, or search query) and generate high-converting, accurate, comprehensive product data.
 
 CRITICAL REQUIREMENTS:
-1. 'name_bn': Create a clear, compelling, professional Bengali product title (e.g. '৮০মিমি হাই-স্পিড থার্মাল পিওএস রিসিট প্রিন্টার' or '২ডি লেজার অটো-সেন্সিং বারকোড স্ক্যানার').
-2. 'name_en': Accurate, professional English product title (e.g. '80mm High-Speed Thermal POS Receipt Printer' or '2D Auto-Sensing Barcode Scanner').
-3. 'price': Numeric price in BDT (Bangladeshi Taka). Extract actual selling price. (e.g. 6950). If in foreign currency (USD/EUR), convert to approximate BDT. Must be integer/float number.
-4. 'regular_price': Numeric regular / MRP / cross-out strike price in BDT. If not specified on page, calculate 15% to 25% higher than sale price (e.g. 8500).
+1. 'name_bn': Create a clean, compelling, professional Bengali product title (e.g. '৮০মিমি হাই-স্পিড থার্মাল পিওএস রিসিট প্রিন্টার' or 'এইচপি এম২২এফ ২১.৫ ইঞ্চি আইপিএস মনিটর').
+2. 'name_en': Accurate, professional English product title (e.g. 'HP M22f 21.5-inch IPS FHD Monitor' or '80mm High-Speed Thermal POS Receipt Printer').
+3. 'price': Numeric price in BDT (Bangladeshi Taka). Extract actual selling price or realistic market price in Bangladesh. (e.g. 14500). Must be integer/float number.
+4. 'regular_price': Numeric regular / MRP / cross-out strike price in BDT. If not specified, calculate 15% to 25% higher than price (e.g. 17500).
 5. 'category_bn': Concise Bengali category badge. Choose or format appropriately from:
    - 'থার্মাল প্রিন্টার'
    - 'বারকোড স্ক্যানার'
@@ -228,15 +260,16 @@ CRITICAL REQUIREMENTS:
    - 'ডিজিটাল ওয়েট স্কেল'
    - 'লেবেল ও স্টিকার প্রিন্টার'
    - 'থার্মাল পেপার রোল'
-   - 'পিওএস সফটওয়্যার প্যাকেজ'
+   - 'পিওএস মনিটর ও ডিসপ্লে'
    - 'পিওএস এক্সেসরিজ'
 6. 'badge_left': Eye-catching promotional badge in Bengali (e.g. 'বেস্ট সেলার', 'হট ডিল -২০%', 'অফিসিয়াল পণ্য', 'টপ রেটেড', 'জনপ্রিয়').
 7. 'badge_right': Stock badge ('ইন স্টক' or 'প্রি-অর্ডার'). Default: 'ইন স্টক'.
-8. 'specs_bn': Short key feature highlights in Bengali separated by bullet ' • ' (e.g. 'USB + LAN ডুয়াল পোর্ট • ২০০ মিমি/সেকেন্ড আল্ট্রা ফাস্ট প্রিন্ট • অটো কাটার'). Max 100 characters.
-9. 'image_url': The most direct, highest-resolution clean product image URL found in metadata/images list.
+8. 'specs_bn': Short key feature highlights in Bengali separated by bullet ' • ' (e.g. '২১.৫ ইঞ্চি আইপিএস ডিসপ্লে • ফুল এইচডি রেজোলিউশন • স্লিম ও স্টাইলিশ ডিজাইন'). Max 100 characters.
+9. 'image_url': The most direct, highest-resolution clean product image URL found in metadata/images list or empty string.
 
 INPUT DATA:
 - Raw Input/URL: " . $rawInput . "
+- Extracted Slug Keywords: " . ($pageData['slug_keywords'] ?? 'N/A') . "
 - Page Title: " . ($pageData['title'] ?? 'N/A') . "
 - Meta Info: " . json_encode($pageData['meta'] ?? [], JSON_UNESCAPED_UNICODE) . "
 - JSON-LD Data: " . json_encode(array_slice($pageData['json_ld'] ?? [], 0, 3), JSON_UNESCAPED_UNICODE) . "
@@ -267,41 +300,59 @@ Return ONLY valid JSON matching this schema:
             ]
         ];
 
-        foreach ($this->models as $model) {
-            $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent?key=' . urlencode($this->apiKey);
+        $lastError = 'No response';
 
-            $ch = curl_init($url);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE));
+        foreach ($this->apiKeys as $apiKey) {
+            foreach ($this->models as $model) {
+                $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent?key=' . urlencode($apiKey);
 
-            $response = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+                $ch = curl_init($url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE));
 
-            if ($httpCode === 200 && !empty($response)) {
-                $data = json_decode($response, true);
-                $rawText = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-                if (!empty($rawText)) {
-                    $cleanJson = preg_replace('/^```(?:json)?\s*/i', '', trim($rawText));
-                    $cleanJson = preg_replace('/\s*```$/', '', $cleanJson);
-                    $parsed = json_decode(trim($cleanJson), true);
-                    if (is_array($parsed) && !empty($parsed['name_bn'])) {
-                        return $parsed;
+                $response = curl_exec($ch);
+                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                $curlErr = curl_error($ch);
+                curl_close($ch);
+
+                if ($httpCode === 200 && !empty($response)) {
+                    $data = json_decode($response, true);
+                    $rawText = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+                    if (!empty($rawText)) {
+                        $cleanJson = preg_replace('/^```(?:json)?\s*/i', '', trim($rawText));
+                        $cleanJson = preg_replace('/\s*```$/', '', $cleanJson);
+                        
+                        // Extract JSON substring if wrapped with text
+                        if (preg_match('/\{[\s\S]*\}/', $cleanJson, $matches)) {
+                            $cleanJson = $matches[0];
+                        }
+
+                        $parsed = json_decode(trim($cleanJson), true);
+                        if (is_array($parsed) && !empty($parsed['name_bn'])) {
+                            return $parsed;
+                        }
                     }
                 }
-            }
 
-            if ($httpCode === 404) {
-                continue; // try next candidate model
+                if (!empty($curlErr)) {
+                    $lastError = "cURL error: " . $curlErr;
+                } elseif ($httpCode !== 200) {
+                    $lastError = "HTTP $httpCode - " . substr($response, 0, 200);
+                }
+
+                if ($httpCode === 404) {
+                    continue; // try next candidate model
+                }
             }
         }
 
-        return null;
+        Log::error("GeminiProductExtractor failed: " . $lastError);
+        throw new \Exception("AI Extraction: " . $lastError);
     }
 
     /**
@@ -318,7 +369,7 @@ Return ONLY valid JSON matching this schema:
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_MAXREDIRS, 4);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36');
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Accept: image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
             'Referer: ' . parse_url($imageUrl, PHP_URL_SCHEME) . '://' . parse_url($imageUrl, PHP_URL_HOST)
@@ -337,13 +388,11 @@ Return ONLY valid JSON matching this schema:
                 $origW = imagesx($srcImg);
                 $origH = imagesy($srcImg);
 
-                // Target 800x800 canvas with solid white background
                 $targetSize = 800;
                 $canvas = imagecreatetruecolor($targetSize, $targetSize);
                 $white = imagecolorallocate($canvas, 255, 255, 255);
                 imagefill($canvas, 0, 0, $white);
 
-                // Padding 40px
                 $maxFit = $targetSize - 80;
                 $scale = min($maxFit / $origW, $maxFit / $origH);
                 $newW = max(1, (int)($origW * $scale));
@@ -396,6 +445,10 @@ Return ONLY valid JSON matching this schema:
 
         if (str_contains($text, 'label') || str_contains($text, 'লেবেল') || str_contains($text, 'স্টিকার') || str_contains($text, 'sticker')) {
             return 'backend/images/hardware/pos_label_printer.jpg';
+        }
+
+        if (str_contains($text, 'monitor') || str_contains($text, 'মনিটর') || str_contains($text, 'display') || str_contains($text, 'ডিসপ্লে') || str_contains($text, 'screen')) {
+            return 'backend/images/hardware/pos_touch_terminal.jpg';
         }
 
         if (str_contains($text, 'terminal') || str_contains($text, 'টার্মিনাল') || str_contains($text, 'touch') || str_contains($text, 'টাচ') || str_contains($text, 'dual screen')) {
