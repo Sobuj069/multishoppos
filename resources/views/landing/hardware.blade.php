@@ -77,10 +77,27 @@
                     <div>
                         <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-white border border-slate-100 mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3 shadow-xs">
                             @if(!empty($item['badge_left']))
-                                <span class="absolute top-1.5 left-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-secondary-container text-on-secondary text-[8px] sm:text-xs font-bold shadow-xs z-10">{{ $item['badge_left'] }}</span>
+                                <span class="absolute top-2 left-2 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[8px] sm:text-xs font-bold shadow-xs border border-orange-400/40 z-10">
+                                    <span class="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-white animate-pulse shrink-0"></span>
+                                    {{ $item['badge_left'] }}
+                                </span>
                             @endif
                             @if(!empty($item['badge_right']))
-                                <span class="absolute top-1.5 right-1.5 px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-tertiary-fixed text-tertiary text-[8px] sm:text-xs font-semibold shadow-xs z-10">{{ $item['badge_right'] }}</span>
+                                @php
+                                    $badgeRight = trim($item['badge_right']);
+                                    $isPreOrder = str_contains(mb_strtolower($badgeRight), 'প্রি') || str_contains(strtolower($badgeRight), 'pre');
+                                @endphp
+                                @if($isPreOrder)
+                                    <span class="absolute top-2 right-2 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300 text-[8px] sm:text-xs font-bold shadow-xs z-10">
+                                        <span class="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+                                        {{ $badgeRight }}
+                                    </span>
+                                @else
+                                    <span class="absolute top-2 right-2 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-[8px] sm:text-xs font-bold shadow-xs z-10">
+                                        <span class="w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                                        {{ $badgeRight }}
+                                    </span>
+                                @endif
                             @endif
                             <img alt="{{ $item['name_bn'] }}" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ $imgSrc }}" loading="lazy"/>
                         </div>
