@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Saas;
 
 use App\Http\Controllers\Controller;
 use App\Models\BusinessSetting;
+use App\Services\LandingProductAiExtractorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,31 @@ class SaasLandingProductController extends Controller
     }
 
     /**
+     * Extract product data & photo automatically using Gemini AI from a URL or text.
+     */
+    public function aiExtract(Request $request, LandingProductAiExtractorService $extractor)
+    {
+        $request->validate([
+            'url_or_text' => 'required|string|min:3',
+        ]);
+
+        try {
+            $extracted = $extractor->extract($request->url_or_text);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'AI সফলভাবে প্রোডাক্টের সমস্ত তথ্য এবং ছবি সংগ্রহ করেছে!',
+                'data' => $extracted
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'AI Extraction Failed: ' . $e->getMessage()
+            ], 422);
+        }
+    }
+
+    /**
      * Store a newly created landing hardware product.
      */
     public function store(Request $request)
@@ -30,7 +56,7 @@ class SaasLandingProductController extends Controller
             'category_bn' => 'nullable|string|max:255',
             'price' => 'required|numeric|min:0',
             'regular_price' => 'nullable|numeric|min:0',
-            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
         $products = get_landing_hardware_products();
@@ -45,11 +71,17 @@ class SaasLandingProductController extends Controller
         $newId = $maxId + 1;
 
         $imagePath = 'backend/images/hardware/pos_thermal_printer.jpg';
+
         if ($request->hasFile('image_file')) {
             $file = $request->file('image_file');
             $filename = 'pos_hw_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
             $file->move(public_path('backend/images/hardware'), $filename);
             $imagePath = 'backend/images/hardware/' . $filename;
+        } elseif ($request->filled('ai_image_path')) {
+            $candidatePath = trim($request->ai_image_path);
+            if (file_exists(public_path($candidatePath))) {
+                $imagePath = $candidatePath;
+            }
         }
 
         $price = (float)$request->price;
@@ -74,6 +106,14 @@ class SaasLandingProductController extends Controller
         $products[] = $newProduct;
         $this->saveProducts($products);
 
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'নতুন হার্ডওয়্যার পণ্য সফলভাবে যুক্ত করা হয়েছে!',
+                'product' => $newProduct
+            ]);
+        }
+
         return redirect()->route('saas.landing-products.index')->with('success', 'নতুন হার্ডওয়্যার পণ্য সফলভাবে যুক্ত করা হয়েছে!');
     }
 
@@ -86,7 +126,7 @@ class SaasLandingProductController extends Controller
             'name_bn' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
             'regular_price' => 'nullable|numeric|min:0',
-            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
         $products = get_landing_hardware_products();
@@ -95,7 +135,7 @@ class SaasLandingProductController extends Controller
         foreach ($products as &$product) {
             if ($product['id'] == $id) {
                 $product['name_bn'] = $request->name_bn;
-                $product['name_en'] = $request->name_en ?: $product['name_en'] ?? $request->name_bn;
+                $product['name_en'] = $request->name_en ?: ($product['name_en'] ?? $request->name_bn);
                 $product['category_bn'] = $request->category_bn ?: ($product['category_bn'] ?? 'পিওএস হার্ডওয়্যার');
                 $product['specs_bn'] = $request->specs_bn ?: ($product['specs_bn'] ?? '');
                 $product['price'] = (float)$request->price;
@@ -110,6 +150,11 @@ class SaasLandingProductController extends Controller
                     $filename = 'pos_hw_' . time() . '_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
                     $file->move(public_path('backend/images/hardware'), $filename);
                     $product['image'] = 'backend/images/hardware/' . $filename;
+                } elseif ($request->filled('ai_image_path')) {
+                    $candidatePath = trim($request->ai_image_path);
+                    if (file_exists(public_path($candidatePath))) {
+                        $product['image'] = $candidatePath;
+                    }
                 }
 
                 $found = true;

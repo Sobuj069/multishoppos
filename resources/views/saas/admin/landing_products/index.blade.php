@@ -5,7 +5,7 @@
 <div class="container-fluid py-3">
     
     <!-- Top Action Bar -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap" style="gap: 12px;">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap: 12px;">
         <div>
             <div class="d-flex align-items-center gap-2">
                 <h4 class="font-weight-bold mb-0" style="color: #872c00;">
@@ -30,7 +30,7 @@
                 </button>
             </form>
             <button type="button" class="btn btn-sm text-white font-weight-bold px-3 shadow-sm" style="background: #872c00; border-radius: 8px;" data-toggle="modal" data-target="#addProductModal">
-                <i class="fas fa-plus mr-1"></i> {{ __('Add New Hardware Product') }}
+                <i class="fas fa-plus mr-1"></i> {{ __('Add New Product') }}
             </button>
         </div>
     </div>
@@ -52,6 +52,53 @@
             </button>
         </div>
     @endif
+
+    <!-- AI 1-Click Quick Importer Banner Card -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px; background: linear-gradient(135deg, #fff9f5 0%, #ffffff 100%); border-left: 4px solid #872c00 !important;">
+        <div class="card-body p-3 p-md-4">
+            <div class="row align-items-center">
+                <div class="col-lg-4 mb-3 mb-lg-0">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge text-white px-2 py-1 font-weight-bold" style="background: #872c00; border-radius: 6px; font-size: 11px;">
+                            <i class="fas fa-magic mr-1"></i> GEMINI AI MAGIC
+                        </span>
+                        <span class="text-success small font-weight-bold"><i class="fas fa-bolt mr-1"></i> Auto-Fetch & HD Image</span>
+                    </div>
+                    <h6 class="font-weight-bold text-dark mb-1">{{ __('1-Click Auto Product Importer from Link') }}</h6>
+                    <p class="text-muted small mb-0">
+                        {{ __('Paste any product link (Daraz, StarTech, Ryans, Amazon, Techland etc.) to automatically extract Bangla/English titles, prices, specs & HD white-bg photo.') }}
+                    </p>
+                </div>
+                <div class="col-lg-8">
+                    <form id="quickAiImportForm" onsubmit="event.preventDefault(); runTopBarAiExtract();">
+                        <div class="input-group shadow-sm" style="border-radius: 10px; overflow: hidden;">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text bg-white border-right-0 text-muted px-3">
+                                    <i class="fas fa-link text-warning"></i>
+                                </span>
+                            </div>
+                            <input type="text" 
+                                   id="topBarAiInput" 
+                                   class="form-control form-control-lg border-left-0 border-right-0 font-weight-bold" 
+                                   placeholder="যেকোনো ওয়েবসাইট বা পণ্যের লিংক পেস্ট করুন (যেমন: https://startech.com.bd/...)" 
+                                   style="font-size: 14px;" 
+                                   required>
+                            <div class="input-group-append">
+                                <button type="submit" id="topBarAiBtn" class="btn text-white font-weight-bold px-3 px-md-4 d-flex align-items-center" style="background: #872c00;">
+                                    <i class="fas fa-robot mr-2"></i>
+                                    <span class="btn-text">{{ __('Auto Fetch with AI') }}</span>
+                                    <span class="spinner-border spinner-border-sm ml-2 d-none" role="status" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="topBarAiStatus" class="small mt-2 font-weight-bold text-primary d-none">
+                        <i class="fas fa-spinner fa-spin mr-1"></i> <span>{{ __('AI is analyzing product page, extracting specs & generating HD photo...') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Hardware Products Grid / Table -->
     <div class="card border-0 shadow-sm rounded-lg overflow-hidden mb-4">
@@ -90,7 +137,7 @@
                     <tr id="row-product-{{ $item['id'] }}">
                         <td class="text-center font-weight-bold text-muted">{{ $item['sort_order'] ?? ($index + 1) }}</td>
                         <td>
-                            <div class="p-1 rounded border bg-white shadow-xs d-flex align-items-center justify-center" style="width: 70px; height: 70px;">
+                            <div class="p-1 rounded border bg-white shadow-xs d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
                                 <img src="{{ $imageUrl }}" alt="{{ $item['name_bn'] }}" class="img-fluid" style="max-height: 60px; max-width: 60px; object-fit: contain;">
                             </div>
                         </td>
@@ -273,13 +320,15 @@
 
 </div>
 
-<!-- Add Product Modal -->
+<!-- Add Product Modal (With AI Auto-Fetch Integration) -->
 <div class="modal fade" id="addProductModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
-            <form action="{{ route('saas.landing-products.store') }}" method="POST" enctype="multipart/form-data">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            <form action="{{ route('saas.landing-products.store') }}" method="POST" enctype="multipart/form-data" id="addProductForm">
                 @csrf
-                <div class="modal-header text-white" style="background: #872c00; border-top-left-radius: 12px; border-top-right-radius: 12px;">
+                <input type="hidden" name="ai_image_path" id="modal_ai_image_path" value="">
+
+                <div class="modal-header text-white" style="background: #872c00;">
                     <h5 class="modal-title font-weight-bold">
                         <i class="fas fa-plus-circle mr-1"></i> {{ __('Add New Landing Hardware Product') }}
                     </h5>
@@ -287,24 +336,74 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
+                
                 <div class="modal-body p-4">
+                    
+                    <!-- AI Auto-Fetch Assistant Box inside Modal -->
+                    <div class="p-3 mb-4 rounded border" style="background: #fff8f5; border-color: #ffd8c7 !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="font-weight-bold mb-0 text-dark small">
+                                <i class="fas fa-magic mr-1" style="color: #872c00;"></i> 
+                                <span style="color: #872c00;">{{ __('AI 1-Click Auto Fill from URL / Product Link') }}</span>
+                            </label>
+                            <span class="badge badge-warning text-dark font-weight-bold px-2 py-0" style="font-size: 10px;">
+                                Gemini 3.8 Flash
+                            </span>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" 
+                                   id="modalAiUrlInput" 
+                                   class="form-control form-control-sm" 
+                                   placeholder="যেকোনো সাইটের প্রোডাক্টের লিংক পেস্ট করুন (যেমন: Daraz, StarTech, Ryans, Amazon...)" 
+                                   style="font-size: 13px;">
+                            <div class="input-group-append">
+                                <button type="button" id="modalAiExtractBtn" class="btn btn-sm text-white font-weight-bold px-3 d-flex align-items-center" style="background: #872c00;" onclick="runModalAiExtract()">
+                                    <i class="fas fa-bolt mr-1"></i>
+                                    <span class="btn-text">{{ __('Auto-Fetch') }}</span>
+                                    <span class="spinner-border spinner-border-sm ml-1 d-none" role="status" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="modalAiStatus" class="small mt-2 font-weight-bold text-primary d-none">
+                            <i class="fas fa-spinner fa-spin mr-1"></i> <span>{{ __('AI is analyzing page, extracting specs & generating HD photo...') }}</span>
+                        </div>
+                    </div>
+
+                    <!-- AI Downloaded Photo Live Preview Box -->
+                    <div id="modalAiImagePreviewBox" class="p-3 mb-4 rounded border bg-light d-none">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="p-1 rounded border bg-white shadow-xs d-flex align-items-center justify-content-center" style="width: 75px; height: 75px; flex-shrink: 0;">
+                                <img id="modalAiImagePreviewImg" src="" class="img-fluid" style="max-height: 65px; max-width: 65px; object-fit: contain;">
+                            </div>
+                            <div>
+                                <span class="badge badge-success px-2 py-1 font-weight-bold mb-1" style="font-size: 10.5px;">
+                                    <i class="fas fa-check-circle mr-1"></i> {{ __('HD Studio Image Auto-Prepared') }}
+                                </span>
+                                <div class="small text-muted">
+                                    {{ __('Product image has been downloaded, centered on a pure white background and prepared for high speed loading.') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Inputs -->
                     <div class="row">
                         <div class="col-md-7">
                             <div class="form-group mb-3">
                                 <label class="font-weight-bold small text-dark">{{ __('Product Name (Bangla)') }} <span class="text-danger">*</span></label>
-                                <input type="text" name="name_bn" class="form-control" placeholder="যেমন: ৮০মিমি থার্মাল পিওএস প্রিন্টার" required>
+                                <input type="text" name="name_bn" id="modal_name_bn" class="form-control" placeholder="যেমন: ৮০মিমি থার্মাল পিওএস প্রিন্টার" required>
                             </div>
                             <div class="form-group mb-3">
                                 <label class="font-weight-bold small text-dark">{{ __('Product Name (English)') }}</label>
-                                <input type="text" name="name_en" class="form-control" placeholder="e.g. 80mm Thermal POS Receipt Printer">
+                                <input type="text" name="name_en" id="modal_name_en" class="form-control" placeholder="e.g. 80mm Thermal POS Receipt Printer">
                             </div>
                             <div class="form-group mb-3">
                                 <label class="font-weight-bold small text-dark">{{ __('Category Badge Text') }}</label>
-                                <input type="text" name="category_bn" class="form-control" placeholder="যেমন: থার্মাল পিওএস প্রিন্টার">
+                                <input type="text" name="category_bn" id="modal_category_bn" class="form-control" placeholder="যেমন: থার্মাল পিওএস প্রিন্টার">
                             </div>
                             <div class="form-group mb-3">
                                 <label class="font-weight-bold small text-dark">{{ __('Specifications / Short Subtitle') }}</label>
-                                <textarea name="specs_bn" class="form-control" rows="2" placeholder="USB + LAN ডুয়াল পোর্ট • ২০০ মিমি/সেকেন্ড আল্ট্রা ফাস্ট প্রিন্ট"></textarea>
+                                <textarea name="specs_bn" id="modal_specs_bn" class="form-control" rows="2" placeholder="USB + LAN ডুয়াল পোর্ট • ২০০ মিমি/সেকেন্ড আল্ট্রা ফাস্ট প্রিন্ট"></textarea>
                             </div>
                         </div>
                         <div class="col-md-5">
@@ -312,23 +411,23 @@
                                 <label class="font-weight-bold small text-dark">{{ __('Sale Price (৳)') }} <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <div class="input-group-prepend"><span class="input-group-text font-weight-bold">৳</span></div>
-                                    <input type="number" name="price" class="form-control font-weight-bold" placeholder="6950" required min="0">
+                                    <input type="number" name="price" id="modal_price" class="form-control font-weight-bold" placeholder="6950" required min="0">
                                 </div>
                             </div>
                             <div class="form-group mb-3">
                                 <label class="font-weight-bold small text-dark">{{ __('Regular / Cross-out Price (৳)') }}</label>
                                 <div class="input-group">
                                     <div class="input-group-prepend"><span class="input-group-text font-weight-bold">৳</span></div>
-                                    <input type="number" name="regular_price" class="form-control" placeholder="8500" min="0">
+                                    <input type="number" name="regular_price" id="modal_regular_price" class="form-control" placeholder="8500" min="0">
                                 </div>
                             </div>
                             <div class="form-group mb-3">
                                 <label class="font-weight-bold small text-dark">{{ __('Left Promo Badge') }}</label>
-                                <input type="text" name="badge_left" class="form-control" placeholder="যেমন: বেস্ট সেলার, হট ডিল -২৫%">
+                                <input type="text" name="badge_left" id="modal_badge_left" class="form-control" placeholder="যেমন: বেস্ট সেলার, হট ডিল -২৫%">
                             </div>
                             <div class="form-group mb-3">
                                 <label class="font-weight-bold small text-dark">{{ __('Stock Status Badge') }}</label>
-                                <select name="badge_right" class="form-control">
+                                <select name="badge_right" id="modal_badge_right" class="form-control">
                                     <option value="ইন স্টক">ইন স্টক</option>
                                     <option value="প্রি-অর্ডার">প্রি-অর্ডার</option>
                                     <option value="স্টক আউট">স্টক আউট</option>
@@ -336,12 +435,12 @@
                             </div>
                             <div class="form-group mb-3">
                                 <label class="font-weight-bold small text-dark">{{ __('Display Sort Order') }}</label>
-                                <input type="number" name="sort_order" value="{{ count($products) + 1 }}" class="form-control" min="1">
+                                <input type="number" name="sort_order" id="modal_sort_order" value="{{ count($products) + 1 }}" class="form-control" min="1">
                             </div>
                         </div>
                         <div class="col-12 mt-2">
                             <div class="form-group mb-0 p-3 rounded bg-light border">
-                                <label class="font-weight-bold small text-dark d-block mb-2">{{ __('Product Photo (Clean Studio White Background Recommended)') }}</label>
+                                <label class="font-weight-bold small text-dark d-block mb-2">{{ __('Custom Product Photo Upload (Optional if AI photo is used)') }}</label>
                                 <input type="file" name="image_file" class="form-control-file" accept="image/*">
                                 <small class="text-muted d-block mt-1">Recommended: 800x800 square JPG/PNG with solid white background.</small>
                             </div>
@@ -361,6 +460,7 @@
 
 @push('scripts')
 <script>
+    // Quick price AJAX save
     function saveQuickPrice(id) {
         const priceInput = document.getElementById('quick-price-' + id);
         const regularInput = document.getElementById('quick-regular-' + id);
@@ -388,6 +488,131 @@
             },
             error: function(xhr) {
                 alert('Failed to update price. Please check input.');
+            }
+        });
+    }
+
+    // Populate modal fields with AI extracted data
+    function populateModalWithAiData(data) {
+        if (!data) return;
+
+        if (data.name_bn) $('#modal_name_bn').val(data.name_bn);
+        if (data.name_en) $('#modal_name_en').val(data.name_en);
+        if (data.category_bn) $('#modal_category_bn').val(data.category_bn);
+        if (data.specs_bn) $('#modal_specs_bn').val(data.specs_bn);
+        if (data.price) $('#modal_price').val(parseInt(data.price));
+        if (data.regular_price) $('#modal_regular_price').val(parseInt(data.regular_price));
+        if (data.badge_left) $('#modal_badge_left').val(data.badge_left);
+        if (data.badge_right) $('#modal_badge_right').val(data.badge_right);
+
+        if (data.image_path) {
+            $('#modal_ai_image_path').val(data.image_path);
+            $('#modalAiImagePreviewImg').attr('src', data.image_preview_url || ('/' + data.image_path));
+            $('#modalAiImagePreviewBox').removeClass('d-none');
+        }
+    }
+
+    // Run AI Extract from Top Bar Importer
+    function runTopBarAiExtract() {
+        const inputVal = $('#topBarAiInput').val().trim();
+        if (!inputVal) return;
+
+        const btn = $('#topBarAiBtn');
+        const spinner = btn.find('.spinner-border');
+        const btnText = btn.find('.btn-text');
+        const statusBox = $('#topBarAiStatus');
+
+        btn.prop('disabled', true);
+        spinner.removeClass('d-none');
+        btnText.text('Fetching & Analyzing...');
+        statusBox.removeClass('d-none');
+
+        $.ajax({
+            url: "{{ route('saas.landing-products.ai-extract') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                url_or_text: inputVal
+            },
+            success: function(res) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('Auto Fetch with AI');
+                statusBox.addClass('d-none');
+
+                if (res.status === 'success' && res.data) {
+                    // Populate modal and open it
+                    $('#modalAiUrlInput').val(inputVal);
+                    populateModalWithAiData(res.data);
+                    $('#addProductModal').modal('show');
+
+                    if (typeof toastr !== 'undefined') {
+                        toastr.success(res.message || 'Product data & HD photo extracted successfully!');
+                    }
+                } else {
+                    alert(res.message || 'Could not extract product data.');
+                }
+            },
+            error: function(xhr) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('Auto Fetch with AI');
+                statusBox.addClass('d-none');
+
+                const err = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Error extracting product data.';
+                alert('AI Extract Failed: ' + err);
+            }
+        });
+    }
+
+    // Run AI Extract from inside Modal
+    function runModalAiExtract() {
+        const inputVal = $('#modalAiUrlInput').val().trim();
+        if (!inputVal) {
+            alert('Please paste a product URL or enter a product title.');
+            return;
+        }
+
+        const btn = $('#modalAiExtractBtn');
+        const spinner = btn.find('.spinner-border');
+        const btnText = btn.find('.btn-text');
+        const statusBox = $('#modalAiStatus');
+
+        btn.prop('disabled', true);
+        spinner.removeClass('d-none');
+        btnText.text('Fetching...');
+        statusBox.removeClass('d-none');
+
+        $.ajax({
+            url: "{{ route('saas.landing-products.ai-extract') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                url_or_text: inputVal
+            },
+            success: function(res) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('Auto-Fetch');
+                statusBox.addClass('d-none');
+
+                if (res.status === 'success' && res.data) {
+                    populateModalWithAiData(res.data);
+                    if (typeof toastr !== 'undefined') {
+                        toastr.success(res.message || 'Product data & HD photo extracted successfully!');
+                    }
+                } else {
+                    alert(res.message || 'Could not extract product data.');
+                }
+            },
+            error: function(xhr) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('Auto-Fetch');
+                statusBox.addClass('d-none');
+
+                const err = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Error extracting product data.';
+                alert('AI Extract Failed: ' + err);
             }
         });
     }
