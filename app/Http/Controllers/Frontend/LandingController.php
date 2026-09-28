@@ -56,11 +56,27 @@ class LandingController extends Controller
     }
 
     /**
-     * Dedicated Features & Solutions Page.
+     * Dedicated Solutions Page.
+     */
+    public function solutions()
+    {
+        return view('landing.solutions');
+    }
+
+    /**
+     * Dedicated Features Page.
      */
     public function features()
     {
         return view('landing.features');
+    }
+
+    /**
+     * Dedicated Live Projects Page.
+     */
+    public function projects()
+    {
+        return view('landing.projects');
     }
 
     /**

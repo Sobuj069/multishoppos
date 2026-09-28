@@ -93,7 +93,9 @@ use App\Http\Controllers\Backend\FinancialStatementController;
 // PUBLIC MULTI-PAGE LANDING & MARKETING ROUTES
 // =========================================================================
 Route::get('/', [\App\Http\Controllers\Frontend\LandingController::class, 'index'])->name('landing');
+Route::get('/solutions', [\App\Http\Controllers\Frontend\LandingController::class, 'solutions'])->name('landing.solutions');
 Route::get('/features', [\App\Http\Controllers\Frontend\LandingController::class, 'features'])->name('landing.features');
+Route::get('/projects', [\App\Http\Controllers\Frontend\LandingController::class, 'projects'])->name('landing.projects');
 Route::get('/hardware', [\App\Http\Controllers\Frontend\LandingController::class, 'hardware'])->name('landing.hardware');
 Route::get('/pricing', [\App\Http\Controllers\Frontend\LandingController::class, 'pricing'])->name('landing.pricing');
 Route::get('/contact', [\App\Http\Controllers\Frontend\LandingController::class, 'contact'])->name('landing.contact');
