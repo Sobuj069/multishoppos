@@ -89,9 +89,15 @@ use App\Http\Controllers\Frontend\DigitalReceiptController;
 use App\Http\Controllers\Backend\FinancialStatementController;
 
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('landing');
+// =========================================================================
+// PUBLIC MULTI-PAGE LANDING & MARKETING ROUTES
+// =========================================================================
+Route::get('/', [\App\Http\Controllers\Frontend\LandingController::class, 'index'])->name('landing');
+Route::get('/features', [\App\Http\Controllers\Frontend\LandingController::class, 'features'])->name('landing.features');
+Route::get('/hardware', [\App\Http\Controllers\Frontend\LandingController::class, 'hardware'])->name('landing.hardware');
+Route::get('/pricing', [\App\Http\Controllers\Frontend\LandingController::class, 'pricing'])->name('landing.pricing');
+Route::get('/contact', [\App\Http\Controllers\Frontend\LandingController::class, 'contact'])->name('landing.contact');
+Route::post('/contact-submit', [\App\Http\Controllers\Frontend\LandingController::class, 'submitContact'])->name('landing.contact.submit');
 
 Route::get('/system-preview/{page}', [\App\Http\Controllers\Backend\SystemPreviewController::class, 'preview'])->name('system.preview');
 
@@ -1026,7 +1032,7 @@ Route::get('/api/marcel-catalog', function () {
 })->name('api.marcel-catalog');
 
 // Public SaaS Onboarding & Pricing Routes (Unauthenticated)
-Route::get('/pricing', [\App\Http\Controllers\Saas\SaasSignupController::class, 'pricing'])->name('saas.pricing');
+Route::get('/plans', [\App\Http\Controllers\Frontend\LandingController::class, 'pricing'])->name('saas.pricing');
 Route::get('/register-shop', [\App\Http\Controllers\Saas\SaasSignupController::class, 'showSignup'])->name('saas.signup');
 Route::post('/register-shop', [\App\Http\Controllers\Saas\SaasSignupController::class, 'processSignup'])->name('saas.signup.process');
 

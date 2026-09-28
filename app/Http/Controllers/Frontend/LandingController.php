@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Http\Controllers\Frontend;
+
+use App\Http\Controllers\Controller;
+use App\Models\SaasPlan;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
+
+class LandingController extends Controller
+{
+    public function __construct()
+    {
+        $sysLogo = get_setting('system_logo');
+        $sysIcon = get_setting('system_icon');
+        $systemLogo = (!empty($sysLogo) && file_exists(public_path('uploads/logo/' . $sysLogo))) 
+            ? url('uploads/logo/' . $sysLogo) 
+            : (file_exists(public_path('backend/images/stitch_orange_logo.png')) ? url('backend/images/stitch_orange_logo.png') : url('backend/images/logo.png'));
+        $systemIcon = (!empty($sysIcon) && file_exists(public_path('uploads/logo/' . $sysIcon)))
+            ? url('uploads/logo/' . $sysIcon)
+            : (file_exists(public_path('uploads/logo/' . $sysLogo)) ? url('uploads/logo/' . $sysLogo) : url('backend/images/favicon.png'));
+        
+        $comName = get_setting('com_name') ?: 'SM Cloud POS';
+        $comPhone = get_setting('com_phone') ?: '01721551970, 01575424059';
+        $comEmail = get_setting('com_email') ?: 'info@smcloudit.top';
+        $comAddress = get_setting('com_address') ?: 'Dhaka, Bangladesh';
+        $primaryPhone = explode(',', $comPhone)[0] ?? '01721551970';
+        $cleanPhone = preg_replace('/[^0-9]/', '', $primaryPhone);
+        if (!str_starts_with($cleanPhone, '880') && str_starts_with($cleanPhone, '0')) {
+            $cleanPhone = '88' . $cleanPhone;
+        } elseif (!str_starts_with($cleanPhone, '880')) {
+            $cleanPhone = '8801721551970';
+        }
+
+        View::share([
+            'systemLogo' => $systemLogo,
+            'systemIcon' => $systemIcon,
+            'favicon' => $systemIcon,
+            'comName' => $comName,
+            'comPhone' => $comPhone,
+            'comEmail' => $comEmail,
+            'comAddress' => $comAddress,
+            'primaryPhone' => $primaryPhone,
+            'cleanPhone' => $cleanPhone,
+        ]);
+    }
+
+    /**
+     * Modern, clean Home Page.
+     */
+    public function index()
+    {
+        $products = get_landing_hardware_products();
+        $plans = SaasPlan::where('is_active', true)->orderBy('sort_order')->get();
+        return view('landing.home', compact('products', 'plans'));
+    }
+
+    /**
+     * Dedicated Features & Solutions Page.
+     */
+    public function features()
+    {
+        return view('landing.features');
+    }
+
+    /**
+     * Dedicated POS Hardware & Devices Page.
+     */
+    public function hardware()
+    {
+        $products = get_landing_hardware_products();
+        return view('landing.hardware', compact('products'));
+    }
+
+    /**
+     * Dedicated Pricing & Plans Page.
+     */
+    public function pricing()
+    {
+        $plans = SaasPlan::where('is_active', true)->orderBy('sort_order')->get();
+        return view('landing.pricing', compact('plans'));
+    }
+
+    /**
+     * Dedicated Contact Us Page.
+     */
+    public function contact()
+    {
+        return view('landing.contact');
+    }
+
+    /**
+     * Handle Contact / Demo Form Submission.
+     */
+    public function submitContact(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'required|string|max:20',
+            'shop_name' => 'nullable|string|max:255',
+            'message' => 'nullable|string|max:1000',
+        ]);
+
+        return back()->with('success', 'ধন্যবাদ! আপনার বার্তাটি সফলভাবে পাঠানো হয়েছে। আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।');
+    }
+}
