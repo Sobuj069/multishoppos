@@ -14,13 +14,14 @@ class LandingProductAiExtractorService
 
     protected array $apiKeys = [];
     protected array $models = [
+        'gemini-3.1-flash-lite',
+        'gemini-3.5-flash-lite',
+        'gemini-flash-lite-latest',
+        'gemini-3.7-flash',
+        'gemini-3.6-flash',
         'gemini-3.8-flash',
         'gemini-flash-latest',
-        'gemini-2.5-flash-lite',
-        'gemini-2.0-flash',
-        'gemini-1.5-flash',
         'gemini-3.5-flash',
-        'gemini-3.1-flash-lite',
     ];
 
     public function __construct(?string $apiKey = null)
@@ -50,6 +51,23 @@ class LandingProductAiExtractorService
         }
 
         $this->apiKeys = array_values(array_filter($keys));
+    }
+
+    /**
+     * Check if the input is likely a category / search / multi-product listing URL.
+     */
+    public function isBatchInput(string $input): bool
+    {
+        $inputLower = strtolower(trim($input));
+        if (filter_var($input, FILTER_VALIDATE_URL)) {
+            $batchKeywords = ['search', 'category', 'result', 'products', 'collection', 'brand', 'advance', 'filter', 'all-products', 'tag', 'catalog'];
+            foreach ($batchKeywords as $kw) {
+                if (str_contains($inputLower, $kw)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -102,10 +120,81 @@ class LandingProductAiExtractorService
         }
 
         $extracted['image_path'] = $downloadedImagePath;
-        $extracted['image_preview_url'] = asset($downloadedImagePath);
+        $extracted['image_preview_url'] = !empty($downloadedImagePath) ? (app()->bound('request') ? asset($downloadedImagePath) : ('/' . $downloadedImagePath)) : null;
         $extracted['source_url'] = $isUrl ? $input : null;
 
         return $extracted;
+    }
+
+    /**
+     * Extract multiple products in batch from a search/category page URL.
+     */
+    public function extractBatch(string $input): array
+    {
+        $input = trim($input);
+        $isUrl = filter_var($input, FILTER_VALIDATE_URL) !== false;
+
+        $pageData = [
+            'url' => $isUrl ? $input : null,
+            'title' => null,
+            'meta' => [],
+            'json_ld' => [],
+            'images' => [],
+            'sample_text' => null,
+            'slug_keywords' => $isUrl ? $this->extractSlugKeywords($input) : null,
+        ];
+
+        if ($isUrl) {
+            $scraped = $this->scrapePage($input);
+            $pageData = array_merge($pageData, $scraped);
+        } else {
+            $pageData['sample_text'] = $input;
+        }
+
+        $rawProducts = $this->callGeminiForBatchProducts($pageData, $input);
+
+        if (empty($rawProducts)) {
+            throw new \Exception('AI Could not find products on this category/search page.');
+        }
+
+        $processedList = [];
+        foreach ($rawProducts as $idx => $item) {
+            $imgUrl = $item['image_url'] ?? '';
+            $processedImg = null;
+
+            if (!empty($imgUrl) && filter_var($imgUrl, FILTER_VALIDATE_URL)) {
+                $processedImg = $this->downloadAndProcessImage($imgUrl, $item['category_bn'] ?? '');
+            }
+
+            if (empty($processedImg)) {
+                $processedImg = $this->getMatchingDefaultImage($item['category_bn'] ?? '', $item['name_en'] ?? $item['name_bn'] ?? '');
+            }
+
+            $price = (float)($item['price'] ?? 0);
+            $regPrice = (float)($item['regular_price'] ?? ($price * 1.2));
+
+            $processedList[] = [
+                'temp_id' => 'batch_' . time() . '_' . $idx,
+                'name_bn' => $item['name_bn'] ?? 'পিওএস ডিভাইস',
+                'name_en' => $item['name_en'] ?? ($item['name_bn'] ?? ''),
+                'category_bn' => $item['category_bn'] ?? 'পিওএস হার্ডওয়্যার',
+                'specs_bn' => $item['specs_bn'] ?? '',
+                'price' => $price,
+                'regular_price' => $regPrice,
+                'badge_left' => $item['badge_left'] ?? 'বেস্ট সেলার',
+                'badge_right' => 'ইন স্টক',
+                'image_path' => $processedImg,
+                'image_preview_url' => !empty($processedImg) ? (app()->bound('request') ? asset($processedImg) : ('/' . $processedImg)) : null,
+                'selected' => true,
+            ];
+        }
+
+        return [
+            'is_batch' => true,
+            'source_url' => $isUrl ? $input : null,
+            'count' => count($processedList),
+            'products' => $processedList,
+        ];
     }
 
     /**
@@ -353,6 +442,119 @@ Return ONLY valid JSON matching this schema:
 
         Log::error("GeminiProductExtractor failed: " . $lastError);
         throw new \Exception("AI Extraction: " . $lastError);
+    }
+
+    /**
+     * Call Gemini API to extract a batch/catalog list of products from a search/category page.
+     */
+    protected function callGeminiForBatchProducts(array $pageData, string $rawInput): ?array
+    {
+        $prompt = "You are an expert e-commerce product catalog extractor for a POS hardware and software SaaS system in Bangladesh.
+The user provided the following URL or search page: \"{$rawInput}\"
+
+Context:
+- Page Title: " . ($pageData['title'] ?? 'N/A') . "
+- Meta: " . json_encode($pageData['meta'] ?? [], JSON_UNESCAPED_UNICODE) . "
+- Web text: " . substr($pageData['sample_text'] ?? '', 0, 4000) . "
+
+TASK: Extract a comprehensive list of 8 to 15 distinct POS hardware / retail technology products available under or relevant to this category / search (such as: 80mm & 58mm Thermal POS Receipt Printers, Handheld 1D/2D Barcode & QR Scanners, Heavy-Duty Metal Cash Drawers, Touch POS Cashier Terminals, Barcode Label Sticker Printers, Commercial Digital Weighing Scales, Thermal Paper Roll Packs, POS Customer Pole Displays).
+
+For EACH product in the list:
+1. 'name_bn': Professional, catchy Bengali product title (e.g. '৮০মিমি অটো-কাটার থার্মাল পিওএস প্রিন্টার')
+2. 'name_en': Full English brand & model name (e.g. 'Xprinter XP-Q200II 80mm POS Receipt Printer')
+3. 'price': Realistic current Bangladeshi Market Selling Price in BDT as integer (e.g. 5800)
+4. 'regular_price': Realistic Market MRP/Regular price in BDT (15% to 25% higher than price, e.g. 6900)
+5. 'category_bn': One standard Bengali category from:
+   - 'থার্মাল পিওএস প্রিন্টার'
+   - 'বারকোড ও কিউআর স্ক্যানার'
+   - 'ক্যাশ ড্রয়ার'
+   - 'টাচ টার্মিনাল মেশিন'
+   - 'ওয়েট স্কেল মেশিন'
+   - 'লেবেল স্টিকার প্রিন্টার'
+   - 'রোল পেপার বান্ডেল'
+   - 'পিওএস এক্সেসরিজ'
+6. 'badge_left': Highlight promotional badge in Bengali (e.g. 'বেস্ট সেলার', 'হট ডিল -২০%', 'হেভি ডিউটি', 'সুপারশপ চয়েস', 'ফ্ল্যাগশিপ সেট', 'গ্রোসারি স্পেশাল', 'গার্মেন্টস / জুয়েলারি', '৫০ পিস বক্স', 'টপ রেটেড')
+7. 'specs_bn': Short 3-bullet specs in Bengali (e.g. 'USB + LAN ইন্টারফেস • ২০০ মিমি/সেকেন্ড স্পিড • অটো কাটার')
+8. 'image_url': A candidate direct high-resolution image URL or leave empty
+
+Return ONLY valid JSON in this exact structure:
+{
+  \"products\": [
+    {
+      \"name_bn\": \"...\",
+      \"name_en\": \"...\",
+      \"category_bn\": \"...\",
+      \"specs_bn\": \"...\",
+      \"price\": 6500,
+      \"regular_price\": 7800,
+      \"badge_left\": \"বেস্ট সেলার\",
+      \"image_url\": \"\"
+    }
+  ]
+}";
+
+        $payload = [
+            'contents' => [
+                ['parts' => [['text' => $prompt]]]
+            ],
+            'generationConfig' => [
+                'responseMimeType' => 'application/json',
+                'temperature' => 0.2,
+            ]
+        ];
+
+        $lastError = 'No response';
+
+        foreach ($this->apiKeys as $apiKey) {
+            foreach ($this->models as $model) {
+                $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent?key=' . urlencode($apiKey);
+
+                $ch = curl_init($url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+                curl_setopt($ch, CURLOPT_POST, true);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 35);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE));
+
+                $response = curl_exec($ch);
+                $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                $curlErr = curl_error($ch);
+                curl_close($ch);
+
+                if ($httpCode === 200 && !empty($response)) {
+                    $data = json_decode($response, true);
+                    $rawText = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+                    if (!empty($rawText)) {
+                        $cleanJson = preg_replace('/^```(?:json)?\s*/i', '', trim($rawText));
+                        $cleanJson = preg_replace('/\s*```$/', '', $cleanJson);
+                        
+                        if (preg_match('/\{[\s\S]*\}/', $cleanJson, $matches)) {
+                            $cleanJson = $matches[0];
+                        }
+
+                        $parsed = json_decode(trim($cleanJson), true);
+                        if (is_array($parsed) && !empty($parsed['products']) && is_array($parsed['products'])) {
+                            return $parsed['products'];
+                        }
+                    }
+                }
+
+                if (!empty($curlErr)) {
+                    $lastError = "cURL error: " . $curlErr;
+                } elseif ($httpCode !== 200) {
+                    $lastError = "HTTP $httpCode - " . substr($response, 0, 200);
+                }
+
+                if ($httpCode === 404 || $httpCode === 503 || $httpCode === 0) {
+                    continue; // try next candidate model
+                }
+            }
+        }
+
+        Log::error("GeminiBatchProductExtractor failed: " . $lastError);
+        throw new \Exception("Batch AI Extraction: " . $lastError);
     }
 
     /**

@@ -458,6 +458,108 @@
     </div>
 </div>
 
+<!-- ================= BULK / CATEGORY IMPORT PREVIEW MODAL ================= -->
+<div class="modal fade" id="bulkImportModal" tabindex="-1" role="dialog" aria-labelledby="bulkImportModalLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document" style="max-width: 1250px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header text-white py-3" style="background: linear-gradient(135deg, #872c00 0%, #b23b00 100%);">
+                <div class="d-flex align-items-center justify-content-between w-100 flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="rounded-circle bg-white text-dark d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                            <i class="fas fa-layer-group text-danger"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title font-weight-bold mb-0 text-white" id="bulkImportModalLabel">
+                                {{ __('AI বাল্ক ও ক্যাটাগরি প্রোডাক্ট ইমপোর্টার (Bulk AI Preview)') }}
+                            </h5>
+                            <small class="text-white-50" id="bulkModalSubtitle">
+                                {{ __('ক্যাটাগরি/সার্চ লিঙ্ক থেকে প্রাপ্ত পণ্যগুলো যাচাই করে এক ক্লিকে ইমপোর্ট করুন।') }}
+                            </small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge badge-light px-3 py-2 font-weight-bold text-dark shadow-xs" id="bulkTotalCountBadge" style="border-radius: 20px; font-size: 12.5px;">
+                            <i class="fas fa-check-circle text-success mr-1"></i> <span id="bulkTotalCountText">0</span> টি প্রোডাক্ট পাওয়া গেছে
+                        </span>
+                        <button type="button" class="close text-white opacity-100 ml-2" data-dismiss="modal" aria-label="Close" style="outline: none;">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-body p-3 p-md-4" style="background: #fdfdfd; max-height: 72vh; overflow-y: auto;">
+                
+                <!-- Bulk Top Control Bar -->
+                <div class="p-3 rounded-lg bg-light border mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input" id="bulkSelectAllCheckbox" checked onchange="toggleBulkSelectAll(this.checked)">
+                            <label class="custom-control-label font-weight-bold text-dark cursor-pointer" for="bulkSelectAllCheckbox">
+                                {{ __('সব প্রোডাক্ট নির্বাচন করুন (Select All)') }}
+                            </label>
+                        </div>
+                        <span class="text-muted small border-left pl-3 d-none d-md-inline" id="bulkSelectedCountText">
+                            নির্বাচিত: <strong class="text-success" id="bulkSelectedNumber">0</strong> টি
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-muted small font-italic"><i class="fas fa-info-circle text-primary mr-1"></i> নাম ও দাম প্রয়োজনে টেবিলেই পরিবর্তন করা যাবে।</span>
+                    </div>
+                </div>
+
+                <!-- Products Table -->
+                <div class="table-responsive rounded border bg-white shadow-xs">
+                    <table class="table table-hover align-middle mb-0" id="bulkProductsPreviewTable">
+                        <thead class="thead-light">
+                            <tr class="text-uppercase text-muted small" style="font-size: 11px;">
+                                <th style="width: 45px;" class="text-center">
+                                    <i class="fas fa-check"></i>
+                                </th>
+                                <th style="width: 80px;" class="text-center">{{ __('ছবি') }}</th>
+                                <th style="min-width: 250px;">{{ __('পণ্যের নাম (বাংলা ও ইংরেজি)') }}</th>
+                                <th style="min-width: 140px;">{{ __('ক্যাটাগরি') }}</th>
+                                <th style="min-width: 130px;">{{ __('বিক্রয় মূল্য (৳)') }}</th>
+                                <th style="min-width: 130px;">{{ __('রেগুলার মূল্য (৳)') }}</th>
+                                <th style="min-width: 130px;">{{ __('হাইলাইট ব্যাজ') }}</th>
+                                <th style="width: 50px;" class="text-center">{{ __('মুছুন') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bulkProductsTableBody">
+                            <!-- Populated via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Live Import Progress Bar -->
+                <div id="bulkImportProgressWrapper" class="mt-3 p-3 rounded bg-light border d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="font-weight-bold small text-primary">
+                            <i class="fas fa-spinner fa-spin mr-1"></i> {{ __('প্রোডাক্টগুলো ডাটাবেজে যুক্ত হচ্ছে ও ছবি প্রসেসিং হচ্ছে...') }}
+                        </span>
+                    </div>
+                    <div class="progress" style="height: 10px; border-radius: 6px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer bg-light py-3 d-flex justify-content-between align-items-center flex-wrap">
+                <button type="button" class="btn btn-secondary btn-sm px-3" data-dismiss="modal">
+                    <i class="fas fa-times mr-1"></i> {{ __('বাতিল করুন (Cancel)') }}
+                </button>
+                <button type="button" id="bulkImportSubmitBtn" class="btn text-white btn-sm font-weight-bold px-4 py-2 shadow-sm d-flex align-items-center" style="background: #872c00; border-radius: 8px;" onclick="submitBulkImport()">
+                    <i class="fas fa-cloud-download-alt mr-2"></i>
+                    <span class="btn-text">{{ __('নির্বাচিত সকল প্রোডাক্ট ইমপোর্ট করুন (Import All Selected)') }}</span>
+                    <span class="spinner-border spinner-border-sm ml-2 d-none" role="status" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('js')
 <script>
     // Set global AJAX setup for CSRF
@@ -528,6 +630,179 @@
         }, 1200);
     }
 
+    // Current in-memory list of batch extracted products
+    let currentBatchProducts = [];
+
+    // Populate bulk import modal table
+    function populateBulkModalWithAiData(batchData) {
+        if (!batchData || !batchData.products || !Array.isArray(batchData.products)) return;
+
+        currentBatchProducts = batchData.products;
+        const total = currentBatchProducts.length;
+        $('#bulkTotalCountText').text(total);
+        $('#bulkSelectedNumber').text(total);
+        $('#bulkSelectAllCheckbox').prop('checked', true);
+
+        const tbody = $('#bulkProductsTableBody');
+        tbody.empty();
+
+        currentBatchProducts.forEach(function(item, idx) {
+            const salePrice = parseInt(item.price || 0);
+            const regPrice = parseInt(item.regular_price || (salePrice * 1.2));
+            const imgSrc = item.image_preview_url || ('/' + (item.image_path || 'backend/images/hardware/pos_thermal_printer.jpg'));
+
+            const row = `
+                <tr id="bulk-row-${idx}" class="align-middle">
+                    <td class="text-center">
+                        <div class="custom-control custom-checkbox">
+                            <input type="checkbox" class="custom-control-input bulk-item-check" id="bulk-check-${idx}" data-idx="${idx}" checked onchange="updateBulkSelectedCount()">
+                            <label class="custom-control-label cursor-pointer" for="bulk-check-${idx}"></label>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="p-1 rounded border bg-white shadow-2xs d-inline-flex align-items-center justify-content-center" style="width: 55px; height: 55px;">
+                            <img src="${imgSrc}" alt="${item.name_bn}" class="img-fluid" style="max-height: 48px; max-width: 48px; object-fit: contain;">
+                        </div>
+                        <input type="hidden" id="bulk-img-${idx}" value="${item.image_path || ''}">
+                    </td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm font-weight-bold text-dark mb-1" id="bulk-name-bn-${idx}" value="${item.name_bn || ''}" placeholder="বাংলা নাম">
+                        <input type="text" class="form-control form-control-sm text-muted small" id="bulk-name-en-${idx}" value="${item.name_en || ''}" placeholder="English Model / Name">
+                        <textarea class="form-control form-control-sm text-muted mt-1 small" id="bulk-specs-${idx}" rows="1" placeholder="স্পেসিফিকেশন">${item.specs_bn || ''}</textarea>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm font-weight-bold" id="bulk-cat-${idx}" value="${item.category_bn || 'পিওএস হার্ডওয়্যার'}">
+                    </td>
+                    <td>
+                        <div class="input-group input-group-sm">
+                            <div class="input-group-prepend"><span class="input-group-text font-weight-bold text-success">৳</span></div>
+                            <input type="number" class="form-control font-weight-bold text-dark text-right" id="bulk-price-${idx}" value="${salePrice}" min="0">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="input-group input-group-sm">
+                            <div class="input-group-prepend"><span class="input-group-text">৳</span></div>
+                            <input type="number" class="form-control text-muted text-right" id="bulk-reg-${idx}" value="${regPrice}" min="0">
+                        </div>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control form-control-sm font-weight-bold text-primary" id="bulk-badge-${idx}" value="${item.badge_left || 'বেস্ট সেলার'}">
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger p-1 px-2" onclick="removeBulkRow(${idx})" title="তালিকা থেকে বাদ দিন">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+            tbody.append(row);
+        });
+
+        $('#bulkImportProgressWrapper').addClass('d-none');
+        $('#bulkImportSubmitBtn').prop('disabled', false);
+        $('#bulkImportModal').modal('show');
+    }
+
+    // Toggle Select All
+    function toggleBulkSelectAll(checked) {
+        $('.bulk-item-check').prop('checked', checked);
+        updateBulkSelectedCount();
+    }
+
+    // Update selected counter
+    function updateBulkSelectedCount() {
+        const checkedCount = $('.bulk-item-check:checked').length;
+        $('#bulkSelectedNumber').text(checkedCount);
+        $('#bulkImportSubmitBtn').prop('disabled', checkedCount === 0);
+    }
+
+    // Remove row from preview
+    function removeBulkRow(idx) {
+        $('#bulk-row-' + idx).remove();
+        updateBulkSelectedCount();
+        const remaining = $('.bulk-item-check').length;
+        $('#bulkTotalCountText').text(remaining);
+    }
+
+    // Submit bulk import
+    function submitBulkImport() {
+        const selectedProducts = [];
+        $('.bulk-item-check:checked').each(function() {
+            const idx = $(this).data('idx');
+            const nameBn = $('#bulk-name-bn-' + idx).val().trim();
+            const price = parseFloat($('#bulk-price-' + idx).val()) || 0;
+
+            if (nameBn && price > 0) {
+                selectedProducts.push({
+                    name_bn: nameBn,
+                    name_en: $('#bulk-name-en-' + idx).val().trim() || nameBn,
+                    category_bn: $('#bulk-cat-' + idx).val().trim() || 'পিওএস হার্ডওয়্যার',
+                    specs_bn: $('#bulk-specs-' + idx).val().trim() || '',
+                    price: price,
+                    regular_price: parseFloat($('#bulk-reg-' + idx).val()) || (price * 1.2),
+                    badge_left: $('#bulk-badge-' + idx).val().trim() || 'বেস্ট সেলার',
+                    badge_right: 'ইন স্টক',
+                    image_path: $('#bulk-img-' + idx).val().trim() || '',
+                    selected: true
+                });
+            }
+        });
+
+        if (selectedProducts.length === 0) {
+            alert('অনুগ্রহ করে অন্তত ১টি প্রোডাক্ট নির্বাচন করুন।');
+            return;
+        }
+
+        const btn = $('#bulkImportSubmitBtn');
+        const spinner = btn.find('.spinner-border');
+        const btnText = btn.find('.btn-text');
+        const progress = $('#bulkImportProgressWrapper');
+
+        btn.prop('disabled', true);
+        spinner.removeClass('d-none');
+        btnText.text('ইমপোর্ট হচ্ছে...');
+        progress.removeClass('d-none');
+
+        $.ajax({
+            url: "{{ route('saas.landing-products.store-batch') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                products: selectedProducts
+            },
+            success: function(res) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('ইমপোর্ট সম্পন্ন');
+
+                if (res.status === 'success') {
+                    if (typeof iziToast !== 'undefined') {
+                        iziToast.success({ title: 'Success', message: res.message });
+                    } else if (typeof toastr !== 'undefined') {
+                        toastr.success(res.message);
+                    } else {
+                        alert(res.message);
+                    }
+
+                    setTimeout(function() {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    alert(res.message || 'ইমপোর্ট ব্যর্থ হয়েছে।');
+                }
+            },
+            error: function(xhr) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('আবার চেষ্টা করুন');
+                progress.addClass('d-none');
+
+                const err = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Error importing products in batch.';
+                alert('Batch Import Failed: ' + err);
+            }
+        });
+    }
+
     // Run AI Extract from Top Bar Importer
     function runTopBarAiExtract() {
         const inputVal = $('#topBarAiInput').val().trim();
@@ -557,14 +832,23 @@
                 statusBox.addClass('d-none');
 
                 if (res.status === 'success' && res.data) {
-                    $('#modalAiUrlInput').val(inputVal);
-                    populateModalWithAiData(res.data);
-                    $('#addProductModal').modal('show');
+                    if (res.is_batch && res.data.products) {
+                        populateBulkModalWithAiData(res.data);
+                        if (typeof iziToast !== 'undefined') {
+                            iziToast.success({ title: 'AI Batch Success', message: res.message });
+                        } else if (typeof toastr !== 'undefined') {
+                            toastr.success(res.message);
+                        }
+                    } else {
+                        $('#modalAiUrlInput').val(inputVal);
+                        populateModalWithAiData(res.data);
+                        $('#addProductModal').modal('show');
 
-                    if (typeof iziToast !== 'undefined') {
-                        iziToast.success({ title: 'AI Success', message: res.message || 'Product data & HD photo extracted!' });
-                    } else if (typeof toastr !== 'undefined') {
-                        toastr.success(res.message || 'Product data & HD photo extracted!');
+                        if (typeof iziToast !== 'undefined') {
+                            iziToast.success({ title: 'AI Success', message: res.message || 'Product data & HD photo extracted!' });
+                        } else if (typeof toastr !== 'undefined') {
+                            toastr.success(res.message || 'Product data & HD photo extracted!');
+                        }
                     }
                 } else {
                     alert(res.message || 'Could not extract product data.');
@@ -614,7 +898,13 @@
                 statusBox.addClass('d-none');
 
                 if (res.status === 'success' && res.data) {
-                    populateModalWithAiData(res.data);
+                    if (res.is_batch && res.data.products) {
+                        $('#addProductModal').modal('hide');
+                        populateBulkModalWithAiData(res.data);
+                    } else {
+                        populateModalWithAiData(res.data);
+                    }
+
                     if (typeof iziToast !== 'undefined') {
                         iziToast.success({ title: 'AI Success', message: res.message || 'Product data & HD photo extracted!' });
                     } else if (typeof toastr !== 'undefined') {

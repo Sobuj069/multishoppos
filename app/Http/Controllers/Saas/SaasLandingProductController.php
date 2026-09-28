@@ -28,22 +28,124 @@ class SaasLandingProductController extends Controller
     {
         $request->validate([
             'url_or_text' => 'required|string|min:3',
+            'mode' => 'nullable|string|in:auto,single,batch',
         ]);
 
+        $input = trim($request->url_or_text);
+        $mode = $request->input('mode', 'auto');
+        $isBatch = ($mode === 'batch') || ($mode === 'auto' && $extractor->isBatchInput($input));
+
         try {
-            $extracted = $extractor->extract($request->url_or_text);
+            if ($isBatch) {
+                $result = $extractor->extractBatch($input);
+                return response()->json([
+                    'status' => 'success',
+                    'is_batch' => true,
+                    'message' => "AI সফলভাবে {$result['count']}টি প্রোডাক্টের সমস্ত তথ্য ও ছবি সংগ্রহ করেছে!",
+                    'data' => $result
+                ]);
+            }
+
+            $extracted = $extractor->extract($input);
 
             return response()->json([
                 'status' => 'success',
+                'is_batch' => false,
                 'message' => 'AI সফলভাবে প্রোডাক্টের সমস্ত তথ্য এবং ছবি সংগ্রহ করেছে!',
                 'data' => $extracted
             ]);
         } catch (\Throwable $e) {
+            // Fallback: If batch extraction failed, attempt single extraction
+            if ($isBatch && $mode === 'auto') {
+                try {
+                    $extracted = $extractor->extract($input);
+                    return response()->json([
+                        'status' => 'success',
+                        'is_batch' => false,
+                        'message' => 'AI সফলভাবে প্রোডাক্টের তথ্য সংগ্রহ করেছে!',
+                        'data' => $extracted
+                    ]);
+                } catch (\Throwable $innerE) {
+                    // fall through
+                }
+            }
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'AI Extraction Failed: ' . $e->getMessage()
             ], 422);
         }
+    }
+
+    /**
+     * Store multiple hardware products in bulk from AI batch extraction.
+     */
+    public function storeBatch(Request $request)
+    {
+        $request->validate([
+            'products' => 'required|array|min:1',
+            'products.*.name_bn' => 'required|string|max:255',
+            'products.*.price' => 'required|numeric|min:0',
+        ]);
+
+        $existingProducts = get_landing_hardware_products();
+        
+        $maxId = 0;
+        foreach ($existingProducts as $p) {
+            if (isset($p['id']) && (int)$p['id'] > $maxId) {
+                $maxId = (int)$p['id'];
+            }
+        }
+
+        $importedCount = 0;
+        $newProducts = [];
+
+        foreach ($request->products as $item) {
+            if (isset($item['selected']) && !$item['selected']) {
+                continue;
+            }
+
+            $maxId++;
+            $price = (float)($item['price'] ?? 0);
+            $regPrice = (float)($item['regular_price'] ?? ($price * 1.2));
+            $nameEn = !empty($item['name_en']) ? $item['name_en'] : $item['name_bn'];
+
+            $imagePath = 'backend/images/hardware/pos_thermal_printer.jpg';
+            if (!empty($item['image_path']) && file_exists(public_path($item['image_path']))) {
+                $imagePath = $item['image_path'];
+            }
+
+            $productRecord = [
+                'id' => $maxId,
+                'slug' => Str::slug($nameEn) . '-' . $maxId,
+                'name_bn' => $item['name_bn'],
+                'name_en' => $nameEn,
+                'category_bn' => $item['category_bn'] ?? 'পিওএস হার্ডওয়্যার',
+                'specs_bn' => $item['specs_bn'] ?? '',
+                'price' => $price,
+                'regular_price' => $regPrice,
+                'badge_left' => !empty($item['badge_left']) ? $item['badge_left'] : 'বেস্ট সেলার',
+                'badge_right' => 'ইন স্টক',
+                'image' => $imagePath,
+                'is_active' => true,
+                'sort_order' => count($existingProducts) + $importedCount + 1,
+            ];
+
+            $existingProducts[] = $productRecord;
+            $newProducts[] = $productRecord;
+            $importedCount++;
+        }
+
+        if ($importedCount > 0) {
+            $this->saveProducts($existingProducts);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "সফলভাবে {$importedCount}টি প্রোডাক্ট এক ক্লিকে যুক্ত করা হয়েছে!",
+            'imported_count' => $importedCount,
+            'products' => $newProducts,
+        ]);
     }
 
     /**
