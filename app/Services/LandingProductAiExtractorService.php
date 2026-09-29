@@ -114,6 +114,11 @@ class LandingProductAiExtractorService
             $downloadedImagePath = $this->downloadAndProcessImage($imageUrl, $extracted['category_bn'] ?? '');
         }
 
+        // Automatic online photo search before static placeholder fallback
+        if (empty($downloadedImagePath)) {
+            $downloadedImagePath = $this->searchProductPhotoOnline($extracted['name_en'] ?? $extracted['name_bn'], $extracted['category_bn'] ?? '');
+        }
+
         // Fallback to library default image if image download was blocked or unavailable
         if (empty($downloadedImagePath)) {
             $downloadedImagePath = $this->getMatchingDefaultImage($extracted['category_bn'] ?? '', $extracted['name_en'] ?? '');
@@ -177,6 +182,11 @@ class LandingProductAiExtractorService
                 if (filter_var($imgUrl, FILTER_VALIDATE_URL)) {
                     $processedImg = $this->downloadAndProcessImage($imgUrl, $item['category_bn'] ?? '');
                 }
+            }
+
+            // Auto-search exact product photo online if scraped image failed
+            if (empty($processedImg)) {
+                $processedImg = $this->searchProductPhotoOnline($item['name_en'] ?? $item['name_bn'] ?? '', $item['category_bn'] ?? '');
             }
 
             if (empty($processedImg)) {
@@ -666,7 +676,7 @@ Return ONLY valid JSON in this exact structure:
         }
 
         if (str_contains($text, 'monitor') || str_contains($text, 'মনিটর') || str_contains($text, 'display') || str_contains($text, 'ডিসপ্লে') || str_contains($text, 'screen')) {
-            return 'backend/images/hardware/pos_touch_terminal.jpg';
+            return 'backend/images/hardware/pos_monitor_display.jpg';
         }
 
         if (str_contains($text, 'terminal') || str_contains($text, 'টার্মিনাল') || str_contains($text, 'touch') || str_contains($text, 'টাচ') || str_contains($text, 'dual screen')) {
@@ -678,5 +688,76 @@ Return ONLY valid JSON in this exact structure:
         }
 
         return 'backend/images/hardware/pos_thermal_printer.jpg';
+    }
+
+    /**
+     * Automatically finds the real HD product photo from verified online tech catalogs.
+     */
+    public function searchProductPhotoOnline(string $productName, string $category = ''): ?string
+    {
+        $cleanName = trim(preg_replace('/\s+/', ' ', $productName));
+        if (empty($cleanName)) return null;
+
+        // 1. Try StarTech Product Search
+        try {
+            $starTechUrl = 'https://www.startech.com.bd/product/search?search=' . urlencode($cleanName);
+            $ch = curl_init($starTechUrl);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+                CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_TIMEOUT => 12
+            ]);
+            $html = curl_exec($ch);
+            curl_close($ch);
+
+            if ($html && preg_match('/<div class="p-item-img"[^>]*>.*?<img[^>]+src=["\']([^"\']+)["\']/is', $html, $m)) {
+                $imgSrc = $m[1];
+                // Upgrade thumbnail to 500x500 high resolution
+                $highResImg = preg_replace('/-\d+x\d+\.(jpg|jpeg|png|webp)/i', '-500x500.$1', $imgSrc);
+                $saved = $this->downloadAndProcessImage($highResImg, $category);
+                if ($saved) return $saved;
+
+                $savedThumb = $this->downloadAndProcessImage($imgSrc, $category);
+                if ($savedThumb) return $savedThumb;
+            }
+        } catch (\Throwable $e) {
+            // continue
+        }
+
+        // 2. Try clean keyword search on Bing images
+        try {
+            $queries = [
+                $cleanName . ' white background product',
+                $cleanName
+            ];
+            foreach ($queries as $q) {
+                $url = 'https://www.bing.com/images/search?q=' . urlencode($q) . '&FORM=HDRSC2';
+                $ch = curl_init($url);
+                curl_setopt_array($ch, [
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_USERAGENT => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+                    CURLOPT_SSL_VERIFYPEER => false,
+                    CURLOPT_TIMEOUT => 10
+                ]);
+                $bHtml = curl_exec($ch);
+                curl_close($ch);
+
+                if ($bHtml && preg_match_all('/murl&quot;:&quot;(https?:\/\/[^&"]+\.(?:jpg|jpeg|png|webp))&quot;/i', $bHtml, $matches)) {
+                    foreach ($matches[1] as $candidate) {
+                        if (!str_contains($candidate, 'logo') && !str_contains($candidate, 'icon') && !str_contains($candidate, 'facebook') && !str_contains($candidate, 'ytimg')) {
+                            $saved = $this->downloadAndProcessImage($candidate, $category);
+                            if ($saved) return $saved;
+                        }
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // continue
+        }
+
+        return null;
     }
 }

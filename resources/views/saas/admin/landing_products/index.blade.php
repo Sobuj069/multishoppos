@@ -23,6 +23,10 @@
             <a href="{{ url('/#hardware-section') }}" target="_blank" class="btn btn-sm btn-outline-secondary font-weight-bold px-3" style="border-radius: 8px;">
                 <i class="fas fa-external-link-alt mr-1"></i> {{ __('View Live Landing Page') }}
             </a>
+            <button type="button" onclick="autoFixAllPhotos()" id="btnAutoFixAllPhotos" class="btn btn-sm text-white font-weight-bold px-3 shadow-sm" style="background: #0284c7; border-radius: 8px;" title="অনলাইন থেকে সব ভুল ছবি ও মডেলের আসল ছবি অটো ডাউনলোড করুন">
+                <i class="fas fa-magic mr-1"></i> <span class="btn-text">সব ভুল ছবি ১-ক্লিকে ঠিক করুন (Auto-Fix Photos)</span>
+                <span class="spinner-border spinner-border-sm ml-1 d-none" role="status"></span>
+            </button>
             <form action="{{ route('saas.landing-products.reset') }}" method="POST" onsubmit="return confirm('Are you sure you want to reset all products to factory defaults?');" class="d-inline">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold px-3" style="border-radius: 8px;">
@@ -140,6 +144,10 @@
                             <div class="p-1 rounded border bg-white shadow-xs d-flex align-items-center justify-content-center" style="width: 70px; height: 70px;">
                                 <img src="{{ $imageUrl }}" alt="{{ $item['name_bn'] }}" class="img-fluid" style="max-height: 60px; max-width: 60px; object-fit: contain;">
                             </div>
+                            <button type="button" onclick="autoFetchRowPhoto({{ $item['id'] }}, this)" class="btn btn-xs btn-outline-info mt-1 px-1 py-0 w-100" style="font-size: 10px; border-radius: 4px;" title="অনলাইন থেকে সঠিক ছবি ডাউনলোড করুন">
+                                <i class="fas fa-sync-alt"></i> <span class="btn-text">Auto Photo</span>
+                                <span class="spinner-border spinner-border-sm d-none" style="width: 10px; height: 10px;" role="status"></span>
+                            </button>
                         </td>
                         <td>
                             <div class="font-weight-bold text-dark" style="font-size: 14.5px;">{{ $item['name_bn'] }}</div>
@@ -922,6 +930,90 @@
 
                 const err = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Error extracting product data.';
                 alert('AI Extract Failed: ' + err);
+            }
+        });
+    }
+
+    // Auto Fix All Photos
+    function autoFixAllPhotos() {
+        if (!confirm('আপনি কি সব প্রোডাক্টের ছবি অনলাইন থেকে অটো স্ক্যান করে আসল ছবিগুলো ডাউনলোড ও রিপ্লেস করতে চান?')) return;
+
+        const btn = $('#btnAutoFixAllPhotos');
+        const spinner = btn.find('.spinner-border');
+        const btnText = btn.find('.btn-text');
+
+        btn.prop('disabled', true);
+        spinner.removeClass('d-none');
+        btnText.text('অটো-ফিক্স হচ্ছে (অপেক্ষা করুন)...');
+
+        $.ajax({
+            url: "{{ route('saas.landing-products.auto-fix-all-images') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}"
+            },
+            success: function(res) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('সব ভুল ছবি ১-ক্লিকে ঠিক করুন (Auto-Fix Photos)');
+
+                if (res.status === 'success') {
+                    alert(res.message || 'ছবি সফলভাবে আপডেট করা হয়েছে!');
+                    location.reload();
+                } else {
+                    alert(res.message || 'Error fixing photos.');
+                }
+            },
+            error: function(xhr) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('সব ভুল ছবি ১-ক্লিকে ঠিক করুন (Auto-Fix Photos)');
+                alert('Auto-fix failed. Please check network or try again.');
+            }
+        });
+    }
+
+    // Auto Fetch Single Product Photo
+    function autoFetchRowPhoto(productId, element) {
+        const btn = $(element);
+        const spinner = btn.find('.spinner-border');
+        const btnText = btn.find('.btn-text');
+
+        btn.prop('disabled', true);
+        spinner.removeClass('d-none');
+        btnText.text('...');
+
+        $.ajax({
+            url: "{{ route('saas.landing-products.auto-fetch-photo') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                id: productId
+            },
+            success: function(res) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('Auto Photo');
+
+                if (res.status === 'success' && res.image_url) {
+                    $('#row-product-' + productId + ' td img').attr('src', res.image_url);
+                    if (typeof iziToast !== 'undefined') {
+                        iziToast.success({ title: 'Success', message: res.message });
+                    } else if (typeof toastr !== 'undefined') {
+                        toastr.success(res.message);
+                    } else {
+                        alert(res.message);
+                    }
+                } else {
+                    alert(res.message || 'Could not find photo.');
+                }
+            },
+            error: function(xhr) {
+                btn.prop('disabled', false);
+                spinner.addClass('d-none');
+                btnText.text('Auto Photo');
+                const err = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Photo search failed.';
+                alert(err);
             }
         });
     }

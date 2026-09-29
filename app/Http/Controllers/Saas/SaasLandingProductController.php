@@ -337,6 +337,98 @@ class SaasLandingProductController extends Controller
     }
 
     /**
+     * Automatically scan and replace generic/broken/mismatched photos for all products.
+     */
+    public function autoFixAllImages(LandingProductAiExtractorService $extractor)
+    {
+        @ini_set('max_execution_time', 300);
+        @set_time_limit(300);
+
+        $products = get_landing_hardware_products();
+        $updatedCount = 0;
+
+        foreach ($products as &$product) {
+            $currentImage = $product['image'] ?? '';
+            $needsUpdate = false;
+
+            // Conditions for requiring photo auto-fix:
+            // 1. Missing or file doesn't exist on disk
+            // 2. Uses default pos_thermal_printer.jpg but is not a thermal printer
+            if (empty($currentImage) || !file_exists(public_path($currentImage))) {
+                $needsUpdate = true;
+            } elseif (str_contains($currentImage, 'pos_thermal_printer.jpg')) {
+                $pName = strtolower(($product['name_en'] ?? '') . ' ' . ($product['name_bn'] ?? ''));
+                if (!str_contains($pName, 'thermal') && !str_contains($pName, 'রিসিট') && !str_contains($pName, '৮০মিমি') && !str_contains($pName, '৫৮মিমি')) {
+                    $needsUpdate = true;
+                }
+            }
+
+            if ($needsUpdate) {
+                $searchQuery = !empty($product['name_en']) ? $product['name_en'] : $product['name_bn'];
+                $newImage = $extractor->searchProductPhotoOnline($searchQuery, $product['category_bn'] ?? '');
+                if (!empty($newImage)) {
+                    $product['image'] = $newImage;
+                    $updatedCount++;
+                }
+            }
+        }
+
+        if ($updatedCount > 0) {
+            $this->saveProducts($products);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "সফলভাবে {$updatedCount}টি পণ্যের সঠিক ছবি অটো ডাউনলোড ও আপডেট করা হয়েছে!",
+            'updated_count' => $updatedCount,
+            'total_products' => count($products)
+        ]);
+    }
+
+    /**
+     * Auto-fetch online photo for a single product.
+     */
+    public function autoFetchSinglePhoto(Request $request, LandingProductAiExtractorService $extractor)
+    {
+        $request->validate([
+            'id' => 'required',
+        ]);
+
+        $products = get_landing_hardware_products();
+        $found = false;
+        $updatedImage = null;
+
+        foreach ($products as &$product) {
+            if ($product['id'] == $request->id) {
+                $searchQuery = !empty($product['name_en']) ? $product['name_en'] : $product['name_bn'];
+                $newImage = $extractor->searchProductPhotoOnline($searchQuery, $product['category_bn'] ?? '');
+                if (!empty($newImage)) {
+                    $product['image'] = $newImage;
+                    $updatedImage = $newImage;
+                    $found = true;
+                }
+                break;
+            }
+        }
+
+        if (!$found || empty($updatedImage)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'অনলাইনে সঠিক ছবি পাওয়া যায়নি। অনুগ্রহ করে ম্যানুয়ালি ছবি আপলোড করুন।'
+            ], 422);
+        }
+
+        $this->saveProducts($products);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'পণ্যের আসল ছবি সফলভাবে আপডেট করা হয়েছে!',
+            'image_url' => asset($updatedImage),
+            'image_path' => $updatedImage
+        ]);
+    }
+
+    /**
      * Reset all hardware products to original factory defaults.
      */
     public function resetDefaults()
