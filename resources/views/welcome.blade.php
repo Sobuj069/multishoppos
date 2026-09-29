@@ -2341,68 +2341,59 @@
                         @php
                             $hardwareProducts = get_landing_hardware_products();
                             $cleanPhone = preg_replace('/[^0-9]/', '', $primaryPhone ?? '01721551970');
+
+                            // Compute dynamic category counts from the actual products
+                            $categoriesCountWelcome = [];
+                            foreach ($hardwareProducts as $p) {
+                                if (!($p['is_active'] ?? true)) continue;
+                                $cat = trim($p['category_bn'] ?? '');
+                                if (empty($cat)) $cat = 'পিওএস হার্ডওয়্যার';
+                                $categoriesCountWelcome[$cat] = ($categoriesCountWelcome[$cat] ?? 0) + 1;
+                            }
+                            arsort($categoriesCountWelcome);
                         @endphp
 
-                        <!-- Category Quick Filter Pills -->
-                        <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap overflow-x-auto pb-1" id="hardwareCategoryPillsWelcome">
-                            <button type="button" 
-                                    class="hw-cat-btn-welcome active px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-primary text-on-primary border-primary" 
-                                    data-category="all"
-                                    onclick="selectHardwareCategoryWelcome('all', this)">
-                                সব পণ্য ({{ count($hardwareProducts) }})
-                            </button>
-                            <button type="button" 
-                                    class="hw-cat-btn-welcome px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
-                                    data-category="থার্মাল"
-                                    onclick="selectHardwareCategoryWelcome('থার্মাল', this)">
-                                থার্মাল প্রিন্টার
-                            </button>
-                            <button type="button" 
-                                    class="hw-cat-btn-welcome px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
-                                    data-category="স্ক্যানার"
-                                    onclick="selectHardwareCategoryWelcome('স্ক্যানার', this)">
-                                বারকোড স্ক্যানার
-                            </button>
-                            <button type="button" 
-                                    class="hw-cat-btn-welcome px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
-                                    data-category="ড্রয়ার"
-                                    onclick="selectHardwareCategoryWelcome('ড্রয়ার', this)">
-                                ক্যাশ ড্রয়ার
-                            </button>
-                            <button type="button" 
-                                    class="hw-cat-btn-welcome px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
-                                    data-category="টার্মিনাল"
-                                    onclick="selectHardwareCategoryWelcome('টার্মিনাল', this)">
-                                টাচ টার্মিনাল
-                            </button>
-                            <button type="button" 
-                                    class="hw-cat-btn-welcome px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
-                                    data-category="স্কেল"
-                                    onclick="selectHardwareCategoryWelcome('স্কেল', this)">
-                                ওয়েট স্কেল
-                            </button>
-                            <button type="button" 
-                                    class="hw-cat-btn-welcome px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
-                                    data-category="লেবেল"
-                                    onclick="selectHardwareCategoryWelcome('লেবেল', this)">
-                                লেবেল প্রিন্টার
-                            </button>
-                            <button type="button" 
-                                    class="hw-cat-btn-welcome px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
-                                    data-category="রোল"
-                                    onclick="selectHardwareCategoryWelcome('রোল', this)">
-                                রোল পেপার
-                            </button>
+                        <!-- Category Quick Filter Pills (Dynamic from Database / Catalog) -->
+                        <div class="relative mb-4">
+                            <div class="flex items-center justify-start md:justify-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 scrollbar-none px-1" id="hardwareCategoryPillsWelcome">
+                                <button type="button" 
+                                        class="hw-cat-btn-welcome active shrink-0 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-primary text-on-primary border-primary" 
+                                        data-category="all"
+                                        onclick="selectHardwareCategoryWelcome('all', this)">
+                                    সব পণ্য ({{ count($hardwareProducts) }})
+                                </button>
+                                @foreach($categoriesCountWelcome as $catName => $count)
+                                <button type="button" 
+                                        class="hw-cat-btn-welcome shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
+                                        data-category="{{ mb_strtolower($catName) }}"
+                                        onclick="selectHardwareCategoryWelcome('{{ addslashes(mb_strtolower($catName)) }}', this)">
+                                    {{ $catName }} ({{ $count }})
+                                </button>
+                                @endforeach
+                            </div>
                         </div>
 
-                        <!-- Active Filter & Count Bar -->
-                        <div class="flex items-center justify-between mt-3 sm:mt-4 px-1 text-xs text-on-surface-variant">
-                            <span id="hardwareResultsCountTextWelcome">
-                                মোট <strong class="text-primary font-bold" id="hardwareCountNumberWelcome">{{ count($hardwareProducts) }}</strong> টি পণ্য পাওয়া গেছে
-                            </span>
-                            <span id="hardwareActiveSearchNoticeWelcome" class="hidden text-[11px] text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 font-semibold">
-                                সার্চ ফিল্টার সক্রিয়
-                            </span>
+                        <!-- Active Filter, Count & Sort Bar -->
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 mt-2 px-1 text-xs text-on-surface-variant">
+                            <div class="flex items-center gap-2">
+                                <span id="hardwareResultsCountTextWelcome">
+                                    মোট <strong class="text-primary font-bold" id="hardwareCountNumberWelcome">{{ count($hardwareProducts) }}</strong> টি পণ্য পাওয়া গেছে
+                                </span>
+                                <span id="hardwareActiveSearchNoticeWelcome" class="hidden text-[11px] text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 font-semibold">
+                                    ফিল্টার সক্রিয়
+                                </span>
+                            </div>
+                            <!-- Sort by Dropdown -->
+                            <div class="flex items-center gap-2 self-end sm:self-auto">
+                                <label for="hardwareSortSelectWelcome" class="font-semibold text-slate-600">সাজান:</label>
+                                <select id="hardwareSortSelectWelcome" onchange="sortHardwareProductsWelcome()" class="bg-surface-card border border-border-subtle rounded-lg px-2.5 py-1 text-xs font-semibold text-on-surface outline-none focus:border-primary">
+                                    <option value="default">⭐ ডিফল্ট ক্রমানুসারে</option>
+                                    <option value="price-asc">💰 দাম: কম থেকে বেশি</option>
+                                    <option value="price-desc">💎 দাম: বেশি থেকে কম</option>
+                                    <option value="discount-desc">🔥 সর্বোচ্চ ডিসকাউন্ট</option>
+                                    <option value="name-asc">🔤 নাম (A-Z)</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
@@ -2419,11 +2410,15 @@
                                 : asset('backend/images/hardware/pos_thermal_printer.jpg');
                         @endphp
                         <div class="hardware-product-card-welcome flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group"
+                             data-index="{{ $loop->index }}"
                              data-name-bn="{{ mb_strtolower($item['name_bn'] ?? '') }}"
                              data-name-en="{{ strtolower($item['name_en'] ?? '') }}"
                              data-category-bn="{{ mb_strtolower($item['category_bn'] ?? '') }}"
                              data-specs-bn="{{ mb_strtolower($item['specs_bn'] ?? '') }}"
-                             data-badge-left="{{ mb_strtolower($item['badge_left'] ?? '') }}">
+                             data-badge-left="{{ mb_strtolower($item['badge_left'] ?? '') }}"
+                             data-price="{{ $salePrice }}"
+                             data-discount="{{ $saveAmt }}"
+                             data-sort-order="{{ (int)($item['sort_order'] ?? $loop->index) }}">
                             <div>
                                 <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-white border border-slate-100 mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3 shadow-xs">
                                     @php
@@ -2461,6 +2456,23 @@
                         </div>
                         @endif
                         @endforeach
+                    </div>
+
+                    <!-- Smart Load More & Show All Button -->
+                    <div id="hardwareLoadMoreContainerWelcome" class="text-center mt-8 sm:mt-12 hidden">
+                        <button type="button" 
+                                id="hardwareLoadMoreBtnWelcome"
+                                onclick="loadMoreHardwareProductsWelcome()" 
+                                class="px-6 py-3 rounded-xl bg-surface-card border-2 border-primary text-primary font-bold text-xs sm:text-sm hover:bg-primary hover:text-white transition-all shadow-sm hover:shadow-md inline-flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[18px]">expand_more</span>
+                            <span id="hardwareLoadMoreBtnTextWelcome">আরও পণ্য দেখুন</span>
+                        </button>
+                        <button type="button" 
+                                id="hardwareShowAllBtnWelcome"
+                                onclick="showAllHardwareProductsWelcome()" 
+                                class="ml-2 px-4 py-3 rounded-xl bg-surface-container-low text-on-surface-variant font-bold text-xs sm:text-sm hover:bg-surface-container-high transition-all shadow-xs inline-flex items-center gap-1">
+                            <span>সব পণ্য একসাথে দেখুন</span>
+                        </button>
                     </div>
 
                     <!-- Empty Search State -->
@@ -3505,6 +3517,9 @@
         // 8. POS HARDWARE MARKETPLACE SEARCH & FILTER
         // ==========================================
         let currentSelectedCategoryWelcome = 'all';
+        let currentSortOrderWelcome = 'default';
+        let visibleItemLimitWelcome = 20;
+        let isShowingAllWelcome = false;
 
         function selectHardwareCategoryWelcome(category, element) {
             currentSelectedCategoryWelcome = category;
@@ -3516,6 +3531,35 @@
                 element.classList.add('active', 'bg-primary', 'text-on-primary', 'border-primary');
                 element.classList.remove('bg-surface-card', 'text-on-surface', 'border-border-subtle');
             }
+            visibleItemLimitWelcome = 20;
+            isShowingAllWelcome = false;
+            filterHardwareProductsWelcome();
+        }
+
+        function sortHardwareProductsWelcome() {
+            const sortSelect = document.getElementById('hardwareSortSelectWelcome');
+            currentSortOrderWelcome = sortSelect ? sortSelect.value : 'default';
+            
+            const grid = document.getElementById('hardwareProductsGridWelcome');
+            if (!grid) return;
+
+            const cards = Array.from(grid.querySelectorAll('.hardware-product-card-welcome'));
+            
+            cards.sort((a, b) => {
+                if (currentSortOrderWelcome === 'price-asc') {
+                    return (parseFloat(a.getAttribute('data-price')) || 0) - (parseFloat(b.getAttribute('data-price')) || 0);
+                } else if (currentSortOrderWelcome === 'price-desc') {
+                    return (parseFloat(b.getAttribute('data-price')) || 0) - (parseFloat(a.getAttribute('data-price')) || 0);
+                } else if (currentSortOrderWelcome === 'discount-desc') {
+                    return (parseFloat(b.getAttribute('data-discount')) || 0) - (parseFloat(a.getAttribute('data-discount')) || 0);
+                } else if (currentSortOrderWelcome === 'name-asc') {
+                    return (a.getAttribute('data-name-bn') || '').localeCompare(b.getAttribute('data-name-bn') || '');
+                } else {
+                    return (parseInt(a.getAttribute('data-sort-order')) || parseInt(a.getAttribute('data-index')) || 0) - (parseInt(b.getAttribute('data-sort-order')) || parseInt(b.getAttribute('data-index')) || 0);
+                }
+            });
+
+            cards.forEach(card => grid.appendChild(card));
             filterHardwareProductsWelcome();
         }
 
@@ -3525,6 +3569,8 @@
             const countNumber = document.getElementById('hardwareCountNumberWelcome');
             const noticeEl = document.getElementById('hardwareActiveSearchNoticeWelcome');
             const emptyState = document.getElementById('hardwareEmptyStateWelcome');
+            const loadMoreContainer = document.getElementById('hardwareLoadMoreContainerWelcome');
+            const loadMoreBtnText = document.getElementById('hardwareLoadMoreBtnTextWelcome');
             const cards = document.querySelectorAll('.hardware-product-card-welcome');
 
             const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
@@ -3539,7 +3585,7 @@
                 else noticeEl.classList.add('hidden');
             }
 
-            let visibleCount = 0;
+            let matchingCards = [];
 
             cards.forEach(card => {
                 const nameBn = card.getAttribute('data-name-bn') || '';
@@ -3550,10 +3596,11 @@
 
                 const combinedText = `${nameBn} ${nameEn} ${catBn} ${specs} ${badge}`;
 
-                // Category match
+                // Category match (supports flexible category matching)
                 let matchesCategory = true;
                 if (currentSelectedCategoryWelcome !== 'all') {
-                    matchesCategory = catBn.includes(currentSelectedCategoryWelcome) || combinedText.includes(currentSelectedCategoryWelcome);
+                    const targetCat = currentSelectedCategoryWelcome.toLowerCase();
+                    matchesCategory = catBn.includes(targetCat) || targetCat.includes(catBn) || combinedText.includes(targetCat);
                 }
 
                 // Search query match
@@ -3564,19 +3611,53 @@
                 }
 
                 if (matchesCategory && matchesQuery) {
-                    card.style.display = '';
-                    visibleCount++;
+                    matchingCards.push(card);
                 } else {
                     card.style.display = 'none';
                 }
             });
 
-            if (countNumber) countNumber.innerText = visibleCount;
+            const totalMatching = matchingCards.length;
+            if (countNumber) countNumber.innerText = totalMatching;
+
+            // Apply pagination limit if not searching and not showing all
+            let effectiveLimit = (isShowingAllWelcome || query.length > 0) ? totalMatching : visibleItemLimitWelcome;
+
+            matchingCards.forEach((card, index) => {
+                if (index < effectiveLimit) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Load More button visibility and text
+            if (loadMoreContainer) {
+                if (totalMatching > effectiveLimit) {
+                    loadMoreContainer.classList.remove('hidden');
+                    const remaining = totalMatching - effectiveLimit;
+                    if (loadMoreBtnText) {
+                        loadMoreBtnText.innerText = `আরও পণ্য দেখুন (+ বাকি ${remaining} টি)`;
+                    }
+                } else {
+                    loadMoreContainer.classList.add('hidden');
+                }
+            }
 
             if (emptyState) {
-                if (visibleCount === 0) emptyState.classList.remove('hidden');
+                if (totalMatching === 0) emptyState.classList.remove('hidden');
                 else emptyState.classList.add('hidden');
             }
+        }
+
+        function loadMoreHardwareProductsWelcome() {
+            visibleItemLimitWelcome += 16;
+            filterHardwareProductsWelcome();
+        }
+
+        function showAllHardwareProductsWelcome() {
+            isShowingAllWelcome = true;
+            filterHardwareProductsWelcome();
         }
 
         function clearHardwareSearchWelcome() {
