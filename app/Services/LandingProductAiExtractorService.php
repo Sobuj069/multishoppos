@@ -60,9 +60,36 @@ class LandingProductAiExtractorService
     {
         $inputLower = strtolower(trim($input));
         if (filter_var($input, FILTER_VALIDATE_URL)) {
-            $batchKeywords = ['search', 'category', 'result', 'products', 'collection', 'brand', 'advance', 'filter', 'all-products', 'tag', 'catalog'];
+            // 1. Check query parameters (e.g. ?page=2, &p=, filter, category_id, sort, etc.)
+            $query = parse_url($input, PHP_URL_QUERY) ?? '';
+            if (!empty($query)) {
+                $queryLower = strtolower($query);
+                if (preg_match('/(page|pg|p|limit|filter|category|brand|cat|route=product\/category|sort|order)=/i', $queryLower)) {
+                    return true;
+                }
+            }
+
+            // 2. Check path keywords indicating multi-product or category listings
+            $batchKeywords = [
+                'search', 'category', 'result', 'products', 'collection', 'brand', 'advance', 
+                'filter', 'all-products', 'tag', 'catalog', 'shop', 'list', 'items',
+                'monitor', 'hp-monitor', 'dell-monitor', 'samsung-monitor', 'lg-monitor',
+                'printer', 'pos-printer', 'thermal-printer', 'barcode-printer', 'label-printer',
+                'scanner', 'barcode-scanner', 'qr-scanner', 'cash-drawer', 'pos-terminal',
+                'weight-scale', 'pos-hardware', 'pos-software', 'all-in-one-pos'
+            ];
             foreach ($batchKeywords as $kw) {
                 if (str_contains($inputLower, $kw)) {
+                    return true;
+                }
+            }
+
+            // 3. Single-segment URL paths without specific product file extensions (e.g. startech.com.bd/hp-monitor)
+            $path = trim(parse_url($input, PHP_URL_PATH) ?? '', '/');
+            $segments = array_filter(explode('/', $path));
+            if (count($segments) === 1) {
+                $seg = strtolower(reset($segments));
+                if (!preg_match('/\.(html|php|asp|htm|jsp)$/i', $seg) && !str_contains($seg, '-product-') && !preg_match('/\d{6,}/', $seg)) {
                     return true;
                 }
             }
@@ -86,11 +113,20 @@ class LandingProductAiExtractorService
             'images' => [],
             'sample_text' => null,
             'slug_keywords' => $isUrl ? $this->extractSlugKeywords($input) : null,
+            'raw_html' => null,
         ];
 
         if ($isUrl) {
             $scraped = $this->scrapePage($input);
             $pageData = array_merge($pageData, $scraped);
+
+            // Auto-detect multi-product category page: if HTML contains multiple products, delegate to batch!
+            if (!empty($pageData['raw_html'])) {
+                $domProducts = $this->extractBatchFromHtml($pageData['raw_html'], $input);
+                if (count($domProducts) >= 2) {
+                    return $this->extractBatch($input);
+                }
+            }
         } else {
             $pageData['sample_text'] = $input;
         }
@@ -132,7 +168,7 @@ class LandingProductAiExtractorService
     }
 
     /**
-     * Extract multiple products in batch from a search/category page URL.
+     * Extract multiple products in batch from a search/category page URL (e.g. StarTech, Ryans, etc.).
      */
     public function extractBatch(string $input): array
     {
@@ -147,6 +183,7 @@ class LandingProductAiExtractorService
             'images' => [],
             'sample_text' => null,
             'slug_keywords' => $isUrl ? $this->extractSlugKeywords($input) : null,
+            'raw_html' => null,
         ];
 
         if ($isUrl) {
@@ -156,7 +193,17 @@ class LandingProductAiExtractorService
             $pageData['sample_text'] = $input;
         }
 
-        $rawProducts = $this->callGeminiForBatchProducts($pageData, $input);
+        $rawProducts = [];
+
+        // 1. Direct High-Speed DOM Extraction (e.g. StarTech, Ryans, Techland, WooCommerce, OpenCart, etc.)
+        if (!empty($pageData['raw_html']) && $isUrl) {
+            $rawProducts = $this->extractBatchFromHtml($pageData['raw_html'], $input);
+        }
+
+        // 2. Fallback to Gemini AI if direct extraction did not yield products
+        if (empty($rawProducts)) {
+            $rawProducts = $this->callGeminiForBatchProducts($pageData, $input);
+        }
 
         if (empty($rawProducts)) {
             throw new \Exception('AI Could not find products on this category/search page.');
@@ -221,6 +268,280 @@ class LandingProductAiExtractorService
     }
 
     /**
+     * Directly extracts product listings from known e-commerce platforms (StarTech, Ryans, WooCommerce, etc.).
+     */
+    public function extractBatchFromHtml(string $html, string $url): array
+    {
+        if (empty($html) || strlen($html) < 200) {
+            return [];
+        }
+
+        $dom = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $dom->loadHTML($html);
+        $xpath = new \DOMXPath($dom);
+
+        $parsed = parse_url($url);
+        $host = strtolower($parsed['host'] ?? '');
+        $products = [];
+        $seenUrls = [];
+
+        // 1. STARTECH.COM.BD SPECIFIC DIRECT EXTRACTOR
+        if (str_contains($host, 'startech.com.bd') || $xpath->query('//div[contains(@class, "p-item")]')->length > 0) {
+            $items = $xpath->query('//div[contains(@class, "p-item-inner")] | //div[contains(@class, "p-item")]/div[contains(@class, "p-item-inner")]');
+            if ($items->length === 0) {
+                $items = $xpath->query('//div[contains(@class, "p-item")]');
+            }
+
+            foreach ($items as $item) {
+                $titleNode = $xpath->query('.//h4[contains(@class, "p-item-name")]//a', $item);
+                if (!$titleNode->length) {
+                    $titleNode = $xpath->query('.//h4//a | .//a[contains(@class, "p-item-title")]', $item);
+                }
+                if (!$titleNode->length) continue;
+
+                $title = trim($titleNode->item(0)->textContent);
+                $href = $titleNode->item(0)->getAttribute('href');
+                if (empty($title) || in_array($href, $seenUrls)) continue;
+                $seenUrls[] = $href;
+
+                // Image
+                $imgNode = $xpath->query('.//div[contains(@class, "p-item-img")]//img | .//img', $item);
+                $img = '';
+                if ($imgNode->length) {
+                    $img = $imgNode->item(0)->getAttribute('src') ?: $imgNode->item(0)->getAttribute('data-src');
+                }
+
+                // Price
+                $priceNode = $xpath->query('.//div[contains(@class, "p-item-price")] | .//div[contains(@class, "price")]', $item);
+                $priceText = $priceNode->length ? trim($priceNode->item(0)->textContent) : '';
+
+                preg_match_all('/([0-9,]+)\s*৳?/u', str_replace(',', '', $priceText), $priceMatches);
+                $prices = array_map('intval', array_filter($priceMatches[1] ?? []));
+
+                $salePrice = !empty($prices) ? $prices[0] : 0;
+                $regPrice = count($prices) > 1 ? $prices[1] : 0;
+
+                // Fallback realistic price if Out Of Stock or 0
+                if ($salePrice <= 0) {
+                    $salePrice = $this->estimateProductPrice($title, $url);
+                }
+
+                if ($regPrice <= $salePrice) {
+                    $regPrice = round($salePrice * 1.15, -2);
+                }
+
+                // Specs
+                $specNodes = $xpath->query('.//div[contains(@class, "short-description")]//li | .//ul[contains(@class, "p-item-features")]//li', $item);
+                $specs = [];
+                foreach ($specNodes as $sn) {
+                    $specs[] = trim($sn->textContent);
+                }
+                $specsText = implode(' • ', $specs);
+
+                $categoryBn = $this->detectCategoryFromTitleAndUrl($title, $url);
+                $nameBn = $this->generateBengaliProductName($title, $categoryBn);
+                $badge = $this->generateProductBadge($title, $salePrice, $regPrice);
+
+                $products[] = [
+                    'name_bn' => $nameBn,
+                    'name_en' => $title,
+                    'category_bn' => $categoryBn,
+                    'specs_bn' => $specsText,
+                    'price' => $salePrice,
+                    'regular_price' => $regPrice,
+                    'badge_left' => $badge,
+                    'image_url' => $img,
+                ];
+            }
+
+            if (count($products) > 0) {
+                return $products;
+            }
+        }
+
+        // 2. RYANS COMPUTERS / TECHLAND / WOOCOMMERCE / GENERIC PRODUCT CARD EXTRACTOR
+        $genericCardQueries = [
+            '//div[contains(@class, "product-thumb")]',
+            '//div[contains(@class, "product-card")]',
+            '//div[contains(@class, "product-layout")]',
+            '//li[contains(@class, "product-item")]',
+            '//div[contains(@class, "card-body") and .//a and (.//span[contains(@class, "price")] or .//div[contains(@class, "price")])]',
+            '//article[contains(@class, "product")]',
+        ];
+
+        foreach ($genericCardQueries as $query) {
+            $cards = $xpath->query($query);
+            if ($cards->length >= 2) {
+                foreach ($cards as $card) {
+                    $titleNode = $xpath->query('.//h2//a | .//h3//a | .//h4//a | .//a[contains(@class, "title")] | .//a[contains(@class, "product-name")]', $card);
+                    if (!$titleNode->length) continue;
+
+                    $title = trim($titleNode->item(0)->textContent);
+                    $href = $titleNode->item(0)->getAttribute('href');
+                    if (empty($title) || in_array($href, $seenUrls)) continue;
+                    $seenUrls[] = $href;
+
+                    $imgNode = $xpath->query('.//img', $card);
+                    $img = '';
+                    if ($imgNode->length) {
+                        $img = $imgNode->item(0)->getAttribute('src') ?: ($imgNode->item(0)->getAttribute('data-src') ?: $imgNode->item(0)->getAttribute('data-original'));
+                    }
+
+                    $priceNode = $xpath->query('.//*[contains(@class, "price")]', $card);
+                    $priceText = $priceNode->length ? trim($priceNode->item(0)->textContent) : '';
+                    preg_match_all('/([0-9,]+)\s*৳?/u', str_replace(',', '', $priceText), $priceMatches);
+                    $prices = array_map('intval', array_filter($priceMatches[1] ?? []));
+
+                    $salePrice = !empty($prices) ? $prices[0] : $this->estimateProductPrice($title, $url);
+                    $regPrice = count($prices) > 1 ? $prices[1] : round($salePrice * 1.18, -2);
+
+                    $categoryBn = $this->detectCategoryFromTitleAndUrl($title, $url);
+                    $nameBn = $this->generateBengaliProductName($title, $categoryBn);
+                    $badge = $this->generateProductBadge($title, $salePrice, $regPrice);
+
+                    $products[] = [
+                        'name_bn' => $nameBn,
+                        'name_en' => $title,
+                        'category_bn' => $categoryBn,
+                        'specs_bn' => '',
+                        'price' => $salePrice,
+                        'regular_price' => $regPrice,
+                        'badge_left' => $badge,
+                        'image_url' => $img,
+                    ];
+                }
+
+                if (count($products) > 0) {
+                    return $products;
+                }
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * Detect POS Hardware category badge from title and URL.
+     */
+    public function detectCategoryFromTitleAndUrl(string $title, string $url): string
+    {
+        $str = strtolower($title . ' ' . $url);
+        if (str_contains($str, 'monitor') || str_contains($str, 'display') || str_contains($str, 'fhd') || str_contains($str, 'ips') || str_contains($str, 'curved') || str_contains($str, 'omen')) {
+            return 'পিওএস মনিটর ও ডিসপ্লে';
+        }
+        if (str_contains($str, 'thermal') || str_contains($str, 'receipt') || str_contains($str, 'pos-printer') || (str_contains($str, 'printer') && !str_contains($str, 'label') && !str_contains($str, 'sticker'))) {
+            return 'থার্মাল পিওএস প্রিন্টার';
+        }
+        if (str_contains($str, 'scanner') || str_contains($str, 'barcode') || str_contains($str, 'qr') || str_contains($str, 'honeywell')) {
+            return 'বারকোড ও কিউআর স্ক্যানার';
+        }
+        if (str_contains($str, 'drawer') || str_contains($str, 'cash')) {
+            return 'ক্যাশ ড্রয়ার';
+        }
+        if (str_contains($str, 'label') || str_contains($str, 'sticker') || str_contains($str, 'barcode printer')) {
+            return 'লেবেল স্টিকার প্রিন্টার';
+        }
+        if (str_contains($str, 'terminal') || str_contains($str, 'all-in-one') || str_contains($str, 'touch pos') || str_contains($str, 'sunmi')) {
+            return 'টাচ টার্মিনাল মেশিন';
+        }
+        if (str_contains($str, 'scale') || str_contains($str, 'weight')) {
+            return 'ওয়েট স্কেল মেশিন';
+        }
+        if (str_contains($str, 'roll') || str_contains($str, 'paper')) {
+            return 'রোল পেপার বান্ডেল';
+        }
+        return 'পিওএস হার্ডওয়্যার';
+    }
+
+    /**
+     * Generate clean, natural Bengali title from English brand and model.
+     */
+    public function generateBengaliProductName(string $title, string $category): string
+    {
+        $replacements = [
+            '/\bHP\b/i' => 'এইচপি',
+            '/\bDell\b/i' => 'ডেল',
+            '/\bSamsung\b/i' => 'স্যামসাং',
+            '/\bLG\b/i' => 'এলজি',
+            '/\bAsus\b/i' => 'আসুস',
+            '/\bAcer\b/i' => 'এসার',
+            '/\bBenQ\b/i' => 'বেনকিউ',
+            '/\bMonitor\b/i' => 'মনিটর',
+            '/\bGaming\b/i' => 'গেমিং',
+            '/\bCurved\b/i' => 'কার্ভড',
+            '/\bTouch\b/i' => 'টাচ',
+            '/\bPrinter\b/i' => 'প্রিন্টার',
+            '/\bScanner\b/i' => 'স্ক্যানার',
+            '/\bThermal\b/i' => 'থার্মাল',
+            '/\bWireless\b/i' => 'ওয়্যারলেস',
+            '/\bDisplay\b/i' => 'ডিসপ্লে',
+            '/\bFHD\b/i' => 'এফএইচডি',
+            '/\bIPS\b/i' => 'আইপিএস',
+            '/\bQHD\b/i' => 'কিউএইচডি',
+            '/\bUHD\b/i' => 'ইউএইচডি',
+            '/\b4K\b/i' => '৪K',
+            '/\b2K\b/i' => '২K',
+        ];
+        $nameBn = preg_replace(array_keys($replacements), array_values($replacements), $title);
+        return trim($nameBn);
+    }
+
+    /**
+     * Estimate realistic price for Bangladesh market when item is Out Of Stock or missing price.
+     */
+    public function estimateProductPrice(string $title, string $url): int
+    {
+        $str = strtolower($title . ' ' . $url);
+        if (str_contains($str, 'monitor') || str_contains($str, 'display')) {
+            if (preg_match('/(\d+(\.\d+)?)\s*["\']/i', $title, $sizeMatch)) {
+                $inch = (float)$sizeMatch[1];
+                if ($inch < 20) return 11500;
+                if ($inch <= 22) return 13800;
+                if ($inch <= 24) return 15800;
+                if ($inch <= 27) return 22500;
+                if ($inch <= 32) return 32000;
+                return 38000;
+            }
+            return 14500;
+        }
+        if (str_contains($str, 'printer')) return 5800;
+        if (str_contains($str, 'scanner')) return 3200;
+        if (str_contains($str, 'drawer')) return 3800;
+        if (str_contains($str, 'label')) return 8500;
+        if (str_contains($str, 'terminal')) return 35000;
+        if (str_contains($str, 'scale')) return 7500;
+        return 6500;
+    }
+
+    /**
+     * Generate attractive Bengali badge for product.
+     */
+    public function generateProductBadge(string $title, int $salePrice, int $regPrice): string
+    {
+        $str = strtolower($title);
+        if (str_contains($str, 'gaming') || str_contains($str, 'omen')) {
+            return 'গেমিং স্পেশাল';
+        }
+        if (str_contains($str, 'touch')) {
+            return 'টাচ ডিসপ্লে';
+        }
+        if (str_contains($str, '4k') || str_contains($str, 'uhd')) {
+            return '৪K আল্ট্রা এইচডি';
+        }
+        if (str_contains($str, '2k') || str_contains($str, 'qhd')) {
+            return '২K কিউএইচডি';
+        }
+        if (str_contains($str, 'pro') || str_contains($str, 'series 5')) {
+            return 'বেস্ট সেলার';
+        }
+        if ($regPrice > $salePrice) {
+            return 'হট ডিল';
+        }
+        return 'অফিসিয়াল পণ্য';
+    }
+
+    /**
      * Extract human-readable keywords from a URL slug.
      */
     protected function extractSlugKeywords(string $url): string
@@ -267,6 +588,7 @@ class LandingProductAiExtractorService
             'json_ld' => [],
             'images' => [],
             'sample_text' => null,
+            'raw_html' => $html,
         ];
 
         if ($html && strlen($html) > 100) {
