@@ -159,11 +159,24 @@ class LandingProductAiExtractorService
 
         $processedList = [];
         foreach ($rawProducts as $idx => $item) {
-            $imgUrl = $item['image_url'] ?? '';
+            $imgUrl = trim($item['image_url'] ?? '');
             $processedImg = null;
 
-            if (!empty($imgUrl) && filter_var($imgUrl, FILTER_VALIDATE_URL)) {
-                $processedImg = $this->downloadAndProcessImage($imgUrl, $item['category_bn'] ?? '');
+            if (!empty($imgUrl)) {
+                // If relative URL, make it absolute using the source URL domain
+                if (!filter_var($imgUrl, FILTER_VALIDATE_URL) && $isUrl) {
+                    $parsed = parse_url($input);
+                    $baseUrl = ($parsed['scheme'] ?? 'https') . '://' . ($parsed['host'] ?? '');
+                    if (str_starts_with($imgUrl, '/')) {
+                        $imgUrl = $baseUrl . $imgUrl;
+                    } else {
+                        $imgUrl = $baseUrl . '/' . $imgUrl;
+                    }
+                }
+
+                if (filter_var($imgUrl, FILTER_VALIDATE_URL)) {
+                    $processedImg = $this->downloadAndProcessImage($imgUrl, $item['category_bn'] ?? '');
+                }
             }
 
             if (empty($processedImg)) {
