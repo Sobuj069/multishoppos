@@ -2458,21 +2458,16 @@
                         @endforeach
                     </div>
 
-                    <!-- Smart Load More & Show All Button -->
-                    <div id="hardwareLoadMoreContainerWelcome" class="text-center mt-8 sm:mt-12 hidden">
-                        <button type="button" 
-                                id="hardwareLoadMoreBtnWelcome"
-                                onclick="loadMoreHardwareProductsWelcome()" 
-                                class="px-6 py-3 rounded-xl bg-surface-card border-2 border-primary text-primary font-bold text-xs sm:text-sm hover:bg-primary hover:text-white transition-all shadow-sm hover:shadow-md inline-flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[18px]">expand_more</span>
-                            <span id="hardwareLoadMoreBtnTextWelcome">আরও পণ্য দেখুন</span>
-                        </button>
-                        <button type="button" 
-                                id="hardwareShowAllBtnWelcome"
-                                onclick="showAllHardwareProductsWelcome()" 
-                                class="ml-2 px-4 py-3 rounded-xl bg-surface-container-low text-on-surface-variant font-bold text-xs sm:text-sm hover:bg-surface-container-high transition-all shadow-xs inline-flex items-center gap-1">
-                            <span>সব পণ্য একসাথে দেখুন</span>
-                        </button>
+                    <!-- Auto Infinite Scroll Sentinel & Loader -->
+                    <div id="hardwareScrollSentinelWelcome" class="w-full text-center py-6 sm:py-8 my-2">
+                        <div id="hardwareLoadingIndicatorWelcome" class="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-surface-card border border-border-subtle shadow-xs text-xs sm:text-sm font-semibold text-primary">
+                            <span class="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+                            <span>আরও ১০টি পণ্য স্বয়ংক্রিয়ভাবে লোড হচ্ছে...</span>
+                        </div>
+                        <div id="hardwareAllLoadedNoticeWelcome" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant text-xs font-semibold">
+                            <span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+                            <span>সকল পণ্য সফলভাবে প্রদর্শিত হয়েছে</span>
+                        </div>
                     </div>
 
                     <!-- Empty Search State -->
@@ -3514,12 +3509,13 @@
         }
 
         // ==========================================
-        // 8. POS HARDWARE MARKETPLACE SEARCH & FILTER
+        // 8. POS HARDWARE MARKETPLACE SEARCH & FILTER (INFINITE SCROLL 10-BATCH)
         // ==========================================
         let currentSelectedCategoryWelcome = 'all';
         let currentSortOrderWelcome = 'default';
-        let visibleItemLimitWelcome = 20;
-        let isShowingAllWelcome = false;
+        let visibleItemLimitWelcome = 10;
+        let isLoadingMoreWelcome = false;
+        let infiniteScrollObserverWelcome = null;
 
         function selectHardwareCategoryWelcome(category, element) {
             currentSelectedCategoryWelcome = category;
@@ -3531,8 +3527,7 @@
                 element.classList.add('active', 'bg-primary', 'text-on-primary', 'border-primary');
                 element.classList.remove('bg-surface-card', 'text-on-surface', 'border-border-subtle');
             }
-            visibleItemLimitWelcome = 20;
-            isShowingAllWelcome = false;
+            visibleItemLimitWelcome = 10;
             filterHardwareProductsWelcome();
         }
 
@@ -3560,6 +3555,7 @@
             });
 
             cards.forEach(card => grid.appendChild(card));
+            visibleItemLimitWelcome = 10;
             filterHardwareProductsWelcome();
         }
 
@@ -3569,8 +3565,9 @@
             const countNumber = document.getElementById('hardwareCountNumberWelcome');
             const noticeEl = document.getElementById('hardwareActiveSearchNoticeWelcome');
             const emptyState = document.getElementById('hardwareEmptyStateWelcome');
-            const loadMoreContainer = document.getElementById('hardwareLoadMoreContainerWelcome');
-            const loadMoreBtnText = document.getElementById('hardwareLoadMoreBtnTextWelcome');
+            const sentinel = document.getElementById('hardwareScrollSentinelWelcome');
+            const loadingIndicator = document.getElementById('hardwareLoadingIndicatorWelcome');
+            const allLoadedNotice = document.getElementById('hardwareAllLoadedNoticeWelcome');
             const cards = document.querySelectorAll('.hardware-product-card-welcome');
 
             const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
@@ -3620,27 +3617,28 @@
             const totalMatching = matchingCards.length;
             if (countNumber) countNumber.innerText = totalMatching;
 
-            // Apply pagination limit if not searching and not showing all
-            let effectiveLimit = (isShowingAllWelcome || query.length > 0) ? totalMatching : visibleItemLimitWelcome;
-
+            // Display up to visibleItemLimitWelcome
             matchingCards.forEach((card, index) => {
-                if (index < effectiveLimit) {
+                if (index < visibleItemLimitWelcome) {
                     card.style.display = '';
                 } else {
                     card.style.display = 'none';
                 }
             });
 
-            // Load More button visibility and text
-            if (loadMoreContainer) {
-                if (totalMatching > effectiveLimit) {
-                    loadMoreContainer.classList.remove('hidden');
-                    const remaining = totalMatching - effectiveLimit;
-                    if (loadMoreBtnText) {
-                        loadMoreBtnText.innerText = `আরও পণ্য দেখুন (+ বাকি ${remaining} টি)`;
-                    }
+            // Sentinel & Infinite Scroll State
+            if (sentinel) {
+                if (totalMatching === 0) {
+                    sentinel.classList.add('hidden');
                 } else {
-                    loadMoreContainer.classList.add('hidden');
+                    sentinel.classList.remove('hidden');
+                    if (totalMatching > visibleItemLimitWelcome) {
+                        if (loadingIndicator) loadingIndicator.classList.remove('hidden');
+                        if (allLoadedNotice) allLoadedNotice.classList.add('hidden');
+                    } else {
+                        if (loadingIndicator) loadingIndicator.classList.add('hidden');
+                        if (allLoadedNotice) allLoadedNotice.classList.remove('hidden');
+                    }
                 }
             }
 
@@ -3650,14 +3648,41 @@
             }
         }
 
-        function loadMoreHardwareProductsWelcome() {
-            visibleItemLimitWelcome += 16;
-            filterHardwareProductsWelcome();
-        }
+        function triggerAutoLoadMoreWelcome() {
+            if (isLoadingMoreWelcome) return;
+            const cards = document.querySelectorAll('.hardware-product-card-welcome');
+            const query = (document.getElementById('hardwareSearchInputWelcome')?.value || '').trim().toLowerCase();
 
-        function showAllHardwareProductsWelcome() {
-            isShowingAllWelcome = true;
-            filterHardwareProductsWelcome();
+            let matchingCount = 0;
+            cards.forEach(card => {
+                const nameBn = card.getAttribute('data-name-bn') || '';
+                const nameEn = card.getAttribute('data-name-en') || '';
+                const catBn = card.getAttribute('data-category-bn') || '';
+                const specs = card.getAttribute('data-specs-bn') || '';
+                const badge = card.getAttribute('data-badge-left') || '';
+                const combinedText = `${nameBn} ${nameEn} ${catBn} ${specs} ${badge}`;
+
+                let matchesCategory = true;
+                if (currentSelectedCategoryWelcome !== 'all') {
+                    const targetCat = currentSelectedCategoryWelcome.toLowerCase();
+                    matchesCategory = catBn.includes(targetCat) || targetCat.includes(catBn) || combinedText.includes(targetCat);
+                }
+                let matchesQuery = true;
+                if (query.length > 0) {
+                    const words = query.split(/\s+/);
+                    matchesQuery = words.every(word => combinedText.includes(word));
+                }
+                if (matchesCategory && matchesQuery) matchingCount++;
+            });
+
+            if (matchingCount > visibleItemLimitWelcome) {
+                isLoadingMoreWelcome = true;
+                setTimeout(() => {
+                    visibleItemLimitWelcome += 10;
+                    filterHardwareProductsWelcome();
+                    isLoadingMoreWelcome = false;
+                }, 180);
+            }
         }
 
         function clearHardwareSearchWelcome() {
@@ -3673,6 +3698,35 @@
             // Run initial computations
             calculateROI();
             updateQuotation();
+
+            // Hardware Infinite Scroll initialisation
+            filterHardwareProductsWelcome();
+
+            const hwSentinel = document.getElementById('hardwareScrollSentinelWelcome');
+            if (hwSentinel && 'IntersectionObserver' in window) {
+                infiniteScrollObserverWelcome = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            triggerAutoLoadMoreWelcome();
+                        }
+                    });
+                }, {
+                    rootMargin: '250px 0px',
+                    threshold: 0.05
+                });
+                infiniteScrollObserverWelcome.observe(hwSentinel);
+            }
+
+            // Fallback scroll listener
+            window.addEventListener('scroll', () => {
+                const hwSentinelEl = document.getElementById('hardwareScrollSentinelWelcome');
+                if (hwSentinelEl && !hwSentinelEl.classList.contains('hidden')) {
+                    const rect = hwSentinelEl.getBoundingClientRect();
+                    if (rect.top <= (window.innerHeight + 250)) {
+                        triggerAutoLoadMoreWelcome();
+                    }
+                }
+            }, { passive: true });
 
             // Start Social Proof Toast after 4 seconds, then repeat every 13 seconds
             setTimeout(() => {

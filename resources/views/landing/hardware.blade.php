@@ -169,21 +169,16 @@
                 @endforeach
             </div>
 
-            <!-- Smart Load More & Show All Button -->
-            <div id="hardwareLoadMoreContainer" class="text-center mt-8 sm:mt-12 hidden">
-                <button type="button" 
-                        id="hardwareLoadMoreBtn"
-                        onclick="loadMoreHardwareProducts()" 
-                        class="px-6 py-3 rounded-xl bg-surface-card border-2 border-primary text-primary font-bold text-xs sm:text-sm hover:bg-primary hover:text-white transition-all shadow-sm hover:shadow-md inline-flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[18px]">expand_more</span>
-                    <span id="hardwareLoadMoreBtnText">আরও পণ্য দেখুন</span>
-                </button>
-                <button type="button" 
-                        id="hardwareShowAllBtn"
-                        onclick="showAllHardwareProducts()" 
-                        class="ml-2 px-4 py-3 rounded-xl bg-surface-container-low text-on-surface-variant font-bold text-xs sm:text-sm hover:bg-surface-container-high transition-all shadow-xs inline-flex items-center gap-1">
-                    <span>সব পণ্য একসাথে দেখুন</span>
-                </button>
+            <!-- Auto Infinite Scroll Sentinel & Loader -->
+            <div id="hardwareScrollSentinel" class="w-full text-center py-6 sm:py-8 my-2">
+                <div id="hardwareLoadingIndicator" class="inline-flex items-center gap-2.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-surface-card border border-border-subtle shadow-xs text-xs sm:text-sm font-semibold text-primary">
+                    <span class="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+                    <span>আরও ১০টি পণ্য স্বয়ংক্রিয়ভাবে লোড হচ্ছে...</span>
+                </div>
+                <div id="hardwareAllLoadedNotice" class="hidden inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-low text-on-surface-variant text-xs font-semibold">
+                    <span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+                    <span>সকল পণ্য সফলভাবে প্রদর্শিত হয়েছে</span>
+                </div>
             </div>
 
             <!-- Empty Search State -->
@@ -252,8 +247,9 @@
 <script>
     let currentSelectedCategory = 'all';
     let currentSortOrder = 'default';
-    let visibleItemLimit = 20;
-    let isShowingAll = false;
+    let visibleItemLimit = 10;
+    let isLoadingMore = false;
+    let infiniteScrollObserver = null;
 
     function selectHardwareCategory(category, element) {
         currentSelectedCategory = category;
@@ -265,8 +261,7 @@
             element.classList.add('active', 'bg-primary', 'text-on-primary', 'border-primary');
             element.classList.remove('bg-surface-card', 'text-on-surface', 'border-border-subtle');
         }
-        visibleItemLimit = 20;
-        isShowingAll = false;
+        visibleItemLimit = 10;
         filterHardwareProducts();
     }
 
@@ -294,6 +289,7 @@
         });
 
         cards.forEach(card => grid.appendChild(card));
+        visibleItemLimit = 10;
         filterHardwareProducts();
     }
 
@@ -303,8 +299,9 @@
         const countNumber = document.getElementById('hardwareCountNumber');
         const noticeEl = document.getElementById('hardwareActiveSearchNotice');
         const emptyState = document.getElementById('hardwareEmptyState');
-        const loadMoreContainer = document.getElementById('hardwareLoadMoreContainer');
-        const loadMoreBtnText = document.getElementById('hardwareLoadMoreBtnText');
+        const sentinel = document.getElementById('hardwareScrollSentinel');
+        const loadingIndicator = document.getElementById('hardwareLoadingIndicator');
+        const allLoadedNotice = document.getElementById('hardwareAllLoadedNotice');
         const cards = document.querySelectorAll('.hardware-product-card');
 
         const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
@@ -330,14 +327,12 @@
 
             const combinedText = `${nameBn} ${nameEn} ${catBn} ${specs} ${badge}`;
 
-            // Category match (supports flexible category matching)
             let matchesCategory = true;
             if (currentSelectedCategory !== 'all') {
                 const targetCat = currentSelectedCategory.toLowerCase();
                 matchesCategory = catBn.includes(targetCat) || targetCat.includes(catBn) || combinedText.includes(targetCat);
             }
 
-            // Search query match
             let matchesQuery = true;
             if (query.length > 0) {
                 const words = query.split(/\s+/);
@@ -354,27 +349,28 @@
         const totalMatching = matchingCards.length;
         if (countNumber) countNumber.innerText = totalMatching;
 
-        // Apply pagination limit if not searching and not showing all
-        let effectiveLimit = (isShowingAll || query.length > 0) ? totalMatching : visibleItemLimit;
-
+        // Display up to visibleItemLimit
         matchingCards.forEach((card, index) => {
-            if (index < effectiveLimit) {
+            if (index < visibleItemLimit) {
                 card.style.display = '';
             } else {
                 card.style.display = 'none';
             }
         });
 
-        // Load More button visibility and text
-        if (loadMoreContainer) {
-            if (totalMatching > effectiveLimit) {
-                loadMoreContainer.classList.remove('hidden');
-                const remaining = totalMatching - effectiveLimit;
-                if (loadMoreBtnText) {
-                    loadMoreBtnText.innerText = `আরও পণ্য দেখুন (+ বাকি ${remaining} টি)`;
-                }
+        // Sentinel & Infinite Scroll State
+        if (sentinel) {
+            if (totalMatching === 0) {
+                sentinel.classList.add('hidden');
             } else {
-                loadMoreContainer.classList.add('hidden');
+                sentinel.classList.remove('hidden');
+                if (totalMatching > visibleItemLimit) {
+                    if (loadingIndicator) loadingIndicator.classList.remove('hidden');
+                    if (allLoadedNotice) allLoadedNotice.classList.add('hidden');
+                } else {
+                    if (loadingIndicator) loadingIndicator.classList.add('hidden');
+                    if (allLoadedNotice) allLoadedNotice.classList.remove('hidden');
+                }
             }
         }
 
@@ -384,14 +380,41 @@
         }
     }
 
-    function loadMoreHardwareProducts() {
-        visibleItemLimit += 16;
-        filterHardwareProducts();
-    }
+    function triggerAutoLoadMore() {
+        if (isLoadingMore) return;
+        const cards = document.querySelectorAll('.hardware-product-card');
+        const query = (document.getElementById('hardwareSearchInput')?.value || '').trim().toLowerCase();
 
-    function showAllHardwareProducts() {
-        isShowingAll = true;
-        filterHardwareProducts();
+        let matchingCount = 0;
+        cards.forEach(card => {
+            const nameBn = card.getAttribute('data-name-bn') || '';
+            const nameEn = card.getAttribute('data-name-en') || '';
+            const catBn = card.getAttribute('data-category-bn') || '';
+            const specs = card.getAttribute('data-specs-bn') || '';
+            const badge = card.getAttribute('data-badge-left') || '';
+            const combinedText = `${nameBn} ${nameEn} ${catBn} ${specs} ${badge}`;
+
+            let matchesCategory = true;
+            if (currentSelectedCategory !== 'all') {
+                const targetCat = currentSelectedCategory.toLowerCase();
+                matchesCategory = catBn.includes(targetCat) || targetCat.includes(catBn) || combinedText.includes(targetCat);
+            }
+            let matchesQuery = true;
+            if (query.length > 0) {
+                const words = query.split(/\s+/);
+                matchesQuery = words.every(word => combinedText.includes(word));
+            }
+            if (matchesCategory && matchesQuery) matchingCount++;
+        });
+
+        if (matchingCount > visibleItemLimit) {
+            isLoadingMore = true;
+            setTimeout(() => {
+                visibleItemLimit += 10;
+                filterHardwareProducts();
+                isLoadingMore = false;
+            }, 180);
+        }
     }
 
     function clearHardwareSearch() {
@@ -402,6 +425,32 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         filterHardwareProducts();
+
+        const sentinel = document.getElementById('hardwareScrollSentinel');
+        if (sentinel && 'IntersectionObserver' in window) {
+            infiniteScrollObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        triggerAutoLoadMore();
+                    }
+                });
+            }, {
+                rootMargin: '250px 0px',
+                threshold: 0.05
+            });
+            infiniteScrollObserver.observe(sentinel);
+        }
+
+        // Scroll fallback
+        window.addEventListener('scroll', () => {
+            const sentinelEl = document.getElementById('hardwareScrollSentinel');
+            if (sentinelEl && !sentinelEl.classList.contains('hidden')) {
+                const rect = sentinelEl.getBoundingClientRect();
+                if (rect.top <= (window.innerHeight + 250)) {
+                    triggerAutoLoadMore();
+                }
+            }
+        }, { passive: true });
     });
 </script>
 @endpush
