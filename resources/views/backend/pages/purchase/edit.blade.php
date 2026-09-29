@@ -549,6 +549,105 @@
         border-color: #872c00;
     }
 
+    /* Multi-Account Payment UI */
+    .payment-section-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 12px;
+    }
+    .dark-theme .payment-section-box {
+        background: #19100a;
+        border-color: #2e1d13;
+    }
+    .btn-add-payment-row {
+        background: rgba(135, 44, 0, 0.08);
+        color: #872c00;
+        border: 1px dashed #872c00;
+        padding: 3px 10px;
+        font-size: 11.5px;
+        font-weight: 700;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+    }
+    .btn-add-payment-row:hover {
+        background: #872c00;
+        color: #ffffff;
+    }
+    .dark-theme .btn-add-payment-row {
+        background: rgba(254, 215, 170, 0.12);
+        color: #fed7aa;
+        border-color: #fed7aa;
+    }
+    .dark-theme .btn-add-payment-row:hover {
+        background: #872c00;
+        color: #ffffff;
+    }
+    .payment-row-card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        margin-bottom: 8px;
+    }
+    .dark-theme .payment-row-card {
+        background: #140e0b;
+        border-color: #3b2314;
+    }
+    .payment-row-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .payment-bank-select-wrapper {
+        flex: 1;
+        min-width: 0;
+    }
+    .payment-amount-wrapper {
+        width: 115px;
+        flex-shrink: 0;
+    }
+    .btn-remove-payment-row {
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #dc2626;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.15s ease;
+        flex-shrink: 0;
+    }
+    .btn-remove-payment-row:hover {
+        background: #dc2626;
+        color: #ffffff;
+        border-color: #dc2626;
+    }
+    .dark-theme .btn-remove-payment-row {
+        background: rgba(239, 68, 68, 0.15);
+        border-color: rgba(239, 68, 68, 0.3);
+    }
+    .payment-row-note {
+        font-size: 11.5px !important;
+        border-radius: 6px !important;
+        border: 1px dashed #cbd5e1 !important;
+        height: 28px !important;
+        padding: 2px 8px !important;
+    }
+    .dark-theme .payment-row-note {
+        background: #1e130c !important;
+        border-color: #3b2314 !important;
+        color: #f1f5f9 !important;
+    }
+
     .btn-post-purchase {
         width: 100%;
         height: 48px;
@@ -836,28 +935,97 @@
                             <input type="hidden" step="any" name="total_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_amount : $purchase->total_amount }}" class="form-control total_amount">
                         </div>
 
-                        {{-- Payment Account / Bank --}}
-                        <div class="mb-3">
-                            <label class="ed-field-label"><i class="feather icon-pocket"></i> {{ __('Payment Method / Bank *') }}</label>
-                            <select class="select2 form-control" id="bankAmount" name="bank_id" style="width: 100%;">
-                                @foreach ($bank_accounts as $bank_account)
-                                    <option value="{{ $bank_account->id }}" data-bank-balance="{{ current_balance($bank_account->id) }}">
-                                        {{ $bank_account->bank_name }} ({{ __('Bal') }}: {{ number_format(current_balance($bank_account->id), 2) }})
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                        {{-- Multi-Account Payment Section --}}
+                        <div class="payment-section-box mb-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <label class="ed-field-label mb-0 font-weight-bold" style="font-size: 13px;">
+                                    <i class="feather icon-credit-card text-primary mr-1"></i> {{ __('Payment Method(s) *') }}
+                                </label>
+                                <button type="button" class="btn-add-payment-row" id="btn_add_payment_row" title="{{ __('Add Another Bank/Account') }}">
+                                    <i class="feather icon-plus mr-1"></i> {{ __('Add Method') }}
+                                </button>
+                            </div>
 
-                        {{-- Paid Amount with Quick Buttons --}}
-                        <div class="mb-3">
-                            <div class="d-flex align-items-center justify-content-between mb-1">
-                                <label class="ed-field-label mb-0"><i class="feather icon-check-circle"></i> {{ __('Paid Amount *') }}</label>
+                            {{-- Payment Rows Container --}}
+                            <div id="payment_rows_container">
+                                @if(isset($existing_payments) && count($existing_payments) > 0)
+                                    @foreach ($existing_payments as $idx => $exPay)
+                                    <div class="payment-row-card" data-row-index="{{ $idx }}">
+                                        <div class="payment-row-top">
+                                            <div class="payment-bank-select-wrapper">
+                                                <select class="form-control select2-payment payment-bank-select" name="payment_bank_id[]" style="width: 100%;">
+                                                    @foreach ($bank_accounts as $bank_account)
+                                                        <option value="{{ $bank_account->id }}" {{ $bank_account->id == $exPay->bank_id ? 'selected' : '' }}>
+                                                            {{ $bank_account->bank_name }} ({{ __('Bal') }}: {{ number_format(current_balance($bank_account->id), 2) }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="payment-amount-wrapper">
+                                                <div class="input-group input-group-sm">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text font-weight-bold px-1" style="background: #f1f5f9; font-size: 11px;">৳</span>
+                                                    </div>
+                                                    <input type="number" step="any" name="payment_amount[]" min="0" value="{{ $exPay->amount }}" placeholder="0.00" class="form-control payment-row-amount text-right font-weight-bold" style="font-size: 13.5px !important; padding: 2px 6px !important;">
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn-remove-payment-row" title="{{ __('Remove this account') }}" style="{{ count($existing_payments) > 1 ? '' : 'display: none;' }}">
+                                                <i class="feather icon-trash-2"></i>
+                                            </button>
+                                        </div>
+                                        <div class="payment-row-bottom mt-1">
+                                            <input type="text" name="payment_note[]" value="{{ $exPay->note }}" class="form-control payment-row-note" placeholder="{{ __('Cheque # / Trx ID / Note (Optional)') }}">
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                @else
+                                    <div class="payment-row-card" data-row-index="0">
+                                        <div class="payment-row-top">
+                                            <div class="payment-bank-select-wrapper">
+                                                <select class="form-control select2-payment payment-bank-select" name="payment_bank_id[]" style="width: 100%;">
+                                                    @foreach ($bank_accounts as $bank_account)
+                                                        <option value="{{ $bank_account->id }}">
+                                                            {{ $bank_account->bank_name }} ({{ __('Bal') }}: {{ number_format(current_balance($bank_account->id), 2) }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="payment-amount-wrapper">
+                                                <div class="input-group input-group-sm">
+                                                    <div class="input-group-prepend">
+                                                        <span class="input-group-text font-weight-bold px-1" style="background: #f1f5f9; font-size: 11px;">৳</span>
+                                                    </div>
+                                                    <input type="number" step="any" name="payment_amount[]" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid }}" placeholder="0.00" class="form-control payment-row-amount text-right font-weight-bold" style="font-size: 13.5px !important; padding: 2px 6px !important;">
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn-remove-payment-row" title="{{ __('Remove this account') }}" style="display: none;">
+                                                <i class="feather icon-trash-2"></i>
+                                            </button>
+                                        </div>
+                                        <div class="payment-row-bottom mt-1">
+                                            <input type="text" name="payment_note[]" class="form-control payment-row-note" placeholder="{{ __('Cheque # / Trx ID / Note (Optional)') }}">
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+
+                            {{-- Quick Action Buttons --}}
+                            <div class="d-flex align-items-center justify-content-between mt-2 pt-2 border-top">
+                                <span class="text-muted small font-weight-bold">{{ __('Quick Actions') }}:</span>
                                 <div class="d-flex gap-1">
                                     <button type="button" class="btn-quick-fill" id="btn_pay_full">{{ __('Full Paid') }}</button>
                                     <button type="button" class="btn-quick-fill" id="btn_pay_zero">{{ __('0 (Due)') }}</button>
                                 </div>
                             </div>
-                            <input type="number" step="any" name="paid_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid }}" class="form-control ed-input-control paid_amount font-weight-bold" style="font-size: 15px !important; text-align: right;">
+
+                            {{-- Total Paid Summary Display --}}
+                            <div class="summary-calc-row mt-2 pt-2 border-top mb-0">
+                                <label class="font-weight-bold text-dark" style="font-size: 13px;">{{ __('Total Paid') }}:</label>
+                                <div class="text-right">
+                                    <span class="font-weight-bold text-success" id="total_paid_display" style="font-size: 15px;">{{ number_format($purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid, 2) }}</span>
+                                    <input type="hidden" step="any" name="paid_amount" min="0" value="{{ $purchase->rtn_total_amount > 0 ? $purchase->rtn_total_paid : $purchase->total_paid }}" class="form-control paid_amount">
+                                </div>
+                            </div>
                         </div>
 
                         {{-- Due Amount Indicator --}}
@@ -1015,16 +1183,8 @@
         var heroEl = document.getElementById('hero_total_display');
         if (heroEl) heroEl.textContent = total.toFixed(2);
 
-        var paid = paidEl ? (parseFloat(paidEl.value) || 0) : 0;
-        var due = total - paid;
-        if (due < 0) due = 0;
-        if (dueEl) dueEl.value = due.toFixed(2);
-
-        var container = $("#due_badge_container");
-        if (due > 0) {
-            container.html(`<span class="due-badge-pill due-badge-danger"><i class="feather icon-alert-circle"></i> ${due.toFixed(2)} {{ __('(Due)') }}</span>`);
-        } else {
-            container.html(`<span class="due-badge-pill due-badge-success"><i class="feather icon-check"></i> 0.00 {{ __('(Fully Paid)') }}</span>`);
+        if (typeof window.recalcPayments === 'function') {
+            window.recalcPayments();
         }
     };
 
@@ -1226,19 +1386,134 @@
             $("#item_count_badge").text($("#tbody tr").length);
         });
 
+        const bankAccountsData = @json($bank_accounts ?? []);
+
+        function generateBankOptionsHtml(selectedId = null) {
+            let html = '';
+            if (bankAccountsData && bankAccountsData.length > 0) {
+                bankAccountsData.forEach(function(acc) {
+                    let isSel = (selectedId && String(selectedId) === String(acc.id)) ? 'selected' : '';
+                    html += `<option value="${acc.id}" ${isSel}>${acc.bank_name}</option>`;
+                });
+            }
+            return html;
+        }
+
+        function updatePaymentRowRemoveButtons() {
+            let rows = $("#payment_rows_container .payment-row-card");
+            if (rows.length > 1) {
+                rows.find(".btn-remove-payment-row").show();
+            } else {
+                rows.find(".btn-remove-payment-row").hide();
+            }
+        }
+
+        window.recalcPayments = function() {
+            let totalPayable = parseFloat($("input[name='total_amount']").val()) || 0;
+            let totalPaid = 0;
+            
+            $(".payment-row-amount").each(function() {
+                let val = parseFloat($(this).val()) || 0;
+                totalPaid += val;
+            });
+
+            totalPaid = Math.round(totalPaid * 100) / 100;
+            let dueAmount = Math.max(0, Math.round((totalPayable - totalPaid) * 100) / 100);
+
+            $("#total_paid_display").text(totalPaid.toFixed(2));
+            $("input[name='paid_amount']").val(totalPaid.toFixed(2));
+            $("input[name='due_amount']").val(dueAmount.toFixed(2));
+
+            let container = $("#due_badge_container");
+            if (totalPaid > totalPayable) {
+                let over = (totalPaid - totalPayable).toFixed(2);
+                container.html(`<span class="due-badge-pill" style="background:#fffbeb; color:#b45309; border:1px solid #fde68a;"><i class="feather icon-alert-triangle"></i> +${over} (Overpaid)</span>`);
+            } else if (dueAmount > 0) {
+                container.html(`<span class="due-badge-pill due-badge-danger"><i class="feather icon-alert-circle"></i> ${dueAmount.toFixed(2)} {{ __('(Due)') }}</span>`);
+            } else {
+                container.html(`<span class="due-badge-pill due-badge-success"><i class="feather icon-check"></i> 0.00 {{ __('(Fully Paid)') }}</span>`);
+            }
+
+            updatePaymentRowRemoveButtons();
+        };
+
+        // Add Payment Row
+        $("#btn_add_payment_row").on("click", function() {
+            let totalPayable = parseFloat($("input[name='total_amount']").val()) || 0;
+            let currentPaid = 0;
+            $(".payment-row-amount").each(function() {
+                currentPaid += parseFloat($(this).val()) || 0;
+            });
+            let remainingDue = Math.max(0, Math.round((totalPayable - currentPaid) * 100) / 100);
+
+            let rowIdx = $("#payment_rows_container .payment-row-card").length;
+            let newRowHtml = `
+                <div class="payment-row-card" data-row-index="${rowIdx}">
+                    <div class="payment-row-top">
+                        <div class="payment-bank-select-wrapper">
+                            <select class="form-control select2-payment payment-bank-select" name="payment_bank_id[]" style="width: 100%;">
+                                ${generateBankOptionsHtml()}
+                            </select>
+                        </div>
+                        <div class="payment-amount-wrapper">
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text font-weight-bold px-1" style="background: #f1f5f9; font-size: 11px;">৳</span>
+                                </div>
+                                <input type="number" step="any" name="payment_amount[]" min="0" value="${remainingDue > 0 ? remainingDue.toFixed(2) : '0'}" placeholder="0.00" class="form-control payment-row-amount text-right font-weight-bold" style="font-size: 13.5px !important; padding: 2px 6px !important;">
+                            </div>
+                        </div>
+                        <button type="button" class="btn-remove-payment-row" title="{{ __('Remove this account') }}">
+                            <i class="feather icon-trash-2"></i>
+                        </button>
+                    </div>
+                    <div class="payment-row-bottom mt-1">
+                        <input type="text" name="payment_note[]" class="form-control payment-row-note" placeholder="{{ __('Cheque # / Trx ID / Note (Optional)') }}">
+                    </div>
+                </div>
+            `;
+
+            let $newRow = $(newRowHtml);
+            $("#payment_rows_container").append($newRow);
+            $newRow.find('.select2-payment').select2();
+            recalcPayments();
+        });
+
+        // Remove Payment Row
+        $(document).on("click", ".btn-remove-payment-row", function() {
+            let rows = $("#payment_rows_container .payment-row-card");
+            if (rows.length > 1) {
+                $(this).closest(".payment-row-card").remove();
+                recalcPayments();
+            }
+        });
+
+        // Input on any payment amount
+        $(document).on("input", ".payment-row-amount", function() {
+            let val = parseFloat($(this).val());
+            if (val < 0) $(this).val(0);
+            recalcPayments();
+        });
+
         // Quick Pay buttons
         $('#btn_pay_full').on('click', function() {
             let total = parseFloat($("input[name='total_amount']").val()) || 0;
-            $("input[name='paid_amount']").val(total.toFixed(2));
-            recalcTotals();
+            let rows = $("#payment_rows_container .payment-row-card");
+            if (rows.length === 1) {
+                rows.first().find(".payment-row-amount").val(total.toFixed(2));
+            } else {
+                rows.slice(1).remove();
+                rows.first().find(".payment-row-amount").val(total.toFixed(2));
+            }
+            recalcPayments();
         });
 
         $('#btn_pay_zero').on('click', function() {
-            $("input[name='paid_amount']").val(0);
-            recalcTotals();
+            $(".payment-row-amount").val(0);
+            recalcPayments();
         });
 
-        $('.discount_percent, .vat_percent, input[name="paid_amount"]').on('input', function() {
+        $('.discount_percent, .vat_percent').on('input', function() {
             recalcTotals();
         });
 
@@ -1351,14 +1626,14 @@
             if (validateEditPurchaseForm()) {
                 let btn = $(this);
                 btn.css({'pointer-events': 'none', 'opacity': '0.75'}).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Updating Purchase...") }}');
-                let form = document.getElementById('purchaseForm');
+                let form = document.getElementById('purchaseEditForm') || document.getElementById('purchaseForm');
                 if (form) {
                     HTMLFormElement.prototype.submit.call(form);
                 }
             }
         });
 
-        $('#purchaseForm').on('submit', function(e) {
+        $('#purchaseEditForm, #purchaseForm').on('submit', function(e) {
             if (!validateEditPurchaseForm()) {
                 e.preventDefault();
                 return false;

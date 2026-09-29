@@ -203,13 +203,16 @@ class PurchaseController extends Controller
         $true_vat_amount = $request->vat_amount ?? 0;
         $true_total_amount = round($true_estimated_amount + $true_vat_amount - $true_discount_amount, 2);
 
-        if (round($request->paid_amount, 2) > $true_total_amount) {
+        $payments = $this->getProcessedPaymentRows($request);
+        $true_paid_amount = round(array_sum(array_column($payments, 'amount')), 2);
+
+        if ($true_paid_amount > $true_total_amount) {
             return back()->with('error', 'Paid amount cannot be greater than the calculated grand total (' . $true_total_amount . ').');
         }
 
         $supplier = Supplier::find($request->supplier_id);
         if ($supplier && (strtolower($supplier->name) == 'walking supplier' || $supplier->id == 1)) {
-            if (round($request->paid_amount, 2) < $true_total_amount) {
+            if ($true_paid_amount < $true_total_amount) {
                 return back()->with('error', 'Walking Supplier cannot make due purchases. Please pay the full amount.');
             }
         }
@@ -404,7 +407,9 @@ class PurchaseController extends Controller
             $racks = Rack::orderBy('name', 'asc')->get();
         }
 
-        return view('backend.pages.purchase.edit', compact('purchase', 'supplier', 'bank_accounts', 'racks', 'allBranch'));
+        $existing_payments = BankTransaction::where('purchase_id', $id)->get();
+
+        return view('backend.pages.purchase.edit', compact('purchase', 'supplier', 'bank_accounts', 'racks', 'allBranch', 'existing_payments'));
     }
 
     public function purchaseUpdate(Request $request, $id)
@@ -456,7 +461,14 @@ class PurchaseController extends Controller
         $true_vat_amount = $request->vat_amount ?? 0;
         $true_total_amount = round($true_estimated_amount + $true_vat_amount - $true_discount_amount, 2);
 
-        $calculated_due = round($true_total_amount - ($request->paid_amount ?? 0), 2);
+        $payments = $this->getProcessedPaymentRows($request);
+        $true_paid_amount = round(array_sum(array_column($payments, 'amount')), 2);
+
+        if ($true_paid_amount > $true_total_amount) {
+            return back()->with('error', 'Paid amount cannot be greater than the calculated grand total (' . $true_total_amount . ').');
+        }
+
+        $calculated_due = round($true_total_amount - $true_paid_amount, 2);
 
         $supplier = Supplier::find($request->supplier_id);
         if ($supplier && (strtolower($supplier->name) == 'walking supplier' || $supplier->id == 1)) {
@@ -940,84 +952,97 @@ class PurchaseController extends Controller
         });
     }
 
+    private function getProcessedPaymentRows(Request $request): array
+    {
+        $payments = [];
+        if ($request->has('payment_bank_id') && is_array($request->payment_bank_id)) {
+            foreach ($request->payment_bank_id as $key => $bank_id) {
+                $amount = floatval($request->payment_amount[$key] ?? 0);
+                $note = $request->payment_note[$key] ?? null;
+                if (!empty($bank_id) && $amount > 0) {
+                    $payments[] = [
+                        'bank_id' => $bank_id,
+                        'amount'  => $amount,
+                        'note'    => $note
+                    ];
+                }
+            }
+        } elseif ($request->has('bank_id') && floatval($request->paid_amount ?? 0) > 0) {
+            $payments[] = [
+                'bank_id' => $request->bank_id,
+                'amount'  => floatval($request->paid_amount),
+                'note'    => $request->note ?? null
+            ];
+        }
+
+        return $payments;
+    }
+
     function createPurchaseInv(Request $request, $id, $type)
     {
-        //added total_paid and total_due in purchase table
         $purchase = Purchase::find($id);
+        if (!$purchase) return;
+
+        $payments = $this->getProcessedPaymentRows($request);
+        $total_paid = round(array_sum(array_column($payments, 'amount')), 2);
+
         if ($request->type == 'Due Paid') {
-            $purchase->total_paid = $purchase->total_paid + $request->paid_amount;
-            $purchase->total_due = max(0, $purchase->total_due - $request->paid_amount);
+            $purchase->total_paid = $purchase->total_paid + $total_paid;
+            $purchase->total_due = max(0, round($purchase->total_due - $total_paid, 2));
             if ($purchase->rtn_total_amount > 0) {
-                $purchase->rtn_total_paid = $purchase->rtn_total_paid + $request->paid_amount;
-                $purchase->rtn_total_due = max(0, $purchase->rtn_total_due - $request->paid_amount);
+                $purchase->rtn_total_paid = $purchase->rtn_total_paid + $total_paid;
+                $purchase->rtn_total_due = max(0, round($purchase->rtn_total_due - $total_paid, 2));
             }
         } else {
-            $purchase->total_paid = $request->paid_amount;
-            $purchase->total_due = max(0, $request->due_amount);
+            $purchase->total_paid = $total_paid;
+            $purchase->total_due = max(0, round($purchase->total_amount - $total_paid, 2));
             if ($purchase->rtn_total_amount > 0) {
-                $purchase->rtn_total_paid = $request->paid_amount;
-                $purchase->rtn_total_due = max(0, $purchase->rtn_total_amount - $request->paid_amount);
+                $purchase->rtn_total_paid = $total_paid;
+                $purchase->rtn_total_due = max(0, round($purchase->rtn_total_amount - $total_paid, 2));
             }
         }
-        //change purchase status to 1 if paid amount is equal to total amount
+
+        // Change purchase status to 1 if paid amount is equal to total amount
         if ($purchase->total_due <= 0.009 || (isset($request->due_amount) && $request->due_amount == 0)) {
             $purchase->total_due = 0;
             if ($purchase->rtn_total_amount > 0) {
                 $purchase->rtn_total_due = 0;
             }
             $purchase->status = 1;
+        } else {
+            $purchase->status = 0;
         }
         $purchase->save();
 
-        DB::transaction(function () use ($request, $purchase, $id) {
-            if ($purchase->save()) {
-                //create bank transaction
-                if ($request->paid_amount > 0) {
-                    //create bank transaction
-                    $bank_transaction = new BankTransaction();
-                    $bank_transaction->trans_type = 'withdraw';
-                    if (auth()->user()->branch_id == 1) {
-                        $bank_transaction->branch_id = $request->branch_id;
-                    } else {
-                        $bank_transaction->branch_id = auth()->user()->branch_id;
-                    }
-                    $bank_transaction->pay_type = 'purchase';
-                    if ($request->type == 'Due Paid') {
-                        $bank_transaction->date = Carbon::now()->format('Y-m-d');
-                    } else {
-                        $bank_transaction->date = $request->date;
-                    }
-                    $bank_transaction->bank_id = $request->bank_id;
-                    $bank_transaction->purchase_id = $id;
-                    $bank_transaction->amount = $request->paid_amount;
-                    $bank_transaction->created_by = auth()->user()->id;
-                    $bank_transaction->save();
+        DB::transaction(function () use ($request, $purchase, $id, $payments, $type) {
+            foreach ($payments as $pay) {
+                $bank_transaction = new BankTransaction();
+                $bank_transaction->trans_type = 'withdraw';
+                $bank_transaction->pay_type = 'purchase';
+                $bank_transaction->branch_id = $purchase->branch_id;
+                $bank_transaction->date = ($type == 'Due Paid') ? Carbon::now()->format('Y-m-d') : ($request->date ?: date('Y-m-d'));
+                $bank_transaction->bank_id = $pay['bank_id'];
+                $bank_transaction->purchase_id = $id;
+                $bank_transaction->amount = $pay['amount'];
+                $bank_transaction->note = $pay['note'] ?? $request->note;
+                $bank_transaction->created_by = auth()->user()->id;
+                $bank_transaction->save();
 
-                    // Transaction
-                    $transaction = new Transaction();
-
-                    if (auth()->user()->branch_id == 1) {
-                        $transaction->branch_id = $request->branch_id;
-                    } else {
-                        $transaction->branch_id = auth()->user()->branch_id;
-                    }
-                    $transaction->transaction_type = 'Paid to Supplier';
-                    if ($request->type == 'Due Paid') {
-                        $transaction->date = Carbon::now()->format('Y-m-d');
-                    } else {
-                        $transaction->date = $request->date;
-                    }
-                    $transaction->bank_id = $request->bank_id;
-                    $transaction->purchase_id = $id;
-                    $transaction->supplier_id = $request->supplier_id;
-                    $transaction->debit = $request->paid_amount;
-                    $transaction->credit = NULL;
-                    $transaction->created_by = auth()->user()->id;
-                    $transaction->save();
-                }
+                $transaction = new Transaction();
+                $transaction->transaction_type = 'Paid to Supplier';
+                $transaction->branch_id = $purchase->branch_id;
+                $transaction->date = ($type == 'Due Paid') ? Carbon::now()->format('Y-m-d') : ($request->date ?: date('Y-m-d'));
+                $transaction->bank_id = $pay['bank_id'];
+                $transaction->purchase_id = $id;
+                $transaction->supplier_id = $request->supplier_id;
+                $transaction->debit = $pay['amount'];
+                $transaction->credit = NULL;
+                $transaction->created_by = auth()->user()->id;
+                $transaction->save();
             }
         });
     }
+
     function createPurchaseDue(Request $request, $id, $type)
     {
         //added total_paid and total_due in purchase table
@@ -1087,72 +1112,68 @@ class PurchaseController extends Controller
             }
         });
     }
+
     function createPurchaseUpd(Request $request, $id, $type)
     {
-        //added total_paid and total_due in purchase table
         $purchase = Purchase::find($id);
+        if (!$purchase) return;
+
+        $payments = $this->getProcessedPaymentRows($request);
+        $total_paid = round(array_sum(array_column($payments, 'amount')), 2);
+
         if ($request->type == 'Due Paid') {
-            $purchase->total_paid = $purchase->total_paid + $request->paid_amount;
-            $purchase->total_due = max(0, $purchase->total_due - $request->paid_amount);
+            $purchase->total_paid = $purchase->total_paid + $total_paid;
+            $purchase->total_due = max(0, round($purchase->total_due - $total_paid, 2));
             if ($purchase->rtn_total_amount > 0) {
-                $purchase->rtn_total_paid = $purchase->rtn_total_paid + $request->paid_amount;
-                $purchase->rtn_total_due = max(0, $purchase->rtn_total_due - $request->paid_amount);
+                $purchase->rtn_total_paid = $purchase->rtn_total_paid + $total_paid;
+                $purchase->rtn_total_due = max(0, round($purchase->rtn_total_due - $total_paid, 2));
             }
         } else {
-            $purchase->total_paid = $request->paid_amount;
-            $purchase->total_due = max(0, $request->due_amount);
+            $purchase->total_paid = $total_paid;
+            $purchase->total_due = max(0, round($purchase->total_amount - $total_paid, 2));
             if ($purchase->rtn_total_amount > 0) {
-                $purchase->rtn_total_paid = $request->paid_amount;
-                $purchase->rtn_total_due = max(0, $purchase->rtn_total_amount - $request->paid_amount);
+                $purchase->rtn_total_paid = $total_paid;
+                $purchase->rtn_total_due = max(0, round($purchase->rtn_total_amount - $total_paid, 2));
             }
         }
-        //change purchase status to 1 if paid amount is equal to total amount
+
+        // Change purchase status to 1 if paid amount is equal to total amount
         if ($purchase->total_due <= 0.009 || (isset($request->due_amount) && $request->due_amount == 0)) {
             $purchase->total_due = 0;
             if ($purchase->rtn_total_amount > 0) {
                 $purchase->rtn_total_due = 0;
             }
             $purchase->status = 1;
+        } else {
+            $purchase->status = 0;
         }
         $purchase->save();
 
-        DB::transaction(function () use ($request, $purchase, $id) {
-            if ($purchase->save()) {
-                //create bank transaction
-                if ($request->paid_amount > 0) {
-                    //create bank transaction
-                    $bank_transaction = new BankTransaction();
-                    $bank_transaction->trans_type = 'withdraw';
-                    $bank_transaction->pay_type = 'purchase';
-                    $bank_transaction->branch_id = $purchase->branch_id;
-                    if ($request->type == 'Due Paid') {
-                        $bank_transaction->date = Carbon::now()->format('Y-m-d');
-                    } else {
-                        $bank_transaction->date = $request->date;
-                    }
-                    $bank_transaction->bank_id = $request->bank_id;
-                    $bank_transaction->purchase_id = $id;
-                    $bank_transaction->amount = $request->paid_amount;
-                    $bank_transaction->created_by = auth()->user()->id;
-                    $bank_transaction->save();
+        DB::transaction(function () use ($request, $purchase, $id, $payments, $type) {
+            foreach ($payments as $pay) {
+                $bank_transaction = new BankTransaction();
+                $bank_transaction->trans_type = 'withdraw';
+                $bank_transaction->pay_type = 'purchase';
+                $bank_transaction->branch_id = $purchase->branch_id;
+                $bank_transaction->date = ($type == 'Due Paid') ? Carbon::now()->format('Y-m-d') : ($request->date ?: date('Y-m-d'));
+                $bank_transaction->bank_id = $pay['bank_id'];
+                $bank_transaction->purchase_id = $id;
+                $bank_transaction->amount = $pay['amount'];
+                $bank_transaction->note = $pay['note'] ?? $request->note;
+                $bank_transaction->created_by = auth()->user()->id;
+                $bank_transaction->save();
 
-                    // Transaction
-                    $transaction = new Transaction();
-                    $transaction->transaction_type = 'Paid to Supplier';
-                    if ($request->type == 'Due Paid') {
-                        $transaction->date = Carbon::now()->format('Y-m-d');
-                    } else {
-                        $transaction->date = $request->date;
-                    }
-                    $transaction->branch_id = $purchase->branch_id;
-                    $transaction->bank_id = $request->bank_id;
-                    $transaction->purchase_id = $id;
-                    $transaction->supplier_id = $request->supplier_id;
-                    $transaction->debit = $request->paid_amount;
-                    $transaction->credit = NULL;
-                    $transaction->created_by = auth()->user()->id;
-                    $transaction->save();
-                }
+                $transaction = new Transaction();
+                $transaction->transaction_type = 'Paid to Supplier';
+                $transaction->branch_id = $purchase->branch_id;
+                $transaction->date = ($type == 'Due Paid') ? Carbon::now()->format('Y-m-d') : ($request->date ?: date('Y-m-d'));
+                $transaction->bank_id = $pay['bank_id'];
+                $transaction->purchase_id = $id;
+                $transaction->supplier_id = $request->supplier_id;
+                $transaction->debit = $pay['amount'];
+                $transaction->credit = NULL;
+                $transaction->created_by = auth()->user()->id;
+                $transaction->save();
             }
         });
     }
