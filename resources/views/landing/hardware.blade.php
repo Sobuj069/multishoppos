@@ -120,6 +120,9 @@
                         ? asset($item['image'])
                         : asset('backend/images/hardware/pos_thermal_printer.jpg');
                 @endphp
+                @php
+                    $prodSlug = $item['slug'] ?? ($item['id'] ?? $loop->index);
+                @endphp
                 <div class="hardware-product-card flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group"
                      data-index="{{ $loop->index }}"
                      data-name-bn="{{ mb_strtolower($item['name_bn'] ?? '') }}"
@@ -131,7 +134,7 @@
                      data-discount="{{ $saveAmt }}"
                      data-sort-order="{{ (int)($item['sort_order'] ?? $loop->index) }}">
                     <div>
-                        <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-white border border-slate-100 mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3 shadow-xs">
+                        <a href="{{ route('landing.hardware.detail', $prodSlug) }}" class="block relative overflow-hidden rounded-lg sm:rounded-xl bg-white border border-slate-100 mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3 shadow-xs group-hover:border-primary/40 transition-colors">
                             @php
                                 $badgeText = !empty($item['badge_left']) ? $item['badge_left'] : ($item['badge_right'] ?? '');
                             @endphp
@@ -141,9 +144,11 @@
                                 </div>
                             @endif
                             <img alt="{{ $item['name_bn'] }}" class="object-contain max-h-24 sm:max-h-40 w-auto group-hover:scale-105 transition-transform" src="{{ $imgSrc }}" loading="lazy"/>
-                        </div>
+                        </a>
                         <p class="text-[9px] sm:text-xs text-primary font-bold uppercase tracking-wider line-clamp-1">{{ $item['category_bn'] ?? 'পিওএস হার্ডওয়্যার' }}</p>
-                        <h3 class="text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 leading-snug">{{ $item['name_bn'] }}</h3>
+                        <a href="{{ route('landing.hardware.detail', $prodSlug) }}" class="block text-xs sm:text-base font-bold text-on-surface mt-0.5 sm:mt-1 line-clamp-2 leading-snug hover:text-primary transition-colors">
+                            {{ $item['name_bn'] }}
+                        </a>
                         @if(!empty($item['name_en']) && $item['name_en'] !== $item['name_bn'])
                             <p class="text-[9px] sm:text-[11px] text-slate-500 font-medium tracking-tight mt-0.5 line-clamp-1">{{ $item['name_en'] }}</p>
                         @endif
@@ -156,12 +161,12 @@
                             @endif
                         </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
-                        <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity" onclick="openOrderModal('{{ addslashes($item['name_bn']) }}', '{{ (int)$salePrice }}')">
-                            অর্ডার করুন
+                    <div class="grid grid-cols-2 gap-1.5 sm:gap-2 mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-border-subtle/50">
+                        <button class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-primary-container text-on-primary text-[11px] sm:text-sm font-semibold text-center hover:opacity-90 transition-opacity flex items-center justify-center gap-1" onclick="openOrderModal('{{ addslashes($item['name_bn']) }}', '{{ (int)$salePrice }}')">
+                            <span>অর্ডার করুন</span>
                         </button>
-                        <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-surface-container transition-colors" href="https://wa.me/{{ $cleanPhone }}?text=আমি%20{{ urlencode($item['name_bn']) }}%20অর্ডার%20করতে%20চাই" target="_blank">
-                            <span class="material-symbols-outlined text-[13px] sm:text-[16px] text-tertiary">chat</span> WhatsApp
+                        <a class="w-full px-2 sm:px-3 py-1.5 sm:py-2.5 rounded-lg bg-surface-container-high text-on-surface text-[11px] sm:text-sm font-semibold text-center flex items-center justify-center gap-1 hover:bg-primary hover:text-white transition-colors" href="{{ route('landing.hardware.detail', $prodSlug) }}">
+                            <span>বিস্তারিত</span> <span class="material-symbols-outlined text-[13px] sm:text-[16px]">arrow_forward</span>
                         </a>
                     </div>
                 </div>

@@ -89,6 +89,37 @@ class LandingController extends Controller
     }
 
     /**
+     * Dedicated Single Product Details & Multi-Image Showcase Page.
+     */
+    public function hardwareDetail($slug)
+    {
+        $product = get_single_landing_hardware_product($slug);
+        if (!$product) {
+            return redirect()->route('landing.hardware')->with('error', 'প্রোডাক্টটি খুঁজে পাওয়া যায়নি।');
+        }
+
+        $allProducts = get_landing_hardware_products();
+        
+        // Find related products
+        $relatedProducts = array_filter($allProducts, function($p) use ($product) {
+            return ($p['id'] ?? null) != ($product['id'] ?? null) && ($p['is_active'] ?? true);
+        });
+
+        // Filter by same category if possible
+        $sameCat = array_filter($relatedProducts, function($p) use ($product) {
+            return ($p['category_bn'] ?? '') === ($product['category_bn'] ?? '');
+        });
+
+        if (count($sameCat) >= 4) {
+            $relatedProducts = array_slice($sameCat, 0, 4);
+        } else {
+            $relatedProducts = array_slice($relatedProducts, 0, 4);
+        }
+
+        return view('landing.product-details', compact('product', 'relatedProducts'));
+    }
+
+    /**
      * Dedicated Pricing & Plans Page.
      */
     public function pricing()

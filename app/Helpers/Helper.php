@@ -392,6 +392,52 @@ if (!function_exists('get_landing_hardware_products')) {
     }
 }
 
+if (!function_exists('get_single_landing_hardware_product')) {
+    function get_single_landing_hardware_product($slugOrId): ?array
+    {
+        $products = get_landing_hardware_products();
+        $slugOrIdStr = (string)$slugOrId;
+
+        // 1. Exact match on slug
+        foreach ($products as $p) {
+            if (isset($p['slug']) && (string)$p['slug'] === $slugOrIdStr) {
+                return $p;
+            }
+        }
+
+        // 2. Exact match on id
+        foreach ($products as $p) {
+            if (isset($p['id']) && (string)$p['id'] === $slugOrIdStr) {
+                return $p;
+            }
+        }
+
+        // 3. Match slug ending with ID (e.g. hp-monitor-12) or slugified name
+        $slugParam = \Illuminate\Support\Str::slug($slugOrIdStr);
+        foreach ($products as $p) {
+            if (isset($p['slug']) && \Illuminate\Support\Str::slug($p['slug']) === $slugParam) {
+                return $p;
+            }
+            if (isset($p['name_en']) && \Illuminate\Support\Str::slug($p['name_en']) === $slugParam) {
+                return $p;
+            }
+            if (isset($p['id']) && str_ends_with($slugOrIdStr, '-' . $p['id'])) {
+                return $p;
+            }
+        }
+
+        // 4. Loose substring match
+        foreach ($products as $p) {
+            if (isset($p['slug']) && (str_contains($p['slug'], $slugOrIdStr) || str_contains($slugOrIdStr, $p['slug']))) {
+                return $p;
+            }
+        }
+
+        return !empty($products) ? $products[0] : null;
+    }
+}
+
+
 //invoiced_qty
 if (!function_exists('invoiced_qty')) {
     function invoiced_qty($product)

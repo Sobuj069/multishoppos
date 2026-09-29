@@ -97,6 +97,7 @@ Route::get('/solutions', [\App\Http\Controllers\Frontend\LandingController::clas
 Route::get('/features', [\App\Http\Controllers\Frontend\LandingController::class, 'features'])->name('landing.features');
 Route::get('/projects', [\App\Http\Controllers\Frontend\LandingController::class, 'projects'])->name('landing.projects');
 Route::get('/hardware', [\App\Http\Controllers\Frontend\LandingController::class, 'hardware'])->name('landing.hardware');
+Route::get('/hardware/{slug}', [\App\Http\Controllers\Frontend\LandingController::class, 'hardwareDetail'])->name('landing.hardware.detail');
 Route::get('/pricing', [\App\Http\Controllers\Frontend\LandingController::class, 'pricing'])->name('landing.pricing');
 Route::get('/contact', [\App\Http\Controllers\Frontend\LandingController::class, 'contact'])->name('landing.contact');
 Route::post('/contact-submit', [\App\Http\Controllers\Frontend\LandingController::class, 'submitContact'])->name('landing.contact.submit');
