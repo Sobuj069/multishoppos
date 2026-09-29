@@ -25,44 +25,100 @@
     <section class="w-full py-12 sm:py-16 lg:py-20 bg-surface" id="hardware-section">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
             
-            <!-- Trust Badges Strip -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 mb-8 sm:mb-12">
-                <div class="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
-                    <span class="material-symbols-outlined text-primary text-[20px] sm:text-[28px] shrink-0">verified</span>
-                    <div>
-                        <p class="text-[11px] sm:text-sm font-bold text-on-surface">১০০% অরিজিনাল</p>
-                        <p class="text-[9px] sm:text-xs text-on-surface-variant">ব্র্যান্ড নিউ অফিসিয়াল পণ্য</p>
+            <!-- ================= INTERACTIVE PRODUCT SEARCH & CATEGORY FILTER BAR ================= -->
+            <div class="mb-8 sm:mb-12">
+                <!-- Search Box Container -->
+                <div class="max-w-2xl mx-auto mb-4 sm:mb-6">
+                    <div class="relative flex items-center shadow-sm hover:shadow-md transition-shadow rounded-2xl bg-surface-card border-2 border-primary/25 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 overflow-hidden">
+                        <div class="pl-4 sm:pl-5 pr-2 text-primary flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-[22px] sm:text-[26px]">search</span>
+                        </div>
+                        <input type="text" 
+                               id="hardwareSearchInput" 
+                               placeholder="প্রিন্টার, স্ক্যানার, ক্যাশ ড্রয়ার বা মডেল লিখে খুঁজুন... (e.g. 80mm, Honeywell, Xprinter)" 
+                               class="w-full py-3 sm:py-4 pr-10 text-xs sm:text-base font-semibold text-on-surface bg-transparent border-0 outline-none placeholder:text-on-surface-variant/60"
+                               autocomplete="off"
+                               oninput="filterHardwareProducts()">
+                        <button type="button" 
+                                id="hardwareSearchClearBtn" 
+                                class="absolute right-3 p-1.5 rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors hidden"
+                                onclick="clearHardwareSearch()"
+                                title="সার্চ ক্লিয়ার করুন">
+                            <span class="material-symbols-outlined text-[18px] sm:text-[20px]">close</span>
+                        </button>
                     </div>
                 </div>
-                <div class="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
-                    <span class="material-symbols-outlined text-tertiary text-[20px] sm:text-[28px] shrink-0">local_shipping</span>
-                    <div>
-                        <p class="text-[11px] sm:text-sm font-bold text-on-surface">ক্যাশ অন ডেলিভারি</p>
-                        <p class="text-[9px] sm:text-xs text-on-surface-variant">সারা দেশে হোম ডেলিভারি</p>
-                    </div>
+
+                @php
+                    $hardwareProducts = $products ?? get_landing_hardware_products();
+                    $cleanPhone = preg_replace('/[^0-9]/', '', $primaryPhone ?? '01721551970');
+                @endphp
+
+                <!-- Category Quick Filter Pills -->
+                <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap overflow-x-auto pb-1" id="hardwareCategoryPills">
+                    <button type="button" 
+                            class="hw-cat-btn active px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-primary text-on-primary border-primary" 
+                            data-category="all"
+                            onclick="selectHardwareCategory('all', this)">
+                        সব পণ্য ({{ count($hardwareProducts) }})
+                    </button>
+                    <button type="button" 
+                            class="hw-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
+                            data-category="থার্মাল"
+                            onclick="selectHardwareCategory('থার্মাল', this)">
+                        থার্মাল প্রিন্টার
+                    </button>
+                    <button type="button" 
+                            class="hw-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
+                            data-category="স্ক্যানার"
+                            onclick="selectHardwareCategory('স্ক্যানার', this)">
+                        বারকোড স্ক্যানার
+                    </button>
+                    <button type="button" 
+                            class="hw-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
+                            data-category="ড্রয়ার"
+                            onclick="selectHardwareCategory('ড্রয়ার', this)">
+                        ক্যাশ ড্রয়ার
+                    </button>
+                    <button type="button" 
+                            class="hw-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
+                            data-category="টার্মিনাল"
+                            onclick="selectHardwareCategory('টার্মিনাল', this)">
+                        টাচ টার্মিনাল
+                    </button>
+                    <button type="button" 
+                            class="hw-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
+                            data-category="স্কেল"
+                            onclick="selectHardwareCategory('স্কেল', this)">
+                        ওয়েট স্কেল
+                    </button>
+                    <button type="button" 
+                            class="hw-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
+                            data-category="লেবেল"
+                            onclick="selectHardwareCategory('লেবেল', this)">
+                        লেবেল প্রিন্টার
+                    </button>
+                    <button type="button" 
+                            class="hw-cat-btn px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
+                            data-category="রোল"
+                            onclick="selectHardwareCategory('রোল', this)">
+                        রোল পেপার
+                    </button>
                 </div>
-                <div class="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
-                    <span class="material-symbols-outlined text-secondary-container text-[20px] sm:text-[28px] shrink-0">shield</span>
-                    <div>
-                        <p class="text-[11px] sm:text-sm font-bold text-on-surface">১ বছর ওয়ারেন্টি</p>
-                        <p class="text-[9px] sm:text-xs text-on-surface-variant">অফিসিয়াল রিপ্লেসমেন্ট</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 sm:gap-3 p-2.5 sm:p-4 rounded-xl bg-surface-card border border-border-subtle shadow-xs">
-                    <span class="material-symbols-outlined text-indigo-electric text-[20px] sm:text-[28px] shrink-0">settings_suggest</span>
-                    <div>
-                        <p class="text-[11px] sm:text-sm font-bold text-on-surface">ফ্রি সেটআপ সাপোর্ট</p>
-                        <p class="text-[9px] sm:text-xs text-on-surface-variant">প্লাগ অ্যান্ড প্লে গাইড</p>
-                    </div>
+
+                <!-- Active Filter & Count Bar -->
+                <div class="flex items-center justify-between mt-3 sm:mt-4 px-1 text-xs text-on-surface-variant">
+                    <span id="hardwareResultsCountText">
+                        মোট <strong class="text-primary font-bold" id="hardwareCountNumber">{{ count($hardwareProducts) }}</strong> টি পণ্য পাওয়া গেছে
+                    </span>
+                    <span id="hardwareActiveSearchNotice" class="hidden text-[11px] text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200 font-semibold">
+                        সার্চ ফিল্টার সক্রিয়
+                    </span>
                 </div>
             </div>
 
             <!-- Hardware Products Dynamic Responsive Grid (2 cols on mobile, 4 on desktop) -->
-            @php
-                $hardwareProducts = $products ?? get_landing_hardware_products();
-                $cleanPhone = preg_replace('/[^0-9]/', '', $primaryPhone ?? '01721551970');
-            @endphp
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-6" id="hardwareProductsGrid">
                 @foreach($hardwareProducts as $item)
                 @if($item['is_active'] ?? true)
                 @php
@@ -73,7 +129,12 @@
                         ? asset($item['image'])
                         : asset('backend/images/hardware/pos_thermal_printer.jpg');
                 @endphp
-                <div class="flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group">
+                <div class="hardware-product-card flex flex-col justify-between rounded-xl sm:rounded-2xl bg-surface-card border border-border-subtle shadow-xs hover:shadow-xl transition-all p-2 sm:p-4 group"
+                     data-name-bn="{{ mb_strtolower($item['name_bn'] ?? '') }}"
+                     data-name-en="{{ strtolower($item['name_en'] ?? '') }}"
+                     data-category-bn="{{ mb_strtolower($item['category_bn'] ?? '') }}"
+                     data-specs-bn="{{ mb_strtolower($item['specs_bn'] ?? '') }}"
+                     data-badge-left="{{ mb_strtolower($item['badge_left'] ?? '') }}">
                     <div>
                         <div class="relative overflow-hidden rounded-lg sm:rounded-xl bg-white border border-slate-100 mb-2 sm:mb-4 h-28 sm:h-48 flex items-center justify-center p-1.5 sm:p-3 shadow-xs">
                             @php
@@ -111,6 +172,18 @@
                 </div>
                 @endif
                 @endforeach
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="hardwareEmptyState" class="hidden text-center py-12 px-4 bg-surface-card rounded-2xl border border-border-subtle shadow-xs my-6">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto mb-3">
+                    <span class="material-symbols-outlined text-[28px] sm:text-[32px]">search_off</span>
+                </div>
+                <h4 class="text-base sm:text-lg font-bold text-on-surface mb-1">কোনো পণ্য পাওয়া যায়নি!</h4>
+                <p class="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto mb-4">আপনার খোঁজা কি-ওয়ার্ড অনুযায়ী কোনো হার্ডওয়্যার পাওয়া যায়নি। অন্য নাম বা ক্যাটাগরি দিয়ে চেষ্টা করুন।</p>
+                <button type="button" onclick="clearHardwareSearch()" class="px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold hover:opacity-90 transition-opacity">
+                    সব পণ্য পুনরায় দেখুন
+                </button>
             </div>
 
             <!-- Hardware Consultation CTA Bar -->
@@ -162,3 +235,88 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+<script>
+    let currentSelectedCategory = 'all';
+
+    function selectHardwareCategory(category, element) {
+        currentSelectedCategory = category;
+        document.querySelectorAll('.hw-cat-btn').forEach(btn => {
+            btn.classList.remove('active', 'bg-primary', 'text-on-primary', 'border-primary');
+            btn.classList.add('bg-surface-card', 'text-on-surface', 'border-border-subtle');
+        });
+        if (element) {
+            element.classList.add('active', 'bg-primary', 'text-on-primary', 'border-primary');
+            element.classList.remove('bg-surface-card', 'text-on-surface', 'border-border-subtle');
+        }
+        filterHardwareProducts();
+    }
+
+    function filterHardwareProducts() {
+        const searchInput = document.getElementById('hardwareSearchInput');
+        const clearBtn = document.getElementById('hardwareSearchClearBtn');
+        const countNumber = document.getElementById('hardwareCountNumber');
+        const noticeEl = document.getElementById('hardwareActiveSearchNotice');
+        const emptyState = document.getElementById('hardwareEmptyState');
+        const cards = document.querySelectorAll('.hardware-product-card');
+
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        
+        if (clearBtn) {
+            if (query.length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+        }
+
+        if (noticeEl) {
+            if (query.length > 0 || currentSelectedCategory !== 'all') noticeEl.classList.remove('hidden');
+            else noticeEl.classList.add('hidden');
+        }
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+            const nameBn = card.getAttribute('data-name-bn') || '';
+            const nameEn = card.getAttribute('data-name-en') || '';
+            const catBn = card.getAttribute('data-category-bn') || '';
+            const specs = card.getAttribute('data-specs-bn') || '';
+            const badge = card.getAttribute('data-badge-left') || '';
+
+            const combinedText = `${nameBn} ${nameEn} ${catBn} ${specs} ${badge}`;
+
+            // Category match
+            let matchesCategory = true;
+            if (currentSelectedCategory !== 'all') {
+                matchesCategory = catBn.includes(currentSelectedCategory) || combinedText.includes(currentSelectedCategory);
+            }
+
+            // Search query match
+            let matchesQuery = true;
+            if (query.length > 0) {
+                const words = query.split(/\s+/);
+                matchesQuery = words.every(word => combinedText.includes(word));
+            }
+
+            if (matchesCategory && matchesQuery) {
+                card.style.display = '';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        if (countNumber) countNumber.innerText = visibleCount;
+
+        if (emptyState) {
+            if (visibleCount === 0) emptyState.classList.remove('hidden');
+            else emptyState.classList.add('hidden');
+        }
+    }
+
+    function clearHardwareSearch() {
+        const searchInput = document.getElementById('hardwareSearchInput');
+        if (searchInput) searchInput.value = '';
+        selectHardwareCategory('all', document.querySelector('.hw-cat-btn[data-category="all"]'));
+    }
+</script>
+@endpush
