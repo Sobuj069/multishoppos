@@ -50,14 +50,7 @@ class BranchController extends Controller
             $branch->save();
         }
 
-        \App\Models\Customer::firstOrCreate(
-            ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
-            [
-                'phone' => $request->phone ?: '0000000000',
-                'address' => $request->address ?: 'Dhaka, Bangladesh',
-                'status' => 1,
-            ]
-        );
+        Branch::ensureDefaultsForBranch($branch->id);
 
         session()->flash('success', __('Branch created successfully'));
         logActivity('Create Branch', "Branch '{$branch->name}' created", $branch);

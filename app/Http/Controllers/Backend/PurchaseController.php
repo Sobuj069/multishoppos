@@ -126,7 +126,11 @@ class PurchaseController extends Controller
 
         if ($userBranchId == 1) {
             if ($filterBranchId) {
-                $suppliers = Supplier::where('branch_id', $filterBranchId)->where('status', 1)->get();
+                Branch::ensureDefaultsForBranch($filterBranchId);
+                $suppliers = Supplier::where('branch_id', $filterBranchId)->where('status', 1)
+                    ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR id = 1 THEN 0 ELSE 1 END")
+                    ->orderBy('name', 'asc')
+                    ->get();
                 $categoryIds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
                 $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
                 $categories = Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get();
@@ -134,13 +138,21 @@ class PurchaseController extends Controller
                 $rackIds = BranchRack::where('branch_id', $filterBranchId)->pluck('rack_id');
                 $racks = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
             } else {
-                $suppliers = Supplier::where('status', 1)->get();
+                Branch::ensureDefaultsForBranch(1);
+                $suppliers = Supplier::where('status', 1)
+                    ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR id = 1 THEN 0 ELSE 1 END")
+                    ->orderBy('name', 'asc')
+                    ->get();
                 $categories = Category::orderBy('name', 'asc')->get();
                 $products = Product::orderBy('name', 'asc')->get();
                 $racks = Rack::orderBy('name', 'asc')->get();
             }
         } else {
-            $suppliers = Supplier::where('branch_id', $userBranchId)->where('status', 1)->get();
+            Branch::ensureDefaultsForBranch($userBranchId);
+            $suppliers = Supplier::where('branch_id', $userBranchId)->where('status', 1)
+                ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR id = 1 THEN 0 ELSE 1 END")
+                ->orderBy('name', 'asc')
+                ->get();
             $categoryIds = BranchCategory::where('branch_id', $userBranchId)->pluck('category_id');
             $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
             $rackIds = BranchRack::where('branch_id', $userBranchId)->pluck('rack_id');
@@ -211,7 +223,7 @@ class PurchaseController extends Controller
         }
 
         $supplier = Supplier::find($request->supplier_id);
-        if ($supplier && (strtolower($supplier->name) == 'walking supplier' || $supplier->id == 1)) {
+        if ($supplier && (stripos($supplier->name, 'walking') !== false || stripos($supplier->name, 'walk-in') !== false || $supplier->id == 1)) {
             if ($true_paid_amount < $true_total_amount) {
                 return back()->with('error', 'Walking Supplier cannot make due purchases. Please pay the full amount.');
             }
@@ -392,8 +404,6 @@ class PurchaseController extends Controller
 
     public function purchaseEdit($id)
     {
-        $supplier = Supplier::where('status', 1)->get();
-        $bank_accounts = BankAccount::where('status', 1)->get();
         $purchase = Purchase::where('id', $id)->with(['purchaseItems.product.racks'])->first();
         $allBranch = Branch::where('status', 1)->get();
 
@@ -401,12 +411,23 @@ class PurchaseController extends Controller
         $filterBranchId = session('branch_filter_id', $purchase->branch_id ?? auth()->user()->branch_id);
         $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
         if ($branchId) {
+            Branch::ensureDefaultsForBranch($branchId);
+            $supplier = Supplier::where('branch_id', $branchId)->where('status', 1)
+                ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR id = 1 THEN 0 ELSE 1 END")
+                ->orderBy('name', 'asc')
+                ->get();
             $rackIds = BranchRack::where('branch_id', $branchId)->pluck('rack_id');
             $racks = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
         } else {
+            Branch::ensureDefaultsForBranch(1);
+            $supplier = Supplier::where('status', 1)
+                ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR id = 1 THEN 0 ELSE 1 END")
+                ->orderBy('name', 'asc')
+                ->get();
             $racks = Rack::orderBy('name', 'asc')->get();
         }
 
+        $bank_accounts = BankAccount::where('status', 1)->get();
         $existing_payments = BankTransaction::where('purchase_id', $id)->get();
 
         return view('backend.pages.purchase.edit', compact('purchase', 'supplier', 'bank_accounts', 'racks', 'allBranch', 'existing_payments'));
@@ -471,7 +492,7 @@ class PurchaseController extends Controller
         $calculated_due = round($true_total_amount - $true_paid_amount, 2);
 
         $supplier = Supplier::find($request->supplier_id);
-        if ($supplier && (strtolower($supplier->name) == 'walking supplier' || $supplier->id == 1)) {
+        if ($supplier && (stripos($supplier->name, 'walking') !== false || stripos($supplier->name, 'walk-in') !== false || $supplier->id == 1)) {
             if ($calculated_due > 0) {
                 return back()->with('error', 'Walking Supplier cannot make due purchases. Please pay the full amount.');
             }

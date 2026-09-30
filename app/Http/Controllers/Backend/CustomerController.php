@@ -57,7 +57,7 @@ class CustomerController extends Controller
         $scopedBranchIds = get_scoped_branch_ids();
         $isGlobalSuperAdmin = empty($scopedBranchIds);
 
-        $query = Customer::with('discountGroup')->orderBy('id', 'asc');
+        $query = Customer::with('discountGroup')->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR id = 1 THEN 0 ELSE 1 END")->orderBy('id', 'asc');
 
         if (!$isGlobalSuperAdmin) {
             $query->whereIn('branch_id', $scopedBranchIds);
@@ -352,7 +352,14 @@ class CustomerController extends Controller
 
     public function getCustomersByBranch(Request $request)
     {
-        $customers = Customer::where('branch_id', $request->branch_id)->get();
+        if ($request->branch_id) {
+            Branch::ensureDefaultsForBranch($request->branch_id);
+        }
+        $customers = Customer::where('branch_id', $request->branch_id)
+            ->where('status', 1)
+            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR id = 1 THEN 0 ELSE 1 END")
+            ->orderBy('id', 'asc')
+            ->get();
         return response()->json($customers);
     }
 

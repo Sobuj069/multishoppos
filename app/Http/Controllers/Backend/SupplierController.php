@@ -23,7 +23,7 @@ class SupplierController extends Controller
         $scopedBranchIds = get_scoped_branch_ids();
         $isGlobalSuperAdmin = empty($scopedBranchIds);
 
-        $query = Supplier::orderBy('id', 'desc');
+        $query = Supplier::orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR id = 1 THEN 0 ELSE 1 END")->orderBy('id', 'desc');
 
         if (!$isGlobalSuperAdmin) {
             $query->whereIn('branch_id', $scopedBranchIds);
@@ -147,7 +147,14 @@ class SupplierController extends Controller
 
     public function getSuppliersByBranch(Request $request)
     {
-        $suppliers = Supplier::where('branch_id', $request->branch_id)->get();
+        if ($request->branch_id) {
+            Branch::ensureDefaultsForBranch($request->branch_id);
+        }
+        $suppliers = Supplier::where('branch_id', $request->branch_id)
+            ->where('status', 1)
+            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR id = 1 THEN 0 ELSE 1 END")
+            ->orderBy('name', 'asc')
+            ->get();
         return response()->json($suppliers);
     }
 

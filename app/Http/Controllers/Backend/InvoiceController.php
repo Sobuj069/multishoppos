@@ -403,7 +403,12 @@ class InvoiceController extends Controller
 
         // dd(ProductVariation::where('product_id',$data['products']->id)   ->get());
         // $data['categories'] = Category::orderBy('name', 'ASC')->get();
-        $data['customers'] = Customer::orderByRaw("CASE WHEN id = 1 THEN 0 ELSE 1 END")
+        Branch::ensureDefaultsForBranch($activeBranchId);
+        $data['customers'] = Customer::where(function ($q) use ($activeBranchId) {
+                $q->where('branch_id', $activeBranchId)
+                  ->orWhereNull('branch_id');
+            })
+            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR id = 1 THEN 0 ELSE 1 END")
             ->orderBy('id', 'desc')
             ->with('vehicles', 'discountGroup')
             ->get();

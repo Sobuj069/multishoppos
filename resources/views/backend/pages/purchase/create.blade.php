@@ -1144,11 +1144,34 @@
             }
         }
 
+        function fetchSuppliers(branchId) {
+            if (branchId) {
+                $.ajax({
+                    url: '{{ route('get.suppliers.by.branch') }}',
+                    type: 'GET',
+                    data: { branch_id: branchId },
+                    success: function(suppliers) {
+                        let $supSelect = $('#supplier');
+                        $supSelect.empty();
+                        if (suppliers && suppliers.length > 0) {
+                            suppliers.forEach(function(s) {
+                                let phoneText = s.phone ? s.phone : 'N/A';
+                                $supSelect.append(new Option(`${s.name} (${phoneText})`, s.id));
+                            });
+                            $supSelect.val(suppliers[0].id).trigger('change');
+                        }
+                    }
+                });
+            }
+        }
+
         var initialBranchId = $('#branch_id').val();
         fetchPurchaseNo(initialBranchId);
 
         $('#branch_id').on('change', function() {
-            fetchPurchaseNo($(this).val());
+            let bId = $(this).val();
+            fetchPurchaseNo(bId);
+            fetchSuppliers(bId);
         });
 
         // Focus search bar on load
