@@ -1185,11 +1185,33 @@ class PurchaseController extends Controller
             return response()->json([]);
         }
 
+        $user = auth()->user();
+        $userBranchId = $user ? $user->branch_id : 1;
+        $requestBranchId = $request->get('branch_id');
+        $sessionBranchId = session('branch_filter_id');
+
+        if ($user && $userBranchId != 1) {
+            $targetBranchId = $userBranchId;
+        } else {
+            $targetBranchId = $requestBranchId ?: $sessionBranchId;
+        }
+
+        $branchProductIds = null;
+        if ($targetBranchId) {
+            $branchProductIds = BranchProduct::where('branch_id', $targetBranchId)->pluck('product_id')->toArray();
+        }
+
         // 1. Try to resolve as a variation barcode first
         $resolved = resolveProductAndVariationFromBarcode($query);
         if (!empty($resolved['product_id'])) {
-            $product = Product::where('id', $resolved['product_id'])
-                ->where('status', 1)
+            $variationProductQuery = Product::where('id', $resolved['product_id'])
+                ->where('status', 1);
+
+            if ($branchProductIds !== null) {
+                $variationProductQuery->whereIn('id', $branchProductIds);
+            }
+
+            $product = $variationProductQuery
                 ->with(['unit.related_unit', 'brand', 'category', 'product_variations.size', 'product_variations.color'])
                 ->first();
             if ($product) {
@@ -1198,7 +1220,12 @@ class PurchaseController extends Controller
         }
 
         // 2. Search active products by name, barcode, brand name, category name
-        $products = Product::where('status', 1)
+        $productQuery = Product::where('status', 1);
+        if ($branchProductIds !== null) {
+            $productQuery->whereIn('id', $branchProductIds);
+        }
+
+        $products = $productQuery
             ->where(function ($q) use ($query) {
                 $q->where('name', 'LIKE', '%' . $query . '%')
                   ->orWhere('barcode', 'LIKE', '%' . $query . '%')

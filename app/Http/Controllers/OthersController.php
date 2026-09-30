@@ -79,6 +79,8 @@ class OthersController extends Controller
         $userBranchId   = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
         $query          = trim(request('req'));
+        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $branchProductIds = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id');
 
         // --- Variation barcode resolution ---
         // If the scanned code matches a concatenated variation barcode (product_barcode + variation_id)
@@ -86,6 +88,10 @@ class OthersController extends Controller
         $resolved = resolveProductAndVariationFromBarcode($query);
         if ($resolved['product_id']) {
             $product = Product::where('id', $resolved['product_id'])
+                ->where(function($q) use ($branchProductIds) {
+                    $q->whereIn('id', $branchProductIds)
+                      ->orWhere('is_service', 1);
+                })
                 ->with('unit.related_unit')
                 ->where('status', 1)
                 ->where('is_service', 0)
@@ -118,9 +124,6 @@ class OthersController extends Controller
 
             $matchingProductIds = array_unique(array_merge($serialProductIds, $purchaseProductIds, $invoiceProductIds, $productImeiIds));
         }
-
-        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
-        $branchProductIds = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id');
 
         if (strtolower($query) == 'out of stock') {
             $products = Product::where('is_service', 0)
@@ -182,11 +185,17 @@ class OthersController extends Controller
         $userBranchId   = auth()->user()->branch_id;
         $filterBranchId = $request->branch_id ?? session('branch_filter_id', auth()->user()->branch_id);
         $query          = trim(request('req'));
+        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $branchProductIds = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id');
 
         // --- Variation barcode resolution ---
         $resolved = resolveProductAndVariationFromBarcode($query);
         if ($resolved['product_id']) {
             $product = Product::where('id', $resolved['product_id'])
+                ->where(function($q) use ($branchProductIds) {
+                    $q->whereIn('id', $branchProductIds)
+                      ->orWhere('is_service', 1);
+                })
                 ->with('unit.related_unit')
                 ->where('status', 1)
                 ->first();
@@ -218,9 +227,6 @@ class OthersController extends Controller
 
             $matchingProductIds = array_unique(array_merge($serialProductIds, $purchaseProductIds, $invoiceProductIds, $productImeiIds));
         }
-
-        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
-        $branchProductIds = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id');
 
         $productQuery = Product::where(function($q) use ($branchProductIds) {
                 $q->whereIn('id', $branchProductIds)
