@@ -162,6 +162,16 @@ class SupplierController extends Controller
     public function destroy(string $id)
     {
         $supplier = Supplier::find($id);
+        if (!$supplier) {
+            session()->flash('error', __('Supplier not found'));
+            return back();
+        }
+
+        if ($supplier->isWalkingSupplier()) {
+            session()->flash('error', __('Walking Supplier cannot be deleted as it is a required system default.'));
+            return back();
+        }
+
         $transactions = Transaction::where('supplier_id', $id)->get();
         foreach ($transactions as $transaction) {
             $transaction->delete();

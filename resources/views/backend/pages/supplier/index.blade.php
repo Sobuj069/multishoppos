@@ -118,24 +118,32 @@
                                                     {{ __('Action') }}
                                                 </button>
                                                 <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                    @if (check_permission('supplier.update'))
-                                                        <a href="#" data-toggle="modal"
-                                                            data-target="#editModal-{{ $data->id }}"
-                                                            class="dropdown-item text-primary">
-                                                            <i class="feather icon-edit"></i> {{ __('Edit') }}
-                                                        </a>
-                                                    @endif
-
-                                                    @if (check_permission('supplier.destroy'))
-                                                        @if ($count_sup < 1)
+                                                    @php
+                                                        $isWalkingSup = $data->isWalkingSupplier();
+                                                    @endphp
+                                                    @if (!$isWalkingSup)
+                                                        @if (check_permission('supplier.update'))
                                                             <a href="#" data-toggle="modal"
-                                                                data-target="#deleteModal-{{ $data->id }}"
-                                                                class="dropdown-item text-danger">
-                                                                <i class="feather icon-trash"></i> {{ __('Delete') }}
+                                                                data-target="#editModal-{{ $data->id }}"
+                                                                class="dropdown-item text-primary">
+                                                                <i class="feather icon-edit"></i> {{ __('Edit') }}
                                                             </a>
                                                         @endif
-                                                    @endif
 
+                                                        @if (check_permission('supplier.destroy'))
+                                                            @if ($count_sup < 1)
+                                                                <a href="#" data-toggle="modal"
+                                                                    data-target="#deleteModal-{{ $data->id }}"
+                                                                    class="dropdown-item text-danger">
+                                                                    <i class="feather icon-trash"></i> {{ __('Delete') }}
+                                                                </a>
+                                                            @endif
+                                                        @endif
+                                                    @else
+                                                        <span class="dropdown-item text-muted font-italic" style="font-size: 11px;">
+                                                            <i class="feather icon-shield mr-1"></i> {{ __('System Default') }}
+                                                        </span>
+                                                    @endif
                                                 </div>
                                             </div>
 

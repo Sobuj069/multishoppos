@@ -430,6 +430,16 @@ class CustomerController extends Controller
     public function destroy(string $id)
     {
         $customer = Customer::find($id);
+        if (!$customer) {
+            session()->flash('error', __('Customer not found'));
+            return back();
+        }
+
+        if ($customer->isWalkingCustomer()) {
+            session()->flash('error', __('Walking Customer cannot be deleted as it is a required system default.'));
+            return back();
+        }
+
         $transactions = Transaction::where('customer_id', $id)->get();
         foreach ($transactions as $transaction) {
             $transaction->delete();

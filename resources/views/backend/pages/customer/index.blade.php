@@ -170,7 +170,10 @@
                                                         class="dropdown-item text-secondary">
                                                         <i class="feather icon-file-text"></i> {{ __('Full Report') }}
                                                     </a>
-                                                    @if ($data->id != 1)
+                                                    @php
+                                                        $isWalkingCus = $data->isWalkingCustomer();
+                                                    @endphp
+                                                    @if (!$isWalkingCus)
                                                         @if (check_permission('customer.update'))
                                                             <a href="#" data-toggle="modal"
                                                                 data-target="#editModal-{{ $data->id }}"
@@ -188,6 +191,10 @@
                                                                 </a>
                                                             @endif
                                                         @endif
+                                                    @else
+                                                        <span class="dropdown-item text-muted font-italic" style="font-size: 11px;">
+                                                            <i class="feather icon-shield mr-1"></i> {{ __('System Default') }}
+                                                        </span>
                                                     @endif
                                                 </div>
                                             </div>
