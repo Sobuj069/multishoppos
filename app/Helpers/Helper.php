@@ -3046,6 +3046,53 @@ if (!function_exists('is_invoice_qr_enabled')) {
     }
 }
 
+if (!function_exists('is_loyalty_enabled')) {
+    /**
+     * Check if Customer Loyalty Rewards module is enabled globally via SuperAdmin (.env / settings)
+     *
+     * @return bool
+     */
+    function is_loyalty_enabled()
+    {
+        $env = env('APP_LOYALTY');
+        if ($env !== null && $env !== '') {
+            return in_array(strtolower(trim((string)$env)), ['yes', '1', 'true', 'on']);
+        }
+        $setting = function_exists('get_setting') ? get_setting('app_loyalty') : null;
+        if ($setting !== null && $setting !== '') {
+            return in_array(strtolower(trim((string)$setting)), ['yes', '1', 'true', 'on']);
+        }
+        return false;
+    }
+}
+
+if (!function_exists('get_loyalty_settings')) {
+    /**
+     * Get configured loyalty settings with defaults
+     *
+     * @return array
+     */
+    function get_loyalty_settings()
+    {
+        $spendAmount = (float)(get_setting('loyalty_spend_amount') ?: 100);
+        $earnPoints  = (float)(get_setting('loyalty_earn_points') ?: 1);
+        $pointValue  = (float)(get_setting('loyalty_point_value') ?: 0.75);
+        $minRedeem   = (float)(get_setting('loyalty_min_redeem') ?: 0);
+        $maxPercent  = (float)(get_setting('loyalty_max_percent') ?: 100);
+        $status      = get_setting('loyalty_status') ?: 'active';
+
+        return [
+            'spend_amount' => $spendAmount > 0 ? $spendAmount : 100,
+            'earn_points'  => $earnPoints > 0 ? $earnPoints : 1,
+            'point_value'  => $pointValue > 0 ? $pointValue : 0.75,
+            'min_redeem'   => $minRedeem >= 0 ? $minRedeem : 0,
+            'max_percent'  => $maxPercent > 0 ? $maxPercent : 100,
+            'status'       => $status === 'inactive' ? 'inactive' : 'active',
+            'is_active'    => is_loyalty_enabled() && $status !== 'inactive',
+        ];
+    }
+}
+
 if (!function_exists('isImeiRepurchased')) {
     /**
      * Check if a sold IMEI for a product has been repurchased.

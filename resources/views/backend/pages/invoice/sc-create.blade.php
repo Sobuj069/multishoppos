@@ -6442,7 +6442,9 @@
     </script>
     <script>
         $(document).ready(function() {
-            var appLoyaltyEnabled = "{{ env('APP_LOYALTY') == 'yes' ? 'yes' : 'no' }}";
+            var appLoyaltyEnabled = "{{ (function_exists('is_loyalty_enabled') && is_loyalty_enabled()) ? 'yes' : 'no' }}";
+            window.loyaltyPointRate = {{ (float)(function_exists('get_loyalty_settings') ? (get_loyalty_settings()['point_value'] ?? 0.75) : 0.75) }};
+            window.loyaltyMinRedeem = {{ (float)(function_exists('get_loyalty_settings') ? (get_loyalty_settings()['min_redeem'] ?? 0) : 0) }};
 
             function updateTotalPoint() {
                 if (appLoyaltyEnabled !== 'yes') {
@@ -6459,8 +6461,18 @@
                         url: '/customer/points/' + customerId,
                         type: 'GET',
                         success: function(response) {
+                            if (response.status === 'disabled' || response.status === 'inactive') {
+                                $('#point_row').hide();
+                                $('#pay_point_col').hide();
+                                $('.pay_point').val(0);
+                                updateInlineAmounts();
+                                return;
+                            }
                             var totalPoint = response.total_point ? parseFloat(response.total_point) : 0;
-                            var pointRate = response.point_rate ? parseFloat(response.point_rate) : 0.75;
+                            var pointRate = response.point_rate ? parseFloat(response.point_rate) : window.loyaltyPointRate;
+                            window.loyaltyPointRate = pointRate;
+                            window.loyaltyMinRedeem = response.min_redeem ? parseFloat(response.min_redeem) : window.loyaltyMinRedeem;
+
                             var pointValue = (totalPoint * pointRate).toFixed(2);
 
                             $('.total_point').text(totalPoint);
@@ -6468,7 +6480,7 @@
                             $('#customer_points_val').text(pointValue);
                             $('.chp-points').html(totalPoint + ' pts (<span style="color:#059669;font-weight:700;">৳' + pointValue + '</span>)');
 
-                            if (totalPoint > 0) {
+                            if (totalPoint > 0 && totalPoint >= window.loyaltyMinRedeem) {
                                 $('#pay_point_col').slideDown(150);
                                 $('.pay_point').attr('max', totalPoint);
                             } else {
@@ -6508,7 +6520,7 @@
                 e.preventDefault();
                 var payableAmount = parseFloat($('#payable_amount').val()) || 0;
                 var availablePoints = parseFloat($('.pay_point').attr('max')) || 0;
-                var pointRate = 0.75;
+                var pointRate = window.loyaltyPointRate || 0.75;
 
                 var neededPoints = Math.ceil(payableAmount / pointRate);
                 var pointsToUse = Math.min(availablePoints, neededPoints);
@@ -8477,7 +8489,7 @@
             // Direct Paid Amount: By default, automatically populate pay_amount with the net payable amount
             if (!window.isFullDueManual && !$('#is_installment').is(':checked')) {
                 let payPoint = parseFloat($('.pay_point').val()) || 0;
-                let pointTkValue = Math.min(total_amount, payPoint * 0.75);
+                let pointTkValue = Math.min(total_amount, payPoint * (window.loyaltyPointRate || 0.75));
                 let needed = total_amount - pointTkValue;
                 let finalNeeded = needed > 0 ? needed : 0;
                 $('.pay_amount').val(finalNeeded > 0 ? finalNeeded.toFixed(2) : (total_amount > 0 ? total_amount.toFixed(2) : '0.00'));
@@ -9666,7 +9678,7 @@
         function updateInlineAmounts() {
             var payableAmount = parseFloat($('#payable_amount').val()) || 0;
             var payPoint     = parseFloat($('.pay_point').val()) || 0;
-            var pointRate    = 0.75;
+            var pointRate    = window.loyaltyPointRate || 0.75;
             var pointTkValue = Math.min(payableAmount, payPoint * pointRate);
 
             if (payPoint > 0) {
@@ -9727,7 +9739,8 @@
             window.isFullDueManual = false;
             var payable = parseFloat($('#payable_amount').val()) || 0;
             var payPoint = parseFloat($('.pay_point').val()) || 0;
-            var pointTkValue = Math.min(payable, payPoint * 0.75);
+            var pointRate = window.loyaltyPointRate || 0.75;
+            var pointTkValue = Math.min(payable, payPoint * pointRate);
             var needed = payable - pointTkValue;
             var finalNeeded = needed > 0 ? needed : 0;
             $('.pay_amount').val(finalNeeded.toFixed(2));

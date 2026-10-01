@@ -491,13 +491,20 @@ class InvoiceController extends Controller
             $invoice->vehicle_reg_no = $request->vehicle_reg_no;
         }
 
-        $pay_point = (float)($request->pay_point ?? 0);
-        $pay_point_amount = round($pay_point * 0.75, 2);
+        $loyaltyConfig = function_exists('get_loyalty_settings') ? get_loyalty_settings() : [
+            'spend_amount' => 100, 'earn_points' => 1, 'point_value' => 0.75, 'min_redeem' => 0, 'max_percent' => 100, 'status' => 'active', 'is_active' => (function_exists('is_loyalty_enabled') ? is_loyalty_enabled() : (env('APP_LOYALTY') == 'yes'))
+        ];
 
-        if (env('APP_LOYALTY') == 'yes' && $request->customer_id != 1) {
+        $pay_point = (float)($request->pay_point ?? 0);
+        $pay_point_amount = round($pay_point * ($loyaltyConfig['point_value'] ?? 0.75), 2);
+
+        if (!empty($loyaltyConfig['is_active']) && $request->customer_id && $request->customer_id != 1) {
             $customer = Customer::where('id', $request->customer_id)->first();
             if ($customer && $customer->id != 1) {
-                $earned_point = floor((float)($request->payable_amount ?? 0) / 100);
+                $payable = max(0, (float)($request->payable_amount ?? 0));
+                $spendAmt = max(1, (float)($loyaltyConfig['spend_amount'] ?? 100));
+                $earnMultiplier = max(0.01, (float)($loyaltyConfig['earn_points'] ?? 1));
+                $earned_point = floor(($payable / $spendAmt) * $earnMultiplier);
                 $new_total_point = max(0, (float)$customer->total_point - $pay_point + $earned_point);
 
                 Customer::where('id', $request->customer_id)->update([
@@ -2009,7 +2016,8 @@ class InvoiceController extends Controller
                         }
                         $bank_transaction->bank_id = $request->bank_id;
                         $bank_transaction->invoice_id = $id;
-                        $pay_point_amount = round(((float)($request->pay_point ?? 0)) * 0.75, 2);
+                        $loyaltyVal = (float)(function_exists('get_loyalty_settings') ? (get_loyalty_settings()['point_value'] ?? 0.75) : 0.75);
+                        $pay_point_amount = round(((float)($request->pay_point ?? 0)) * $loyaltyVal, 2);
                         $bank_transaction->amount = (float)$request->paid_amount - (float)($request->balance ?? 0) - $pay_point_amount;
                         $bank_transaction->created_by = auth()->user()->id;
                         $bank_transaction->save();
@@ -2039,7 +2047,8 @@ class InvoiceController extends Controller
                     $amounts = $request->input('amounts', []);
                     if (is_array($amounts)) {
                         $totalAllocated = array_sum(array_map('floatval', $amounts));
-                        $pay_point_amount = round(((float)($request->pay_point ?? 0)) * 0.75, 2);
+                        $loyaltyVal = (float)(function_exists('get_loyalty_settings') ? (get_loyalty_settings()['point_value'] ?? 0.75) : 0.75);
+                        $pay_point_amount = round(((float)($request->pay_point ?? 0)) * $loyaltyVal, 2);
                         $actualPayable = (float)$request->paid_amount - (float)($request->balance ?? 0) - $pay_point_amount;
                         $ratio = ($totalAllocated > 0 && abs($totalAllocated - $actualPayable) > 0.01) ? ($actualPayable / $totalAllocated) : 1;
 

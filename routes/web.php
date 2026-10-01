@@ -372,17 +372,26 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
     });
 
     Route::get('/customer/points/{id}', function ($id) {
-        if (env('APP_LOYALTY') != 'yes') {
-            return response()->json(['total_point' => 0, 'point_rate' => 0.75, 'point_value' => 0]);
+        if (!function_exists('is_loyalty_enabled') || !is_loyalty_enabled()) {
+            return response()->json(['total_point' => 0, 'point_rate' => 0, 'point_value' => 0, 'status' => 'disabled']);
+        }
+        $loyalty = function_exists('get_loyalty_settings') ? get_loyalty_settings() : ['point_value' => 0.75, 'status' => 'active', 'min_redeem' => 0, 'max_percent' => 100];
+        if ($loyalty['status'] === 'inactive') {
+            return response()->json(['total_point' => 0, 'point_rate' => 0, 'point_value' => 0, 'status' => 'inactive']);
         }
         $customer = Customer::find($id);
-        $points = $customer ? (float)$customer->total_point : 0;
-        $rate = 0.75;
+        $points = ($customer && $customer->id != 1) ? (float)$customer->total_point : 0;
+        $rate = (float)($loyalty['point_value'] ?? 0.75);
         $value = round($points * $rate, 2);
         return response()->json([
-            'total_point' => $points,
-            'point_rate'  => $rate,
-            'point_value' => $value
+            'total_point'  => $points,
+            'point_rate'   => $rate,
+            'point_value'  => $value,
+            'min_redeem'   => (float)($loyalty['min_redeem'] ?? 0),
+            'max_percent'  => (float)($loyalty['max_percent'] ?? 100),
+            'spend_amount' => (float)($loyalty['spend_amount'] ?? 100),
+            'earn_points'  => (float)($loyalty['earn_points'] ?? 1),
+            'status'       => 'active',
         ]);
     });
 
@@ -753,6 +762,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
 
         // Loyalty Points & Rewards
         Route::get('/loyalty', [CrmLoyaltyController::class, 'index'])->name('loyalty.index');
+        Route::post('/loyalty/settings', [CrmLoyaltyController::class, 'updateSettings'])->name('loyalty.settings.update');
         Route::post('/loyalty/adjust/{id}', [CrmLoyaltyController::class, 'adjust'])->name('loyalty.adjust');
 
         // Birthday & Anniversary Greetings

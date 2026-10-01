@@ -1095,7 +1095,7 @@
                 @if(check_permission('crm.segments.index'))
                 <a href="{{ route('crm.segments.index') }}" class="{{ str_starts_with($currentRoute, 'crm.segments') ? 'active-sub' : '' }}"><i class="feather icon-pie-chart"></i> <span>{{ __('Customer Segments (RFM)') }}</span></a>
                 @endif
-                @if(check_permission('crm.loyalty.index'))
+                @if(is_loyalty_enabled() && check_permission('crm.loyalty.index'))
                 <a href="{{ route('crm.loyalty.index') }}" class="{{ str_starts_with($currentRoute, 'crm.loyalty') ? 'active-sub' : '' }}"><i class="feather icon-gift"></i> <span>{{ __('Loyalty & Rewards') }}</span></a>
                 @endif
                 @if(check_permission('crm.whatsapp.index'))
