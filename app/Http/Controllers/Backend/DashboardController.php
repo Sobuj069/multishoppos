@@ -66,7 +66,7 @@ class DashboardController extends Controller
             $returnPur = ReturnItem::sum('pur_subtotal');
         }
 
-        $data['total_pur_amount'] = $total_pur;
+        $data['total_pur_amount'] = max(0, (float)$total_pur);
         $data['total_sale'] = $total_inv;
 
         $dis = $discount - $returnDis;
@@ -334,7 +334,7 @@ public static function getRealSum($query, $column)
         $grossSale = InvoiceItem::getFakeSum($grossSaleQ, 'inv_subtotal');
         $returnSale = $returnSaleQ->sum('subtotal');
         $total_sale_today = max(0, $grossSale - $returnSale);
-        $totalpurchase = $purchaseQ->sum('total_amount');
+        $totalpurchase = max(0, (float) $purchaseQ->sum('total_amount'));
         $totalExpense = $expenseQ->sum('amount');
 
         $prevGrossSale = InvoiceItem::getFakeSum($prevGrossSaleQ, 'inv_subtotal');
@@ -347,7 +347,7 @@ public static function getRealSum($query, $column)
             $prevPurchaseQ->whereIn('branch_id', $scopedBranchIds);
             $prevExpenseQ->whereIn('branch_id', $scopedBranchIds);
         }
-        $prev_purchase = (float) $prevPurchaseQ->sum('total_amount');
+        $prev_purchase = max(0, (float) $prevPurchaseQ->sum('total_amount'));
         $prev_expense = (float) $prevExpenseQ->sum('amount');
 
         $profit = $this->calculateProfit($dateRange);

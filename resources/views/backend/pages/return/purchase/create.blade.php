@@ -524,6 +524,18 @@
                             </div>
                         </div>
 
+                        @if (($purchase->discount_amount ?? 0) > 0)
+                            <div class="alert alert-info py-2 px-3 mb-2" style="border-radius: 8px; font-size: 12px; line-height: 1.4;">
+                                <i class="feather icon-info mr-1"></i>
+                                {{ __('Original Purchase Discount') }}: <strong>{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }} {{ number_format($purchase->discount_amount, 2) }}</strong>. {{ __('Proportional discount is auto-adjusted.') }}
+                            </div>
+                        @endif
+
+                        <div id="payable_warning" class="alert alert-warning py-2 px-3 mb-2" style="border-radius: 8px; font-size: 12px; line-height: 1.4; display: none;">
+                            <i class="feather icon-alert-triangle mr-1"></i>
+                            {{ __('Warning: Return amount exceeds remaining net purchase amount!') }}
+                        </div>
+
                         {{-- HERO REFUNDABLE TOTAL --}}
                         <div class="hero-payable-box" style="border-color: #7f1d1d;">
                             <div class="hero-payable-title" style="color: #fca5a5;">{{ __('Total Return Credit / Refund') }}</div>
@@ -551,6 +563,12 @@
 @push('js')
 <script>
     $(document).ready(function() {
+        const purchaseEstTotal = {{ (float)($purchase->estimated_amount ?? 0) }};
+        const purchaseDiscTotal = {{ (float)($purchase->discount_amount ?? 0) }};
+        const purchaseNetTotal = {{ (float)($purchase->total_amount ?? 0) }};
+        const discRatio = purchaseEstTotal > 0 ? (purchaseDiscTotal / purchaseEstTotal) : 0;
+        let userModifiedDiscount = false;
+
         function calculateRowSubtotal(row) {
             let mainQty = parseFloat(row.find(".main_qty").val()) || 0;
             let subQty = parseFloat(row.find(".sub_qty").val()) || 0;
@@ -576,6 +594,11 @@
 
             $("input[name='estimated_amount']").val(estimatedTotal.toFixed(2));
 
+            if (!userModifiedDiscount && discRatio > 0) {
+                let autoDisc = Math.round(estimatedTotal * discRatio * 100) / 100;
+                $(".discount_percent").val(autoDisc.toFixed(2));
+            }
+
             let discountInput = $(".discount_percent").val() || '0';
             let discountAmount = 0;
             if (discountInput.includes("%")) {
@@ -586,8 +609,13 @@
             }
 
             $(".discount_amount").val(discountAmount.toFixed(2));
-            let payable = estimatedTotal - discountAmount;
-            if (payable < 0) payable = 0;
+            let payable = Math.max(0, estimatedTotal - discountAmount);
+
+            if (purchaseNetTotal > 0 && payable > purchaseNetTotal) {
+                $("#payable_warning").show();
+            } else {
+                $("#payable_warning").hide();
+            }
 
             $("input[name='payable_amount']").val(payable.toFixed(2));
             $("#hero_total_display").text(payable.toFixed(2));
@@ -599,6 +627,7 @@
         });
 
         $(document).on("input", ".discount_percent", function() {
+            userModifiedDiscount = true;
             updateTotals();
         });
 

@@ -140,6 +140,14 @@ class ReturnPurchaseController extends Controller
             return redirect()->back()->withInput();
         }
 
+        $purchase = Purchase::findOrFail($request->purchase_id ?? $id);
+        $returnAmount = (float)$request->payable_amount;
+
+        if ($purchase->total_amount > 0 && $returnAmount > $purchase->total_amount) {
+            session()->flash('error', "রিটার্ন মূল্য (৳ " . number_format($returnAmount, 2) . ") এই পারচেজের অবশিষ্ট নিট মূল্য (৳ " . number_format($purchase->total_amount, 2) . ")-এর চেয়ে বেশি হতে পারে না! অনুগ্রহ করে ডিসকাউন্ট অ্যাডজাস্ট করুন।");
+            return redirect()->back()->withInput();
+        }
+
         // dd($request->all());
         $return = new ReturnPurchase();
         $return->date = date('Y-m-d');
@@ -299,10 +307,10 @@ class ReturnPurchaseController extends Controller
 
         $purchase = Purchase::findOrFail($request->purchase_id);
 
-        $returnAmount = $request->payable_amount;
+        $returnAmount = (float)$request->payable_amount;
 
-        // new purchase total after return
-        $newTotal = $purchase->total_amount - $returnAmount;
+        // new purchase total after return - strictly non-negative
+        $newTotal = max(0, round($purchase->total_amount - $returnAmount, 2));
 
         $refund = 0;
 
@@ -325,7 +333,7 @@ class ReturnPurchaseController extends Controller
                 'total_amount' => $newTotal,
                 'total_due' => max(0, $newTotal - $purchase->total_paid),
                 'rtn_total_amount'     => $newTotal,
-                'rtn_total_due'        => $newTotal - $purchase->rtn_total_paid
+                'rtn_total_due'        => max(0, $newTotal - $purchase->rtn_total_paid)
             ]);
         }
 
