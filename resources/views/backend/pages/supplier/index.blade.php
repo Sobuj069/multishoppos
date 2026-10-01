@@ -157,23 +157,23 @@
                                 @endforelse
                             </tbody>
                             <tfoot>
-                                <tr class="header_bg text-right">
-                                    <td class="header_style_left" colspan="3"><strong
-                                            style="font-size: 18px;color:rgb(255, 255, 255);">{{ __('Total') }}({{ count($suppliers) }}):
-                                        </strong></td>
-                                    <td> <strong
-                                            style="font-size: 18px;color:rgb(255, 255, 255);">{{ number_format($total_amount, 2) }}{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
+                                <tr class="text-right">
+                                    <td class="text-left font-weight-bold" colspan="3">
+                                        <strong>{{ __('Total') }}({{ count($suppliers) }}):</strong>
                                     </td>
-                                    <td> <strong
-                                            style="font-size: 18px;color:rgb(255, 255, 255);">{{ number_format($total_paid, 2) }}{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
+                                    <td class="text-center font-weight-bold">
+                                        <strong>{{ number_format($total_amount, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
                                     </td>
-                                    <td> <strong
-                                            style="font-size: 18px;color:rgb(255, 255, 255);">{{ number_format($total_due, 2) }}{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
+                                    <td class="text-center font-weight-bold text-success">
+                                        <strong>{{ number_format($total_paid, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
                                     </td>
-                                    <td> <strong
-                                            style="font-size: 18px;color:rgb(255, 255, 255);">{{ number_format($personal_balance, 2) }}{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
+                                    <td class="text-center font-weight-bold text-danger">
+                                        <strong>{{ number_format($total_due, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
                                     </td>
-                                    <td class="header_style_right" colspan="1"></td>
+                                    <td class="text-center font-weight-bold">
+                                        <strong>{{ number_format($personal_balance, 2) }} {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}</strong>
+                                    </td>
+                                    <td></td>
                                 </tr>
                             </tfoot>
                         </table>

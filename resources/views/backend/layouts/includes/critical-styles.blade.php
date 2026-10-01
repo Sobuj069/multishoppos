@@ -17,6 +17,7 @@
        ========================================================= */
 
     /* 1. Global Tables & DataTables - Crisp High-Contrast Grid Borders */
+    /* 1. Global Tables & DataTables - Crisp High-Contrast Excel Spreadsheet Matrix Grid */
     table.table,
     .table-bordered,
     .table-hover,
@@ -26,13 +27,18 @@
     .modern-table,
     .purchase-table,
     .report-table,
+    .excel-matrix-table,
     table.dataTable,
     .dataTable-table {
-        border: 2px solid #64748b !important;
+        border: 1px solid #cbd5e1 !important;
         border-collapse: collapse !important;
+        background: #ffffff !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+        font-size: 12.5px !important;
+        margin-bottom: 0 !important;
     }
 
-    /* Table Headers - Deep Warm Burnt Orange with crisp column dividers & pure white text */
+    /* Table Headers - Modern Dark Slate Excel Matrix Header with Crisp White Text */
     table thead th,
     table thead td,
     table.table thead th,
@@ -50,6 +56,7 @@
     table.dataTable thead td,
     .dataTable-table thead th,
     .report-table thead th,
+    .excel-matrix-table thead th,
     .header_bg,
     .header_bg th,
     .header_bg td,
@@ -60,19 +67,18 @@
     .header_style_right,
     thead th,
     thead td {
-        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
-        background-color: #872c00 !important;
-        color: #ffffff !important;
-        font-weight: 800 !important;
-        font-size: 12px !important;
+        background: #1e293b !important;
+        background-color: #1e293b !important;
+        color: #f8fafc !important;
+        font-weight: 700 !important;
+        font-size: 11.5px !important;
         text-transform: uppercase !important;
         letter-spacing: 0.5px !important;
-        border: 1.5px solid #561900 !important;
-        border-right: 1.5px solid rgba(255, 255, 255, 0.25) !important;
-        border-left: 1.5px solid rgba(255, 255, 255, 0.15) !important;
-        padding: 10px 8px !important;
+        border: 1px solid #334155 !important;
+        padding: 9px 8px !important;
         vertical-align: middle !important;
         text-align: center;
+        white-space: nowrap;
     }
 
     /* Enforce pure white text for all text and icons inside table headers */
@@ -84,10 +90,10 @@
     .header_bg *,
     .header_style_left *,
     .header_style_right * {
-        color: #ffffff !important;
+        color: #f8fafc !important;
     }
 
-    /* Table Body Cells - High-Contrast Visible Grid Borders between ALL cells */
+    /* Table Body Cells - Clean Crisp 1px Excel Grid Lines */
     table.table tbody td,
     table.table tbody th,
     .table-bordered tbody td,
@@ -97,35 +103,41 @@
     .modern-table tbody td,
     .purchase-table tbody td,
     .report-table tbody td,
+    .excel-matrix-table tbody td,
     table.dataTable tbody td,
     .dataTable-table tbody td,
     .table_data_style,
     .table_data_style_left,
     .table_data_style_right {
-        border: 1.5px solid #94a3b8 !important;
+        border: 1px solid #e2e8f0 !important;
         vertical-align: middle !important;
-        padding: 9px 8px !important;
-        font-size: 13px !important;
-        color: #0f172a !important;
-        font-weight: 600 !important;
+        padding: 7px 9px !important;
+        font-size: 12.5px !important;
+        color: #1e293b !important;
+        font-weight: 500 !important;
+        font-variant-numeric: tabular-nums !important;
+        background: #ffffff;
     }
 
-    /* Clean Crisp Row Striping & Warm Amber Hover (NO PURPLE) */
-    .table-striped tbody tr:nth-of-type(odd) {
-        background-color: #f8fafc !important;
-    }
-    .table-striped tbody tr:nth-of-type(even) {
+    /* Row Striping & Soft Warm Light Orange Hover */
+    .table-striped tbody tr:nth-of-type(odd) td,
+    table.table tbody tr:nth-of-type(odd) td {
         background-color: #ffffff !important;
     }
-    table.table tbody tr:hover,
-    .table-hover tbody tr:hover,
-    .table-striped tbody tr:hover,
-    .table-bordered tbody tr:hover,
-    table.dataTable tbody tr:hover {
-        background-color: #fff7ed !important; /* Warm Amber Tint on Hover */
+    .table-striped tbody tr:nth-of-type(even) td,
+    table.table tbody tr:nth-of-type(even) td {
+        background-color: #fcfcfd !important;
+    }
+    table.table tbody tr:hover td,
+    .table-hover tbody tr:hover td,
+    .table-striped tbody tr:hover td,
+    .table-bordered tbody tr:hover td,
+    .excel-matrix-table tbody tr:hover td,
+    table.dataTable tbody tr:hover td {
+        background-color: #fff7ed !important; /* Soft Light Orange Hover */
     }
 
-    /* Table Footer (tfoot) - Deep Rich Dark Orange Total Row with Grid Dividers */
+    /* Table Footer (tfoot) - Clean Professional Excel Total Row */
     table tfoot,
     table.dataTable tfoot,
     .table-bordered tfoot,
@@ -134,10 +146,10 @@
     .footer_style,
     tfoot.header_bg,
     tfoot .header_bg {
-        background: linear-gradient(135deg, #6f2200 0%, #561900 100%) !important;
-        background-color: #6f2200 !important;
-        border-top: 2px solid #561900 !important;
-        border-bottom: 2px solid #561900 !important;
+        background: #f8fafc !important;
+        background-color: #f8fafc !important;
+        border-top: 2px solid #64748b !important;
+        border-bottom: 3px double #334155 !important;
     }
 
     table tfoot tr,
@@ -146,8 +158,8 @@
     .table tfoot tr,
     .table-footer-row,
     tfoot tr.header_bg {
-        background: linear-gradient(135deg, #6f2200 0%, #561900 100%) !important;
-        background-color: #6f2200 !important;
+        background: #f8fafc !important;
+        background-color: #f8fafc !important;
     }
 
     table tfoot td,
@@ -162,15 +174,18 @@
     .table-footer-row th,
     tfoot tr.header_bg td,
     tfoot tr.header_bg th {
-        background: #6f2200 !important;
-        background-color: #6f2200 !important;
-        color: #ffffff !important;
-        font-size: 13.5px !important;
+        background: #f8fafc !important;
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+        font-size: 12.5px !important;
         font-weight: 800 !important;
-        border: 1.5px solid #561900 !important;
-        border-right: 1.5px solid rgba(255, 255, 255, 0.2) !important;
+        border-top: 2px solid #64748b !important;
+        border-bottom: 3px double #334155 !important;
+        border-left: 1px solid #cbd5e1 !important;
+        border-right: 1px solid #cbd5e1 !important;
         vertical-align: middle !important;
-        padding: 10px 8px !important;
+        padding: 8px 9px !important;
+        font-variant-numeric: tabular-nums !important;
     }
 
     table tfoot td strong,
@@ -183,9 +198,9 @@
     .table tfoot th strong,
     tfoot tr.header_bg td strong,
     .total-val {
-        color: #fef08a !important; /* Glowing Golden Yellow for crisp readability on dark orange */
+        color: #0f172a !important;
         font-weight: 800 !important;
-        font-size: 14.5px !important;
+        font-size: 13px !important;
     }
 
     table tfoot td.text-white,
@@ -194,13 +209,13 @@
     table.dataTable tfoot th.text-white,
     .table tfoot td.text-white,
     .table tfoot th.text-white {
-        color: #ffffff !important;
+        color: #0f172a !important;
     }
 
     table tfoot td .text-warning,
     table.dataTable tfoot td .text-warning,
     table tfoot td.text-warning {
-        color: #fde047 !important; /* Bright Yellow for Due amounts on dark orange */
+        color: #ea580c !important;
     }
 
     /* Dark Theme Table Overrides */
@@ -210,7 +225,8 @@
     .dark-theme .return-table,
     .dark-theme .modern-table,
     .dark-theme table.dataTable {
-        border-color: #475569 !important;
+        border-color: #334155 !important;
+        background: #181438 !important;
     }
 
     .dark-theme table.table tbody td,
@@ -221,6 +237,24 @@
     .dark-theme table.dataTable tbody td {
         border: 1px solid #334155 !important;
         color: #e2e8f0 !important;
+        background: #181438 !important;
+    }
+
+    .dark-theme table.table tbody tr:nth-child(even) td {
+        background-color: #1d1944 !important;
+    }
+
+    .dark-theme table.table tbody tr:hover td {
+        background-color: #272259 !important;
+    }
+
+    .dark-theme table tfoot td,
+    .dark-theme table tfoot th {
+        background: #1e1b4b !important;
+        background-color: #1e1b4b !important;
+        color: #ffffff !important;
+        border-top-color: #64748b !important;
+        border-bottom: 3px double #94a3b8 !important;
     }
 
     /* 2. Global Removal of Legacy Harsh Blue & Replacement with Modern Palette */
@@ -787,14 +821,14 @@
     .btn-print-theme,
     a[onclick*="window.print"],
     button[onclick*="window.print"] {
-        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
-        background-color: #872c00 !important;
-        border: 1px solid #872c00 !important;
-        border-color: #872c00 !important;
+        background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
+        background-color: #ea580c !important;
+        border: 1px solid #c2410c !important;
+        border-color: #c2410c !important;
         color: #ffffff !important;
         font-weight: 700 !important;
         border-radius: 8px !important;
-        box-shadow: 0 2px 6px rgba(135, 44, 0, 0.25) !important;
+        box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25) !important;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
     .add_list_btn *,
@@ -863,11 +897,11 @@
     .extra_btn,
     a.extra_btn,
     button.extra_btn {
-        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
-        background-color: #872c00 !important;
-        border-color: #872c00 !important;
+        background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
+        background-color: #ea580c !important;
+        border-color: #c2410c !important;
         color: #ffffff !important;
-        box-shadow: 0 2px 6px rgba(135, 44, 0, 0.25) !important;
+        box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25) !important;
     }
     .extra_btn:hover,
     a.extra_btn:hover,
