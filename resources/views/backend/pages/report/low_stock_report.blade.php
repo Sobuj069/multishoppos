@@ -1,28 +1,143 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Stock'))
-@section('page-title', __('Product Stock'))
-{{-- @section('action-button')
-    <a href="" class="btn btn-primary " onclick="window.print()">Print</a>
-@endsection --}}
+@section('page-title', __('Low Stock Report'))
 @push('css')
-<style>
-    @media print{
-        table,table th,table td {
-            color:black !important;
+    <style>
+        /* Modern Excel Spreadsheet Matrix Table Styling */
+        .excel-table-container {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            background: #ffffff;
+            margin-bottom: 20px;
         }
 
-        .h-hide {
-            display: none;
+        .excel-matrix-table {
+            width: 100%;
+            border-collapse: collapse !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 12.5px;
+            margin-bottom: 0 !important;
         }
-    }
-</style>
+
+        .excel-matrix-table thead th {
+            background: #1e293b !important;
+            color: #f8fafc !important;
+            font-weight: 700 !important;
+            font-size: 11.5px !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            padding: 10px 8px !important;
+            border: 1px solid #334155 !important;
+            text-align: center;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .excel-matrix-table tbody td {
+            border: 1px solid #e2e8f0 !important;
+            padding: 8px 10px !important;
+            vertical-align: middle !important;
+            font-size: 12.5px !important;
+            color: #1e293b;
+            font-variant-numeric: tabular-nums;
+            background: #ffffff;
+        }
+
+        .excel-matrix-table tbody tr:nth-child(even) td {
+            background-color: #fcfcfd !important;
+        }
+
+        .excel-matrix-table tbody tr:hover td {
+            background-color: #f0fdf4 !important;
+        }
+
+        .excel-stock-badge {
+            display: inline-block;
+            min-width: 48px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 12.5px;
+            font-variant-numeric: tabular-nums;
+            border: 1px solid transparent;
+        }
+        .excel-stock-badge.badge-stock-pos {
+            background: #ecfdf5;
+            color: #065f46;
+            border-color: #a7f3d0;
+        }
+        .excel-stock-badge.badge-stock-zero {
+            background: #f8fafc;
+            color: #64748b;
+            border-color: #e2e8f0;
+        }
+        .excel-stock-badge.badge-stock-neg {
+            background: #fef2f2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        /* Dark Theme Support */
+        .dark-theme .excel-table-container {
+            background: #181438 !important;
+            border-color: #334155 !important;
+        }
+        .dark-theme .excel-matrix-table {
+            background: #181438 !important;
+            border-color: #334155 !important;
+        }
+        .dark-theme .excel-matrix-table thead th {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+        .dark-theme .excel-matrix-table tbody td {
+            background: #181438 !important;
+            color: #e2e8f0 !important;
+            border-color: #334155 !important;
+        }
+        .dark-theme .excel-matrix-table tbody tr:nth-child(even) td {
+            background-color: #1d1944 !important;
+        }
+        .dark-theme .excel-matrix-table tbody tr:hover td {
+            background-color: #272259 !important;
+        }
+
+        /* Print styles */
+        @media print {
+            .excel-table-container {
+                border: none !important;
+                box-shadow: none !important;
+            }
+            .excel-matrix-table {
+                border: 1px solid #000000 !important;
+            }
+            .excel-matrix-table thead th {
+                background: #f1f5f9 !important;
+                color: #000000 !important;
+                border: 1px solid #000000 !important;
+            }
+            .excel-matrix-table tbody td {
+                color: #000000 !important;
+                border: 1px solid #999999 !important;
+                background: #ffffff !important;
+            }
+            .h-hide {
+                display: none !important;
+            }
+        }
+    </style>
 @endpush
 @section('content')
 
     <div class="row">
         <div class="col-lg-12">
             <div class="card card_style m-b-30">
-                <div class="card-header ">
+                <div class="card-header">
                     @include('backend.layouts.includes.report-export-toolbar')
                     
                     <form action="{{ route('report.low.stock') }}" method="GET">
@@ -66,7 +181,6 @@
                             </div>
                             <div class="col-md-4 col-12 mb-3">
                                 <div class="d-flex align-items-center" style="gap: 5px;">
-                                    
                                     <a href="{{ route('report.low.stock') }}" class="btn add_list_btn_reset flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
                                         <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
                                     </a>
@@ -80,16 +194,16 @@
                     
                 </div>
                 <div class="card-body">
-                    <div class="table-responsive -mt-2.5">
-                        <table id="alltableinfo" class="table table-striped text-center">
-                            <thead class="header_bg">
+                    <div class="table-responsive excel-table-container">
+                        <table id="alltableinfo" class="table excel-matrix-table text-center">
+                            <thead>
                                 <tr>
-                                    <th class="header_style_left">{{ __('#SL') }}</th>
-                                    <th style="width: 25%">{{ __('Product') }}</th>
+                                    <th style="width: 45px;">{{ __('#SL') }}</th>
+                                    <th style="width: 25%; text-align: left;">{{ __('Product') }}</th>
                                     <th>{{ __('Category') }}</th>
                                     <th>{{ __('Brand') }}</th>
                                     <th>{{ __('Low Stock Alert Qty') }}</th>
-                                    <th class="header_style_right">{{ __('Available Stock') }}</th>
+                                    <th>{{ __('Available Stock') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -113,18 +227,35 @@
                                     @if($isLowStock)
                                         @php $hasData = true; @endphp
                                         <tr>
-                                            <td class="table_data_style_left">{{ $sl++ }}</td>
-                                            <td>{{ $data->name }} - {{ $data->barcode }}</td>
-                                            <td>{{ $data->category->name ?? '' }}</td>
-                                            <td>{{ ($data->brand_id == NULL) ? __('No Brand') : ($data->brand->name ?? '') }}</td>
-                                            <td>{{ $data->main_qty ?? 0 }} {{ $data->unit->name ?? '' }}</td>
-                                            <td class="table_data_style_right">{{ $stock_qty }}</td>
+                                            <td class="text-muted font-weight-bold">{{ $sl++ }}</td>
+                                            <td class="text-left">
+                                                <div class="font-weight-bold text-dark" style="font-size: 13px;">{{ $data->name }}</div>
+                                                <small class="text-muted"><i class="fa fa-barcode mr-1"></i>{{ $data->barcode }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-light border text-dark" style="font-size: 11px; padding: 4px 8px;">
+                                                    {{ $data->category->name ?? '-' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-light border text-secondary" style="font-size: 11px; padding: 4px 8px;">
+                                                    {{ ($data->brand_id == NULL) ? __('No Brand') : ($data->brand->name ?? '') }}
+                                                </span>
+                                            </td>
+                                            <td class="font-weight-bold text-danger">
+                                                {{ $data->main_qty ?? 0 }} {{ $data->unit->name ?? '' }}
+                                            </td>
+                                            <td>
+                                                <span class="excel-stock-badge {{ (float)$stock_qty > 0 ? 'badge-stock-pos' : ((float)$stock_qty == 0 ? 'badge-stock-zero' : 'badge-stock-neg') }}">
+                                                    {{ $stock_qty }}
+                                                </span>
+                                            </td>
                                         </tr>
                                     @endif
                                 @endforeach
                                 @if(!$hasData)
                                     <tr>
-                                        <td colspan="100%" class="text-center text-danger no_data_style">{{ __('No Data Available') }}</td>
+                                        <td colspan="100%" class="text-center text-danger no_data_style py-4 font-weight-bold">{{ __('No Data Available') }}</td>
                                     </tr>
                                 @endif
                             </tbody>
