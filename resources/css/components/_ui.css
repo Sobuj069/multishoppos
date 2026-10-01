@@ -30,7 +30,7 @@ body.dark-theme ::-webkit-scrollbar-thumb {
     background: #334155; 
 }
 body.dark-theme ::-webkit-scrollbar-thumb:hover { 
-    background: #6366f1 !important; 
+    background: #f97316 !important; 
 }
 
 /* --- Global Dark Mode Base --- */
@@ -95,15 +95,15 @@ body.dark-theme .table-responsive {
 .table thead td,
 .header_bg th,
 .header_bg td {
-    background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
-    background-color: #872c00 !important;
+    background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+    background-color: #f97316 !important;
     color: #ffffff !important;
     font-size: 0.76rem !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
     letter-spacing: 0.5px !important;
-    border: 1.5px solid #561900 !important;
-    border-bottom: 2px solid #561900 !important;
+    border: 1.5px solid #ea580c !important;
+    border-bottom: 2px solid #ea580c !important;
 }
 
 .table-striped tbody tr:nth-of-type(odd) {
@@ -277,15 +277,15 @@ body.dark-theme .card_style {
 
 /* Standard Bootstrap Button Theme Overrides */
 .btn-primary {
-    background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
-    background-color: #872c00 !important;
-    border-color: #872c00 !important;
+    background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+    background-color: #f97316 !important;
+    border-color: #ea580c !important;
     color: #ffffff !important;
 }
 .btn-primary:hover {
-    background: #6f2200 !important;
-    background-color: #6f2200 !important;
-    border-color: #6f2200 !important;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
+    background-color: #ea580c !important;
+    border-color: #c2410c !important;
     color: #ffffff !important;
 }
 
@@ -343,12 +343,12 @@ body.dark-theme .card_style {
 .btn-primary-rgba {
     background-color: #fff7ed !important;
     border-color: #fed7aa !important;
-    color: #9a3412 !important;
+    color: #c2410c !important;
 }
 .btn-primary-rgba:hover {
-    background: #9e3602 !important;
-    background-color: #9e3602 !important;
-    border-color: #9e3602 !important;
+    background: #f97316 !important;
+    background-color: #f97316 !important;
+    border-color: #ea580c !important;
     color: #ffffff !important;
 }
 
@@ -481,9 +481,9 @@ body.dark-theme .btn-info-rgba {
 
 /* Dark Theme Badges */
 body.dark-theme .badge-primary {
-    background-color: rgba(99, 102, 241, 0.18) !important;
-    color: #a5b4fc !important;
-    border-color: rgba(99, 102, 241, 0.35) !important;
+    background-color: rgba(249, 115, 22, 0.18) !important;
+    color: #fdba74 !important;
+    border-color: rgba(249, 115, 22, 0.35) !important;
 }
 body.dark-theme .badge-success {
     background-color: rgba(16, 185, 129, 0.18) !important;
@@ -529,9 +529,9 @@ textarea:not(.select2-search__field) {
 .form-control:focus,
 select:not(.select2):focus,
 textarea:not(.select2-search__field):focus {
-    border-color: #6366f1 !important;
+    border-color: #f97316 !important;
     outline: none !important;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15) !important;
 }
 
 body.dark-theme .form-control,
@@ -546,8 +546,8 @@ body.dark-theme .input-group-text {
 body.dark-theme .form-control:focus,
 body.dark-theme select:not(.select2):focus,
 body.dark-theme textarea:focus {
-    border-color: #6366f1 !important;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+    border-color: #f97316 !important;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25) !important;
 }
 
 body.dark-theme label {
