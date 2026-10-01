@@ -105,17 +105,7 @@ class PurchaseController extends Controller
     public function getPurchaseNo(Request $request)
     {
         $branch_id = $request->branch_id;
-
-        $lastPurchase = Purchase::where('branch_id', $branch_id)->where('is_transfer', 0)->orderBy('id', 'desc')->first();
-
-        if ($lastPurchase) {
-            // Increment number
-            $lastNumber = (int) str_replace('PUR', '', $lastPurchase->purchase_no);
-            $newNumber = 'PUR' . str_pad($lastNumber + 1, 5, '0', STR_PAD_LEFT);
-        } else {
-            $newNumber = 'PUR00001';
-        }
-
+        $newNumber = Purchase::generatePurchaseNo($branch_id);
         return response()->json(['purchase_no' => $newNumber]);
     }
 
@@ -239,15 +229,9 @@ class PurchaseController extends Controller
             $purchase->branch_id = auth()->user()->branch_id;
         }
 
-        $pNo = $request->purchase_no;
-        if (empty($pNo) || $pNo == 'PUR0000X') {
-            $lastPurchase = Purchase::where('branch_id', $purchase->branch_id)->where('is_transfer', 0)->orderBy('id', 'desc')->first();
-            if ($lastPurchase && !empty($lastPurchase->purchase_no)) {
-                $lastNumber = (int) str_replace('PUR', '', $lastPurchase->purchase_no);
-                $pNo = 'PUR' . str_pad($lastNumber + 1, 5, '0', STR_PAD_LEFT);
-            } else {
-                $pNo = 'PUR00001';
-            }
+        $pNo = trim($request->purchase_no ?? '');
+        if (empty($pNo) || $pNo === 'PUR0000X' || Purchase::where('purchase_no', $pNo)->exists()) {
+            $pNo = Purchase::generatePurchaseNo($purchase->branch_id);
         }
         $purchase->purchase_no = $pNo;
         $purchase->estimated_amount = $true_estimated_amount;
