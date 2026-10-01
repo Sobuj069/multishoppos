@@ -60,16 +60,16 @@
     .header_style_right,
     thead th,
     thead td {
-        background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
-        background-color: #f97316 !important;
+        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+        background-color: #872c00 !important;
         color: #ffffff !important;
         font-weight: 800 !important;
         font-size: 12px !important;
         text-transform: uppercase !important;
         letter-spacing: 0.5px !important;
-        border: 1.5px solid #ea580c !important;
-        border-right: 1.5px solid rgba(255, 255, 255, 0.3) !important;
-        border-left: 1.5px solid rgba(255, 255, 255, 0.2) !important;
+        border: 1.5px solid #561900 !important;
+        border-right: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+        border-left: 1.5px solid rgba(255, 255, 255, 0.15) !important;
         padding: 10px 8px !important;
         vertical-align: middle !important;
         text-align: center;
@@ -125,7 +125,7 @@
         background-color: #fff7ed !important; /* Warm Amber Tint on Hover */
     }
 
-    /* Table Footer (tfoot) - Deep Rich Warm Orange Total Row with Grid Dividers */
+    /* Table Footer (tfoot) - Deep Rich Dark Orange Total Row with Grid Dividers */
     table tfoot,
     table.dataTable tfoot,
     .table-bordered tfoot,
@@ -134,10 +134,10 @@
     .footer_style,
     tfoot.header_bg,
     tfoot .header_bg {
-        background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
-        background-color: #ea580c !important;
-        border-top: 2px solid #c2410c !important;
-        border-bottom: 2px solid #c2410c !important;
+        background: linear-gradient(135deg, #6f2200 0%, #561900 100%) !important;
+        background-color: #6f2200 !important;
+        border-top: 2px solid #561900 !important;
+        border-bottom: 2px solid #561900 !important;
     }
 
     table tfoot tr,
@@ -146,8 +146,8 @@
     .table tfoot tr,
     .table-footer-row,
     tfoot tr.header_bg {
-        background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%) !important;
-        background-color: #ea580c !important;
+        background: linear-gradient(135deg, #6f2200 0%, #561900 100%) !important;
+        background-color: #6f2200 !important;
     }
 
     table tfoot td,
@@ -162,13 +162,13 @@
     .table-footer-row th,
     tfoot tr.header_bg td,
     tfoot tr.header_bg th {
-        background: #ea580c !important;
-        background-color: #ea580c !important;
+        background: #6f2200 !important;
+        background-color: #6f2200 !important;
         color: #ffffff !important;
         font-size: 13.5px !important;
         font-weight: 800 !important;
-        border: 1.5px solid #c2410c !important;
-        border-right: 1.5px solid rgba(255, 255, 255, 0.25) !important;
+        border: 1.5px solid #561900 !important;
+        border-right: 1.5px solid rgba(255, 255, 255, 0.2) !important;
         vertical-align: middle !important;
         padding: 10px 8px !important;
     }
@@ -770,7 +770,7 @@
     }
 
     /* =========================================================
-       GLOBAL ACTION BUTTONS & TOP BREADCRUMB BUTTONS: LIGHT ORANGE THEME
+       GLOBAL ACTION BUTTONS & TOP BREADCRUMB BUTTONS: BRAND ORANGE (HOVER: LIGHT ORANGE)
        ========================================================= */
     .add_list_btn,
     .add_list_btn:not(.add_list_btn_reset),
@@ -787,14 +787,14 @@
     .btn-print-theme,
     a[onclick*="window.print"],
     button[onclick*="window.print"] {
-        background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
-        background-color: #f97316 !important;
-        border: 1px solid #ea580c !important;
-        border-color: #ea580c !important;
+        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+        background-color: #872c00 !important;
+        border: 1px solid #872c00 !important;
+        border-color: #872c00 !important;
         color: #ffffff !important;
         font-weight: 700 !important;
         border-radius: 8px !important;
-        box-shadow: 0 2px 6px rgba(249, 115, 22, 0.28) !important;
+        box-shadow: 0 2px 6px rgba(135, 44, 0, 0.25) !important;
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
     .add_list_btn *,
@@ -820,9 +820,9 @@
     .btn-print-theme:hover,
     a[onclick*="window.print"]:hover,
     button[onclick*="window.print"]:hover {
-        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
-        background-color: #ea580c !important;
-        border-color: #c2410c !important;
+        background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+        background-color: #f97316 !important;
+        border-color: #ea580c !important;
         color: #ffffff !important;
         transform: translateY(-1.5px) !important;
         box-shadow: 0 5px 15px rgba(249, 115, 22, 0.45) !important;
@@ -863,21 +863,21 @@
     .extra_btn,
     a.extra_btn,
     button.extra_btn {
-        background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
-        background-color: #f97316 !important;
-        border-color: #ea580c !important;
+        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+        background-color: #872c00 !important;
+        border-color: #872c00 !important;
         color: #ffffff !important;
-        box-shadow: 0 2px 6px rgba(249, 115, 22, 0.3) !important;
+        box-shadow: 0 2px 6px rgba(135, 44, 0, 0.25) !important;
     }
     .extra_btn:hover,
     a.extra_btn:hover,
     button.extra_btn:hover {
-        background: linear-gradient(135deg, #f97316 0%, #ea580c 100%) !important;
-        background-color: #ea580c !important;
-        border-color: #c2410c !important;
+        background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+        background-color: #f97316 !important;
+        border-color: #ea580c !important;
         color: #ffffff !important;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(234, 88, 12, 0.4) !important;
+        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4) !important;
     }
     .extra_btn *,
     a.extra_btn *,
@@ -886,23 +886,24 @@
     }
 
     /* =========================================================
-       GLOBAL PAGINATION STYLING: LIGHT ORANGE ACCENTS
+       GLOBAL PAGINATION STYLING: BRAND ORANGE & LIGHT ORANGE HOVER
        ========================================================= */
     .page-item.active .page-link,
     .page-item .page-link.active,
     .pagination .active .page-link,
     .footable-paging .pagination > li.active a.footable-page-link {
-        background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
-        background-color: #f97316 !important;
-        border-color: #ea580c !important;
+        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+        background-color: #872c00 !important;
+        border-color: #872c00 !important;
         color: #ffffff !important;
-        box-shadow: 0 2px 6px rgba(249, 115, 22, 0.3) !important;
+        box-shadow: 0 2px 6px rgba(135, 44, 0, 0.25) !important;
     }
     .page-item .page-link:hover,
     .footable-paging .pagination > li a.footable-page-link:hover {
-        background-color: #fff7ed !important;
-        color: #ea580c !important;
-        border-color: #fdba74 !important;
+        background: linear-gradient(135deg, #fb923c 0%, #f97316 100%) !important;
+        background-color: #f97316 !important;
+        color: #ffffff !important;
+        border-color: #ea580c !important;
     }
     .page-item .page-link:focus {
         border-color: #ea580c !important;

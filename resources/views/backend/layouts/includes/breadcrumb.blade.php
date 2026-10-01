@@ -36,7 +36,7 @@
                                 
                                 <li class="flex items-center space-x-2">
                                     <span class="sm:hidden text-slate-300 dark:text-slate-600 font-light">/</span>
-                                    <span class="text-[#f97316] dark:text-orange-400 font-bold">@yield('page-title')</span>
+                                    <span class="text-[#872c00] dark:text-orange-400 font-bold">@yield('page-title')</span>
                                 </li>
                             </ol>
                         </nav>
