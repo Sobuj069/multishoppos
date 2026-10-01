@@ -2,10 +2,91 @@
 @section('section-title', __('Stock'))
 @section('page-title', __('Product Stock'))
 @section('action-button')
-    <a href="" class="btn add_list_btn" onclick="window.print()">{{ __('Print') }}</a>
+    <a href="javascript:void(0)" class="btn add_list_btn" onclick="window.print()">
+        <i class="feather icon-printer mr-1"></i> {{ __('Print') }}
+    </a>
 @endsection
 @push('css')
     <style>
+        /* Executive Stock KPI Dashboard Cards */
+        .kpi-stock-card {
+            background: #ffffff;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+        }
+        .kpi-stock-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+        .kpi-stock-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+        }
+        .kpi-stock-emerald::before { background: linear-gradient(to bottom, #10b981, #059669); }
+        .kpi-stock-blue::before { background: linear-gradient(to bottom, #3b82f6, #1d4ed8); }
+        .kpi-stock-purple::before { background: linear-gradient(to bottom, #8b5cf6, #6d28d9); }
+        .kpi-stock-amber::before { background: linear-gradient(to bottom, #f59e0b, #d97706); }
+
+        .kpi-icon-wrap {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 14px;
+            flex-shrink: 0;
+        }
+        .kpi-stock-emerald .kpi-icon-wrap { background: #ecfdf5; color: #059669; }
+        .kpi-stock-blue .kpi-icon-wrap { background: #eff6ff; color: #2563eb; }
+        .kpi-stock-purple .kpi-icon-wrap { background: #f5f3ff; color: #7c3aed; }
+        .kpi-stock-amber .kpi-icon-wrap { background: #fffbeb; color: #d97706; }
+
+        .kpi-body {
+            flex-grow: 1;
+            min-width: 0;
+        }
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #64748b;
+            margin-bottom: 3px;
+        }
+        .kpi-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+        .kpi-unit {
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+        }
+        .kpi-subtext {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
         /* Modern Excel Spreadsheet Matrix Table Styling */
         .excel-table-container {
             border: 1px solid #cbd5e1;
@@ -13,7 +94,7 @@
             overflow: hidden;
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
             background: #ffffff;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
         .excel-matrix-table {
@@ -113,25 +194,12 @@
         }
 
         /* Excel Summary Footer Rows */
-        .excel-matrix-table tfoot tr.excel-page-total td {
-            background: #f8fafc !important;
-            color: #334155 !important;
-            font-weight: 700 !important;
-            font-size: 12.5px !important;
-            border-top: 2px solid #94a3b8 !important;
-            border-bottom: 1px solid #cbd5e1 !important;
-            border-left: 1px solid #e2e8f0 !important;
-            border-right: 1px solid #e2e8f0 !important;
-            padding: 9px 8px !important;
-            font-variant-numeric: tabular-nums;
-        }
-
         .excel-matrix-table tfoot tr.excel-grand-total td {
             background: #f1f5f9 !important;
             color: #0f172a !important;
             font-weight: 800 !important;
             font-size: 13px !important;
-            border-top: 1px solid #94a3b8 !important;
+            border-top: 2px solid #94a3b8 !important;
             border-bottom: 3px double #334155 !important;
             border-left: 1px solid #cbd5e1 !important;
             border-right: 1px solid #cbd5e1 !important;
@@ -139,7 +207,30 @@
             font-variant-numeric: tabular-nums;
         }
 
+        /* Load More & Infinite Scroll UI */
+        .load-more-btn {
+            border-radius: 20px;
+            font-weight: 600;
+            padding: 8px 22px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+        .load-more-btn:hover {
+            background: #1e293b;
+            color: #ffffff;
+            border-color: #1e293b;
+        }
+
         /* Dark Theme Support */
+        .dark-theme .kpi-stock-card {
+            background: #181438 !important;
+            border-color: #334155 !important;
+        }
+        .dark-theme .kpi-label { color: #94a3b8 !important; }
+        .dark-theme .kpi-value { color: #f8fafc !important; }
         .dark-theme .excel-table-container {
             background: #181438 !important;
             border-color: #334155 !important;
@@ -169,11 +260,6 @@
             color: #cbd5e1 !important;
             border-color: #334155 !important;
         }
-        .dark-theme .excel-matrix-table tfoot tr.excel-page-total td {
-            background: #1e1b4b !important;
-            color: #cbd5e1 !important;
-            border-color: #475569 !important;
-        }
         .dark-theme .excel-matrix-table tfoot tr.excel-grand-total td {
             background: #0f172a !important;
             color: #ffffff !important;
@@ -200,19 +286,13 @@
                 border: 1px solid #999999 !important;
                 background: #ffffff !important;
             }
-            .excel-matrix-table tfoot tr.excel-page-total td {
-                background: #f8fafc !important;
-                color: #000000 !important;
-                border-top: 2px solid #000000 !important;
-                border-bottom: 1px solid #000000 !important;
-            }
             .excel-matrix-table tfoot tr.excel-grand-total td {
                 background: #ffffff !important;
                 color: #000000 !important;
                 border-top: 1px solid #000000 !important;
                 border-bottom: 3px double #000000 !important;
             }
-            .h-hide {
+            .h-hide, #load-more-container, #infinite-scroll-loading, #no-more-products, .pagination {
                 display: none !important;
             }
         }
@@ -220,18 +300,81 @@
 @endpush
 @section('content')
 
+    <!-- Executive Stock KPI Dashboard -->
+    <div class="row mb-3" id="stockKpiSection">
+        <!-- Total Available Stock Units -->
+        <div class="col-xl-3 col-md-6 col-12 mb-2">
+            <div class="kpi-stock-card kpi-stock-emerald">
+                <div class="kpi-icon-wrap">
+                    <i class="feather icon-box"></i>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-label">{{ __('Total Available Stock') }}</div>
+                    <div class="kpi-value"><span id="kpi-avail-stock">{{ number_format($grand_stock_qty) }}</span> <span class="kpi-unit">{{ __('Units') }}</span></div>
+                    <div class="kpi-subtext"><i class="feather icon-check-circle text-success mr-1"></i>{{ __('Current in-hand stock') }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Stock Purchase Value (Cost) -->
+        <div class="col-xl-3 col-md-6 col-12 mb-2">
+            <div class="kpi-stock-card kpi-stock-blue">
+                <div class="kpi-icon-wrap">
+                    <i class="feather icon-shopping-cart"></i>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-label">{{ __('Total Purchase Value') }}</div>
+                    <div class="kpi-value">৳ <span id="kpi-pur-value">{{ number_format($grand_purchase_value, 2) }}</span></div>
+                    <div class="kpi-subtext"><i class="feather icon-trending-up text-primary mr-1"></i>{{ __('Total Stock Cost Rate') }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Sales / MRP Value -->
+        <div class="col-xl-3 col-md-6 col-12 mb-2">
+            <div class="kpi-stock-card kpi-stock-purple">
+                <div class="kpi-icon-wrap">
+                    <i class="feather icon-tag"></i>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-label">{{ __('Total Sales Value (MRP)') }}</div>
+                    <div class="kpi-value">৳ <span id="kpi-sale-value">{{ number_format($grand_mrp_value, 2) }}</span></div>
+                    <div class="kpi-subtext"><i class="feather icon-dollar-sign text-purple mr-1"></i>{{ __('Total Expected Sales Rate') }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inflow & Outflow Movement Summary -->
+        <div class="col-xl-3 col-md-6 col-12 mb-2">
+            <div class="kpi-stock-card kpi-stock-amber">
+                <div class="kpi-icon-wrap">
+                    <i class="feather icon-activity"></i>
+                </div>
+                <div class="kpi-body">
+                    <div class="kpi-label">{{ __('Stock In vs Sold') }}</div>
+                    <div class="kpi-value" style="font-size: 16px; margin-top: 2px;">
+                        <span class="text-success font-weight-bold"><i class="feather icon-arrow-down-left"></i> <span id="kpi-in-qty">{{ number_format($grand_purchase) }}</span> In</span>
+                        <span class="text-muted mx-1">|</span>
+                        <span class="text-primary font-weight-bold"><i class="feather icon-arrow-up-right"></i> <span id="kpi-out-qty">{{ number_format($grand_sale) }}</span> Out</span>
+                    </div>
+                    <div class="kpi-subtext"><i class="feather icon-refresh-cw mr-1"></i>{{ __('Total movement summary') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         <div class="col-lg-12">
             <div class="card m-b-30 card_style">
                 <div class="card-header">
                     @include('backend.layouts.includes.report-export-toolbar')
                   
-                    <form action="{{ route('report.stock') }}" method="GET">
+                    <form action="{{ route('report.stock') }}" method="GET" id="stockFilterForm">
                         <div class="form-row align-items-end">
                             <div class="col-md-2 col-12 mb-3">
                                 <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Search Keyword') }}</label>
                                 <input type="text" class="form-control" id="search_keyword" name="search_keyword"
-                                    value="{{ $keyword }}" placeholder="{{ __('Barcode or Name') }}" style="height: 38px !important;">
+                                    value="{{ $keyword }}" placeholder="{{ __('Barcode or Name') }}" style="height: 38px !important;" autocomplete="off">
                             </div>
                             <div class="col-md-2 col-12 mb-3">
                                 <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Product') }}</label>
@@ -281,7 +424,10 @@
                             </div>
                             <div class="col-md-4 col-12 mb-3">
                                 <div class="d-flex align-items-center" style="gap: 5px;">
-                                    <a href="{{ route('report.stock') }}" class="btn add_list_btn_reset flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
+                                    <button type="submit" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
+                                        <i class="feather icon-filter mr-1"></i> {{ __('Filter') }}
+                                    </button>
+                                    <a href="{{ route('report.stock') }}" class="btn add_list_btn_reset flex-grow-1" id="btnStockReset" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">
                                         <i class="feather icon-refresh-cw mr-1"></i> {{ __('Reset') }}
                                     </a>
                                     <a href="#" class="btn add_list_btn flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;" onclick="window.print()">
@@ -295,7 +441,7 @@
                 </div>
                 <div class="card-body">
                     <div class="table-responsive excel-table-container">
-                        <table class="table excel-matrix-table text-center">
+                        <table class="table excel-matrix-table text-center" id="stockMatrixTable">
                             <thead>
                                 <tr>
                                     <th style="width: 45px;">{{ __('#SL') }}</th>
@@ -316,542 +462,44 @@
                                     <th>{{ __('Available Stock') }}</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                @php
-                                    $row_purchase = 0;
-                                    $row_transfer = 0;
-                                    $row_receive  = 0;
-                                    $row_sale     = 0;
-                                    $row_sale_ret = 0;
-                                    $row_pur_ret  = 0;
-                                    $row_damage   = 0;
-                                    $row_available = 0;
-                                    $row_stock_qty = 0;
-                                    $row_adjust_in_total = 0;
-                                    $row_adjust_out_total = 0;
-                                @endphp
-                                @forelse($products as $data)
-                                    @php
-                                        $purchased_qty = purchased_qty($data);
-                                        $invoiced_qty = invoiced_qty($data);
-                                        $stock_qty = product_stock($data);
-                                        $stock_transfer_qty = stock_transfer_qty($data);
-                                        $stock_receive_qty = stock_receive_qty($data);
-                                        $returned_qty = returned_qty($data);
-                                        $damaged_qty = damaged_qty($data);
-                                        $adjust_in = adjust_in($data);
-                                        $adjust_out = adjust_out($data);
-                                        $return_pur_qty = return_pur_qty($data);
-
-                                        $row_purchase += (float) $purchased_qty;
-                                        $row_transfer += (float) $stock_transfer_qty;
-                                        $row_receive  += (float) $stock_receive_qty;
-                                        $row_sale     += (float) $invoiced_qty;
-                                        $row_sale_ret += (float) $returned_qty;
-                                        $row_pur_ret  += (float) $return_pur_qty;
-                                        $row_damage   += (float) $damaged_qty;
-                                        $row_adjust_in_total   += (float) $adjust_in;
-                                        $row_adjust_out_total   += (float) $adjust_out;
-                                        
-                                        $row_factor = ($data->unit && $data->unit->related_value) ? (float)$data->unit->related_value : 1;
-                                        if ($row_factor <= 0) $row_factor = 1;
-                                        $row_stock_qty += (product_fake_stock_val($data) / $row_factor);
-                                    @endphp
-                                    <tr>
-                                        <td class="text-muted font-weight-bold">{{ $loop->index + 1 }}</td>
-                                        <td class="text-left">
-                                            <div class="font-weight-bold text-dark" style="font-size: 13px;">{{ $data->name }}</div>
-                                            <small class="text-muted"><i class="fa fa-barcode mr-1"></i>{{ $data->barcode }}</small>
-                                        </td>
-                                        <td>
-                                            <span class="excel-cat-badge btn-view-category" 
-                                                  data-category-name="{{ $data->category->name }}"
-                                                  data-product-name="{{ $data->name }} - {{ $data->barcode }}"
-                                                  title="{{ __('Click to view category details') }}">
-                                                {{ $data->category->name }}
-                                            </span>
-                                        </td>
-                                        @if (env('APP_SUB_CATEGORY') == 'yes')
-                                            <td>
-                                                <span class="badge badge-light border text-secondary" style="padding: 4px 8px; font-size: 11px;">
-                                                    {{ $data->subCategory?->name ?? '-' }}
-                                                </span>
-                                            </td>
-                                        @endif
-                                        <td class="col-qty-in">{{ $purchased_qty }}</td>
-                                        <td class="col-qty-transfer">
-                                            {{ $stock_transfer_qty }}
-                                            @php $allTransferOutImeis = []; @endphp
-                                            @if ($data->imei == 1 || $data->imei == '1')
-                                                @php
-                                                    $userBranchId = auth()->user()->branch_id;
-                                                    $filterBranchId = session('branch_filter_id');
-                                                    $transOutQuery = App\Models\TransferItem::where('product_id', $data->id)
-                                                        ->whereNotNull('imei')
-                                                        ->where('imei', '!=', '');
-                                                    
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $transOutQuery->where('from_branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $transOutQuery->where('from_branch_id', $userBranchId);
-                                                    }
-                                                    
-                                                    $transOutItems = $transOutQuery->pluck('imei')->toArray();
-                                                    foreach ($transOutItems as $imeiStr) {
-                                                        $imeiArray = array_filter(array_map('trim', explode("\n", str_replace("\r", "", $imeiStr))));
-                                                        $allTransferOutImeis = array_merge($allTransferOutImeis, $imeiArray);
-                                                    }
-                                                @endphp
-                                                @if (count($allTransferOutImeis) > 0)
-                                                    <br>
-                                                    <button type="button" class="btn btn-xs btn-info btn-view-imeis mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}" 
-                                                            data-column="{{ __('Stock Transfer') }}"
-                                                            data-imeis="{{ json_encode(array_values($allTransferOutImeis)) }}" 
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #17a2b8; border-color: #17a2b8; color: #fff;">
-                                                        <i class="fa fa-barcode"></i> {{ __('IMEI') }} ({{ count($allTransferOutImeis) }})
-                                                    </button>
-                                                @endif
-                                            @endif
-                                        </td>
-                                        <td class="col-qty-receive">
-                                            {{ $stock_receive_qty }}
-                                            @php $allTransferInImeis = []; @endphp
-                                            @if ($data->imei == 1 || $data->imei == '1')
-                                                @php
-                                                    $userBranchId = auth()->user()->branch_id;
-                                                    $filterBranchId = session('branch_filter_id');
-                                                    $transInQuery = App\Models\TransferItem::where('product_id', $data->id)
-                                                        ->whereNotNull('imei')
-                                                        ->where('imei', '!=', '');
-                                                    
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $transInQuery->where('to_branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $transInQuery->where('to_branch_id', $userBranchId);
-                                                    }
-                                                    
-                                                    $transInItems = $transInQuery->pluck('imei')->toArray();
-                                                    foreach ($transInItems as $imeiStr) {
-                                                        $imeiArray = array_filter(array_map('trim', explode("\n", str_replace("\r", "", $imeiStr))));
-                                                        $allTransferInImeis = array_merge($allTransferInImeis, $imeiArray);
-                                                    }
-                                                @endphp
-                                                @if (count($allTransferInImeis) > 0)
-                                                    <br>
-                                                    <button type="button" class="btn btn-xs btn-info btn-view-imeis mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}" 
-                                                            data-column="{{ __('Stock Receive') }}"
-                                                            data-imeis="{{ json_encode(array_values($allTransferInImeis)) }}" 
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #17a2b8; border-color: #17a2b8; color: #fff;">
-                                                        <i class="fa fa-barcode"></i> {{ __('IMEI') }} ({{ count($allTransferInImeis) }})
-                                                    </button>
-                                                @endif
-                                            @endif
-                                        </td>
-                                        <td class="col-qty-out">
-                                            {{ $invoiced_qty }}
-                                            @php
-                                                $allSoldImeis = [];
-                                            @endphp
-                                            @if ($data->imei == 1 || $data->imei == '1')
-                                                @php
-                                                    $userBranchId = auth()->user()->branch_id;
-                                                    $filterBranchId = session('branch_filter_id');
-                                                    $invQuery = App\Models\InvoiceItem::where('product_id', $data->id)
-                                                        ->whereNotNull('imei')
-                                                        ->where('imei', '!=', '');
-                                                    
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $invQuery->where('branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $invQuery->where('branch_id', $userBranchId);
-                                                    }
-                                                    
-                                                    $invoiceItems = $invQuery->pluck('imei')->toArray();
-                                                    foreach ($invoiceItems as $imeiStr) {
-                                                        $imeiArray = array_filter(array_map('trim', explode("\n", str_replace("\r", "", $imeiStr))));
-                                                        $allSoldImeis = array_merge($allSoldImeis, $imeiArray);
-                                                    }
-                                                @endphp
-                                                @if (count($allSoldImeis) > 0)
-                                                    <br>
-                                                    <button type="button" class="btn btn-xs btn-info btn-view-imeis mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}" 
-                                                            data-column="{{ __('Stock Out') }}"
-                                                            data-imeis="{{ json_encode(array_values($allSoldImeis)) }}" 
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #17a2b8; border-color: #17a2b8; color: #fff;">
-                                                        <i class="fa fa-barcode"></i> {{ __('IMEI') }} ({{ count($allSoldImeis) }})
-                                                    </button>
-                                                @endif
-                                            @endif
-                                        </td>
-                                        <td class="col-qty-sale-ret">
-                                            {{ $returned_qty }}
-                                            @php
-                                                $allSaleReturnImeis = [];
-                                            @endphp
-                                            @if ($data->imei == 1 || $data->imei == '1')
-                                                @php
-                                                    $userBranchId = auth()->user()->branch_id;
-                                                    $filterBranchId = session('branch_filter_id');
-                                                    $rtnQuery = App\Models\ReturnItem::where('product_id', $data->id)
-                                                        ->whereNotNull('imei')
-                                                        ->where('imei', '!=', '');
-                                                    
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $rtnQuery->where('branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $rtnQuery->where('branch_id', $userBranchId);
-                                                    }
-                                                    
-                                                    $returnItems = $rtnQuery->pluck('imei')->toArray();
-                                                    foreach ($returnItems as $imeiStr) {
-                                                        $imeiArray = array_filter(array_map('trim', explode("\n", str_replace("\r", "", $imeiStr))));
-                                                        $allSaleReturnImeis = array_merge($allSaleReturnImeis, $imeiArray);
-                                                    }
-                                                @endphp
-                                                @if (count($allSaleReturnImeis) > 0)
-                                                    <br>
-                                                    <button type="button" class="btn btn-xs btn-info btn-view-imeis mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}" 
-                                                            data-column="{{ __('Sale Return') }}"
-                                                            data-imeis="{{ json_encode(array_values($allSaleReturnImeis)) }}" 
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #17a2b8; border-color: #17a2b8; color: #fff;">
-                                                        <i class="fa fa-barcode"></i> {{ __('IMEI') }} ({{ count($allSaleReturnImeis) }})
-                                                    </button>
-                                                @endif
-                                            @endif
-                                        </td>
-                                        <td class="col-qty-pur-ret">
-                                            @if ($data->imei == 1 || $data->imei == '1')
-                                                {{ $return_pur_qty }}
-                                                @php
-                                                    $userBranchId = auth()->user()->branch_id;
-                                                    $filterBranchId = session('branch_filter_id');
-                                                    $rtnQuery = App\Models\ReturnPurchaseItem::where('product_id', $data->id)
-                                                        ->whereNotNull('imei')
-                                                        ->where('imei', '!=', '');
-                                                    
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $rtnQuery->where('branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $rtnQuery->where('branch_id', $userBranchId);
-                                                    }
-                                                    
-                                                    $returnPurchaseItems = $rtnQuery->pluck('imei')->toArray();
-                                                    $allReturnImeis = [];
-                                                    foreach ($returnPurchaseItems as $imeiStr) {
-                                                        $imeiArray = array_filter(array_map('trim', explode("\n", str_replace("\r", "", $imeiStr))));
-                                                        $allReturnImeis = array_merge($allReturnImeis, $imeiArray);
-                                                    }
-                                                @endphp
-                                                @if (count($allReturnImeis) > 0)
-                                                    <br>
-                                                    <button type="button" class="btn btn-xs btn-info btn-view-imeis mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}" 
-                                                            data-column="{{ __('Purchase Return') }}"
-                                                            data-imeis="{{ json_encode(array_values($allReturnImeis)) }}" 
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #17a2b8; border-color: #17a2b8; color: #fff;">
-                                                        <i class="fa fa-barcode"></i> {{ __('IMEI') }} ({{ count($allReturnImeis) }})
-                                                    </button>
-                                                @endif
-                                            @else
-                                                {{ $return_pur_qty }}
-                                            @endif
-                                        </td>
-                                        <td class="col-qty-dmg">
-                                            {{ $damaged_qty }}
-                                            @php
-                                                $allDamagedImeis = [];
-                                            @endphp
-                                            @if ($data->imei == 1 || $data->imei == '1')
-                                                @php
-                                                    $userBranchId = auth()->user()->branch_id;
-                                                    $filterBranchId = session('branch_filter_id');
-                                                    $dmgQuery = App\Models\DamageItem::where('product_id', $data->id)
-                                                        ->whereNotNull('imei')
-                                                        ->where('imei', '!=', '');
-                                                    
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $dmgQuery->where('branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $dmgQuery->where('branch_id', $userBranchId);
-                                                    }
-                                                    
-                                                    $damageItems = $dmgQuery->pluck('imei')->toArray();
-                                                    foreach ($damageItems as $imeiStr) {
-                                                        $imeiArray = array_filter(array_map('trim', explode("\n", str_replace("\r", "", $imeiStr))));
-                                                        $allDamagedImeis = array_merge($allDamagedImeis, $imeiArray);
-                                                    }
-                                                @endphp
-                                                @if (count($allDamagedImeis) > 0)
-                                                    <br>
-                                                    <button type="button" class="btn btn-xs btn-info btn-view-imeis mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}" 
-                                                            data-column="{{ __('Damage') }}"
-                                                            data-imeis="{{ json_encode(array_values($allDamagedImeis)) }}" 
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #17a2b8; border-color: #17a2b8; color: #fff;">
-                                                        <i class="fa fa-barcode"></i> {{ __('IMEI') }} ({{ count($allDamagedImeis) }})
-                                                    </button>
-                                                @endif
-                                            @endif
-                                        </td>
-                                        <td class="col-qty-adj-in">
-                                            {{ $adjust_in }}
-                                            @php $allAdjustInImeis = []; @endphp
-                                            @if ($data->imei == 1 || $data->imei == '1')
-                                                @php
-                                                    $userBranchId = auth()->user()->branch_id;
-                                                    $filterBranchId = session('branch_filter_id');
-                                                    $adjInQuery = App\Models\AdjustStockItem::where('product_id', $data->id)
-                                                        ->where('stock_status', 1)
-                                                        ->whereNotNull('imei')
-                                                        ->where('imei', '!=', '');
-                                                    
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $adjInQuery->where('branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $adjInQuery->where('branch_id', $userBranchId);
-                                                    }
-                                                    
-                                                    $adjInItems = $adjInQuery->pluck('imei')->toArray();
-                                                    foreach ($adjInItems as $imeiStr) {
-                                                        $imeiArray = array_filter(array_map('trim', explode("\n", str_replace("\r", "", $imeiStr))));
-                                                        $allAdjustInImeis = array_merge($allAdjustInImeis, $imeiArray);
-                                                    }
-                                                @endphp
-                                                @if (count($allAdjustInImeis) > 0)
-                                                    <br>
-                                                    <button type="button" class="btn btn-xs btn-info btn-view-imeis mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}" 
-                                                            data-column="{{ __('Adjust In') }}"
-                                                            data-imeis="{{ json_encode(array_values($allAdjustInImeis)) }}" 
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #17a2b8; border-color: #17a2b8; color: #fff;">
-                                                        <i class="fa fa-barcode"></i> {{ __('IMEI') }} ({{ count($allAdjustInImeis) }})
-                                                    </button>
-                                                @endif
-                                            @endif
-                                        </td>
-                                        <td class="col-qty-adj-out">
-                                            {{ $adjust_out }}
-                                            @php $allAdjustOutImeis = []; @endphp
-                                            @if ($data->imei == 1 || $data->imei == '1')
-                                                @php
-                                                    $userBranchId = auth()->user()->branch_id;
-                                                    $filterBranchId = session('branch_filter_id');
-                                                    $adjOutQuery = App\Models\AdjustStockItem::where('product_id', $data->id)
-                                                        ->where('stock_status', 0)
-                                                        ->whereNotNull('imei')
-                                                        ->where('imei', '!=', '');
-                                                    
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $adjOutQuery->where('branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $adjOutQuery->where('branch_id', $userBranchId);
-                                                    }
-                                                    
-                                                    $adjOutItems = $adjOutQuery->pluck('imei')->toArray();
-                                                    foreach ($adjOutItems as $imeiStr) {
-                                                        $imeiArray = array_filter(array_map('trim', explode("\n", str_replace("\r", "", $imeiStr))));
-                                                        $allAdjustOutImeis = array_merge($allAdjustOutImeis, $imeiArray);
-                                                    }
-                                                @endphp
-                                                @if (count($allAdjustOutImeis) > 0)
-                                                    <br>
-                                                    <button type="button" class="btn btn-xs btn-info btn-view-imeis mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}" 
-                                                            data-column="{{ __('Adjust Out') }}"
-                                                            data-imeis="{{ json_encode(array_values($allAdjustOutImeis)) }}" 
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #17a2b8; border-color: #17a2b8; color: #fff;">
-                                                        <i class="fa fa-barcode"></i> {{ __('IMEI') }} ({{ count($allAdjustOutImeis) }})
-                                                    </button>
-                                                @endif
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if ($data->product_variations->count() > 0)
-                                                @php
-                                                    $var_total = 0;
-                                                    foreach ($data->product_variations as $variation) {
-                                                        $var_total += variation_stock($variation->id);
-                                                    }
-                                                @endphp
-                                                <span class="excel-stock-badge {{ $var_total > 0 ? 'badge-stock-pos' : ($var_total == 0 ? 'badge-stock-zero' : 'badge-stock-neg') }}">
-                                                    {{ $var_total }} {{ $data->unit->name ?? __('Pics') }}
-                                                </span>
-                                                <div class="d-print-none">
-                                                    <button type="button" class="btn btn-xs btn-primary btn-view-variations mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}"
-                                                            data-category="{{ $data->category->name }}"
-                                                            data-variations="{{ json_encode($data->product_variations->map(function($v) {
-                                                                return [
-                                                                    'size' => $v->size?->size ?? 'N/A',
-                                                                    'color' => $v->color?->color ?? 'N/A',
-                                                                    'stock' => variation_stock($v->id)
-                                                                ];
-                                                            })) }}"
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #007bff; border-color: #007bff; color: #fff; cursor: pointer;">
-                                                        <i class="fa fa-list"></i> {{ __('Variations') }}
-                                                    </button>
-                                                </div>
-                                                <div class="mt-2 text-left d-none d-print-block" style="font-size: 11px; background: #f8f9fa; padding: 5px; border-radius: 4px; border: 1px solid #ddd; min-width: 150px;">
-                                                    @foreach ($data->product_variations as $v)
-                                                        <div class="d-flex justify-content-between align-items-center" style="border-bottom: 1px solid #eee; padding: 2px 0;">
-                                                            <span style="margin-right: 10px;">{{ $v->size?->size ?? 'N/A' }} - {{ $v->color?->color ?? 'N/A' }}</span>
-                                                            <strong>{{ variation_stock($v->id) }}</strong>
-                                                        </div>
-                                                    @endforeach
-                                                </div>
-                                            @else
-                                                <span class="excel-stock-badge {{ (float)$stock_qty > 0 ? 'badge-stock-pos' : ((float)$stock_qty == 0 ? 'badge-stock-zero' : 'badge-stock-neg') }}">
-                                                    {{ $stock_qty }}
-                                                </span>
-                                            @endif
- 
-                                            @if ($data->imei == 1 || $data->imei == '1')
-                                                @php
-                                                    $userBranchId = auth()->user()->branch_id;
-                                                    $filterBranchId = session('branch_filter_id');
-                                                    $purQuery = App\Models\PurchaseItem::where('product_id', $data->id)
-                                                        ->whereNotNull('imei')
-                                                        ->where('imei', '!=', '');
-                                                    
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $purQuery->where('branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $purQuery->where('branch_id', $userBranchId);
-                                                    }
-                                                    
-                                                    $purchaseItems = $purQuery->pluck('imei')->toArray();
-                                                    $allImeis = [];
-                                                    foreach ($purchaseItems as $imeiStr) {
-                                                        $imeiArray = array_filter(array_map('trim', explode("\n", str_replace("\r", "", $imeiStr))));
-                                                        $allImeis = array_merge($allImeis, $imeiArray);
-                                                    }
- 
-                                                    // Merge Adjust In IMEIs into all received IMEIs
-                                                    $allImeis = array_merge($allImeis, $allAdjustInImeis ?? []);
-
-                                                    $snQuery = App\Models\SerialNumber::where('product_id', $data->id)->where('status', 1);
-                                                    if ($userBranchId == 1) {
-                                                        if ($filterBranchId) {
-                                                            $snQuery->where('branch_id', $filterBranchId);
-                                                        }
-                                                    } else {
-                                                        $snQuery->where('branch_id', $userBranchId);
-                                                    }
-                                                    $snAvailable = $snQuery->pluck('serial')->toArray();
-                                                    if (!empty($snAvailable)) {
-                                                        $availableImeis = $snAvailable;
-                                                    } else if (!App\Models\SerialNumber::where('product_id', $data->id)->exists()) {
-                                                        $out = array_merge($allSoldImeis ?? [], $allReturnImeis ?? [], $allDamagedImeis ?? [], $allTransferOutImeis ?? [], $allAdjustOutImeis ?? []);
-                                                        $actuallyOut = array_diff($out, $allSaleReturnImeis ?? []);
-                                                        $availableImeis = array_diff($allImeis, $actuallyOut);
-                                                    } else {
-                                                        $availableImeis = [];
-                                                    }
-                                                @endphp
-                                                @if (count($availableImeis) > 0)
-                                                    <br>
-                                                    <button type="button" class="btn btn-xs btn-info btn-view-imeis mt-1" 
-                                                            data-product="{{ $data->name }} - {{ $data->barcode }}" 
-                                                            data-column="{{ __('Available Stock') }}"
-                                                            data-imeis="{{ json_encode(array_values($availableImeis)) }}" 
-                                                            style="padding: 1px 5px; font-size: 10px; border-radius: 3px; background-color: #17a2b8; border-color: #17a2b8; color: #fff;">
-                                                        <i class="fa fa-barcode"></i> {{ __('IMEI') }} ({{ count($availableImeis) }})
-                                                    </button>
-                                                @endif
-                                            @endif
-
-                                            @if (is_rack_enabled())
-                                            {{-- Rack Badges & Quick Change Button --}}
-                                            <div class="mt-2 d-flex flex-wrap align-items-center justify-content-center" id="rack-container-{{ $data->id }}">
-                                                <div id="rack-badges-{{ $data->id }}" class="d-inline-flex flex-wrap align-items-center">
-                                                    @if ($data->racks->count() > 0)
-                                                        @foreach ($data->racks as $rk)
-                                                            <span class="badge badge-warning text-dark font-weight-bold mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;">
-                                                                <i class="feather icon-layers"></i> {{ $rk->name }}
-                                                            </span>
-                                                        @endforeach
-                                                    @else
-                                                        <span class="badge badge-light text-muted font-italic mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;">
-                                                            {{ __('No Rack') }}
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                                <button type="button" class="btn btn-xs btn-outline-primary btn-edit-rack mb-1" 
-                                                        data-product-id="{{ $data->id }}" 
-                                                        data-product-name="{{ $data->name }} - {{ $data->barcode }}" 
-                                                        data-rack-ids="{{ json_encode($data->racks->pluck('id')) }}" 
-                                                        title="{{ __('Change Rack') }}" 
-                                                        style="padding: 2px 6px; font-size: 10px; border-radius: 4px;">
-                                                    <i class="feather icon-edit"></i> {{ __('Rack') }}
-                                                </button>
-                                            </div>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="100%" class="text-center text-danger no_data_style py-4 font-weight-bold">{{ __('No Data Available') }}</td>
-                                    </tr>
-                                @endforelse
+                            <tbody id="stock-table-body">
+                                @include('backend.pages.report.partials.stock_rows', ['products' => $products, 'startIndex' => 0])
                             </tbody>
                             <tfoot>
-                                <tr class="excel-page-total">
-                                    <td colspan="{{ env('APP_SUB_CATEGORY') == 'yes' ? 4 : 3 }}" class="text-right font-weight-bold text-uppercase">
-                                        <i class="feather icon-bookmark mr-1"></i> {{ __('Page Total') }}
-                                    </td>
-                                    <td class="col-qty-in">{{ number_format($row_purchase) }}</td>
-                                    <td class="col-qty-transfer">{{ number_format($row_transfer) }}</td>
-                                    <td class="col-qty-receive">{{ number_format($row_receive) }}</td>
-                                    <td class="col-qty-out">{{ number_format($row_sale) }}</td>
-                                    <td class="col-qty-sale-ret">{{ number_format($row_sale_ret) }}</td>
-                                    <td class="col-qty-pur-ret">{{ number_format($row_pur_ret) }}</td>
-                                    <td class="col-qty-dmg">{{ number_format($row_damage) }}</td>
-                                    <td class="col-qty-adj-in">{{ number_format($row_adjust_in_total) }}</td>
-                                    <td class="col-qty-adj-out">{{ number_format($row_adjust_out_total) }}</td>
-                                    <td class="font-weight-bold text-dark">{{ number_format($row_stock_qty) }}</td>
-                                </tr>
                                 <tr class="excel-grand-total">
                                     <td colspan="{{ env('APP_SUB_CATEGORY') == 'yes' ? 4 : 3 }}" class="text-right font-weight-bold text-uppercase">
                                         <i class="feather icon-layers mr-1"></i> {{ __('Total') }}
                                     </td>
-                                    <td class="col-qty-in">{{ number_format($grand_purchase) }}</td>
-                                    <td class="col-qty-transfer">{{ number_format($grand_transfer) }}</td>
-                                    <td class="col-qty-receive">{{ number_format($grand_receive) }}</td>
-                                    <td class="col-qty-out">{{ number_format($grand_sale) }}</td>
-                                    <td class="col-qty-sale-ret">{{ number_format($grand_sale_ret) }}</td>
-                                    <td class="col-qty-pur-ret">{{ number_format($grand_pur_ret) }}</td>
-                                    <td class="col-qty-dmg">{{ number_format($grand_damage) }}</td>
-                                    <td class="col-qty-adj-in">{{ number_format($grand_adjust_in_total) }}</td>
-                                    <td class="col-qty-adj-out">{{ number_format($grand_adjust_out_total) }}</td>
-                                    <td class="font-weight-bold text-dark">{{ number_format($grand_stock_qty) }}</td>
+                                    <td class="col-qty-in" id="footer-grand-purchase">{{ number_format($grand_purchase) }}</td>
+                                    <td class="col-qty-transfer" id="footer-grand-transfer">{{ number_format($grand_transfer) }}</td>
+                                    <td class="col-qty-receive" id="footer-grand-receive">{{ number_format($grand_receive) }}</td>
+                                    <td class="col-qty-out" id="footer-grand-sale">{{ number_format($grand_sale) }}</td>
+                                    <td class="col-qty-sale-ret" id="footer-grand-sale-ret">{{ number_format($grand_sale_ret) }}</td>
+                                    <td class="col-qty-pur-ret" id="footer-grand-pur-ret">{{ number_format($grand_pur_ret) }}</td>
+                                    <td class="col-qty-dmg" id="footer-grand-damage">{{ number_format($grand_damage) }}</td>
+                                    <td class="col-qty-adj-in" id="footer-grand-adjust-in">{{ number_format($grand_adjust_in_total) }}</td>
+                                    <td class="col-qty-adj-out" id="footer-grand-adjust-out">{{ number_format($grand_adjust_out_total) }}</td>
+                                    <td class="font-weight-bold text-dark" id="footer-grand-stock-qty">{{ number_format($grand_stock_qty) }}</td>
                                 </tr>
                             </tfoot>
                         </table>
                     </div>
-                    <div class="pagination justify-content-center">
-                        {{ $products->onEachSide(1)->links() }}
+
+                    <!-- Infinite Scroll / Modern Pagination Controls -->
+                    <div id="infinite-scroll-loading" style="display:none;" class="text-center py-3">
+                        <i class="fa fa-spinner fa-spin fa-2x" style="color: #1e293b;"></i>
+                        <div class="mt-1 font-weight-bold text-muted small">{{ __('Loading more stock data...') }}</div>
+                    </div>
+
+                    <div id="load-more-container" class="text-center my-3" style="{{ $products->hasMorePages() ? '' : 'display:none;' }}">
+                        <button type="button" id="btn-load-more" class="btn load-more-btn">
+                            <i class="feather icon-arrow-down mr-1"></i> {{ __('Load More') }} 
+                            (<span id="showing-text">{{ __('Showing') }} <span id="current-count">{{ $products->lastItem() ?? 0 }}</span> {{ __('of') }} <span id="total-count">{{ $products->total() }}</span></span>)
+                        </button>
+                    </div>
+
+                    <div id="no-more-products" class="text-center text-muted py-3" style="{{ !$products->hasMorePages() && $products->total() > 0 ? '' : 'display:none;' }}">
+                        <i class="feather icon-check-circle mr-1 text-success"></i> {{ __('Showing all') }} <span id="final-total-count">{{ $products->total() }}</span> {{ __('products') }}
                     </div>
                 </div>
             </div>
@@ -989,130 +637,310 @@
     </div>
     @endif
 
+@endsection
+
+@push('js')
     <script>
-        // $(doucment).ready(function(){
-        $('#resetBtn').click(function() {
-            $("#product_id option:first").prop("selected", true).change();
-            $("#category_id option:first").prop("selected", true).change();
-            $("#brand_id option:first").prop("selected", true).change();
-            $("#search_keyword").val('');
-        });
-        // });
+        $(document).ready(function() {
+            // ----------------------------------------------------
+            // Real-Time Filter & Modern Infinite Scroll Setup
+            // ----------------------------------------------------
+            let currentPage = {{ $products->currentPage() }};
+            let hasMorePages = {{ $products->hasMorePages() ? 'true' : 'false' }};
+            let isLoading = false;
+            let activeFilterRequest = null;
+            let searchTimeout = null;
 
-        $(document).on('click', '.btn-view-imeis', function() {
-            let title = $(this).data('product');
-            let column = $(this).data('column');
-            let imeis = $(this).data('imeis') || [];
-            
-            $('#viewImeiModalLabel').text(title);
-            $('#viewImeiListLabel').text(column + ' IMEIs (' + imeis.length + '):');
-            
-            let html = '<ol class="imei-ol-list" style="padding-left: 20px;">';
-            imeis.forEach(function(imei) {
-                html += '<li class="mb-1">' + imei + '</li>';
-            });
-            html += '</ol>';
-            if (imeis.length === 0) {
-                html = '<div class="text-muted text-center">No IMEIs available</div>';
+            function getFilterQuery(page) {
+                let params = $('#stockFilterForm').serializeArray();
+                params = params.filter(function(p) { return p.value && p.value.trim() !== ''; });
+                params.push({ name: 'page', value: page });
+                return $.param(params);
             }
-            $('#viewImeiList').html(html);
-            $('#viewImeiModal').modal('show');
-        });
 
-        $(document).on('click', '.btn-view-variations', function() {
-            let title = $(this).data('product');
-            let category = $(this).data('category');
-            let variations = $(this).data('variations') || [];
-            
-            $('#viewVariationsModalLabel').text(title);
-            $('#viewVariationsCategory').text('{{ __("Category:") }} ' + category);
-            
-            let html = '';
-            let total = 0;
-            variations.forEach(function(v) {
-                total += parseFloat(v.stock) || 0;
-                html += '<tr>' +
-                        '<td>' + v.size + '</td>' +
-                        '<td>' + v.color + '</td>' +
-                        '<td class="text-right">' + v.stock + ' Pics</td>' +
-                        '</tr>';
-            });
-            $('#viewVariationsList').html(html);
-            $('#viewVariationsTotal').text(total + ' Pics');
-            $('#viewVariationsModal').modal('show');
-        });
+            function updateKpiAndTotals(res) {
+                if (res.grand_stock_qty !== undefined) $('#kpi-avail-stock').text(res.grand_stock_qty);
+                if (res.grand_purchase_value !== undefined) $('#kpi-pur-value').text(res.grand_purchase_value);
+                if (res.grand_mrp_value !== undefined) $('#kpi-sale-value').text(res.grand_mrp_value);
+                if (res.grand_purchase !== undefined) $('#kpi-in-qty').text(res.grand_purchase);
+                if (res.grand_sale !== undefined) $('#kpi-out-qty').text(res.grand_sale);
 
-        $(document).on('click', '.btn-view-category', function() {
-            let categoryName = $(this).data('category-name');
-            let productName = $(this).data('product-name');
-            
-            $('#viewCategoryProduct').text(productName);
-            $('#viewCategoryName').text(categoryName);
-            $('#viewCategoryModal').modal('show');
-        });
+                if (res.grand_purchase !== undefined) $('#footer-grand-purchase').text(res.grand_purchase);
+                if (res.grand_transfer !== undefined) $('#footer-grand-transfer').text(res.grand_transfer);
+                if (res.grand_receive !== undefined) $('#footer-grand-receive').text(res.grand_receive);
+                if (res.grand_sale !== undefined) $('#footer-grand-sale').text(res.grand_sale);
+                if (res.grand_sale_ret !== undefined) $('#footer-grand-sale-ret').text(res.grand_sale_ret);
+                if (res.grand_pur_ret !== undefined) $('#footer-grand-pur-ret').text(res.grand_pur_ret);
+                if (res.grand_damage !== undefined) $('#footer-grand-damage').text(res.grand_damage);
+                if (res.grand_adjust_in_total !== undefined) $('#footer-grand-adjust-in').text(res.grand_adjust_in_total);
+                if (res.grand_adjust_out_total !== undefined) $('#footer-grand-adjust-out').text(res.grand_adjust_out_total);
+                if (res.grand_stock_qty !== undefined) $('#footer-grand-stock-qty').text(res.grand_stock_qty);
+            }
 
-        @if (is_rack_enabled())
-        $(document).on('click', '.btn-edit-rack', function() {
-            let productId = $(this).data('product-id');
-            let productName = $(this).data('product-name');
-            let rackIds = $(this).data('rack-ids') || [];
-            
-            $('#changeRackProductId').val(productId);
-            $('#changeRackProductName').text(productName);
-            $('#changeRackSelect').val(rackIds).trigger('change');
-            $('#changeRackModal').modal('show');
-        });
+            function loadMoreStock() {
+                if (isLoading || !hasMorePages) return;
+                isLoading = true;
 
-        $('#changeRackForm').on('submit', function(e) {
-            e.preventDefault();
-            let productId = $('#changeRackProductId').val();
-            let url = "{{ url('product') }}/" + productId + "/update-racks";
-            let formData = $(this).serialize();
-            let btn = $('#btnSaveRack');
-            btn.prop('disabled', true).text('{{ __("Saving...") }}');
+                $('#infinite-scroll-loading').show();
+                $('#btn-load-more').prop('disabled', true).html('<i class="fa fa-spinner fa-spin mr-1"></i> {{ __("Loading...") }}');
 
-            $.ajax({
-                url: url,
-                type: 'POST',
-                data: formData,
-                success: function(response) {
-                    btn.prop('disabled', false).text('{{ __("Save Changes") }}');
-                    $('#changeRackModal').modal('hide');
-                    if (response.success) {
-                        let badgesHtml = '';
-                        let updatedRackIds = [];
-                        if (response.racks && response.racks.length > 0) {
-                            response.racks.forEach(function(rk) {
-                                updatedRackIds.push(rk.id);
-                                badgesHtml += '<span class="badge badge-warning text-dark font-weight-bold mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;"><i class="feather icon-layers"></i> ' + rk.name + '</span>';
-                            });
+                let nextPage = currentPage + 1;
+                let queryStr = getFilterQuery(nextPage);
+
+                $.ajax({
+                    url: "{{ route('report.stock') }}?" + queryStr,
+                    type: 'GET',
+                    dataType: 'json',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    success: function(res) {
+                        if (res.success && res.html && res.html.trim() !== '') {
+                            $('#stock-table-body').append(res.html);
+                            currentPage = res.current_page;
+                            hasMorePages = res.has_more;
+
+                            $('#current-count').text(res.to || 0);
+                            $('#total-count').text(res.total || 0);
+                            $('#final-total-count').text(res.total || 0);
+
+                            if (!hasMorePages) {
+                                $('#load-more-container').hide();
+                                $('#no-more-products').show();
+                            } else {
+                                $('#load-more-container').show();
+                                $('#btn-load-more').prop('disabled', false).html('<i class="feather icon-arrow-down mr-1"></i> {{ __("Load More") }} ({{ __("Showing") }} <span id="current-count">' + res.to + '</span> {{ __("of") }} <span id="total-count">' + res.total + '</span>)');
+                            }
                         } else {
-                            badgesHtml = '<span class="badge badge-light text-muted font-italic mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;">{{ __("No Rack") }}</span>';
+                            hasMorePages = false;
+                            $('#load-more-container').hide();
+                            $('#no-more-products').show();
                         }
-                        $('#rack-badges-' + productId).html(badgesHtml);
-                        $('.btn-edit-rack[data-product-id="' + productId + '"]').data('rack-ids', updatedRackIds);
+                    },
+                    error: function() {
+                        // Error loading more
+                    },
+                    complete: function() {
+                        isLoading = false;
+                        $('#infinite-scroll-loading').hide();
+                        $('#btn-load-more').prop('disabled', false);
+                    }
+                });
+            }
 
+            function triggerFilterAjax() {
+                if (activeFilterRequest) {
+                    activeFilterRequest.abort();
+                }
+
+                isLoading = true;
+                $('#infinite-scroll-loading').show();
+                $('#load-more-container').hide();
+                $('#no-more-products').hide();
+
+                let queryStr = getFilterQuery(1);
+
+                activeFilterRequest = $.ajax({
+                    url: "{{ route('report.stock') }}?" + queryStr,
+                    type: 'GET',
+                    dataType: 'json',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    success: function(res) {
+                        if (res.success) {
+                            $('#stock-table-body').html(res.html);
+                            currentPage = res.current_page;
+                            hasMorePages = res.has_more;
+
+                            $('#current-count').text(res.to || 0);
+                            $('#total-count').text(res.total || 0);
+                            $('#final-total-count').text(res.total || 0);
+
+                            updateKpiAndTotals(res);
+
+                            if (!hasMorePages) {
+                                $('#load-more-container').hide();
+                                if (res.total > 0) {
+                                    $('#no-more-products').show();
+                                }
+                            } else {
+                                $('#load-more-container').show();
+                                $('#btn-load-more').prop('disabled', false).html('<i class="feather icon-arrow-down mr-1"></i> {{ __("Load More") }} ({{ __("Showing") }} <span id="current-count">' + res.to + '</span> {{ __("of") }} <span id="total-count">' + res.total + '</span>)');
+                            }
+                        }
+                    },
+                    error: function(xhr, status) {
+                        if (status !== 'abort') {
+                            // error
+                        }
+                    },
+                    complete: function() {
+                        isLoading = false;
+                        $('#infinite-scroll-loading').hide();
+                    }
+                });
+            }
+
+            // Window Scroll event for auto infinite loading
+            $(window).on('scroll', function() {
+                if ($(window).scrollTop() + $(window).height() >= $(document).height() - 350) {
+                    if (hasMorePages && !isLoading) {
+                        loadMoreStock();
+                    }
+                }
+            });
+
+            // Manual Load More button click
+            $('#btn-load-more').on('click', function(e) {
+                e.preventDefault();
+                loadMoreStock();
+            });
+
+            // Real-Time filter on form submit
+            $('#stockFilterForm').on('submit', function(e) {
+                e.preventDefault();
+                triggerFilterAjax();
+            });
+
+            // Instant filter on dropdown selects
+            $('#product_id, #category_id, #sub_category_id, #brand_id').on('change', function() {
+                triggerFilterAjax();
+            });
+
+            // Instant filter on Search Keyword typing (debounced)
+            $('#search_keyword').on('input keyup', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(function() {
+                    triggerFilterAjax();
+                }, 350);
+            });
+
+            // Reset button handler
+            $('#btnStockReset').on('click', function(e) {
+                e.preventDefault();
+                $('#search_keyword').val('');
+                $("#product_id").val('').trigger('change');
+                $("#category_id").val('').trigger('change');
+                if ($("#sub_category_id").length) $("#sub_category_id").val('').trigger('change');
+                $("#brand_id").val('').trigger('change');
+                triggerFilterAjax();
+            });
+
+            // ----------------------------------------------------
+            // Modal Handlers (delegated for dynamic rows)
+            // ----------------------------------------------------
+            $(document).on('click', '.btn-view-imeis', function() {
+                let title = $(this).data('product');
+                let column = $(this).data('column');
+                let imeis = $(this).data('imeis') || [];
+                
+                $('#viewImeiModalLabel').text(title);
+                $('#viewImeiListLabel').text(column + ' IMEIs (' + imeis.length + '):');
+                
+                let html = '<ol class="imei-ol-list" style="padding-left: 20px;">';
+                imeis.forEach(function(imei) {
+                    html += '<li class="mb-1">' + imei + '</li>';
+                });
+                html += '</ol>';
+                if (imeis.length === 0) {
+                    html = '<div class="text-muted text-center">No IMEIs available</div>';
+                }
+                $('#viewImeiList').html(html);
+                $('#viewImeiModal').modal('show');
+            });
+
+            $(document).on('click', '.btn-view-variations', function() {
+                let title = $(this).data('product');
+                let category = $(this).data('category');
+                let variations = $(this).data('variations') || [];
+                
+                $('#viewVariationsModalLabel').text(title);
+                $('#viewVariationsCategory').text('{{ __("Category:") }} ' + category);
+                
+                let html = '';
+                let total = 0;
+                variations.forEach(function(v) {
+                    total += parseFloat(v.stock) || 0;
+                    html += '<tr>' +
+                            '<td>' + v.size + '</td>' +
+                            '<td>' + v.color + '</td>' +
+                            '<td class="text-right">' + v.stock + ' Pics</td>' +
+                            '</tr>';
+                });
+                $('#viewVariationsList').html(html);
+                $('#viewVariationsTotal').text(total + ' Pics');
+                $('#viewVariationsModal').modal('show');
+            });
+
+            $(document).on('click', '.btn-view-category', function() {
+                let categoryName = $(this).data('category-name');
+                let productName = $(this).data('product-name');
+                
+                $('#viewCategoryProduct').text(productName);
+                $('#viewCategoryName').text(categoryName);
+                $('#viewCategoryModal').modal('show');
+            });
+
+            @if (is_rack_enabled())
+            $(document).on('click', '.btn-edit-rack', function() {
+                let productId = $(this).data('product-id');
+                let productName = $(this).data('product-name');
+                let rackIds = $(this).data('rack-ids') || [];
+                
+                $('#changeRackProductId').val(productId);
+                $('#changeRackProductName').text(productName);
+                $('#changeRackSelect').val(rackIds).trigger('change');
+                $('#changeRackModal').modal('show');
+            });
+
+            $('#changeRackForm').on('submit', function(e) {
+                e.preventDefault();
+                let productId = $('#changeRackProductId').val();
+                let url = "{{ url('product') }}/" + productId + "/update-racks";
+                let formData = $(this).serialize();
+                let btn = $('#btnSaveRack');
+                btn.prop('disabled', true).text('{{ __("Saving...") }}');
+
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        btn.prop('disabled', false).text('{{ __("Save Changes") }}');
+                        $('#changeRackModal').modal('hide');
+                        if (response.success) {
+                            let badgesHtml = '';
+                            let updatedRackIds = [];
+                            if (response.racks && response.racks.length > 0) {
+                                response.racks.forEach(function(rk) {
+                                    updatedRackIds.push(rk.id);
+                                    badgesHtml += '<span class="badge badge-warning text-dark font-weight-bold mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;"><i class="feather icon-layers"></i> ' + rk.name + '</span>';
+                                });
+                            } else {
+                                badgesHtml = '<span class="badge badge-light text-muted font-italic mr-1 mb-1" style="font-size: 11px; padding: 3px 6px;">{{ __("No Rack") }}</span>';
+                            }
+                            $('#rack-badges-' + productId).html(badgesHtml);
+                            $('.btn-edit-rack[data-product-id="' + productId + '"]').data('rack-ids', updatedRackIds);
+
+                            if (typeof iziToast !== 'undefined') {
+                                iziToast.success({
+                                    title: '{{ __("Success") }}',
+                                    message: response.message,
+                                    position: 'topRight'
+                                });
+                            }
+                        }
+                    },
+                    error: function(xhr) {
+                        btn.prop('disabled', false).text('{{ __("Save Changes") }}');
                         if (typeof iziToast !== 'undefined') {
-                            iziToast.success({
-                                title: '{{ __("Success") }}',
-                                message: response.message,
+                            iziToast.error({
+                                title: '{{ __("Error") }}',
+                                message: '{{ __("Failed to update rack!") }}',
                                 position: 'topRight'
                             });
                         }
                     }
-                },
-                error: function(xhr) {
-                    btn.prop('disabled', false).text('{{ __("Save Changes") }}');
-                    if (typeof iziToast !== 'undefined') {
-                        iziToast.error({
-                            title: '{{ __("Error") }}',
-                            message: '{{ __("Failed to update rack!") }}',
-                            position: 'topRight'
-                        });
-                    }
-                }
+                });
             });
+            @endif
         });
-        @endif
     </script>
-@endsection
+@endpush

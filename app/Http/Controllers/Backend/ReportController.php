@@ -121,9 +121,10 @@ class ReportController extends Controller
         $allProductsQuery = clone $query;
         $allProducts = $allProductsQuery->with('product_variations')->get();
 
+        $perPage = 10;
         $data['products'] = $query
             ->orderBy('created_at', 'DESC')
-            ->paginate(20)->appends($request->all());
+            ->paginate($perPage)->appends($request->all());
 
         // grand totals
         $grand_purchase   = 0;
@@ -173,6 +174,37 @@ class ReportController extends Controller
 
             $grand_purchase_value += ($fakeStockQty * $unitCost);
             $grand_mrp_value += ($fakeStockQty * $sellingPriceUnit);
+        }
+
+        if ($request->ajax() || $request->wantsJson() || $request->has('ajax_rows')) {
+            $html = view('backend.pages.report.partials.stock_rows', [
+                'products' => $data['products'],
+                'startIndex' => ($data['products']->currentPage() - 1) * $data['products']->perPage(),
+            ])->render();
+
+            return response()->json([
+                'success' => true,
+                'html' => $html,
+                'current_page' => $data['products']->currentPage(),
+                'has_more' => $data['products']->hasMorePages(),
+                'next_page' => $data['products']->currentPage() + 1,
+                'total' => $data['products']->total(),
+                'count' => $data['products']->count(),
+                'from' => $data['products']->firstItem() ?? 0,
+                'to' => $data['products']->lastItem() ?? 0,
+                'grand_purchase' => number_format($grand_purchase),
+                'grand_transfer' => number_format($grand_transfer),
+                'grand_receive' => number_format($grand_receive),
+                'grand_sale' => number_format($grand_sale),
+                'grand_sale_ret' => number_format($grand_sale_ret),
+                'grand_pur_ret' => number_format($grand_pur_ret),
+                'grand_damage' => number_format($grand_damage),
+                'grand_adjust_in_total' => number_format($grand_adjust_in_total),
+                'grand_adjust_out_total' => number_format($grand_adjust_out_total),
+                'grand_stock_qty' => number_format($grand_stock_qty),
+                'grand_purchase_value' => number_format($grand_purchase_value, 2),
+                'grand_mrp_value' => number_format($grand_mrp_value, 2),
+            ]);
         }
 
         return view('backend.pages.report.sc_stock', $data, compact(
