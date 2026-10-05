@@ -5635,15 +5635,21 @@
         $show_imei = trim(strtolower(env('APP_IMEI'))) == 'yes';
         $show_warranty = trim(strtolower(env('APP_WARRANTY'))) == 'yes';
         $extra_cols = ($show_imei ? 1 : 0) + ($show_warranty ? 1 : 0);
-        $current_branch_name = null;
-        if (isset($branches) && $branches->isNotEmpty()) {
-            $active_b = $branches->firstWhere('id', ($userBranchId == 1 ? ($filterBranchId ?? auth()->user()->branch_id) : auth()->user()->branch_id));
+        $current_branch_name = session('branch_name');
+        if (!$current_branch_name && isset($allBranch) && $allBranch->isNotEmpty()) {
+            $targetBranchId = ($userBranchId == 1 ? ($filterBranchId ?? auth()->user()->branch_id) : auth()->user()->branch_id);
+            $active_b = $allBranch->firstWhere('id', $targetBranchId);
+            $current_branch_name = $active_b ? $active_b->name : null;
+        }
+        if (!$current_branch_name && isset($branches) && $branches->isNotEmpty()) {
+            $targetBranchId = ($userBranchId == 1 ? ($filterBranchId ?? auth()->user()->branch_id) : auth()->user()->branch_id);
+            $active_b = $branches->firstWhere('id', $targetBranchId);
             $current_branch_name = $active_b ? $active_b->name : null;
         }
         if (!$current_branch_name && auth()->user()->branch) {
             $current_branch_name = auth()->user()->branch->name;
         }
-        $current_branch_name = $current_branch_name ?? (get_setting('com_name') ?? 'Main Branch');
+        $current_branch_name = $current_branch_name ?? (get_setting('com_name') ?? __('Main Branch'));
     @endphp
 
     @if ($userBranchId == 1)
@@ -5680,10 +5686,6 @@
                                 <!-- 1. SHWAPNO TOP STATUS BAR -->
                                 <div class="shwapno-header-bar">
                                     <div class="shwapno-header-left">
-                                        <div class="shwapno-brand-badge">
-                                            <i class="fa-solid fa-cart-shopping mr-1"></i>
-                                            <span>{{ __('স্বপ্ন POS') }}</span>
-                                        </div>
                                         <div class="shwapno-header-meta">
                                             <span class="meta-item"><i class="fa-solid fa-store text-danger mr-1"></i> <strong>Outlet:</strong> {{ $current_branch_name }}</span>
                                             <span class="meta-divider">|</span>
@@ -5803,40 +5805,6 @@
                                         <button type="button" class="btn-shwapno-tool offline_sales_btn" id="offline_sales_btn" data-toggle="modal" data-target="#offlineSalesModal" title="{{ __('Offline Sales') }}">
                                             <i class="fa fa-wifi mr-1"></i> (<span class="offline_sale_count" id="offline_sale_count">0</span>)
                                         </button>
-                                    </div>
-                                </div>
-
-                                {{-- Customer Quick History Panel --}}
-                                <div class="customer-history-panel" style="display:none; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 1px solid #bae6fd; border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; font-size: 12px; position: relative;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                                        <span class="chp-name" style="font-weight:700; color:#0369a1; font-size:13px;"></span>
-                                        <button type="button" onclick="$(this).closest('.customer-history-panel').slideUp(200)" style="background:none;border:none;color:#94a3b8;font-size:16px;padding:0;line-height:1;cursor:pointer;">&times;</button>
-                                    </div>
-                                    <div style="display:grid; grid-template-columns: repeat({{ trim(strtolower(env('APP_WARRANTY'))) == 'yes' ? 4 : 3 }}, 1fr); gap:6px; margin-bottom:6px;">
-                                        <div style="background:#fff; border-radius:6px; padding:4px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                            <div class="chp-purchases" style="font-size:15px; font-weight:800; color:#0ea5e9;">-</div>
-                                            <div style="color:#64748b; font-size:10px;">{{ __('Purchases') }}</div>
-                                        </div>
-                                        <div style="background:#fff; border-radius:6px; padding:4px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                            <div class="chp-spent" style="font-size:15px; font-weight:800; color:#10b981;">-</div>
-                                            <div style="color:#64748b; font-size:10px;">{{ __('Total Spent') }}</div>
-                                        </div>
-                                        <div style="background:#fff; border-radius:6px; padding:4px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                            <div class="chp-due" style="font-size:15px; font-weight:800; color:#ef4444;">-</div>
-                                            <div style="color:#64748b; font-size:10px;">{{ __('Total Due') }}</div>
-                                        </div>
-                                        @if (trim(strtolower(env('APP_WARRANTY'))) == 'yes')
-                                        <div style="background:#fff; border-radius:6px; padding:4px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                            <div class="chp-claims" style="font-size:15px; font-weight:800; color:#f59e0b;">-</div>
-                                            <div style="color:#64748b; font-size:10px;">{{ __('Warranty') }}</div>
-                                        </div>
-                                        @endif
-                                    </div>
-                                    <div style="padding-top:4px; border-top:1px dashed #bae6fd; display:flex; justify-content:space-between; color:#64748b; font-size:11px;">
-                                        <span>📞 <span class="chp-phone"></span></span>
-                                        @if(env('APP_LOYALTY') == 'yes')
-                                            <span>⭐ <span class="chp-points"></span></span>
-                                        @endif
                                     </div>
                                 </div>
 
@@ -6321,10 +6289,6 @@
                                 <!-- 1. SHWAPNO TOP STATUS BAR -->
                                 <div class="shwapno-header-bar">
                                     <div class="shwapno-header-left">
-                                        <div class="shwapno-brand-badge">
-                                            <i class="fa-solid fa-cart-shopping mr-1"></i>
-                                            <span>{{ __('স্বপ্ন POS') }}</span>
-                                        </div>
                                         <div class="shwapno-header-meta">
                                             <span class="meta-item"><i class="fa-solid fa-store text-danger mr-1"></i> <strong>Outlet:</strong> {{ $current_branch_name }}</span>
                                             <span class="meta-divider">|</span>
@@ -6444,40 +6408,6 @@
                                         <button type="button" class="btn-shwapno-tool offline_sales_btn" id="offline_sales_btn" data-toggle="modal" data-target="#offlineSalesModal" title="{{ __('Offline Sales') }}">
                                             <i class="fa fa-wifi mr-1"></i> (<span class="offline_sale_count" id="offline_sale_count">0</span>)
                                         </button>
-                                    </div>
-                                </div>
-
-                                {{-- Customer Quick History Panel --}}
-                                <div class="customer-history-panel" style="display:none; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 1px solid #bae6fd; border-radius: 8px; padding: 8px 12px; margin-bottom: 4px; font-size: 12px; position: relative;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                                        <span class="chp-name" style="font-weight:700; color:#0369a1; font-size:13px;"></span>
-                                        <button type="button" onclick="$(this).closest('.customer-history-panel').slideUp(200)" style="background:none;border:none;color:#94a3b8;font-size:16px;padding:0;line-height:1;cursor:pointer;">&times;</button>
-                                    </div>
-                                    <div style="display:grid; grid-template-columns: repeat({{ trim(strtolower(env('APP_WARRANTY'))) == 'yes' ? 4 : 3 }}, 1fr); gap:6px; margin-bottom:6px;">
-                                        <div style="background:#fff; border-radius:6px; padding:4px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                            <div class="chp-purchases" style="font-size:15px; font-weight:800; color:#0ea5e9;">-</div>
-                                            <div style="color:#64748b; font-size:10px;">{{ __('Purchases') }}</div>
-                                        </div>
-                                        <div style="background:#fff; border-radius:6px; padding:4px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                            <div class="chp-spent" style="font-size:15px; font-weight:800; color:#10b981;">-</div>
-                                            <div style="color:#64748b; font-size:10px;">{{ __('Total Spent') }}</div>
-                                        </div>
-                                        <div style="background:#fff; border-radius:6px; padding:4px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                            <div class="chp-due" style="font-size:15px; font-weight:800; color:#ef4444;">-</div>
-                                            <div style="color:#64748b; font-size:10px;">{{ __('Total Due') }}</div>
-                                        </div>
-                                        @if (trim(strtolower(env('APP_WARRANTY'))) == 'yes')
-                                        <div style="background:#fff; border-radius:6px; padding:4px; text-align:center; box-shadow:0 1px 2px rgba(0,0,0,0.05);">
-                                            <div class="chp-claims" style="font-size:15px; font-weight:800; color:#f59e0b;">-</div>
-                                            <div style="color:#64748b; font-size:10px;">{{ __('Warranty') }}</div>
-                                        </div>
-                                        @endif
-                                    </div>
-                                    <div style="padding-top:4px; border-top:1px dashed #bae6fd; display:flex; justify-content:space-between; color:#64748b; font-size:11px;">
-                                        <span>📞 <span class="chp-phone"></span></span>
-                                        @if(env('APP_LOYALTY') == 'yes')
-                                            <span>⭐ <span class="chp-points"></span></span>
-                                        @endif
                                     </div>
                                 </div>
 
