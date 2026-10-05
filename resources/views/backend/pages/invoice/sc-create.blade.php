@@ -6146,7 +6146,7 @@
                         </form>
                     </div>
                     <!-- PRODUCTS (left) order:1 -->
-                    <div class="sidebar-pos-col" id="category-sidebar">
+                    <div class="sidebar-pos-col sidebar-pos-hidden" id="category-sidebar">
                         <div class="card card_top border-0 shadow-sm" style="border-radius: 14px;">
                             <div class="card-body p-3">
                                 <!-- Catalog Topbar: Live Search & Category Selector -->
@@ -6787,7 +6787,7 @@
                         </form>
                     </div>
                     <!-- PRODUCTS (left) order:1 -->
-                    <div class="sidebar-pos-col" id="category-sidebar-alt">
+                    <div class="sidebar-pos-col sidebar-pos-hidden" id="category-sidebar-alt">
                         <div class="card card_top border-0 shadow-sm" style="border-radius: 14px;">
                             <div class="card-body p-3">
                             <!-- Catalog Topbar: Live Search & Category Selector -->
@@ -9748,27 +9748,27 @@
                 }
             });
 
-            // Initialize POS layout states cleanly
+            // Initialize POS layout states cleanly (Default to hidden for maximum full-width view)
             const isHidden = localStorage.getItem('pos_sidebar_hidden');
-            if (isHidden === 'true') {
-                $('#category-sidebar').addClass('sidebar-pos-hidden');
-                $('#pos-row-container').addClass('sidebar-hidden');
-                $('#sidebar_toggle').prop('checked', false);
-            } else {
+            if (isHidden === 'false') {
                 $('#category-sidebar').removeClass('sidebar-pos-hidden');
                 $('#pos-row-container').removeClass('sidebar-hidden');
                 $('#sidebar_toggle').prop('checked', true);
+            } else {
+                $('#category-sidebar').addClass('sidebar-pos-hidden');
+                $('#pos-row-container').addClass('sidebar-hidden');
+                $('#sidebar_toggle').prop('checked', false);
             }
 
             const isHiddenAlt = localStorage.getItem('pos_sidebar_hidden_alt');
-            if (isHiddenAlt === 'true') {
-                $('#category-sidebar-alt').addClass('sidebar-pos-hidden');
-                $('#pos-row-container-alt').addClass('sidebar-hidden');
-                $('#sidebar_toggle').prop('checked', false);
-            } else {
+            if (isHiddenAlt === 'false') {
                 $('#category-sidebar-alt').removeClass('sidebar-pos-hidden');
                 $('#pos-row-container-alt').removeClass('sidebar-hidden');
                 $('#sidebar_toggle').prop('checked', true);
+            } else {
+                $('#category-sidebar-alt').addClass('sidebar-pos-hidden');
+                $('#pos-row-container-alt').addClass('sidebar-hidden');
+                $('#sidebar_toggle').prop('checked', false);
             }
         });
 
