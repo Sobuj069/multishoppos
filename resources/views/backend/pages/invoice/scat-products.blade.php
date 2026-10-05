@@ -8,6 +8,9 @@
         $pure_stock = (float) product_fake_stock_val($product);
         $is_out_of_stock = ($product->is_service == 0 && $pure_stock <= 0);
     @endphp
+    @if ($is_out_of_stock)
+        @continue
+    @endif
     <!-- Start col -->
     <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 mb-2" style="padding: 4px !important;">
         <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}" data-value="{{ $product->id }}" style="position: relative; cursor: pointer; padding: 0 !important; overflow: hidden !important; border-radius: 12px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; background: #ffffff !important; border: 1.2px solid #e2e8f0 !important;">

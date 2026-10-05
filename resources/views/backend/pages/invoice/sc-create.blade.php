@@ -5958,24 +5958,8 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Tendered Cash Input -->
-                                                <div class="shwapno-tender-input-wrap">
-                                                    <label class="shwapno-tender-label font-weight-bold text-success mb-1 d-flex justify-content-between">
-                                                        <span><i class="fa fa-money-bill-wave mr-1"></i> {{ __('Cash Received / Tendered (৳)') }}</span>
-                                                    </label>
-                                                    <input type="number" step="any" class="form-control shwapno-tender-input pay_amount font-weight-bold"
-                                                        name="pay_amount" min="0" placeholder="0.00" autocomplete="off">
-                                                </div>
-
-                                                <!-- Quick Cash Denomination Pills -->
-                                                <div class="shwapno-quick-cash-row">
-                                                    <button type="button" class="btn-quick-cash" onclick="addQuickCash(50)">+50</button>
-                                                    <button type="button" class="btn-quick-cash" onclick="addQuickCash(100)">+100</button>
-                                                    <button type="button" class="btn-quick-cash" onclick="addQuickCash(500)">+500</button>
-                                                    <button type="button" class="btn-quick-cash" onclick="addQuickCash(1000)">+1000</button>
-                                                    <button type="button" class="btn-quick-cash btn-quick-cash-full full_pay_btn" title="Shortcut: F8">{{ __('Full (F8)') }}</button>
-                                                    <button type="button" class="btn-quick-cash btn-quick-cash-clear" onclick="clearTenderCash()">{{ __('Clear') }}</button>
-                                                </div>
+                                                <!-- Hidden pay_amount input for direct settlement -->
+                                                <input type="hidden" class="pay_amount" name="pay_amount" value="0.00">
 
                                                 <!-- Twin Change Return & Due Amount Output Boxes -->
                                                 <div class="shwapno-twin-status-row">
@@ -6167,6 +6151,9 @@
                                                         'main_qty',
                                                     );
                                                 @endphp
+                                                @if ($is_out_of_stock)
+                                                    @continue
+                                                @endif
                                                 <!-- Start col -->
                                                 <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 mb-2" style="padding: 4px !important;">
                                                     <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}"
@@ -6561,24 +6548,8 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Tendered Cash Input -->
-                                                <div class="shwapno-tender-input-wrap">
-                                                    <label class="shwapno-tender-label font-weight-bold text-success mb-1 d-flex justify-content-between">
-                                                        <span><i class="fa fa-money-bill-wave mr-1"></i> {{ __('Cash Received / Tendered (৳)') }}</span>
-                                                    </label>
-                                                    <input type="number" step="any" class="form-control shwapno-tender-input pay_amount font-weight-bold"
-                                                        name="pay_amount" min="0" placeholder="0.00" autocomplete="off">
-                                                </div>
-
-                                                <!-- Quick Cash Denomination Pills -->
-                                                <div class="shwapno-quick-cash-row">
-                                                    <button type="button" class="btn-quick-cash" onclick="addQuickCash(50)">+50</button>
-                                                    <button type="button" class="btn-quick-cash" onclick="addQuickCash(100)">+100</button>
-                                                    <button type="button" class="btn-quick-cash" onclick="addQuickCash(500)">+500</button>
-                                                    <button type="button" class="btn-quick-cash" onclick="addQuickCash(1000)">+1000</button>
-                                                    <button type="button" class="btn-quick-cash btn-quick-cash-full full_pay_btn" title="Shortcut: F8">{{ __('Full (F8)') }}</button>
-                                                    <button type="button" class="btn-quick-cash btn-quick-cash-clear" onclick="clearTenderCash()">{{ __('Clear') }}</button>
-                                                </div>
+                                                <!-- Hidden pay_amount input for direct settlement -->
+                                                <input type="hidden" class="pay_amount" name="pay_amount" value="0.00">
 
                                                 <!-- Twin Change Return & Due Amount Output Boxes -->
                                                 <div class="shwapno-twin-status-row">
@@ -6769,6 +6740,9 @@
                                                     'main_qty',
                                                 );
                                             @endphp
+                                            @if ($is_out_of_stock)
+                                                @continue
+                                            @endif
                                             <!-- Start col -->
                                             <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 mb-2" style="padding: 4px !important;">
                                                 <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}"
