@@ -96,17 +96,13 @@ class QuotationController extends Controller
         // --- Products & Categories ---
         if ($userBranchId == 1) {
             if ($filterBranchId) {
-                $productIds  = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
+                $assignedProductIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id')->toArray();
+                $purchasedProductIds = PurchaseItem::where('branch_id', $filterBranchId)->pluck('product_id')->toArray();
+                $productIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
                 $categoryIds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
 
                 $productsQuery = Product::whereIn('id', $productIds)
                     ->with('unit:id,name,related_unit_id,related_value', 'unit.related_unit:id,name');
-
-                if (!$showImei) {
-                    $productsQuery->where(function ($q) {
-                        $q->where('imei', '!=', 1)->orWhereNull('imei');
-                    });
-                }
 
                 $data['products']   = $productsQuery->orderBy('name', 'ASC')->paginate(12);
                 $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('name', 'ASC')
@@ -120,12 +116,6 @@ class QuotationController extends Controller
             } else {
                 $productsQuery = Product::with('unit:id,name,related_unit_id,related_value', 'unit.related_unit:id,name');
 
-                if (!$showImei) {
-                    $productsQuery->where(function ($q) {
-                        $q->where('imei', '!=', 1)->orWhereNull('imei');
-                    });
-                }
-
                 $data['products']   = $productsQuery->orderBy('name', 'ASC')->paginate(12);
                 $data['categories'] = Category::orderBy('name', 'ASC')->select('id', 'name')->get();
 
@@ -133,17 +123,13 @@ class QuotationController extends Controller
                     ->orderBy('id', 'desc');
             }
         } else {
-            $productIds  = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
+            $assignedProductIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id')->toArray();
+            $purchasedProductIds = PurchaseItem::where('branch_id', $userBranchId)->pluck('product_id')->toArray();
+            $productIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
             $categoryIds = BranchCategory::where('branch_id', $userBranchId)->pluck('category_id');
 
             $productsQuery = Product::whereIn('id', $productIds)
                 ->with('unit:id,name,related_unit_id,related_value', 'unit.related_unit:id,name');
-
-            if (!$showImei) {
-                $productsQuery->where(function ($q) {
-                    $q->where('imei', '!=', 1)->orWhereNull('imei');
-                });
-            }
 
             $data['products']   = $productsQuery->orderBy('name', 'ASC')->paginate(12);
             $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('name', 'ASC')

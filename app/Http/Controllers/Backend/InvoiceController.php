@@ -359,12 +359,7 @@ class InvoiceController extends Controller
 
         $productsQuery = Product::where('status', 1)
             ->where('is_service', 0)
-            ->with('unit.related_unit')
-            ->when(env('APP_IMEI') != 'yes', function ($query) {
-                return $query->where(function($q) {
-                    $q->where('imei', '!=', 1)->orWhereNull('imei');
-                });
-            });
+            ->with('unit.related_unit');
 
         $servicesQuery = Product::where('status', 1)
             ->where('is_service', 1)
@@ -373,7 +368,9 @@ class InvoiceController extends Controller
         if ($userBranchId == 1 && !$filterBranchId) {
             $data['categories'] = Category::orderBy('name', 'ASC')->get();
         } else {
-            $productId = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id');
+            $assignedProductIds = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
+            $purchasedProductIds = PurchaseItem::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
+            $productId = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
             $categoryId = BranchCategory::where('branch_id', $activeBranchId)->pluck('category_id');
 
             $allAssignedServiceIds = BranchProduct::pluck('product_id')->toArray();
