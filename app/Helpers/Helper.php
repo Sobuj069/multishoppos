@@ -1060,13 +1060,13 @@ if (!function_exists('used_purchased_qty')) {
 }
 
 if (!function_exists('product_stock')) {
-    function product_stock($product)
+    function product_stock($product, $branchId = null)
     {
         if (!$product || $product->is_service == 1) {
             return 'Service Product';
         }
 
-        $fakeStock = product_fake_stock_val($product);
+        $fakeStock = product_fake_stock_val($product, $branchId);
         $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
 
         // Case 1: No sub-unit (just unit)
@@ -1095,7 +1095,8 @@ if (!function_exists('product_fake_stock_val')) {
         }
 
         if ($branchId === null) {
-            $userBranchId   = auth()->user()->branch_id;
+            $user = auth()->user();
+            $userBranchId   = $user ? $user->branch_id : null;
             $filterBranchId = session('branch_filter_id', null);
             if ($userBranchId == 1) {
                 $branchId = $filterBranchId;
@@ -1104,20 +1105,53 @@ if (!function_exists('product_fake_stock_val')) {
             }
         }
 
+        $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
+        if ($factor <= 0) $factor = 1;
+
+        // 1. Purchase Items
         $query = PurchaseItem::where('product_id', $product->id);
         if ($branchId) {
             $query->where('branch_id', $branchId);
         }
-        $actualStock = $query->sum('stock_qty');
+        $actualStock = (float) $query->sum('stock_qty');
 
+        // 2. Transfer In (received transfers)
+        $transInQuery = TransferItem::where('product_id', $product->id)->where('status', 1);
+        if ($branchId) {
+            $transInQuery->where('to_branch_id', $branchId);
+        }
+        $transInItems = $transInQuery->get();
+        $transInQty = $transInItems->sum(function ($item) use ($factor) {
+            return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
+        });
+
+        // 3. Adjust In
+        $adjInQuery = AdjustStockItem::where('product_id', $product->id)->where('stock_status', 1);
+        if ($branchId) {
+            $adjInQuery->where('branch_id', $branchId);
+        }
+        $adjInItems = $adjInQuery->get();
+        $adjInQty = $adjInItems->sum(function ($item) use ($factor) {
+            return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
+        });
+
+        // 4. Adjust Out
+        $adjOutQuery = AdjustStockItem::where('product_id', $product->id)->where('stock_status', 0);
+        if ($branchId) {
+            $adjOutQuery->where('branch_id', $branchId);
+        }
+        $adjOutItems = $adjOutQuery->get();
+        $adjOutQty = $adjOutItems->sum(function ($item) use ($factor) {
+            return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
+        });
+
+        // 5. Invoices & Returns with Fake Sales
         $invQuery = InvoiceItem::with('invoice')->where('product_id', $product->id);
         $retQuery = ReturnItem::with('return.invoice')->where('product_id', $product->id);
         if ($branchId) {
             $invQuery->where('branch_id', $branchId);
             $retQuery->where('branch_id', $branchId);
         }
-
-        $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
 
         $allInvoices = $invQuery->get();
         $actualInvoiced = $allInvoices->sum(function ($item) use ($factor) {
@@ -1139,8 +1173,8 @@ if (!function_exists('product_fake_stock_val')) {
             return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
         });
 
-        $fakeStock = $actualStock + ($actualInvoiced - $fakeInvoiced) - ($actualReturned - $fakeReturned);
-        return (float) $fakeStock;
+        $fakeStock = $actualStock + $transInQty + $adjInQty - $adjOutQty + ($actualInvoiced - $fakeInvoiced) - ($actualReturned - $fakeReturned);
+        return max(0, (float) $fakeStock);
     }
 }
 
@@ -1414,216 +1448,16 @@ if (!function_exists('product_purchase_unit_cost')) {
 
 // gets stock check
 if (!function_exists('product_stock_check')) {
-    function product_stock_check($product)
+    function product_stock_check($product, $branchId = null)
     {
-        // যদি service product হয়, তাহলে সরাসরি 0 বা 'Service Product' রিটার্ন
-        if ($product->is_service == 1) {
-            return 'Service Product';
-        }
-
-        $userBranchId   = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
-        // --- স্টক কুয়েরি ---
-        $query = App\Models\PurchaseItem::where('product_id', $product->id);
-
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $query->where('branch_id', $filterBranchId);
-            }
-        } else {
-            $query->where('branch_id', $userBranchId);
-        }
-
-        $totalStock = $query->sum('stock_qty'); // সবসময় stock_qty থেকে আসবে
-
-        // --- Case 1: Sub-unit নাই ---
-        if (!$product->unit || $product->unit->related_unit == null) {
-            return $totalStock . ' ' . ($product->unit->name ?? 'pcs');
-        }
-
-        // --- Case 2: Sub-unit আছে ---
-        $factor = $product->unit->related_value; // যেমন 1kg = 1000gm
-
-        $main_qty = floor($totalStock / $factor);
-        $sub_qty  = $totalStock % $factor;
-
-        if ($sub_qty == 0) {
-            return $main_qty . ' ' . $product->unit->name;
-        } else {
-            return $main_qty . ' ' . $product->unit->name . ' ' .
-                $sub_qty . ' ' . $product->unit->related_unit->name;
-        }
+        return product_stock($product, $branchId);
     }
 }
 
 if (!function_exists('product_stock_check_sub')) {
-    function product_stock_check_sub($product)
+    function product_stock_check_sub($product, $branchId = null)
     {
-        $product = App\Models\Product::where('id', $product->id)->first();
-        if ($product->is_service == 0) {
-
-            $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
-            // যদি sub unit না থাকে → normal হিসাব
-            if ($product->unit->related_unit  == null) {
-                if ($userBranchId == 1) {
-                    if ($filterBranchId) {
-                        $pur_stock = App\Models\PurchaseItem::with('purchase')
-                            ->where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)
-                            ->sum('stock_qty');
-                        $transfer_from_stock = TransferItem::where('from_branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)
-                            ->sum('main_qty');
-                        $transfer_to_stock = TransferItem::where('status', 1)
-                            ->where('to_branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)
-                            ->sum('main_qty');
-                    } else {
-                        $pur_stock = App\Models\PurchaseItem::with('purchase')
-                            ->where('product_id', $product->id)
-                            ->sum('stock_qty');
-                        $transfer_from_stock = TransferItem::where('product_id', $product->id)
-                            ->sum('main_qty');
-                        $transfer_to_stock = TransferItem::where('status', 1)
-                            ->where('product_id', $product->id)
-                            ->sum('main_qty');
-                    }
-                } else {
-                    $pur_stock = App\Models\PurchaseItem::with('purchase')
-                        ->where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)
-                        ->sum('stock_qty');
-                    $transfer_from_stock = TransferItem::where('from_branch_id', $userBranchId)
-                        ->where('product_id', $product->id)
-                        ->sum('main_qty');
-                    $transfer_to_stock = TransferItem::where('status', 1)
-                        ->where('to_branch_id', $userBranchId)
-                        ->where('product_id', $product->id)
-                        ->sum('main_qty');
-                }
-
-                $total_stock = (float) ($pur_stock + $transfer_to_stock) - (float)($transfer_from_stock);
-                $data['stock_qty'] = $total_stock;
-            }
-            // যদি sub unit থাকে → সব কিছু sub unit এ কনভার্ট হবে
-            else {
-                if ($userBranchId == 1) {
-                    if ($filterBranchId) {
-                        $inv_stock_main = InvoiceItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('main_qty');
-                        $inv_total_sub = InvoiceItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('sub_qty');
-                        $rtn_stock_main = ReturnItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('main_qty');
-                        $rtn_total_sub = ReturnItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('sub_qty');
-                        $rtn_pur_main = ReturnPurchaseItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('main_qty');
-                        $rtn_pur_total_sub = ReturnPurchaseItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('sub_qty');
-                        $damage_stock_main = DamageItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('main_qty');
-                        $damage_total_sub = DamageItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('sub_qty');
-                        $pur_stock_main = PurchaseItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('main_qty');
-                        $pur_stock_sub = PurchaseItem::where('branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('sub_qty');
-                        $transfer_from_main = TransferItem::where('from_branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('main_qty');
-                        $transfer_from_sub = TransferItem::where('from_branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('sub_qty');
-                        $transfer_to_main = TransferItem::where('status', 1)
-                            ->where('to_branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('main_qty');
-                        $transfer_to_sub = TransferItem::where('status', 1)
-                            ->where('to_branch_id', $filterBranchId)
-                            ->where('product_id', $product->id)->sum('sub_qty');
-                        // $transfer_return_to_main = TransferItem::where('status', 2)
-                        //     ->where('from_branch_id', $filterBranchId)
-                        //     ->where('product_id', $product->id)->sum('main_qty');
-                        // $transfer_return_to_sub = TransferItem::where('status', 2)
-                        //     ->where('from_branch_id', $filterBranchId)
-                        //     ->where('product_id', $product->id)->sum('sub_qty');
-                    } else {
-                        $inv_stock_main = InvoiceItem::where('product_id', $product->id)->sum('main_qty');
-                        $inv_total_sub = InvoiceItem::where('product_id', $product->id)->sum('sub_qty');
-                        $rtn_stock_main = ReturnItem::where('product_id', $product->id)->sum('main_qty');
-                        $rtn_total_sub = ReturnItem::where('product_id', $product->id)->sum('sub_qty');
-                        $rtn_pur_main = ReturnPurchaseItem::where('product_id', $product->id)->sum('main_qty');
-                        $rtn_pur_total_sub = ReturnPurchaseItem::where('product_id', $product->id)->sum('sub_qty');
-                        $damage_stock_main = DamageItem::where('product_id', $product->id)->sum('main_qty');
-                        $damage_total_sub = DamageItem::where('product_id', $product->id)->sum('sub_qty');
-                        $pur_stock_main = PurchaseItem::where('product_id', $product->id)->sum('main_qty');
-                        $pur_stock_sub = PurchaseItem::where('product_id', $product->id)->sum('sub_qty');
-                        $transfer_from_main = TransferItem::where('product_id', $product->id)->sum('main_qty');
-                        $transfer_from_sub = TransferItem::where('product_id', $product->id)->sum('sub_qty');
-                        $transfer_to_main = TransferItem::where('status', 1)->where('product_id', $product->id)->sum('main_qty');
-                        $transfer_to_sub = TransferItem::where('status', 1)->where('product_id', $product->id)->sum('sub_qty');
-                        // $transfer_return_to_main = TransferItem::where('status', 2)->where('product_id', $product->id)->sum('main_qty');
-                        // $transfer_return_to_sub = TransferItem::where('status', 2)->where('product_id', $product->id)->sum('sub_qty');
-                    }
-                } else {
-                    $inv_stock_main = InvoiceItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('main_qty');
-                    $inv_total_sub = InvoiceItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('sub_qty');
-                    $rtn_stock_main = ReturnItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('main_qty');
-                    $rtn_total_sub = ReturnItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('sub_qty');
-                    $rtn_pur_main = ReturnPurchaseItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('main_qty');
-                    $rtn_pur_total_sub = ReturnPurchaseItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('sub_qty');
-                    $damage_stock_main = DamageItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('main_qty');
-                    $damage_total_sub = DamageItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('sub_qty');
-                    $pur_stock_main = PurchaseItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('main_qty');
-                    $pur_stock_sub = PurchaseItem::where('branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('sub_qty');
-                    $transfer_from_main = TransferItem::where('from_branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('main_qty');
-                    $transfer_from_sub = TransferItem::where('from_branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('sub_qty');
-                    $transfer_to_main = TransferItem::where('status', 1)
-                        ->where('to_branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('main_qty');
-                    $transfer_to_sub = TransferItem::where('status', 1)
-                        ->where('to_branch_id', $userBranchId)
-                        ->where('product_id', $product->id)->sum('sub_qty');
-                    // $transfer_return_to_main = TransferItem::where('status', 2)
-                    //     ->where('from_branch_id', $userBranchId)
-                    //     ->where('product_id', $product->id)->sum('main_qty');
-                    // $transfer_return_to_sub = TransferItem::where('status', 2)
-                    //     ->where('from_branch_id', $userBranchId)
-                    //     ->where('product_id', $product->id)->sum('sub_qty');
-                }
-
-                // সব কিছু sub unit এ কনভার্ট
-                $inv_total_stock = ($inv_stock_main * $product->unit->related_value) + $inv_total_sub;
-                $rtn_total_stock = ($rtn_stock_main * $product->unit->related_value) + $rtn_total_sub;
-                $rtn_total_pur   = ($rtn_pur_main * $product->unit->related_value) + $rtn_pur_total_sub;
-                $damage_total_stock = ($damage_stock_main * $product->unit->related_value) + $damage_total_sub;
-                $transfer_total_stock = ($transfer_from_main * $product->unit->related_value) + $transfer_from_sub;
-                $transfer_receive_total_stock = ($transfer_to_main * $product->unit->related_value) + $transfer_to_sub;
-                // $transfer_return_total_stock = ($transfer_return_to_main * $product->unit->related_value) + $transfer_return_to_sub;
-
-                $pur_total_stock = ($pur_stock_main * $product->unit->related_value) + $pur_stock_sub + $rtn_total_stock + $transfer_receive_total_stock;
-
-                $total_stock = $pur_total_stock - ($inv_total_stock + $damage_total_stock + $rtn_total_pur + $transfer_total_stock);
-
-                // Final → শুধু sub unit এ রিটার্ন
-                $data['stock_qty'] = $total_stock . ' ' . $product->unit->related_unit->name;
-            }
-
-            return $data['stock_qty'];
-        }
+        return product_stock($product, $branchId);
     }
 }
 
@@ -1685,28 +1519,17 @@ if (!function_exists('used_product_stock_check')) {
 
 // stock amount
 if (!function_exists('product_stock_balance')) {
-    function product_stock_balance($product)
+    function product_stock_balance($product, $branchId = null)
     {
-        if ($product->is_service == 0) {
-            if ($product->unit->related_unit  == null) {
-                $pur_stock = App\Models\PurchaseItem::with('purchase')
-                    ->where('product_id', $product->id)
-                    ->sum('stock_qty');
-                $total_stock =
-                    (float) ($pur_stock);
-                $data['stock_qty'] = $total_stock;
-            } else {
-                $pur_stock_main = App\Models\PurchaseItem::with('purchase')
-                    ->where('product_id', $product->id)
-                    ->sum('stock_qty');
-                $pur_total_stock =
-                    (float) ($pur_stock_main);
-                $total_stock = $pur_total_stock;
-                $total_stock = $total_stock / $product->unit->related_value;
-                $data['stock_qty'] = (float)($total_stock);
-            }
-            return $data['stock_qty'];
+        if (!$product || $product->is_service == 1) {
+            return 0;
         }
+
+        $stock = (float) product_fake_stock_val($product, $branchId);
+        if ($product->unit && $product->unit->related_unit != null && $product->unit->related_value > 0) {
+            return $stock / (float) $product->unit->related_value;
+        }
+        return $stock;
     }
 }
 

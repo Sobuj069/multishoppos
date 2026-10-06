@@ -2175,19 +2175,28 @@ class InvoiceController extends Controller
     {
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', null);
-        
         $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $isGlobalAdmin = ($userBranchId == 1 && !$filterBranchId);
+        $effectiveBranchId = $isGlobalAdmin ? null : $branchId;
 
         // Fetch Products for current active branch with stock and units
-        $productIds = BranchProduct::where('branch_id', $branchId)->pluck('product_id');
-        $productsQuery = Product::where('status', 1)->where('is_service', 0)->whereIn('id', $productIds)->with('unit', 'variations');
-        $products = $productsQuery->get()->map(function($product) {
+        $productsQuery = Product::where('status', 1)->where('is_service', 0)->with('unit', 'variations');
+        if (!$isGlobalAdmin) {
+            $assignedProductIds = BranchProduct::where('branch_id', $branchId)->pluck('product_id')->toArray();
+            $purchasedProductIds = PurchaseItem::where('branch_id', $branchId)->pluck('product_id')->toArray();
+            $transferProductIds = TransferItem::where('to_branch_id', $branchId)->where('status', 1)->pluck('product_id')->toArray();
+            $allProductIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds, $transferProductIds)));
+            $productsQuery->whereIn('id', $allProductIds);
+        }
+
+        $products = $productsQuery->get()->map(function($product) use ($effectiveBranchId) {
             return [
                 'id' => $product->id,
                 'name' => $product->name,
                 'barcode' => $product->barcode,
                 'selling_price' => $product->selling_price,
-                'stock_qty' => product_stock($product),
+                'stock_qty' => product_stock($product, $effectiveBranchId),
+                'pure_stock' => product_fake_stock_val($product, $effectiveBranchId),
                 'unit' => $product->unit,
                 'variations' => $product->variations,
                 'imei' => $product->imei,

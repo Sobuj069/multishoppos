@@ -8141,9 +8141,10 @@
 
                 // parse stock quantity
                 let stockQty = parseStockQty(stockText, has_sub_unit, related_by);
+                let hasVariations = (data.variations && data.variations.length > 0);
 
                 // stock check (skipped in Pre-Order edit mode)
-                if (!skipStockCheck && data.product.is_service == 0 && stockQty <= 0) {
+                if (!skipStockCheck && data.product.is_service == 0 && stockQty <= 0 && !hasVariations) {
                     iziToast.error({
                         title: "{{ __('Out of Stock!') }}",
                         message: "{{ __('This product is out of stock. Please purchase more stock.') }}",
@@ -8324,13 +8325,13 @@
                 // If local matches exist, show immediately without waiting for server network!
                 if (localMatches.length > 0) {
                     let formatted = localMatches.map(p => {
-                        let outOfStock = (p.stock_qty <= 0 && p.is_service == 0) ? " (Out of Stock)" : "";
+                        let outOfStock = (p.stock_qty <= 0 && p.is_service == 0 && (!p.variations || p.variations.length === 0)) ? " (Out of Stock)" : "";
                         return {
                             id: p.id,
                             label: p.name + " (" + p.selling_price +
                                 " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}) - " +
                                 (p.barcode || '') + outOfStock,
-                            value: p.name + " " + (p.barcode || '') + outOfStock,
+                            value: p.name + " " + (p.barcode || ''),
                             price: p.selling_price,
                             stock_qty: p.stock_qty,
                             offline_data: { product: p, stock_qty: p.stock_qty, variations: p.variations || [] }
@@ -8354,13 +8355,13 @@
                     }
                     if (data.length > 0) {
                         res($.map(data, function(item) {
-                            let outOfStock = item.stock_qty <= 0 ? " (Out of Stock)" : "";
+                            let outOfStock = (item.stock_qty <= 0 && item.is_service == 0) ? " (Out of Stock)" : "";
                             return {
                                 id: item.id,
                                 label: item.name + " (" + item.selling_price +
                                     " {{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }}) - " +
                                     item.barcode + outOfStock,
-                                value: item.name + " " + item.barcode + outOfStock,
+                                value: item.name + " " + item.barcode,
                                 price: item.selling_price,
                                 stock_qty: item.stock_qty,
                                 matched_variation_id: item.matched_variation_id || null
@@ -8377,17 +8378,6 @@
                 // Use matched_variation_id from the autocomplete item if available
                 if (ui.item.matched_variation_id) {
                     variation_code = ui.item.matched_variation_id;
-                }
-
-                let quickStock = ui.item.stock_qty !== undefined ? (parseFloat(ui.item.stock_qty) || 0) : null;
-                if (quickStock !== null && quickStock <= 0) {
-                    iziToast.error({
-                        title: "{{ __('Out of Stock!') }}",
-                        message: "{{ __('This product is out of stock. Please purchase more stock.') }}",
-                        position: "topRight",
-                    });
-                    $input.val('');
-                    return false;
                 }
 
                 if (!navigator.onLine && ui.item.offline_data) {
@@ -8408,9 +8398,10 @@
 
                     // parse stock quantity
                     let stockQty = parseStockQty(stockText, has_sub_unit, related_by);
+                    let hasVariations = (data.variations && data.variations.length > 0);
 
                     // stock check
-                    if (data.product.is_service == 0 && stockQty <= 0) {
+                    if (data.product.is_service == 0 && stockQty <= 0 && !hasVariations) {
                         iziToast.error({
                             title: "{{ __('Out of Stock!') }}",
                             message: "{{ __('This product is out of stock. Please purchase more stock.') }}",
@@ -8501,9 +8492,10 @@
 
                     // parse stock quantity
                     let stockQty = parseStockQty(stockText, has_sub_unit, related_by);
+                    let hasVariations = (data.variations && data.variations.length > 0);
 
                     // stock check
-                    if (data.product.is_service == 0 && stockQty <= 0) {
+                    if (data.product.is_service == 0 && stockQty <= 0 && !hasVariations) {
                         iziToast.error({
                             title: "{{ __('Out of Stock!') }}",
                             message: "{{ __('This product is out of stock. Please purchase more stock.') }} (" + stockText + ")",
