@@ -169,10 +169,12 @@ class PurchaseController extends Controller
             return back()->with('error', 'Please select at least one product to purchase.');
         }
 
-        // Count how many products actually have a valid main_qty > 0
+        // Count how many products actually have a valid quantity > 0
         $validItemsCount = 0;
         foreach ($request->new_product as $key => $productId) {
-            if (!empty($request->new_main_qty[$key]) && $request->new_main_qty[$key] > 0) {
+            $m = floatval($request->new_main_qty[$key] ?? 0);
+            $s = floatval($request->new_sub_qty[$key] ?? 0);
+            if ($m > 0 || $s > 0) {
                 $validItemsCount++;
             }
         }
@@ -185,16 +187,18 @@ class PurchaseController extends Controller
         $true_estimated_amount = 0;
         if ($request->new_product) {
             foreach ($request->new_product as $key => $product_id) {
-                if (empty($request->new_main_qty[$key]) || $request->new_main_qty[$key] == 0) continue;
+                $m = floatval($request->new_main_qty[$key] ?? 0);
+                $s = floatval($request->new_sub_qty[$key] ?? 0);
+                if ($m <= 0 && $s <= 0) continue;
                 $find_unit_id = Product::where('id', $product_id)->first();
                 if ($find_unit_id) {
                     $conversion_value = $find_unit_id->unit->related_value ?? 1;
                     if ($conversion_value == 0) $conversion_value = 1;
 
                     if ($find_unit_id->unit->related_unit == null) {
-                        $qty_for_calc = $request->new_main_qty[$key];
+                        $qty_for_calc = $m;
                     } else {
-                        $qty_for_calc = $request->new_main_qty[$key] + (($request->new_sub_qty[$key] ?? 0) / $conversion_value);
+                        $qty_for_calc = $m + ($s / $conversion_value);
                     }
                     $true_estimated_amount += $qty_for_calc * ($request->new_rate[$key] ?? 0);
                 }
@@ -274,10 +278,11 @@ class PurchaseController extends Controller
             if ($purchase->save()) {
                 // Save product_id and category_id in purchase_items table
                 foreach ($request->new_product as $key => $product_id) {
+                    $m = floatval($request->new_main_qty[$key] ?? 0);
+                    $s = floatval($request->new_sub_qty[$key] ?? 0);
 
-                    // যদি main_qty 0 বা null হয়, তাহলে এই item skip করো
-                    // main_qty যদি 0 বা null হয়, তাহলে skip করো (create হবে না)
-                    if (empty($request->new_main_qty[$key]) || $request->new_main_qty[$key] == 0) {
+                    // Skip if both main and sub qty are 0 or negative
+                    if ($m <= 0 && $s <= 0) {
                         continue;
                     }
 
@@ -293,16 +298,16 @@ class PurchaseController extends Controller
                     $purchase_item->rate = $request->new_rate[$key];
 
                     if ($find_unit_id->unit->related_unit == null) {
-                        $purchase_item->main_qty = $request->new_main_qty[$key];
-                        $purchase_item->actual_main = $request->new_main_qty[$key];
-                        $purchase_item->stock_qty = $request->new_main_qty[$key];
+                        $purchase_item->main_qty = $m;
+                        $purchase_item->actual_main = $m;
+                        $purchase_item->stock_qty = $m;
                     } else {
-                        $purchase_item->main_qty = $request->new_main_qty[$key];
-                        $purchase_item->sub_qty = $request->new_sub_qty[$key];
-                        $purchase_item->actual_main = $request->new_main_qty[$key];
-                        $purchase_item->actual_sub = $request->new_sub_qty[$key];
-                        $main = $request->new_main_qty[$key] * $find_unit_id->unit->related_value;
-                        $sub = $request->new_sub_qty[$key];
+                        $purchase_item->main_qty = $m;
+                        $purchase_item->sub_qty = $s;
+                        $purchase_item->actual_main = $m;
+                        $purchase_item->actual_sub = $s;
+                        $main = $m * $find_unit_id->unit->related_value;
+                        $sub = $s;
                         $purchase_item->stock_qty = $main + $sub;
                     }
 
@@ -320,9 +325,9 @@ class PurchaseController extends Controller
                     if ($conversion_value == 0) $conversion_value = 1;
 
                     if ($find_unit_id->unit->related_unit == null) {
-                        $qty_for_calc = $request->new_main_qty[$key];
+                        $qty_for_calc = $m;
                     } else {
-                        $qty_for_calc = $request->new_main_qty[$key] + ($request->new_sub_qty[$key] / $conversion_value);
+                        $qty_for_calc = $m + ($s / $conversion_value);
                     }
                     $calc_subtotal = $qty_for_calc * $request->new_rate[$key];
 

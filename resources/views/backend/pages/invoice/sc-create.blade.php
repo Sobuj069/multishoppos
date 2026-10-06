@@ -5818,7 +5818,7 @@
                                                 <table class="table shwapno-cart-table table-striped text-center">
                                                     <thead>
                                                         <tr class="shwapno-thead-row">
-                                                            <th width="35%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
+                                                            <th width="32%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
                                                             <th width="12%">{{ __('Rate') }}</th>
                                                             @if ($show_imei)
                                                                 <th width="12%">{{ __('IMEI') }}</th>
@@ -5826,9 +5826,9 @@
                                                             @if ($show_warranty)
                                                                 <th width="10%">{{ __('Warranty') }}</th>
                                                             @endif
-                                                            <th width="18%">{{ __('Quantity') }}</th>
-                                                            <th width="10%">{{ __('Discount') }}</th>
-                                                            <th width="13%">{{ __('Total') }}</th>
+                                                            <th width="22%">{{ __('Quantity') }}</th>
+                                                            <th width="9%">{{ __('Discount') }}</th>
+                                                            <th width="12%">{{ __('Total') }}</th>
                                                             <th width="4%">{{ __('Act') }}</th>
                                                         </tr>
                                                     </thead>
@@ -6408,7 +6408,7 @@
                                                 <table class="table shwapno-cart-table table-striped text-center">
                                                     <thead>
                                                         <tr class="shwapno-thead-row">
-                                                            <th width="35%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
+                                                            <th width="32%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
                                                             <th width="12%">{{ __('Rate') }}</th>
                                                             @if ($show_imei)
                                                                 <th width="12%">{{ __('IMEI') }}</th>
@@ -6416,9 +6416,9 @@
                                                             @if ($show_warranty)
                                                                 <th width="10%">{{ __('Warranty') }}</th>
                                                             @endif
-                                                            <th width="18%">{{ __('Quantity') }}</th>
-                                                            <th width="10%">{{ __('Discount') }}</th>
-                                                            <th width="13%">{{ __('Total') }}</th>
+                                                            <th width="22%">{{ __('Quantity') }}</th>
+                                                            <th width="9%">{{ __('Discount') }}</th>
+                                                            <th width="12%">{{ __('Total') }}</th>
                                                             <th width="4%">{{ __('Act') }}</th>
                                                         </tr>
                                                     </thead>
@@ -8086,16 +8086,19 @@
                 }
 
                 // ===== Existing product quantity increase =====
-                let qtyInput = existingRow.find(".quantity-input"); // visible input box
-                let mainQtyHidden = existingRow.find(".main_qty"); // hidden main_qty
-                let subQtyHidden = existingRow.find(".sub_qty"); // hidden sub_qty
+                let mainInput = existingRow.find(".pos_main_qty, .main_qty");
+                let subInput = existingRow.find(".pos_sub_qty, .sub_qty");
 
-                let currentQty = parseFloat(mainQtyHidden.val()) || 1;
-                let newQty = currentQty + 1;
+                let currentMain = parseFloat(mainInput.val()) || 0;
+                let currentSub = parseFloat(subInput.val()) || 0;
+                let newMain = currentMain + 1;
 
                 // stock check
                 let maxAvailable = (varStock !== null) ? varStock : stockQty;
-                if (data.product.is_service == 0 && newQty > maxAvailable) {
+                let total_requested_sub = to_sub_unit(newMain, currentSub, related_by, has_sub_unit ? 'true' : 'false');
+                let maxAvailableSub = has_sub_unit ? maxAvailable * related_by : maxAvailable;
+
+                if (data.product.is_service == 0 && total_requested_sub > maxAvailableSub) {
                     iziToast.error({
                         title: "{{ __('Out of Stock!') }}",
                         message: "{{ __('Available: ') }}" + maxAvailable,
@@ -8103,28 +8106,22 @@
                     });
 
                     // Show field validation error on stock label
-                    qtyInput.css('border', '2px solid red');
+                    mainInput.css('border', '2px solid red');
                     existingRow.find('.stock-info-label').removeClass('text-muted').addClass('text-danger').css('font-weight', '600')
                         .html('⚠ Out of Stock! Available: ' + maxAvailable);
                     return false;
                 }
 
                 // visible input update
-                qtyInput.val(newQty);
-
-                // hidden main_qty update
-                mainQtyHidden.val(newQty);
-
-                // sub_qty always 0
-                subQtyHidden.val(0);
+                mainInput.val(newMain);
 
                 // ===== Subtotal Update =====
                 let rate = parseFloat(existingRow.find(".rate").val()) || 0;
                 let discount = parseFloat(existingRow.find(".product_discount").val()) || 0;
-                let newSubtotal = (rate * newQty) - discount;
+                let newSubtotal = calculate_sub_total(newMain, currentSub, rate, related_by, has_sub_unit ? "true" : "false", discount);
 
-                existingRow.find(".sub_total").val(newSubtotal.toFixed(2));
-                existingRow.find(".sub_total_text").text(newSubtotal.toFixed(2));
+                existingRow.find(".sub_total").val(newSubtotal);
+                existingRow.find(".sub_total_text").text(newSubtotal);
 
                 estimatedAmount();
 
@@ -8181,33 +8178,30 @@
                 let sub_qty = 0;
 
                 if (weight !== null && weight !== '') {
-                    let has_sub_unit = tr.find('.has_sub_unit').val();
-                    let related_by = parseInt(tr.find('.quantity-input').attr('data-related')) || 1000;
+                    let has_sub_unit_row = tr.find('.has_sub_unit').val() === "true";
+                    let related_by_row = parseInt(tr.find('.conversion').val() || tr.find('.pos_main_qty, .main_qty').attr('data-related')) || 1000;
                     let gram = parseFloat(weight);
 
-                    if (gram < 10 && related_by == 1000) {
-                        gram = gram / 1000;
-                    }
-
-                    if (has_sub_unit === "true" && related_by > 0) {
-                        main_qty = gram / related_by;
-                        sub_qty = 0;
+                    if (has_sub_unit_row && related_by_row > 0) {
+                        main_qty = Math.floor(gram / related_by_row);
+                        sub_qty = gram % related_by_row;
                     } else {
-                        main_qty = gram / related_by;
+                        main_qty = gram;
                         sub_qty = 0;
                     }
                 }
 
-                tr.find('.main_qty').val(main_qty);
-                tr.find('.sub_qty').val(sub_qty);
-                tr.find('.quantity-input').val(main_qty);
+                tr.find('.pos_main_qty, .main_qty').val(main_qty);
+                tr.find('.pos_sub_qty, .sub_qty').val(sub_qty);
 
                 let rate = parseFloat(tr.find(".rate").val()) || 0;
                 let discount = parseFloat(tr.find(".product_discount").val()) || 0;
-                let subtotal = (rate * main_qty) - discount;
+                let relVal = (data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1;
+                let hasSubStr = (data.product.unit && data.product.unit.related_unit != null) ? "true" : "false";
+                let subtotal = calculate_sub_total(main_qty, sub_qty, rate, relVal, hasSubStr, discount);
 
-                tr.find(".sub_total").val(subtotal.toFixed(2));
-                tr.find(".sub_total_text").text(subtotal.toFixed(2));
+                tr.find(".sub_total").val(subtotal);
+                tr.find(".sub_total_text").text(subtotal);
 
                 estimatedAmount();
             }
@@ -8472,7 +8466,7 @@
         $(document).on('click', '.qty-plus-btn', function(e) {
             e.preventDefault();
             let row = $(this).closest('tr');
-            let inputEl = row.find('.quantity-input');
+            let inputEl = row.find('.pos_main_qty, .main_qty');
             let currentVal = parseFloat(inputEl.val()) || 0;
             let newVal = currentVal + 1;
             inputEl.val(newVal).trigger('change');
@@ -8481,10 +8475,13 @@
         $(document).on('click', '.qty-minus-btn', function(e) {
             e.preventDefault();
             let row = $(this).closest('tr');
-            let inputEl = row.find('.quantity-input');
+            let inputEl = row.find('.pos_main_qty, .main_qty');
+            let has_sub_unit = row.find('.has_sub_unit').val() === 'true';
+            let sub_qty = parseFloat(row.find('.pos_sub_qty, .sub_qty').val()) || 0;
+            let minAllowed = (has_sub_unit && sub_qty > 0) ? 0 : 1;
             let currentVal = parseFloat(inputEl.val()) || 0;
             let newVal = currentVal - 1;
-            if (newVal < 0) newVal = 0;
+            if (newVal < minAllowed) newVal = minAllowed;
             inputEl.val(newVal).trigger('change');
         });
 
@@ -8626,44 +8623,108 @@
             if (data.product.is_service == 0) {
                 if (typeof weight !== "undefined" && weight !== null && weight !== "" && !isNaN(weight)) {
                     let gram = parseInt(weight, 10); // Always comes in grams
-                    if (data.product.unit.related_unit != null) {
-                        // If there is a related unit (e.g., kg = 1000 gm)
+                    if (data.product.unit && data.product.unit.related_unit != null) {
                         let related_by = parseInt(data.product.unit.related_value) || 1000;
-                        main_qty_val = (gram / related_by).toFixed(3); // convert to decimal
+                        main_qty_val = Math.floor(gram / related_by);
+                        sub_qty_val = gram % related_by;
                     } else {
-                        // Only main unit
                         main_qty_val = gram;
+                        sub_qty_val = 0;
                     }
                 }
                 if (!data.product.unit || data.product.unit.related_unit == null) {
-                    quantity_data =
-                        `
-                            <input type="text" class="has_sub_unit" hidden value="false">
-                            <label class="ml-2 mr-2" style="padding-top: 5px;">${(data.product.unit ? data.product.unit.name : 'pcs')}:</label>
-                            <input type="text" class="form-control quantity-input" value="${main_qty_val}" 
-                                placeholder="{{ __('e.g., 5 kg, 500 gm, 5.5') }}" 
-                                data-related="${(data.product.unit ? data.product.unit.related_value : 1) || 1}" 
-                                data-stock="${displayStock}" ${quantity_readonly}>
-                            <input type="hidden" class="main_qty" name="main_qty[]" value="1">
-                            <input type="hidden" class="sub_qty" name="sub_qty[]" value="0">`;
+                    let uName = data.product.unit ? (data.product.unit.name || 'pcs') : 'pcs';
+                    let relVal = (data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1;
+                    quantity_data = `
+                        <input type="hidden" class="has_sub_unit" value="false">
+                        <div class="input-group input-group-sm flex-nowrap" style="width: 100%;">
+                            <div class="input-group-prepend">
+                                <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 32px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                    <i class="fa fa-minus" style="font-size: 8px;"></i>
+                                </button>
+                            </div>
+                            <input type="number" step="any" style="width: 100%; height: 32px; text-align: center; font-weight: 700;"
+                                class="form-control pos_main_qty main_qty quantity-input px-1" 
+                                name="main_qty[]"
+                                data-related="${relVal}" 
+                                data-stock="${displayStock}" ${quantity_readonly}
+                                value="${main_qty_val}" min="1" placeholder="Qty" />
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 32px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                    <i class="fa fa-plus" style="font-size: 8px;"></i>
+                                </button>
+                                <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 32px;">${uName}</span>
+                            </div>
+                        </div>
+                        <input type="hidden" class="sub_qty pos_sub_qty" name="sub_qty[]" value="0">
+                        <small class="stock-info-label text-muted d-block mt-1" style="font-size:10px;">📦 Stock: ${displayStock || '0'}</small>
+                    `;
                 } else {
-                    quantity_data =
-                        `<input type="text" class="has_sub_unit" hidden value="true">
-                                <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
-                                <label class="mr-4 ml-1" style="padding-top: 5px;">${data.product.unit.name}:</label>
-                                <input type="text" class="form-control quantity-input" value="${main_qty_val}" 
-                                    placeholder="{{ __('e.g., 5 kg, 500 gm, 5.5') }}" 
-                                    data-related="${data.product.unit.related_value}" 
-                                    data-stock="${displayStock}" ${quantity_readonly}>
-                                <input type="hidden" class="main_qty" name="main_qty[]" value="1">
-                                <input type="hidden" class="sub_qty" name="sub_qty[]" value="0">`;
+                    let mainUnitName = data.product.unit ? (data.product.unit.name || 'kg') : 'kg';
+                    let subUnitName = (data.product.unit && data.product.unit.related_unit) ? (data.product.unit.related_unit.name || 'gm') : 'gm';
+                    let relVal = (data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1000;
+
+                    quantity_data = `
+                        <input type="hidden" class="has_sub_unit" value="true">
+                        <input type="hidden" class="conversion" value="${relVal}">
+                        <div class="d-flex align-items-center" style="gap: 3px;">
+                            <!-- KG (Main Unit) -->
+                            <div class="input-group input-group-sm flex-nowrap" style="flex: 1 1 54%; min-width: 90px;">
+                                <div class="input-group-prepend">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-1" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 32px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                        <i class="fa fa-minus" style="font-size: 8px;"></i>
+                                    </button>
+                                </div>
+                                <input type="number" step="any" style="width: 100%; height: 32px; text-align: center; font-weight: 700;"
+                                    class="form-control pos_main_qty main_qty quantity-input px-1" 
+                                    name="main_qty[]"
+                                    data-related="${relVal}" 
+                                    data-stock="${displayStock}" ${quantity_readonly}
+                                    value="${main_qty_val}" min="0" placeholder="${mainUnitName}" />
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-1" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 32px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                        <i class="fa fa-plus" style="font-size: 8px;"></i>
+                                    </button>
+                                    <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 32px;">${mainUnitName}</span>
+                                </div>
+                            </div>
+                            <!-- GM (Sub Unit) -->
+                            <div class="input-group input-group-sm flex-nowrap" style="flex: 1 1 46%; min-width: 75px;">
+                                <input type="number" step="any" style="width: 100%; height: 32px; text-align: center; font-weight: 700; border-radius: 4px 0 0 4px;"
+                                    class="form-control pos_sub_qty sub_qty px-1" 
+                                    name="sub_qty[]"
+                                    data-related="${relVal}" 
+                                    value="${sub_qty_val}" min="0" max="${relVal - 1}" placeholder="${subUnitName}" />
+                                <div class="input-group-append">
+                                    <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 32px;">${subUnitName}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <small class="stock-info-label text-muted d-block mt-1" style="font-size:10px;">📦 Stock: ${displayStock || '0'}</small>
+                    `;
                 }
             } else {
-                quantity_data =
-                    `
-                        <label class="ml-2 mr-2" style="padding-top: 5px;">pcs:</label>
-                        <input type="number" value="1" class="form-control col main_qty" 
-                            name="main_qty[]" onkeydown="return event.keyCode !== 190" min="0">`;
+                quantity_data = `
+                    <input type="hidden" class="has_sub_unit" value="false">
+                    <div class="input-group input-group-sm flex-nowrap" style="width: 100%;">
+                        <div class="input-group-prepend">
+                            <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" style="border-radius: 4px 0 0 4px; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa fa-minus" style="font-size: 8px;"></i>
+                            </button>
+                        </div>
+                        <input type="number" style="width: 100%; height: 32px; text-align: center; font-weight: 700;"
+                            class="form-control pos_main_qty main_qty quantity-input px-1" 
+                            name="main_qty[]"
+                            value="1" min="1" placeholder="Qty" />
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" style="border-radius: 0; height: 32px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fa fa-plus" style="font-size: 8px;"></i>
+                            </button>
+                            <span class="input-group-text p-1 font-weight-bold" style="font-size: 11px; border-radius: 0 4px 4px 0; height: 32px;">PCS</span>
+                        </div>
+                    </div>
+                    <input type="hidden" class="sub_qty pos_sub_qty" name="sub_qty[]" value="0">
+                `;
             }
 
             let dom = `
@@ -8702,29 +8763,8 @@
                                 ${warranty_data}
                             </td>
                         @endif
-                        <td style="width: 18%; min-width: 160px;">
-                            <input type="hidden" class="has_sub_unit" value="${(data.product.unit && data.product.unit.related_unit != null) ? 'true' : 'false'}">
-                            <div class="input-group flex-nowrap" style="width: 100%;">
-                                <div class="input-group-prepend">
-                                    <button type="button" class="btn btn-sm qty-minus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 31px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                        <i class="fa fa-minus" style="font-size: 8px;"></i>
-                                    </button>
-                                </div>
-                                <input type="text" style="width: 100%; height: 31px; text-align: center;"
-                                    class="form-control quantity-input px-1" 
-                                    data-related="${(data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1}" 
-                                    data-stock="${displayStock}" ${quantity_readonly}
-                                    value="${main_qty_val}" placeholder="Qty" />
-                                <div class="input-group-append">
-                                    <button type="button" class="btn btn-sm qty-plus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 31px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                        <i class="fa fa-plus" style="font-size: 8px;"></i>
-                                    </button>
-                                    <span class="input-group-text p-1" style="font-size: 10px; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 31px;">${(data.product.unit ? data.product.unit.name : 'pcs')}</span>
-                                </div>
-                            </div>
-                            <small class="stock-info-label text-muted d-block mt-1" style="font-size:10px; ${data.product.is_service == 1 ? 'display: none !important;' : ''}">📦 Stock: ${displayStock || '0'}</small>
-                            <input type="hidden" class="main_qty" name="main_qty[]" value="${Math.floor(main_qty_val)}">
-                            <input type="hidden" class="sub_qty" name="sub_qty[]" value="${sub_qty_val}">
+                        <td style="width: 22%; min-width: 175px;">
+                            ${quantity_data}
                         </td>
                         <td style="width: 10%; min-width: 75px;">
                             <input type="text" style="width: 100%;" 
@@ -8822,138 +8862,84 @@
         //     // Call handle_change to recalc subtotal
         //     handle_change($(this));
         // });
-        $(document).on('keyup change input', '.quantity-input', function(e) {
+        $(document).on('keyup change input', '.pos_main_qty, .pos_sub_qty, .main_qty, .sub_qty, .quantity-input', function(e) {
             let row = $(this).closest('tr');
             let isService = row.attr('data-is-service') === '1' || row.data('is-service') == 1;
 
+            let mainInput = row.find('.pos_main_qty, .main_qty');
+            let subInput = row.find('.pos_sub_qty, .sub_qty');
+
+            let main_val = parseFloat(mainInput.val()) || 0;
+            let sub_val = parseFloat(subInput.val()) || 0;
+            let has_sub_unit = row.find('.has_sub_unit').val() === 'true';
+            let related_by = parseFloat(row.find('.conversion').val() || mainInput.attr('data-related')) || 1;
+
+            if (main_val < 0) { main_val = 0; mainInput.val(0); }
+            if (sub_val < 0) { sub_val = 0; subInput.val(0); }
+
+            // Prevent subunit decimals or multiple dots if whole numbers expected
             if (isService) {
-                let rawInput = $(this).val();
-                let cleaned = rawInput.replace(/[^0-9]/g, '');
-                if (cleaned !== rawInput) {
-                    $(this).val(cleaned);
-                }
-                $(this).css('border', '');
-                row.find('.stock-info-label').removeClass('text-danger').addClass('text-muted').css('font-weight', 'normal').html('');
-                let val = parseFloat(cleaned) || 0;
-                row.find('.main_qty').val(val);
-                row.find('.sub_qty').val(0);
-                handle_change($(this));
-                return;
+                let cleaned = String(mainInput.val()).replace(/[^0-9]/g, '');
+                if (cleaned !== mainInput.val()) mainInput.val(cleaned);
+                main_val = parseFloat(cleaned) || 0;
+                sub_val = 0;
+            } else if (has_sub_unit && related_by > 1 && sub_val >= related_by) {
+                // Auto roll over sub unit into main unit if >= related_by (e.g. 1000 gm -> +1 kg)
+                let extra = Math.floor(sub_val / related_by);
+                main_val += extra;
+                sub_val = sub_val % related_by;
+                mainInput.val(main_val);
+                subInput.val(sub_val);
             }
 
-            let rawInput = $(this).val();
-            let has_sub_unit = row.find('.has_sub_unit').val();
+            if (!isService) {
+                let variation_select = row.find('select[name="variation_id[]"]');
+                let stock = 0;
 
-            // ✅ Clean/validate input based on unit type
-            let cleaned;
-            let validationMsg = '';
-            if (has_sub_unit === 'true') {
-                cleaned = rawInput.replace(/[^0-9.]/g, '');
-                // Prevent multiple dots
-                let dotCount = (cleaned.match(/\./g) || []).length;
-                if (dotCount > 1) {
-                    cleaned = cleaned.substring(0, cleaned.lastIndexOf('.'));
+                if (variation_select.length > 0) {
+                    let selectedOption = variation_select.find('option:selected');
+                    let variationStock = parseFloat(selectedOption.attr('stock')) || 0;
+                    stock = has_sub_unit ? variationStock * related_by : variationStock;
+                } else {
+                    let stockText = mainInput.attr('data-stock');
+                    let stock_qty = parseStockText(stockText, has_sub_unit ? 'true' : 'false', related_by);
+                    stock = stock_qty * related_by;
                 }
-                if (cleaned !== rawInput) {
-                    validationMsg = '⚠ Only numbers allowed!';
-                }
-            } else {
-                // For piece products, truncate at the first dot if typed, then keep only digits
-                let base = rawInput;
-                if (rawInput.includes('.')) {
-                    base = rawInput.split('.')[0];
-                }
-                cleaned = base.replace(/[^0-9]/g, '');
-                if (cleaned !== rawInput) {
-                    validationMsg = '⚠ Only whole numbers allowed!';
+
+                let total_requested_sub = to_sub_unit(main_val, sub_val, related_by, has_sub_unit ? 'true' : 'false');
+
+                if (stock < total_requested_sub) {
+                    let availDisplay = has_sub_unit ? (stock / related_by).toFixed(3) : stock;
+                    mainInput.css('border', '2px solid red');
+                    row.find('.stock-info-label').removeClass('text-muted').addClass('text-danger').css('font-weight', '600')
+                        .html('⚠ Not enough! Stock: ' + (mainInput.attr('data-stock') || availDisplay));
+
+                    let converted = convert_to_main_and_sub(stock, has_sub_unit ? 'true' : 'false', related_by);
+                    main_val = converted.main_qty;
+                    sub_val = converted.sub_qty;
+                    mainInput.val(main_val);
+                    subInput.val(sub_val);
+
+                    if (typeof iziToast !== 'undefined') {
+                        iziToast.error({
+                            title: "{{ __('Not Enough Stock!') }}",
+                            message: "Available: " + (mainInput.attr('data-stock') || availDisplay),
+                            position: "topRight",
+                        });
+                    }
+                } else {
+                    mainInput.css('border', '');
+                    row.find('.stock-info-label').removeClass('text-danger').addClass('text-muted').css('font-weight', 'normal')
+                        .html('📦 Stock: ' + (mainInput.attr('data-stock') || '0'));
                 }
             }
 
-            if (cleaned !== rawInput) {
-                $(this).val(cleaned);
-                $(this).css('border', '2px solid red');
-                row.find('.stock-info-label').removeClass('text-muted').addClass('text-danger').css('font-weight', '600')
-                    .html(validationMsg);
-                
-                // Recalculate subtotal for the cleaned value
-                let input = cleaned;
-                let related_by = parseInt($(this).attr('data-related')) || 1;
-                let quantities = parseQuantityInput(input, related_by);
-                row.find('.main_qty').val(quantities.main_qty);
-                row.find('.sub_qty').val(quantities.sub_qty);
-                handle_change($(this));
-                return;
-            }
+            let price = parseFloat(row.find('.rate').val()) || 0;
+            let discount = row.find('.product_discount').val() || '0';
+            let subTotal = calculate_sub_total(main_val, sub_val, price, related_by, has_sub_unit ? 'true' : 'false', discount);
 
-            let input = cleaned;
-            let related_by = parseInt($(this).attr('data-related')) || 1;
-
-            // ✅ Get stock from selected variation if exists
-            let variation_select = row.find('select[name="variation_id[]"]');
-            let stock = 0;
-
-            if (variation_select.length > 0) {
-                let selectedOption = variation_select.find('option:selected');
-                let variationStock = parseFloat(selectedOption.attr('stock')) || 0;
-                stock = has_sub_unit === "true" ? variationStock * related_by : variationStock;
-            } else {
-                // fallback to product stock
-                let stockText = $(this).attr('data-stock');
-                let stock_qty = parseStockText(stockText, has_sub_unit, related_by);
-                stock = stock_qty * related_by;
-            }
-
-            // parse input quantity
-            let quantities = parseQuantityInput(input, related_by);
-            let total_quantity = to_sub_unit(
-                quantities.main_qty,
-                quantities.sub_qty,
-                related_by,
-                has_sub_unit
-            );
-
-
-
-            if (stock < total_quantity) {
-                // Convert available stock to display format
-                let availDisplay = (has_sub_unit === 'true') ? (stock / related_by).toFixed(3) : stock;
-
-                // Show field validation error on stock label
-                $(this).css('border', '2px solid red');
-                row.find('.stock-info-label').removeClass('text-muted').addClass('text-danger').css('font-weight', '600')
-                    .html('⚠ Not enough! Stock: ' + ($(this).attr('data-stock') || '0'));
-
-                // Set input to max available stock
-                let converted = convert_to_main_and_sub(stock, has_sub_unit, related_by);
-                quantities.main_qty = converted.main_qty;
-                quantities.sub_qty = converted.sub_qty;
-
-                // Correct input value instantly
-                $(this).val(availDisplay);
-
-                // Show error message
-                if (typeof window.toastMagic !== 'undefined') {
-                    window.toastMagic.error("{{ __('Not Enough Stock!') }} (" + "{{ __('Available: ') }}" + availDisplay + ")");
-                } else if (typeof iziToast !== 'undefined') {
-                    iziToast.error({
-                        title: "{{ __('Not Enough Stock!') }}",
-                        message: "Available: " + availDisplay,
-                        position: "topRight",
-                    });
-                }
-            } else {
-                // Valid quantity — clear error styling, restore stock info
-                $(this).css('border', '');
-                row.find('.stock-info-label').removeClass('text-danger').addClass('text-muted').css('font-weight', 'normal')
-                    .html('📦 Stock: ' + ($(this).attr('data-stock') || '0'));
-            }
-
-            // Update hidden inputs
-            row.find('.main_qty').val(quantities.main_qty);
-            row.find('.sub_qty').val(quantities.sub_qty);
-
-            // Recalc subtotal
-            handle_change($(this));
+            row.find('.sub_total').val(subTotal);
+            estimatedAmount();
         });
 
         // ========================================
@@ -9135,10 +9121,13 @@
         function handle_change(obj) {
             let row = obj.closest('tr');
 
-            let main_val = parseFloat(empty_field_check(row.find('.main_qty').val())) || 0;
-            let sub_val = parseFloat(empty_field_check(row.find('.sub_qty').val())) || 0;
+            let mainInput = row.find('.pos_main_qty, .main_qty');
+            let subInput = row.find('.pos_sub_qty, .sub_qty');
 
-            let related_by = parseInt(row.find('.quantity-input').attr('data-related')) || 1;
+            let main_val = parseFloat(empty_field_check(mainInput.val())) || 0;
+            let sub_val = parseFloat(empty_field_check(subInput.val())) || 0;
+
+            let related_by = parseFloat(row.find('.conversion').val() || mainInput.attr('data-related')) || 1;
             let has_sub_unit = row.find('.has_sub_unit').val();
 
             let isService = parseInt(row.attr('data-is-service')) || 0;
@@ -9157,7 +9146,7 @@
                     stock = has_sub_unit === "true" ? variationStock * related_by : variationStock;
                 } else {
                     // Fallback: use product stock
-                    let stockText = row.find('.quantity-input').attr('data-stock');
+                    let stockText = mainInput.attr('data-stock');
                     let stock_qty = parseStockText(stockText, has_sub_unit, related_by);
                     stock = stock_qty * related_by;
                 }
@@ -9174,8 +9163,8 @@
                     let converted = convert_to_main_and_sub(stock, has_sub_unit, related_by);
                     main_val = converted.main_qty;
                     sub_val = converted.sub_qty;
-                    row.find('.main_qty').val(main_val);
-                    row.find('.sub_qty').val(sub_val);
+                    mainInput.val(main_val);
+                    subInput.val(sub_val);
                 }
             }
 

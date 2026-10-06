@@ -848,17 +848,27 @@
                                         <input type="number" step="any" class="form-control rate-input-box rate" name="new_rate[{{ $key }}]" value="{{ $item->rate }}" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)" />
                                     </td>
                                     <td class="text-center">
-                                        <div class="d-flex align-items-center justify-content-center">
+                                        <div class="d-flex align-items-center justify-content-center" style="gap: 4px;">
                                             @if ($item->product && $item->product->unit && $item->product->unit->related_unit == null)
                                                 <input type="text" class="has_sub_unit" hidden value="false">
                                                 <input type="number" value="{{ $item->main_qty }}" class="form-control main_qty text-center font-weight-bold" style="width: 75px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="1" onchange="recalcRow(this)" oninput="recalcRow(this)">
                                                 <input type="hidden" value="{{ $item->sub_qty }}" class="sub_qty" name="new_sub_qty[{{ $key }}]">
-                                                <span class="text-muted small ml-1">{{ $item->product->unit->name }}</span>
+                                                <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1 ml-1" style="font-size:11px;">{{ $item->product->unit->name }}</span>
                                             @elseif ($item->product && $item->product->unit)
                                                 <input type="text" class="has_sub_unit" hidden value="true">
                                                 <input type="text" class="conversion" hidden value="{{ $item->product->unit->related_value }}">
-                                                <input type="number" value="{{ $item->main_qty }}" class="form-control main_qty text-center font-weight-bold mr-1" style="width: 65px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)">
-                                                <input type="number" value="{{ $item->sub_qty }}" class="form-control sub_qty text-center font-weight-bold" style="width: 55px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}" onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                <div class="input-group input-group-sm" style="width: 100px;">
+                                                    <input type="number" value="{{ $item->main_qty }}" class="form-control main_qty text-center font-weight-bold" style="height: 36px; border-radius: 8px 0 0 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[{{ $key }}]" data-value="{{ $item->stock_qty }}" data-related="{{ $item->product->unit->related_value }}" {{ $isImei ? 'readonly' : '' }} onkeydown="return event.keyCode !== 190" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 8px 8px 0;">{{ $item->product->unit->name }}</span>
+                                                    </div>
+                                                </div>
+                                                <div class="input-group input-group-sm ml-1" style="width: 90px;">
+                                                    <input type="number" value="{{ $item->sub_qty }}" class="form-control sub_qty text-center font-weight-bold" style="height: 36px; border-radius: 8px 0 0 8px; border: 1.5px solid #cbd5e1;" name="new_sub_qty[{{ $key }}]" onkeydown="return event.keyCode !== 190" min="0" max="{{ $item->product->unit->related_value - 1 }}" onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                                    <div class="input-group-append">
+                                                        <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 8px 8px 0;">{{ $item->product->unit->related_unit->name ?? 'gm' }}</span>
+                                                    </div>
+                                                </div>
                                             @endif
                                         </div>
                                     </td>
@@ -1226,19 +1236,37 @@
 
                 let qtyHtml = '';
                 if (!data.product.unit || data.product.unit.related_unit == null) {
-                    let uName = data.product.unit ? data.product.unit.name : 'Pcs';
-                    let relVal = data.product.unit ? data.product.unit.related_value : 1;
+                    let uName = data.product.unit ? (data.product.unit.name || 'Pcs') : 'Pcs';
+                    let relVal = data.product.unit ? (data.product.unit.related_value || 1) : 1;
                     qtyHtml = `
                         <input type="text" class="has_sub_unit" hidden value="false">
-                        <input type="number" value="1" class="form-control main_qty text-center font-weight-bold" style="width: 75px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190" min="1" onchange="recalcRow(this)" oninput="recalcRow(this)">
-                        <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${key}]">
-                        <span class="text-muted small ml-1">${uName}</span>`;
+                        <div class="d-flex align-items-center justify-content-center">
+                            <input type="number" value="1" class="form-control main_qty text-center font-weight-bold" style="width: 75px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190" min="1" onchange="recalcRow(this)" oninput="recalcRow(this)">
+                            <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${key}]">
+                            <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1 ml-1" style="font-size:11px;">${uName}</span>
+                        </div>`;
                 } else {
+                    let mainUnitName = data.product.unit ? (data.product.unit.name || 'kg') : 'kg';
+                    let subUnitName = (data.product.unit && data.product.unit.related_unit) ? (data.product.unit.related_unit.name || 'gm') : 'gm';
+                    let relVal = data.product.unit ? (data.product.unit.related_value || 1000) : 1000;
+
                     qtyHtml = `
                         <input type="text" class="has_sub_unit" hidden value="true">
-                        <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
-                        <input type="number" value="1" class="form-control main_qty text-center font-weight-bold mr-1" style="width: 65px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)">
-                        <input type="number" value="0" class="form-control sub_qty text-center font-weight-bold" style="width: 55px; height: 36px; border-radius: 8px; border: 1.5px solid #cbd5e1;" name="new_sub_qty[${key}]" onkeydown="return event.keyCode !== 190" min="0" max="${data.product.unit.related_value - 1}" onchange="recalcRow(this)" oninput="recalcRow(this)">`;
+                        <input type="text" class="conversion" hidden value="${relVal}">
+                        <div class="d-flex align-items-center justify-content-center" style="gap: 4px;">
+                            <div class="input-group input-group-sm" style="width: 100px;">
+                                <input type="number" value="1" class="form-control main_qty text-center font-weight-bold" style="height: 36px; border-radius: 8px 0 0 8px; border: 1.5px solid #cbd5e1;" name="new_main_qty[${key}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190" min="0" onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                <div class="input-group-append">
+                                    <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 8px 8px 0;">${mainUnitName}</span>
+                                </div>
+                            </div>
+                            <div class="input-group input-group-sm ml-1" style="width: 90px;">
+                                <input type="number" value="0" class="form-control sub_qty text-center font-weight-bold" style="height: 36px; border-radius: 8px 0 0 8px; border: 1.5px solid #cbd5e1;" name="new_sub_qty[${key}]" onkeydown="return event.keyCode !== 190" min="0" max="${relVal - 1}" onchange="recalcRow(this)" oninput="recalcRow(this)">
+                                <div class="input-group-append">
+                                    <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 8px 8px 0;">${subUnitName}</span>
+                                </div>
+                            </div>
+                        </div>`;
                 }
 
                 let row = `

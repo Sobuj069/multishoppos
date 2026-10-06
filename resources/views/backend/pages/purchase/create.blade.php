@@ -1221,27 +1221,41 @@
                         let quantity_data = '';
 
                         if (!data.product.unit || data.product.unit.related_unit == null) {
-                            let uName = data.product.unit ? data.product.unit.name : 'Pcs';
-                            let relVal = data.product.unit ? data.product.unit.related_value : 1;
+                            let uName = data.product.unit ? (data.product.unit.name || 'Pcs') : 'Pcs';
+                            let relVal = data.product.unit ? (data.product.unit.related_value || 1) : 1;
                             quantity_data = `
                                 <input type="text" class="has_sub_unit" hidden value="false">
-                                <div class="qty-stepper-box">
-                                    <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                    <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
-                                    <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${data.product.id}]">
-                                    <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
-                                </div>
-                                <span class="text-muted small ml-1">${uName}</span>`;
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <div class="qty-stepper-box">
+                                        <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                        <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="1" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                        <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                                    </div>
+                                    <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1 ml-1" style="font-size:11px;">${uName}</span>
+                                    <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${index}]">
+                                </div>`;
                         } else {
+                            let mainUnitName = data.product.unit ? (data.product.unit.name || 'kg') : 'kg';
+                            let subUnitName = (data.product.unit && data.product.unit.related_unit) ? (data.product.unit.related_unit.name || 'gm') : 'gm';
+                            let relVal = data.product.unit ? (data.product.unit.related_value || 1000) : 1000;
+
                             quantity_data = `
                                 <input type="text" class="has_sub_unit" hidden value="true">
-                                <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
-                                <div class="qty-stepper-box">
-                                    <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                    <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
-                                    <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
-                                </div>
-                                <input type="number" value="0" class="form-control sub_qty ml-1" style="width: 60px; height: 34px; font-weight:700;" name="new_sub_qty[${index}]" data-related="${data.product.unit.related_value}" onkeydown="return event.keyCode !== 190" min="0">`;
+                                <input type="text" class="conversion" hidden value="${relVal}">
+                                <div class="d-flex align-items-center justify-content-center" style="gap: 4px;">
+                                    <div class="qty-stepper-box">
+                                        <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                        <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="1" min="0" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                        <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                                    </div>
+                                    <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1" style="font-size:11px;">${mainUnitName}</span>
+                                    <div class="input-group input-group-sm ml-1" style="width: 90px;">
+                                        <input type="number" value="0" class="form-control sub_qty text-center font-weight-bold" style="height: 34px; border-radius: 6px 0 0 6px;" name="new_sub_qty[${index}]" data-related="${relVal}" onkeydown="return event.keyCode !== 190" min="0" max="${relVal - 1}" placeholder="${subUnitName}">
+                                        <div class="input-group-append">
+                                            <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 6px 6px 0;">${subUnitName}</span>
+                                        </div>
+                                    </div>
+                                </div>`;
                         }
 
                         let row = `
@@ -1310,27 +1324,41 @@
                     let quantity_data = '';
 
                     if (!data.product.unit || data.product.unit.related_unit == null) {
-                        let uName = data.product.unit ? data.product.unit.name : 'Pcs';
-                        let relVal = data.product.unit ? data.product.unit.related_value : 1;
+                        let uName = data.product.unit ? (data.product.unit.name || 'Pcs') : 'Pcs';
+                        let relVal = data.product.unit ? (data.product.unit.related_value || 1) : 1;
                         quantity_data = `
                             <input type="text" class="has_sub_unit" hidden value="false">
-                            <div class="qty-stepper-box">
-                                <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <div class="qty-stepper-box">
+                                    <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                    <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="1" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                    <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                                </div>
+                                <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1 ml-1" style="font-size:11px;">${uName}</span>
                                 <input type="hidden" value="0" class="sub_qty" name="new_sub_qty[${index}]">
-                                <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
-                            </div>
-                            <span class="text-muted small ml-1">${uName}</span>`;
+                            </div>`;
                     } else {
+                        let mainUnitName = data.product.unit ? (data.product.unit.name || 'kg') : 'kg';
+                        let subUnitName = (data.product.unit && data.product.unit.related_unit) ? (data.product.unit.related_unit.name || 'gm') : 'gm';
+                        let relVal = data.product.unit ? (data.product.unit.related_value || 1000) : 1000;
+
                         quantity_data = `
                             <input type="text" class="has_sub_unit" hidden value="true">
-                            <input type="text" class="conversion" hidden value="${data.product.unit.related_value}">
-                            <div class="qty-stepper-box">
-                                <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                <input type="number" class="qty-stepper-input main_qty" value="1" min="1" name="new_main_qty[${index}]" data-related="${data.product.unit.related_value}" ${readonly} onkeydown="return event.keyCode !== 190">
-                                <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
-                            </div>
-                            <input type="number" value="0" class="form-control sub_qty ml-1" style="width: 60px; height: 34px; font-weight:700;" name="new_sub_qty[${index}]" data-related="${data.product.unit.related_value}" onkeydown="return event.keyCode !== 190" min="0">`;
+                            <input type="text" class="conversion" hidden value="${relVal}">
+                            <div class="d-flex align-items-center justify-content-center" style="gap: 4px;">
+                                <div class="qty-stepper-box">
+                                    <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
+                                    <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="1" min="0" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                    <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
+                                </div>
+                                <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1" style="font-size:11px;">${mainUnitName}</span>
+                                <div class="input-group input-group-sm ml-1" style="width: 90px;">
+                                    <input type="number" value="0" class="form-control sub_qty text-center font-weight-bold" style="height: 34px; border-radius: 6px 0 0 6px;" name="new_sub_qty[${index}]" data-related="${relVal}" onkeydown="return event.keyCode !== 190" min="0" max="${relVal - 1}" placeholder="${subUnitName}">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 6px 6px 0;">${subUnitName}</span>
+                                    </div>
+                                </div>
+                            </div>`;
                     }
 
                     let row = `
@@ -1501,9 +1529,14 @@
 
         $(document).on('click', '.btn-decrease', function() {
             let input = $(this).siblings('.main_qty');
+            let row = $(this).closest('tr');
+            let hasSub = row.find('.has_sub_unit').val() === 'true';
+            let subQty = parseFloat(row.find('.sub_qty').val()) || 0;
+            let minVal = (hasSub && subQty > 0) ? 0 : 1;
             if (input.length && !input.prop('readonly')) {
-                if (parseInt(input.val() || 0) > 1) {
-                    input.val(parseInt(input.val()) - 1).trigger('input');
+                let currentVal = parseInt(input.val() || 0);
+                if (currentVal > minVal) {
+                    input.val(currentVal - 1).trigger('input');
                 }
             }
         });
@@ -1914,8 +1947,10 @@
             let invalidQtyFound = false;
 
             $('.main_qty').each(function() {
-                let q = parseFloat($(this).val()) || 0;
-                if (q > 0) {
+                let row = $(this).closest('tr');
+                let m = parseFloat($(this).val()) || 0;
+                let s = parseFloat(row.find('.sub_qty').val()) || 0;
+                if (m > 0 || s > 0) {
                     hasValidQty = true;
                 } else {
                     invalidQtyFound = true;

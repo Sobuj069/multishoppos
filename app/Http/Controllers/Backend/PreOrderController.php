@@ -100,8 +100,14 @@ class PreOrderController extends Controller
                     $variationIds = $request->input('variation_id', []);
                     $imeis        = $request->input('imei', []);
 
+                    $subQuantities = $request->input('sub_qty', []);
+
                     foreach ($productIds as $index => $pid) {
-                        $qty   = (float) ($quantities[$index] ?? 1);
+                        $product = Product::find($pid);
+                        $mainQ = (float) ($quantities[$index] ?? 0);
+                        $subQ  = (float) ($subQuantities[$index] ?? 0);
+                        $relVal = ($product && $product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
+                        $qty = ($product && $product->unit && $product->unit->related_unit != null && $relVal > 0) ? ($mainQ + ($subQ / $relVal)) : $mainQ;
                         $price = (float) ($unitPrices[$index] ?? 0);
                         $totalAmount += ($qty * $price);
                     }
@@ -115,7 +121,11 @@ class PreOrderController extends Controller
                     PreOrderItem::where('pre_order_id', $preOrder->id)->delete();
 
                     foreach ($productIds as $index => $pid) {
-                        $qty   = (float) ($quantities[$index] ?? 1);
+                        $product = Product::find($pid);
+                        $mainQ = (float) ($quantities[$index] ?? 0);
+                        $subQ  = (float) ($subQuantities[$index] ?? 0);
+                        $relVal = ($product && $product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
+                        $qty = ($product && $product->unit && $product->unit->related_unit != null && $relVal > 0) ? ($mainQ + ($subQ / $relVal)) : $mainQ;
                         $price = (float) ($unitPrices[$index] ?? 0);
                         $varId = !empty($variationIds[$index]) ? (int)$variationIds[$index] : null;
                         $imei  = $imeis[$index] ?? null;
@@ -166,8 +176,14 @@ class PreOrderController extends Controller
             $variationIds = $request->input('variation_id', []);
             $imeis        = $request->input('imei', []);
 
+            $subQuantities = $request->input('sub_qty', []);
+
             foreach ($productIds as $index => $pid) {
-                $qty   = (float) ($quantities[$index] ?? 1);
+                $product = Product::find($pid);
+                $mainQ = (float) ($quantities[$index] ?? 0);
+                $subQ  = (float) ($subQuantities[$index] ?? 0);
+                $relVal = ($product && $product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
+                $qty = ($product && $product->unit && $product->unit->related_unit != null && $relVal > 0) ? ($mainQ + ($subQ / $relVal)) : $mainQ;
                 $price = (float) ($unitPrices[$index] ?? 0);
                 $totalAmount += ($qty * $price);
             }
@@ -183,7 +199,11 @@ class PreOrderController extends Controller
             ]);
 
             foreach ($productIds as $index => $pid) {
-                $qty   = (float) ($quantities[$index] ?? 1);
+                $product = Product::find($pid);
+                $mainQ = (float) ($quantities[$index] ?? 0);
+                $subQ  = (float) ($subQuantities[$index] ?? 0);
+                $relVal = ($product && $product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
+                $qty = ($product && $product->unit && $product->unit->related_unit != null && $relVal > 0) ? ($mainQ + ($subQ / $relVal)) : $mainQ;
                 $price = (float) ($unitPrices[$index] ?? 0);
                 $varId = !empty($variationIds[$index]) ? (int)$variationIds[$index] : null;
                 $imei  = $imeis[$index] ?? null;
