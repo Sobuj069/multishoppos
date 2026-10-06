@@ -8232,8 +8232,10 @@
                 let barcode = req.term.substring(0, 6);
                 weight = req.term.substring(6, 11);
                 let url = "{{ route('product-search') }}";
+                let branchId = $('#branch_id').val();
                 $.get(url, {
-                    req: barcode
+                    req: barcode,
+                    branch_id: branchId
                 }, (data) => {
                     res($.map(data, function(item) {
                         return {
@@ -8248,8 +8250,9 @@
                 $(this).val(ui.item.value);
 
                 $("#search_product_id").val(ui.item.id);
+                let branchId = $('#branch_id').val();
                 let url = "{{ route('search-product-id', 'my_id') }}".replace('my_id', ui.item.id);
-                $.get(url, (data) => {
+                $.get(url, { branch_id: branchId }, (data) => {
                     // console.log(data);
                     let stockText = data.stock_qty;
                     let stockQty = 0;
@@ -8349,7 +8352,8 @@
                 if (!navigator.onLine) return;
 
                 let url = "{{ route('sc-product-search') }}";
-                $.get(url, { req: term }, function(data) {
+                let branchId = $('#branch_id').val();
+                $.get(url, { req: term, branch_id: branchId }, function(data) {
                     if (data.length === 1 && data[0].matched_variation_id) {
                         variation_code = data[0].matched_variation_id;
                     }
@@ -8386,8 +8390,9 @@
                     return false;
                 }
 
+                let branchId = $('#branch_id').val();
                 let url = "{{ route('sc-search-product-id', 'my_id') }}".replace('my_id', ui.item.id);
-                $.get(url, function(data) {
+                $.get(url, { branch_id: branchId }, function(data) {
                     let stockText = data.stock_qty;
 
                     // check if product has sub unit
@@ -8479,8 +8484,9 @@
         // Manage Cart items
         $(document).on('click', '.product', function() {
             let productId = $(this).attr('data-value');
+            let branchId = $('#branch_id').val();
             let url = "{{ route('sc-pos-product-id', 'my_id') }}".replace('my_id', productId);
-            $.get(url, data => {
+            $.get(url, { branch_id: branchId }, data => {
                 try {
                     let stockText = data.stock_qty;
 
@@ -9662,10 +9668,14 @@
             e.preventDefault();
             var url = $(this).attr('href');
             var cat_id = $('#getProductsByCat').val();
+            var branch_id = $('#branch_id').val();
             
             // If we have a category filter, append it to pagination URL
             if (cat_id) {
                 url += (url.includes('?') ? '&' : '?') + 'cat_id=' + cat_id;
+            }
+            if (branch_id) {
+                url += (url.includes('?') ? '&' : '?') + 'branch_id=' + branch_id;
             }
 
             $.ajax({
@@ -9828,13 +9838,15 @@
         // Product Search by Category Dropdown
         $(document).on("change", "#getProductsByCat", function() {
             var cat_id = $(this).val() || '';
+            var branch_id = $('#branch_id').val();
             $('.pos-cat-pill').removeClass('active');
             $(`.pos-cat-pill[data-cat-id="${cat_id}"]`).addClass('active');
             $.ajax({
                 url: "{{ route('posProducts') }}",
                 type: "GET",
                 data: {
-                    cat_id: cat_id
+                    cat_id: cat_id,
+                    branch_id: branch_id
                 },
                 success: function(data) {
                     $("#products").html(data);

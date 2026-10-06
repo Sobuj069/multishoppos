@@ -688,6 +688,38 @@ class ProductController extends Controller
                         ->whereNotIn('branch_id', $selectedBranchIds)
                         ->delete();
                     foreach ($selectedBranchIds as $branch_id) {
+                        // Ensure the category exists in the branch
+                        $categoryExists = DB::table('branch_categories')
+                            ->where('branch_id', $branch_id)
+                            ->where('category_id', $product->category_id)
+                            ->exists();
+
+                        if (!$categoryExists) {
+                            DB::table('branch_categories')->insert([
+                                'branch_id' => $branch_id,
+                                'category_id' => $product->category_id,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+
+                        // Ensure the brand exists in the branch
+                        if ($product->brand_id) {
+                            $brandExists = DB::table('branch_brands')
+                                ->where('branch_id', $branch_id)
+                                ->where('brand_id', $product->brand_id)
+                                ->exists();
+
+                            if (!$brandExists) {
+                                DB::table('branch_brands')->insert([
+                                    'branch_id' => $branch_id,
+                                    'brand_id' => $product->brand_id,
+                                    'created_at' => now(),
+                                    'updated_at' => now(),
+                                ]);
+                            }
+                        }
+
                         BranchProduct::updateOrCreate(
                             [
                                 'product_id' => $product->id,
@@ -697,6 +729,39 @@ class ProductController extends Controller
                     }
                 } else {
                     $branch_id = auth()->user()->branch_id;
+
+                    // Ensure the category exists in the user's branch
+                    $categoryExists = DB::table('branch_categories')
+                        ->where('branch_id', $branch_id)
+                        ->where('category_id', $product->category_id)
+                        ->exists();
+
+                    if (!$categoryExists) {
+                        DB::table('branch_categories')->insert([
+                            'branch_id' => $branch_id,
+                            'category_id' => $product->category_id,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+
+                    // Ensure the brand exists in the user's branch
+                    if ($product->brand_id) {
+                        $brandExists = DB::table('branch_brands')
+                            ->where('branch_id', $branch_id)
+                            ->where('brand_id', $product->brand_id)
+                            ->exists();
+
+                        if (!$brandExists) {
+                            DB::table('branch_brands')->insert([
+                                'branch_id' => $branch_id,
+                                'brand_id' => $product->brand_id,
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                    }
+
                     BranchProduct::updateOrCreate(
                         [
                             'product_id' => $product->id,

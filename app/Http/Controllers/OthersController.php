@@ -72,14 +72,14 @@ class OthersController extends Controller
     public function productSearch(Request $request)
     {
         $userBranchId   = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $filterBranchId = $request->branch_id ?? session('branch_filter_id', auth()->user()->branch_id);
         $query          = trim(request('req'));
         $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
         
         $assignedProductIds = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
         $purchasedProductIds = PurchaseItem::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
         $branchProductIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
-        $isGlobalAdmin = ($userBranchId == 1 && !session('branch_filter_id'));
+        $isGlobalAdmin = ($userBranchId == 1 && !session('branch_filter_id') && !$request->branch_id);
 
         $effectiveBranchId = $isGlobalAdmin ? null : $activeBranchId;
 
@@ -559,13 +559,13 @@ class OthersController extends Controller
     public function posProducts(Request $request)
     {
         $userBranchId   = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $filterBranchId = $request->branch_id ?? session('branch_filter_id', auth()->user()->branch_id);
         $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
 
         $assignedProductIds = \App\Models\BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
         $purchasedProductIds = \App\Models\PurchaseItem::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
         $productIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
-        $isGlobalAdmin = ($userBranchId == 1 && !session('branch_filter_id'));
+        $isGlobalAdmin = ($userBranchId == 1 && !session('branch_filter_id') && !$request->branch_id);
 
         $query = Product::where('status', 1)
             ->where('is_service', 0)
