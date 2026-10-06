@@ -444,7 +444,7 @@ if (!function_exists('invoiced_qty')) {
     {
         if ($product->is_service == 0) {
             $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+            $filterBranchId = session('branch_filter_id', null);
             if ($product->unit->related_unit  == null) {
                 $query = InvoiceItem::with('invoice')
                     ->where('product_id', $product->id);
@@ -533,7 +533,7 @@ if (!function_exists('returned_qty')) {
     {
         if ($product->is_service == 0) {
             $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+            $filterBranchId = session('branch_filter_id', null);
 
             $query = ReturnItem::with('return.invoice')
                 ->where('product_id', $product->id);
@@ -579,7 +579,7 @@ if (!function_exists('return_pur_qty')) {
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+            $filterBranchId = session('branch_filter_id', null);
             if ($product->unit->related_unit  == null) {
                 if ($userBranchId == 1) {
                     if ($filterBranchId) {
@@ -640,7 +640,7 @@ if (!function_exists('stock_transfer_qty')) {
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+            $filterBranchId = session('branch_filter_id', null);
 
             if ($product->unit->related_unit  == null) {
                 if ($userBranchId == 1) {
@@ -702,7 +702,7 @@ if (!function_exists('stock_receive_qty')) {
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+            $filterBranchId = session('branch_filter_id', null);
 
             if ($product->unit->related_unit  == null) {
                 if ($userBranchId == 1) {
@@ -764,7 +764,7 @@ if (!function_exists('damaged_qty')) {
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+            $filterBranchId = session('branch_filter_id', null);
 
             if ($product->unit->related_unit  == null) {
 
@@ -827,7 +827,7 @@ if (!function_exists('adjust_in')) {
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+            $filterBranchId = session('branch_filter_id', null);
 
             // Stock query builder
             $query = AdjustStockItem::where('product_id', $product->id)
@@ -874,7 +874,7 @@ if (!function_exists('adjust_out')) {
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+            $filterBranchId = session('branch_filter_id', null);
 
             // Stock query builder
             $query = AdjustStockItem::where('product_id', $product->id)
@@ -920,7 +920,7 @@ if (!function_exists('purchased_qty')) {
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
-            $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+            $filterBranchId = session('branch_filter_id', null);
 
             if ($product->unit->related_unit  == null) {
                 if ($userBranchId == 1) {

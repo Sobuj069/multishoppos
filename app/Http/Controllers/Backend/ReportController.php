@@ -47,44 +47,41 @@ class ReportController extends Controller
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', null);
 
-        $query = Product::with(['unit.related_unit', 'subCategory', 'racks'])->where('is_service', 0);
+        $targetBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId != 1 ? $userBranchId : null);
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
-                $categoryIds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
-                $brandIds = BranchBrand::where('branch_id', $filterBranchId)->pluck('brand_id');
-                $rackIds = BranchRack::where('branch_id', $filterBranchId)->pluck('rack_id');
-                $data['produc'] = Product::whereIn('id', $productIds)->with(['unit.related_unit', 'racks'])
+        if ($targetBranchId) {
+            $assignedProductIds = BranchProduct::where('branch_id', $targetBranchId)->pluck('product_id')->toArray();
+            $purchasedProductIds = PurchaseItem::where('branch_id', $targetBranchId)->pluck('product_id')->toArray();
+            $allBranchProductIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
+
+            $categoryIds = BranchCategory::where('branch_id', $targetBranchId)->pluck('category_id');
+            $brandIds = BranchBrand::where('branch_id', $targetBranchId)->pluck('brand_id');
+            $rackIds = BranchRack::where('branch_id', $targetBranchId)->pluck('rack_id');
+
+            $data['categories'] = $categoryIds->isNotEmpty() ? Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get() : Category::orderBy('id', 'desc')->get();
+            $data['brands'] = $brandIds->isNotEmpty() ? Brand::whereIn('id', $brandIds)->orderBy('id', 'desc')->get() : Brand::orderBy('id', 'desc')->get();
+            $data['racks'] = $rackIds->isNotEmpty() ? Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get() : Rack::orderBy('name', 'asc')->get();
+
+            if (!empty($allBranchProductIds)) {
+                $query->whereIn('id', $allBranchProductIds);
+                $data['produc'] = Product::whereIn('id', $allBranchProductIds)->with(['unit.related_unit', 'racks'])
                     ->where('is_service', 0)
                     ->orderBy('created_at', 'DESC')
                     ->get();
-                $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get();
-                $data['brands'] = Brand::whereIn('id', $brandIds)->orderBy('id', 'desc')->get();
-                $data['racks'] = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
-                $query->whereIn('id', $productIds);
             } else {
                 $data['produc'] = Product::with(['unit.related_unit', 'racks'])
                     ->where('is_service', 0)
                     ->orderBy('created_at', 'DESC')
                     ->get();
-                $data['categories'] = Category::orderBy('id', 'desc')->get();
-                $data['brands'] = Brand::orderBy('id', 'desc')->get();
-                $data['racks'] = Rack::orderBy('name', 'asc')->get();
             }
         } else {
-            $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
-            $categoryIds = BranchCategory::where('branch_id', $userBranchId)->pluck('category_id');
-            $brandIds = BranchBrand::where('branch_id', $userBranchId)->pluck('brand_id');
-            $rackIds = BranchRack::where('branch_id', $userBranchId)->pluck('rack_id');
-            $data['produc'] = Product::whereIn('id', $productIds)->with(['unit.related_unit', 'racks'])
+            $data['produc'] = Product::with(['unit.related_unit', 'racks'])
                 ->where('is_service', 0)
                 ->orderBy('created_at', 'DESC')
                 ->get();
-            $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get();
-            $data['brands'] = Brand::whereIn('id', $brandIds)->orderBy('id', 'desc')->get();
-            $data['racks'] = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
-            $query->whereIn('id', $productIds);
+            $data['categories'] = Category::orderBy('id', 'desc')->get();
+            $data['brands'] = Brand::orderBy('id', 'desc')->get();
+            $data['racks'] = Rack::orderBy('name', 'asc')->get();
         }
 
         if ($request->product_id != null) {
