@@ -332,6 +332,12 @@ class PurchaseController extends Controller
                     $purchase_item->warranty_unit = $request->new_warranty_unit[$key] ?? null;
                     $purchase_item->save();
 
+                    // ✅ Ensure product is linked to branch in branch_products
+                    BranchProduct::firstOrCreate([
+                        'branch_id' => $purchase->branch_id,
+                        'product_id' => $product_id,
+                    ]);
+
                     // ✅ Add to serial_numbers table
                     if (isset($imeis) && count($imeis) > 0) {
                         foreach ($imeis as $line) {
@@ -727,6 +733,12 @@ class PurchaseController extends Controller
                 $purchase_item->warranty_value = $request->new_warranty_value[$key] ?? null;
                 $purchase_item->warranty_unit = $request->new_warranty_unit[$key] ?? null;
                 $purchase_item->save();
+
+                // ✅ Ensure product is linked to branch in branch_products
+                BranchProduct::firstOrCreate([
+                    'branch_id' => $purchase->branch_id,
+                    'product_id' => $product_id,
+                ]);
 
                 // ✅ Add to serial_numbers table
                 if (isset($imeis) && count($imeis) > 0) {
