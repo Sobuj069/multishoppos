@@ -118,11 +118,29 @@ class ReportController extends Controller
             }
         }
 
+        $branchIdForStock = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
+
         $allProductsQuery = clone $query;
-        $allProducts = $allProductsQuery->with('product_variations')->get();
+        $allProducts = $allProductsQuery->with(['unit.related_unit', 'subCategory', 'racks', 'product_variations'])->get();
+
+        // Filter only products that currently have active stock > 0
+        $inStockProducts = $allProducts->filter(function ($product) use ($branchIdForStock) {
+            $fakeStockQty = (float) product_fake_stock_val($product, $branchIdForStock);
+            if ($fakeStockQty <= 0 && $product->product_variations && $product->product_variations->count() > 0) {
+                $varTotal = 0;
+                foreach ($product->product_variations as $v) {
+                    $varTotal += (float) variation_stock($v->id);
+                }
+                return $varTotal > 0;
+            }
+            return $fakeStockQty > 0;
+        })->values();
+
+        $inStockProductIds = $inStockProducts->pluck('id')->toArray();
 
         $perPage = 10;
-        $data['products'] = $query
+        $data['products'] = (clone $query)
+            ->whereIn('id', !empty($inStockProductIds) ? $inStockProductIds : [0])
             ->orderBy('created_at', 'DESC')
             ->paginate($perPage)->appends($request->all());
 
@@ -140,9 +158,7 @@ class ReportController extends Controller
         $grand_purchase_value = 0;
         $grand_mrp_value = 0;
 
-        $branchIdForStock = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
-
-        foreach ($allProducts as $product) {
+        foreach ($inStockProducts as $product) {
             $purchase = (float) purchased_qty($product);
             $sale     = (float) invoiced_qty($product);
             $transfer = (float) stock_transfer_qty($product);
@@ -155,7 +171,7 @@ class ReportController extends Controller
 
             $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
             if ($factor <= 0) $factor = 1;
-            $fakeStockQty = product_fake_stock_val($product, $branchIdForStock);
+            $fakeStockQty = (float) product_fake_stock_val($product, $branchIdForStock);
             $stock = $fakeStockQty / $factor;
 
             $unitCost = product_purchase_unit_cost($product, $branchIdForStock);

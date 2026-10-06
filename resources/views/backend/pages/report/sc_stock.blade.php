@@ -89,10 +89,10 @@
 
         /* Modern Excel Spreadsheet Matrix Table Styling */
         .excel-table-container {
-            border: 1px solid #cbd5e1;
+            border: 2px solid #64748b;
             border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
             background: #ffffff;
             margin-bottom: 15px;
         }
@@ -100,7 +100,7 @@
         .excel-matrix-table {
             width: 100%;
             border-collapse: collapse !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 2px solid #64748b !important;
             background: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
             font-size: 12.5px;
@@ -115,14 +115,14 @@
             text-transform: uppercase !important;
             letter-spacing: 0.5px !important;
             padding: 10px 8px !important;
-            border: 1px solid #334155 !important;
+            border: 1.5px solid #0f172a !important;
             text-align: center;
             vertical-align: middle;
             white-space: nowrap;
         }
 
         .excel-matrix-table tbody td {
-            border: 1px solid #e2e8f0 !important;
+            border: 1px solid #64748b !important;
             padding: 7px 9px !important;
             vertical-align: middle !important;
             font-size: 12.5px !important;
@@ -184,7 +184,7 @@
             font-weight: 600;
             background: #f1f5f9;
             color: #334155;
-            border: 1px solid #e2e8f0;
+            border: 1px solid #cbd5e1;
             cursor: pointer;
             transition: all 0.15s ease;
         }
@@ -199,10 +199,10 @@
             color: #0f172a !important;
             font-weight: 800 !important;
             font-size: 13px !important;
-            border-top: 2px solid #94a3b8 !important;
-            border-bottom: 3px double #334155 !important;
-            border-left: 1px solid #cbd5e1 !important;
-            border-right: 1px solid #cbd5e1 !important;
+            border-top: 2.5px solid #1e293b !important;
+            border-bottom: 3.5px double #0f172a !important;
+            border-left: 1px solid #64748b !important;
+            border-right: 1px solid #64748b !important;
             padding: 10px 8px !important;
             font-variant-numeric: tabular-nums;
         }
@@ -212,9 +212,9 @@
             border-radius: 20px;
             font-weight: 600;
             padding: 8px 22px;
-            border: 1px solid #cbd5e1;
+            border: 1.5px solid #64748b;
             background: #ffffff;
-            color: #334155;
+            color: #1e293b;
             transition: all 0.2s ease;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
         }
@@ -233,21 +233,21 @@
         .dark-theme .kpi-value { color: #f8fafc !important; }
         .dark-theme .excel-table-container {
             background: #181438 !important;
-            border-color: #334155 !important;
+            border: 2px solid #64748b !important;
         }
         .dark-theme .excel-matrix-table {
             background: #181438 !important;
-            border-color: #334155 !important;
+            border: 2px solid #64748b !important;
         }
         .dark-theme .excel-matrix-table thead th {
             background: #0f172a !important;
             color: #f8fafc !important;
-            border-color: #334155 !important;
+            border: 1.5px solid #475569 !important;
         }
         .dark-theme .excel-matrix-table tbody td {
             background: #181438 !important;
             color: #e2e8f0 !important;
-            border-color: #334155 !important;
+            border: 1px solid #475569 !important;
         }
         .dark-theme .excel-matrix-table tbody tr:nth-child(even) td {
             background-color: #1d1944 !important;
@@ -258,13 +258,15 @@
         .dark-theme .excel-cat-badge {
             background: #1e1b4b !important;
             color: #cbd5e1 !important;
-            border-color: #334155 !important;
+            border-color: #475569 !important;
         }
         .dark-theme .excel-matrix-table tfoot tr.excel-grand-total td {
             background: #0f172a !important;
             color: #ffffff !important;
-            border-top-color: #64748b !important;
-            border-bottom: 3px double #94a3b8 !important;
+            border-top: 2.5px solid #64748b !important;
+            border-bottom: 3.5px double #cbd5e1 !important;
+            border-left: 1px solid #475569 !important;
+            border-right: 1px solid #475569 !important;
         }
 
         /* Print styles */

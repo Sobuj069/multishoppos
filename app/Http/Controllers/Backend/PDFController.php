@@ -48,12 +48,24 @@ class PDFController extends Controller
             });
         }
 
-        $products = $query->get();
-        $data['products'] = $products;
-
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
         $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
+
+        $allProducts = $query->with(['unit.related_unit', 'product_variations'])->get();
+        $products = $allProducts->filter(function ($product) use ($branchId) {
+            $fakeStockQty = (float) product_fake_stock_val($product, $branchId);
+            if ($fakeStockQty <= 0 && $product->product_variations && $product->product_variations->count() > 0) {
+                $varTotal = 0;
+                foreach ($product->product_variations as $v) {
+                    $varTotal += (float) variation_stock($v->id);
+                }
+                return $varTotal > 0;
+            }
+            return $fakeStockQty > 0;
+        })->values();
+
+        $data['products'] = $products;
 
         $data['totalPrice'] = $products->sum(function ($product) use ($branchId) {
             if ($product->is_service == 1) {
