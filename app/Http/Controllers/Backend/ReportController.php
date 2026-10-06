@@ -47,6 +47,8 @@ class ReportController extends Controller
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', null);
 
+        $query = Product::with(['unit.related_unit', 'subCategory', 'racks'])->where('is_service', 0);
+
         $targetBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId != 1 ? $userBranchId : null);
 
         if ($targetBranchId) {
