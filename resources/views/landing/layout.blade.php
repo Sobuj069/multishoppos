@@ -852,30 +852,30 @@
                     <span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
                     <span>স্বীকৃত ব্যাংক ও সিকিউর পেমেন্ট মেথড:</span>
                 </div>
-                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
                     <!-- bKash -->
-                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-pink-300 cursor-pointer" title="bKash">
-                        <img src="{{ asset('images/payments/bkash.svg') }}" alt="bKash" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
+                    <div class="w-13 h-13 sm:w-16 sm:h-16 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-center p-2 sm:p-2.5 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md cursor-pointer" title="bKash">
+                        <img src="{{ asset('images/payments/bkash.png') }}" alt="bKash" class="max-h-7 sm:max-h-8 w-auto max-w-[90%] object-contain" />
                     </div>
                     <!-- VISA -->
-                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 cursor-pointer" title="VISA">
-                        <img src="{{ asset('images/payments/visa.svg') }}" alt="VISA" class="h-7 sm:h-8 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
+                    <div class="w-13 h-13 sm:w-16 sm:h-16 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-center p-2 sm:p-2.5 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md cursor-pointer" title="VISA">
+                        <img src="{{ asset('images/payments/visa.svg') }}" alt="VISA" class="max-h-6 sm:max-h-7 w-auto max-w-[90%] object-contain" />
                     </div>
                     <!-- MasterCard -->
-                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-amber-300 cursor-pointer" title="MasterCard">
-                        <img src="{{ asset('images/payments/mastercard.svg') }}" alt="MasterCard" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
+                    <div class="w-13 h-13 sm:w-16 sm:h-16 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-center p-2 sm:p-2.5 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md cursor-pointer" title="MasterCard">
+                        <img src="{{ asset('images/payments/mastercard.svg') }}" alt="MasterCard" class="max-h-7 sm:max-h-8 w-auto max-w-[90%] object-contain" />
                     </div>
                     <!-- American Express -->
-                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-sky-300 cursor-pointer" title="American Express">
-                        <img src="{{ asset('images/payments/amex.svg') }}" alt="American Express" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
+                    <div class="w-13 h-13 sm:w-16 sm:h-16 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-center p-2 sm:p-2.5 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md cursor-pointer" title="American Express">
+                        <img src="{{ asset('images/payments/amex.svg') }}" alt="American Express" class="max-h-8 sm:max-h-9 w-auto max-w-[90%] object-contain rounded-[4px]" />
                     </div>
                     <!-- Nagad -->
-                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-300 cursor-pointer" title="নগদ (Nagad)">
-                        <img src="{{ asset('images/payments/nagad.svg') }}" alt="নগদ" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
+                    <div class="w-13 h-13 sm:w-16 sm:h-16 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-center p-2 sm:p-2.5 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md cursor-pointer" title="নগদ (Nagad)">
+                        <img src="{{ asset('images/payments/nagad.svg') }}" alt="নগদ" class="max-h-7 sm:max-h-8 w-auto max-w-[90%] object-contain" />
                     </div>
                     <!-- Upay -->
-                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 cursor-pointer" title="উপায় (Upay)">
-                        <img src="{{ asset('images/payments/upay.svg') }}" alt="উপায়" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
+                    <div class="w-13 h-13 sm:w-16 sm:h-16 bg-white rounded-2xl border border-slate-100 shadow-sm flex items-center justify-center p-2 sm:p-2.5 transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md cursor-pointer" title="উপায় (Upay)">
+                        <img src="{{ asset('images/payments/upay.svg') }}" alt="উপায়" class="max-h-8 sm:max-h-9 w-auto max-w-[90%] object-contain" />
                     </div>
                 </div>
             </div>
