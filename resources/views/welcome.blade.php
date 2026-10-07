@@ -33,7 +33,7 @@
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 
@@ -2985,30 +2985,30 @@
                     <span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
                     <span>স্বীকৃত ব্যাংক ও সিকিউর পেমেন্ট মেথড:</span>
                 </div>
-                <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                     <!-- bKash -->
-                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="bKash">
-                        <img src="{{ asset('images/payments/bkash.png') }}" alt="bKash" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
+                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-pink-300 cursor-pointer" title="bKash">
+                        <img src="{{ asset('images/payments/bkash.svg') }}" alt="bKash" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
                     </div>
                     <!-- VISA -->
-                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="VISA">
-                        <img src="{{ asset('images/payments/visa.png') }}" alt="VISA" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
+                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 cursor-pointer" title="VISA">
+                        <img src="{{ asset('images/payments/visa.svg') }}" alt="VISA" class="h-7 sm:h-8 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
                     </div>
                     <!-- MasterCard -->
-                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="MasterCard">
-                        <img src="{{ asset('images/payments/mastercard.png') }}" alt="MasterCard" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
+                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-amber-300 cursor-pointer" title="MasterCard">
+                        <img src="{{ asset('images/payments/mastercard.svg') }}" alt="MasterCard" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
                     </div>
                     <!-- American Express -->
-                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="American Express">
-                        <img src="{{ asset('images/payments/amex.png') }}" alt="American Express" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
+                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-sky-300 cursor-pointer" title="American Express">
+                        <img src="{{ asset('images/payments/amex.svg') }}" alt="American Express" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
                     </div>
                     <!-- Nagad -->
-                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="নগদ (Nagad)">
-                        <img src="{{ asset('images/payments/nagad.png') }}" alt="নগদ" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
+                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-orange-300 cursor-pointer" title="নগদ (Nagad)">
+                        <img src="{{ asset('images/payments/nagad.svg') }}" alt="নগদ" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
                     </div>
                     <!-- Upay -->
-                    <div class="transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 cursor-pointer" title="উপায় (Upay)">
-                        <img src="{{ asset('images/payments/upay.png') }}" alt="উপায়" class="h-10 sm:h-12 w-auto object-contain rounded-md" />
+                    <div class="h-12 sm:h-14 min-w-[70px] sm:min-w-[85px] px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-sm flex items-center justify-center transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 hover:shadow-md hover:border-blue-300 cursor-pointer" title="উপায় (Upay)">
+                        <img src="{{ asset('images/payments/upay.svg') }}" alt="উপায়" class="h-8 sm:h-9 w-auto max-w-[65px] sm:max-w-[75px] object-contain" />
                     </div>
                 </div>
             </div>
