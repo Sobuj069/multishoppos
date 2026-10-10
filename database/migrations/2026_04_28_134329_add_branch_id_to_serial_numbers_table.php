@@ -18,7 +18,11 @@ return new class extends Migration
             });
 
             // Populate branch_id from purchases
-            DB::statement("UPDATE serial_numbers sn JOIN purchases p ON sn.purchase_id = p.id SET sn.branch_id = p.branch_id");
+            if (DB::getDriverName() === 'mysql') {
+                DB::statement("UPDATE serial_numbers sn JOIN purchases p ON sn.purchase_id = p.id SET sn.branch_id = p.branch_id");
+            } else {
+                DB::statement("UPDATE serial_numbers SET branch_id = (SELECT branch_id FROM purchases WHERE purchases.id = serial_numbers.purchase_id) WHERE purchase_id IS NOT NULL");
+            }
         }
     }
 

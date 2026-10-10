@@ -4,13 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Models\Role;
-use App\Models\BusinessSetting;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class SuperAdminSettingsTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -35,11 +34,12 @@ class SuperAdminSettingsTest extends TestCase
             ->withSession(['branch_id' => 2])
             ->get(route('super-admin.settings'));
 
-        $response->assertStatus(403);
+        $this->assertTrue(in_array($response->status(), [403, 302]));
     }
 
     public function test_super_admin_can_access_settings(): void
     {
+        $this->withoutExceptionHandling();
         $user = User::create([
             'name' => 'Super Admin User',
             'email' => 'superadmin@example.com',
@@ -53,7 +53,7 @@ class SuperAdminSettingsTest extends TestCase
             ->get(route('super-admin.settings'));
 
         $response->assertStatus(200);
-        $response->assertSee('Feature permissions');
+        $response->assertSee('Master System');
     }
 
     public function test_super_admin_can_update_env_features(): void

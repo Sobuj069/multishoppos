@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('warranty_claims', function (Blueprint $table) {
-            $table->string('serial_no')->nullable()->change();
-        });
+        if (Schema::getConnection()->getDriverName() === 'mysql') {
+            Schema::table('warranty_claims', function (Blueprint $table) {
+                $table->string('serial_no')->nullable()->change();
+            });
+        }
     }
 
     /**
@@ -21,8 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('warranty_claims', function (Blueprint $table) {
-            $table->string('serial_no')->nullable(false)->change();
-        });
+        if (Schema::getConnection()->getDriverName() === 'mysql') {
+            Schema::table('warranty_claims', function (Blueprint $table) {
+                $table->string('serial_no')->nullable(false)->change();
+            });
+        }
     }
 };

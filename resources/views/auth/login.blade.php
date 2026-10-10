@@ -214,7 +214,7 @@
         <footer class="pt-8 text-center" data-purpose="form-footer">
             <p class="text-xs sm:text-sm text-slate-500 font-medium">
                 Don't have an account? 
-                <a class="font-bold text-brand-500 hover:text-brand-600 hover:underline transition ml-1" href="{{ route('saas.signup') }}">
+                <a class="font-bold text-brand-500 hover:text-brand-600 hover:underline transition ml-1" href="{{ Route::has('saas.signup') ? route('saas.signup') : (Route::has('register') ? route('register') : url('/register')) }}">
                     Sign up for free!
                 </a>
             </p>

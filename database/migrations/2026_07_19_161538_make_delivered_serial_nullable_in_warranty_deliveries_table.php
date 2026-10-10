@@ -11,7 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        \Illuminate\Support\Facades\DB::statement('ALTER TABLE warranty_deliveries MODIFY delivered_serial VARCHAR(255) NULL');
+        if (Schema::getConnection()->getDriverName() === 'mysql') {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE warranty_deliveries MODIFY delivered_serial VARCHAR(255) NULL');
+        }
     }
 
     /**
@@ -19,6 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        \Illuminate\Support\Facades\DB::statement('ALTER TABLE warranty_deliveries MODIFY delivered_serial VARCHAR(255) NOT NULL');
+        if (Schema::getConnection()->getDriverName() === 'mysql') {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE warranty_deliveries MODIFY delivered_serial VARCHAR(255) NOT NULL');
+        }
     }
 };

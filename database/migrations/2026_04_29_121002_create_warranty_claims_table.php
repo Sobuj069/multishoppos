@@ -14,7 +14,7 @@ return new class extends Migration
             $header->unsignedBigInteger('customer_id')->nullable();
             $header->unsignedBigInteger('invoice_id')->nullable();
             $header->string('claim_no')->unique();
-            $header->string('serial_no');
+            $header->string('serial_no')->nullable();
             $header->unsignedBigInteger('product_id')->nullable();
             $header->string('product_name');
             $header->string('received_condition')->nullable();

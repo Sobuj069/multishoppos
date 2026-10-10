@@ -12,7 +12,7 @@ return new class extends Migration
             $header->id();
             $header->unsignedBigInteger('warranty_claim_id');
             $header->unsignedBigInteger('delivered_product_id');
-            $header->string('delivered_serial');
+            $header->string('delivered_serial')->nullable();
             $header->text('delivery_note')->nullable();
             $header->date('delivered_date');
             $header->unsignedBigInteger('created_by');
