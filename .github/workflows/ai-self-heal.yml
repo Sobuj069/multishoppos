@@ -30,32 +30,36 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, sqlite3, bcmath, fileinfo, curl, zip
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, sqlite3, bcmath, fileinfo, curl, zip, gd, dom, json
           coverage: none
 
       - name: 🐍 Setup Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'pip'
 
       - name: 📦 Install Python Dependencies for AI Engine
         run: |
           python -m pip install --upgrade pip
-          pip install google-genai pydantic
+          pip install -r requirements.txt
 
       - name: 📦 Install PHP / Composer Dependencies
         run: |
-          composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+          composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress --ignore-platform-reqs
 
       - name: ⚙️ Setup Laravel Environment
         run: |
           if [ ! -f .env ]; then
-            cp .env.example .env || touch .env
+            if [ -f .env.example ]; then
+              cp .env.example .env
+            else
+              touch .env
+            fi
           fi
           mkdir -p database
           touch database/database.sqlite
           php artisan key:generate --force || true
+          php artisan config:clear || true
 
       - name: 🤖 Execute AI Self-Healing Test Suite
         env:
