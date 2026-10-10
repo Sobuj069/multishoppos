@@ -30,7 +30,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, sqlite3, bcmath, fileinfo, curl, zip, gd, dom, json
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, sqlite3, bcmath, fileinfo, curl, zip, gd, dom
           coverage: none
 
       - name: 🐍 Setup Python 3.11
@@ -43,21 +43,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: ⚙️ Prepare Environment Configuration
+        run: |
+          if [ -f .env.example ]; then
+            cp .env.example .env
+          else
+            touch .env
+          fi
+          mkdir -p database
+          touch database/database.sqlite
+
       - name: 📦 Install PHP / Composer Dependencies
         run: |
           composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress --ignore-platform-reqs
 
-      - name: ⚙️ Setup Laravel Environment
+      - name: 🔑 Initialize Application Key
         run: |
-          if [ ! -f .env ]; then
-            if [ -f .env.example ]; then
-              cp .env.example .env
-            else
-              touch .env
-            fi
-          fi
-          mkdir -p database
-          touch database/database.sqlite
           php artisan key:generate --force || true
           php artisan config:clear || true
 
