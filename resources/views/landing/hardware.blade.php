@@ -65,17 +65,28 @@
                 @endphp
 
                 <!-- Category Quick Filter Pills (Dynamic from Database / Catalog) -->
+                @php
+                    $reqCategory = trim(request('category', ''));
+                    $isCategoryRequested = !empty($reqCategory);
+                @endphp
                 <div class="relative mb-4">
                     <div class="flex items-center justify-start md:justify-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 scrollbar-none px-1" id="hardwareCategoryPills">
                         <button type="button" 
-                                class="hw-cat-btn active shrink-0 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-primary text-on-primary border-primary" 
+                                class="hw-cat-btn {{ !$isCategoryRequested ? 'active bg-primary text-on-primary border-primary' : 'bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle' }} shrink-0 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs" 
                                 data-category="all"
                                 onclick="selectHardwareCategory('all', this)">
                             সব পণ্য ({{ count($hardwareProducts) }})
                         </button>
                         @foreach($categoriesCount as $catName => $count)
+                        @php
+                            $isThisCatActive = $isCategoryRequested && (
+                                mb_strtolower($catName) === mb_strtolower($reqCategory) || 
+                                str_contains(mb_strtolower($catName), mb_strtolower($reqCategory)) || 
+                                str_contains(mb_strtolower($reqCategory), mb_strtolower($catName))
+                            );
+                        @endphp
                         <button type="button" 
-                                class="hw-cat-btn shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle" 
+                                class="hw-cat-btn {{ $isThisCatActive ? 'active bg-primary text-on-primary border-primary' : 'bg-surface-card text-on-surface hover:border-primary/40 border-border-subtle' }} shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-bold transition-all border shadow-2xs" 
                                 data-category="{{ mb_strtolower($catName) }}"
                                 onclick="selectHardwareCategory('{{ addslashes(mb_strtolower($catName)) }}', this)">
                             {{ $catName }} ({{ $count }})
@@ -429,7 +440,37 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        filterHardwareProducts();
+        // Read URL query parameters for category or search
+        const urlParams = new URLSearchParams(window.location.search);
+        const catParam = urlParams.get('category');
+        const searchParam = urlParams.get('search');
+
+        if (searchParam) {
+            const searchInput = document.getElementById('hardwareSearchInput');
+            if (searchInput) searchInput.value = searchParam;
+        }
+
+        if (catParam) {
+            const cleanCat = decodeURIComponent(catParam).trim().toLowerCase();
+            const catButtons = Array.from(document.querySelectorAll('.hw-cat-btn'));
+            const matchingBtn = catButtons.find(b => {
+                const bCat = (b.getAttribute('data-category') || '').trim().toLowerCase();
+                return bCat === cleanCat || bCat.includes(cleanCat) || cleanCat.includes(bCat);
+            });
+            if (matchingBtn) {
+                selectHardwareCategory(matchingBtn.getAttribute('data-category'), matchingBtn);
+            } else {
+                currentSelectedCategory = cleanCat;
+                filterHardwareProducts();
+            }
+            // Smoothly scroll down to the hardware section
+            setTimeout(() => {
+                const sec = document.getElementById('hardware-section');
+                if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 120);
+        } else {
+            filterHardwareProducts();
+        }
 
         const sentinel = document.getElementById('hardwareScrollSentinel');
         if (sentinel && 'IntersectionObserver' in window) {

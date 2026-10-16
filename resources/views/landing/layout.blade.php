@@ -19,6 +19,40 @@
     } elseif (!str_starts_with($cleanPhone, '880')) {
         $cleanPhone = '8801721551970';
     }
+
+    // Prepare hardware products grouped by category for navbar
+    $navHardwareProducts = function_exists('get_landing_hardware_products') ? get_landing_hardware_products() : [];
+    $navCategories = [];
+    foreach ($navHardwareProducts as $p) {
+        if (!($p['is_active'] ?? true)) continue;
+        $cat = trim($p['category_bn'] ?? '');
+        if (empty($cat)) $cat = 'পিওএস হার্ডওয়্যার';
+        $navCategories[$cat][] = $p;
+    }
+
+    $navCatIcons = [
+        'থার্মাল পিওএস প্রিন্টার' => 'print',
+        'বারকোড ও কিউআর স্ক্যানার' => 'qr_code_scanner',
+        'ক্যাশ ড্রয়ার' => 'point_of_sale',
+        'সুপারশপ টেবিল স্ক্যানার' => 'barcode_scanner',
+        'টাচ টার্মিনাল মেশিন' => 'desktop_windows',
+        'ওয়েট স্কেল মেশিন' => 'scale',
+        'লেবেল স্টিকার প্রিন্টার' => 'label',
+        'রোল পেপার বান্ডেল' => 'receipt_long',
+    ];
+
+    $getCatIcon = function($catName) use ($navCatIcons) {
+        if (isset($navCatIcons[$catName])) return $navCatIcons[$catName];
+        $lower = mb_strtolower($catName);
+        if (str_contains($lower, 'প্রিন্টার') || str_contains($lower, 'print')) return 'print';
+        if (str_contains($lower, 'স্ক্যানার') || str_contains($lower, 'scan')) return 'qr_code_scanner';
+        if (str_contains($lower, 'ড্রয়ার') || str_contains($lower, 'drawer')) return 'point_of_sale';
+        if (str_contains($lower, 'স্কেল') || str_contains($lower, 'scale')) return 'scale';
+        if (str_contains($lower, 'টার্মিনাল') || str_contains($lower, 'touch') || str_contains($lower, 'pos')) return 'desktop_windows';
+        if (str_contains($lower, 'লেবেল') || str_contains($lower, 'label')) return 'label';
+        if (str_contains($lower, 'রোল') || str_contains($lower, 'পেপার') || str_contains($lower, 'paper')) return 'receipt_long';
+        return 'devices_other';
+    };
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
@@ -418,8 +452,103 @@
                 <a class="flex items-center group py-1" href="{{ route('landing') }}" title="{{ $comName }}">
                     <img alt="{{ $comName }}" class="h-9 sm:h-12 md:h-14 w-auto object-contain max-h-16 transition-transform hover:scale-105" src="{{ $systemLogo }}"/>
                 </a>
-                <nav class="hidden xl:flex items-center gap-6">
+                <nav class="hidden xl:flex items-center gap-5">
                     <a class="transition-colors font-label-md {{ request()->routeIs('landing') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }}" href="{{ route('landing') }}">Home</a>
+                    
+                    <!-- CATEGORY MEGA MENU DROPDOWN -->
+                    <div class="relative group py-2">
+                        <a class="font-label-md text-label-md {{ request()->routeIs('landing.hardware*') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-colors flex items-center gap-1 cursor-pointer" href="{{ route('landing.hardware') }}">
+                            <span>Category</span>
+                            <span class="material-symbols-outlined text-[16px] transition-transform duration-200 group-hover:rotate-180">expand_more</span>
+                        </a>
+                        <div class="absolute top-full -left-20 hidden group-hover:block w-[880px] max-w-[92vw] bg-surface-card rounded-2xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.18)] border border-border-subtle z-50 p-5 animate-in fade-in duration-150">
+                            <!-- Dropdown Header -->
+                            <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-border-subtle">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold">
+                                        <span class="material-symbols-outlined text-[20px]">category</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-on-surface">হার্ডওয়্যার ক্যাটাগরি ও পণ্য সমূহ</h4>
+                                        <p class="text-[11px] text-on-surface-variant">ক্যাটাগরি অনুযায়ী আপনার প্রয়োজনীয় পিওএস ডিভাইস বেছে নিন</p>
+                                    </div>
+                                </div>
+                                <a href="{{ route('landing.hardware') }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-primary hover:bg-surface-container transition-colors">
+                                    <span>সব পণ্য একসাথে দেখুন</span>
+                                    <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+                                </a>
+                            </div>
+
+                            <!-- 3-Column Categorized Grid -->
+                            <div class="grid grid-cols-3 gap-3 max-h-[440px] overflow-y-auto pr-1">
+                                @foreach($navCategories as $catName => $catProducts)
+                                    <div class="p-3 rounded-xl bg-surface-container-low/50 hover:bg-surface-container-low border border-border-subtle/70 transition-all flex flex-col justify-between group/cat">
+                                        <div>
+                                            <!-- Category Title Link -->
+                                            <a href="{{ route('landing.hardware', ['category' => $catName]) }}" class="flex items-center justify-between gap-1.5 mb-2 pb-1.5 border-b border-border-subtle/50 group-hover/cat:text-primary transition-colors">
+                                                <div class="flex items-center gap-1.5 min-w-0">
+                                                    <span class="material-symbols-outlined text-[18px] text-primary shrink-0">{{ $getCatIcon($catName) }}</span>
+                                                    <span class="text-xs font-bold truncate text-on-surface group-hover/cat:text-primary">{{ $catName }}</span>
+                                                </div>
+                                                <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-surface-card border border-border-subtle text-slate-500 shrink-0">
+                                                    {{ count($catProducts) }}
+                                                </span>
+                                            </a>
+
+                                            <!-- Product List in this Category -->
+                                            <div class="space-y-1.5">
+                                                @foreach(array_slice($catProducts, 0, 3) as $np)
+                                                    @php
+                                                        $npImg = (!empty($np['image']) && file_exists(public_path($np['image'])))
+                                                            ? asset($np['image'])
+                                                            : asset('backend/images/hardware/pos_thermal_printer.jpg');
+                                                    @endphp
+                                                    <a href="{{ route('landing.hardware.detail', $np['slug'] ?? $np['id']) }}" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-surface-card border border-transparent hover:border-border-subtle/60 transition-all group/item">
+                                                        <img src="{{ $npImg }}" alt="{{ $np['name_bn'] }}" class="w-8 h-8 object-cover rounded-md border border-border-subtle shrink-0">
+                                                        <div class="flex-1 min-w-0">
+                                                            <p class="text-[11px] font-semibold text-on-surface group-hover/item:text-primary truncate leading-tight">{{ $np['name_bn'] }}</p>
+                                                            <div class="flex items-center gap-1.5 mt-0.5">
+                                                                <span class="text-[11px] font-bold text-primary">৳{{ number_format((float)($np['price'] ?? 0)) }}</span>
+                                                                @if(!empty($np['regular_price']) && (float)$np['regular_price'] > (float)$np['price'])
+                                                                    <span class="text-[10px] text-slate-400 line-through">৳{{ number_format((float)$np['regular_price']) }}</span>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                        <span class="material-symbols-outlined text-[14px] text-slate-300 group-hover/item:text-primary transition-colors shrink-0">chevron_right</span>
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </div>
+
+                                        <!-- Category Footer Link -->
+                                        <div class="mt-2 pt-1.5 border-t border-border-subtle/40">
+                                            <a href="{{ route('landing.hardware', ['category' => $catName]) }}" class="text-[11px] font-bold text-primary hover:underline inline-flex items-center gap-0.5">
+                                                <span>{{ $catName }} সব দেখুন</span>
+                                                <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <!-- Dropdown Bottom Footer -->
+                            <div class="mt-3.5 pt-3 border-t border-border-subtle flex items-center justify-between text-xs bg-surface-container-low/40 rounded-xl px-3 py-2.5">
+                                <div class="flex items-center gap-2 text-on-surface-variant text-[11px] sm:text-xs">
+                                    <span class="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>
+                                    <span>১০০% অফিসিয়াল ওয়ারেন্টি • সারা দেশে ক্যাশ অন ডেলিভারি</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <a href="https://wa.me/{{ $cleanPhone }}?text={{ urlencode('আসসালামু আলাইকুম, আমি পিওএস হার্ডওয়্যার ডিভাইস সম্পর্কে জানতে চাচ্ছি।') }}" target="_blank" class="text-emerald-600 hover:text-emerald-700 font-bold text-xs inline-flex items-center gap-1">
+                                        <span class="material-symbols-outlined text-[15px]">chat</span>
+                                        <span>WhatsApp সাপোর্ট</span>
+                                    </a>
+                                    <a href="{{ route('landing.hardware') }}" class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-bold text-xs shadow-sm hover:opacity-90 transition-opacity">
+                                        সকল ডিভাইস দেখুন
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     
                     <div class="relative group py-2">
                         <a class="font-label-md text-label-md {{ request()->routeIs('landing.solutions') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-colors flex items-center gap-1" href="{{ route('landing.solutions') }}">
@@ -464,8 +593,47 @@
         </div>
 
         <!-- Mobile Menu Drawer Dropdown -->
-        <div id="mobile-menu" class="hidden xl:hidden bg-surface-card border-t border-border-subtle px-4 py-4 space-y-2 shadow-2xl animate-in slide-in-from-top duration-200">
+        <div id="mobile-menu" class="hidden xl:hidden bg-surface-card border-t border-border-subtle px-4 py-4 space-y-2 shadow-2xl animate-in slide-in-from-top duration-200 max-h-[85vh] overflow-y-auto">
             <a href="{{ route('landing') }}" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg {{ request()->routeIs('landing') ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low' }} text-sm">Home</a>
+
+            <!-- Mobile Category Accordion -->
+            <div class="rounded-xl border border-border-subtle/80 overflow-hidden bg-surface-container-low/30">
+                <button type="button" onclick="toggleMobileCategoryMenu()" class="w-full flex items-center justify-between px-3.5 py-2.5 text-on-surface font-semibold text-sm hover:bg-surface-container-low transition-colors">
+                    <span class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[18px] text-primary">category</span>
+                        <span>Category (হার্ডওয়্যার ক্যাটাগরি)</span>
+                    </span>
+                    <span class="material-symbols-outlined text-[18px] transition-transform duration-200" id="mobile-category-arrow">expand_more</span>
+                </button>
+                <div id="mobile-category-submenu" class="hidden px-3 py-2 space-y-2.5 bg-surface-card border-t border-border-subtle/60">
+                    @foreach($navCategories as $catName => $catProducts)
+                        <div class="pb-2 border-b border-border-subtle/50 last:border-0 last:pb-0">
+                            <a href="{{ route('landing.hardware', ['category' => $catName]) }}" onclick="toggleMobileMenu()" class="flex items-center justify-between text-xs font-bold text-on-surface hover:text-primary py-1">
+                                <span class="flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[16px] text-primary">{{ $getCatIcon($catName) }}</span>
+                                    <span>{{ $catName }}</span>
+                                </span>
+                                <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-surface-container-low border border-border-subtle text-slate-500">
+                                    {{ count($catProducts) }}
+                                </span>
+                            </a>
+                            <div class="pl-5 space-y-1 mt-1">
+                                @foreach($catProducts as $np)
+                                    <a href="{{ route('landing.hardware.detail', $np['slug'] ?? $np['id']) }}" onclick="toggleMobileMenu()" class="flex items-center justify-between text-[11px] text-on-surface-variant hover:text-primary py-0.5">
+                                        <span class="truncate pr-2">{{ $np['name_bn'] }}</span>
+                                        <span class="font-bold text-primary shrink-0">৳{{ number_format((float)($np['price'] ?? 0)) }}</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                    <div class="pt-1">
+                        <a href="{{ route('landing.hardware') }}" onclick="toggleMobileMenu()" class="block text-center py-2 px-3 rounded-lg bg-primary/10 text-primary font-bold text-xs hover:bg-primary/20 transition-colors">
+                            সব ক্যাটাগরির হার্ডওয়্যার একসাথে দেখুন →
+                        </a>
+                    </div>
+                </div>
+            </div>
             <a href="{{ route('landing.solutions') }}" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg {{ request()->routeIs('landing.solutions') ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low' }} text-sm font-semibold">Solutions</a>
             <a href="{{ route('landing.features') }}" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg {{ request()->routeIs('landing.features') ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low' }} text-sm font-semibold">Features</a>
             <a href="{{ route('landing.projects') }}" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg {{ request()->routeIs('landing.projects') ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low' }} text-sm font-semibold">Live Projects</a>
@@ -976,6 +1144,17 @@
             const menu = document.getElementById('mobile-menu');
             if (menu) {
                 menu.classList.toggle('hidden');
+            }
+        }
+
+        function toggleMobileCategoryMenu() {
+            const sub = document.getElementById('mobile-category-submenu');
+            const arrow = document.getElementById('mobile-category-arrow');
+            if (sub) {
+                sub.classList.toggle('hidden');
+                if (arrow) {
+                    arrow.classList.toggle('rotate-180');
+                }
             }
         }
 
