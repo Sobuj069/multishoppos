@@ -83,20 +83,12 @@ class SuperAdminSettingsController extends Controller
         } catch (\Exception $e) {}
 
         if ($newValue === 'yes') {
-            session()->flash('success', 'Frontend Landing Page নিষ্ক্রিয় করা হয়েছে! এখন ক্লায়েন্ট বা ভিজিটর শুধুমাত্র Login Page দেখতে পাবে।');
+            session()->flash('success', 'Frontend Landing Page নিষ্ক্রিয় করা হয়েছে (Login Only Mode সক্রিয়)। ক্লায়েন্ট বা যেকোনো ভিজিটর শুধুমাত্র Login Page দেখতে পাবে।');
+            return back();
         } else {
-            session()->flash('success', 'Frontend Landing Page সক্রিয় করা হয়েছে! এখন হোমপেজে পূর্ণাঙ্গ মার্কেটিং পেজ দেখা যাবে।');
+            session()->flash('success', 'Frontend Landing Page সক্রিয় করা হয়েছে! ওয়েবসাইট ওপেন করা হচ্ছে...');
+            return redirect(url('/'));
         }
-
-        if ($request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'is_disabled' => $newValue === 'yes',
-                'message' => $newValue === 'yes' ? 'Frontend disabled (Login Only mode active)' : 'Frontend enabled',
-            ]);
-        }
-
-        return back();
     }
 
     public function updateSidebar(Request $request)

@@ -717,13 +717,22 @@
                 @php
                     $isFrontendDisabled = is_frontend_landing_disabled();
                 @endphp
-                <form action="{{ route('super-admin.toggle-frontend') }}" method="POST" class="d-inline-block m-0 p-0" id="topbar-toggle-frontend-form" onsubmit="return confirm('{{ $isFrontendDisabled ? 'Frontend Landing Page পুনরায় চালু করতে চান? এতে হোমপেজে মার্কেটিং পেজ দেখা যাবে।' : 'Frontend Landing Page বন্ধ করে Login Only মোড চালু করতে চান? এতে ক্লায়েন্ট আর ফ্রন্ট পেজ দেখতে পাবে না।' }}');">
-                    @csrf
-                    <button type="submit" class="btn btn-sm d-flex align-items-center" style="gap: 6px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 12px; transition: all 0.2s ease; cursor: pointer; {{ $isFrontendDisabled ? 'background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;' : 'background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;' }}" title="{{ $isFrontendDisabled ? 'Login Only Mode সক্রিয় আছে (ক্লায়েন্ট ফ্রন্টপেজ দেখতে পাবে না)। ক্লিক করে ফ্রন্টপেজ চালু করুন।' : 'Frontend পেজ চালু আছে। ক্লিক করে শুধুমাত্র Login Page চালু করুন।' }}">
-                        <i class="fas {{ $isFrontendDisabled ? 'fa-lock' : 'fa-globe' }}"></i>
-                        <span class="d-none d-md-inline">{{ $isFrontendDisabled ? 'Login Only Mode' : 'Frontend: Active' }}</span>
-                    </button>
-                </form>
+                <div class="d-flex align-items-center" style="gap: 6px;">
+                    {{-- 1. Direct Visit Website Button (Always opens frontend) --}}
+                    <a href="{{ url('/') }}" target="_blank" class="btn btn-sm d-flex align-items-center" style="gap: 5px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 10px; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; text-decoration: none;" title="{{ __('Open Frontend Website in New Tab') }}">
+                        <i class="fas fa-external-link-alt text-primary"></i>
+                        <span class="d-none d-lg-inline">{{ __('View Website') }}</span>
+                    </a>
+
+                    {{-- 2. Toggle Mode Button (Switches mode & opens website if enabled) --}}
+                    <form action="{{ route('super-admin.toggle-frontend') }}" method="POST" class="d-inline-block m-0 p-0" id="topbar-toggle-frontend-form">
+                        @csrf
+                        <button type="submit" class="btn btn-sm d-flex align-items-center" style="gap: 6px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 12px; transition: all 0.2s ease; cursor: pointer; {{ $isFrontendDisabled ? 'background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;' : 'background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;' }}" title="{{ $isFrontendDisabled ? 'Login Only Mode সক্রিয় আছে (ক্লায়েন্ট ফ্রন্টপেজ দেখতে পাবে না)। ক্লিক করলে ফ্রন্টপেজ চালু হবে এবং ওয়েবসাইট ওপেন হবে।' : 'Frontend পেজ চালু আছে। ক্লিক করলে ফ্রন্টপেজ বন্ধ হয়ে শুধুমাত্র Login পেজ চালু হবে।' }}">
+                            <i class="fas {{ $isFrontendDisabled ? 'fa-lock' : 'fa-globe' }}"></i>
+                            <span>{{ $isFrontendDisabled ? 'Login Only Mode (Click to Open Frontend)' : 'Frontend: Active' }}</span>
+                        </button>
+                    </form>
+                </div>
             @endif
 
             {{-- Quick Calculator Trigger Button --}}

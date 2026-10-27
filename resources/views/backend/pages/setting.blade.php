@@ -940,10 +940,14 @@ body.dark-theme .gen-save-bar {
                         </div>
                     </div>
 
-                    <div>
-                        <a href="{{ route('super-admin.toggle-frontend') }}" class="btn font-weight-bold d-inline-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 10px 20px; box-shadow: 0 4px 14px {{ $isFrontendDisabled ? 'rgba(22, 163, 74, 0.25)' : 'rgba(220, 38, 38, 0.25)' }}; {{ $isFrontendDisabled ? 'background: #16a34a; color: #fff; border: none;' : 'background: #dc2626; color: #fff; border: none;' }}" onclick="return confirm('{{ $isFrontendDisabled ? __('Frontend Landing Page পুনরায় চালু করতে চান?') : __('Frontend Landing Page বন্ধ করে শুধুমাত্র Login Page চালু করতে চান? ক্লায়েন্ট আর ফ্রন্ট পেজ দেখতে পাবে না।') }}');">
+                    <div class="d-flex align-items-center" style="gap: 10px;">
+                        <a href="{{ url('/') }}" target="_blank" class="btn btn-outline-secondary font-weight-bold d-inline-flex align-items-center" style="gap: 6px; border-radius: 12px; padding: 10px 16px; text-decoration: none;">
+                            <i class="fas fa-external-link-alt text-primary"></i>
+                            <span>{{ __('Visit Website') }}</span>
+                        </a>
+                        <a href="{{ route('super-admin.toggle-frontend') }}" class="btn font-weight-bold d-inline-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 10px 20px; box-shadow: 0 4px 14px {{ $isFrontendDisabled ? 'rgba(22, 163, 74, 0.25)' : 'rgba(220, 38, 38, 0.25)' }}; {{ $isFrontendDisabled ? 'background: #16a34a; color: #fff; border: none;' : 'background: #dc2626; color: #fff; border: none;' }}">
                             <i class="fas {{ $isFrontendDisabled ? 'fa-globe' : 'fa-lock' }}"></i>
-                            <span>{{ $isFrontendDisabled ? __('Switch to Frontend SaaS Mode') : __('Switch to Direct Login Only Mode') }}</span>
+                            <span>{{ $isFrontendDisabled ? __('Switch to Frontend SaaS Mode (Open Website)') : __('Switch to Direct Login Only Mode') }}</span>
                         </a>
                     </div>
                 </div>

@@ -12,11 +12,12 @@ class LandingController extends Controller
     public function __construct()
     {
         $this->middleware(function ($request, $next) {
-            // SuperAdmin can preview with ?preview=1
-            if ($request->has('preview') && auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->id == 1)) {
+            // SuperAdmin can ALWAYS view and preview the frontend anytime!
+            if (auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->id == 1)) {
                 return $next($request);
             }
 
+            // For regular clients and unauthenticated visitors:
             if (is_frontend_landing_disabled()) {
                 if (auth()->check()) {
                     return redirect()->route('dashboard');

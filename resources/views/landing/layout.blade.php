@@ -574,12 +574,14 @@
             <div class="flex items-center gap-2 sm:gap-4">
                 @auth
                     @if(auth()->user()->isSuperAdmin() || auth()->user()->id == 1)
-                        <form action="{{ route('super-admin.toggle-frontend') }}" method="POST" class="inline-block m-0 p-0" onsubmit="return confirm('Frontend Landing Page বন্ধ করে শুধুমাত্র Login Page চালু করতে চান? এতে ক্লায়েন্ট আর ফ্রন্টপেজ দেখতে পাবে না।');">
+                        @php
+                            $isFrontendDisabled = is_frontend_landing_disabled();
+                        @endphp
+                        <form action="{{ route('super-admin.toggle-frontend') }}" method="POST" class="inline-block m-0 p-0">
                             @csrf
-                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-800 hover:bg-amber-600 hover:text-white border border-amber-300 transition-all shadow-xs" title="Only you (Super Admin) can see this button. Click to switch to Login Only mode.">
-                                <span class="material-symbols-outlined text-[16px]">lock</span>
-                                <span class="hidden md:inline">Make Login Only</span>
-                                <span class="md:hidden">Login Only</span>
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold {{ $isFrontendDisabled ? 'bg-red-500/15 text-red-700 hover:bg-red-600 hover:text-white border border-red-300' : 'bg-amber-500/15 text-amber-800 hover:bg-amber-600 hover:text-white border border-amber-300' }} transition-all shadow-xs" title="Only you (Super Admin) can see this button">
+                                <span class="material-symbols-outlined text-[16px]">{{ $isFrontendDisabled ? 'lock' : 'toggle_on' }}</span>
+                                <span>{{ $isFrontendDisabled ? 'Login Only (Enable Frontend)' : 'Make Login Only' }}</span>
                             </button>
                         </form>
                     @endif
