@@ -13,7 +13,7 @@ class SuperAdminSettingsController extends Controller
     public function __construct()
     {
         $this->middleware(function ($request, $next) {
-            if (auth()->check() && auth()->user()->role && in_array(auth()->user()->role->slug, ['superadmin', 'super-admin'])) {
+            if (can_manage_frontend_mode()) {
                 return $next($request);
             }
             abort(403, 'Unauthorized action.');
@@ -60,35 +60,56 @@ class SuperAdminSettingsController extends Controller
 
     public function toggleFrontendMode(Request $request)
     {
+        if (!can_manage_frontend_mode()) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $current = is_frontend_landing_disabled();
         $newValue = $current ? 'no' : 'yes';
 
-        // Direct DB update
-        \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
-            ['type' => 'disable_frontend_landing'],
-            ['value' => $newValue]
-        );
-
-        $setting = BusinessSetting::where('type', 'disable_frontend_landing')->first();
-        if ($setting != null) {
-            $setting->value = $newValue;
-            $setting->save();
-        }
-
-        $this->updateEnvFileBatch(['DISABLE_FRONTEND_LANDING' => $newValue]);
-
-        Cache::forget('business_settings');
+        // 1. Direct DB update
         try {
+            \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
+                ['type' => 'disable_frontend_landing'],
+                ['value' => $newValue]
+            );
+        } catch (\Throwable $e) {}
+
+        // 2. Eloquent model update
+        try {
+            $setting = BusinessSetting::where('type', 'disable_frontend_landing')->first();
+            if ($setting != null) {
+                $setting->value = $newValue;
+                $setting->save();
+            } else {
+                BusinessSetting::create([
+                    'type' => 'disable_frontend_landing',
+                    'value' => $newValue,
+                ]);
+            }
+        } catch (\Throwable $e) {}
+
+        // 3. Immediate session override
+        session(['frontend_landing_disabled_override' => $newValue]);
+
+        // 4. Update .env
+        try {
+            $this->updateEnvFileBatch(['DISABLE_FRONTEND_LANDING' => $newValue]);
+        } catch (\Throwable $e) {}
+
+        // 5. Clear caches
+        try {
+            Cache::forget('business_settings');
             Artisan::call('cache:clear');
             Artisan::call('config:clear');
             Artisan::call('view:clear');
-        } catch (\Exception $e) {}
+        } catch (\Throwable $e) {}
 
         if ($newValue === 'yes') {
-            session()->flash('success', 'Frontend বন্ধ করা হয়েছে (Login Only Mode চালু)। এখন ভিজিটররা সরাসরি Login Page দেখতে পাবে।');
+            session()->flash('success', 'Frontend বন্ধ করা হয়েছে (Login Only Mode চালু)।');
             return redirect()->route('dashboard');
         } else {
-            session()->flash('success', 'Frontend চালু করা হয়েছে (SaaS Landing Mode সক্রিয়)। এখন পূর্ণাঙ্গ ফ্রন্টপেজ দেখতে পাবে।');
+            session()->flash('success', 'Frontend চালু করা হয়েছে (SaaS Landing Mode সক্রিয়)।');
             return redirect(url('/'));
         }
     }

@@ -232,6 +232,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // Branch Selection Routes
     Route::get('/select-branch', [App\Http\Controllers\Backend\BranchSelectionController::class, 'index'])->name('branch.select');
     Route::post('/set-branch',  [App\Http\Controllers\Backend\BranchSelectionController::class, 'select'])->name('branch.set');
+
+    // Frontend SaaS / Subdomain Login Mode Toggle (Admin / Super Admin 1-Click Action)
+    Route::match(['get', 'post'], '/super-admin/toggle-frontend', [\App\Http\Controllers\Backend\SuperAdminSettingsController::class, 'toggleFrontendMode'])->name('super-admin.toggle-frontend');
 });
 
 // ইনভয়েস বারকোড জেনারেট করার জন্য আলাদা রাউট
@@ -657,7 +660,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('/settings/env', fn() => redirect()->route('super-admin.settings'))->name('settings.env.get');
         Route::post('/settings/env', 'updateEnv')->name('settings.env');
         Route::post('/settings/sidebar', 'updateSidebar')->name('settings.sidebar');
-        Route::match(['get', 'post'], '/toggle-frontend', 'toggleFrontendMode')->name('toggle-frontend');
     });
 
     // --------------------> roles & permission <--------------------

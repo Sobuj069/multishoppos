@@ -906,7 +906,7 @@ body.dark-theme .gen-save-bar {
         </div>
     </div>
 
-    @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->id == 1))
+    @if(can_manage_frontend_mode())
         @php
             $isFrontendDisabled = is_frontend_landing_disabled();
         @endphp

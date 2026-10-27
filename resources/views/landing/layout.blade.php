@@ -572,17 +572,15 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-4">
-                @auth
-                    @if(auth()->user()->isSuperAdmin() || auth()->user()->id == 1)
-                        @php
-                            $isFrontendDisabled = is_frontend_landing_disabled();
-                        @endphp
-                        <a href="{{ route('super-admin.toggle-frontend') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold {{ $isFrontendDisabled ? 'bg-red-500/15 text-red-700 hover:bg-red-600 hover:text-white border border-red-300' : 'bg-amber-500/15 text-amber-800 hover:bg-amber-600 hover:text-white border border-amber-300' }} transition-all shadow-xs" title="Only you (Super Admin) can see this button">
-                            <span class="material-symbols-outlined text-[16px]">{{ $isFrontendDisabled ? 'lock' : 'toggle_on' }}</span>
-                            <span>{{ $isFrontendDisabled ? '🔒 Login Only (Click to Turn ON)' : '🌐 Frontend: ON (Click to Turn OFF)' }}</span>
-                        </a>
-                    @endif
-                @endauth
+                @if(can_manage_frontend_mode())
+                    @php
+                        $isFrontendDisabled = is_frontend_landing_disabled();
+                    @endphp
+                    <a href="{{ route('super-admin.toggle-frontend') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold {{ $isFrontendDisabled ? 'bg-red-500/15 text-red-700 hover:bg-red-600 hover:text-white border border-red-300' : 'bg-amber-500/15 text-amber-800 hover:bg-amber-600 hover:text-white border border-amber-300' }} transition-all shadow-xs" title="Only you can see this button">
+                        <span class="material-symbols-outlined text-[16px]">{{ $isFrontendDisabled ? 'lock' : 'toggle_on' }}</span>
+                        <span>{{ $isFrontendDisabled ? 'Login Only (Click to Turn ON)' : 'Frontend: ON (Click to Turn OFF)' }}</span>
+                    </a>
+                @endif
 
                 <a class="hidden sm:inline-flex items-center px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="{{ route('login') }}">Login</a>
                 <a class="hidden sm:inline-flex items-center px-5 py-2.5 rounded-lg font-label-md text-label-md text-on-primary bg-gradient-to-r from-primary-container via-indigo-electric to-secondary-container shadow-[0_2px_8px_rgba(79,70,229,0.25)] hover:shadow-[0_8px_20px_rgba(255,106,0,0.3)] transition-all transform hover:-translate-y-0.5" href="{{ route('saas.signup') }}">Start 14-Day Free Trial</a>
@@ -606,22 +604,20 @@
 
         <!-- Mobile Menu Drawer Dropdown -->
         <div id="mobile-menu" class="hidden xl:hidden bg-surface-card border-t border-border-subtle px-4 py-4 space-y-2 shadow-2xl animate-in slide-in-from-top duration-200 max-h-[85vh] overflow-y-auto">
-            @auth
-                @if(auth()->user()->isSuperAdmin() || auth()->user()->id == 1)
-                    @php
-                        $isFrontendDisabled = is_frontend_landing_disabled();
-                    @endphp
-                    <div class="p-2.5 rounded-xl {{ $isFrontendDisabled ? 'bg-red-500/10 border border-red-300' : 'bg-amber-500/10 border border-amber-300' }} mb-2">
-                        <div class="text-[11px] font-bold text-amber-800 mb-1 flex items-center gap-1">
-                            <span class="material-symbols-outlined text-[15px]">admin_panel_settings</span>
-                            <span>Super Admin Control:</span>
-                        </div>
-                        <a href="{{ route('super-admin.toggle-frontend') }}" class="block w-full py-2 px-3 text-center rounded-lg text-xs font-bold {{ $isFrontendDisabled ? 'bg-emerald-600' : 'bg-red-600' }} text-white shadow-xs">
-                            {{ $isFrontendDisabled ? '🌐 Turn ON Frontend' : '🔒 Turn OFF Frontend (Login Only)' }}
-                        </a>
+            @if(can_manage_frontend_mode())
+                @php
+                    $isFrontendDisabled = is_frontend_landing_disabled();
+                @endphp
+                <div class="p-2.5 rounded-xl {{ $isFrontendDisabled ? 'bg-red-500/10 border border-red-300' : 'bg-amber-500/10 border border-amber-300' }} mb-2">
+                    <div class="text-[11px] font-bold text-amber-800 mb-1 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[15px]">admin_panel_settings</span>
+                        <span>Admin Control:</span>
                     </div>
-                @endif
-            @endauth
+                    <a href="{{ route('super-admin.toggle-frontend') }}" class="block w-full py-2 px-3 text-center rounded-lg text-xs font-bold {{ $isFrontendDisabled ? 'bg-emerald-600' : 'bg-red-600' }} text-white shadow-xs">
+                        {{ $isFrontendDisabled ? 'Turn ON Frontend' : 'Turn OFF Frontend (Login Only)' }}
+                    </a>
+                </div>
+            @endif
             <a href="{{ route('landing') }}" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg {{ request()->routeIs('landing') ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low' }} text-sm">Home</a>
 
             <!-- Mobile Category Accordion -->

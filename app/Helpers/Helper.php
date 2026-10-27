@@ -117,8 +117,13 @@ function check_permission($routeName)
         }
     }
 
-    // 1. Only Super Admin has unconditional bypass across all modules/models
-    if ($user->isSuperAdmin()) {
+    // Bypass for frontend toggle mode
+    if ($routeName === 'super-admin.toggle-frontend') {
+        return can_manage_frontend_mode();
+    }
+
+    // 1. Only Super Admin and Primary Owner have unconditional bypass across all modules/models
+    if ($user->isSuperAdmin() || $user->id == 1) {
         return true;
     }
 
@@ -2825,6 +2830,43 @@ if (!function_exists('is_branch_switch_enabled')) {
     }
 }
 
+if (!function_exists('can_manage_frontend_mode')) {
+    /**
+     * Check if current user has permission to manage frontend landing mode (SuperAdmin, Admin, or User ID 1)
+     */
+    function can_manage_frontend_mode(): bool
+    {
+        if (!auth()->check()) {
+            return false;
+        }
+
+        $user = auth()->user();
+
+        // 1. Direct ID / Role ID checks (1 = Admin/Owner, 2 = Super Admin)
+        if ($user->id == 1 || $user->role_id == 1 || $user->role_id == 2) {
+            return true;
+        }
+
+        // 2. Model method checks
+        if (method_exists($user, 'isSuperAdmin') && $user->isSuperAdmin()) {
+            return true;
+        }
+        if (method_exists($user, 'isAdmin') && $user->isAdmin()) {
+            return true;
+        }
+        if (method_exists($user, 'isAdminOrSuperAdmin') && $user->isAdminOrSuperAdmin()) {
+            return true;
+        }
+
+        // 3. Role slug check
+        if ($user->role && in_array(strtolower(trim((string)$user->role->slug)), ['superadmin', 'super-admin', 'super_admin', 'admin', 'administrator'])) {
+            return true;
+        }
+
+        return false;
+    }
+}
+
 if (!function_exists('is_frontend_landing_disabled')) {
     /**
      * Check if Public Frontend / SaaS Landing Page is disabled (Direct Login Only Mode for Subdomains/Clients)
@@ -2833,6 +2875,14 @@ if (!function_exists('is_frontend_landing_disabled')) {
      */
     function is_frontend_landing_disabled(): bool
     {
+        // 1. Check session override if present (instant feedback)
+        if (session()->has('frontend_landing_disabled_override')) {
+            $val = session('frontend_landing_disabled_override');
+            if ($val !== null && $val !== '') {
+                return in_array(strtolower(trim((string)$val)), ['yes', '1', 'true', 'on', 'disabled']);
+            }
+        }
+
         try {
             $setting = \Illuminate\Support\Facades\DB::table('business_settings')
                 ->where('type', 'disable_frontend_landing')

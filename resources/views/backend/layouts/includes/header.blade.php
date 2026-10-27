@@ -712,8 +712,8 @@
         {{-- Right Section: Calculator, Notifications, Profile --}}
         <div class="d-flex align-items-center" style="gap: 8px;">
             
-            {{-- Super Admin Only: Frontend SaaS / Subdomain Login-Only Toggle --}}
-            @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->id == 1))
+            {{-- Super Admin / Admin: Frontend SaaS / Subdomain Login-Only Toggle --}}
+            @if(can_manage_frontend_mode())
                 @php
                     $isFrontendDisabled = is_frontend_landing_disabled();
                 @endphp
@@ -727,7 +727,7 @@
                     {{-- 2. Toggle Mode Link (1-Click Switch: Active <-> Login Only) --}}
                     <a href="{{ route('super-admin.toggle-frontend') }}" class="btn btn-sm d-flex align-items-center" style="gap: 6px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 12px; transition: all 0.2s ease; cursor: pointer; text-decoration: none; {{ $isFrontendDisabled ? 'background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;' : 'background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;' }}" title="{{ $isFrontendDisabled ? 'Login Only মোড চালু আছে। ক্লিক করলে Frontend চালু হবে ও ওয়েবসাইট ওপেন হবে।' : 'Frontend চালু আছে। ক্লিক করলে Frontend বন্ধ হয়ে Login Only মোড চালু হবে।' }}">
                         <i class="fas {{ $isFrontendDisabled ? 'fa-lock' : 'fa-globe' }}"></i>
-                        <span>{{ $isFrontendDisabled ? '🔒 Login Only (Click to Turn ON)' : '🌐 Frontend: ON (Click to Turn OFF)' }}</span>
+                        <span>{{ $isFrontendDisabled ? 'Login Only (Click to Turn ON)' : 'Frontend: ON (Click to Turn OFF)' }}</span>
                     </a>
                 </div>
             @endif

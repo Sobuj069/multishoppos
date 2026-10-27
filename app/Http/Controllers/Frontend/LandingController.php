@@ -12,8 +12,8 @@ class LandingController extends Controller
     public function __construct()
     {
         $this->middleware(function ($request, $next) {
-            // SuperAdmin can preview with ?preview=1
-            if ($request->has('preview') && auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->id == 1)) {
+            // SuperAdmin or Admin preview with ?preview=1
+            if ($request->has('preview') && can_manage_frontend_mode()) {
                 return $next($request);
             }
 
