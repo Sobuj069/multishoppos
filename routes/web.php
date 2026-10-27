@@ -251,6 +251,10 @@ Route::get('/clear', function () {
         \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
     }
 
+    try {
+        \App\Models\ContentPage::ensureTableExists();
+    } catch (\Throwable $e) {}
+
     \Illuminate\Support\Facades\Cache::flush();
     Artisan::call('cache:clear');
     Artisan::call('config:clear');

@@ -251,23 +251,23 @@
                             </div>
                             
                             <div class="col-12">
-                                <label class="font-weight-bold mb-2">{{ __('সেকশন ডিসপ্লে টগলস:') }}</label>
+                                <label class="font-weight-bold mb-2">{{ __('স্টোরফ্রন্ট সেকশন ডিসপ্লে টগলস:') }}</label>
                                 <div class="d-flex flex-wrap gap-4 p-3 bg-light rounded-lg">
                                     <div class="custom-control custom-checkbox mr-4">
                                         <input type="checkbox" class="custom-control-input" id="sec_feat" name="settings[show_featured_products]" value="1" {{ !empty($settings['show_featured_products']) ? 'checked' : '' }}>
-                                        <label class="custom-control-label font-weight-bold" for="sec_feat">{{ __('ফিচার্ড প্রোডাক্ট সেকশন') }}</label>
+                                        <label class="custom-control-label font-weight-bold" for="sec_feat">{{ __('ফিচার্ড / সকল প্রোডাক্ট গ্রিড') }}</label>
                                     </div>
                                     <div class="custom-control custom-checkbox mr-4">
-                                        <input type="checkbox" class="custom-control-input" id="sec_plans" name="settings[show_plans]" value="1" {{ !empty($settings['show_plans']) ? 'checked' : '' }}>
-                                        <label class="custom-control-label font-weight-bold" for="sec_plans">{{ __('প্যাকেজ ও সাবস্ক্রিপশন প্রাইসিং') }}</label>
+                                        <input type="checkbox" class="custom-control-input" id="sec_cat" name="settings[show_categories]" value="1" {{ !empty($settings['show_categories']) ? 'checked' : '' }}>
+                                        <label class="custom-control-label font-weight-bold" for="sec_cat">{{ __('টপ ক্যাটাগরি কালেকশন') }}</label>
                                     </div>
                                     <div class="custom-control custom-checkbox mr-4">
-                                        <input type="checkbox" class="custom-control-input" id="sec_hard" name="settings[show_hardware]" value="1" {{ !empty($settings['show_hardware']) ? 'checked' : '' }}>
-                                        <label class="custom-control-label font-weight-bold" for="sec_hard">{{ __('পিওএস ডিভাইস ও হার্ডওয়্যার') }}</label>
+                                        <input type="checkbox" class="custom-control-input" id="sec_trust" name="settings[show_trust_badges]" value="1" {{ !empty($settings['show_trust_badges']) ? 'checked' : '' }}>
+                                        <label class="custom-control-label font-weight-bold" for="sec_trust">{{ __('ক্যাশ অন ডেলিভারি ও দ্রুত শিপিং সুবিধা') }}</label>
                                     </div>
                                     <div class="custom-control custom-checkbox">
-                                        <input type="checkbox" class="custom-control-input" id="sec_contact" name="settings[show_contact_section]" value="1" {{ !empty($settings['show_contact_section']) ? 'checked' : '' }}>
-                                        <label class="custom-control-label font-weight-bold" for="sec_contact">{{ __('যোগাযোগ ও ডেমো রিকোয়েস্ট ফর্ম') }}</label>
+                                        <input type="checkbox" class="custom-control-input" id="sec_hot" name="settings[show_hot_deals]" value="1" {{ !empty($settings['show_hot_deals']) ? 'checked' : '' }}>
+                                        <label class="custom-control-label font-weight-bold" for="sec_hot">{{ __('হট ডিল ও ডিসকাউন্ট অফার') }}</label>
                                     </div>
                                 </div>
                             </div>

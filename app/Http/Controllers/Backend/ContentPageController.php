@@ -116,9 +116,9 @@ class ContentPageController extends Controller
         // Handle boolean toggles inside settings
         if ($pageKey === 'landing') {
             $mergedSettings['show_featured_products'] = $request->has('settings.show_featured_products');
-            $mergedSettings['show_plans'] = $request->has('settings.show_plans');
-            $mergedSettings['show_hardware'] = $request->has('settings.show_hardware');
-            $mergedSettings['show_contact_section'] = $request->has('settings.show_contact_section');
+            $mergedSettings['show_categories'] = $request->has('settings.show_categories');
+            $mergedSettings['show_trust_badges'] = $request->has('settings.show_trust_badges');
+            $mergedSettings['show_hot_deals'] = $request->has('settings.show_hot_deals');
         } elseif ($pageKey === 'product_detail') {
             $mergedSettings['show_cod_form'] = $request->has('settings.show_cod_form');
             $mergedSettings['show_whatsapp_order'] = $request->has('settings.show_whatsapp_order');
