@@ -210,6 +210,7 @@
             </form>
         </div>
 
+        @if(!is_frontend_landing_disabled())
         <!-- Footer / Registration Link Only -->
         <footer class="pt-8 text-center" data-purpose="form-footer">
             <p class="text-xs sm:text-sm text-slate-500 font-medium">
@@ -219,6 +220,7 @@
                 </a>
             </p>
         </footer>
+        @endif
 
     </section>
 

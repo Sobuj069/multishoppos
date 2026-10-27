@@ -657,6 +657,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('/settings/env', fn() => redirect()->route('super-admin.settings'))->name('settings.env.get');
         Route::post('/settings/env', 'updateEnv')->name('settings.env');
         Route::post('/settings/sidebar', 'updateSidebar')->name('settings.sidebar');
+        Route::match(['get', 'post'], '/toggle-frontend', 'toggleFrontendMode')->name('toggle-frontend');
     });
 
     // --------------------> roles & permission <--------------------

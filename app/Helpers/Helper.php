@@ -2825,6 +2825,30 @@ if (!function_exists('is_branch_switch_enabled')) {
     }
 }
 
+if (!function_exists('is_frontend_landing_disabled')) {
+    /**
+     * Check if Public Frontend / SaaS Landing Page is disabled (Direct Login Only Mode for Subdomains/Clients)
+     *
+     * @return bool
+     */
+    function is_frontend_landing_disabled(): bool
+    {
+        try {
+            $setting = function_exists('get_setting') ? get_setting('disable_frontend_landing') : null;
+            if ($setting !== null && $setting !== '') {
+                return in_array(strtolower(trim((string)$setting)), ['yes', '1', 'true', 'on', 'disabled']);
+            }
+        } catch (\Throwable $e) {}
+
+        $env = env('DISABLE_FRONTEND_LANDING', null);
+        if ($env !== null && $env !== '') {
+            return in_array(strtolower(trim((string)$env)), ['yes', '1', 'true', 'on', 'disabled']);
+        }
+
+        return false;
+    }
+}
+
 if (!function_exists('is_rack_enabled')) {
     /**
      * Check if Rack Management System is enabled globally

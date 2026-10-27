@@ -906,6 +906,51 @@ body.dark-theme .gen-save-bar {
         </div>
     </div>
 
+    @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->id == 1))
+        @php
+            $isFrontendDisabled = is_frontend_landing_disabled();
+        @endphp
+        <!-- MASTER FRONTEND / SUBDOMAIN LOGIN MODE CARD (SUPER ADMIN ONLY) -->
+        <div class="card border-0 mb-4 shadow-sm" style="border-radius: 18px; overflow: hidden; border: 2px solid {{ $isFrontendDisabled ? '#fecaca' : '#bbf7d0' }} !important; background: {{ $isFrontendDisabled ? 'linear-gradient(135deg, #fff5f5 0%, #ffffff 100%)' : 'linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%)' }};">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap: 16px;">
+                    <div class="d-flex align-items-start" style="gap: 16px;">
+                        <div style="width: 50px; height: 50px; border-radius: 14px; background: {{ $isFrontendDisabled ? '#fee2e2' : '#dcfce7' }}; color: {{ $isFrontendDisabled ? '#dc2626' : '#16a34a' }}; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; box-shadow: 0 4px 12px {{ $isFrontendDisabled ? 'rgba(220, 38, 38, 0.2)' : 'rgba(22, 163, 74, 0.2)' }};">
+                            <i class="fas {{ $isFrontendDisabled ? 'fa-lock' : 'fa-globe' }}"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center" style="gap: 10px; margin-bottom: 4px;">
+                                <h5 class="font-weight-bold mb-0" style="color: #0f172a; font-size: 1.1rem;">
+                                    {{ __('Frontend SaaS vs Client Subdomain Mode') }}
+                                </h5>
+                                <span class="badge" style="font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; {{ $isFrontendDisabled ? 'background: #dc2626; color: #fff;' : 'background: #16a34a; color: #fff;' }}">
+                                    {{ $isFrontendDisabled ? __('🔒 Direct Login Only (Active)') : __('🌐 Frontend SaaS Landing (Active)') }}
+                                </span>
+                                <span class="badge badge-light border text-muted" style="font-size: 0.68rem;">
+                                    {{ __('Only Visible to Super Admin') }}
+                                </span>
+                            </div>
+                            <p class="text-muted mb-0" style="font-size: 0.85rem; max-width: 680px; line-height: 1.45;">
+                                @if($isFrontendDisabled)
+                                    <strong>{{ __('ক্লায়েন্ট বা যেকোনো ভিজিটর সরাসরি Login পেজ দেখতে পাবে।') }}</strong> {{ __('ফ্রন্টএন্ডের কোনো মার্কেটিং বা SaaS পেজ ওপেন হবে না। সাবডোমেইন বা ক্লায়েন্ট সেটআপের জন্য এটি পারফেক্ট।') }}
+                                @else
+                                    <strong>{{ __('হোমপেজে পূর্ণাঙ্গ মার্কেটিং ও SaaS ল্যান্ডিং পেজ সক্রিয় আছে।') }}</strong> {{ __('ভিজিটররা প্যাকেজ, হার্ডওয়্যার ডিভাইস ও সলিউশন দেখতে পারবে।') }}
+                                @endif
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <a href="{{ route('super-admin.toggle-frontend') }}" class="btn font-weight-bold d-inline-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 10px 20px; box-shadow: 0 4px 14px {{ $isFrontendDisabled ? 'rgba(22, 163, 74, 0.25)' : 'rgba(220, 38, 38, 0.25)' }}; {{ $isFrontendDisabled ? 'background: #16a34a; color: #fff; border: none;' : 'background: #dc2626; color: #fff; border: none;' }}" onclick="return confirm('{{ $isFrontendDisabled ? __('Frontend Landing Page পুনরায় চালু করতে চান?') : __('Frontend Landing Page বন্ধ করে শুধুমাত্র Login Page চালু করতে চান? ক্লায়েন্ট আর ফ্রন্ট পেজ দেখতে পাবে না।') }}');">
+                            <i class="fas {{ $isFrontendDisabled ? 'fa-globe' : 'fa-lock' }}"></i>
+                            <span>{{ $isFrontendDisabled ? __('Switch to Frontend SaaS Mode') : __('Switch to Direct Login Only Mode') }}</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <!-- 2. Modern Segmented Tab Navigation Strip -->
     <div class="gen-tabs-wrap">
         <button type="button" onclick="switchSettingTab('branding')" id="tabBtn-branding" class="gen-tab-btn is-active">

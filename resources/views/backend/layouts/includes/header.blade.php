@@ -712,6 +712,20 @@
         {{-- Right Section: Calculator, Notifications, Profile --}}
         <div class="d-flex align-items-center" style="gap: 8px;">
             
+            {{-- Super Admin Only: Frontend SaaS / Subdomain Login-Only Toggle --}}
+            @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->id == 1))
+                @php
+                    $isFrontendDisabled = is_frontend_landing_disabled();
+                @endphp
+                <form action="{{ route('super-admin.toggle-frontend') }}" method="POST" class="d-inline-block m-0 p-0" id="topbar-toggle-frontend-form" onsubmit="return confirm('{{ $isFrontendDisabled ? 'Frontend Landing Page পুনরায় চালু করতে চান? এতে হোমপেজে মার্কেটিং পেজ দেখা যাবে।' : 'Frontend Landing Page বন্ধ করে Login Only মোড চালু করতে চান? এতে ক্লায়েন্ট আর ফ্রন্ট পেজ দেখতে পাবে না।' }}');">
+                    @csrf
+                    <button type="submit" class="btn btn-sm d-flex align-items-center" style="gap: 6px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 12px; transition: all 0.2s ease; cursor: pointer; {{ $isFrontendDisabled ? 'background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;' : 'background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;' }}" title="{{ $isFrontendDisabled ? 'Login Only Mode সক্রিয় আছে (ক্লায়েন্ট ফ্রন্টপেজ দেখতে পাবে না)। ক্লিক করে ফ্রন্টপেজ চালু করুন।' : 'Frontend পেজ চালু আছে। ক্লিক করে শুধুমাত্র Login Page চালু করুন।' }}">
+                        <i class="fas {{ $isFrontendDisabled ? 'fa-lock' : 'fa-globe' }}"></i>
+                        <span class="d-none d-md-inline">{{ $isFrontendDisabled ? 'Login Only Mode' : 'Frontend: Active' }}</span>
+                    </button>
+                </form>
+            @endif
+
             {{-- Quick Calculator Trigger Button --}}
             <button type="button" class="topbar-calc-btn" id="calculator-toggle" title="{{ __('Quick Calculator') }}">
                 <i class="fas fa-calculator"></i>

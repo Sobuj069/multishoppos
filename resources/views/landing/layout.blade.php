@@ -572,6 +572,19 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-4">
+                @auth
+                    @if(auth()->user()->isSuperAdmin() || auth()->user()->id == 1)
+                        <form action="{{ route('super-admin.toggle-frontend') }}" method="POST" class="inline-block m-0 p-0" onsubmit="return confirm('Frontend Landing Page বন্ধ করে শুধুমাত্র Login Page চালু করতে চান? এতে ক্লায়েন্ট আর ফ্রন্টপেজ দেখতে পাবে না।');">
+                            @csrf
+                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-800 hover:bg-amber-600 hover:text-white border border-amber-300 transition-all shadow-xs" title="Only you (Super Admin) can see this button. Click to switch to Login Only mode.">
+                                <span class="material-symbols-outlined text-[16px]">lock</span>
+                                <span class="hidden md:inline">Make Login Only</span>
+                                <span class="md:hidden">Login Only</span>
+                            </button>
+                        </form>
+                    @endif
+                @endauth
+
                 <a class="hidden sm:inline-flex items-center px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="{{ route('login') }}">Login</a>
                 <a class="hidden sm:inline-flex items-center px-5 py-2.5 rounded-lg font-label-md text-label-md text-on-primary bg-gradient-to-r from-primary-container via-indigo-electric to-secondary-container shadow-[0_2px_8px_rgba(79,70,229,0.25)] hover:shadow-[0_8px_20px_rgba(255,106,0,0.3)] transition-all transform hover:-translate-y-0.5" href="{{ route('saas.signup') }}">Start 14-Day Free Trial</a>
                 
@@ -594,6 +607,22 @@
 
         <!-- Mobile Menu Drawer Dropdown -->
         <div id="mobile-menu" class="hidden xl:hidden bg-surface-card border-t border-border-subtle px-4 py-4 space-y-2 shadow-2xl animate-in slide-in-from-top duration-200 max-h-[85vh] overflow-y-auto">
+            @auth
+                @if(auth()->user()->isSuperAdmin() || auth()->user()->id == 1)
+                    <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-300 mb-2">
+                        <div class="text-[11px] font-bold text-amber-800 mb-1 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[15px]">admin_panel_settings</span>
+                            <span>Super Admin Control (Only you see this):</span>
+                        </div>
+                        <form action="{{ route('super-admin.toggle-frontend') }}" method="POST" onsubmit="return confirm('Frontend বন্ধ করে Login Only করতে চান?');">
+                            @csrf
+                            <button type="submit" class="w-full py-2 px-3 text-center rounded-lg text-xs font-bold bg-amber-600 text-white shadow-xs">
+                                🔒 Switch to Login Only (Subdomain Mode)
+                            </button>
+                        </form>
+                    </div>
+                @endif
+            @endauth
             <a href="{{ route('landing') }}" onclick="toggleMobileMenu()" class="block px-3.5 py-2.5 rounded-lg {{ request()->routeIs('landing') ? 'bg-surface-container-low text-primary font-bold' : 'text-on-surface-variant hover:bg-surface-container-low' }} text-sm">Home</a>
 
             <!-- Mobile Category Accordion -->

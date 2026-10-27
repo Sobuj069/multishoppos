@@ -11,6 +11,21 @@ class LandingController extends Controller
 {
     public function __construct()
     {
+        $this->middleware(function ($request, $next) {
+            // SuperAdmin can preview with ?preview=1
+            if ($request->has('preview') && auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->id == 1)) {
+                return $next($request);
+            }
+
+            if (is_frontend_landing_disabled()) {
+                if (auth()->check()) {
+                    return redirect()->route('dashboard');
+                }
+                return redirect()->route('login');
+            }
+            return $next($request);
+        });
+
         $sysLogo = get_setting('system_logo');
         $sysIcon = get_setting('system_icon');
         $systemLogo = (!empty($sysLogo) && file_exists(public_path('uploads/logo/' . $sysLogo))) 

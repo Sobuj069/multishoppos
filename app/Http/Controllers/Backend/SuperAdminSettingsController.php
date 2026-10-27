@@ -58,6 +58,47 @@ class SuperAdminSettingsController extends Controller
         return back();
     }
 
+    public function toggleFrontendMode(Request $request)
+    {
+        $current = is_frontend_landing_disabled();
+        $newValue = $current ? 'no' : 'yes';
+
+        $setting = BusinessSetting::where('type', 'disable_frontend_landing')->first();
+        if ($setting != null) {
+            $setting->value = $newValue;
+        } else {
+            $setting = new BusinessSetting;
+            $setting->type = 'disable_frontend_landing';
+            $setting->value = $newValue;
+        }
+        $setting->save();
+
+        $this->updateEnvFileBatch(['DISABLE_FRONTEND_LANDING' => $newValue]);
+
+        Cache::forget('business_settings');
+        try {
+            Artisan::call('cache:clear');
+            Artisan::call('config:clear');
+            Artisan::call('view:clear');
+        } catch (\Exception $e) {}
+
+        if ($newValue === 'yes') {
+            session()->flash('success', 'Frontend Landing Page নিষ্ক্রিয় করা হয়েছে! এখন ক্লায়েন্ট বা ভিজিটর শুধুমাত্র Login Page দেখতে পাবে।');
+        } else {
+            session()->flash('success', 'Frontend Landing Page সক্রিয় করা হয়েছে! এখন হোমপেজে পূর্ণাঙ্গ মার্কেটিং পেজ দেখা যাবে।');
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'is_disabled' => $newValue === 'yes',
+                'message' => $newValue === 'yes' ? 'Frontend disabled (Login Only mode active)' : 'Frontend enabled',
+            ]);
+        }
+
+        return back();
+    }
+
     public function updateSidebar(Request $request)
     {
         $hidden = $request->input('hidden_modules', []);
