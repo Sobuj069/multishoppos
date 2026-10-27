@@ -47,8 +47,9 @@ class ContentPageController extends Controller
 
         $totalPages = count($pages);
         $activePages = collect($pages)->filter(fn($p) => $p && $p->is_active)->count();
+        $shopSlug = get_active_shop_slug();
 
-        return view('backend.pages.content_module.index', compact('pages', 'totalPages', 'activePages', 'definitions'));
+        return view('backend.pages.content_module.index', compact('pages', 'totalPages', 'activePages', 'definitions', 'shopSlug'));
     }
 
     /**
@@ -68,8 +69,9 @@ class ContentPageController extends Controller
 
         $categories = Category::all();
         $products = Product::where('status', 1)->take(50)->get();
+        $shopSlug = get_active_shop_slug();
 
-        return view('backend.pages.content_module.edit', compact('page', 'pageKey', 'definitions', 'categories', 'products'));
+        return view('backend.pages.content_module.edit', compact('page', 'pageKey', 'definitions', 'categories', 'products', 'shopSlug'));
     }
 
     /**

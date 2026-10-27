@@ -2830,6 +2830,35 @@ if (!function_exists('is_branch_switch_enabled')) {
     }
 }
 
+if (!function_exists('get_active_shop_slug')) {
+    /**
+     * Get active shop slug for the current logged in merchant / tenant
+     */
+    function get_active_shop_slug(): string
+    {
+        if (auth()->check()) {
+            $user = auth()->user();
+            if ($user->tenant && !empty($user->tenant->domain_slug)) {
+                return (string)$user->tenant->domain_slug;
+            }
+            if (!empty($user->tenant_id)) {
+                $slug = \Illuminate\Support\Facades\DB::table('saas_tenants')->where('id', $user->tenant_id)->value('domain_slug');
+                if (!empty($slug)) {
+                    return (string)$slug;
+                }
+            }
+            if ($user->branch && !empty($user->branch->name)) {
+                return \Illuminate\Support\Str::slug($user->branch->name);
+            }
+            if (!empty($user->name)) {
+                return \Illuminate\Support\Str::slug($user->name);
+            }
+        }
+
+        return 'demo-store';
+    }
+}
+
 if (!function_exists('get_content_page')) {
     /**
      * Get dynamic ContentPage model for the active tenant/storefront

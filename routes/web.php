@@ -102,7 +102,7 @@ Route::get('/pricing', [\App\Http\Controllers\Frontend\LandingController::class,
 Route::get('/contact', [\App\Http\Controllers\Frontend\LandingController::class, 'contact'])->name('landing.contact');
 Route::post('/contact-submit', [\App\Http\Controllers\Frontend\LandingController::class, 'submitContact'])->name('landing.contact.submit');
 
-// Dynamic Storefront & E-commerce Content Routes
+// Dynamic Storefront & E-commerce Content Routes (SaaS Platform Default)
 Route::get('/categories', [\App\Http\Controllers\Frontend\LandingController::class, 'categories'])->name('landing.categories');
 Route::get('/categories/{category}/{subcategory?}', [\App\Http\Controllers\Frontend\LandingController::class, 'subcategory'])->name('landing.subcategory');
 Route::get('/cart', [\App\Http\Controllers\Frontend\LandingController::class, 'cart'])->name('landing.cart');
@@ -114,6 +114,27 @@ Route::get('/terms-conditions', [\App\Http\Controllers\Frontend\LandingControlle
 Route::get('/about-us', [\App\Http\Controllers\Frontend\LandingController::class, 'aboutUs'])->name('landing.about');
 Route::get('/sitemap', [\App\Http\Controllers\Frontend\LandingController::class, 'sitemap'])->name('landing.sitemap');
 Route::get('/sitemap.xml', [\App\Http\Controllers\Frontend\LandingController::class, 'sitemapXml'])->name('landing.sitemap.xml');
+
+// =========================================================================
+// DEDICATED MERCHANT / CLIENT STOREFRONT ROUTES (Scoped per Merchant / Shop)
+// e.g. /store/{shop_slug}, /store/{shop_slug}/categories, /store/{shop_slug}/checkout, etc.
+// =========================================================================
+Route::prefix('store/{shop_slug}')->name('store.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Frontend\StorefrontController::class, 'home'])->name('home');
+    Route::get('/categories', [\App\Http\Controllers\Frontend\StorefrontController::class, 'categories'])->name('categories');
+    Route::get('/category/{category_slug}', [\App\Http\Controllers\Frontend\StorefrontController::class, 'categoryProducts'])->name('category.products');
+    Route::get('/product/{id}', [\App\Http\Controllers\Frontend\StorefrontController::class, 'productDetail'])->name('product.detail');
+    Route::get('/cart', [\App\Http\Controllers\Frontend\StorefrontController::class, 'cart'])->name('cart');
+    Route::get('/checkout', [\App\Http\Controllers\Frontend\StorefrontController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout', [\App\Http\Controllers\Frontend\StorefrontController::class, 'processCheckout'])->name('checkout.process');
+    Route::get('/order-confirmation/{order_id}', [\App\Http\Controllers\Frontend\StorefrontController::class, 'orderConfirmation'])->name('order.confirmation');
+    Route::get('/contact', [\App\Http\Controllers\Frontend\StorefrontController::class, 'contact'])->name('contact');
+    Route::post('/contact', [\App\Http\Controllers\Frontend\StorefrontController::class, 'submitContact'])->name('contact.submit');
+    Route::get('/privacy-policy', [\App\Http\Controllers\Frontend\StorefrontController::class, 'privacyPolicy'])->name('privacy');
+    Route::get('/terms-conditions', [\App\Http\Controllers\Frontend\StorefrontController::class, 'termsConditions'])->name('terms');
+    Route::get('/about-us', [\App\Http\Controllers\Frontend\StorefrontController::class, 'aboutUs'])->name('about');
+    Route::get('/sitemap', [\App\Http\Controllers\Frontend\StorefrontController::class, 'sitemap'])->name('sitemap');
+});
 
 Route::get('/system-preview/{page}', [\App\Http\Controllers\Backend\SystemPreviewController::class, 'preview'])->name('system.preview');
 

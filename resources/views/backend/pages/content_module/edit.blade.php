@@ -99,7 +99,7 @@
                     @endif
                 </div>
                 <div class="text-muted" style="font-size: 0.8rem; margin-top: 2px;">
-                    <i class="fas fa-link mr-1"></i> {{ $definitions[$pageKey]['slug'] ?? '/' }}
+                    <i class="fas fa-link mr-1"></i> /store/{{ $shopSlug }}{{ $definitions[$pageKey]['slug'] === '/' ? '' : $definitions[$pageKey]['slug'] }}
                 </div>
             </div>
         </div>
@@ -107,20 +107,20 @@
         <div class="d-flex align-items-center gap-2">
             @php
                 $previewUrls = [
-                    'landing' => url('/'),
-                    'category' => url('/categories'),
-                    'subcategory' => url('/categories'),
-                    'product_detail' => url('/hardware'),
-                    'cart' => url('/cart'),
-                    'checkout' => url('/checkout'),
-                    'order_confirmation' => url('/order-confirmation'),
-                    'contact' => url('/contact'),
-                    'privacy_policy' => url('/privacy-policy'),
-                    'terms' => url('/terms-conditions'),
-                    'sitemap' => url('/sitemap'),
-                    'about' => url('/about-us'),
+                    'landing' => route('store.home', $shopSlug),
+                    'category' => route('store.categories', $shopSlug),
+                    'subcategory' => route('store.category.products', [$shopSlug, 'all']),
+                    'product_detail' => route('store.home', $shopSlug),
+                    'cart' => route('store.cart', $shopSlug),
+                    'checkout' => route('store.checkout', $shopSlug),
+                    'order_confirmation' => route('store.order.confirmation', [$shopSlug, 'ORD-DEMO']),
+                    'contact' => route('store.contact', $shopSlug),
+                    'privacy_policy' => route('store.privacy', $shopSlug),
+                    'terms' => route('store.terms', $shopSlug),
+                    'sitemap' => route('store.sitemap', $shopSlug),
+                    'about' => route('store.about', $shopSlug),
                 ];
-                $previewUrl = $previewUrls[$pageKey] ?? url('/');
+                $previewUrl = $previewUrls[$pageKey] ?? route('store.home', $shopSlug);
             @endphp
             <a href="{{ $previewUrl }}" target="_blank" class="btn btn-outline-primary font-weight-bold d-inline-flex align-items-center gap-1.5 px-3 py-2" style="border-radius: 10px;">
                 <i class="fas fa-external-link-alt"></i>

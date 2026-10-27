@@ -97,9 +97,25 @@
                     <div style="font-size: 1.6rem; font-weight: 800; color: #a5b4fc;">{{ $activePages }} / {{ $totalPages }}</div>
                     <div class="text-white-50" style="font-size: 11px; font-weight: 600;">{{ __('সক্রিয় স্টোরফ্রন্ট পেজ') }}</div>
                 </div>
-                <a href="{{ url('/') }}" target="_blank" class="btn btn-warning font-weight-bold d-inline-flex align-items-center gap-2 px-4 py-2.5 shadow-sm" style="border-radius: 12px;">
+                <a href="{{ url('/store/' . $shopSlug) }}" target="_blank" class="btn btn-warning font-weight-bold d-inline-flex align-items-center gap-2 px-4 py-2.5 shadow-sm" style="border-radius: 12px;">
                     <i class="fas fa-external-link-alt"></i>
                     <span>{{ __('লাইভ স্টোর দেখুন') }}</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Store URL Bar -->
+        <div class="mt-3 p-3 rounded-lg d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); position: relative; z-index: 2;">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge badge-warning text-dark font-weight-bold" style="font-size: 11px;">আপনার স্টোরের লিংক:</span>
+                <code class="text-warning font-weight-bold" style="font-size: 13px;">{{ url('/store/' . $shopSlug) }}</code>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-light font-weight-bold" onclick="navigator.clipboard.writeText('{{ url('/store/' . $shopSlug) }}'); alert('স্টোর লিংক কপি করা হয়েছে!');" style="border-radius: 8px;">
+                    <i class="fas fa-copy mr-1"></i> কপি করুন
+                </button>
+                <a href="{{ url('/store/' . $shopSlug) }}" target="_blank" class="btn btn-sm btn-warning font-weight-bold" style="border-radius: 8px;">
+                    <i class="fas fa-store mr-1"></i> ভিজিট স্টোর ↗
                 </a>
             </div>
         </div>
@@ -109,18 +125,18 @@
     <div class="row g-4">
         @php
             $pageMeta = [
-                'landing' => ['icon' => 'fa-home', 'color' => '#6366f1', 'bg' => '#e0e7ff', 'cat' => 'Main', 'url' => url('/')],
-                'category' => ['icon' => 'fa-th-large', 'color' => '#8b5cf6', 'bg' => '#ede9fe', 'cat' => 'Shop', 'url' => url('/categories')],
-                'subcategory' => ['icon' => 'fa-filter', 'color' => '#ec4899', 'bg' => '#fce7f3', 'cat' => 'Shop', 'url' => url('/categories')],
-                'product_detail' => ['icon' => 'fa-box-open', 'color' => '#f97316', 'bg' => '#ffedd5', 'cat' => 'Shop', 'url' => url('/hardware')],
-                'cart' => ['icon' => 'fa-shopping-cart', 'color' => '#10b981', 'bg' => '#d1fae5', 'cat' => 'Checkout Flow', 'url' => url('/cart')],
-                'checkout' => ['icon' => 'fa-credit-card', 'color' => '#06b6d4', 'bg' => '#cffafe', 'cat' => 'Checkout Flow', 'url' => url('/checkout')],
-                'order_confirmation' => ['icon' => 'fa-check-circle', 'color' => '#14b8a6', 'bg' => '#ccfbf1', 'cat' => 'Checkout Flow', 'url' => url('/order-confirmation')],
-                'contact' => ['icon' => 'fa-phone-alt', 'color' => '#3b82f6', 'bg' => '#dbeafe', 'cat' => 'Support', 'url' => url('/contact')],
-                'privacy_policy' => ['icon' => 'fa-shield-alt', 'color' => '#64748b', 'bg' => '#f1f5f9', 'cat' => 'Legal', 'url' => url('/privacy-policy')],
-                'terms' => ['icon' => 'fa-file-contract', 'color' => '#78716c', 'bg' => '#f5f5f4', 'cat' => 'Legal', 'url' => url('/terms-conditions')],
-                'sitemap' => ['icon' => 'fa-sitemap', 'color' => '#0284c7', 'bg' => '#e0f2fe', 'cat' => 'SEO & Tools', 'url' => url('/sitemap')],
-                'about' => ['icon' => 'fa-info-circle', 'color' => '#a855f7', 'bg' => '#f3e8ff', 'cat' => 'Company', 'url' => url('/about-us')],
+                'landing' => ['icon' => 'fa-home', 'color' => '#6366f1', 'bg' => '#e0e7ff', 'cat' => 'Main', 'url' => route('store.home', $shopSlug), 'path' => '/store/' . $shopSlug],
+                'category' => ['icon' => 'fa-th-large', 'color' => '#8b5cf6', 'bg' => '#ede9fe', 'cat' => 'Shop', 'url' => route('store.categories', $shopSlug), 'path' => '/store/' . $shopSlug . '/categories'],
+                'subcategory' => ['icon' => 'fa-filter', 'color' => '#ec4899', 'bg' => '#fce7f3', 'cat' => 'Shop', 'url' => route('store.categories', $shopSlug), 'path' => '/store/' . $shopSlug . '/category/{slug}'],
+                'product_detail' => ['icon' => 'fa-box-open', 'color' => '#f97316', 'bg' => '#ffedd5', 'cat' => 'Shop', 'url' => route('store.home', $shopSlug), 'path' => '/store/' . $shopSlug . '/product/{id}'],
+                'cart' => ['icon' => 'fa-shopping-cart', 'color' => '#10b981', 'bg' => '#d1fae5', 'cat' => 'Checkout Flow', 'url' => route('store.cart', $shopSlug), 'path' => '/store/' . $shopSlug . '/cart'],
+                'checkout' => ['icon' => 'fa-credit-card', 'color' => '#06b6d4', 'bg' => '#cffafe', 'cat' => 'Checkout Flow', 'url' => route('store.checkout', $shopSlug), 'path' => '/store/' . $shopSlug . '/checkout'],
+                'order_confirmation' => ['icon' => 'fa-check-circle', 'color' => '#14b8a6', 'bg' => '#ccfbf1', 'cat' => 'Checkout Flow', 'url' => route('store.order.confirmation', [$shopSlug, 'ORD-DEMO']), 'path' => '/store/' . $shopSlug . '/order-confirmation'],
+                'contact' => ['icon' => 'fa-phone-alt', 'color' => '#3b82f6', 'bg' => '#dbeafe', 'cat' => 'Support', 'url' => route('store.contact', $shopSlug), 'path' => '/store/' . $shopSlug . '/contact'],
+                'privacy_policy' => ['icon' => 'fa-shield-alt', 'color' => '#64748b', 'bg' => '#f1f5f9', 'cat' => 'Legal', 'url' => route('store.privacy', $shopSlug), 'path' => '/store/' . $shopSlug . '/privacy-policy'],
+                'terms' => ['icon' => 'fa-file-contract', 'color' => '#78716c', 'bg' => '#f5f5f4', 'cat' => 'Legal', 'url' => route('store.terms', $shopSlug), 'path' => '/store/' . $shopSlug . '/terms-conditions'],
+                'sitemap' => ['icon' => 'fa-sitemap', 'color' => '#0284c7', 'bg' => '#e0f2fe', 'cat' => 'SEO & Tools', 'url' => route('store.sitemap', $shopSlug), 'path' => '/store/' . $shopSlug . '/sitemap'],
+                'about' => ['icon' => 'fa-info-circle', 'color' => '#a855f7', 'bg' => '#f3e8ff', 'cat' => 'Company', 'url' => route('store.about', $shopSlug), 'path' => '/store/' . $shopSlug . '/about-us'],
             ];
         @endphp
 
@@ -171,7 +187,7 @@
                         <div class="d-flex align-items-center justify-content-between mb-3">
                             <span class="text-muted" style="font-size: 11px; font-weight: 600;">
                                 <i class="fas fa-link mr-1 text-primary"></i> 
-                                <code>{{ $def['slug'] }}</code>
+                                <code>{{ $meta['path'] ?? $def['slug'] }}</code>
                             </span>
                             <a href="{{ $meta['url'] }}" target="_blank" class="text-primary font-weight-bold" style="font-size: 12px; text-decoration: none;" title="{{ __('Open live page in new tab') }}">
                                 {{ __('Preview') }} <i class="fas fa-external-link-alt ml-1" style="font-size: 10px;"></i>
