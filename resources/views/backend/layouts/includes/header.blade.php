@@ -712,6 +712,21 @@
         {{-- Right Section: Calculator, Notifications, Profile --}}
         <div class="d-flex align-items-center" style="gap: 8px;">
             
+            {{-- Online Storefront / Website Builder Quick Action Buttons --}}
+            @php
+                $topShopSlug = function_exists('get_active_shop_slug') ? get_active_shop_slug() : 'demo-store';
+            @endphp
+            <div class="d-flex align-items-center" style="gap: 6px;">
+                <a href="{{ url('/store/' . $topShopSlug) }}" target="_blank" class="btn btn-sm d-flex align-items-center" style="gap: 5px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 11px; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; text-decoration: none;" title="{{ __('আপনার ক্লায়েন্ট অনলাইন স্টোর নতুন ট্যাবে দেখুন') }}">
+                    <i class="fas fa-store" style="color: #4f46e5;"></i>
+                    <span class="d-none d-sm-inline">{{ __('আমার অনলাইন শপ ↗') }}</span>
+                </a>
+                <a href="{{ route('content.index') }}" class="btn btn-sm d-flex align-items-center" style="gap: 5px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 11px; background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: #ffffff; border: none; text-decoration: none; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);" title="{{ __('ওয়েবসাইট পেজ ও কনটেন্ট মডিউল') }}">
+                    <i class="fas fa-sliders-h"></i>
+                    <span class="d-none d-md-inline">{{ __('ওয়েবসাইট বিল্ডার') }}</span>
+                </a>
+            </div>
+
             {{-- Super Admin / Admin: Frontend SaaS / Subdomain Login-Only Toggle --}}
             @if(can_manage_frontend_mode())
                 @php

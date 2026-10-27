@@ -955,6 +955,38 @@
 @section('content')
 <div class="pos-dash-wrapper cc-dashboard-wrapper">
     
+    {{-- Merchant Storefront Quick Access Banner --}}
+    @php
+        $dashShopSlug = function_exists('get_active_shop_slug') ? get_active_shop_slug() : 'demo-store';
+    @endphp
+    <div class="mb-3 p-3 rounded-xl d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-xs" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); color: #ffffff; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-lg d-flex align-items-center justify-content-center" style="background: rgba(255,255,255,0.15); width: 42px; height: 42px; border-radius: 12px;">
+                <i class="fas fa-store text-warning" style="font-size: 20px;"></i>
+            </div>
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="font-weight-extrabold text-white" style="font-size: 0.96rem;">{{ __('অনলাইন শপ ও ওয়েবসাইট বিল্ডার (Content Module)') }}</span>
+                    <span class="badge badge-warning text-dark font-weight-bold" style="font-size: 10px; border-radius: 6px;">READY</span>
+                </div>
+                <div class="text-white-50" style="font-size: 0.8rem; margin-top: 1px;">
+                    {{ __('আপনার লাইভ স্টোর লিংক:') }} <code class="text-warning font-weight-bold" style="background: rgba(0,0,0,0.25); padding: 2px 6px; border-radius: 4px;">{{ url('/store/' . $dashShopSlug) }}</code>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-light font-weight-bold" onclick="navigator.clipboard.writeText('{{ url('/store/' . $dashShopSlug) }}'); alert('স্টোর লিংক কপি করা হয়েছে!');" style="border-radius: 8px;">
+                <i class="fas fa-copy mr-1"></i> {{ __('লিংক কপি') }}
+            </button>
+            <a href="{{ url('/store/' . $dashShopSlug) }}" target="_blank" class="btn btn-sm btn-warning font-weight-bold" style="border-radius: 8px;">
+                <i class="fas fa-external-link-alt mr-1"></i> {{ __('স্টোর ভিজিট ↗') }}
+            </a>
+            <a href="{{ route('content.index') }}" class="btn btn-sm font-weight-bold text-white" style="border-radius: 8px; background: #6366f1; border: 1px solid #818cf8;">
+                <i class="fas fa-sliders-h mr-1"></i> {{ __('পেজ কাস্টমাইজ করুন') }}
+            </a>
+        </div>
+    </div>
+
     {{-- ==========================================================================
          1. SUB-HEADER COMMAND STRIP (TABS, DHAKA TIME, PERIOD SELECTOR, REFRESH)
          ========================================================================== --}}
