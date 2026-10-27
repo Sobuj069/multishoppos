@@ -102,6 +102,19 @@ Route::get('/pricing', [\App\Http\Controllers\Frontend\LandingController::class,
 Route::get('/contact', [\App\Http\Controllers\Frontend\LandingController::class, 'contact'])->name('landing.contact');
 Route::post('/contact-submit', [\App\Http\Controllers\Frontend\LandingController::class, 'submitContact'])->name('landing.contact.submit');
 
+// Dynamic Storefront & E-commerce Content Routes
+Route::get('/categories', [\App\Http\Controllers\Frontend\LandingController::class, 'categories'])->name('landing.categories');
+Route::get('/categories/{category}/{subcategory?}', [\App\Http\Controllers\Frontend\LandingController::class, 'subcategory'])->name('landing.subcategory');
+Route::get('/cart', [\App\Http\Controllers\Frontend\LandingController::class, 'cart'])->name('landing.cart');
+Route::get('/checkout', [\App\Http\Controllers\Frontend\LandingController::class, 'checkout'])->name('landing.checkout');
+Route::post('/checkout', [\App\Http\Controllers\Frontend\LandingController::class, 'processCheckout'])->name('landing.checkout.process');
+Route::get('/order-confirmation/{order_id?}', [\App\Http\Controllers\Frontend\LandingController::class, 'orderConfirmation'])->name('landing.order.confirmation');
+Route::get('/privacy-policy', [\App\Http\Controllers\Frontend\LandingController::class, 'privacyPolicy'])->name('landing.privacy');
+Route::get('/terms-conditions', [\App\Http\Controllers\Frontend\LandingController::class, 'termsConditions'])->name('landing.terms');
+Route::get('/about-us', [\App\Http\Controllers\Frontend\LandingController::class, 'aboutUs'])->name('landing.about');
+Route::get('/sitemap', [\App\Http\Controllers\Frontend\LandingController::class, 'sitemap'])->name('landing.sitemap');
+Route::get('/sitemap.xml', [\App\Http\Controllers\Frontend\LandingController::class, 'sitemapXml'])->name('landing.sitemap.xml');
+
 Route::get('/system-preview/{page}', [\App\Http\Controllers\Backend\SystemPreviewController::class, 'preview'])->name('system.preview');
 
 // Clear & Self-Healing Sync
@@ -235,6 +248,14 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
     // Frontend SaaS / Subdomain Login Mode Toggle (Admin / Super Admin 1-Click Action)
     Route::match(['get', 'post'], '/super-admin/toggle-frontend', [\App\Http\Controllers\Backend\SuperAdminSettingsController::class, 'toggleFrontendMode'])->name('super-admin.toggle-frontend');
+
+    // Content Module (Dynamic Storefront Page Builder)
+    Route::prefix('content-module')->name('content.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Backend\ContentPageController::class, 'index'])->name('index');
+        Route::get('/edit/{pageKey}', [\App\Http\Controllers\Backend\ContentPageController::class, 'edit'])->name('edit');
+        Route::post('/update/{pageKey}', [\App\Http\Controllers\Backend\ContentPageController::class, 'update'])->name('update');
+        Route::post('/reset/{pageKey}', [\App\Http\Controllers\Backend\ContentPageController::class, 'resetDefault'])->name('reset');
+    });
 });
 
 // ইনভয়েস বারকোড জেনারেট করার জন্য আলাদা রাউট

@@ -565,6 +565,7 @@
 
                     <a class="font-label-md text-label-md {{ request()->routeIs('landing.features') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-colors" href="{{ route('landing.features') }}">Features</a>
                     <a class="font-label-md text-label-md {{ request()->routeIs('landing.projects') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-colors" href="{{ route('landing.projects') }}">Live Projects</a>
+                    <a class="font-label-md text-label-md {{ request()->routeIs('landing.categories') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-colors" href="{{ route('landing.categories') }}">Categories</a>
                     <a class="font-label-md text-label-md {{ request()->routeIs('landing.hardware') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-colors" href="{{ route('landing.hardware') }}">Hardware &amp; Devices</a>
                     <a class="font-label-md text-label-md {{ request()->routeIs('landing.pricing') || request()->routeIs('saas.pricing') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-colors" href="{{ route('landing.pricing') }}">Pricing</a>
                     <a class="font-label-md text-label-md {{ request()->routeIs('landing.contact') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-colors" href="{{ route('landing.contact') }}">Contact Us</a>
@@ -581,6 +582,10 @@
                         <span>{{ $isFrontendDisabled ? 'Login Only (Click to Turn ON)' : 'Frontend: ON (Click to Turn OFF)' }}</span>
                     </a>
                 @endif
+
+                <a href="{{ route('landing.cart') }}" class="p-2 rounded-lg text-on-surface-variant hover:text-primary transition-colors flex items-center justify-center relative" title="Shopping Cart">
+                    <span class="material-symbols-outlined text-[22px]">shopping_cart</span>
+                </a>
 
                 <a class="hidden sm:inline-flex items-center px-4 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="{{ route('login') }}">Login</a>
                 <a class="hidden sm:inline-flex items-center px-5 py-2.5 rounded-lg font-label-md text-label-md text-on-primary bg-gradient-to-r from-primary-container via-indigo-electric to-secondary-container shadow-[0_2px_8px_rgba(79,70,229,0.25)] hover:shadow-[0_8px_20px_rgba(255,106,0,0.3)] transition-all transform hover:-translate-y-0.5" href="{{ route('saas.signup') }}">Start 14-Day Free Trial</a>
@@ -1077,9 +1082,12 @@
                 <p class="text-xs text-on-surface-variant">© {{ date('Y') }} {{ $comName }}. Developed by SM Cloud IT. All rights reserved.</p>
                 <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-on-surface-variant font-medium">
                     <a class="hover:text-on-surface transition-colors" href="{{ route('landing.pricing') }}">Pricing</a>
-                    <a class="hover:text-on-surface transition-colors" href="{{ route('landing.contact') }}">Privacy Policy</a>
-                    <a class="hover:text-on-surface transition-colors" href="{{ route('landing.contact') }}">Terms of Service</a>
-                    <a class="hover:text-on-surface transition-colors" href="{{ route('landing.contact') }}">System Status</a>
+                    <a class="hover:text-on-surface transition-colors" href="{{ route('landing.categories') }}">Categories</a>
+                    <a class="hover:text-on-surface transition-colors" href="{{ route('landing.cart') }}">Cart</a>
+                    <a class="hover:text-on-surface transition-colors" href="{{ route('landing.about') }}">About Us</a>
+                    <a class="hover:text-on-surface transition-colors" href="{{ route('landing.privacy') }}">Privacy Policy</a>
+                    <a class="hover:text-on-surface transition-colors" href="{{ route('landing.terms') }}">Terms &amp; Conditions</a>
+                    <a class="hover:text-on-surface transition-colors" href="{{ route('landing.sitemap') }}">Sitemap</a>
                 </div>
             </div>
         </div>

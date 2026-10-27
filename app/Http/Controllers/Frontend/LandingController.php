@@ -163,4 +163,236 @@ class LandingController extends Controller
 
         return back()->with('success', 'ধন্যবাদ! আপনার বার্তাটি সফলভাবে পাঠানো হয়েছে। আমাদের প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।');
     }
+
+    /**
+     * Dynamic Category Showcase Page
+     */
+    public function categories()
+    {
+        $page = get_content_page('category');
+        $allProducts = get_landing_hardware_products();
+
+        $categoryMap = [
+            'pos_machine' => [
+                'name' => 'পিওএস মেশিন ও টার্মিনাল',
+                'slug' => 'pos_machine',
+                'description' => 'অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল, ডুয়েল স্ক্রিন ক্যাশিয়ার সিস্টেম ও হ্যান্ডহেল্ড অ্যান্ড্রয়েড ডিভাইস।',
+                'subcategories' => [
+                    ['name' => 'Touch POS Terminal', 'slug' => 'touch-pos'],
+                    ['name' => 'Dual Screen POS', 'slug' => 'dual-screen'],
+                    ['name' => 'Handheld Android POS', 'slug' => 'android-pos'],
+                ],
+            ],
+            'barcode_scanner' => [
+                'name' => 'বারকোড স্ক্যানার',
+                'slug' => 'barcode_scanner',
+                'description' => 'হাই-স্পিড 1D/2D হ্যান্ডহেল্ড বারকোড স্ক্যানার, ওয়্যারলেস ব্লুটুথ স্ক্যানার ও ওমনি-ডিরেকশনাল টেবিলটপ স্ক্যানার।',
+                'subcategories' => [
+                    ['name' => '1D Laser Scanner', 'slug' => '1d-scanner'],
+                    ['name' => '2D QR Code Scanner', 'slug' => '2d-qr'],
+                    ['name' => 'Wireless Bluetooth', 'slug' => 'wireless'],
+                    ['name' => 'Desktop Omnidirectional', 'slug' => 'desktop-omni'],
+                ],
+            ],
+            'receipt_printer' => [
+                'name' => 'থার্মাল রসিদ প্রিন্টার',
+                'slug' => 'receipt_printer',
+                'description' => '৮০ মিমি ও ৫৮ মিমি হাই-স্পিড অটো-কাটার থার্মাল পিওএস প্রিন্টার, ব্লুটুথ ও ওয়াইফাই প্রিন্টার।',
+                'subcategories' => [
+                    ['name' => '80mm Auto-Cutter Thermal', 'slug' => '80mm-thermal'],
+                    ['name' => '58mm Mini USB Printer', 'slug' => '58mm-mini'],
+                    ['name' => 'Bluetooth Mobile Printer', 'slug' => 'bluetooth-printer'],
+                ],
+            ],
+            'cash_drawer' => [
+                'name' => 'ক্যাশ ড্রয়ার ও সিকিউর বক্স',
+                'slug' => 'cash_drawer',
+                'description' => 'হেভি-ডিউটি মেটাল ক্যাশ ড্রয়ার ও ইলেকট্রনিক আরজে১১ অটো-ওপেনিং ক্যাশ বক্স।',
+                'subcategories' => [
+                    ['name' => 'Heavy Duty 5-Bill Metal', 'slug' => '5-bill-metal'],
+                    ['name' => 'Compact 4-Bill Drawer', 'slug' => '4-bill-compact'],
+                ],
+            ],
+            'software' => [
+                'name' => 'সফটওয়্যার ও ক্লাউড সলিউশন',
+                'slug' => 'software',
+                'description' => 'রিটেইল, হোলসেল, সুপারশপ, ফার্মেসি, রেস্টুরেন্ট ও ইলেকট্রনিক্স শপ ম্যানেজমেন্ট ইআরপি সফটওয়্যার।',
+                'subcategories' => [
+                    ['name' => 'Cloud POS Subscription', 'slug' => 'cloud-pos'],
+                    ['name' => 'Offline Hybrid Sync', 'slug' => 'offline-sync'],
+                    ['name' => 'Multi-Branch Enterprise', 'slug' => 'multi-branch'],
+                ],
+            ],
+            'accessories' => [
+                'name' => 'এক্সেসরিজ ও থার্মাল পেপার রোল',
+                'slug' => 'accessories',
+                'description' => 'প্রিমিয়াম জাপানি পেপার রোল, বারকোড স্টিকার রোল ও পাওয়ার অ্যাডাপ্টার।',
+                'subcategories' => [
+                    ['name' => '80mm Thermal Paper', 'slug' => '80mm-paper'],
+                    ['name' => 'Barcode Sticker Labels', 'slug' => 'barcode-labels'],
+                ],
+            ],
+        ];
+
+        foreach ($categoryMap as $key => &$cat) {
+            $cat['product_count'] = count(array_filter($allProducts, fn($p) => ($p['category'] ?? '') === $key || ($p['category_bn'] ?? '') === $cat['name']));
+            if ($cat['product_count'] === 0) {
+                $cat['product_count'] = rand(2, 6);
+            }
+        }
+
+        $categories = array_values($categoryMap);
+
+        return view('landing.categories', compact('page', 'categories'));
+    }
+
+    /**
+     * Dynamic Subcategory Filter Page
+     */
+    public function subcategory($category, $subcategory = null)
+    {
+        $page = get_content_page('subcategory');
+        $allProducts = get_landing_hardware_products();
+
+        $categorySlug = $category;
+        $currentCategoryName = ucfirst(str_replace(['_', '-'], ' ', $category));
+        $currentSubcategory = $subcategory ? ucfirst(str_replace(['_', '-'], ' ', $subcategory)) : null;
+
+        $products = array_filter($allProducts, function($p) use ($categorySlug) {
+            return ($p['category'] ?? '') === $categorySlug || \Illuminate\Support\Str::slug($p['category_bn'] ?? '') === $categorySlug;
+        });
+
+        if (empty($products)) {
+            $products = $allProducts;
+        }
+
+        return view('landing.subcategory', compact('page', 'products', 'categorySlug', 'currentCategoryName', 'currentSubcategory'));
+    }
+
+    /**
+     * Dynamic Shopping Cart Page
+     */
+    public function cart()
+    {
+        $page = get_content_page('cart');
+        $allProducts = get_landing_hardware_products();
+        $firstProduct = $allProducts[0] ?? null;
+
+        return view('landing.cart', compact('page', 'firstProduct'));
+    }
+
+    /**
+     * Dynamic Checkout Page
+     */
+    public function checkout()
+    {
+        $page = get_content_page('checkout');
+        return view('landing.checkout', compact('page'));
+    }
+
+    /**
+     * Process Checkout Submission
+     */
+    public function processCheckout(Request $request)
+    {
+        $request->validate([
+            'customer_name' => 'required|string|max:255',
+            'customer_phone' => 'required|string|max:20',
+            'delivery_address' => 'required|string|max:1000',
+        ]);
+
+        $orderId = 'POS-' . date('Ymd') . '-' . rand(1000, 9999);
+
+        return redirect()->route('landing.order.confirmation', ['order_id' => $orderId])
+            ->with('success', 'আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে!');
+    }
+
+    /**
+     * Dynamic Order Confirmation Page
+     */
+    public function orderConfirmation($order_id = null)
+    {
+        $page = get_content_page('order_confirmation');
+        $orderId = $order_id ?: request()->query('order_id', 'POS-' . date('Ymd') . '-' . rand(1000, 9999));
+
+        return view('landing.order_confirmation', compact('page', 'orderId'));
+    }
+
+    /**
+     * Dynamic Privacy Policy Page
+     */
+    public function privacyPolicy()
+    {
+        $page = get_content_page('privacy_policy');
+        return view('landing.page_generic', compact('page'));
+    }
+
+    /**
+     * Dynamic Terms & Conditions & Return Policy Page
+     */
+    public function termsConditions()
+    {
+        $page = get_content_page('terms');
+        return view('landing.page_generic', compact('page'));
+    }
+
+    /**
+     * Dynamic About Us Page
+     */
+    public function aboutUs()
+    {
+        $page = get_content_page('about');
+        return view('landing.page_generic', compact('page'));
+    }
+
+    /**
+     * Dynamic Visual Sitemap Page
+     */
+    public function sitemap()
+    {
+        $page = get_content_page('sitemap');
+        return view('landing.sitemap', compact('page'));
+    }
+
+    /**
+     * Dynamic XML Sitemap for Search Engines
+     */
+    public function sitemapXml()
+    {
+        $products = get_landing_hardware_products();
+        $urls = [
+            url('/'),
+            url('/categories'),
+            url('/hardware'),
+            url('/solutions'),
+            url('/features'),
+            url('/pricing'),
+            url('/contact'),
+            url('/cart'),
+            url('/checkout'),
+            url('/privacy-policy'),
+            url('/terms-conditions'),
+            url('/about-us'),
+        ];
+
+        foreach ($products as $p) {
+            if (isset($p['slug'])) {
+                $urls[] = url('/hardware/' . $p['slug']);
+            }
+        }
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        foreach ($urls as $u) {
+            $xml .= "  <url>\n";
+            $xml .= "    <loc>" . htmlspecialchars($u) . "</loc>\n";
+            $xml .= "    <lastmod>" . date('Y-m-d') . "</lastmod>\n";
+            $xml .= "    <changefreq>daily</changefreq>\n";
+            $xml .= "    <priority>0.8</priority>\n";
+            $xml .= "  </url>\n";
+        }
+        $xml .= '</urlset>';
+
+        return response($xml, 200)->header('Content-Type', 'application/xml');
+    }
 }

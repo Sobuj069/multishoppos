@@ -2830,6 +2830,35 @@ if (!function_exists('is_branch_switch_enabled')) {
     }
 }
 
+if (!function_exists('get_content_page')) {
+    /**
+     * Get dynamic ContentPage model for the active tenant/storefront
+     *
+     * @param string $pageKey
+     * @param int|null $tenantId
+     * @return \App\Models\ContentPage|null
+     */
+    function get_content_page(string $pageKey, $tenantId = null)
+    {
+        try {
+            if ($tenantId === null) {
+                if (auth()->check() && !empty(auth()->user()->tenant_id)) {
+                    $tenantId = auth()->user()->tenant_id;
+                } elseif (class_exists(\App\Services\TenantManager::class)) {
+                    $t = \App\Services\TenantManager::getTenant();
+                    if ($t && $t->id != 1) {
+                        $tenantId = $t->id;
+                    }
+                }
+            }
+
+            return \App\Models\ContentPage::getPage($pageKey, $tenantId);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+}
+
 if (!function_exists('can_manage_frontend_mode')) {
     /**
      * Check if current user has permission to manage frontend landing mode (SuperAdmin, Admin, or User ID 1)
