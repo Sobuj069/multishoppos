@@ -941,9 +941,9 @@ body.dark-theme .gen-save-bar {
                     </div>
 
                     <div class="d-flex align-items-center" style="gap: 10px;">
-                        <a href="{{ url('/') }}" target="_blank" class="btn btn-outline-secondary font-weight-bold d-inline-flex align-items-center" style="gap: 6px; border-radius: 12px; padding: 10px 16px; text-decoration: none;">
+                        <a href="{{ $isFrontendDisabled ? url('/?preview=1') : url('/') }}" target="_blank" class="btn btn-outline-secondary font-weight-bold d-inline-flex align-items-center" style="gap: 6px; border-radius: 12px; padding: 10px 16px; text-decoration: none;" title="{{ $isFrontendDisabled ? __('Preview Website (Login Only Mode)') : __('Open Website') }}">
                             <i class="fas fa-external-link-alt text-primary"></i>
-                            <span>{{ __('Visit Website') }}</span>
+                            <span>{{ $isFrontendDisabled ? __('Preview Website') : __('Visit Website') }}</span>
                         </a>
                         <a href="{{ route('super-admin.toggle-frontend') }}" class="btn font-weight-bold d-inline-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 10px 20px; box-shadow: 0 4px 14px {{ $isFrontendDisabled ? 'rgba(22, 163, 74, 0.25)' : 'rgba(220, 38, 38, 0.25)' }}; {{ $isFrontendDisabled ? 'background: #16a34a; color: #fff; border: none;' : 'background: #dc2626; color: #fff; border: none;' }}">
                             <i class="fas {{ $isFrontendDisabled ? 'fa-globe' : 'fa-lock' }}"></i>

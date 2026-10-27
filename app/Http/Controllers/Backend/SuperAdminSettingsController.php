@@ -63,15 +63,17 @@ class SuperAdminSettingsController extends Controller
         $current = is_frontend_landing_disabled();
         $newValue = $current ? 'no' : 'yes';
 
+        // Direct DB update
+        \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
+            ['type' => 'disable_frontend_landing'],
+            ['value' => $newValue]
+        );
+
         $setting = BusinessSetting::where('type', 'disable_frontend_landing')->first();
         if ($setting != null) {
             $setting->value = $newValue;
-        } else {
-            $setting = new BusinessSetting;
-            $setting->type = 'disable_frontend_landing';
-            $setting->value = $newValue;
+            $setting->save();
         }
-        $setting->save();
 
         $this->updateEnvFileBatch(['DISABLE_FRONTEND_LANDING' => $newValue]);
 
@@ -83,10 +85,10 @@ class SuperAdminSettingsController extends Controller
         } catch (\Exception $e) {}
 
         if ($newValue === 'yes') {
-            session()->flash('success', 'Frontend Landing Page নিষ্ক্রিয় করা হয়েছে (Login Only Mode সক্রিয়)। ক্লায়েন্ট বা যেকোনো ভিজিটর শুধুমাত্র Login Page দেখতে পাবে।');
-            return back();
+            session()->flash('success', 'Frontend বন্ধ করা হয়েছে (Login Only Mode চালু)। এখন ভিজিটররা সরাসরি Login Page দেখতে পাবে।');
+            return redirect()->route('dashboard');
         } else {
-            session()->flash('success', 'Frontend Landing Page সক্রিয় করা হয়েছে! ওয়েবসাইট ওপেন করা হচ্ছে...');
+            session()->flash('success', 'Frontend চালু করা হয়েছে (SaaS Landing Mode সক্রিয়)। এখন পূর্ণাঙ্গ ফ্রন্টপেজ দেখতে পাবে।');
             return redirect(url('/'));
         }
     }

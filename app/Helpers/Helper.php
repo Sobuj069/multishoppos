@@ -2834,6 +2834,16 @@ if (!function_exists('is_frontend_landing_disabled')) {
     function is_frontend_landing_disabled(): bool
     {
         try {
+            $setting = \Illuminate\Support\Facades\DB::table('business_settings')
+                ->where('type', 'disable_frontend_landing')
+                ->value('value');
+
+            if ($setting !== null && $setting !== '') {
+                return in_array(strtolower(trim((string)$setting)), ['yes', '1', 'true', 'on', 'disabled']);
+            }
+        } catch (\Throwable $e) {}
+
+        try {
             $setting = function_exists('get_setting') ? get_setting('disable_frontend_landing') : null;
             if ($setting !== null && $setting !== '') {
                 return in_array(strtolower(trim((string)$setting)), ['yes', '1', 'true', 'on', 'disabled']);

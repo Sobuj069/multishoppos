@@ -305,17 +305,14 @@ body.dark-theme .master-save-bar {
                 </div>
 
                 <div class="d-flex align-items-center" style="gap: 10px;">
-                    <a href="{{ url('/') }}" target="_blank" class="btn btn-lg btn-outline-secondary font-weight-bold d-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 12px 20px; text-decoration: none;">
+                    <a href="{{ $isFrontendDisabled ? url('/?preview=1') : url('/') }}" target="_blank" class="btn btn-lg btn-outline-secondary font-weight-bold d-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 12px 20px; text-decoration: none;" title="{{ $isFrontendDisabled ? __('Preview Website (Login Only Mode)') : __('Open Website') }}">
                         <i class="fas fa-external-link-alt text-primary"></i>
-                        <span>{{ __('Visit Website') }}</span>
+                        <span>{{ $isFrontendDisabled ? __('Preview Website') : __('Visit Website') }}</span>
                     </a>
-                    <form action="{{ route('super-admin.toggle-frontend') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn btn-lg font-weight-bold d-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 12px 24px; box-shadow: 0 4px 14px {{ $isFrontendDisabled ? 'rgba(22, 163, 74, 0.3)' : 'rgba(220, 38, 38, 0.3)' }}; {{ $isFrontendDisabled ? 'background: #16a34a; color: #fff; border: none;' : 'background: #dc2626; color: #fff; border: none;' }}">
-                            <i class="fas {{ $isFrontendDisabled ? 'fa-globe' : 'fa-lock' }}"></i>
-                            <span>{{ $isFrontendDisabled ? __('Switch to Frontend SaaS Mode (Open Website)') : __('Switch to Direct Login Only Mode') }}</span>
-                        </button>
-                    </form>
+                    <a href="{{ route('super-admin.toggle-frontend') }}" class="btn btn-lg font-weight-bold d-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 12px 24px; box-shadow: 0 4px 14px {{ $isFrontendDisabled ? 'rgba(22, 163, 74, 0.3)' : 'rgba(220, 38, 38, 0.3)' }}; {{ $isFrontendDisabled ? 'background: #16a34a; color: #fff; border: none;' : 'background: #dc2626; color: #fff; border: none;' }}; text-decoration: none;">
+                        <i class="fas {{ $isFrontendDisabled ? 'fa-globe' : 'fa-lock' }}"></i>
+                        <span>{{ $isFrontendDisabled ? __('Switch to Frontend SaaS Mode (Open Website)') : __('Switch to Direct Login Only Mode') }}</span>
+                    </a>
                 </div>
             </div>
         </div>

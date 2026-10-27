@@ -25,6 +25,10 @@ class SaasSignupController extends Controller
 
     public function pricing()
     {
+        if (is_frontend_landing_disabled()) {
+            return redirect()->route('login');
+        }
+
         $plans = SaasPlan::where('is_active', true)->orderBy('sort_order')->get();
         return view('saas.frontend.pricing', compact('plans'));
     }

@@ -577,13 +577,10 @@
                         @php
                             $isFrontendDisabled = is_frontend_landing_disabled();
                         @endphp
-                        <form action="{{ route('super-admin.toggle-frontend') }}" method="POST" class="inline-block m-0 p-0">
-                            @csrf
-                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold {{ $isFrontendDisabled ? 'bg-red-500/15 text-red-700 hover:bg-red-600 hover:text-white border border-red-300' : 'bg-amber-500/15 text-amber-800 hover:bg-amber-600 hover:text-white border border-amber-300' }} transition-all shadow-xs" title="Only you (Super Admin) can see this button">
-                                <span class="material-symbols-outlined text-[16px]">{{ $isFrontendDisabled ? 'lock' : 'toggle_on' }}</span>
-                                <span>{{ $isFrontendDisabled ? 'Login Only (Enable Frontend)' : 'Make Login Only' }}</span>
-                            </button>
-                        </form>
+                        <a href="{{ route('super-admin.toggle-frontend') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold {{ $isFrontendDisabled ? 'bg-red-500/15 text-red-700 hover:bg-red-600 hover:text-white border border-red-300' : 'bg-amber-500/15 text-amber-800 hover:bg-amber-600 hover:text-white border border-amber-300' }} transition-all shadow-xs" title="Only you (Super Admin) can see this button">
+                            <span class="material-symbols-outlined text-[16px]">{{ $isFrontendDisabled ? 'lock' : 'toggle_on' }}</span>
+                            <span>{{ $isFrontendDisabled ? '🔒 Login Only (Click to Turn ON)' : '🌐 Frontend: ON (Click to Turn OFF)' }}</span>
+                        </a>
                     @endif
                 @endauth
 
@@ -611,17 +608,17 @@
         <div id="mobile-menu" class="hidden xl:hidden bg-surface-card border-t border-border-subtle px-4 py-4 space-y-2 shadow-2xl animate-in slide-in-from-top duration-200 max-h-[85vh] overflow-y-auto">
             @auth
                 @if(auth()->user()->isSuperAdmin() || auth()->user()->id == 1)
-                    <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-300 mb-2">
+                    @php
+                        $isFrontendDisabled = is_frontend_landing_disabled();
+                    @endphp
+                    <div class="p-2.5 rounded-xl {{ $isFrontendDisabled ? 'bg-red-500/10 border border-red-300' : 'bg-amber-500/10 border border-amber-300' }} mb-2">
                         <div class="text-[11px] font-bold text-amber-800 mb-1 flex items-center gap-1">
                             <span class="material-symbols-outlined text-[15px]">admin_panel_settings</span>
-                            <span>Super Admin Control (Only you see this):</span>
+                            <span>Super Admin Control:</span>
                         </div>
-                        <form action="{{ route('super-admin.toggle-frontend') }}" method="POST" onsubmit="return confirm('Frontend বন্ধ করে Login Only করতে চান?');">
-                            @csrf
-                            <button type="submit" class="w-full py-2 px-3 text-center rounded-lg text-xs font-bold bg-amber-600 text-white shadow-xs">
-                                🔒 Switch to Login Only (Subdomain Mode)
-                            </button>
-                        </form>
+                        <a href="{{ route('super-admin.toggle-frontend') }}" class="block w-full py-2 px-3 text-center rounded-lg text-xs font-bold {{ $isFrontendDisabled ? 'bg-emerald-600' : 'bg-red-600' }} text-white shadow-xs">
+                            {{ $isFrontendDisabled ? '🌐 Turn ON Frontend' : '🔒 Turn OFF Frontend (Login Only)' }}
+                        </a>
                     </div>
                 @endif
             @endauth
