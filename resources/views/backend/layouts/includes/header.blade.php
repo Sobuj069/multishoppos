@@ -713,44 +713,6 @@
 
         {{-- Right Section: Calculator, Notifications, Profile --}}
         <div class="d-flex align-items-center" style="gap: 8px;">
-            
-            @if (!$isPosRoute)
-            {{-- Online Storefront / Website Builder Quick Action Buttons --}}
-            @php
-                $topShopSlug = function_exists('get_active_shop_slug') ? get_active_shop_slug() : 'demo-store';
-            @endphp
-            <div class="d-flex align-items-center" style="gap: 6px;">
-                <a href="{{ url('/store/' . $topShopSlug) }}" target="_blank" class="btn btn-sm d-flex align-items-center" style="gap: 5px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 11px; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; text-decoration: none;" title="{{ __('আপনার ক্লায়েন্ট অনলাইন স্টোর নতুন ট্যাবে দেখুন') }}">
-                    <i class="fas fa-store" style="color: #4f46e5;"></i>
-                    <span class="d-none d-sm-inline">{{ __('আমার অনলাইন শপ ↗') }}</span>
-                </a>
-                <a href="{{ route('content.index') }}" class="btn btn-sm d-flex align-items-center" style="gap: 5px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 11px; background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: #ffffff; border: none; text-decoration: none; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);" title="{{ __('ওয়েবসাইট পেজ ও কনটেন্ট মডিউল') }}">
-                    <i class="fas fa-sliders-h"></i>
-                    <span class="d-none d-md-inline">{{ __('ওয়েবসাইট বিল্ডার') }}</span>
-                </a>
-            </div>
-
-            {{-- Super Admin / Admin: Frontend SaaS / Subdomain Login-Only Toggle --}}
-            @if(can_manage_frontend_mode())
-                @php
-                    $isFrontendDisabled = is_frontend_landing_disabled();
-                @endphp
-                <div class="d-flex align-items-center" style="gap: 6px;">
-                    {{-- 1. Direct Visit Website Button (Opens preview if mode is Login Only) --}}
-                    <a href="{{ $isFrontendDisabled ? url('/?preview=1') : url('/') }}" target="_blank" class="btn btn-sm d-flex align-items-center" style="gap: 5px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 10px; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; text-decoration: none;" title="{{ $isFrontendDisabled ? __('Admin Preview Website (Since mode is Login Only)') : __('Open Frontend Website in New Tab') }}">
-                        <i class="fas fa-external-link-alt text-primary"></i>
-                        <span class="d-none d-lg-inline">{{ $isFrontendDisabled ? __('Preview Site') : __('View Website') }}</span>
-                    </a>
-
-                    {{-- 2. Toggle Mode Link (1-Click Switch: Active <-> Login Only) --}}
-                    <a href="{{ route('super-admin.toggle-frontend') }}" class="btn btn-sm d-flex align-items-center" style="gap: 6px; font-size: 0.74rem; font-weight: 700; border-radius: 9px; padding: 5px 12px; transition: all 0.2s ease; cursor: pointer; text-decoration: none; {{ $isFrontendDisabled ? 'background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;' : 'background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0;' }}" title="{{ $isFrontendDisabled ? 'Login Only মোড চালু আছে। ক্লিক করলে Frontend চালু হবে ও ওয়েবসাইট ওপেন হবে।' : 'Frontend চালু আছে। ক্লিক করলে Frontend বন্ধ হয়ে Login Only মোড চালু হবে।' }}">
-                        <i class="fas {{ $isFrontendDisabled ? 'fa-lock' : 'fa-globe' }}"></i>
-                        <span>{{ $isFrontendDisabled ? 'Login Only (Click to Turn ON)' : 'Frontend: ON (Click to Turn OFF)' }}</span>
-                    </a>
-                </div>
-            @endif
-            @endif
-
             {{-- Quick Calculator Trigger Button --}}
             <button type="button" class="topbar-calc-btn" id="calculator-toggle" title="{{ __('Quick Calculator') }}">
                 <i class="fas fa-calculator"></i>

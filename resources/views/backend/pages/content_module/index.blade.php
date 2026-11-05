@@ -98,25 +98,37 @@
                     <div class="text-white-50" style="font-size: 11px; font-weight: 600;">{{ __('সক্রিয় স্টোরফ্রন্ট পেজ') }}</div>
                 </div>
                 <a href="{{ url('/store/' . $shopSlug) }}" target="_blank" class="btn btn-warning font-weight-bold d-inline-flex align-items-center gap-2 px-4 py-2.5 shadow-sm" style="border-radius: 12px;">
-                    <i class="fas fa-external-link-alt"></i>
-                    <span>{{ __('লাইভ স্টোর দেখুন') }}</span>
+                    <i class="fas fa-store"></i>
+                    <span>{{ __('আমার অনলাইন শপ ↗') }}</span>
                 </a>
             </div>
         </div>
 
-        <!-- Store URL Bar -->
+        <!-- Store URL & Quick Controls Bar -->
         <div class="mt-3 p-3 rounded-lg d-flex align-items-center justify-content-between flex-wrap gap-2" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); position: relative; z-index: 2;">
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="badge badge-warning text-dark font-weight-bold" style="font-size: 11px;">আপনার স্টোরের লিংক:</span>
                 <code class="text-warning font-weight-bold" style="font-size: 13px;">{{ url('/store/' . $shopSlug) }}</code>
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <button type="button" class="btn btn-sm btn-outline-light font-weight-bold" onclick="navigator.clipboard.writeText('{{ url('/store/' . $shopSlug) }}'); alert('স্টোর লিংক কপি করা হয়েছে!');" style="border-radius: 8px;">
+                <button type="button" class="btn btn-sm btn-outline-light font-weight-bold py-0 px-2" onclick="navigator.clipboard.writeText('{{ url('/store/' . $shopSlug) }}'); alert('স্টোর লিংক কপি করা হয়েছে!');" style="border-radius: 6px; font-size: 11px;">
                     <i class="fas fa-copy mr-1"></i> কপি করুন
                 </button>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
                 <a href="{{ url('/store/' . $shopSlug) }}" target="_blank" class="btn btn-sm btn-warning font-weight-bold" style="border-radius: 8px;">
-                    <i class="fas fa-store mr-1"></i> ভিজিট স্টোর ↗
+                    <i class="fas fa-store mr-1"></i> {{ __('আমার অনলাইন শপ ↗') }}
                 </a>
+                @if(can_manage_frontend_mode())
+                    @php
+                        $isFrontendDisabled = is_frontend_landing_disabled();
+                    @endphp
+                    <a href="{{ $isFrontendDisabled ? url('/?preview=1') : url('/') }}" target="_blank" class="btn btn-sm btn-light font-weight-bold" style="border-radius: 8px;" title="{{ $isFrontendDisabled ? __('Admin Preview Website (Login Only Active)') : __('View Live Website') }}">
+                        <i class="fas fa-external-link-alt mr-1 text-primary"></i> {{ $isFrontendDisabled ? __('ওয়েবসাইট প্রিভিউ') : __('ওয়েবসাইট দেখুন') }}
+                    </a>
+                    <a href="{{ route('super-admin.toggle-frontend') }}" class="btn btn-sm font-weight-bold {{ $isFrontendDisabled ? 'btn-danger' : 'btn-success' }}" style="border-radius: 8px;" title="{{ $isFrontendDisabled ? 'Login Only মোড চালু আছে। ক্লিক করলে Frontend চালু হবে।' : 'Frontend চালু আছে। ক্লিক করলে Frontend বন্ধ হয়ে Login Only মোড চালু হবে।' }}">
+                        <i class="fas {{ $isFrontendDisabled ? 'fa-lock' : 'fa-globe' }} mr-1"></i>
+                        <span>{{ $isFrontendDisabled ? __('Login Only মোড (অন করতে ক্লিক করুন)') : __('Frontend: ON (বন্ধ করতে ক্লিক করুন)') }}</span>
+                    </a>
+                @endif
             </div>
         </div>
     </div>

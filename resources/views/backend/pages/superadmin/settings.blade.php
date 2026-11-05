@@ -683,6 +683,7 @@ body.dark-theme .master-save-bar {
             @php
                 $categorizedModules = [
                     __('Main Navigation Modules (Core Suites)') => [
+                        'content_module' => ['label' => __('Content Module (Website Builder)'), 'icon' => 'feather icon-layout', 'desc' => __('Dynamic storefront website customizer, page editor, and legal/SEO pages')],
                         'purchase' => ['label' => __('Purchase'), 'icon' => 'feather icon-shopping-bag', 'desc' => __('Purchase orders, receives, requisitions, returns & payments')],
                         'sale_list' => ['label' => __('Sales'), 'icon' => 'feather icon-shopping-cart', 'desc' => __('Sales history, sale returns, quotations, pre-orders & metrics')],
                         'pos' => ['label' => __('POS'), 'icon' => 'feather icon-monitor', 'desc' => __('POS terminal checkout, cashier shifts, deals & coupons')],

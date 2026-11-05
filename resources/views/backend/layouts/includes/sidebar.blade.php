@@ -2,7 +2,7 @@
     $currentRoute = Route::currentRouteName() ?? '';
     $currentUrl = request()->path() ?? '';
     $isSuperAdmin = auth()->check() && auth()->user()->isSuperAdmin();
-    $hiddenModules = $isSuperAdmin ? [] : (json_decode(get_setting('hidden_sidebar_modules'), true) ?: []);
+    $hiddenModules = json_decode(get_setting('hidden_sidebar_modules'), true) ?: [];
 
     // Active checker helpers
     $isPurchaseActive = str_starts_with($currentUrl, 'purchase') || str_starts_with($currentUrl, 'rtnPurchase');
@@ -454,6 +454,7 @@
         </a>
 
         {{-- CONTENT MODULE (DYNAMIC STOREFRONT & WEBSITE BUILDER) --}}
+        @if(!in_array('content_module', $hiddenModules))
         <div class="has-submenu {{ $isContentActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)" class="cursor-pointer" style="border-left: 3px solid #818cf8;">
                 <div class="flex items-center gap-3 overflow-hidden">
@@ -476,6 +477,13 @@
                 <a href="{{ route('content.index') }}" class="{{ Route::is('content.index') ? 'active-sub' : '' }}">
                     <i class="feather icon-grid text-indigo-400"></i> <span>{{ __('সকল পেজ ওভারভিউ') }}</span>
                 </a>
+                @if(can_manage_frontend_mode())
+                    @php $isFrontendDisabled = is_frontend_landing_disabled(); @endphp
+                    <a href="{{ route('super-admin.toggle-frontend') }}" class="{{ $isFrontendDisabled ? 'text-rose-400' : 'text-emerald-400' }} font-bold" title="{{ $isFrontendDisabled ? 'Login Only মোড চালু আছে। ক্লিক করলে Frontend চালু হবে।' : 'Frontend চালু আছে। ক্লিক করলে Login Only মোড চালু হবে।' }}">
+                        <i class="fas {{ $isFrontendDisabled ? 'fa-lock text-rose-400' : 'fa-globe text-emerald-400' }}"></i>
+                        <span>{{ $isFrontendDisabled ? __('Login Only (অন করুন)') : __('Frontend: ON') }}</span>
+                    </a>
+                @endif
                 <a href="{{ route('content.edit', 'landing') }}" class="{{ request()->route('pageKey') === 'landing' ? 'active-sub' : '' }}">
                     <i class="feather icon-home"></i> <span>{{ __('হোম / ল্যান্ডিং পেজ') }}</span>
                 </a>
@@ -514,6 +522,7 @@
                 </a>
             </div>
         </div>
+        @endif
 
         {{-- 2. PURCHASE --}}
         @if(!in_array('purchase', $hiddenModules) && (main_menu_permission('purchase') || main_menu_permission('rtnPurchase')))
