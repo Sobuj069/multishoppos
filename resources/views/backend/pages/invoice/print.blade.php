@@ -781,7 +781,15 @@
                                 @php
                                     $product = App\Models\Product::where('id', $item->product_id)->with('unit.related_unit')->first();
                                     $itemCode = $product->barcode ?: ($product->id ?? '-');
-                                    $qtyVal = (float)$item->main_qty;
+                                    $hasSubUnit = ($product && $product->unit && $product->unit->related_unit != null && (float)$product->unit->related_value > 0);
+                                    if ($hasSubUnit) {
+                                        $subVal = (float)($item->sub_qty ?? 0);
+                                        $qtyVal = (float)$item->main_qty + ($subVal / (float)$product->unit->related_value);
+                                        $qtyDisplay = rtrim(rtrim(number_format($qtyVal, 3), '0'), '.');
+                                    } else {
+                                        $qtyVal = (float)$item->main_qty;
+                                        $qtyDisplay = number_format($qtyVal, 0);
+                                    }
                                     $rateVal = (float)$item->rate;
                                     $subtotalVal = (float)$item->subtotal;
                                     
@@ -815,7 +823,7 @@
                                             <br><span class="item-badge-detail">Warranty: {{ $item->warranty_value }} {{ $item->warranty_unit }}{{ $item->warranty_value > 1 ? 's' : '' }}</span>
                                         @endif
                                     </td>
-                                    <td style="text-align: center; font-weight: 700;">{{ number_format($qtyVal, 0) }}</td>
+                                    <td style="text-align: center; font-weight: 700;">{{ $qtyDisplay }}</td>
                                     <td style="text-align: right; font-family: monospace;">
                                         @if($hasDiscount && $origRate > $rateVal)
                                             <span style="text-decoration: line-through; color: #9ca3af; font-size: 11px; margin-right: 4px;">{{ number_format($origRate, 0) }}</span>

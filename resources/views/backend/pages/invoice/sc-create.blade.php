@@ -5822,15 +5822,15 @@
                                                 <table class="table shwapno-cart-table table-striped text-center">
                                                     <thead>
                                                         <tr class="shwapno-thead-row">
-                                                            <th width="32%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
-                                                            <th width="12%">{{ __('Rate') }}</th>
+                                                            <th width="28%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
+                                                            <th width="11%">{{ __('Rate') }}</th>
                                                             @if ($show_imei)
-                                                                <th width="12%">{{ __('IMEI') }}</th>
+                                                                <th width="11%">{{ __('IMEI') }}</th>
                                                             @endif
                                                             @if ($show_warranty)
                                                                 <th width="10%">{{ __('Warranty') }}</th>
                                                             @endif
-                                                            <th width="22%">{{ __('Quantity') }}</th>
+                                                            <th width="26%" style="min-width: 220px;">{{ __('Quantity') }}</th>
                                                             <th width="9%">{{ __('Discount') }}</th>
                                                             <th width="12%">{{ __('Total') }}</th>
                                                             <th width="4%">{{ __('Act') }}</th>
@@ -5880,19 +5880,19 @@
                                                 </div>
 
                                                 <!-- Promo Code / Voucher Row -->
-                                                <div class="shwapno-ledger-row pos-promo-row" style="background: #f8fafc; padding: 4px 8px; border-radius: 4px; border: 1px dashed #cbd5e1; margin: 4px 0;">
-                                                    <span class="ledger-label text-primary font-weight-bold" style="font-size: 11px;">
-                                                        <i class="fa fa-ticket-alt mr-1"></i> {{ __('Promo Code') }}
-                                                    </span>
-                                                    <div class="ledger-input-wrap">
-                                                        <div class="input-group input-group-sm" style="max-width: 155px;">
-                                                            <input type="text" class="form-control form-control-sm text-uppercase font-weight-bold pos_coupon_input" 
-                                                                placeholder="CODE" style="height: 26px; font-size: 11px; padding: 2px 6px;">
-                                                            <div class="input-group-append">
-                                                                <button type="button" class="btn btn-sm btn-primary apply-pos-coupon-btn px-2" style="height: 26px; line-height: 1; font-size: 11px; padding: 0 8px;">
-                                                                    {{ __('Apply') }}
-                                                                </button>
-                                                            </div>
+                                                <div class="pos-promo-wrap my-1 px-2 py-1" style="background: #f8fafc; border-radius: 6px; border: 1.5px dashed #cbd5e1;">
+                                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                                        <span class="text-primary font-weight-bold" style="font-size: 11px;">
+                                                            <i class="fa fa-ticket-alt mr-1"></i> {{ __('Promo Code / Voucher') }}
+                                                        </span>
+                                                    </div>
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="text" class="form-control text-uppercase font-weight-bold pos_coupon_input" 
+                                                            placeholder="{{ __('Enter Promo Code...') }}" style="height: 32px; font-size: 12px; letter-spacing: 0.5px; border-radius: 4px 0 0 4px; padding: 4px 8px;">
+                                                        <div class="input-group-append">
+                                                            <button type="button" class="btn btn-primary apply-pos-coupon-btn px-3 font-weight-bold" style="height: 32px; line-height: 1; font-size: 11px; border-radius: 0 4px 4px 0;">
+                                                                <i class="fa fa-check mr-1"></i> {{ __('Apply') }}
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -6442,15 +6442,15 @@
                                                 <table class="table shwapno-cart-table table-striped text-center">
                                                     <thead>
                                                         <tr class="shwapno-thead-row">
-                                                            <th width="32%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
-                                                            <th width="12%">{{ __('Rate') }}</th>
+                                                            <th width="28%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
+                                                            <th width="11%">{{ __('Rate') }}</th>
                                                             @if ($show_imei)
-                                                                <th width="12%">{{ __('IMEI') }}</th>
+                                                                <th width="11%">{{ __('IMEI') }}</th>
                                                             @endif
                                                             @if ($show_warranty)
                                                                 <th width="10%">{{ __('Warranty') }}</th>
                                                             @endif
-                                                            <th width="22%">{{ __('Quantity') }}</th>
+                                                            <th width="26%" style="min-width: 220px;">{{ __('Quantity') }}</th>
                                                             <th width="9%">{{ __('Discount') }}</th>
                                                             <th width="12%">{{ __('Total') }}</th>
                                                             <th width="4%">{{ __('Act') }}</th>
@@ -6500,19 +6500,19 @@
                                                 </div>
 
                                                 <!-- Promo Code / Voucher Row -->
-                                                <div class="shwapno-ledger-row pos-promo-row" style="background: #f8fafc; padding: 4px 8px; border-radius: 4px; border: 1px dashed #cbd5e1; margin: 4px 0;">
-                                                    <span class="ledger-label text-primary font-weight-bold" style="font-size: 11px;">
-                                                        <i class="fa fa-ticket-alt mr-1"></i> {{ __('Promo Code') }}
-                                                    </span>
-                                                    <div class="ledger-input-wrap">
-                                                        <div class="input-group input-group-sm" style="max-width: 155px;">
-                                                            <input type="text" class="form-control form-control-sm text-uppercase font-weight-bold pos_coupon_input" 
-                                                                placeholder="CODE" style="height: 26px; font-size: 11px; padding: 2px 6px;">
-                                                            <div class="input-group-append">
-                                                                <button type="button" class="btn btn-sm btn-primary apply-pos-coupon-btn px-2" style="height: 26px; line-height: 1; font-size: 11px; padding: 0 8px;">
-                                                                    {{ __('Apply') }}
-                                                                </button>
-                                                            </div>
+                                                <div class="pos-promo-wrap my-1 px-2 py-1" style="background: #f8fafc; border-radius: 6px; border: 1.5px dashed #cbd5e1;">
+                                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                                        <span class="text-primary font-weight-bold" style="font-size: 11px;">
+                                                            <i class="fa fa-ticket-alt mr-1"></i> {{ __('Promo Code / Voucher') }}
+                                                        </span>
+                                                    </div>
+                                                    <div class="input-group input-group-sm">
+                                                        <input type="text" class="form-control text-uppercase font-weight-bold pos_coupon_input" 
+                                                            placeholder="{{ __('Enter Promo Code...') }}" style="height: 32px; font-size: 12px; letter-spacing: 0.5px; border-radius: 4px 0 0 4px; padding: 4px 8px;">
+                                                        <div class="input-group-append">
+                                                            <button type="button" class="btn btn-primary apply-pos-coupon-btn px-3 font-weight-bold" style="height: 32px; line-height: 1; font-size: 11px; border-radius: 0 4px 4px 0;">
+                                                                <i class="fa fa-check mr-1"></i> {{ __('Apply') }}
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -8692,7 +8692,7 @@
         // POS Promo Code / Voucher Coupon Handlers
         $(document).on('click', '.apply-pos-coupon-btn', function(e) {
             e.preventDefault();
-            let rowWrap = $(this).closest('.shwapno-ledger-box');
+            let rowWrap = $(this).closest('.shwapno-ledger-box, .pos-promo-wrap');
             let code = rowWrap.find('.pos_coupon_input').val() || $('.pos_coupon_input').val();
             code = (code || '').trim().toUpperCase();
 
@@ -8962,27 +8962,27 @@
                     let relVal = (data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1;
                     quantity_data = `
                         <input type="hidden" class="has_sub_unit" value="false">
-                        <div class="input-group input-group-sm flex-nowrap" style="width: 100%;">
+                        <div class="input-group input-group-sm flex-nowrap" style="width: 100%; min-width: 130px; margin: 0 auto;">
                             <div class="input-group-prepend">
-                                <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 32px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                    <i class="fa fa-minus" style="font-size: 8px;"></i>
+                                <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                    <i class="fa fa-minus" style="font-size: 9px;"></i>
                                 </button>
                             </div>
-                            <input type="number" step="any" style="width: 100%; height: 32px; text-align: center; font-weight: 700;"
-                                class="form-control pos_main_qty main_qty quantity-input px-1" 
+                            <input type="number" step="any" style="width: 100%; height: 36px; text-align: center; font-weight: 800; font-size: 14px;"
+                                class="form-control pos_main_qty main_qty quantity-input px-2" 
                                 name="main_qty[]"
                                 data-related="${relVal}" 
                                 data-stock="${displayStock}" ${quantity_readonly}
                                 value="${main_qty_val}" min="1" placeholder="Qty" />
                             <div class="input-group-append">
-                                <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 32px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                    <i class="fa fa-plus" style="font-size: 8px;"></i>
+                                <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                    <i class="fa fa-plus" style="font-size: 9px;"></i>
                                 </button>
-                                <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 32px;">${uName}</span>
+                                <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; background: #f1f5f9; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 36px;">${uName}</span>
                             </div>
                         </div>
                         <input type="hidden" class="sub_qty pos_sub_qty" name="sub_qty[]" value="0">
-                        <small class="stock-info-label text-muted d-block mt-1" style="font-size:10px;">📦 Stock: ${displayStock || '0'}</small>
+                        <small class="stock-info-label text-muted d-block mt-1" style="font-size:11px;">📦 Stock: ${displayStock || '0'}</small>
                     `;
                 } else {
                     let mainUnitName = data.product.unit ? (data.product.unit.name || 'kg') : 'kg';
@@ -8992,47 +8992,66 @@
                     quantity_data = `
                         <input type="hidden" class="has_sub_unit" value="true">
                         <input type="hidden" class="conversion" value="${relVal}">
-                        <div class="d-flex align-items-center" style="gap: 3px;">
+                        <div class="d-flex align-items-center" style="gap: 5px; min-width: 220px;">
                             <!-- KG (Main Unit) -->
-                            <div class="input-group input-group-sm flex-nowrap" style="flex: 1 1 54%; min-width: 90px;">
+                            <div class="input-group input-group-sm flex-nowrap" style="flex: 1.15; min-width: 115px;">
                                 <div class="input-group-prepend">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-1" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 32px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                        <i class="fa fa-minus" style="font-size: 8px;"></i>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                        <i class="fa fa-minus" style="font-size: 9px;"></i>
                                     </button>
                                 </div>
-                                <input type="number" step="any" style="width: 100%; height: 32px; text-align: center; font-weight: 700;"
+                                <input type="number" step="any" style="width: 100%; height: 36px; text-align: center; font-weight: 800; font-size: 14px;"
                                     class="form-control pos_main_qty main_qty quantity-input px-1" 
                                     name="main_qty[]"
                                     data-related="${relVal}" 
                                     data-stock="${displayStock}" ${quantity_readonly}
                                     value="${main_qty_val}" min="0" placeholder="${mainUnitName}" />
                                 <div class="input-group-append">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-1" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 32px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                        <i class="fa fa-plus" style="font-size: 8px;"></i>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                        <i class="fa fa-plus" style="font-size: 9px;"></i>
                                     </button>
-                                    <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 32px;">${mainUnitName}</span>
+                                    <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; background: #f1f5f9; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 36px;">${mainUnitName}</span>
                                 </div>
                             </div>
                             <!-- GM (Sub Unit) -->
-                            <div class="input-group input-group-sm flex-nowrap" style="flex: 1 1 46%; min-width: 75px;">
-                                <input type="number" step="any" style="width: 100%; height: 32px; text-align: center; font-weight: 700; border-radius: 4px 0 0 4px;"
-                                    class="form-control pos_sub_qty sub_qty px-1" 
+                            <div class="input-group input-group-sm flex-nowrap" style="flex: 0.85; min-width: 95px;">
+                                <input type="number" step="any" style="width: 100%; height: 36px; text-align: center; font-weight: 800; font-size: 14px; border-radius: 4px 0 0 4px;"
+                                    class="form-control pos_sub_qty sub_qty px-2" 
                                     name="sub_qty[]"
                                     data-related="${relVal}" 
                                     value="${sub_qty_val}" min="0" max="${relVal - 1}" placeholder="${subUnitName}" />
                                 <div class="input-group-append">
-                                    <span class="input-group-text px-1 font-weight-bold text-uppercase" style="font-size: 10px; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 32px;">${subUnitName}</span>
+                                    <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; background: #f1f5f9; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 36px;">${subUnitName}</span>
                                 </div>
                             </div>
                         </div>
-                        <small class="stock-info-label text-muted d-block mt-1" style="font-size:10px;">📦 Stock: ${displayStock || '0'}</small>
+                        <small class="stock-info-label text-muted d-block mt-1" style="font-size:11px;">📦 Stock: ${displayStock || '0'}</small>
                     `;
                 }
             } else {
                 quantity_data = `
                     <input type="hidden" class="has_sub_unit" value="false">
-                    <div class="input-group input-group-sm flex-nowrap" style="width: 100%;">
+                    <div class="input-group input-group-sm flex-nowrap" style="width: 100%; min-width: 120px; margin: 0 auto;">
                         <div class="input-group-prepend">
+                            <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                <i class="fa fa-minus" style="font-size: 9px;"></i>
+                            </button>
+                        </div>
+                        <input type="number" step="any" style="width: 100%; height: 36px; text-align: center; font-weight: 800; font-size: 14px;"
+                            class="form-control pos_main_qty main_qty quantity-input px-2" 
+                            name="main_qty[]"
+                            data-related="1" 
+                            value="${main_qty_val}" min="1" placeholder="Qty" />
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                                <i class="fa fa-plus" style="font-size: 9px;"></i>
+                            </button>
+                            <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; background: #f1f5f9; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 36px;">svc</span>
+                        </div>
+                    </div>
+                    <input type="hidden" class="sub_qty pos_sub_qty" name="sub_qty[]" value="0">
+                `;
+            }
                             <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" style="border-radius: 4px 0 0 4px; height: 32px; display: flex; align-items: center; justify-content: center;">
                                 <i class="fa fa-minus" style="font-size: 8px;"></i>
                             </button>
@@ -11447,12 +11466,11 @@
                 let isService = row.attr('data-is-service') === '1' || row.data('is-service') == 1;
                 if (isService) return; // Skip service products
 
-                let name = row.find('span.font-weight-bold').text().trim();
+                let name = row.find('.product-title-text, .product-name-title, span.font-weight-bold').first().text().trim() || 'Product';
                 let has_sub_unit = row.find('.has_sub_unit').val();
                 let qtyInputEl = row.find('.quantity-input');
                 if (qtyInputEl.length === 0) return;
 
-                let input = qtyInputEl.val();
                 let related_by = parseInt(qtyInputEl.attr('data-related')) || 1;
 
                 // Get stock from selected variation if exists
@@ -11473,17 +11491,26 @@
                     stock = stock_qty * related_by;
                 }
 
-                // parse input quantity
-                let quantities = parseQuantityInput(input, related_by);
-                let total_quantity = to_sub_unit(
-                    quantities.main_qty,
-                    quantities.sub_qty,
-                    related_by,
-                    has_sub_unit
-                );
+                // parse input quantity (supports pure grams e.g. 0 kg + 700 gm)
+                let total_quantity = 0;
+                if (has_sub_unit === 'true') {
+                    let mainVal = parseFloat(row.find('.pos_main_qty, .main_qty').val()) || 0;
+                    let subVal = parseFloat(row.find('.pos_sub_qty, .sub_qty').val()) || 0;
+                    total_quantity = (mainVal * related_by) + subVal;
+                } else {
+                    let input = qtyInputEl.val();
+                    let quantities = parseQuantityInput(input, related_by);
+                    total_quantity = to_sub_unit(
+                        quantities.main_qty,
+                        quantities.sub_qty,
+                        related_by,
+                        has_sub_unit
+                    );
+                }
 
                 // ✅ Block checkout if piece product has decimals
-                if (has_sub_unit !== 'true' && input.toString().includes('.')) {
+                let inputVal = qtyInputEl.val() || '';
+                if (has_sub_unit !== 'true' && inputVal.toString().includes('.')) {
                     if (typeof window.toastMagic !== 'undefined') {
                         window.toastMagic.error(name + ": " + "{{ __('Only whole numbers allowed!') }}");
                     } else if (typeof iziToast !== 'undefined') {

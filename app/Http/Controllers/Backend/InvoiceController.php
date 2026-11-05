@@ -645,7 +645,7 @@ class InvoiceController extends Controller
                 }
 
                 $variationId = $request->variation_id[$key] ?? null;
-                $mainQty = (float)($request->main_qty[$key] ?? 1);
+                $mainQty = (float)($request->main_qty[$key] ?? 0);
                 $subQty  = (float)($request->sub_qty[$key] ?? 0);
                 $relatedValue = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
                 $saleQty = ($product->unit && $product->unit->related_unit != null) ? ($mainQty * $relatedValue) + $subQty : $mainQty;
@@ -1167,7 +1167,7 @@ class InvoiceController extends Controller
             }
 
             $varId = $request->variation_id[$k] ?? null;
-            $mainQty = (float)($request->main_qty[$k] ?? 1);
+            $mainQty = (float)($request->main_qty[$k] ?? 0);
             $subQty  = (float)($request->sub_qty[$k] ?? 0);
 
             if ($product->unit && $product->unit->related_unit != null) {
@@ -1298,7 +1298,7 @@ class InvoiceController extends Controller
 
                 $origDate = isset($oldItemsMap[$mapKey]) ? ($oldItemsMap[$mapKey]['date'] ?? $invoice->date) : $editDate;
                 $prevMainQty = isset($oldItemsMap[$mapKey]) ? (float)($oldItemsMap[$mapKey]['main_qty']) : 0;
-                $reqMainQty = (float)($request->main_qty[$key] ?? 1);
+                $reqMainQty = (float)($request->main_qty[$key] ?? 0);
                 $reqSubQty = (float)($request->sub_qty[$key] ?? 0);
 
                 $selectedImeis = [];
