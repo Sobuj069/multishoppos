@@ -218,6 +218,30 @@ class OthersController extends Controller
             }
         }
 
+        // --- Digital Weighing Scale Barcode Resolution (11-13 digits: 6 digits product code + 5 digits weight in grams) ---
+        if (preg_match('/^(\d{6})(\d{5,7})$/', $query, $scaleMatches)) {
+            $scaleBarcode = $scaleMatches[1];
+            $scaleGrams   = (float) substr($scaleMatches[2], 0, 5);
+            $scaleProductQuery = Product::where('barcode', $scaleBarcode)
+                ->with('unit.related_unit')
+                ->where('status', 1);
+
+            if (!$isGlobalAdmin) {
+                $scaleProductQuery->where(function($q) use ($branchProductIds) {
+                    $q->whereIn('id', $branchProductIds)
+                      ->orWhere('is_service', 1);
+                });
+            }
+
+            $scaleProduct = $scaleProductQuery->first();
+            if ($scaleProduct) {
+                $scaleProduct->stock_qty_text = ($scaleProduct->is_service == 1) ? __('Service Item') : product_stock($scaleProduct, $effectiveBranchId);
+                $scaleProduct->stock_qty      = ($scaleProduct->is_service == 1) ? 999999 : (float) product_fake_stock_val($scaleProduct, $effectiveBranchId);
+                $scaleProduct->scale_weight   = $scaleGrams;
+                return response()->json([$scaleProduct]);
+            }
+        }
+
         $matchingProductIds = [];
         if (!empty($query) && strlen($query) >= 2) {
             $cleanQuery = trim($query);
@@ -574,6 +598,9 @@ class OthersController extends Controller
 
         $data['variations'] = $dataa;
         $data['imeis'] = $this->getProductImeis($my_id);
+        if ($request->has('scale_weight')) {
+            $data['scale_weight'] = (float) $request->scale_weight;
+        }
 
         // Warranty default: Product's set warranty first, or latest purchase warranty
         if (!empty($data['product']->warranty_value)) {

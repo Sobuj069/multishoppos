@@ -481,6 +481,14 @@ body.dark-theme .master-save-bar {
                             'desc' => __('Utilize integrated smartphone or web camera barcode & QR scanning directly in the POS checkout.'),
                             'checked' => (env('APP_MOBILE_SCANNER') == 'yes')
                         ],
+                        'APP_WEIGHT_SCALE' => [
+                            'title' => __('Digital Weighing Scale Integration ⚖️'),
+                            'tag' => 'APP_WEIGHT_SCALE',
+                            'icon' => 'feather icon-activity',
+                            'icon_bg' => 'bg-amber-50 dark:bg-amber-950/50 text-amber-600',
+                            'desc' => __('Enable digital weighing scale barcode scanning (embedded weight in grams) for loose grocery items like potatoes, onions, meat, vegetables.'),
+                            'checked' => (function_exists('is_weight_scale_enabled') ? is_weight_scale_enabled() : (env('APP_WEIGHT_SCALE') == 'yes'))
+                        ],
                         'APP_QR_CODE' => [
                             'title' => __('Dynamic Invoice QR Code'),
                             'tag' => 'APP_QR_CODE',

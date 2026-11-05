@@ -36,7 +36,7 @@ class SuperAdminSettingsController extends Controller
             'APP_ZATCA', 'APP_QR_CODE', 'APP_CUSTOMER_PHONE_ONLY', 'HIDE_CUSTOMER_DATES',
             'SHOW_COST_RATE_IN_POS', 'APP_POS_AUTO_FULL_VIEW', 'APP_DISCOUNT_GROUP',
             'APP_SUB_CATEGORY', 'APP_INVOICE_NOTE', 'APP_BRANCH_SWITCH', 'APP_RACK',
-            'APP_UNIT', 'APP_AUDITOR'
+            'APP_UNIT', 'APP_AUDITOR', 'APP_WEIGHT_SCALE'
         ];
 
         
@@ -46,6 +46,14 @@ class SuperAdminSettingsController extends Controller
         }
 
         $this->updateEnvFileBatch($envUpdates);
+
+        // Also persist in business_settings table for guaranteed runtime persistence
+        try {
+            BusinessSetting::updateOrCreate(
+                ['type' => 'app_weight_scale'],
+                ['value' => $request->has('APP_WEIGHT_SCALE') ? 'yes' : 'no']
+            );
+        } catch (\Throwable $e) {}
 
         try {
             Artisan::call('config:clear');

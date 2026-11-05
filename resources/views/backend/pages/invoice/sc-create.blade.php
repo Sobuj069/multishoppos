@@ -5733,14 +5733,18 @@
                                                 aria-label="{{ __('Item Code / Barcode') }}"
                                                 onkeydown="return event.keyCode !== 13" autocomplete="off" autofocus>
                                         </div>
-                                        <div class="input-group mb-0" hidden>
+                                        @if(is_weight_scale_enabled())
+                                        <div class="input-group mb-0 mt-1 weight-scale-scan-wrap">
                                             <div class="input-group-prepend">
-                                                <span class="input-group-text barcod_style"><i class="fa fa-barcode"></i></span>
+                                                <span class="input-group-text barcod_style font-weight-bold" style="background: #fef3c7; color: #92400e; border-color: #fcd34d; font-size: 11px;" title="{{ __('Digital Weighing Scale Barcode Reader') }}">
+                                                    <i class="fa fa-balance-scale mr-1"></i> <span class="d-none d-md-inline">{{ __('SCALE') }}</span>
+                                                </span>
                                             </div>
-                                            <input type="text" id="product_search_scale" class="form-control"
-                                                placeholder="{{ __('Scan Barcode for weight product') }}"
+                                            <input type="text" id="product_search_scale" class="form-control font-weight-bold"
+                                                placeholder="{{ __('Scan Barcode for weight product (e.g. 02000401500)...') }}"
                                                 onkeydown="return event.keyCode !== 13" autocomplete="off">
                                         </div>
+                                        @endif
                                     </div>
 
                                     <!-- Customer & Date (F3) -->
@@ -6349,14 +6353,18 @@
                                                 aria-label="{{ __('Item Code / Barcode') }}"
                                                 onkeydown="return event.keyCode !== 13" autocomplete="off" autofocus>
                                         </div>
-                                        <div class="input-group mb-0" hidden>
+                                        @if(is_weight_scale_enabled())
+                                        <div class="input-group mb-0 mt-1 weight-scale-scan-wrap">
                                             <div class="input-group-prepend">
-                                                <span class="input-group-text barcod_style"><i class="fa fa-barcode"></i></span>
+                                                <span class="input-group-text barcod_style font-weight-bold" style="background: #fef3c7; color: #92400e; border-color: #fcd34d; font-size: 11px;" title="{{ __('Digital Weighing Scale Barcode Reader') }}">
+                                                    <i class="fa fa-balance-scale mr-1"></i> <span class="d-none d-md-inline">{{ __('SCALE') }}</span>
+                                                </span>
                                             </div>
-                                            <input type="text" id="product_search_scale" class="form-control"
-                                                placeholder="{{ __('Scan Barcode for weight product') }}"
+                                            <input type="text" id="product_search_scale" class="form-control font-weight-bold"
+                                                placeholder="{{ __('Scan Barcode for weight product (e.g. 02000401500)...') }}"
                                                 onkeydown="return event.keyCode !== 13" autocomplete="off">
                                         </div>
+                                        @endif
                                     </div>
 
                                     <!-- Customer & Date (F3) -->
@@ -7909,36 +7917,28 @@
                 return { main_qty: 0, sub_qty: 0 };
             }
 
-            let main_qty = 0;
-            let sub_qty = 0;
+            let num = parseFloat(input);
+            if (num < 0) num = 0;
 
             if (related_by > 1) {
-                // Split by dot (.)
                 let parts = input.split('.');
-                main_qty = parseInt(parts[0]) || 0;
+                let main_qty = parseInt(parts[0]) || 0;
+                let sub_qty = 0;
 
                 if (parts.length > 1) {
-                    // Take the decimal digits directly as subunit (e.g. .2 => 2 pcs)
-                    let decimalPart = parts[1].replace(/[^0-9]/g, ''); // remove non-numeric
-                    sub_qty = parseInt(decimalPart) || 0;
-
-                    // Prevent overflow — if subunit >= related_by, convert extra to main_qty
+                    let decimalStr = parts[1].replace(/[^0-9]/g, '');
+                    if (decimalStr.length > 0) {
+                        sub_qty = Math.round(parseFloat('0.' + decimalStr) * related_by);
+                    }
                     if (sub_qty >= related_by) {
                         main_qty += Math.floor(sub_qty / related_by);
                         sub_qty = sub_qty % related_by;
                     }
                 }
+                return { main_qty: main_qty, sub_qty: sub_qty };
             } else {
-                let val = parseFloat(input);
-                if (val < 0) val = 0;
-                main_qty = val;
-                sub_qty = 0;
+                return { main_qty: num, sub_qty: 0 };
             }
-
-            return {
-                main_qty: main_qty,
-                sub_qty: sub_qty
-            };
         }
 
 
@@ -8143,11 +8143,31 @@
 
                 let currentMain = parseFloat(mainInput.val()) || 0;
                 let currentSub = parseFloat(subInput.val()) || 0;
-                let newMain = currentMain + 1;
+                let newMain = currentMain;
+                let newSub = currentSub;
+
+                if (typeof weight !== "undefined" && weight !== null && weight !== "" && !isNaN(weight)) {
+                    let addGrams = parseFloat(weight);
+                    if (has_sub_unit && related_by > 0) {
+                        let totalGrams = (currentMain * related_by) + currentSub + addGrams;
+                        newMain = Math.floor(totalGrams / related_by);
+                        newSub = Math.round(totalGrams % related_by);
+                    } else {
+                        let uName = data.product.unit ? (data.product.unit.name || '').toLowerCase() : '';
+                        if (uName.includes('kg') || addGrams >= 100) {
+                            newMain = parseFloat((currentMain + (addGrams / 1000)).toFixed(3));
+                        } else {
+                            newMain = currentMain + addGrams;
+                        }
+                        newSub = 0;
+                    }
+                } else {
+                    newMain = currentMain + 1;
+                }
 
                 // stock check
                 let maxAvailable = (varStock !== null) ? varStock : stockQty;
-                let total_requested_sub = to_sub_unit(newMain, currentSub, related_by, has_sub_unit ? 'true' : 'false');
+                let total_requested_sub = to_sub_unit(newMain, newSub, related_by, has_sub_unit ? 'true' : 'false');
                 let maxAvailableSub = has_sub_unit ? maxAvailable * related_by : maxAvailable;
 
                 if (data.product.is_service == 0 && total_requested_sub > maxAvailableSub) {
@@ -8166,11 +8186,12 @@
 
                 // visible input update
                 mainInput.val(newMain);
+                subInput.val(newSub);
 
                 // ===== Subtotal Update =====
                 let rate = parseFloat(existingRow.find(".rate").val()) || 0;
                 let discount = parseFloat(existingRow.find(".product_discount").val()) || 0;
-                let newSubtotal = calculate_sub_total(newMain, currentSub, rate, related_by, has_sub_unit ? "true" : "false", discount);
+                let newSubtotal = calculate_sub_total(newMain, newSub, rate, related_by, has_sub_unit ? "true" : "false", discount);
 
                 existingRow.find(".sub_total").val(newSubtotal);
                 existingRow.find(".sub_total_text").text(newSubtotal);
@@ -8178,7 +8199,7 @@
                 estimatedAmount();
 
                 iziToast.success({
-                    title: "{{ __('Quantity increased') }}",
+                    title: (typeof weight !== "undefined" && weight !== null && weight !== "") ? "{{ __('Weight added to cart') }}" : "{{ __('Quantity increased') }}",
                     position: "topRight",
                 });
             } else {
@@ -8237,9 +8258,14 @@
 
                     if (has_sub_unit_row && related_by_row > 0) {
                         main_qty = Math.floor(gram / related_by_row);
-                        sub_qty = gram % related_by_row;
+                        sub_qty = Math.round(gram % related_by_row);
                     } else {
-                        main_qty = gram;
+                        let uName = data.product.unit ? (data.product.unit.name || '').toLowerCase() : '';
+                        if (uName.includes('kg') || gram >= 100) {
+                            main_qty = parseFloat((gram / 1000).toFixed(3));
+                        } else {
+                            main_qty = gram;
+                        }
                         sub_qty = 0;
                     }
                 }
@@ -8309,56 +8335,50 @@
         }
 
         var weight = null;
+
+        function parseScaleBarcode(term) {
+            term = (term || '').trim();
+            // Standard weighing scale barcodes are 11-13 digits:
+            // e.g. 02000401500 (11 digits): 020004 = product barcode, 01500 = 1500 grams (1.5 kg)
+            if (/^\d{11,13}$/.test(term)) {
+                let barcode = term.substring(0, 6);
+                let grams = parseFloat(term.substring(6, 11)) || 0;
+                return { barcode: barcode, weight: grams };
+            }
+            return null;
+        }
+
         $("#product_search_scale").autocomplete({
             source: function(req, res) {
-                let barcode = req.term.substring(0, 6);
-                weight = req.term.substring(6, 11);
-                let url = "{{ route('product-search') }}";
+                let term = (req.term || '').trim();
+                let parsed = parseScaleBarcode(term);
+                let barcode = parsed ? parsed.barcode : (term.length >= 6 ? term.substring(0, 6) : term);
+                weight = parsed ? parsed.weight : (term.length >= 11 ? (parseFloat(term.substring(6, 11)) || null) : null);
+
+                let url = "{{ route('sc-product-search') }}";
                 let branchId = $('#branch_id').val();
                 $.get(url, {
                     req: barcode,
                     branch_id: branchId
                 }, (data) => {
                     res($.map(data, function(item) {
+                        let weightLabel = weight ? " - " + (weight / 1000) + " kg" : "";
                         return {
                             id: item.id,
-                            value: item.name + " " + item.barcode,
+                            label: item.name + " (" + (item.barcode || barcode) + ")" + weightLabel,
+                            value: item.name + " " + (item.barcode || barcode),
                             price: item.selling_price
                         }
-                    })); // end res
+                    }));
                 });
             },
             select: function(event, ui) {
                 $(this).val(ui.item.value);
-
                 $("#search_product_id").val(ui.item.id);
                 let branchId = $('#branch_id').val();
-                let url = "{{ route('search-product-id', 'my_id') }}".replace('my_id', ui.item.id);
+                let url = "{{ route('sc-search-product-id', 'my_id') }}".replace('my_id', ui.item.id);
                 $.get(url, { branch_id: branchId }, (data) => {
-                    // console.log(data);
-                    let stockText = data.stock_qty;
-                    let stockQty = 0;
-
-                    if (typeof stockText === 'object' && stockText.available_stock) {
-                        stockQty = parseFloat(stockText.available_stock) || 0;
-                    } else if (typeof stockText === 'string') {
-                        let kgMatch = stockText.match(/(\d+(?:\.\d+)?)\s*kg/i);
-                        let gmMatch = stockText.match(/(\d+(?:\.\d+)?)\s*gm/i);
-                        let kg = kgMatch ? parseFloat(kgMatch[1]) : 0;
-                        let gm = gmMatch ? parseFloat(gmMatch[1]) : 0;
-                        stockQty = kg + (gm / 1000);
-                    } else {
-                        stockQty = parseFloat(stockText) || 0;
-                    }
-
-                    if (data.variations && data.variations.length > 0) {
-                        addProductToCard(data, weight);
-                    } else if (pExist(data.product.id) == true) {
-                        iziToast.warning({
-                            title: "{{ __('Please Increase the quantity.') }}",
-                            position: "topRight",
-                        });
-                    } else {
+                    if (data && data.product) {
                         addProductToCard(data, weight);
                     }
                 });
@@ -8370,10 +8390,44 @@
                     ui.item = ui.content[0];
                     $(this).data('ui-autocomplete')._trigger('select', 'autocompleteselect', ui);
                     $(this).autocomplete('close');
-
                 }
             },
             minLength: 0
+        });
+
+        // Fast Enter / Barcode Scanner event on Scale Search Input
+        $(document).on('keypress', '#product_search_scale', function(e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                let term = $(this).val().trim();
+                if (!term) return false;
+                let parsed = parseScaleBarcode(term);
+                let barcode = parsed ? parsed.barcode : (term.length >= 6 ? term.substring(0, 6) : term);
+                let scaleWeight = parsed ? parsed.weight : (term.length >= 11 ? (parseFloat(term.substring(6, 11)) || null) : null);
+                let branchId = $('#branch_id').val();
+                let url = "{{ route('sc-product-search') }}";
+                let $input = $(this);
+
+                $.get(url, { req: barcode, branch_id: branchId }, function(data) {
+                    if (data && data.length > 0) {
+                        let item = data[0];
+                        let detailUrl = "{{ route('sc-search-product-id', 'my_id') }}".replace('my_id', item.id);
+                        $.get(detailUrl, { branch_id: branchId }, function(detailData) {
+                            if (detailData && detailData.product) {
+                                addProductToCard(detailData, scaleWeight);
+                                $input.val('');
+                            }
+                        });
+                    } else {
+                        iziToast.error({
+                            title: "{{ __('Product Not Found') }}",
+                            message: "{{ __('No product found for scale barcode: ') }}" + barcode,
+                            position: "topRight"
+                        });
+                    }
+                });
+                return false;
+            }
         });
 
         var variation_code = '';
@@ -8467,7 +8521,8 @@
                                 value: item.name + " " + item.barcode,
                                 price: item.selling_price,
                                 stock_qty: item.stock_qty,
-                                matched_variation_id: item.matched_variation_id || null
+                                matched_variation_id: item.matched_variation_id || null,
+                                scale_weight: item.scale_weight || null
                             };
                         }));
                     }
@@ -8607,8 +8662,9 @@
                         }
                     }
 
-                    // Pass the variation_code (which may be matched_variation_id from backend) and matchedImei
-                    addProductToCard(data, null, variation_code, matchedImei);
+                    // Pass the variation_code (which may be matched_variation_id from backend), scale_weight, and matchedImei
+                    let itemScaleWeight = ui.item.scale_weight || null;
+                    addProductToCard(data, itemScaleWeight, variation_code, matchedImei);
                 });
 
                 $input.val('');
@@ -8873,26 +8929,34 @@
                 `;
             }
 
-            let initialSubtotal = calculate_sub_total(
-                1,
-                0,
-                data.product.selling_price || 0,
-                (data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1,
-                (data.product.unit && data.product.unit.related_unit != null) ? "true" : "false"
-            );
-
             if (data.product.is_service == 0) {
                 if (typeof weight !== "undefined" && weight !== null && weight !== "" && !isNaN(weight)) {
                     let gram = parseInt(weight, 10); // Always comes in grams
                     if (data.product.unit && data.product.unit.related_unit != null) {
                         let related_by = parseInt(data.product.unit.related_value) || 1000;
                         main_qty_val = Math.floor(gram / related_by);
-                        sub_qty_val = gram % related_by;
+                        sub_qty_val = Math.round(gram % related_by);
                     } else {
-                        main_qty_val = gram;
+                        let uName = data.product.unit ? (data.product.unit.name || '').toLowerCase() : '';
+                        if (uName.includes('kg') || gram >= 100) {
+                            main_qty_val = parseFloat((gram / 1000).toFixed(3));
+                        } else {
+                            main_qty_val = gram;
+                        }
                         sub_qty_val = 0;
                     }
                 }
+            }
+
+            let initialSubtotal = calculate_sub_total(
+                main_qty_val,
+                sub_qty_val,
+                data.product.selling_price || 0,
+                (data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1,
+                (data.product.unit && data.product.unit.related_unit != null) ? "true" : "false"
+            );
+
+            if (data.product.is_service == 0) {
                 if (!data.product.unit || data.product.unit.related_unit == null) {
                     let uName = data.product.unit ? (data.product.unit.name || 'pcs') : 'pcs';
                     let relVal = (data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1;

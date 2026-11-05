@@ -3362,3 +3362,13 @@ if (!function_exists('get_scoped_branch_ids')) {
         return $user->getScopedBranchIds();
     }
 }
+
+if (!function_exists('is_weight_scale_enabled')) {
+    /**
+     * Determine if digital weighing scale barcode scanning is enabled.
+     */
+    function is_weight_scale_enabled(): bool
+    {
+        return env('APP_WEIGHT_SCALE') == 'yes' || get_setting('app_weight_scale') == 'yes';
+    }
+}
