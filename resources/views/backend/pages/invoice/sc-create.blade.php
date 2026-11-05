@@ -5875,6 +5875,32 @@
                                                     </div>
                                                 </div>
 
+                                                <!-- Promo Code / Voucher Row -->
+                                                <div class="shwapno-ledger-row pos-promo-row" style="background: #f8fafc; padding: 4px 8px; border-radius: 4px; border: 1px dashed #cbd5e1; margin: 4px 0;">
+                                                    <span class="ledger-label text-primary font-weight-bold" style="font-size: 11px;">
+                                                        <i class="fa fa-ticket-alt mr-1"></i> {{ __('Promo Code') }}
+                                                    </span>
+                                                    <div class="ledger-input-wrap">
+                                                        <div class="input-group input-group-sm" style="max-width: 155px;">
+                                                            <input type="text" class="form-control form-control-sm text-uppercase font-weight-bold pos_coupon_input" 
+                                                                placeholder="CODE" style="height: 26px; font-size: 11px; padding: 2px 6px;">
+                                                            <div class="input-group-append">
+                                                                <button type="button" class="btn btn-sm btn-primary apply-pos-coupon-btn px-2" style="height: 26px; line-height: 1; font-size: 11px; padding: 0 8px;">
+                                                                    {{ __('Apply') }}
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="applied-coupon-badge-wrap px-2 mb-1" style="display: none;">
+                                                    <div class="badge badge-success p-1 d-flex align-items-center justify-content-between" style="font-size: 11px; background: #10b981;">
+                                                        <span><i class="fa fa-check-circle mr-1"></i> <span class="applied-coupon-text"></span></span>
+                                                        <button type="button" class="btn btn-xs text-white p-0 remove-pos-coupon-btn ml-2" style="background:none; border:none; line-height: 1; font-weight: bold; font-size: 13px;" title="{{ __('Remove Coupon') }}">&times;</button>
+                                                    </div>
+                                                </div>
+                                                <input type="hidden" name="coupon_id" id="applied_coupon_id" value="">
+                                                <input type="hidden" name="coupon_code" id="applied_coupon_code" value="">
+
                                                 @if (is_vat_enabled())
                                                 <div class="shwapno-ledger-row">
                                                     <span class="ledger-label text-info"><i class="fa fa-receipt mr-1"></i> {{ __('(+) VAT') }}</span>
@@ -6464,6 +6490,32 @@
                                                         <input type="hidden" class="discount" name="discount" value="0">
                                                     </div>
                                                 </div>
+
+                                                <!-- Promo Code / Voucher Row -->
+                                                <div class="shwapno-ledger-row pos-promo-row" style="background: #f8fafc; padding: 4px 8px; border-radius: 4px; border: 1px dashed #cbd5e1; margin: 4px 0;">
+                                                    <span class="ledger-label text-primary font-weight-bold" style="font-size: 11px;">
+                                                        <i class="fa fa-ticket-alt mr-1"></i> {{ __('Promo Code') }}
+                                                    </span>
+                                                    <div class="ledger-input-wrap">
+                                                        <div class="input-group input-group-sm" style="max-width: 155px;">
+                                                            <input type="text" class="form-control form-control-sm text-uppercase font-weight-bold pos_coupon_input" 
+                                                                placeholder="CODE" style="height: 26px; font-size: 11px; padding: 2px 6px;">
+                                                            <div class="input-group-append">
+                                                                <button type="button" class="btn btn-sm btn-primary apply-pos-coupon-btn px-2" style="height: 26px; line-height: 1; font-size: 11px; padding: 0 8px;">
+                                                                    {{ __('Apply') }}
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="applied-coupon-badge-wrap px-2 mb-1" style="display: none;">
+                                                    <div class="badge badge-success p-1 d-flex align-items-center justify-content-between" style="font-size: 11px; background: #10b981;">
+                                                        <span><i class="fa fa-check-circle mr-1"></i> <span class="applied-coupon-text"></span></span>
+                                                        <button type="button" class="btn btn-xs text-white p-0 remove-pos-coupon-btn ml-2" style="background:none; border:none; line-height: 1; font-weight: bold; font-size: 13px;" title="{{ __('Remove Coupon') }}">&times;</button>
+                                                    </div>
+                                                </div>
+                                                <input type="hidden" name="coupon_id" id="applied_coupon_id" value="">
+                                                <input type="hidden" name="coupon_code" id="applied_coupon_code" value="">
 
                                                 @if (is_vat_enabled())
                                                 <div class="shwapno-ledger-row">
@@ -8007,7 +8059,7 @@
         }
         window.parseStockText = parseStockQty;
 
-        function addProductToCard(data, weight = null, variation_code = null, scanned_imei = null, skipStockCheck = false) {
+        function addProductToCard(data, weight = null, variation_code = null, scanned_imei = null, skipStockCheck = false, item_note = null) {
             // Check if product with the same variation already exists (Skip for IMEI products unless scanned_imei is passed)
             let existingRow = $();
             if (data.product.imei != 1) {
@@ -8165,7 +8217,7 @@
                 localStorage.setItem('pos-items', JSON.stringify(localData));
 
                 // Adding a new row to DOM
-                domPrepend(data, index, variation_code, skipStockCheck);
+                domPrepend(data, index, variation_code, skipStockCheck, item_note);
 
                 // set quantity, subtotal etc...
                 let tr = $("#tbody tr:first"); // Since it was prepended, I'm taking the first tr
@@ -8206,6 +8258,36 @@
 
                 estimatedAmount();
             }
+        }
+
+        function addOfferItemToCart(data, qty = 1, itemDiscount = 0, note = '') {
+            let index = localData.length;
+            localData.push({
+                product: data.product,
+                stock_qty: data.stock_qty,
+                variations: data.variations || [],
+                variation_code: null,
+                item_note: note,
+                discount: itemDiscount
+            });
+            localStorage.setItem('pos-items', JSON.stringify(localData));
+
+            domPrepend(data, index, null, true, note);
+
+            let tr = $("#tbody tr:first");
+            tr.find('.pos_main_qty, .main_qty').val(qty);
+            tr.find('.pos_sub_qty, .sub_qty').val(0);
+            tr.find('.product_discount').val(parseFloat(itemDiscount || 0).toFixed(2));
+
+            let rate = parseFloat(tr.find(".rate").val()) || 0;
+            let relVal = (data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1;
+            let hasSubStr = (data.product.unit && data.product.unit.related_unit != null) ? "true" : "false";
+            let subtotal = calculate_sub_total(qty, 0, rate, relVal, hasSubStr, itemDiscount);
+
+            tr.find(".sub_total").val(subtotal);
+            tr.find(".sub_total_text").text(subtotal);
+
+            estimatedAmount();
         }
 
         // Manage Addition and Removal from LocalStorage
@@ -8359,6 +8441,23 @@
                     }
                     if (data.length > 0) {
                         res($.map(data, function(item) {
+                            if (item.is_promotion) {
+                                let stockBadge = item.stock_qty <= 0 ? " (Stock Unavailable)" : " (In Stock)";
+                                return {
+                                    id: item.id,
+                                    label: item.name + stockBadge,
+                                    value: item.name,
+                                    price: item.selling_price,
+                                    stock_qty: item.stock_qty,
+                                    is_promotion: true,
+                                    promotion_id: item.promotion_id,
+                                    promo_title: item.promotion_title,
+                                    promo_type: item.promotion_type,
+                                    promo_discount_type: item.discount_type,
+                                    promo_discount_value: item.discount_value,
+                                    promo_items: item.promo_items
+                                };
+                            }
                             let outOfStock = (item.stock_qty <= 0 && item.is_service == 0) ? " (Out of Stock)" : "";
                             return {
                                 id: item.id,
@@ -8376,6 +8475,82 @@
             },
             select: function(event, ui) {
                 let $input = $(this);
+
+                // Handle Promo / Combo / BOGO Selection
+                if (ui.item.is_promotion) {
+                    let outOfStockList = [];
+                    if (!ui.item.promo_items || ui.item.promo_items.length === 0) {
+                        iziToast.warning({
+                            title: "{{ __('No Items') }}",
+                            message: "{{ __('This offer has no items configured.') }}",
+                            position: "topRight"
+                        });
+                        $input.val('');
+                        return false;
+                    }
+
+                    $.each(ui.item.promo_items, function(idx, pItem) {
+                        if (pItem.is_service == 0 && pItem.stock_qty < pItem.qty) {
+                            outOfStockList.push(pItem.name + ' (Req: ' + pItem.qty + ', Avail: ' + pItem.stock_qty + ')');
+                        }
+                    });
+
+                    if (outOfStockList.length > 0) {
+                        iziToast.error({
+                            title: "{{ __('Offer Stock Unavailable!') }}",
+                            message: "{{ __('Insufficient branch stock for: ') }}" + outOfStockList.join('; '),
+                            position: "topRight",
+                            timeout: 6000
+                        });
+                        $input.val('');
+                        return false;
+                    }
+
+                    let branchId = $('#branch_id').val();
+                    let promoTitle = ui.item.promo_title;
+                    let promoType = ui.item.promo_type;
+                    let promoItems = ui.item.promo_items;
+                    let bundleDiscountVal = parseFloat(ui.item.promo_discount_value) || 0;
+                    let bundleDiscountType = ui.item.promo_discount_type || 'percent';
+
+                    $.each(promoItems, function(idx, pItem) {
+                        let url = "{{ route('sc-search-product-id', 'my_id') }}".replace('my_id', pItem.product_id);
+                        $.get(url, { branch_id: branchId }, function(data) {
+                            let note = 'Offer: ' + promoTitle;
+                            let itemDiscount = 0;
+                            let qty = pItem.qty || 1;
+
+                            if (pItem.role === 'get_free') {
+                                note = 'BOGO Free: ' + promoTitle;
+                                let pct = pItem.discount_pct || 100;
+                                let regularPrice = parseFloat(data.product.selling_price) || 0;
+                                itemDiscount = (regularPrice * (pct / 100)) * qty;
+                            } else if (pItem.role === 'buy') {
+                                note = 'BOGO Buy: ' + promoTitle;
+                            } else if (promoType === 'combo' && bundleDiscountVal > 0) {
+                                note = 'Combo: ' + promoTitle;
+                                let regularPrice = parseFloat(data.product.selling_price) || 0;
+                                if (bundleDiscountType === 'percent') {
+                                    itemDiscount = (regularPrice * (bundleDiscountVal / 100)) * qty;
+                                } else {
+                                    let totalItemsCount = promoItems.length || 1;
+                                    itemDiscount = (bundleDiscountVal / totalItemsCount);
+                                }
+                            }
+
+                            addOfferItemToCart(data, qty, itemDiscount, note);
+                        });
+                    });
+
+                    $input.val('');
+                    iziToast.success({
+                        title: "{{ __('Offer Added!') }}",
+                        message: promoTitle + " {{ __('items added to cart with offer discount applied.') }}",
+                        position: "topRight"
+                    });
+                    return false;
+                }
+
                 $input.val(ui.item.value);
                 $("#search_product_id").val(ui.item.id);
 
@@ -8456,6 +8631,94 @@
             localStorage.setItem('pos-items', JSON.stringify(localData))
             $(this).parents('tr').remove();
             estimatedAmount();
+        });
+
+        // POS Promo Code / Voucher Coupon Handlers
+        $(document).on('click', '.apply-pos-coupon-btn', function(e) {
+            e.preventDefault();
+            let rowWrap = $(this).closest('.shwapno-ledger-box');
+            let code = rowWrap.find('.pos_coupon_input').val() || $('.pos_coupon_input').val();
+            code = (code || '').trim().toUpperCase();
+
+            if (!code) {
+                iziToast.warning({
+                    title: "{{ __('Enter Code') }}",
+                    message: "{{ __('Please enter a coupon code.') }}",
+                    position: "topRight"
+                });
+                return;
+            }
+
+            let orderAmount = parseFloat($("input[name='estimated_amount']").val()) || 0;
+            if (orderAmount <= 0) {
+                iziToast.warning({
+                    title: "{{ __('Cart is Empty') }}",
+                    message: "{{ __('Please add items to cart before applying a coupon.') }}",
+                    position: "topRight"
+                });
+                return;
+            }
+
+            let branchId = $('#branch_id').val();
+            let btn = $(this);
+            btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i>');
+
+            $.post("{{ route('retail.coupons.apply') }}", {
+                _token: "{{ csrf_token() }}",
+                code: code,
+                order_amount: orderAmount,
+                branch_id: branchId
+            }, function(res) {
+                btn.prop('disabled', false).text("{{ __('Apply') }}");
+                if (res.success) {
+                    $('#applied_coupon_id').val(res.coupon_id);
+                    $('#applied_coupon_code').val(res.code);
+                    $('.applied-coupon-text').text(res.code + ' (-৳' + parseFloat(res.discount).toFixed(2) + ')');
+                    $('.applied-coupon-badge-wrap').show();
+                    $('.pos_coupon_input').val('');
+
+                    // Apply to discount inputs
+                    $('.discount_amount').val(parseFloat(res.discount).toFixed(2));
+                    $('.discount').val(parseFloat(res.discount).toFixed(2));
+
+                    totalCalculate();
+
+                    iziToast.success({
+                        title: "{{ __('Coupon Applied!') }}",
+                        message: res.message || ("Saved ৳" + res.discount),
+                        position: "topRight"
+                    });
+                }
+            }).fail(function(xhr) {
+                btn.prop('disabled', false).text("{{ __('Apply') }}");
+                let msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : "{{ __('Invalid or inapplicable coupon code.') }}";
+                iziToast.error({
+                    title: "{{ __('Coupon Error') }}",
+                    message: msg,
+                    position: "topRight"
+                });
+            });
+        });
+
+        $(document).on('keypress', '.pos_coupon_input', function(e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                $(this).closest('.input-group').find('.apply-pos-coupon-btn').trigger('click');
+            }
+        });
+
+        $(document).on('click', '.remove-pos-coupon-btn', function() {
+            $('#applied_coupon_id').val('');
+            $('#applied_coupon_code').val('');
+            $('.applied-coupon-badge-wrap').hide();
+            $('.discount_amount').val('0');
+            $('.discount').val('0');
+            totalCalculate();
+            iziToast.info({
+                title: "{{ __('Removed') }}",
+                message: "{{ __('Coupon removed.') }}",
+                position: "topRight"
+            });
         });
 
         // Plus/Minus Quantity Button Click Handlers
@@ -8540,7 +8803,7 @@
             clearCart();
         });
 
-        function domPrepend(data = null, index = null, variation_code = null, skipStockCheck = false) {
+        function domPrepend(data = null, index = null, variation_code = null, skipStockCheck = false, item_note = null) {
             var name = data.product.name;
             var quantity_data = '';
             var variation_data = ``;
@@ -8729,6 +8992,9 @@
                     <tr id="tbody_tr" class="item-row" data-is-service="${data.product.is_service || 0}" data-product-id="${data.product.id}">
                         <td class="table_data_style_left text-left" style="width: 30%; min-width: 130px;">
                             <span class="font-weight-bold">${data.product.name}</span>
+                            <span class="offer-tag-container">
+                                ${(item_note && item_note.trim() !== '') ? `<span class="badge badge-warning text-dark font-weight-bold ml-1" style="font-size: 10px; background: #fef3c7; border: 1px solid #fcd34d;">🎁 ${item_note}</span>` : ''}
+                            </span>
                             ${data.product.is_service == 1 ? `<div class="text-info small mt-1 fw-bold">Cost: ${data.product.purchase_price || '0.00'} | Sale: ${data.product.selling_price || '0.00'}</div>` : ''}
                             <div class="mt-1">${variation_data}</div>
                             <div class="product-description-container mt-1 d-flex align-items-center">
@@ -8740,6 +9006,7 @@
                             <input type="hidden" class="name" 
                                 value="${name.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '')}" name="name[]" />
                             <input type="hidden" value="${data.product.id}" name="product_id[]" />
+                            <input type="hidden" class="offer-details-input" name="new_details[]" value="${item_note || ''}" />
                         </td>
                         <td style="width: 12%; min-width: 80px;">
                             <input type="text" style="width: 100%;" 

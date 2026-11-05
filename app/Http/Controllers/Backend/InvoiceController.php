@@ -488,6 +488,13 @@ class InvoiceController extends Controller
             $invoice->vehicle_reg_no = $request->vehicle_reg_no;
         }
 
+        if ($request->filled('coupon_id')) {
+            $appliedCoupon = \App\Models\RetailCoupon::find($request->coupon_id);
+            if ($appliedCoupon) {
+                $appliedCoupon->increment('used_count');
+            }
+        }
+
         $loyaltyConfig = function_exists('get_loyalty_settings') ? get_loyalty_settings() : [
             'spend_amount' => 100, 'earn_points' => 1, 'point_value' => 0.75, 'min_redeem' => 0, 'max_percent' => 100, 'status' => 'active', 'is_active' => (function_exists('is_loyalty_enabled') ? is_loyalty_enabled() : (env('APP_LOYALTY') == 'yes'))
         ];
@@ -712,6 +719,7 @@ class InvoiceController extends Controller
                     // Warranty handle
                     $invoice_item->warranty_value = (!empty($request->warranty_value[$key])) ? $request->warranty_value[$key] : null;
                     $invoice_item->warranty_unit = (!empty($request->warranty_unit[$key])) ? $request->warranty_unit[$key] : null;
+                    $invoice_item->new_details = (!empty($request->new_details[$key])) ? $request->new_details[$key] : null;
 
                     if ($find_unit_id->is_service == 0) {
                         if ((int) $find_unit_id->imei === 1) {
@@ -1638,6 +1646,7 @@ class InvoiceController extends Controller
                 $invoiceItem->product_id = $productId;
                 $invoiceItem->product_variation_id = $variationId;
                 $invoiceItem->rate = $request->rate[$key];
+                $invoiceItem->new_details = $request->new_details[$key] ?? null;
 
                 if ($product && $product->is_service == 0) {
                     if ($product->unit && $product->unit->related_unit == null) {
@@ -2306,7 +2315,7 @@ class InvoiceController extends Controller
         ]);
     }
 
-    private function createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $mainQty, $subQty, $rateVal, $discountVal, $itemDate, $selectedImeis = null, $warrantyVal = null, $warrantyUnit = null)
+    private function createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $mainQty, $subQty, $rateVal, $discountVal, $itemDate, $selectedImeis = null, $warrantyVal = null, $warrantyUnit = null, $newDetails = null)
     {
         $invoice_item = new InvoiceItem();
         $invoice_item->invoice_id = $invoice->id;
@@ -2316,6 +2325,7 @@ class InvoiceController extends Controller
         $invoice_item->product_variation_id = $variation_id;
         $invoice_item->warranty_value = $warrantyVal;
         $invoice_item->warranty_unit = $warrantyUnit;
+        $invoice_item->new_details = $newDetails;
         $invoice_item->branch_id = $invoice->branch_id;
         $invoice_item->imei = !empty($selectedImeis) ? implode("\n", $selectedImeis) : null;
 

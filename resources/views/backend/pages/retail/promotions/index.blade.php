@@ -198,7 +198,10 @@
                                         </button>
                                     </form>
                                 </td>
-                                <td style="text-align: center;">
+                                <td style="text-align: center; white-space: nowrap;">
+                                    <button type="button" class="btn btn-sm btn-outline-info font-weight-bold mr-1" data-toggle="modal" data-target="#viewPromoModal_{{ $promo->id }}" title="{{ __('View Details') }}">
+                                        <i class="feather icon-eye mr-1"></i> {{ __('Details') }}
+                                    </button>
                                     <form action="{{ route('retail.promotions.destroy', $promo->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this deal?');">
                                         @csrf
                                         @method('DELETE')
@@ -264,7 +267,9 @@
                                 <select name="buy_product_id" class="form-control select2">
                                     <option value="">{{ __('Select Product') }}</option>
                                     @foreach($products as $p)
-                                        <option value="{{ $p->id }}">{{ $p->name }} (৳{{ number_format($p->selling_price, 2) }})</option>
+                                        <option value="{{ $p->id }}" {{ ($p->stock_qty <= 0 && $p->is_service == 0) ? 'disabled style=color:#dc2626;' : '' }}>
+                                            {{ $p->name }} (৳{{ number_format($p->selling_price, 2) }}) - [Stock: {{ $p->stock_qty_text }}]
+                                        </option>
                                     @endforeach
                                 </select>
                             </div>
@@ -280,7 +285,9 @@
                                 <select name="get_product_id" class="form-control select2">
                                     <option value="">{{ __('Same as Purchased (or pick another item)') }}</option>
                                     @foreach($products as $p)
-                                        <option value="{{ $p->id }}">{{ $p->name }}</option>
+                                        <option value="{{ $p->id }}" {{ ($p->stock_qty <= 0 && $p->is_service == 0) ? 'disabled style=color:#dc2626;' : '' }}>
+                                            {{ $p->name }} (৳{{ number_format($p->selling_price, 2) }}) - [Stock: {{ $p->stock_qty_text }}]
+                                        </option>
                                     @endforeach
                                 </select>
                             </div>
@@ -302,7 +309,9 @@
                             <label class="small font-weight-bold">{{ __('Select Products in Bundle:') }}</label>
                             <select name="combo_product_ids[]" class="form-control select2" multiple="multiple">
                                 @foreach($products as $p)
-                                    <option value="{{ $p->id }}">{{ $p->name }} (৳{{ number_format($p->selling_price, 2) }})</option>
+                                    <option value="{{ $p->id }}" {{ ($p->stock_qty <= 0 && $p->is_service == 0) ? 'disabled style=color:#dc2626;' : '' }}>
+                                        {{ $p->name }} (৳{{ number_format($p->selling_price, 2) }}) - [Stock: {{ $p->stock_qty_text }}]
+                                    </option>
                                 @endforeach
                             </select>
                         </div>
@@ -345,6 +354,153 @@
         </div>
     </div>
 </div>
+
+{{-- VIEW PROMOTION DETAILS MODALS --}}
+@foreach($promotions as $promo)
+<div class="modal fade" id="viewPromoModal_{{ $promo->id }}" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-light">
+                <div>
+                    <h5 class="modal-title font-weight-bold text-dark mb-1">
+                        <i class="feather icon-gift text-primary mr-1"></i> {{ $promo->title }}
+                    </h5>
+                    <span class="badge badge-primary text-uppercase font-weight-bold">{{ $promo->type }}</span>
+                    @if($promo->is_active)
+                        <span class="badge badge-success font-weight-bold">{{ __('Active') }}</span>
+                    @else
+                        <span class="badge badge-secondary font-weight-bold">{{ __('Disabled') }}</span>
+                    @endif
+                    @if($promo->branch)
+                        <span class="badge badge-info font-weight-bold ml-1"><i class="feather icon-map-pin mr-1"></i>{{ $promo->branch->name }}</span>
+                    @else
+                        <span class="badge badge-light border text-muted font-weight-bold ml-1">{{ __('All Branches') }}</span>
+                    @endif
+                </div>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body p-4">
+                {{-- Validity & Meta --}}
+                <div class="row mb-3 bg-light p-3 rounded mx-0">
+                    <div class="col-md-4 mb-2">
+                        <small class="text-muted text-uppercase d-block font-weight-bold">{{ __('Validity Schedule') }}</small>
+                        <span class="font-weight-bold text-dark">
+                            @if($promo->start_date && $promo->end_date)
+                                {{ date('d M Y', strtotime($promo->start_date)) }} - {{ date('d M Y', strtotime($promo->end_date)) }}
+                            @else
+                                {{ __('Always Valid / No Expiry') }}
+                            @endif
+                        </span>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <small class="text-muted text-uppercase d-block font-weight-bold">{{ __('Discount Structure') }}</small>
+                        <span class="font-weight-bold text-success">
+                            @if($promo->type === 'bogo')
+                                {{ __('BOGO Deal (Reward Discount Applied)') }}
+                            @elseif($promo->discount_type === 'percent')
+                                {{ (float)$promo->discount_value }}% OFF
+                            @else
+                                ৳{{ number_format($promo->discount_value, 2) }} Flat OFF
+                            @endif
+                        </span>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <small class="text-muted text-uppercase d-block font-weight-bold">{{ __('Min Spend / Rules') }}</small>
+                        <span class="font-weight-bold text-dark">
+                            {{ $promo->min_spend > 0 ? '৳' . number_format($promo->min_spend, 2) : __('No Minimum Spend') }}
+                        </span>
+                    </div>
+                    @if($promo->description)
+                    <div class="col-12 mt-2 pt-2 border-top">
+                        <small class="text-muted text-uppercase d-block font-weight-bold">{{ __('Description / Note') }}</small>
+                        <span class="text-secondary small">{{ $promo->description }}</span>
+                    </div>
+                    @endif
+                </div>
+
+                {{-- Products in this offer table --}}
+                <h6 class="font-weight-bold text-dark mb-2">
+                    <i class="feather icon-package mr-1 text-primary"></i> {{ __('Products Included in this Deal') }}
+                </h6>
+                <div class="table-responsive border rounded">
+                    <table class="table table-sm table-striped mb-0">
+                        <thead class="thead-dark">
+                            <tr style="font-size: 11px; text-transform: uppercase;">
+                                <th style="width: 35px; text-align: center;">#</th>
+                                <th>{{ __('Product Name') }}</th>
+                                <th>{{ __('Role / Rule') }}</th>
+                                <th style="text-align: center;">{{ __('Required / Free Qty') }}</th>
+                                <th style="text-align: right;">{{ __('Regular Price') }}</th>
+                                <th style="text-align: center;">{{ __('Branch Stock Status') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $evalBranch = $promo->branch_id ?: ($branchId ?? auth()->user()->branch_id);
+                            @endphp
+                            @forelse($promo->items as $iIdx => $item)
+                                @php
+                                    $p = $item->product;
+                                    $stk = ($p && $p->is_service == 1) ? 999999 : ($p ? (float) product_fake_stock_val($p, $evalBranch) : 0);
+                                    $stkText = ($p && $p->is_service == 1) ? __('Service') : ($p ? product_stock($p, $evalBranch) : '0');
+                                    $reqQty = (float)($item->role === 'get_free' ? ($item->reward_qty ?: 1) : ($item->required_qty ?: 1));
+                                    $hasEnough = ($p && ($p->is_service == 1 || $stk >= $reqQty));
+                                @endphp
+                                <tr style="font-size: 12.5px; vertical-align: middle;">
+                                    <td style="text-align: center; color: #64748b;">{{ $iIdx + 1 }}</td>
+                                    <td>
+                                        <strong>{{ $p->name ?? __('Unknown Product') }}</strong>
+                                        @if($p && $p->barcode)
+                                            <br><small class="text-muted font-monospace">{{ $p->barcode }}</small>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if($item->role === 'buy')
+                                            <span class="badge badge-primary px-2 py-1 font-weight-bold">{{ __('Buy Requirement') }}</span>
+                                        @elseif($item->role === 'get_free')
+                                            <span class="badge badge-success px-2 py-1 font-weight-bold">
+                                                <i class="feather icon-gift mr-1"></i> {{ __('Reward Item') }} ({{ (int)($item->discount_pct ?: 100) }}% OFF)
+                                            </span>
+                                        @else
+                                            <span class="badge badge-warning text-dark px-2 py-1 font-weight-bold">{{ __('Combo Bundle Item') }}</span>
+                                        @endif
+                                    </td>
+                                    <td style="text-align: center; font-weight: 700;">
+                                        {{ (int)$reqQty }}
+                                    </td>
+                                    <td style="text-align: right; font-weight: 600;">
+                                        ৳{{ number_format($p->selling_price ?? 0, 2) }}
+                                    </td>
+                                    <td style="text-align: center;">
+                                        @if($hasEnough)
+                                            <span class="badge badge-success px-2 py-1 font-weight-bold">
+                                                <i class="feather icon-check-circle mr-1"></i> {{ __('In Stock') }} ({{ $stkText }})
+                                            </span>
+                                        @else
+                                            <span class="badge badge-danger px-2 py-1 font-weight-bold">
+                                                <i class="feather icon-alert-triangle mr-1"></i> {{ __('Out of Stock') }} ({{ $stkText }})
+                                            </span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" class="text-center py-3 text-muted">
+                                        {{ __('No products mapped to this promotion yet.') }}
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">{{ __('Close') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endforeach
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {

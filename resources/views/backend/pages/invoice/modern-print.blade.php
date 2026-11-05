@@ -215,6 +215,9 @@
                                         {{ $item->product_variation->size?->size }} {{ $item->product_variation->color?->color }}
                                     </span>
                                 @endif
+                                @if(!empty($item->new_details))
+                                    <div class="mt-1"><span class="badge badge-warning text-dark font-weight-bold" style="font-size: 10px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;">🎁 {{ $item->new_details }}</span></div>
+                                @endif
                                 @if(!empty($item->imei))
                                     <div class="text-muted font-mono" style="font-size: 11px;">IMEI/SN: {{ $item->imei }}</div>
                                 @endif

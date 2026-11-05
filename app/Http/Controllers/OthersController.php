@@ -260,6 +260,7 @@ class OthersController extends Controller
                     $product->stock_qty = (float) product_fake_stock_val($product, $effectiveBranchId);
                     return $product;
                 });
+            return response()->json($products);
         } else {
             $products = $productQuery
                 ->where(function ($q) use ($query, $matchingProductIds) {
@@ -276,8 +277,81 @@ class OthersController extends Controller
                     $product->stock_qty = ($product->is_service == 1) ? 999999 : (float) product_fake_stock_val($product, $effectiveBranchId);
                     return $product;
                 });
+
+            // Search active Retail Promotions / Combos / BOGO offers matching the query
+            $promotions = collect();
+            if (!empty($query) && strlen($query) >= 2) {
+                $today = date('Y-m-d');
+                $promotions = \App\Models\RetailPromotion::with(['items.product.unit.related_unit', 'branch'])
+                    ->where('is_active', 1)
+                    ->where(function($q) use ($activeBranchId) {
+                        $q->whereNull('branch_id')->orWhere('branch_id', $activeBranchId);
+                    })
+                    ->where(function($q) use ($today) {
+                        $q->whereNull('start_date')->orWhere('start_date', '<=', $today);
+                    })
+                    ->where(function($q) use ($today) {
+                        $q->whereNull('end_date')->orWhere('end_date', '>=', $today);
+                    })
+                    ->where(function($q) use ($query) {
+                        $q->where('title', 'LIKE', "%{$query}%")
+                          ->orWhere('description', 'LIKE', "%{$query}%");
+                    })
+                    ->limit(5)
+                    ->get()
+                    ->map(function($promo) use ($effectiveBranchId) {
+                        $allInStock = true;
+                        $itemsDetail = [];
+                        $totalBundlePrice = 0;
+
+                        foreach ($promo->items as $pi) {
+                            if (!$pi->product) continue;
+                            $prodStock = ($pi->product->is_service == 1) ? 999999 : (float) product_fake_stock_val($pi->product, $effectiveBranchId);
+                            $reqQty = (float)($pi->role === 'get_free' ? ($pi->reward_qty ?: 1) : ($pi->required_qty ?: 1));
+                            if ($pi->product->is_service == 0 && $prodStock < $reqQty) {
+                                $allInStock = false;
+                            }
+                            $price = (float)$pi->product->selling_price;
+                            $totalBundlePrice += ($price * $reqQty);
+
+                            $itemsDetail[] = [
+                                'item_id'       => $pi->id,
+                                'product_id'    => $pi->product_id,
+                                'name'          => $pi->product->name,
+                                'barcode'       => $pi->product->barcode,
+                                'role'          => $pi->role,
+                                'qty'           => $reqQty,
+                                'selling_price' => $price,
+                                'discount_pct'  => (float)($pi->discount_pct ?: 0),
+                                'stock_qty'     => $prodStock,
+                                'stock_text'    => ($pi->product->is_service == 1) ? __('Service') : product_stock($pi->product, $effectiveBranchId),
+                                'is_service'    => $pi->product->is_service
+                            ];
+                        }
+
+                        $typeLabel = strtoupper(str_replace('_', ' ', $promo->type));
+                        return [
+                            'id'                   => 'promo_' . $promo->id,
+                            'is_promotion'         => true,
+                            'promotion_id'         => $promo->id,
+                            'promotion_title'      => $promo->title,
+                            'promotion_type'       => $promo->type,
+                            'discount_type'        => $promo->discount_type,
+                            'discount_value'       => (float)$promo->discount_value,
+                            'name'                 => '🎁 [' . $typeLabel . '] ' . $promo->title,
+                            'barcode'              => 'OFFER-' . $promo->id,
+                            'selling_price'        => $totalBundlePrice,
+                            'stock_qty'            => $allInStock ? 1 : 0,
+                            'stock_qty_text'       => $allInStock ? __('Offer In Stock') : __('Offer Out of Stock'),
+                            'is_service'           => 0,
+                            'promo_items'          => $itemsDetail
+                        ];
+                    });
+            }
+
+            $combinedResults = $promotions->concat($products)->values();
+            return response()->json($combinedResults);
         }
-        return response()->json($products);
     }
 
     public function serialSearch(Request $request)

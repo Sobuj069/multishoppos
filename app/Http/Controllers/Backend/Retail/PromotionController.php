@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Backend\Retail;
 
 use App\Http\Controllers\Controller;
+use App\Models\BranchProduct;
 use App\Models\Product;
+use App\Models\PurchaseItem;
 use App\Models\RetailPromotion;
 use App\Models\RetailPromotionItem;
 use Illuminate\Http\Request;
@@ -16,7 +18,7 @@ class PromotionController extends Controller
         $filterBranchId = session('branch_filter_id', null);
         $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId != 1 ? $userBranchId : null);
 
-        $query = RetailPromotion::with(['items.product', 'branch'])
+        $query = RetailPromotion::with(['items.product.unit.related_unit', 'branch'])
             ->when($branchId, fn($q) => $q->where(fn($sq) => $sq->where('branch_id', $branchId)->orWhereNull('branch_id')))
             ->latest();
 
@@ -25,7 +27,26 @@ class PromotionController extends Controller
         }
 
         $promotions = $query->paginate(20);
-        $products = Product::where('status', 1)->orderBy('name', 'asc')->get();
+
+        // Filter products for the active branch only
+        $assignedProductIds = $branchId ? BranchProduct::where('branch_id', $branchId)->pluck('product_id')->toArray() : [];
+        $purchasedProductIds = $branchId ? PurchaseItem::where('branch_id', $branchId)->pluck('product_id')->toArray() : [];
+        $branchProductIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
+
+        $productQuery = Product::with(['unit.related_unit'])->where('status', 1);
+
+        if ($branchId) {
+            $productQuery->where(function($q) use ($branchProductIds) {
+                $q->whereIn('id', $branchProductIds)
+                  ->orWhere('is_service', 1);
+            });
+        }
+
+        $products = $productQuery->orderBy('name', 'asc')->get()->map(function ($product) use ($branchId) {
+            $product->stock_qty_text = ($product->is_service == 1) ? __('Service Item') : product_stock($product, $branchId);
+            $product->stock_qty = ($product->is_service == 1) ? 999999 : (float) product_fake_stock_val($product, $branchId);
+            return $product;
+        });
 
         $activePromosCount = RetailPromotion::where('is_active', true)->count();
         $bogoCount = RetailPromotion::where('type', 'bogo')->count();
@@ -36,7 +57,8 @@ class PromotionController extends Controller
             'products',
             'activePromosCount',
             'bogoCount',
-            'comboCount'
+            'comboCount',
+            'branchId'
         ));
     }
 

@@ -74,11 +74,19 @@ class CouponController extends Controller
     {
         $code = strtoupper(trim($request->get('code', '')));
         $orderAmount = (float)$request->get('order_amount', 0);
+        $userBranchId = auth()->user()?->branch_id;
+        $filterBranchId = $request->get('branch_id', session('branch_filter_id', null));
+        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
 
         $coupon = RetailCoupon::where('code', $code)->first();
 
         if (!$coupon) {
             return response()->json(['success' => false, 'message' => __('Invalid Coupon Code!')], 404);
+        }
+
+        // Branch validity check
+        if ($coupon->branch_id && $activeBranchId && $coupon->branch_id != $activeBranchId && $activeBranchId != 1) {
+            return response()->json(['success' => false, 'message' => __('This coupon is only valid for another branch.')], 422);
         }
 
         if (!$coupon->isValidForAmount($orderAmount)) {
@@ -87,6 +95,9 @@ class CouponController extends Controller
                     'success' => false, 
                     'message' => __('Minimum order amount for this coupon is ৳:min', ['min' => number_format($coupon->min_order_amount, 2)])
                 ], 422);
+            }
+            if ($coupon->usage_limit_total && $coupon->used_count >= $coupon->usage_limit_total) {
+                return response()->json(['success' => false, 'message' => __('This coupon has reached its usage limit.')], 422);
             }
             return response()->json(['success' => false, 'message' => __('This coupon is expired or inactive.')], 422);
         }

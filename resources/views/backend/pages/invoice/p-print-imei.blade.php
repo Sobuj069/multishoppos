@@ -499,6 +499,9 @@
                                                             @endif
                                                         @endif
                                                     @endif
+                                                    @if(!empty($item->new_details))
+                                                        <br><small><strong>Offer:</strong> {{ $item->new_details }}</small>
+                                                    @endif
                                                     @if(!empty($item->imei))
                                                         <br><small><strong>IMEI:</strong> {{ $item->imei }}</small>
                                                     @endif

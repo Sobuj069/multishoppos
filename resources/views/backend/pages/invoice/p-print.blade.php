@@ -477,6 +477,7 @@
                                         if ($item->is_return == 1) {
                                             $productName .= ' (Return)';
                                         }
+                                        if (!empty($item->new_details)) { $productName .= ' [' . $item->new_details . ']'; }
                                     @endphp
                                     <tr>
                                         <td style="text-align: left; padding: 2px 5px 2px 0; vertical-align: top;">{{ $productName }}</td>

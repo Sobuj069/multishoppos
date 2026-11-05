@@ -961,6 +961,9 @@ body.dark-theme .inv-modern-modal .inv-btn-close,
                                         <td class="text-center font-weight-bold text-muted">{{ $loop->iteration }}</td>
                                         <td>
                                             <div class="font-weight-bold text-dark">{{ $m_item->product?->name }}</div>
+                                            @if (!empty($m_item->new_details))
+                                                <div class="mt-1"><span class="badge badge-warning text-dark font-weight-bold" style="font-size: 10.5px; background: #fef3c7; border: 1px solid #fcd34d;">🎁 {{ $m_item->new_details }}</span></div>
+                                            @endif
                                             
                                             <div class="d-flex flex-wrap gap-1 mt-1">
                                                 @if ($m_item->product_variation_id != null)

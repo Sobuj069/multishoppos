@@ -254,6 +254,9 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>
                                             <strong>{{ $item->product?->name }}</strong>
+                                            @if (!empty($item->new_details))
+                                                <br><span class="badge badge-warning text-dark font-weight-bold" style="font-size: 10.5px; background: #fef3c7; border: 1px solid #fcd34d;">🎁 {{ $item->new_details }}</span>
+                                            @endif
                                             @if ($item->suppliers->isNotEmpty())
                                                 <span class="badge badge-secondary ml-1">{{ $item->suppliers->pluck('name')->implode(', ') }}</span>
                                             @endif

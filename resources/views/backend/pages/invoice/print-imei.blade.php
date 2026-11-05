@@ -770,6 +770,9 @@
                                     <td style="text-align: center; font-family: monospace; font-size: 11px;">{{ $itemCode }}</td>
                                     <td class="product-name-cell">
                                         <span class="product-name-title">{{ $item->product?->name }}</span>
+                                        @if(!empty($item->new_details))
+                                            <br><span class="badge badge-warning text-dark font-weight-bold" style="font-size: 10px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 1px 5px; border-radius: 3px; display: inline-block; margin-top: 2px;">🎁 {{ $item->new_details }}</span>
+                                        @endif
                                         @if($allImeis)
                                             <br><span class="item-badge-detail">IMEI: {{ $allImeis }}</span>
                                         @endif

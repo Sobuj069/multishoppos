@@ -235,6 +235,7 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td style="width:30%;">
                                             {{ $item->product?->name }}
+                                            @if(!empty($item->new_details)) <span class="badge badge-warning text-dark font-weight-bold" style="background:#fef3c7; border:1px solid #fcd34d; font-size:10px;">🎁 {{ $item->new_details }}</span> @endif
                                             @if($item->is_return == 1) <span class="badge bg-danger">Return</span> @endif
                                             @if(env('APP_SC')=='yes' && $item->product_variation_id != null)
                                                 ({{ $item->product_variation?->size?->size }}-{{ $item->product_variation?->color?->color }})
