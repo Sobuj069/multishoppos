@@ -631,6 +631,7 @@
                 @endif
             </div>
 
+            @if (!$isPosRoute)
             {{-- Mobile Search Trigger Icon --}}
             <button type="button" class="topbar-action-icon-btn d-inline-flex d-md-none" onclick="openGlobalSearch()" title="{{ __('Global Search (Ctrl+K)') }}" style="background: rgba(135,44,0,0.08); color: #872c00; border: none; border-radius: 8px; width: 34px; height: 34px; align-items: center; justify-content: center; cursor: pointer;">
                 <i class="fas fa-search" style="font-size: 13px;"></i>
@@ -641,6 +642,7 @@
                 <i class="fas fa-search"></i>
                 <input type="text" class="topbar-search-input" id="globalTopSearch" placeholder="{{ __('Search... (Ctrl+K)') }}" autocomplete="off" style="cursor: pointer;">
             </div>
+            @endif
         </div>
 
         {{-- Center / Middle: POS Summary (if on POS) OR Quick Actions (Normal) --}}
@@ -712,6 +714,7 @@
         {{-- Right Section: Calculator, Notifications, Profile --}}
         <div class="d-flex align-items-center" style="gap: 8px;">
             
+            @if (!$isPosRoute)
             {{-- Online Storefront / Website Builder Quick Action Buttons --}}
             @php
                 $topShopSlug = function_exists('get_active_shop_slug') ? get_active_shop_slug() : 'demo-store';
@@ -745,6 +748,7 @@
                         <span>{{ $isFrontendDisabled ? 'Login Only (Click to Turn ON)' : 'Frontend: ON (Click to Turn OFF)' }}</span>
                     </a>
                 </div>
+            @endif
             @endif
 
             {{-- Quick Calculator Trigger Button --}}
