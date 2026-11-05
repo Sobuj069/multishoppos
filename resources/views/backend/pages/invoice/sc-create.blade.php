@@ -9052,24 +9052,6 @@
                     <input type="hidden" class="sub_qty pos_sub_qty" name="sub_qty[]" value="0">
                 `;
             }
-                            <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" style="border-radius: 4px 0 0 4px; height: 32px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa fa-minus" style="font-size: 8px;"></i>
-                            </button>
-                        </div>
-                        <input type="number" style="width: 100%; height: 32px; text-align: center; font-weight: 700;"
-                            class="form-control pos_main_qty main_qty quantity-input px-1" 
-                            name="main_qty[]"
-                            value="1" min="1" placeholder="Qty" />
-                        <div class="input-group-append">
-                            <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" style="border-radius: 0; height: 32px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa fa-plus" style="font-size: 8px;"></i>
-                            </button>
-                            <span class="input-group-text p-1 font-weight-bold" style="font-size: 11px; border-radius: 0 4px 4px 0; height: 32px;">PCS</span>
-                        </div>
-                    </div>
-                    <input type="hidden" class="sub_qty pos_sub_qty" name="sub_qty[]" value="0">
-                `;
-            }
 
             let dom = `
                     <tr id="tbody_tr" class="item-row" data-is-service="${data.product.is_service || 0}" data-product-id="${data.product.id}">
