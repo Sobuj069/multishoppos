@@ -142,13 +142,15 @@
         }
 
         .rokomari-table thead th {
-            background-color: #c0c0c0;
-            color: #000000;
+            background-color: #0f172a !important;
+            color: #ffffff !important;
             font-weight: 800;
-            padding: 6px 10px;
-            border: 1px solid #9ca3af;
+            padding: 7px 10px;
+            border: 1px solid #0f172a;
             text-align: center;
             font-size: 12px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
 
         .rokomari-table tbody td {
@@ -217,11 +219,13 @@
         }
 
         .rokomari-totals-table tr.payable-highlight-row td {
-            background-color: #c0c0c0 !important;
+            background-color: #e2e8f0 !important;
             font-weight: 900 !important;
-            color: #000000 !important;
+            color: #0f172a !important;
             font-size: 13.5px !important;
-            border: 1px solid #9ca3af !important;
+            border: 1px solid #94a3b8 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
 
         /* ── FOOTER & DISCLAIMER ── */
@@ -282,36 +286,321 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
-        /* ── PRINT MEDIA ── */
+        /* ── PRINT MEDIA (ENFORCES 1:1 SCREEN APPEARANCE ON A4) ── */
         @media print {
-            body {
-                background: #ffffff !important;
-                color: #000000 !important;
+            @page {
+                size: A4 portrait;
+                margin: 8mm 10mm;
             }
-            .print_hidden, .print-btn-floating, .app-sidebar, .app-topbar, .footer {
+
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                box-sizing: border-box !important;
+            }
+
+            html, body {
+                background: #ffffff !important;
+                color: #111827 !important;
+                font-family: 'Roboto', 'Hind Siliguri', Arial, sans-serif !important;
+                font-size: 12px !important;
+                line-height: 1.4 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                min-height: 0 !important;
+            }
+
+            .print_hidden, 
+            .print-btn-floating, 
+            .app-sidebar, 
+            .modern-sidebar, 
+            #modernSidebar, 
+            .sidebar-overlay, 
+            .app-topbar, 
+            header, 
+            .footer, 
+            .preloader,
+            #invoice_topbar,
+            .alert,
+            .modal,
+            .chatbot-container,
+            .calculator-modal {
                 display: none !important;
             }
-            .invoice-contentbar {
+
+            #containerbar, 
+            .main-container, 
+            .rightbar, 
+            .flex-grow, 
+            .contentbar, 
+            .container-fluid, 
+            .row, 
+            .col-12 {
                 margin: 0 !important;
+                padding: 0 !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: 0 !important;
+                background: #ffffff !important;
+                box-shadow: none !important;
+            }
+
+            .invoice-contentbar {
+                margin: 0 auto !important;
                 padding: 0 !important;
                 max-width: 100% !important;
                 width: 100% !important;
             }
+
             .invoice-wrapper {
+                background: #ffffff !important;
                 border: none !important;
                 box-shadow: none !important;
-                padding: 10px !important;
-                margin: 0 !important;
+                padding: 0 !important;
+                margin: 0 auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            /* ── HEADER LAYOUT (ALWAYS ROW, NEVER WRAP) ── */
+            .rokomari-header {
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                padding-bottom: 12px !important;
+                border-bottom: 2px solid #0f172a !important;
                 width: 100% !important;
             }
-            .rokomari-table thead th, .rokomari-totals-table tr.payable-highlight-row td {
-                background-color: #c0c0c0 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
+
+            .header-brand-group {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                gap: 15px !important;
+                flex: 1 !important;
+            }
+
+            .header-logo-container {
+                max-width: 140px !important;
+                display: flex !important;
+                align-items: center !important;
+            }
+
+            .header-logo-container img {
+                max-height: 55px !important;
+                max-width: 135px !important;
+                object-fit: contain !important;
+            }
+
+            .header-brand-name-text {
+                font-size: 20px !important;
+                font-weight: 900 !important;
+                color: #0f172a !important;
+                margin: 0 !important;
+            }
+
+            .header-divider-line {
+                display: block !important;
+                width: 1px !important;
+                height: 45px !important;
+                background: #cbd5e1 !important;
+                margin: 0 8px !important;
+            }
+
+            .header-company-address {
+                font-size: 11.5px !important;
+                color: #1f2937 !important;
+                line-height: 1.35 !important;
+                max-width: 420px !important;
+            }
+
+            .header-invoice-tag-box {
+                display: block !important;
+                text-align: right !important;
+                flex-shrink: 0 !important;
+                margin-left: auto !important;
+            }
+
+            .header-invoice-small-label {
+                font-size: 12px !important;
+                color: #4b5563 !important;
+                font-weight: 600 !important;
+                text-transform: uppercase !important;
+                margin-bottom: 2px !important;
+            }
+
+            .header-invoice-id-number {
+                font-size: 17px !important;
+                font-weight: 900 !important;
+                color: #0f172a !important;
+                font-family: 'Roboto', monospace !important;
+                letter-spacing: -0.3px !important;
+            }
+
+            /* ── 2-COLUMN ORDER & DELIVERY INFO (SIDE-BY-SIDE) ── */
+            .order-meta-grid {
+                display: grid !important;
+                grid-template-columns: 1.1fr 1fr !important;
+                gap: 25px !important;
+                margin-top: 15px !important;
+                margin-bottom: 15px !important;
+                font-size: 12px !important;
+                width: 100% !important;
+            }
+
+            .meta-column-title {
+                font-size: 13px !important;
+                font-weight: 800 !important;
+                color: #0f172a !important;
+                margin-bottom: 6px !important;
+            }
+
+            .meta-line {
+                margin-bottom: 3px !important;
+                color: #374151 !important;
+                line-height: 1.35 !important;
+            }
+
+            .meta-line strong {
+                color: #0f172a !important;
+                font-weight: 700 !important;
+            }
+
+            .meta-line-hero-id {
+                font-weight: 900 !important;
+                color: #0f172a !important;
+                font-size: 13px !important;
+            }
+
+            /* ── PRODUCTS TABLE (DARK NAVY HEADER & EXACT PRINT ADJUST) ── */
+            .rokomari-table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 11.5px !important;
+                margin-top: 10px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+
+            .rokomari-table thead th {
+                background-color: #0f172a !important;
+                color: #ffffff !important;
+                font-weight: 800 !important;
+                padding: 7px 10px !important;
+                border: 1px solid #0f172a !important;
+                text-align: center !important;
+                font-size: 11.5px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .rokomari-table tbody td {
+                padding: 6px 10px !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #111827 !important;
+                vertical-align: middle !important;
+            }
+
+            .rokomari-table tbody tr {
+                background-color: #ffffff !important;
+            }
+
+            .product-name-cell {
+                text-align: left !important;
+            }
+
+            .product-name-title {
+                font-weight: 700 !important;
+                color: #0f172a !important;
+            }
+
+            /* ── TOTALS TABLE ── */
+            .totals-summary-container {
+                display: flex !important;
+                justify-content: flex-end !important;
+                margin-top: 8px !important;
+                width: 100% !important;
+            }
+
+            .rokomari-totals-table {
+                width: 320px !important;
+                border-collapse: collapse !important;
+                font-size: 12px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+
+            .rokomari-totals-table td {
+                padding: 5px 10px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+
+            .rokomari-totals-table tr.payable-highlight-row td {
+                background-color: #e2e8f0 !important;
+                color: #0f172a !important;
+                font-weight: 800 !important;
+                font-size: 12.5px !important;
+                border: 1px solid #94a3b8 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            /* ── FOOTER & DISCLAIMER ── */
+            .rokomari-footer {
+                margin-top: 18px !important;
+                padding-top: 8px !important;
+                border-top: 1px solid #cbd5e1 !important;
+                font-size: 11px !important;
+                color: #4b5563 !important;
+                line-height: 1.4 !important;
+            }
+
+            .care-contact-text {
+                font-size: 10.5px !important;
+                font-weight: 700 !important;
+                color: #1f2937 !important;
+            }
+
+            .thank-you-text {
+                font-size: 12px !important;
+                font-weight: 800 !important;
+                color: #0f172a !important;
+                margin-top: 3px !important;
+            }
+
+            /* ── SIGNATURES (SIDE-BY-SIDE 3 COLS) ── */
+            .inv-signatures-section {
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: space-between !important;
+                align-items: flex-end !important;
+                margin-top: 35px !important;
+                padding-top: 5px !important;
+                width: 100% !important;
+            }
+
+            .signature-block {
+                text-align: center !important;
+                width: 180px !important;
+            }
+
+            .signature-line {
+                border-top: 1.5px solid #0f172a !important;
+                margin-bottom: 4px !important;
+            }
+
+            .signature-label {
+                font-size: 11px !important;
+                font-weight: 700 !important;
+                color: #1f2937 !important;
+                text-transform: uppercase !important;
             }
         }
 
-        @media (max-width: 768px) {
+        /* ── MOBILE SCREENS ONLY (NEVER IN PRINT) ── */
+        @media screen and (max-width: 768px) {
             .invoice-wrapper { padding: 15px !important; }
             .rokomari-header { flex-direction: column !important; align-items: flex-start !important; gap: 10px; }
             .header-invoice-tag-box { text-align: left !important; }
@@ -652,11 +941,7 @@
 
         function print_receipt(divName) {
             hasPrinted = true;
-            let printDoc = $('#' + divName).html();
-            let originalContents = $('body').html();
-            $("body").html(printDoc);
             window.print();
-            $('body').html(originalContents);
         }
 
         $(document).on('keydown', function(e) {
