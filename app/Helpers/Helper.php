@@ -49,6 +49,193 @@ function slugify($text)
     return $text;
 }
 
+if (!function_exists('get_dashboard_sections_list')) {
+    /**
+     * Complete registry of all dashboard sections, widgets and tabs
+     * that can be dynamically controlled via permissions.
+     */
+    function get_dashboard_sections_list(): array
+    {
+        return [
+            'kpi_metrics' => [
+                'name' => 'KPI Metric Cards',
+                'label' => 'মূল ৪টি কেপিআই মেট্রিক্স (বিক্রি, ক্রয়, খরচ ও নিট লাভ)',
+                'icon' => 'feather icon-trending-up',
+                'group' => 'Main KPI & Stats',
+            ],
+            'quick_services' => [
+                'name' => 'Quick Services & Direct Actions',
+                'label' => 'কোর সার্ভিসেস ও ডিরেক্ট অ্যাকশন গ্রিড (POS, Stock, Bank, Settings)',
+                'icon' => 'feather icon-grid',
+                'group' => 'Quick Navigation',
+            ],
+            'order_status_chart' => [
+                'name' => 'Order Status Breakdown Donut',
+                'label' => 'অর্ডার স্ট্যাটাস ব্রেকডাউন চার্ট (ডেলিভারি, পেন্ডিং, বাতিল ইত্যাদি)',
+                'icon' => 'feather icon-pie-chart',
+                'group' => 'Visual Charts',
+            ],
+            'order_sources_chart' => [
+                'name' => 'Orders by Source (Web vs POS)',
+                'label' => 'অর্ডার সোর্স অ্যানালিটিক্স (ওয়েব বনাম পিওএস কাউন্টার চার্ট ও টেবিল)',
+                'icon' => 'feather icon-share-2',
+                'group' => 'Visual Charts',
+            ],
+            'online_orders_pipeline' => [
+                'name' => 'Online Fulfillment Pipeline Counters',
+                'label' => 'অনলাইন ফুলফিলমেন্ট পাইপলাইন কাউন্টার্স (Pending, Shipped, Delivered)',
+                'icon' => 'feather icon-truck',
+                'group' => 'Orders & Pipeline',
+            ],
+            'sales_purchase_trend' => [
+                'name' => 'Sales & Purchase Monthly Trend',
+                'label' => 'মাসিক সেলস ও পারচেজ পারফরম্যান্স বার চার্ট',
+                'icon' => 'feather icon-bar-chart-2',
+                'group' => 'Visual Charts',
+            ],
+            'overall_snapshot' => [
+                'name' => 'Overall Info Snapshot & Stock Valuation',
+                'label' => 'ওভারঅল ইনফো স্ন্যাপশট ও স্টক ভ্যালুয়েশন (Cost vs Sale Value)',
+                'icon' => 'feather icon-layers',
+                'group' => 'Financial Metrics',
+            ],
+            'summary_operations' => [
+                'name' => 'Operations Intelligence Hub',
+                'label' => 'অপারেশনস ইন্টেলিজেন্স হাব ও মেট্রিক গ্রিড (কাস্টমার ডিউ, সাপ্লায়ার ডিউ)',
+                'icon' => 'feather icon-activity',
+                'group' => 'Financial Metrics',
+            ],
+            'top_selling_products' => [
+                'name' => 'Top Selling Products List',
+                'label' => 'টপ সেলিং প্রোডাক্টস তালিকা (সর্বোচ্চ বিক্রিত পণ্যসমূহ)',
+                'icon' => 'feather icon-award',
+                'group' => 'Product Feeds',
+            ],
+            'low_stock_alert' => [
+                'name' => 'Low Stock & Stockout Alerts',
+                'label' => 'লো স্টক ও স্টকআউট সতর্কতা তালিকা (ঘাটতি পণ্য)',
+                'icon' => 'feather icon-alert-triangle',
+                'group' => 'Product Feeds',
+            ],
+            'recent_sales_orders' => [
+                'name' => 'Recent Sales Orders (Invoices)',
+                'label' => 'সাম্প্রতিক সেলস অর্ডার্স / ইনভয়েস তালিকা',
+                'icon' => 'feather icon-file-text',
+                'group' => 'Orders & Pipeline',
+            ],
+            'quick_launchers' => [
+                'name' => 'Quick Operation Launchers & Interactive Drawer',
+                'label' => 'কুইক অপারেশন লঞ্চার ও লাইভ অ্যানালিটিক্স ড্রয়ার',
+                'icon' => 'feather icon-zap',
+                'group' => 'Launchers & Tools',
+            ],
+            'storefront_banner' => [
+                'name' => 'Online Store & Website Builder Banner',
+                'label' => 'অনলাইন শপ ও ওয়েবসাইট বিল্ডার ব্যানার (স্টোর লিংক ও কাস্টমাইজেশন)',
+                'icon' => 'feather icon-globe',
+                'group' => 'Storefront & Online',
+            ],
+            'tab_overview' => [
+                'name' => 'Tab: Overview (Financial Valuation)',
+                'label' => 'ট্যাব: ওভারভিউ (স্টক পারচেজ ভ্যালু, এক্সপেক্টেড সেল ভ্যালু, সাপ্লায়ার ডিউ)',
+                'icon' => 'feather icon-eye',
+                'group' => 'Sub-Navigation Tabs',
+            ],
+            'tab_decision' => [
+                'name' => 'Tab: Decision (AI Strategic Insights)',
+                'label' => 'ট্যাব: ডিসিশন (এআই স্ট্র্যাটেজিক বিজনেস ইনসাইটস)',
+                'icon' => 'feather icon-cpu',
+                'group' => 'Sub-Navigation Tabs',
+            ],
+            'tab_operations' => [
+                'name' => 'Tab: Operations (Counter & Cashier)',
+                'label' => 'ট্যাব: অপারেশনস (কাউন্টার ও ক্যাশিয়ার অপারেশনস)',
+                'icon' => 'feather icon-sliders',
+                'group' => 'Sub-Navigation Tabs',
+            ],
+            'tab_products' => [
+                'name' => 'Tab: Products (Top Categories)',
+                'label' => 'ট্যাব: প্রোডাক্টস (টপ প্রোডাক্ট ক্যাটাগরি কালেকশন)',
+                'icon' => 'feather icon-box',
+                'group' => 'Sub-Navigation Tabs',
+            ],
+            'tab_marketing' => [
+                'name' => 'Tab: Marketing (SMS & Loyalty)',
+                'label' => 'ট্যাব: মার্কেটিং (কাস্টমার এসএমএস, ডিসকাউন্ট গ্রুপ)',
+                'icon' => 'feather icon-message-circle',
+                'group' => 'Sub-Navigation Tabs',
+            ],
+            'tab_customers' => [
+                'name' => 'Tab: Customers & Team (Top Spenders)',
+                'label' => 'ট্যাব: কাস্টমারস (টপ স্পেন্ডিং কাস্টমার্স টেবিল)',
+                'icon' => 'feather icon-users',
+                'group' => 'Sub-Navigation Tabs',
+            ],
+            'tab_activity' => [
+                'name' => 'Tab: Activity (System Audit Trail)',
+                'label' => 'ট্যাব: অ্যাক্টিভিটি (লাইভ সিস্টেম অডিট ট্রেইল)',
+                'icon' => 'feather icon-clock',
+                'group' => 'Sub-Navigation Tabs',
+            ],
+        ];
+    }
+}
+
+if (!function_exists('get_dashboard_section_info')) {
+    function get_dashboard_section_info(string $key): ?array
+    {
+        $list = get_dashboard_sections_list();
+        return $list[$key] ?? null;
+    }
+}
+
+if (!function_exists('check_dashboard_permission')) {
+    /**
+     * Check if a user has permission to view a specific dashboard section or tab.
+     *
+     * @param string $sectionKey
+     * @param \App\Models\User|null $user
+     * @return bool
+     */
+    function check_dashboard_permission(string $sectionKey, $user = null): bool
+    {
+        if (!$user) {
+            if (!auth()->check()) {
+                return false;
+            }
+            $user = auth()->user();
+        }
+
+        // 1. SuperAdmin and User ID 1 have unconditional full access
+        if ($user->isSuperAdmin() || $user->id == 1) {
+            return true;
+        }
+
+        // 2. Get user's effective permissions (custom_permissions prioritized over role)
+        $perms = $user->getEffectivePermissions();
+
+        // 3. Direct check in 'dashboard' module
+        if (isset($perms['dashboard']) && is_array($perms['dashboard'])) {
+            if (array_key_exists($sectionKey, $perms['dashboard'])) {
+                $val = $perms['dashboard'][$sectionKey];
+                return ($val === true || $val === 'true' || $val === 1 || $val === '1');
+            }
+        }
+
+        // 4. Default for Admin role (role_id 1 or slug 'admin') if section is not explicitly set in permissions
+        if ($user->isAdmin() || ($user->role && in_array(strtolower($user->role->slug ?? ''), ['admin', 'administrator']))) {
+            return true;
+        }
+
+        // 5. Default for other roles if 'dashboard' permissions haven't been saved yet (backward compatibility)
+        if (!isset($perms['dashboard'])) {
+            return in_array($sectionKey, ['quick_services', 'top_selling_products', 'recent_sales_orders']);
+        }
+
+        return false;
+    }
+}
+
 //get all route list
 function get_route_list()
 {
@@ -69,6 +256,11 @@ function get_route_list()
         $routeList[$key] = array_unique($value);
     }
     // return response()->json($routeList);
+
+    // Inject dynamic Dashboard Sections permissions
+    $dashboardSections = array_keys(get_dashboard_sections_list());
+    $existingDashboard = isset($routeList['dashboard']) ? (array)$routeList['dashboard'] : [];
+    $routeList['dashboard'] = array_values(array_unique(array_merge($dashboardSections, $existingDashboard)));
 
     //remove unnecessary routes
     unset($routeList['login']);

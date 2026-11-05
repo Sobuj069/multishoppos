@@ -174,8 +174,8 @@ class UserController extends Controller
     public function permissions($id)
     {
         $authUser = auth()->user();
-        if (!$authUser || !$authUser->isSuperAdmin()) {
-            abort(403, __('Unauthorized access. Only SuperAdmin can manage user permissions.'));
+        if (!$authUser || (!$authUser->isSuperAdmin() && !$authUser->isAdmin() && $authUser->id != 1 && !check_permission('user.permissions'))) {
+            abort(403, __('Unauthorized access. You do not have permission to manage user permissions.'));
         }
 
         $user = User::with(['role', 'tenant'])->findOrFail($id);
@@ -209,13 +209,18 @@ class UserController extends Controller
     public function updatePermissions(Request $request, $id)
     {
         $authUser = auth()->user();
-        if (!$authUser || !$authUser->isSuperAdmin()) {
-            abort(403, __('Unauthorized access. Only SuperAdmin can manage user permissions.'));
+        if (!$authUser || (!$authUser->isSuperAdmin() && !$authUser->isAdmin() && $authUser->id != 1 && !check_permission('user.permissions'))) {
+            abort(403, __('Unauthorized access. You do not have permission to manage user permissions.'));
         }
 
         $user = User::findOrFail($id);
         if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
             abort(403);
+        }
+
+        if ($user->isSuperAdmin() && !$authUser->isSuperAdmin()) {
+            session()->flash('error', __('Cannot modify SuperAdmin permissions.'));
+            return redirect()->route('user.index');
         }
 
         $routeList = get_route_list();
@@ -242,13 +247,18 @@ class UserController extends Controller
     public function resetPermissions($id)
     {
         $authUser = auth()->user();
-        if (!$authUser || !$authUser->isSuperAdmin()) {
-            abort(403, __('Unauthorized access. Only SuperAdmin can manage user permissions.'));
+        if (!$authUser || (!$authUser->isSuperAdmin() && !$authUser->isAdmin() && $authUser->id != 1 && !check_permission('user.permissions'))) {
+            abort(403, __('Unauthorized access. You do not have permission to manage user permissions.'));
         }
 
         $user = User::findOrFail($id);
         if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
             abort(403);
+        }
+
+        if ($user->isSuperAdmin() && !$authUser->isSuperAdmin()) {
+            session()->flash('error', __('Cannot modify SuperAdmin permissions.'));
+            return redirect()->route('user.index');
         }
 
         $user->custom_permissions = null;

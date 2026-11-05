@@ -45,7 +45,7 @@
                                         <td>{{ ($user->phone!=NULL)?$user->phone:'--'; }}</td>
                                         <td>
                                             <span class="badge badge-primary">{{ $user->role?->name ?? 'No Role' }}</span>
-                                            @if(auth()->check() && auth()->user()->isSuperAdmin() && $user->hasCustomPermissions())
+                                            @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->isAdmin() || auth()->user()->id == 1 || check_permission('user.permissions')) && $user->hasCustomPermissions())
                                                 <div class="mt-1">
                                                     <span class="badge badge-warning text-dark font-weight-bold" style="font-size: 10px;" title="{{ __('Custom user-specific permissions assigned') }}">
                                                         <i class="feather icon-user-check mr-1"></i>{{ __('Custom Perms') }}
@@ -60,7 +60,7 @@
                                                 data-id="{{ $user->id }}" data-model="User">
                                         </td>
                                         <td class="table_data_style_right">
-                                            @if(auth()->check() && auth()->user()->isSuperAdmin())
+                                            @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->isAdmin() || auth()->user()->id == 1 || check_permission('user.permissions')))
                                                 <a href="{{ route('user.permissions', $user->id) }}"
                                                     class="btn btn-warning-rgba text-warning mr-1" title="{{ __('Manage User Permissions') }}">
                                                     <i class="feather icon-shield"></i>

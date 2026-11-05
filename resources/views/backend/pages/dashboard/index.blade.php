@@ -953,9 +953,50 @@
 @endpush
 
 @section('content')
+@php
+    $canSeeStorefront = function_exists('check_dashboard_permission') ? check_dashboard_permission('storefront_banner') : true;
+    $canSeeKpi = function_exists('check_dashboard_permission') ? check_dashboard_permission('kpi_metrics') : true;
+    $canSeeServices = function_exists('check_dashboard_permission') ? check_dashboard_permission('quick_services') : true;
+    $canSeeOrderStatus = function_exists('check_dashboard_permission') ? check_dashboard_permission('order_status_chart') : true;
+    $canSeeOrderSources = function_exists('check_dashboard_permission') ? check_dashboard_permission('order_sources_chart') : true;
+    $canSeePipeline = function_exists('check_dashboard_permission') ? check_dashboard_permission('online_orders_pipeline') : true;
+    $canSeeTrend = function_exists('check_dashboard_permission') ? check_dashboard_permission('sales_purchase_trend') : true;
+    $canSeeSnapshot = function_exists('check_dashboard_permission') ? check_dashboard_permission('overall_snapshot') : true;
+    $canSeeOperations = function_exists('check_dashboard_permission') ? check_dashboard_permission('summary_operations') : true;
+    $canSeeTopProducts = function_exists('check_dashboard_permission') ? check_dashboard_permission('top_selling_products') : true;
+    $canSeeLowStock = function_exists('check_dashboard_permission') ? check_dashboard_permission('low_stock_alert') : true;
+    $canSeeRecentInvoices = function_exists('check_dashboard_permission') ? check_dashboard_permission('recent_sales_orders') : true;
+    $canSeeLaunchers = function_exists('check_dashboard_permission') ? check_dashboard_permission('quick_launchers') : true;
+
+    $canSeeMyDashboard = $canSeeKpi || $canSeeServices || $canSeeOrderStatus || $canSeeOrderSources || 
+                         $canSeePipeline || $canSeeTrend || $canSeeSnapshot || $canSeeOperations || 
+                         $canSeeTopProducts || $canSeeLowStock || $canSeeRecentInvoices || $canSeeLaunchers;
+
+    $canSeeTabOverview = function_exists('check_dashboard_permission') ? check_dashboard_permission('tab_overview') : true;
+    $canSeeTabDecision = function_exists('check_dashboard_permission') ? check_dashboard_permission('tab_decision') : true;
+    $canSeeTabOperations = function_exists('check_dashboard_permission') ? check_dashboard_permission('tab_operations') : true;
+    $canSeeTabProducts = function_exists('check_dashboard_permission') ? check_dashboard_permission('tab_products') : true;
+    $canSeeTabMarketing = function_exists('check_dashboard_permission') ? check_dashboard_permission('tab_marketing') : true;
+    $canSeeTabCustomers = function_exists('check_dashboard_permission') ? check_dashboard_permission('tab_customers') : true;
+    $canSeeTabActivity = function_exists('check_dashboard_permission') ? check_dashboard_permission('tab_activity') : true;
+
+    $hasAnyDashboardAccess = $canSeeMyDashboard || $canSeeTabOverview || $canSeeTabDecision || 
+                            $canSeeTabOperations || $canSeeTabProducts || $canSeeTabMarketing || 
+                            $canSeeTabCustomers || $canSeeTabActivity;
+
+    $activeTabKey = $canSeeMyDashboard ? 'mydashboard' : 
+                    ($canSeeTabOverview ? 'overview' : 
+                    ($canSeeTabDecision ? 'decision' : 
+                    ($canSeeTabOperations ? 'operations' : 
+                    ($canSeeTabProducts ? 'products' : 
+                    ($canSeeTabMarketing ? 'marketing' : 
+                    ($canSeeTabCustomers ? 'customers' : 
+                    ($canSeeTabActivity ? 'activity' : 'none')))))));
+@endphp
 <div class="pos-dash-wrapper cc-dashboard-wrapper">
     
     {{-- Merchant Storefront Quick Access Banner --}}
+    @if($canSeeStorefront)
     @php
         $dashShopSlug = function_exists('get_active_shop_slug') ? get_active_shop_slug() : 'demo-store';
     @endphp
@@ -986,6 +1027,18 @@
             </a>
         </div>
     </div>
+    @endif
+
+    @if(!$hasAnyDashboardAccess)
+        {{-- Restricted Dashboard Access Empty-State Card --}}
+        <div class="card p-5 text-center my-4" style="border-radius: 14px; background: var(--cc-bg-card); border: 1px dashed var(--cc-border);">
+            <div class="mb-3 text-warning">
+                <i class="feather icon-lock" style="font-size: 48px;"></i>
+            </div>
+            <h5 class="font-weight-bold text-dark">{{ __('Dashboard Access Restricted') }}</h5>
+            <p class="text-muted mb-0">{{ __('আপনার অ্যাকাউন্টে ড্যাশবোর্ডের কোনো সেকশন দেখার অনুমতি প্রদান করা হয়নি। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।') }}</p>
+        </div>
+    @else
 
     {{-- ==========================================================================
          1. SUB-HEADER COMMAND STRIP (TABS, DHAKA TIME, PERIOD SELECTOR, REFRESH)
@@ -993,20 +1046,40 @@
     <div class="cc-command-strip">
         {{-- Left: Sub-Navigation Tabs --}}
         <ul class="cc-nav-tabs" id="commandTabs">
-            <li><button class="cc-nav-tab-btn active" onclick="switchMainTab('mydashboard', this)"><i class="fas fa-gauge-high"></i> {{ __('My Dashboard') }}</button></li>
-            <li><button class="cc-nav-tab-btn" onclick="switchMainTab('overview', this)"><i class="fas fa-chart-line"></i> {{ __('Overview') }}</button></li>
-            <li><button class="cc-nav-tab-btn" onclick="switchMainTab('decision', this)"><i class="fas fa-brain"></i> {{ __('Decision') }}</button></li>
-            <li><button class="cc-nav-tab-btn" onclick="switchMainTab('operations', this)"><i class="fas fa-sliders"></i> {{ __('Operations') }}</button></li>
-            <li><button class="cc-nav-tab-btn" onclick="switchMainTab('products', this)"><i class="fas fa-boxes-stacked"></i> {{ __('Products') }}</button></li>
-            @if(is_online_enabled())
-            <li><button class="cc-nav-tab-btn" onclick="switchMainTab('marketing', this)"><i class="fas fa-bullhorn"></i> {{ __('Marketing') }}</button></li>
+            @if($canSeeMyDashboard)
+            <li><button class="cc-nav-tab-btn {{ $activeTabKey === 'mydashboard' ? 'active' : '' }}" onclick="switchMainTab('mydashboard', this)"><i class="fas fa-gauge-high"></i> {{ __('My Dashboard') }}</button></li>
             @endif
-            <li><button class="cc-nav-tab-btn" onclick="switchMainTab('customers', this)"><i class="fas fa-users"></i> {{ __('Customers & Team') }}</button></li>
-            <li><button class="cc-nav-tab-btn" onclick="switchMainTab('activity', this)"><i class="fas fa-clock-rotate-left"></i> {{ __('Activity') }}</button></li>
+            @if($canSeeTabOverview)
+            <li><button class="cc-nav-tab-btn {{ $activeTabKey === 'overview' ? 'active' : '' }}" onclick="switchMainTab('overview', this)"><i class="fas fa-chart-line"></i> {{ __('Overview') }}</button></li>
+            @endif
+            @if($canSeeTabDecision)
+            <li><button class="cc-nav-tab-btn {{ $activeTabKey === 'decision' ? 'active' : '' }}" onclick="switchMainTab('decision', this)"><i class="fas fa-brain"></i> {{ __('Decision') }}</button></li>
+            @endif
+            @if($canSeeTabOperations)
+            <li><button class="cc-nav-tab-btn {{ $activeTabKey === 'operations' ? 'active' : '' }}" onclick="switchMainTab('operations', this)"><i class="fas fa-sliders"></i> {{ __('Operations') }}</button></li>
+            @endif
+            @if($canSeeTabProducts)
+            <li><button class="cc-nav-tab-btn {{ $activeTabKey === 'products' ? 'active' : '' }}" onclick="switchMainTab('products', this)"><i class="fas fa-boxes-stacked"></i> {{ __('Products') }}</button></li>
+            @endif
+            @if($canSeeTabMarketing && is_online_enabled())
+            <li><button class="cc-nav-tab-btn {{ $activeTabKey === 'marketing' ? 'active' : '' }}" onclick="switchMainTab('marketing', this)"><i class="fas fa-bullhorn"></i> {{ __('Marketing') }}</button></li>
+            @endif
+            @if($canSeeTabCustomers)
+            <li><button class="cc-nav-tab-btn {{ $activeTabKey === 'customers' ? 'active' : '' }}" onclick="switchMainTab('customers', this)"><i class="fas fa-users"></i> {{ __('Customers & Team') }}</button></li>
+            @endif
+            @if($canSeeTabActivity)
+            <li><button class="cc-nav-tab-btn {{ $activeTabKey === 'activity' ? 'active' : '' }}" onclick="switchMainTab('activity', this)"><i class="fas fa-clock-rotate-left"></i> {{ __('Activity') }}</button></li>
+            @endif
         </ul>
 
         {{-- Right: Global Period Filter & Refresh --}}
         <div class="cc-strip-controls">
+            @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->isAdmin() || auth()->user()->id == 1 || check_permission('role.edit') || check_permission('user.permissions')))
+                <a href="{{ route('roles-permission.index') }}" class="btn btn-sm btn-outline-warning d-none d-md-inline-flex align-items-center mr-1" style="border-radius: 8px; font-size: 0.72rem; font-weight: 700; padding: 5px 9px;" title="{{ __('Manage Dashboard Permissions') }}">
+                    <i class="feather icon-shield mr-1"></i> {{ __('ড্যাশবোর্ড পারমিশন') }}
+                </a>
+            @endif
+
             <div class="cc-filter-dropdown-box">
                 <i class="fas fa-calendar-days" style="color: #872c00; font-size: 0.8rem;"></i>
                 <select id="globalPeriodSelect" class="cc-filter-select" onchange="changeGlobalFilter(this.value)">
@@ -1027,9 +1100,11 @@
     {{-- ==========================================================================
          PANEL 1: MY DASHBOARD (MAIN COMPREHENSIVE VIEW)
          ========================================================================== --}}
-    <div id="tab-panel-mydashboard" class="tab-content-panel active">
+    @if($canSeeMyDashboard)
+    <div id="tab-panel-mydashboard" class="tab-content-panel {{ $activeTabKey === 'mydashboard' ? 'active' : '' }}">
         
         {{-- 3. ECOMDRIVE 4-TIER KPI METRIC CARDS (SALE, PURCHASE, EXPENSE, PROFIT) --}}
+        @if($canSeeKpi)
         <div class="row row-deck mb-2">
             {{-- 1. Total Sale --}}
             <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
@@ -1095,10 +1170,12 @@
                 </div>
             </div>
         </div>
+        @endif
 
         {{-- ==========================================================================
              bKash / Nagad Style Core Services & Quick Navigation Grid
              ========================================================================== --}}
+        @if($canSeeServices)
         <div class="bkash-services-card">
             <div class="bkash-services-header">
                 <h6 class="bkash-services-title">
@@ -1256,12 +1333,14 @@
                 @endif
             </div>
         </div>
+        @endif
 
         {{-- 4. ECOMDRIVE BENTO DONUT CHARTS ROW --}}
-        @if(is_online_enabled())
+        @if(is_online_enabled() && ($canSeeOrderStatus || $canSeeOrderSources))
         <div class="row mb-3">
             {{-- Status Breakdown --}}
-            <div class="col-12 col-lg-6 mb-3 mb-lg-0">
+            @if($canSeeOrderStatus)
+            <div class="{{ $canSeeOrderSources ? 'col-12 col-lg-6 mb-3 mb-lg-0' : 'col-12' }}">
                 <div class="cc-bento-card">
                     <div class="cc-bento-header">
                         <div class="bento-subtab-group">
@@ -1301,9 +1380,11 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             {{-- Orders by Source --}}
-            <div class="col-12 col-lg-6">
+            @if($canSeeOrderSources)
+            <div class="{{ $canSeeOrderStatus ? 'col-12 col-lg-6' : 'col-12' }}">
                 <div class="cc-bento-card">
                     <div class="cc-bento-header">
                         <span class="cc-bento-title">
@@ -1373,13 +1454,14 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
         @endif
 
 
 
         {{-- 6. ONLINE PIPELINE QUICK COUNTERS STRIP --}}
-        @if(is_online_enabled())
+        @if(is_online_enabled() && $canSeePipeline)
         <div class="modern-card mb-3">
             <div class="modern-card-header py-2.5">
                 <span class="modern-card-title" style="font-size: 0.85rem;">
@@ -1434,8 +1516,10 @@
 
 
         {{-- 8. SALES & PURCHASE BAR CHART + OVERALL INFO SNAPSHOT --}}
+        @if($canSeeTrend || $canSeeSnapshot)
         <div class="row mb-3">
-            <div class="col-xl-8 col-lg-8 mb-3 mb-lg-0">
+            @if($canSeeTrend)
+            <div class="{{ $canSeeSnapshot ? 'col-xl-8 col-lg-8 mb-3 mb-lg-0' : 'col-12' }}">
                 <div class="modern-card h-100 mb-0 d-flex flex-column justify-content-between">
                     <div class="modern-card-header">
                         <div>
@@ -1454,8 +1538,10 @@
                     </div>
                 </div>
             </div>
+            @endif
 
-            <div class="col-xl-4 col-lg-4">
+            @if($canSeeSnapshot)
+            <div class="{{ $canSeeTrend ? 'col-xl-4 col-lg-4' : 'col-12' }}">
                 <div class="modern-card h-100 mb-0 d-flex flex-column justify-content-between">
                     <div class="modern-card-header">
                         <div>
@@ -1501,9 +1587,12 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
+        @endif
 
         {{-- 9. SUMMARY & OPERATIONS INTELLIGENCE HUB --}}
+        @if($canSeeOperations)
         <div class="modern-card mb-3">
             <div class="modern-card-header p-2 border-bottom-0">
                 <div class="sum-view-toggle-wrap">
@@ -1618,11 +1707,18 @@
                 </div>
             </div>
         </div>
+        @endif
 
         {{-- 10. TOP PRODUCTS, LOW STOCK & RECENT INVOICES (3 COLS) --}}
+        @php
+            $feedCount = ($canSeeTopProducts ? 1 : 0) + ($canSeeLowStock ? 1 : 0) + ($canSeeRecentInvoices ? 1 : 0);
+            $feedColClass = $feedCount === 3 ? 'col-12 col-md-6 col-xl-4' : ($feedCount === 2 ? 'col-12 col-md-6' : 'col-12');
+        @endphp
+        @if($feedCount > 0)
         <div class="row mb-2">
             {{-- Top Selling Products --}}
-            <div class="col-12 col-md-6 col-xl-4 mb-2 px-1 px-sm-2">
+            @if($canSeeTopProducts)
+            <div class="{{ $feedColClass }} mb-2 px-1 px-sm-2">
                 <div class="modern-card h-100 mb-0">
                     <div class="modern-card-header">
                         <h5 class="modern-card-title">
@@ -1652,9 +1748,11 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             {{-- Low Stock Products --}}
-            <div class="col-12 col-md-6 col-xl-4 mb-2 px-1 px-sm-2">
+            @if($canSeeLowStock)
+            <div class="{{ $feedColClass }} mb-2 px-1 px-sm-2">
                 <div class="modern-card h-100 mb-0">
                     <div class="modern-card-header">
                         <h5 class="modern-card-title">
@@ -1686,9 +1784,11 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             {{-- Recent Invoices --}}
-            <div class="col-12 col-md-12 col-xl-4 mb-2 px-1 px-sm-2">
+            @if($canSeeRecentInvoices)
+            <div class="{{ $feedColClass }} mb-2 px-1 px-sm-2">
                 <div class="modern-card h-100 mb-0">
                     <div class="modern-card-header">
                         <h5 class="modern-card-title">
@@ -1723,9 +1823,12 @@
                     </div>
                 </div>
             </div>
+            @endif
         </div>
+        @endif
 
         {{-- 11. QUICK OPERATION LAUNCHERS WITH INTERACTIVE LIVE ANALYTICS DRAWER --}}
+        @if($canSeeLaunchers)
         <div class="modern-card mb-0">
             <div class="modern-card-header py-2.5">
                 <div class="d-flex align-items-center justify-content-between w-100 flex-wrap" style="gap: 8px;">
@@ -2042,13 +2145,16 @@
                 </div>
             </div>
         </div>
+        @endif
 
     </div>
+    @endif
 
     {{-- ==========================================================================
          PANEL 2: OVERVIEW (DETAILED FINANCIAL STATS)
          ========================================================================== --}}
-    <div id="tab-panel-overview" class="tab-content-panel">
+    @if($canSeeTabOverview)
+    <div id="tab-panel-overview" class="tab-content-panel {{ $activeTabKey === 'overview' ? 'active' : '' }}">
         <div class="row">
             <div class="col-12 col-md-4 mb-3">
                 <div class="cc-kpi-card">
@@ -2073,11 +2179,13 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- ==========================================================================
          PANEL 3: DECISION (AI & STRATEGY)
          ========================================================================== --}}
-    <div id="tab-panel-decision" class="tab-content-panel">
+    @if($canSeeTabDecision)
+    <div id="tab-panel-decision" class="tab-content-panel {{ $activeTabKey === 'decision' ? 'active' : '' }}">
         <div class="dash-section-card modern-card p-4">
             <h5 class="font-weight-bold mb-2" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-brain mr-1" style="color: #872c00;"></i> {{ __('AI Strategic Business Insights') }}
@@ -2107,11 +2215,13 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- ==========================================================================
          PANEL 4: OPERATIONS
          ========================================================================== --}}
-    <div id="tab-panel-operations" class="tab-content-panel">
+    @if($canSeeTabOperations)
+    <div id="tab-panel-operations" class="tab-content-panel {{ $activeTabKey === 'operations' ? 'active' : '' }}">
         <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-sliders mr-1" style="color: #872c00;"></i> {{ __('Counter & Cashier Operations') }}
@@ -2153,11 +2263,13 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- ==========================================================================
          PANEL 5: PRODUCTS
          ========================================================================== --}}
-    <div id="tab-panel-products" class="tab-content-panel">
+    @if($canSeeTabProducts)
+    <div id="tab-panel-products" class="tab-content-panel {{ $activeTabKey === 'products' ? 'active' : '' }}">
         <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-boxes-stacked mr-1" style="color: #872c00;"></i> {{ __('Top Product Categories') }}
@@ -2174,12 +2286,13 @@
             </div>
         </div>
     </div>
+    @endif
 
-    @if(is_online_enabled())
+    @if(is_online_enabled() && $canSeeTabMarketing)
     {{-- ==========================================================================
          PANEL 6: MARKETING & CRM
          ========================================================================== --}}
-    <div id="tab-panel-marketing" class="tab-content-panel">
+    <div id="tab-panel-marketing" class="tab-content-panel {{ $activeTabKey === 'marketing' ? 'active' : '' }}">
         <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-bullhorn mr-1" style="color: #872c00;"></i> {{ __('Marketing & Customer Engagement') }}
@@ -2211,7 +2324,8 @@
     {{-- ==========================================================================
          PANEL 7: CUSTOMERS & TEAM
          ========================================================================== --}}
-    <div id="tab-panel-customers" class="tab-content-panel">
+    @if($canSeeTabCustomers)
+    <div id="tab-panel-customers" class="tab-content-panel {{ $activeTabKey === 'customers' ? 'active' : '' }}">
         <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-users mr-1" style="color: #872c00;"></i> {{ __('Top Spending Customers') }}
@@ -2244,11 +2358,13 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- ==========================================================================
          PANEL 8: ACTIVITY
          ========================================================================== --}}
-    <div id="tab-panel-activity" class="tab-content-panel">
+    @if($canSeeTabActivity)
+    <div id="tab-panel-activity" class="tab-content-panel {{ $activeTabKey === 'activity' ? 'active' : '' }}">
         <div class="modern-card p-4">
             <h5 class="font-weight-bold mb-3" style="color: var(--cc-text-dark); font-size: 0.95rem;">
                 <i class="fas fa-clock-rotate-left mr-1" style="color: #872c00;"></i> {{ __('Live System Audit Trail') }}
@@ -2257,6 +2373,9 @@
             <a href="{{ route('invoice.index') }}" class="btn btn-sm text-white" style="background: #872c00; border-radius: 6px;">{{ __('View Full Activity Stream') }}</a>
         </div>
     </div>
+    @endif
+
+    @endif {{-- end hasAnyDashboardAccess --}}
 
 </div>
 @endsection
@@ -2722,6 +2841,15 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
+        // Automatically activate first available tab if active button is hidden or missing
+        const activeBtn = document.querySelector('.cc-nav-tabs .cc-nav-tab-btn.active');
+        if (!activeBtn) {
+            const firstBtn = document.querySelector('.cc-nav-tabs .cc-nav-tab-btn');
+            if (firstBtn) {
+                firstBtn.click();
+            }
+        }
+
         initCharts();
         renderLauncherChart('pos');
 

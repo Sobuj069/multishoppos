@@ -371,33 +371,68 @@ body.dark-theme .perm-item-label.is-checked .perm-item-text {
                     $grpTotal = count($routeList[$key]);
                     $grpChecked = count(array_filter($routeList[$key]));
                     $isGrpChecked = ($grpTotal > 0 && $grpTotal === $grpChecked);
+                    $isDashboard = ($key === 'dashboard');
                 @endphp
-                <div class="col-12 col-md-6 col-lg-4 col-xl-3 mb-4 perm-group-card-wrapper" data-group-name="{{ strtolower(str_replace(['-', '_'], ' ', $key)) }}">
-                    <div class="perm-cat-card">
-                        <div class="perm-cat-header">
+                <div class="{{ $isDashboard ? 'col-12 col-lg-8 col-xl-6' : 'col-12 col-md-6 col-lg-4 col-xl-3' }} mb-4 perm-group-card-wrapper" data-group-name="{{ strtolower(str_replace(['-', '_'], ' ', $key)) }}{{ $isDashboard ? ' dashboard sections widgets ড্যাশবোর্ড' : '' }}">
+                    <div class="perm-cat-card {{ $isDashboard ? 'border-warning shadow-sm' : '' }}">
+                        <div class="perm-cat-header" @if($isDashboard) style="background: linear-gradient(135deg, rgba(234, 88, 12, 0.08), rgba(249, 115, 22, 0.02)); border-bottom: 1.5px solid rgba(234, 88, 12, 0.2);" @endif>
                             <div class="d-flex align-items-center">
                                 <label class="perm-switch mr-2 mb-0" title="{{ __('Toggle module') }}">
                                     <input type="checkbox" class="group-select-all" data-group="{{ $key }}" {{ $isGrpChecked ? 'checked' : '' }}>
                                     <span class="perm-slider"></span>
                                 </label>
-                                <h6 class="perm-cat-title text-capitalize">{{ str_replace(['-', '_'], ' ', $key) }}</h6>
+                                <div>
+                                    <h6 class="perm-cat-title {{ $isDashboard ? '' : 'text-capitalize' }} mb-0">
+                                        {{ $isDashboard ? __('Dashboard Sections & Widgets') : str_replace(['-', '_'], ' ', $key) }}
+                                    </h6>
+                                    @if($isDashboard)
+                                        <span class="text-muted" style="font-size: 11px;">(ড্যাশবোর্ড সেকশন ও উইজেট নিয়ন্ত্রণ)</span>
+                                    @endif
+                                </div>
                             </div>
-                            <span class="badge badge-light border text-xs font-weight-bold px-2 py-1 group-counter" data-group="{{ $key }}">
+                            <span class="badge {{ $isDashboard ? 'badge-warning text-dark' : 'badge-light border text-slate-600' }} text-xs font-weight-bold px-2 py-1 group-counter" data-group="{{ $key }}">
                                 {{ $grpChecked }}/{{ $grpTotal }}
                             </span>
                         </div>
                         <div class="perm-cat-body">
-                            @foreach ($value as $k => $route)
-                                <label class="perm-item-label {{ $routeList[$key][$k] ? 'is-checked' : '' }}">
-                                    <input type="checkbox"
-                                           class="perm-checkbox group-item-{{ $key }}"
-                                           name="permission[{{ $key }}][]"
-                                           value="{{ $k }}"
-                                           data-group="{{ $key }}"
-                                           {{ $routeList[$key][$k] ? 'checked' : '' }}>
-                                    <span class="perm-item-text text-capitalize">{{ str_replace(['-', '_'], ' ', $k) }}</span>
-                                </label>
-                            @endforeach
+                            @if($isDashboard)
+                                <div class="row g-2">
+                                    @foreach ($value as $k => $route)
+                                        @php
+                                            $secInfo = function_exists('get_dashboard_section_info') ? get_dashboard_section_info($k) : null;
+                                            $secLabel = $secInfo['label'] ?? str_replace('-', ' ', str_replace('_', ' ', ucfirst($k)));
+                                            $secIcon = $secInfo['icon'] ?? 'feather icon-check-circle';
+                                        @endphp
+                                        <div class="col-12 col-sm-6 mb-1">
+                                            <label class="perm-item-label h-100 py-2 {{ $routeList[$key][$k] ? 'is-checked' : '' }}" style="display: flex; align-items: flex-start;">
+                                                <input type="checkbox"
+                                                       class="perm-checkbox group-item-{{ $key }} mt-1"
+                                                       name="permission[{{ $key }}][]"
+                                                       value="{{ $k }}"
+                                                       data-group="{{ $key }}"
+                                                       {{ $routeList[$key][$k] ? 'checked' : '' }}>
+                                                <span class="perm-item-text ml-1" style="font-size: 12px; line-height: 1.35;">
+                                                    <i class="{{ $secIcon }} text-muted mr-1" style="font-size: 11px;"></i>
+                                                    <strong class="d-block text-dark">{{ $secInfo['name'] ?? $k }}</strong>
+                                                    <span class="text-muted" style="font-size: 11px;">{{ $secLabel }}</span>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                @foreach ($value as $k => $route)
+                                    <label class="perm-item-label {{ $routeList[$key][$k] ? 'is-checked' : '' }}">
+                                        <input type="checkbox"
+                                               class="perm-checkbox group-item-{{ $key }}"
+                                               name="permission[{{ $key }}][]"
+                                               value="{{ $k }}"
+                                               data-group="{{ $key }}"
+                                               {{ $routeList[$key][$k] ? 'checked' : '' }}>
+                                        <span class="perm-item-text text-capitalize">{{ str_replace(['-', '_'], ' ', $k) }}</span>
+                                    </label>
+                                @endforeach
+                            @endif
                         </div>
                     </div>
                 </div>
