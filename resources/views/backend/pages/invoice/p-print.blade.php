@@ -1,200 +1,82 @@
 @extends('backend.layouts.master')
-@section('page-title', 'Invoice Print')
+@section('page-title', 'POS 80c Invoice Print')
 @push('css')
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
         
         #print-area, #print-area * {
             font-family: 'Courier Prime', Courier, monospace !important;
+            color: #000 !important;
+            box-sizing: border-box;
         }
         
         #print-area {
-            font-size: 14px;
+            font-size: 13px;
             max-width: 80mm;
+            width: 100%;
             margin: 0 auto;
-            padding: 5px 15px; /* Added left/right padding */
-            box-sizing: border-box;
+            padding: 10px 8px;
+            background: #fff;
         }
 
-        .signature {
-            margin-top: 50px;
-            display: flex;
-            justify-content: space-between;
+        .pos-header {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 12px;
+            line-height: 1.35;
         }
 
-        .signature p {
-            margin-top: -10px;
+        .pos-shop-title {
+            font-weight: 900;
+            font-size: 24px;
+            margin: 0;
+            padding: 0;
+            letter-spacing: 1.5px;
+            color: #1e3a5f !important;
+            text-transform: uppercase;
         }
 
-        .order-details th {
+        .pos-meta-box {
+            text-align: left;
+            font-size: 13px;
+            line-height: 1.45;
+            margin-bottom: 8px;
             font-weight: bold;
         }
 
-        strong {
-            font-weight: 800;
-        }
-
-        address {
-            margin-bottom: 0px;
-        }
-
-        .invoice-header {
+        .pos-table {
             width: 100%;
-            display: block;
-            box-sizing: border-box;
-            overflow: hidden;
-            /*border-bottom: 1px dashed rgb(8, 8, 8);*/
-            margin-bottom: 10px;
-        }
-
-        .invoice-header address {
-            width: 100%;
-            text-align: center;
-            padding: 5px;
-        }
-
-        .logo-area img {
-            width: 40%;
-            display: inline;
-            /*float: left;*/
-        }
-
-        .logo-area h1 {
-            display: inline;
-            float: left;
-            font-size: 17px;
-            padding-left: 8px;
-        }
-
-        .logo-area h4 {
+            font-size: 13px;
             font-weight: bold;
-            font-size: 26px;
+            border-collapse: collapse;
+            table-layout: fixed;
+            word-wrap: break-word;
         }
 
-        .invoice-header .logo-area {
+        .pos-summary-table {
             width: 100%;
-            text-align: center;
-            /*padding: 5px;*/
+            border-collapse: collapse;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 2px;
         }
 
-        .bill-date {
-            width: 100%;
-            overflow: hidden;
-            padding: 0 15px;
+        .pos-summary-table td {
+            border: 1px solid #d1d5db;
+            padding: 3px 6px;
         }
 
-        .date {
-            width: 50%;
-            float: right;
-            text-align: end;
+        .pos-terms {
+            margin-top: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: left;
+            line-height: 1.5;
         }
 
-        .bill-no {
-            width: 50%;
-            float: left;
-        }
-
-        .name,
-        .address,
-        .saler,
-        .time,
-        .mobile-no,
-        .cus_info {
-            width: 100%;
-            /* border-left: 1px solid #ccc; */
-            /*border-bottom: 1px solid #ccc; */
-            /* border-right: 1px solid #ccc; */
-            padding: 0 15px;
-        }
-
-        .name span,
-        .address span,
-        .mobile-no span,
-        .cus_info span,
-        .saler span,
-        .time span {
-            padding-left: 5px;
-
-        }
-
-        .sign {
-            width: 250px;
-            border-top: 1px solid #000;
-            float: right;
-            margin: 40px 20px 0 0;
-            text-align: center;
-        }
-
-        .sales_border {
+        .dashed-line {
             border-bottom: 1px dashed #000;
-            ;
-        }
-
-        .table-bordered {
-            border-top: 1px dashed #000;
-            /* border-bottom: 1px dashed #000; */
-            border-left: 0px;
-            border-right: 0px;
-            /*border: 0px;*/
-        }
-
-        .border_th {
-            border-top: 1px dashed #000;
-            /* border-bottom: 1px dashed #000; */
-            border-left: 0px;
-            border-right: 0px;
-            /*border:0px;*/
-        }
-
-        .border_item {
-            border-top: 1px dashed #000;
-            /*border-bottom: 1px dashed #000;*/
-            /* border-left: 0px; */
-            /* border-right: 0px; */
-            /*border:0px;*/
-        }
-
-        .border_item td {
-            padding: 0px !important;
-            margin: 0px !important;
-        }
-
-        .border_group tr:last-child {
-            border-bottom: 1px solid #000;
-            /* শুধু শেষ tr এ border */
-        }
-
-
-        .border_disco {
-            /*border-top: 1px dashed #000;*/
-            /* border-bottom: 1px dashed #000; */
-            border-left: 0px;
-            border-right: 0px;
-            /*border:0px;*/
-        }
-
-        .credit_border {
-            border-top: 1px dashed #000;
-            border-left: 0px;
-            border-right: 0px;
-            /*border:0px;*/
-        }
-
-        .table-bordered td,
-        .table-bordered th {
-            /*border-top: 1px dashed #000;*/
-            /*border-bottom: 1px dashed #000;*/
-            /*border-left: 0px;*/
-            /*border-right: 0px;*/
-            border: 0px;
-        }
-
-        .table tbody th {
-            /*border-top: 1px dashed #000;*/
-            /*border-bottom: 1px dashed #000;*/
-            /*border-left: 0px;*/
-            /*border-right: 0px;*/
-            border: 0px;
+            width: 100%;
         }
 
         @media print {
@@ -202,248 +84,110 @@
                 margin: 0;
                 size: 80mm auto;
             }
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
             body {
-                width: 78mm !important;
-                margin: 0 auto;
-                padding: 0 4mm !important; /* Adding left/right space */
-                box-sizing: border-box !important;
+                width: 80mm !important;
+                max-width: 80mm !important;
+                margin: 0 auto !important;
+                padding: 0 2mm !important;
             }
-            body * {
-                visibility: visible;
-                color: #000 !important;
-                font-family: 'Courier Prime', Courier, monospace !important;
-                font-size: 14px !important;
-                line-height: 1.2 !important;
-                font-weight: bold !important;
+            #print-area {
+                width: 100% !important;
+                max-width: 80mm !important;
+                margin: 0 !important;
+                padding: 4px 0 !important;
             }
-
-            .table-rheader td {
-                border-top: 0px;
-                padding: 5px !important;
-                /*vertical-align: baseline !important;*/
+            .print_hidden, .btn, hr, .card-header, .navbar, .leftbar, .topbar {
+                display: none !important;
             }
-
-            h2 {
-                font-size: 20px !important;
-            }
-
-            .table-plist td {
-                padding: 5px !important;
-                text-align: left !important;
-                width: 250px !important;
-            }
-
-            .table-plist th {
-                padding: 5px;
-                text-align: left !important;
-                width: 250px !important;
-            }
-
-            .border-bottom {
-                /* border-bottom: 1px dotted #CCC; */
-            }
-
-            .print {
-                margin: 0;
-            }
-
-            .customers,
-            .authorized {
-                line-height: 2;
-                margin-top: 15px;
-            }
-
-            .table-bordered {
-                /*border-top: 1px dashed #000 !important;*/
-                /*border-bottom: 1px dashed #000 !important;*/
-                /*border-left: 0px !important;*/
-                /*border-right: 0px !important;*/
-            }
-
-            .table-bordered td,
-            .table-bordered th {
-                /*border-top: 1px dashed #000 !important;*/
-                /*border-bottom: 1px dashed #000 !important;*/
-                /*border-left: 0px !important;*/
-                /*border-right: 0px !important;*/
-            }
-
-            .table tbody th {
-                /*border-top: 1px dashed #000 !important;*/
-                /*border-bottom: 1px dashed #000 !important;*/
-                /*border-left: 0px !important;*/
-                /*border-right: 0px !important;*/
-            }
-
-            .lead {
-                margin-top: -43px !important;
-                line-height: 2;
-            }
-
-        }
-
-        .bill-no,
-        .date,
-        .saler,
-        .time,
-        .name,
-        .mobile-no,
-        .address,
-        th,
-        td,
-        address,
-        h4 {
-            color: black;
-        }
-
-        .saler {
-            float: left;
-            width: 50%;
-        }
-
-        .time {
-            float: right;
-            text-align: end;
-            width: 50%;
-        }
-
-        .invoice-contentbar {
-            margin: 60px 0px 0 0px;
-            padding: 20px;
-            margin-bottom: 60px;
-            font-family: 'Petrona', serif;
-        }
-
-        .table-bordered td.rm-b-t {
-            /*border-top: 1px solid transparent !important;*/
-        }
-
-        .table-bordered td.rm-b-b {
-            /*border-bottom: 1px solid transparent !important;*/
-        }
-
-        .table-bordered td.rm-b-l {
-            border-left: 1px solid transparent !important;
-        }
-
-        .table-bordered td.rm-b-r {
-            border-right: 1px solid transparent !important;
-        }
-    </style>
-    <style>
-        .table-rheader td {
-            border-top: 0px;
-            padding: 5px;
-            /*vertical-align: baseline !important;*/
-        }
-
-        .table-plist td {
-            padding: 5px;
-            /*text-align: center !important;*/
-        }
-
-        .table-plist th {
-            padding: 5px;
-            text-align: center;
-            /* background: #ddd; */
-        }
-
-        .border-bottom {
-            /*border-bottom: 1px dotted #CCC;*/
-        }
-
-        .tfoot_style tr td {
-            padding: 0px !important;
-            margin: 4px !important;
-        }
-
-        .name_des {
-            padding: 0px !important;
-            margin: 0px !important;
-        }
-
-        .name_des p {
-            margin: 0px !important;
-            padding: 0px !important;
-            text-align: left;
-            font-size: 12px;
-            line-height: normal;
         }
     </style>
 @endpush
+
 @section('invoice')
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
     <div class="invoice-contentbar">
         <div class="row">
             <div class="col-md-12">
                 <div class="row justify-content-center">
-                    <div class="col-md-7 card card-body print">
+                    <div class="col-md-7 col-lg-6 card card-body print shadow-sm" style="background:#fff; border-radius: 8px;">
                         <div id="print-area">
-                            <div class="invoice-header mt-0">
-
-
-                                @if (get_setting('inv_details') == 'branch')
+                            
+                            {{-- SHOP HEADER --}}
+                            <div class="pos-header">
+                                @if (get_setting('inv_details') == 'branch' && $invoice->branch_id)
                                     @php
                                         $branch = App\Models\Branch::where('id', $invoice->branch_id)->first();
                                         $sysLogo = ($branch && !empty($branch->logo)) ? asset('uploads/logo/' . $branch->logo) : (!empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : null);
-                                        $shopName = $branch ? $branch->shop_name : 'CAR SPARES';
+                                        $shopName = $branch ? ($branch->shop_name ?: 'CAR SPARES') : 'CAR SPARES';
                                         $shopAddress = $branch ? $branch->address : '';
                                         $shopPhone = $branch ? $branch->phone : '';
                                     @endphp
                                 @else
                                     @php
                                         $sysLogo = !empty(get_setting('system_logo')) ? url('uploads/logo/' . get_setting('system_logo')) : null;
-                                        $shopName = empty(get_setting('com_name')) ? 'SM Cloud POS' : get_setting('com_name');
-                                        $shopAddress = empty(get_setting('com_address')) ? 'Dhaka, Bangladesh' : get_setting('com_address');
-                                        $shopPhone = empty(get_setting('com_phone')) ? '01721551970, 01575424059' : get_setting('com_phone');
+                                        $shopName = empty(get_setting('com_name')) ? 'CAR SPARES' : get_setting('com_name');
+                                        $shopAddress = empty(get_setting('com_address')) ? '111JAN SMUTS AVENUE GREENFIELDS,\nEAST LONDON' : get_setting('com_address');
+                                        $shopPhone = empty(get_setting('com_phone')) ? '0609735953' : get_setting('com_phone');
                                     @endphp
                                 @endif
-                                <div style="text-align: center; margin-bottom: 15px; line-height: 1.4;">
-                                    @if (get_setting('inv_logo') == 'logo')
-                                        @if ($sysLogo)
-                                            <img src="{{ $sysLogo }}" style="max-height: 65px; margin: 0 auto 5px auto; display: block;" alt="logo">
-                                        @endif
-                                    @elseif (get_setting('inv_logo') == 'name')
-                                        <h2 style="font-weight: 900; font-size: 28px; margin: 0; padding: 0; letter-spacing: 1px;">{{ strtoupper($shopName) }}</h2>
-                                    @else
-                                        @if ($sysLogo)
-                                            <img src="{{ $sysLogo }}" style="max-height: 65px; margin: 0 auto 5px auto; display: block;" alt="logo">
-                                        @endif
-                                        <h2 style="font-weight: 900; font-size: 28px; margin: 0; padding: 0; letter-spacing: 1px;">{{ strtoupper($shopName) }}</h2>
-                                    @endif
-                                    <div style="font-size: 1em; font-weight: 500;">{!! nl2br(e($shopAddress)) !!}</div>
-                                    <div style="font-size: 1em; font-weight: 500;">CONTACT: {{ $shopPhone }}</div>
-                                </div>
+
+                                @if (get_setting('inv_logo') == 'logo' && $sysLogo)
+                                    <img src="{{ $sysLogo }}" style="max-height: 60px; margin: 0 auto 5px auto; display: block;" alt="logo">
+                                @elseif (get_setting('inv_logo') == 'both' && $sysLogo)
+                                    <img src="{{ $sysLogo }}" style="max-height: 60px; margin: 0 auto 5px auto; display: block;" alt="logo">
+                                    <div class="pos-shop-title">{{ strtoupper($shopName) }}</div>
+                                @else
+                                    <div class="pos-shop-title">{{ strtoupper($shopName) }}</div>
+                                @endif
+
+                                @if($shopAddress)
+                                    <div style="font-size: 13px; font-weight: bold; text-transform: uppercase; margin-top: 4px;">{!! nl2br(e($shopAddress)) !!}</div>
+                                @endif
+                                @if($shopPhone)
+                                    <div style="font-size: 13px; font-weight: bold; text-transform: uppercase;">CONTACT: {{ $shopPhone }}</div>
+                                @endif
                             </div>
-                            
-                            <div class="text-left" style="padding: 0; font-size: 1em; line-height: 1.5; margin-bottom: 10px; font-weight: 500;">
-                                <div>RECEIPT NO.: {{ $invoice->invoice_no }} @if($invoice->is_edited == 1 || $invoice->edit_status == 'edited') (Edited) @elseif($invoice->is_edited == 2 || $invoice->edit_status == 'exchange') (Exchange) @endif</div> 
+
+                            {{-- RECEIPT METADATA --}}
+                            @php
+                                $custName = 'WALK-IN CUSTOMER';
+                                $custPhone = '0000000000';
+                                if ($invoice->customer) {
+                                    $rawName = trim($invoice->customer->name);
+                                    if ($rawName && stripos($rawName, 'walking') === false && stripos($rawName, 'walk-in') === false && $invoice->customer_id != 1) {
+                                        $custName = strtoupper($rawName);
+                                    }
+                                    if (!empty($invoice->customer->phone)) {
+                                        $custPhone = $invoice->customer->phone;
+                                    }
+                                }
+                            @endphp
+                            <div class="pos-meta-box">
+                                <div>RECEIPT NO.: {{ $invoice->invoice_no }}@if($invoice->is_edited == 1 || $invoice->edit_status == 'edited') (Edited)@elseif($invoice->is_edited == 2 || $invoice->edit_status == 'exchange') (Exchange)@endif</div> 
                                 <div>{{ date('Y/m/d H:i:s', strtotime($invoice->created_at)) }}</div>
-                                <div>USER: {{ strtoupper($invoice->user->name) }}</div>
-                                <div>CUSTOMER: 
-                                    @if($invoice->customer && stripos($invoice->customer->name, 'walking') === false)
-                                        {{ strtoupper($invoice->customer->name) }} {{ $invoice->customer->phone ? '| ' . $invoice->customer->phone : '' }}
-                                    @else
-                                        WALKING
-                                    @endif
-                                </div>
+                                <div>USER: {{ strtoupper($invoice->user->name ?? 'SUPER ADMIN') }}</div>
+                                <div>CUSTOMER: {{ $custName }} |</div>
+                                <div>{{ $custPhone }}</div>
                             </div>
-                            
-                            <div style="border-bottom: 1px dashed #000; margin-bottom: 5px; width: 100%;"></div>
-                            <table style="width: 100%; font-size: 12px; font-weight: 500; table-layout: fixed; word-wrap: break-word;" class="mb-2">
+
+                            {{-- PRODUCT TABLE --}}
+                            <div class="dashed-line" style="margin-bottom: 2px;"></div>
+                            <table class="pos-table mb-1">
                                 <thead>
-                                    <tr>
-                                        <th style="text-align: left; padding: 2px 0; width: 40%;">Product</th>
-                                        <th style="text-align: left; padding: 2px 0; width: 12%;">Qty</th>
-                                        <th style="text-align: left; padding: 2px 0; width: 16%;">Rate</th>
-                                        <th style="text-align: left; padding: 2px 0; width: 12%;">Dis.</th>
-                                        <th style="text-align: right; padding: 2px 0; width: 20%;">Total</th>
+                                    <tr style="border-bottom: 1px dashed #000;">
+                                        <th style="text-align: left; padding: 3px 0; width: 44%;">Product</th>
+                                        <th style="text-align: right; padding: 3px 2px; width: 12%;">Qty</th>
+                                        <th style="text-align: right; padding: 3px 2px; width: 16%;">Rate</th>
+                                        <th style="text-align: right; padding: 3px 2px; width: 12%;">Dis.</th>
+                                        <th style="text-align: right; padding: 3px 0; width: 16%;">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td colspan="5" style="border-bottom: 1px dashed #000; padding: 0;"></td>
-                                    </tr>
                                 @php
                                     $printItems = $invoice->invoiceItems->groupBy(function($it) {
                                         return $it->product_id . '_' . ($it->product_variation_id ?? 0);
@@ -470,227 +214,210 @@
                                         }
                                         $totalQty += $qty;
                                         
-                                        $productName = $item->product?->name;
+                                        $productName = $item->product?->name ?? 'Product';
                                         if (env('APP_SC') == 'yes' && $item->product_variation_id != null) {
                                             $productName .= ' (' . $item->product_variation?->size?->size . '-' . $item->product_variation?->color?->color . ')';
                                         }
                                         if ($item->is_return == 1) {
                                             $productName .= ' (Return)';
                                         }
-                                        if (!empty($item->new_details)) { $productName .= ' [' . $item->new_details . ']'; }
+                                        if (!empty($item->new_details)) { 
+                                            $productName .= ' [' . $item->new_details . ']'; 
+                                        }
+                                        $barcode = $item->product?->barcode ?? $item->product?->sku ?? '';
+                                        $discountVal = $item->product_discount ? (str_contains($item->product_discount, '%') ? $item->product_discount : (float)$item->product_discount) : '0';
                                     @endphp
                                     <tr>
-                                        <td style="text-align: left; padding: 2px 5px 2px 0; vertical-align: top;">{{ $productName }}</td>
-                                        <td style="text-align: left; padding: 2px 0; vertical-align: top;">{{ (float) $qty }}</td>
-                                        <td style="text-align: left; padding: 2px 0; vertical-align: top;">{{ (float) $item->rate }}</td>
-                                        <td style="text-align: left; padding: 2px 0; vertical-align: top;">{{ $item->product_discount ? (str_contains($item->product_discount, '%') ? $item->product_discount : (float) $item->product_discount) : '-' }}</td>
-                                        <td style="text-align: right; padding: 2px 0; vertical-align: top;">{{ (float) $comb_subtotal }}</td>
+                                        <td style="text-align: left; padding: 3px 2px 2px 0; vertical-align: top; font-weight: bold;">
+                                            <div>{{ $productName }}</div>
+                                            @if($barcode)
+                                                <div style="font-size: 12px; font-weight: normal; color: #000;">{{ $barcode }}</div>
+                                            @endif
+                                            @if(!empty($item->imei))
+                                                <div style="font-size: 11px; font-weight: normal; color: #000;">IMEI: {{ $item->imei }}</div>
+                                            @endif
+                                        </td>
+                                        <td style="text-align: right; padding: 3px 2px 2px 2px; vertical-align: top; font-weight: bold;">{{ (float) $qty }}</td>
+                                        <td style="text-align: right; padding: 3px 2px 2px 2px; vertical-align: top; font-weight: bold;">{{ (float) $item->rate }}</td>
+                                        <td style="text-align: right; padding: 3px 2px 2px 2px; vertical-align: top; font-weight: bold;">{{ $discountVal }}</td>
+                                        <td style="text-align: right; padding: 3px 0 2px 2px; vertical-align: top; font-weight: bold;">{{ (float) $comb_subtotal }}</td>
                                     </tr>
                                 @endforeach
-                                    <tr>
-                                        <td colspan="5" style="border-bottom: 1px dashed #000; padding: 0;"></td>
-                                    </tr>
-
                                 </tbody>
                             </table>
-                            <div style="font-size: 1em; font-weight: bold; margin-bottom: 10px; margin-top: 5px;">ITEMS COUNT: {{ $totalItems }}</div>
+                            <div class="dashed-line" style="margin-top: 2px; margin-bottom: 6px;"></div>
+                            <div style="font-size: 13px; font-weight: 900; margin-bottom: 8px; text-transform: uppercase;">ITEM QTY COUNT: {{ (float) $totalQty }}</div>
+
+                            {{-- SUMMARY GRID (Bordered Grid Table matching POS 80c) --}}
                             @php
                                 $cash = App\Models\BankTransaction::where('invoice_id', $invoice->id)->get();
                                 $cash_amount = App\Models\BankTransaction::where('invoice_id', $invoice->id)
                                     ->where('bank_id', 1)
                                     ->sum('amount');
                                 $return_amount_cash = (float) $cash_amount - $invoice->return_amount;
-                            @endphp
-                            <table class="table table-bordereds table-plists order-detailss">
-                                <tfoot class="tfoot_style">
-                                    <tr class="border_item">
-                                        <td colspan="5" class="text-left">Sub Total : </td>
-                                        <td colspan="1" class="text-right">
-                                            {{ $invoice->estimated_amount }}
-                                        </td>
-                                    </tr>
 
-                                    <tr class="border_disco">
-                                        <td colspan="5" class="text-left">Discount 
-                                            @if (str_contains($invoice->discount, '%'))
-                                                ({{ $invoice->discount }})
-                                            @endif
-                                            : 
-                                        </td>
-                                        <td colspan="1" class="text-right">
-                                            {{ $invoice->discount_amount }}
-                                        </td>
+                                $displayPreviousDue = (float) $invoice->previous_due;
+                                if ($displayPreviousDue <= 0 && $invoice->customer_id && $invoice->customer_id != 1) {
+                                    $priorInvDue = (float) \App\Models\Invoice::where('customer_id', $invoice->customer_id)
+                                        ->where('id', '<', $invoice->id)
+                                        ->sum('total_due');
+                                    $custObj = \App\Models\Customer::find($invoice->customer_id);
+                                    $openBal = $custObj ? open_balance_customer($invoice->customer_id, $custObj->due_amount) : 0;
+                                    $displayPreviousDue = $priorInvDue + $openBal;
+                                }
+                                $paymentDate = date('Y-m-d', strtotime($invoice->created_at));
+                            @endphp
+
+                            <table class="pos-summary-table">
+                                <tbody>
+                                    <tr>
+                                        <td style="text-align: left; width: 68%;">Sub Total :</td>
+                                        <td style="text-align: right; width: 32%;">{{ number_format($invoice->estimated_amount, 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: left;">Discount :</td>
+                                        <td style="text-align: right;">{{ number_format($invoice->discount_amount, 2) }}</td>
                                     </tr>
                                     @if ($invoice->vat_amount > 0)
-                                    <tr class="border_disco">
-                                        <td colspan="5" class="text-left">Vat{{ (str_contains($invoice->vat, '%') && $invoice->vat) ? '(' . $invoice->vat . ')' : '' }} : 
-                                        </td>
-                                        <td colspan="1" class="text-right">
-                                            {{ $invoice->vat_amount }}
-                                        </td>
+                                    <tr>
+                                        <td style="text-align: left;">Vat{{ (str_contains($invoice->vat, '%') && $invoice->vat) ? '(' . $invoice->vat . ')' : '' }} :</td>
+                                        <td style="text-align: right;">{{ number_format($invoice->vat_amount, 2) }}</td>
                                     </tr>
                                     @endif
-                                    <tr>
-                                        <td colspan="5" class="text-left">Total Amount : </td>
-                                        <td colspan="1" class="text-right">
-                                            {{ $invoice->total_amount }}
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td colspan="5" class="text-left">Paid : </td>
-                                        <td colspan="1" class="text-right">
-                                            {{ $invoice->total_paid }}
-                                        </td>
-                                    </tr>
                                     @if ($invoice->return_amount != 0)
+                                    <tr>
+                                        <td style="text-align: left;">Return Amount :</td>
+                                        <td style="text-align: right;">{{ number_format($invoice->return_amount, 2) }}</td>
+                                    </tr>
+                                    @endif
+                                    <tr>
+                                        <td style="text-align: left;">Total Amount :</td>
+                                        <td style="text-align: right;">{{ number_format($invoice->total_amount, 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: left;">Paid :</td>
+                                        <td style="text-align: right;">{{ number_format($invoice->total_paid, 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: left;">Current Due :</td>
+                                        <td style="text-align: right;">{{ number_format($invoice->total_due, 2) }}</td>
+                                    </tr>
+                                    @if($displayPreviousDue > 0)
+                                    <tr>
+                                        <td style="text-align: left;">Previous Due :</td>
+                                        <td style="text-align: right;">{{ number_format($displayPreviousDue, 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: left;">Total Due :</td>
+                                        <td style="text-align: right;">{{ number_format($invoice->total_due + $displayPreviousDue, 2) }}</td>
+                                    </tr>
+                                    @endif
+
+                                    @if($cash->count() > 0)
+                                        @foreach ($cash as $bank)
                                         <tr>
-                                            <td colspan="5" class="text-left">Return Amount : </td>
-                                            <td colspan="1" class="text-right">
-                                                {{ $invoice->return_amount }}
+                                            <td style="text-align: left;">
+                                                {{ $bank->bank_account?->bank_name ?? 'Cash' }} ({{ $bank->date ?: $paymentDate }}) :
+                                            </td>
+                                            <td style="text-align: right;">
+                                                {{ number_format($bank->amount, 2) }}
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td style="text-align: left;">
+                                                Cash ({{ $paymentDate }}) :
+                                            </td>
+                                            <td style="text-align: right;">
+                                                {{ number_format($invoice->total_paid, 2) }}
                                             </td>
                                         </tr>
                                     @endif
-                                    @php
-                                          $displayPreviousDue = (float) $invoice->previous_due;
-                                          if ($displayPreviousDue <= 0 && $invoice->customer_id && $invoice->customer_id != 1) {
-                                              $priorInvDue = (float) \App\Models\Invoice::where('customer_id', $invoice->customer_id)
-                                                  ->where('id', '<', $invoice->id)
-                                                  ->sum('total_due');
-                                              $custObj = \App\Models\Customer::find($invoice->customer_id);
-                                              $openBal = $custObj ? open_balance_customer($invoice->customer_id, $custObj->due_amount) : 0;
-                                              $displayPreviousDue = $priorInvDue + $openBal;
-                                          }
-                                      @endphp
-                                     <tr>
-                                         <td colspan="5" class="text-left">Current Due : </td>
-                                         <td colspan="1" class="text-right">
-                                             {{ number_format($invoice->total_due, 2) }}
-                                         </td>
-                                     </tr>
-                                     @if($displayPreviousDue > 0)
-                                     <tr>
-                                         <td colspan="5" class="text-left">Previous Due : </td>
-                                         <td colspan="1" class="text-right">
-                                             {{ number_format($displayPreviousDue, 2) }}
-                                         </td>
-                                     </tr>
-                                     <tr>
-                                         <td colspan="5" class="text-left" style="font-weight: bold;">Total Due : </td>
-                                         <td colspan="1" class="text-right" style="font-weight: bold;">
-                                             {{ number_format($invoice->total_due + $displayPreviousDue, 2) }}
-                                         </td>
-                                     </tr>
-                                     @endif
 
-
-                                    <tr>
-                                        <td colspan="5" class="text-left">
-
-                                            {{-- <ul style="list-style: none">
-                                                <li> --}}
-                                            @foreach ($cash as $bank)
-                                                {{ $bank->bank_account?->bank_name ?? 'Cash' }} ({{ $bank->date ?: date('Y-m-d', strtotime($invoice->created_at)) }}) : <br>
-                                            @endforeach
-                                        </td>
-                                        <td colspan="1" class="text-right">
-                                            @if ($invoice->return_amount != 0)
-                                                {{ number_format($return_amount_cash, 2) }}
-                                            @else
-                                                @foreach ($cash as $bank)
-                                                    {{ $bank->trans_type == 'withdraw' ? '-' : '' }}{{ number_format($bank->amount, 2) }} <br>
-                                                @endforeach
-                                            @endif
-                                            {{-- </li>
-                                            </ul> --}}
-                                        </td>
-                                    </tr>
                                     @if (env('APP_LOYALTY') == 'yes' && $invoice->pay_point != 0)
-                                        <tr>
-                                            <td colspan="5" class="text-left">Pay Point : </td>
-                                            <td colspan="1" class="text-right">
-                                                {{ number_format($invoice->pay_point, 2) }}
-                                            </td>
-                                        </tr>
-                                    @endif
                                     <tr>
-                                        <td colspan="5" class="text-left">Change Amount: </td>
-                                        <td colspan="1" class="text-right">
-                                            @if ($invoice->change_amount != null)
-                                                {{ $invoice->change_amount }}
-                                            @else
-                                                0.00
-                                            @endif
-                                        </td>
+                                        <td style="text-align: left;">Pay Point :</td>
+                                        <td style="text-align: right;">{{ number_format($invoice->pay_point, 2) }}</td>
                                     </tr>
-                                    @if ($invoice->total_due > 0)
-                                        <tr>
-                                            <td colspan="5" class="text-left">Total Due : </td>
-                                            <td colspan="1" class="text-right">
+                                    @endif
 
-                                                {{ $invoice->total_due }}
-                                            </td>
-                                        </tr>
-                                    @endif
                                     <tr>
-                                        <td colspan="5">Mode of Payment ( @foreach ($cash as $bank)
-                                                {{ $bank->bank_account?->bank_name ?? 'Cash' }}{{ !$loop->last ? ' , ' : '' }}
-                                            @endforeach ) </td>
+                                        <td style="text-align: left;">Change Amount:</td>
+                                        <td style="text-align: right;">{{ number_format((float)($invoice->change_amount ?? 0), 2) }}</td>
                                     </tr>
-                                    <tr class="credit_border">
-                                      
+
+                                    @php
+                                        $modeNames = [];
+                                        if($cash->count() > 0) {
+                                            foreach ($cash as $bank) {
+                                                $modeNames[] = $bank->bank_account?->bank_name ?? 'Cash';
+                                            }
+                                        } else {
+                                            $modeNames[] = 'Cash';
+                                        }
+                                        $modesStr = implode(' , ', array_unique($modeNames));
+                                    @endphp
+                                    <tr>
+                                        <td style="text-align: left;">Mode of Payment ( {{ $modesStr }} )</td>
+                                        <td style="text-align: right; border-bottom: 1px dashed #000;"></td>
                                     </tr>
-                                </tfoot>
+                                </tbody>
                             </table>
+                            <div class="dashed-line" style="margin-bottom: 12px;"></div>
 
-                             @if (env('APP_LOYALTY') == 'yes' && $invoice->customer_id != 1 && ((float)($invoice->inv_point ?? 0) > 0 || (float)($invoice->pay_point ?? 0) > 0 || (float)($invoice->total_point ?? $invoice->customer?->total_point ?? 0) > 0))
-                                 @php
-                                     $usedPts = (float)($invoice->pay_point ?? 0);
-                                     $earnedPts = (float)($invoice->inv_point ?? 0);
-                                     $remPts = (float)($invoice->total_point ?? $invoice->customer?->total_point ?? 0);
-                                     $prevPts = max(0, $remPts + $usedPts - $earnedPts);
-                                     $usedTk = round($usedPts * 0.75, 2);
-                                     $remTk = round($remPts * 0.75, 2);
-                                 @endphp
-                                 <div style="border-top: 1px dashed #000; border-bottom: 1px dashed #000; margin: 8px 0; padding: 5px 0; font-size: 11px; font-weight: 500;">
-                                     <div style="text-align: center; font-weight: bold; text-transform: uppercase; margin-bottom: 3px;">
-                                         ⭐ REWARD POINTS SUMMARY ⭐
-                                     </div>
-                                     <table style="width: 100%; font-size: 11px;">
-                                         <tr>
-                                             <td style="text-align: left;">Previous Points:</td>
-                                             <td style="text-align: right; font-weight: bold;">{{ number_format($prevPts, 0) }} pts</td>
-                                         </tr>
-                                         @if($usedPts > 0)
-                                         <tr>
-                                             <td style="text-align: left;">Points Used (Redeemed):</td>
-                                             <td style="text-align: right; font-weight: bold; color: #dc2626;">-{{ number_format($usedPts, 0) }} pts (৳{{ number_format($usedTk, 2) }})</td>
-                                         </tr>
-                                         @endif
-                                         @if($earnedPts > 0)
-                                         <tr>
-                                             <td style="text-align: left;">Points Earned:</td>
-                                             <td style="text-align: right; font-weight: bold; color: #16a34a;">+{{ number_format($earnedPts, 0) }} pts</td>
-                                         </tr>
-                                         @endif
-                                         <tr style="border-top: 1px dotted #ccc;">
-                                             <td style="text-align: left; font-weight: bold;">Remaining Points Balance:</td>
-                                             <td style="text-align: right; font-weight: bold; color: #2563eb;">{{ number_format($remPts, 0) }} pts (৳{{ number_format($remTk, 2) }})</td>
-                                         </tr>
-                                     </table>
-                                 </div>
-                             @endif
+                            {{-- REWARD POINTS (If enabled) --}}
+                            @if (env('APP_LOYALTY') == 'yes' && $invoice->customer_id != 1 && ((float)($invoice->inv_point ?? 0) > 0 || (float)($invoice->pay_point ?? 0) > 0 || (float)($invoice->total_point ?? $invoice->customer?->total_point ?? 0) > 0))
+                                @php
+                                    $usedPts = (float)($invoice->pay_point ?? 0);
+                                    $earnedPts = (float)($invoice->inv_point ?? 0);
+                                    $remPts = (float)($invoice->total_point ?? $invoice->customer?->total_point ?? 0);
+                                    $prevPts = max(0, $remPts + $usedPts - $earnedPts);
+                                    $usedTk = round($usedPts * 0.75, 2);
+                                    $remTk = round($remPts * 0.75, 2);
+                                @endphp
+                                <div style="border-top: 1px dashed #000; border-bottom: 1px dashed #000; margin: 8px 0; padding: 5px 0; font-size: 11px; font-weight: bold;">
+                                    <div style="text-align: center; font-weight: 900; text-transform: uppercase; margin-bottom: 3px;">
+                                        ⭐ REWARD POINTS SUMMARY ⭐
+                                    </div>
+                                    <table style="width: 100%; font-size: 11px; font-weight: bold;">
+                                        <tr>
+                                            <td style="text-align: left;">Previous Points:</td>
+                                            <td style="text-align: right;">{{ number_format($prevPts, 0) }} pts</td>
+                                        </tr>
+                                        @if($usedPts > 0)
+                                        <tr>
+                                            <td style="text-align: left;">Points Used (Redeemed):</td>
+                                            <td style="text-align: right; color: #dc2626;">-{{ number_format($usedPts, 0) }} pts (৳{{ number_format($usedTk, 2) }})</td>
+                                        </tr>
+                                        @endif
+                                        @if($earnedPts > 0)
+                                        <tr>
+                                            <td style="text-align: left;">Points Earned:</td>
+                                            <td style="text-align: right; color: #16a34a;">+{{ number_format($earnedPts, 0) }} pts</td>
+                                        </tr>
+                                        @endif
+                                        <tr style="border-top: 1px dotted #ccc;">
+                                            <td style="text-align: left;">Remaining Points Balance:</td>
+                                            <td style="text-align: right; color: #2563eb;">{{ number_format($remPts, 0) }} pts (৳{{ number_format($remTk, 2) }})</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            @endif
 
-                             @if($invoice->note)
-                                 <div style="font-family: monospace; font-size: 12px; font-weight: bold; text-align: left; margin-top: 10px; border-bottom: 1px dashed #000; padding-bottom: 5px;">
-                                     Note: {{ $invoice->note }}
-                                 </div>
-                             @endif
+                            {{-- INVOICE NOTE --}}
+                            @if($invoice->note)
+                                <div style="font-size: 12px; font-weight: bold; text-align: left; margin-top: 8px; border-bottom: 1px dashed #000; padding-bottom: 4px;">
+                                    Note: {{ $invoice->note }}
+                                </div>
+                            @endif
 
-                                                        @if ($invoice->installment)
-                                <div style="border-bottom: 1px dashed #000; margin: 10px 0; width: 100%;"></div>
-                                <div style="font-size: 12px; font-weight: bold; font-family: monospace; text-align: left;">
-                                    <div style="text-align: center; font-weight: 900; margin-bottom: 5px;">INSTALLMENT AGREEMENT</div>
-                                    <table style="width: 100%; font-size: 11px;">
+                            {{-- INSTALLMENT DETAILS (If exists) --}}
+                            @if ($invoice->installment)
+                                <div class="dashed-line" style="margin: 8px 0;"></div>
+                                <div style="font-size: 12px; font-weight: bold; text-align: left;">
+                                    <div style="text-align: center; font-weight: 900; margin-bottom: 4px;">INSTALLMENT AGREEMENT</div>
+                                    <table style="width: 100%; font-size: 11px; font-weight: bold;">
                                         <tr>
                                             <td>Down Payment:</td>
                                             <td style="text-align: right;">{{ number_format($invoice->installment->advance_pay, 2) }}</td>
@@ -717,9 +444,9 @@
                                         </tr>
                                     </table>
                                     
-                                    <div style="border-bottom: 1px dashed #000; margin: 5px 0; width: 100%;"></div>
-                                    <div style="text-align: center; font-weight: 900; margin-bottom: 5px;">SCHEDULE & STATUS</div>
-                                    <table style="width: 100%; font-size: 10px; line-height: 1.3;">
+                                    <div class="dashed-line" style="margin: 4px 0;"></div>
+                                    <div style="text-align: center; font-weight: 900; margin-bottom: 4px;">SCHEDULE & STATUS</div>
+                                    <table style="width: 100%; font-size: 10px; font-weight: bold; line-height: 1.3;">
                                         <thead>
                                             <tr style="border-bottom: 1px dashed #000;">
                                                 <th style="text-align: left; width: 15%;">No</th>
@@ -742,61 +469,63 @@
                                 </div>
                             @endif
 
-<div class="mt-4 text-black" style="font-size: 12px; font-weight: bold; text-align: left; line-height: 1.5; font-family: monospace;">
-                                <div style="margin-bottom: 5px;">Terms & Conditions:</div>
-                                <div style="margin-left: 15px;"># Product can be exchange but not refund.</div>
-                                <div style="margin-left: 15px;"># Exchange should be done within 7 days with good condition at Once.</div>
-                             
-                                
-                                @php
-                                    if (get_setting('inv_details') == 'branch' && $invoice->branch_id) {
-                                        $branch = App\Models\Branch::where('id', $invoice->branch_id)->first();
-                                        $contactNumber = $branch ? $branch->phone : get_setting('com_phone');
-                                        $sellerName    = $branch->shop_name ?? (get_setting('com_name') ?: config('app.name', 'POS'));
-                                        $vatNumber     = $branch->vat_no ?? (get_setting('vat_no') ?: '300000000000003');
-                                    } else {
-                                        $contactNumber = empty(get_setting('com_phone')) ? '' : get_setting('com_phone');
-                                        $sellerName    = get_setting('com_name') ?: config('app.name', 'POS');
-                                        $vatNumber     = get_setting('vat_no') ?: '300000000000003';
-                                    }
-                                @endphp
+                            {{-- TERMS & CONDITIONS --}}
+                            <div class="pos-terms">
+                                <div style="margin-bottom: 6px;">Terms & Conditions:</div>
+                                <div style="padding-left: 15px;"># Product can be exchange but not refund.</div>
+                                <div style="padding-left: 15px;"># Exchange should be done within 7 days with good condition at Once.</div>
+                            </div>
 
-                                @if(is_invoice_qr_enabled() && env('APP_ZATCA') === 'yes')
-                                    {{-- ZATCA Phase-1 QR Code Section --}}
-                                    @php
-                                        $zatcaQrBase64 = zatca_qr_code(
-                                            $sellerName,
-                                            $vatNumber,
-                                            $invoice->created_at ?? $invoice->date ?? now(),
-                                            $invoice->total_amount ?? 0,
-                                            $invoice->vat_amount ?? 0
-                                        );
-                                    @endphp
-                                    <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 15px; text-align: center;">
-                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($zatcaQrBase64) }}" 
-                                             alt="ZATCA QR Code" 
-                                             style="width: 120px; height: 120px; display: inline-block;" />
-                                        <div style="font-size: 10px; font-weight: bold; margin-top: 4px; font-family: monospace;">ZATCA E-Invoice QR</div>
+                            {{-- QR CODE SECTION --}}
+                            @php
+                                if (get_setting('inv_details') == 'branch' && $invoice->branch_id) {
+                                    $branch = App\Models\Branch::where('id', $invoice->branch_id)->first();
+                                    $contactNumber = $branch ? $branch->phone : get_setting('com_phone');
+                                    $sellerName    = $branch->shop_name ?? (get_setting('com_name') ?: config('app.name', 'POS'));
+                                    $vatNumber     = $branch->vat_no ?? (get_setting('vat_no') ?: '300000000000003');
+                                } else {
+                                    $contactNumber = empty(get_setting('com_phone')) ? '' : get_setting('com_phone');
+                                    $sellerName    = get_setting('com_name') ?: config('app.name', 'POS');
+                                    $vatNumber     = get_setting('vat_no') ?: '300000000000003';
+                                }
+                            @endphp
+
+                            @if(is_invoice_qr_enabled() && env('APP_ZATCA') === 'yes')
+                                {{-- ZATCA Phase-1 QR Code Section --}}
+                                @php
+                                    $zatcaQrBase64 = zatca_qr_code(
+                                        $sellerName,
+                                        $vatNumber,
+                                        $invoice->created_at ?? $invoice->date ?? now(),
+                                        $invoice->total_amount ?? 0,
+                                        $invoice->vat_amount ?? 0
+                                    );
+                                @endphp
+                                <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 12px; text-align: center;">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode($zatcaQrBase64) }}" 
+                                         alt="ZATCA QR Code" 
+                                         style="width: 110px; height: 110px; display: inline-block;" />
+                                    <div style="font-size: 10px; font-weight: bold; margin-top: 4px;">ZATCA E-Invoice QR</div>
+                                </div>
+                            @elseif(is_invoice_qr_enabled())
+                                @php
+                                    $digitalReceiptUrl = url('/receipt/' . ($invoice->invoice_no ?: $invoice->id));
+                                @endphp
+                                <div class="text-center my-3" style="margin-top: 12px; margin-bottom: 12px; text-align: center;">
+                                    <div style="display: inline-block; padding: 4px; background: #fff; border: 1px solid #000; border-radius: 4px;">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=95x95&data={{ urlencode($digitalReceiptUrl) }}" 
+                                             alt="Digital Receipt QR" 
+                                             style="width: 90px; height: 90px; display: block;" />
                                     </div>
-                                @else
-                                    @php
-                                        $digitalReceiptUrl = url('/receipt/' . ($invoice->invoice_no ?: $invoice->id));
-                                    @endphp
-                                    <div class="text-center my-3" style="margin-top: 12px; margin-bottom: 12px; text-align: center;">
-                                        <div style="display: inline-block; padding: 4px; background: #fff; border: 1px solid #000; border-radius: 4px;">
-                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ urlencode($digitalReceiptUrl) }}" 
-                                                 alt="Digital Receipt QR" 
-                                                 style="width: 95px; height: 95px; display: block;" />
-                                        </div>
-                                        <div style="font-size: 9px; font-weight: bold; margin-top: 3px; font-family: monospace;">📱 Scan for Digital E-Receipt</div>
-                                    </div>
-                                @endif
-                            </div> 
+                                    <div style="font-size: 9px; font-weight: bold; margin-top: 3px;">📱 Scan for Digital E-Receipt</div>
+                                </div>
+                            @endif
 
                         </div>
                         <hr>
-                        <button class="btn btn-secondary btn-block print_hidden" onclick="print_receipt('print-area')"> <i
-                                class="fa fa-print"></i> Print </button>
+                        <button class="btn btn-primary btn-block print_hidden" onclick="print_receipt('print-area')"> 
+                            <i class="fa fa-print"></i> Print Receipt (Enter)
+                        </button>
                     </div>
                 </div>
             </div>
