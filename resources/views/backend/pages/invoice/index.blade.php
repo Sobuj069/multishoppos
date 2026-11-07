@@ -39,6 +39,152 @@
             overflow: visible !important;
         }
 
+        /* Modern Status Badges */
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            border-radius: 9999px;
+            line-height: 1.3;
+            letter-spacing: 0.3px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+        }
+        .badge-status i {
+            font-size: 11px;
+        }
+        .badge-status.badge-paid {
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+        }
+        .badge-status.badge-partial {
+            background-color: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+        .badge-status.badge-due {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .badge-status.badge-returned {
+            background-color: #fdf2f8;
+            color: #be185d;
+            border: 1px solid #fbcfe8;
+        }
+
+        /* Secondary Modification Tag (Edited / Exchange) */
+        .badge-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 5px;
+            line-height: 1.2;
+            letter-spacing: 0.2px;
+        }
+        .badge-tag-edited {
+            background-color: #eff6ff;
+            color: #2563eb;
+            border: 1px solid #bfdbfe;
+        }
+        .badge-tag-exchange {
+            background-color: #f5f3ff;
+            color: #7c3aed;
+            border: 1px solid #ddd6fe;
+        }
+
+        /* Modern Action Button */
+        .btn-invoice-action {
+            background-color: #f8fafc;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .btn-invoice-action:hover, .btn-invoice-action:focus {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            border-color: #94a3b8;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        .btn-invoice-action:after {
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        /* Modern Dropdown Menu */
+        .dropdown-menu-modern {
+            min-width: 180px;
+            padding: 6px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
+            border: 1px solid #e2e8f0 !important;
+            background-color: #ffffff;
+            z-index: 1050;
+        }
+        .dropdown-menu-modern .dropdown-item {
+            padding: 7px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            transition: all 0.15s ease;
+        }
+        .dropdown-menu-modern .dropdown-item i {
+            font-size: 14px;
+            width: 18px;
+            text-align: center;
+        }
+        .dropdown-menu-modern .dropdown-item:hover {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .dropdown-menu-modern .dropdown-item.text-danger:hover {
+            background-color: #fef2f2;
+            color: #dc2626 !important;
+        }
+        .dropdown-menu-modern .dropdown-item.text-success:hover {
+            background-color: #ecfdf5;
+            color: #047857 !important;
+        }
+
+        /* Dark Theme Adaptability */
+        .dark-theme .btn-invoice-action, body.dark-theme .btn-invoice-action {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+        .dark-theme .btn-invoice-action:hover, body.dark-theme .btn-invoice-action:hover {
+            background-color: #334155;
+            color: #ffffff;
+        }
+        .dark-theme .dropdown-menu-modern, body.dark-theme .dropdown-menu-modern {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        .dark-theme .dropdown-menu-modern .dropdown-item, body.dark-theme .dropdown-menu-modern .dropdown-item {
+            color: #cbd5e1;
+        }
+        .dark-theme .dropdown-menu-modern .dropdown-item:hover, body.dark-theme .dropdown-menu-modern .dropdown-item:hover {
+            background-color: #334155;
+            color: #ffffff;
+        }
+
         /* Details Modal Theme Adaptability */
         .summary-box-modal {
             background-color: #f8fafc;
@@ -258,69 +404,68 @@
                                         <td>{{ $data->total_paid }}</td>
                                         <td>{{ $data->total_due }}</td>
                                         <td>
-                                            @if ($data->status == 0)
-                                                <span class="badge badge-warning">{{ __('Due') }}</span>
-                                            @elseif($data->status == 1)
-                                                <span class="badge badge-success">{{ __('Paid') }}</span>
-                                            @elseif($data->status == 2)
-                                                <span class="badge badge-danger">{{ __('Returned') }}</span>
+                                            @if ($data->status == 2)
+                                                <span class="badge-status badge-returned"><i class="feather icon-corner-up-left"></i> {{ __('Returned') }}</span>
+                                            @elseif ($data->total_due <= 0 && $data->total_paid > 0)
+                                                <span class="badge-status badge-paid"><i class="feather icon-check-circle"></i> {{ __('Paid') }}</span>
+                                            @elseif ($data->total_paid > 0 && $data->total_due > 0)
+                                                <span class="badge-status badge-partial"><i class="feather icon-clock"></i> {{ __('Partial') }}</span>
+                                            @else
+                                                <span class="badge-status badge-due"><i class="feather icon-alert-circle"></i> {{ __('Due') }}</span>
                                             @endif
+
                                             @if ($data->is_edited == 1 || $data->edit_status == 'edited')
-                                                <span class="badge badge-info" title="{{ __('Invoice was edited') }}">{{ __('Edited') }}</span>
+                                                <div class="mt-1"><span class="badge-tag badge-tag-edited" title="{{ __('Invoice was edited') }}"><i class="feather icon-edit-2"></i> {{ __('Edited') }}</span></div>
                                             @elseif($data->is_edited == 2 || $data->edit_status == 'exchange')
-                                                <span class="badge badge-primary" title="{{ __('Invoice was exchanged') }}">{{ __('Exchange') }}</span>
+                                                <div class="mt-1"><span class="badge-tag badge-tag-exchange" title="{{ __('Invoice was exchanged') }}"><i class="feather icon-refresh-cw"></i> {{ __('Exchange') }}</span></div>
                                             @endif
                                         </td>
                                         <td class="table_data_style_right text-center" style="white-space: nowrap;">
                                             <div class="dropdown d-inline-block">
-                                                <button class="btn add_list_btn btn-sm dropdown-toggle" type="button"
-                                                    id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window" style="padding: 5px 12px; font-weight: 600;">
-                                                    {{ __('Action') }}
+                                                <button class="btn btn-invoice-action dropdown-toggle" type="button"
+                                                    id="dropdownMenuButton-{{ $data->id }}" data-toggle="dropdown" data-boundary="window">
+                                                    <i class="feather icon-more-horizontal mr-1 text-muted"></i> {{ __('Action') }}
                                                 </button>
-                                                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuButton-{{ $data->id }}">
-                                                    <a class="dropdown-item text-info font-weight-bold" href="javascript:void(0)" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}">
-                                                        <i class="feather icon-eye"></i> {{ __('View Details') }}
+                                                <div class="dropdown-menu dropdown-menu-right shadow border-0 dropdown-menu-modern" aria-labelledby="dropdownMenuButton-{{ $data->id }}">
+                                                    <a class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#detailsModal-{{ $data->id }}">
+                                                        <i class="feather icon-eye text-info mr-2"></i> <span>{{ __('View Details') }}</span>
                                                     </a>
 
-                                                    <a class="dropdown-item text-success" href="{{ route('invoice.print', $data->id) }}" target="_blank">
-                                                        <i class="feather icon-printer"></i> {{ __('Print') }}
+                                                    <a class="dropdown-item" href="{{ route('invoice.print', $data->id) }}" target="_blank">
+                                                        <i class="feather icon-printer text-success mr-2"></i> <span>{{ __('Print Invoice') }}</span>
                                                     </a>
                                                      @if (check_permission('invoice.edit'))
                                                          @if ($return_tbl?->invoice_id == $data->id)
                                                              <a class="dropdown-item text-muted disabled" href="#" onclick="alert('{{ __('This invoice has returns and cannot be edited. Please delete the return first.') }}'); return false;">
-                                                                 <i class="feather icon-edit"></i> {{ __('Edit & Exchange') }} <small class="badge badge-warning">{{ __('Returned') }}</small>
+                                                                 <i class="feather icon-edit text-muted mr-2"></i> <span>{{ __('Edit & Exchange') }}</span> <small class="badge badge-warning ml-auto">{{ __('Returned') }}</small>
                                                              </a>
                                                          @else
-                                                             <a class="dropdown-item text-primary" href="{{ route('inv.edit', $data->id) }}">
-                                                                 <i class="feather icon-edit"></i> {{ __('Edit & Exchange') }}
+                                                             <a class="dropdown-item" href="{{ route('inv.edit', $data->id) }}">
+                                                                 <i class="feather icon-edit text-primary mr-2"></i> <span>{{ __('Edit & Exchange') }}</span>
                                                              </a>
                                                          @endif
                                                      @endif
-                                                     {{-- pay button  --}}
-                                                     @if (check_permission('invoice.pay'))
-                                                         @if ($data->total_due > 0)
-                                                             <a class="dropdown-item text-success"
-                                                                 href="{{ url('invoice/pay/' . $data->id) }}">
-                                                                 <i class="feather icon-dollar-sign"></i> {{ __('Due') }}
-                                                             </a>
-                                                         @endif
+                                                     @if (check_permission('invoice.pay') && $data->total_due > 0)
+                                                         <a class="dropdown-item" href="{{ url('invoice/pay/' . $data->id) }}">
+                                                             <i class="feather icon-dollar-sign text-success mr-2"></i> <span>{{ __('Pay Due') }}</span>
+                                                         </a>
                                                      @endif
-                                                     {{-- return --}}
+
+                                                     <div class="dropdown-divider my-1"></div>
+
                                                      @if (check_permission('return.create'))
-                                                         <a href="{{ url('return/sale/' . $data->id) }}"
-                                                             class="dropdown-item text-danger">
-                                                             <i class="fa fa-undo"></i> {{ __('Return') }}
+                                                         <a href="{{ url('return/sale/' . $data->id) }}" class="dropdown-item text-danger">
+                                                             <i class="feather icon-corner-up-left mr-2"></i> <span>{{ __('Return') }}</span>
                                                          </a>
                                                      @endif
                                                 
 
-                                                     {{-- delete --}}
                                                      @if (check_permission('invoice.destroy'))
                                                          <a href="#" class="dropdown-item text-danger" data-toggle="modal"
                                                              data-target="#deleteModal-{{ $data->id }}">
-                                                             <i class="feather icon-trash"></i> Delete
+                                                             <i class="feather icon-trash-2 mr-2"></i> <span>{{ __('Delete') }}</span>
                                                              @if ($return_tbl?->invoice_id == $data->id)
-                                                                 <small class="badge badge-warning">Returned</small>
+                                                                 <small class="badge badge-warning ml-auto">{{ __('Returned') }}</small>
                                                              @endif
                                                          </a>
                                                      @endif
