@@ -17,6 +17,21 @@ use Illuminate\Support\Str;
 
 class StorefrontController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            if ($request->has('preview') && function_exists('can_manage_frontend_mode') && can_manage_frontend_mode()) {
+                return $next($request);
+            }
+
+            if (function_exists('is_storefront_online_enabled') && !is_storefront_online_enabled()) {
+                return redirect()->route('login');
+            }
+
+            return $next($request);
+        });
+    }
+
     /**
      * Resolve active store, tenant, and branch metadata
      */

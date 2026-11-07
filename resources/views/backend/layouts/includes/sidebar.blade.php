@@ -471,9 +471,11 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
+                @if(!function_exists('is_storefront_online_enabled') || is_storefront_online_enabled())
                 <a href="{{ url('/store/' . get_active_shop_slug()) }}" target="_blank" class="text-amber-300 font-bold">
                     <i class="feather icon-external-link text-warning"></i> <span>{{ __('আমার লাইভ স্টোর ভিজিট ↗') }}</span>
                 </a>
+                @endif
                 <a href="{{ route('content.index') }}" class="{{ Route::is('content.index') ? 'active-sub' : '' }}">
                     <i class="feather icon-grid text-indigo-400"></i> <span>{{ __('সকল পেজ ওভারভিউ') }}</span>
                 </a>

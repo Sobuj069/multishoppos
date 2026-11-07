@@ -3372,3 +3372,28 @@ if (!function_exists('is_weight_scale_enabled')) {
         return env('APP_WEIGHT_SCALE') == 'yes' || get_setting('app_weight_scale') == 'yes';
     }
 }
+
+if (!function_exists('is_storefront_online_enabled')) {
+    /**
+     * Determine if online storefront / website channel is active and enabled.
+     * Returns false if online is disabled, frontend is in login-only mode,
+     * or content module is hidden in SuperAdmin settings.
+     */
+    function is_storefront_online_enabled(): bool
+    {
+        if (function_exists('is_online_enabled') && !is_online_enabled()) {
+            return false;
+        }
+
+        if (function_exists('is_frontend_landing_disabled') && is_frontend_landing_disabled()) {
+            return false;
+        }
+
+        $hiddenModules = json_decode(function_exists('get_setting') ? get_setting('hidden_sidebar_modules') : '[]', true) ?: [];
+        if (in_array('content_module', $hiddenModules)) {
+            return false;
+        }
+
+        return true;
+    }
+}

@@ -954,7 +954,8 @@
 
 @section('content')
 @php
-    $canSeeStorefront = function_exists('check_dashboard_permission') ? check_dashboard_permission('storefront_banner') : true;
+    $isStorefrontActive = function_exists('is_storefront_online_enabled') ? is_storefront_online_enabled() : true;
+    $canSeeStorefront = $isStorefrontActive && (function_exists('check_dashboard_permission') ? check_dashboard_permission('storefront_banner') : true);
     $canSeeKpi = function_exists('check_dashboard_permission') ? check_dashboard_permission('kpi_metrics') : true;
     $canSeeServices = function_exists('check_dashboard_permission') ? check_dashboard_permission('quick_services') : true;
     $canSeeOrderStatus = function_exists('check_dashboard_permission') ? check_dashboard_permission('order_status_chart') : true;
@@ -996,7 +997,7 @@
 <div class="pos-dash-wrapper cc-dashboard-wrapper">
     
     {{-- Merchant Storefront Quick Access Banner --}}
-    @if($canSeeStorefront)
+    @if($canSeeStorefront && (function_exists('is_storefront_online_enabled') ? is_storefront_online_enabled() : true))
     @php
         $dashShopSlug = function_exists('get_active_shop_slug') ? get_active_shop_slug() : 'demo-store';
     @endphp
