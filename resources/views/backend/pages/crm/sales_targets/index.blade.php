@@ -190,13 +190,13 @@
                                 </td>
                                 <td style="text-align: right; font-family: monospace; font-size: 13.5px; font-weight: 800; color: #16a34a;">
                                     {{ number_format($rep->achieved_amount, 2) }} {{ $currency }}
-                                    <br><small class="text-muted">{{ $rep->achieved_deals }} deals won</small>
+                                    <br><small class="text-muted">{{ $rep->achieved_deals }} {{ __('deals won') }}</small>
                                 </td>
                                 <td style="min-width: 180px;">
                                     <div class="d-flex justify-content-between text-xs font-weight-bold mb-1">
                                         <span>{{ $rep->progress_pct }}%</span>
                                         <span class="{{ $rep->progress_pct >= 100 ? 'text-success' : 'text-muted' }}">
-                                            {{ $rep->progress_pct >= 100 ? '🎯 Target Hit!' : 'In Progress' }}
+                                            {{ $rep->progress_pct >= 100 ? __('🎯 Target Hit!') : __('In Progress') }}
                                         </span>
                                     </div>
                                     <div class="progress" style="height: 7px; border-radius: 999px;">
