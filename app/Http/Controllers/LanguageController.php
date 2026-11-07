@@ -17,6 +17,8 @@ class LanguageController extends Controller
     {
         if (array_key_exists($lang, ['en' => 'English', 'bn' => 'Bengali'])) {
             Session::put('applocale', $lang);
+            cookie()->queue(cookie()->forever('applocale', $lang));
+            \Illuminate\Support\Facades\App::setLocale($lang);
         }
         return redirect()->back();
     }

@@ -18,8 +18,12 @@ class Localization
      */
     public function handle(Request $request, Closure $next)
     {
-        if (Session::has('applocale')) {
-            App::setLocale(Session::get('applocale'));
+        $locale = Session::get('applocale', $request->cookie('applocale', config('app.locale', 'en')));
+        if (in_array($locale, ['en', 'bn'])) {
+            App::setLocale($locale);
+            if (!Session::has('applocale')) {
+                Session::put('applocale', $locale);
+            }
         }
         return $next($request);
     }

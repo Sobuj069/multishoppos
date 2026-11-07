@@ -204,6 +204,94 @@
         color: inherit;
     }
 
+    /* Language Switcher */
+    .topbar-lang-box {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    .topbar-lang-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 11px;
+        border-radius: 9px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #334155;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        outline: none;
+        text-decoration: none !important;
+    }
+    .dark-theme .topbar-lang-toggle-btn {
+        background: #231913;
+        border-color: #3a281d;
+        color: #e2e8f0;
+    }
+    .topbar-lang-toggle-btn:hover {
+        background: #fff7ed;
+        border-color: #fed7aa;
+        color: #872c00;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(135, 44, 0, 0.12);
+    }
+    .dark-theme .topbar-lang-toggle-btn:hover {
+        background: #872c00;
+        border-color: #ff6b00;
+        color: #ffffff;
+    }
+    .topbar-lang-toggle-btn::after {
+        display: none !important;
+    }
+    .topbar-lang-menu {
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        padding: 6px;
+        min-width: 150px;
+    }
+    .dark-theme .topbar-lang-menu {
+        background: #1e1510;
+        border-color: #3a281d;
+    }
+    .topbar-lang-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: #334155;
+        transition: all 0.2s ease;
+        text-decoration: none !important;
+    }
+    .dark-theme .topbar-lang-item {
+        color: #cbd5e1;
+    }
+    .topbar-lang-item:hover {
+        background: #fff7ed;
+        color: #872c00;
+    }
+    .dark-theme .topbar-lang-item:hover {
+        background: #2a1c14;
+        color: #ff8c3a;
+    }
+    .topbar-lang-item.active {
+        background: rgba(135, 44, 0, 0.08);
+        color: #872c00;
+        font-weight: 700;
+    }
+    .dark-theme .topbar-lang-item.active {
+        background: rgba(255, 107, 0, 0.15);
+        color: #ff8c3a;
+    }
+
     /* Ask SM Cloud AI Button (Highlighted Special Button) */
     .topbar-ai-btn {
         display: inline-flex;
@@ -643,6 +731,33 @@
                 <input type="text" class="topbar-search-input" id="globalTopSearch" placeholder="{{ __('Search... (Ctrl+K)') }}" autocomplete="off" style="cursor: pointer;">
             </div>
             @endif
+
+            {{-- LANGUAGE SWITCHER (EN / বাংলা) --}}
+            @php
+                $currentLocale = app()->getLocale();
+            @endphp
+            <div class="topbar-lang-box dropdown">
+                <button type="button" class="topbar-lang-toggle-btn dropdown-toggle" id="topbarLangDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="{{ __('Switch Language') }}">
+                    @if($currentLocale === 'bn')
+                        <span style="font-size: 1rem; line-height: 1;">🇧🇩</span>
+                        <span class="lang-text">বাংলা</span>
+                    @else
+                        <span style="font-size: 1rem; line-height: 1;">🇬🇧</span>
+                        <span class="lang-text">English</span>
+                    @endif
+                    <i class="fas fa-chevron-down ml-1" style="font-size: 0.65rem; opacity: 0.7;"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-left topbar-lang-menu shadow-lg" aria-labelledby="topbarLangDropdown">
+                    <a class="topbar-lang-item {{ $currentLocale === 'bn' ? 'active' : '' }}" href="{{ url('lang/bn') }}">
+                        <span class="d-flex align-items-center"><span class="mr-2" style="font-size: 1.05rem;">🇧🇩</span>বাংলা (Bengali)</span>
+                        @if($currentLocale === 'bn') <i class="fas fa-check text-success ml-2"></i> @endif
+                    </a>
+                    <a class="topbar-lang-item {{ $currentLocale === 'en' ? 'active' : '' }}" href="{{ url('lang/en') }}">
+                        <span class="d-flex align-items-center"><span class="mr-2" style="font-size: 1.05rem;">🇬🇧</span>English</span>
+                        @if($currentLocale === 'en') <i class="fas fa-check text-primary ml-2"></i> @endif
+                    </a>
+                </div>
+            </div>
         </div>
 
         {{-- Center / Middle: POS Summary (if on POS) OR Quick Actions (Normal) --}}

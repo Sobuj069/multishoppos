@@ -1205,11 +1205,65 @@
             }
         }
 
+        let pendingProductCounts = {};
+
+        function incrementOrAddPurchaseProduct(productId, productName) {
+            let existingRows = $('#table_body tr').filter(function() {
+                return String($(this).find('.product').val()) === String(productId);
+            });
+
+            if (existingRows.length > 0) {
+                let targetRow = existingRows.first();
+                let qtyInput = targetRow.find('.main_qty');
+                if (qtyInput.length && !qtyInput.prop('readonly')) {
+                    let currentQty = parseFloat(qtyInput.val()) || 0;
+                    let newQty = currentQty + 1;
+                    qtyInput.val(newQty).trigger('input');
+
+                    targetRow.css('transition', 'background-color 0.25s ease');
+                    let originalBg = targetRow.css('background-color');
+                    targetRow.css('background-color', '#dcfce7');
+                    setTimeout(() => targetRow.css('background-color', originalBg || ''), 600);
+
+                    iziToast.success({
+                        title: "{{ __('Quantity increased (+1)') }}",
+                        message: (productName || '') + " (Total: " + newQty + ")",
+                        position: "topRight",
+                        timeout: 1200
+                    });
+                } else {
+                    iziToast.info({
+                        title: "{{ __('IMEI / Serial Product') }}",
+                        message: "{{ __('Please enter serial numbers for this product.') }}",
+                        position: "topRight"
+                    });
+                }
+                return;
+            }
+
+            if (pendingProductCounts[productId]) {
+                pendingProductCounts[productId]++;
+                iziToast.info({
+                    title: "{{ __('Adding Product...') }}",
+                    message: (productName || '') + " (Qty: " + pendingProductCounts[productId] + ")",
+                    position: "topRight",
+                    timeout: 800
+                });
+                return;
+            }
+
+            pendingProductCounts[productId] = 1;
+            addProductRow(productId);
+        }
+
         function addProductRow(productId) {
             let url = "{{ route('sc-search-product-id', 'my_id') }}".replace("my_id", productId);
             let branchId = $('#branch_id').val();
 
             $.get(url, { branch_id: branchId }, (data) => {
+                let initialQty = pendingProductCounts[productId] || 1;
+                delete pendingProductCounts[productId];
+
                 let isImei = data.product.imei == 1 || data.product.imei == '1';
                 let readonly = isImei ? 'readonly' : '';
                 let disabled = isImei ? 'disabled' : '';
@@ -1228,7 +1282,7 @@
                                 <div class="d-flex align-items-center justify-content-center">
                                     <div class="qty-stepper-box">
                                         <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                        <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="1" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                        <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="${initialQty}" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
                                         <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
                                     </div>
                                     <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1 ml-1" style="font-size:11px;">${uName}</span>
@@ -1245,7 +1299,7 @@
                                 <div class="d-flex align-items-center justify-content-center" style="gap: 4px;">
                                     <div class="qty-stepper-box">
                                         <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                        <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="1" min="0" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                        <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="${initialQty}" min="0" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
                                         <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
                                     </div>
                                     <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1" style="font-size:11px;">${mainUnitName}</span>
@@ -1258,6 +1312,7 @@
                                 </div>`;
                         }
 
+                        let initSubtotal = (parseFloat(data.product.purchase_price) * initialQty).toFixed(2);
                         let row = `
                             <tr>
                                 <td class="text-left font-weight-bold text-muted">${count}</td>
@@ -1307,8 +1362,8 @@
                                 </td>
                                 @endif
                                 <td class="text-right font-weight-bold text-dark">
-                                    <span class="sub_total">${parseFloat(data.product.purchase_price).toFixed(2)}</span>
-                                    <input type="hidden" name="new_subtotal_input[${index}]" class="subtotal_input" value="${parseFloat(data.product.purchase_price).toFixed(2)}">
+                                    <span class="sub_total">${initSubtotal}</span>
+                                    <input type="hidden" name="new_subtotal_input[${index}]" class="subtotal_input" value="${initSubtotal}">
                                 </td>
                                 <td class="text-center">
                                     <button type="button" class="btn-action-delete remove" title="{{ __('Remove') }}">
@@ -1331,7 +1386,7 @@
                             <div class="d-flex align-items-center justify-content-center">
                                 <div class="qty-stepper-box">
                                     <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                    <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="1" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                    <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="${initialQty}" min="1" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
                                     <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
                                 </div>
                                 <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1 ml-1" style="font-size:11px;">${uName}</span>
@@ -1348,7 +1403,7 @@
                             <div class="d-flex align-items-center justify-content-center" style="gap: 4px;">
                                 <div class="qty-stepper-box">
                                     <button class="qty-stepper-btn btn-decrease" type="button" ${disabled}>-</button>
-                                    <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="1" min="0" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
+                                    <input type="number" class="qty-stepper-input main_qty font-weight-bold text-center" value="${initialQty}" min="0" name="new_main_qty[${index}]" data-related="${relVal}" ${readonly} onkeydown="return event.keyCode !== 190">
                                     <button class="qty-stepper-btn btn-increase" type="button" ${disabled}>+</button>
                                 </div>
                                 <span class="badge badge-light border font-weight-bold text-uppercase px-2 py-1" style="font-size:11px;">${mainUnitName}</span>
@@ -1361,6 +1416,7 @@
                             </div>`;
                     }
 
+                    let initSubtotal = (parseFloat(data.product.purchase_price) * initialQty).toFixed(2);
                     let row = `
                         <tr>
                             <td class="text-left font-weight-bold text-muted">${count}</td>
@@ -1407,8 +1463,8 @@
                             </td>
                             @endif
                             <td class="text-right font-weight-bold text-dark">
-                                <span class="sub_total">${parseFloat(data.product.purchase_price).toFixed(2)}</span>
-                                <input type="hidden" name="new_subtotal_input[${index}]" class="subtotal_input" value="${parseFloat(data.product.purchase_price).toFixed(2)}">
+                                <span class="sub_total">${initSubtotal}</span>
+                                <input type="hidden" name="new_subtotal_input[${index}]" class="subtotal_input" value="${initSubtotal}">
                             </td>
                             <td class="text-center">
                                 <button type="button" class="btn-action-delete remove" title="{{ __('Remove') }}">
@@ -1452,16 +1508,7 @@
                 });
             },
             select: function(event, ui) {
-                if (db_pid_array.some((id) => String(id) === String(ui.item.id))) {
-                    iziToast.warning({
-                        title: "{{ __('Product already added.') }}",
-                        position: "topRight",
-                    });
-                    $(this).val("");
-                    return false;
-                }
-
-                addProductRow(ui.item.id);
+                incrementOrAddPurchaseProduct(ui.item.id, ui.item.label);
                 $(this).val("");
                 return false;
             }
@@ -1498,14 +1545,7 @@
                 $.get(url, { req: term, branch_id: branchId }, function(data) {
                     if (data && data.length > 0) {
                         let matched = data[0];
-                        if (db_pid_array.some((id) => String(id) === String(matched.id))) {
-                            iziToast.warning({
-                                title: "{{ __('Product already added.') }}",
-                                position: "topRight",
-                            });
-                        } else {
-                            addProductRow(matched.id);
-                        }
+                        incrementOrAddPurchaseProduct(matched.id, matched.name);
                         $('#product_search').val('');
                         $('#product_search').autocomplete('close');
                     } else {
@@ -1549,6 +1589,7 @@
 
             if ($(`.product[value="${productId}"]`).length === 0) {
                 db_pid_array = db_pid_array.filter((id) => String(id) !== String(productId));
+                delete pendingProductCounts[productId];
             }
 
             updateEmptyState();

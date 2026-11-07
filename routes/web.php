@@ -876,7 +876,7 @@ Route::get('/customer/invoice/copy/{id}', [InvoiceController::class,'customerPri
 // Public Contactless Digital E-Receipt via QR Code
 Route::get('/receipt/{invoice_no}', [DigitalReceiptController::class, 'show'])->name('receipt.digital');
 
-Route::get('lang/{lang}', [App\Http\Controllers\LanguageController::class, 'switchLang']);
+Route::get('lang/{lang}', [App\Http\Controllers\LanguageController::class, 'switchLang'])->name('lang.switch');
 
 // Maintenance & Cache Clear Route
 
