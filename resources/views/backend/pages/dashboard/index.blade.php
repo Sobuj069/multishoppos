@@ -467,6 +467,96 @@
     .kpi-growth-pill.positive { background: var(--cc-emerald-light); color: #047857; border: 1px solid #a7f3d0; }
     .dark-theme .kpi-growth-pill.positive { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
 
+    /* 4-Tier Colorful KPI Cards */
+    .cc-kpi-card.cc-kpi-sale {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+        border: 1px solid #a7f3d0 !important;
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.1) !important;
+    }
+    .cc-kpi-card.cc-kpi-sale .kpi-card-title { color: #047857 !important; }
+    .cc-kpi-card.cc-kpi-sale .kpi-card-title i { color: #059669 !important; }
+    .cc-kpi-card.cc-kpi-sale .kpi-metric-val { color: #065f46 !important; }
+    .cc-kpi-card.cc-kpi-sale .kpi-growth-pill { background: #ffffff !important; color: #047857 !important; border: 1px solid #a7f3d0 !important; box-shadow: 0 1px 3px rgba(16, 185, 129, 0.12); }
+    .cc-kpi-card.cc-kpi-sale .kpi-prev-text { color: #059669 !important; }
+    .cc-kpi-card.cc-kpi-sale:hover { transform: translateY(-3px) !important; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.22) !important; border-color: #6ee7b7 !important; }
+
+    .cc-kpi-card.cc-kpi-purchase {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+        border: 1px solid #bfdbfe !important;
+        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.1) !important;
+    }
+    .cc-kpi-card.cc-kpi-purchase .kpi-card-title { color: #1d4ed8 !important; }
+    .cc-kpi-card.cc-kpi-purchase .kpi-card-title i { color: #2563eb !important; }
+    .cc-kpi-card.cc-kpi-purchase .kpi-metric-val { color: #1e3a8a !important; }
+    .cc-kpi-card.cc-kpi-purchase .kpi-growth-pill { background: #ffffff !important; color: #1d4ed8 !important; border: 1px solid #bfdbfe !important; box-shadow: 0 1px 3px rgba(59, 130, 246, 0.12); }
+    .cc-kpi-card.cc-kpi-purchase .kpi-prev-text { color: #2563eb !important; }
+    .cc-kpi-card.cc-kpi-purchase:hover { transform: translateY(-3px) !important; box-shadow: 0 8px 24px rgba(59, 130, 246, 0.22) !important; border-color: #93c5fd !important; }
+
+    .cc-kpi-card.cc-kpi-expense {
+        background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+        border: 1px solid #fecdd3 !important;
+        box-shadow: 0 4px 14px rgba(244, 63, 94, 0.1) !important;
+    }
+    .cc-kpi-card.cc-kpi-expense .kpi-card-title { color: #be123c !important; }
+    .cc-kpi-card.cc-kpi-expense .kpi-card-title i { color: #e11d48 !important; }
+    .cc-kpi-card.cc-kpi-expense .kpi-metric-val { color: #9f1239 !important; }
+    .cc-kpi-card.cc-kpi-expense .kpi-growth-pill { background: #ffffff !important; color: #be123c !important; border: 1px solid #fecdd3 !important; box-shadow: 0 1px 3px rgba(244, 63, 94, 0.12); }
+    .cc-kpi-card.cc-kpi-expense .kpi-prev-text { color: #e11d48 !important; }
+    .cc-kpi-card.cc-kpi-expense:hover { transform: translateY(-3px) !important; box-shadow: 0 8px 24px rgba(244, 63, 94, 0.22) !important; border-color: #fda4af !important; }
+
+    .cc-kpi-card.cc-kpi-profit {
+        background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%) !important;
+        border: 1px solid #e9d5ff !important;
+        box-shadow: 0 4px 14px rgba(168, 85, 247, 0.1) !important;
+    }
+    .cc-kpi-card.cc-kpi-profit .kpi-card-title { color: #7e22ce !important; }
+    .cc-kpi-card.cc-kpi-profit .kpi-card-title i { color: #9333ea !important; }
+    .cc-kpi-card.cc-kpi-profit .kpi-metric-val { color: #581c87 !important; }
+    .cc-kpi-card.cc-kpi-profit .kpi-growth-pill { background: #ffffff !important; color: #7e22ce !important; border: 1px solid #e9d5ff !important; box-shadow: 0 1px 3px rgba(168, 85, 247, 0.12); }
+    .cc-kpi-card.cc-kpi-profit .kpi-prev-text { color: #9333ea !important; }
+    .cc-kpi-card.cc-kpi-profit:hover { transform: translateY(-3px) !important; box-shadow: 0 8px 24px rgba(168, 85, 247, 0.22) !important; border-color: #d8b4fe !important; }
+
+    /* Dark Mode Variants for 4-Tier KPI */
+    .dark-theme .cc-kpi-card.cc-kpi-sale {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(5, 150, 105, 0.24) 100%) !important;
+        border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    .dark-theme .cc-kpi-card.cc-kpi-sale .kpi-card-title { color: #6ee7b7 !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-sale .kpi-card-title i { color: #34d399 !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-sale .kpi-metric-val { color: #a7f3d0 !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-sale .kpi-growth-pill { background: rgba(16, 185, 129, 0.25) !important; color: #6ee7b7 !important; border-color: rgba(16, 185, 129, 0.4) !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-sale .kpi-prev-text { color: #34d399 !important; }
+
+    .dark-theme .cc-kpi-card.cc-kpi-purchase {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.14) 0%, rgba(37, 99, 235, 0.24) 100%) !important;
+        border-color: rgba(59, 130, 246, 0.4) !important;
+    }
+    .dark-theme .cc-kpi-card.cc-kpi-purchase .kpi-card-title { color: #93c5fd !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-purchase .kpi-card-title i { color: #60a5fa !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-purchase .kpi-metric-val { color: #bfdbfe !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-purchase .kpi-growth-pill { background: rgba(59, 130, 246, 0.25) !important; color: #93c5fd !important; border-color: rgba(59, 130, 246, 0.4) !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-purchase .kpi-prev-text { color: #60a5fa !important; }
+
+    .dark-theme .cc-kpi-card.cc-kpi-expense {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(220, 38, 38, 0.24) 100%) !important;
+        border-color: rgba(239, 68, 68, 0.4) !important;
+    }
+    .dark-theme .cc-kpi-card.cc-kpi-expense .kpi-card-title { color: #fca5a5 !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-expense .kpi-card-title i { color: #f87171 !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-expense .kpi-metric-val { color: #fecdd3 !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-expense .kpi-growth-pill { background: rgba(239, 68, 68, 0.25) !important; color: #fca5a5 !important; border-color: rgba(239, 68, 68, 0.4) !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-expense .kpi-prev-text { color: #f87171 !important; }
+
+    .dark-theme .cc-kpi-card.cc-kpi-profit {
+        background: linear-gradient(135deg, rgba(168, 85, 247, 0.14) 0%, rgba(147, 51, 234, 0.24) 100%) !important;
+        border-color: rgba(168, 85, 247, 0.4) !important;
+    }
+    .dark-theme .cc-kpi-card.cc-kpi-profit .kpi-card-title { color: #d8b4fe !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-profit .kpi-card-title i { color: #c084fc !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-profit .kpi-metric-val { color: #e9d5ff !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-profit .kpi-growth-pill { background: rgba(168, 85, 247, 0.25) !important; color: #d8b4fe !important; border-color: rgba(168, 85, 247, 0.4) !important; }
+    .dark-theme .cc-kpi-card.cc-kpi-profit .kpi-prev-text { color: #c084fc !important; }
+
     /* Bento Donut Cards */
     .cc-bento-card {
         background: var(--cc-bg-card); border: 1px solid var(--cc-border);
@@ -588,6 +678,164 @@
     .summary-op-icon.cyan { background: #f0f9ff; color: #0284c7; }
     .summary-op-icon.orange { background: #fff7ed; color: #ff6b00; }
     .summary-op-icon.fuchsia { background: #fae8ff; color: #c026d3; }
+
+    /* Operations Summary Colorful Cards (Flow Matrix) */
+    .modern-op-card.op-card-sale {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%) !important;
+        border: 1px solid #bbf7d0 !important;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08) !important;
+    }
+    .modern-op-card.op-card-sale:hover {
+        transform: translateY(-3px) !important;
+        border-color: #86efac !important;
+        box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2) !important;
+    }
+    .modern-op-card.op-card-sale .summary-op-icon {
+        background: #ffffff !important;
+        color: #059669 !important;
+        box-shadow: 0 2px 6px rgba(16, 185, 129, 0.15) !important;
+    }
+
+    .modern-op-card.op-card-custdue {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+        border: 1px solid #fde68a !important;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.08) !important;
+    }
+    .modern-op-card.op-card-custdue:hover {
+        transform: translateY(-3px) !important;
+        border-color: #fcd34d !important;
+        box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2) !important;
+    }
+    .modern-op-card.op-card-custdue .summary-op-icon {
+        background: #ffffff !important;
+        color: #d97706 !important;
+        box-shadow: 0 2px 6px rgba(245, 158, 11, 0.15) !important;
+    }
+
+    .modern-op-card.op-card-purchase {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+        border: 1px solid #bfdbfe !important;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08) !important;
+    }
+    .modern-op-card.op-card-purchase:hover {
+        transform: translateY(-3px) !important;
+        border-color: #93c5fd !important;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.2) !important;
+    }
+    .modern-op-card.op-card-purchase .summary-op-icon {
+        background: #ffffff !important;
+        color: #2563eb !important;
+        box-shadow: 0 2px 6px rgba(59, 130, 246, 0.15) !important;
+    }
+
+    .modern-op-card.op-card-suppdue {
+        background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%) !important;
+        border: 1px solid #fecdd3 !important;
+        box-shadow: 0 2px 8px rgba(244, 63, 94, 0.08) !important;
+    }
+    .modern-op-card.op-card-suppdue:hover {
+        transform: translateY(-3px) !important;
+        border-color: #fda4af !important;
+        box-shadow: 0 8px 20px rgba(244, 63, 94, 0.2) !important;
+    }
+    .modern-op-card.op-card-suppdue .summary-op-icon {
+        background: #ffffff !important;
+        color: #e11d48 !important;
+        box-shadow: 0 2px 6px rgba(244, 63, 94, 0.15) !important;
+    }
+
+    .modern-op-card.op-card-stock {
+        background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%) !important;
+        border: 1px solid #e9d5ff !important;
+        box-shadow: 0 2px 8px rgba(168, 85, 247, 0.08) !important;
+    }
+    .modern-op-card.op-card-stock:hover {
+        transform: translateY(-3px) !important;
+        border-color: #d8b4fe !important;
+        box-shadow: 0 8px 20px rgba(168, 85, 247, 0.2) !important;
+    }
+    .modern-op-card.op-card-stock .summary-op-icon {
+        background: #ffffff !important;
+        color: #9333ea !important;
+        box-shadow: 0 2px 6px rgba(168, 85, 247, 0.15) !important;
+    }
+
+    .modern-op-card.op-card-return {
+        background: linear-gradient(135deg, #ecfeff 0%, #cffafe 100%) !important;
+        border: 1px solid #a5f3fc !important;
+        box-shadow: 0 2px 8px rgba(6, 182, 212, 0.08) !important;
+    }
+    .modern-op-card.op-card-return:hover {
+        transform: translateY(-3px) !important;
+        border-color: #67e8f9 !important;
+        box-shadow: 0 8px 20px rgba(6, 182, 212, 0.2) !important;
+    }
+    .modern-op-card.op-card-return .summary-op-icon {
+        background: #ffffff !important;
+        color: #0891b2 !important;
+        box-shadow: 0 2px 6px rgba(6, 182, 212, 0.15) !important;
+    }
+
+    /* Dark Mode Variants for Flow Matrix */
+    .dark-theme .modern-op-card.op-card-sale {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(5, 150, 105, 0.24) 100%) !important;
+        border-color: rgba(16, 185, 129, 0.4) !important;
+    }
+    .dark-theme .modern-op-card.op-card-sale .summary-op-icon { background: rgba(16, 185, 129, 0.25) !important; color: #6ee7b7 !important; }
+
+    .dark-theme .modern-op-card.op-card-custdue {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(217, 119, 6, 0.2) 100%) !important;
+        border-color: rgba(245, 158, 11, 0.4) !important;
+    }
+    .dark-theme .modern-op-card.op-card-custdue .summary-op-icon { background: rgba(245, 158, 11, 0.25) !important; color: #fcd34d !important; }
+
+    .dark-theme .modern-op-card.op-card-purchase {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.14) 0%, rgba(37, 99, 235, 0.24) 100%) !important;
+        border-color: rgba(59, 130, 246, 0.4) !important;
+    }
+    .dark-theme .modern-op-card.op-card-purchase .summary-op-icon { background: rgba(59, 130, 246, 0.25) !important; color: #93c5fd !important; }
+
+    .dark-theme .modern-op-card.op-card-suppdue {
+        background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(220, 38, 38, 0.24) 100%) !important;
+        border-color: rgba(239, 68, 68, 0.4) !important;
+    }
+    .dark-theme .modern-op-card.op-card-suppdue .summary-op-icon { background: rgba(239, 68, 68, 0.25) !important; color: #fda4af !important; }
+
+    .dark-theme .modern-op-card.op-card-stock {
+        background: linear-gradient(135deg, rgba(168, 85, 247, 0.14) 0%, rgba(147, 51, 234, 0.24) 100%) !important;
+        border-color: rgba(168, 85, 247, 0.4) !important;
+    }
+    .dark-theme .modern-op-card.op-card-stock .summary-op-icon { background: rgba(168, 85, 247, 0.25) !important; color: #d8b4fe !important; }
+
+    .dark-theme .modern-op-card.op-card-return {
+        background: linear-gradient(135deg, rgba(6, 182, 212, 0.14) 0%, rgba(8, 145, 178, 0.24) 100%) !important;
+        border-color: rgba(6, 182, 212, 0.4) !important;
+    }
+    .dark-theme .modern-op-card.op-card-return .summary-op-icon { background: rgba(6, 182, 212, 0.25) !important; color: #67e8f9 !important; }
+
+    .dark-theme .modern-op-card.op-card-sale .card-title-text { color: #6ee7b7 !important; }
+    .dark-theme .modern-op-card.op-card-sale .card-val-text { color: #a7f3d0 !important; }
+    .dark-theme .modern-op-card.op-card-sale .card-sub-text { color: #34d399 !important; }
+
+    .dark-theme .modern-op-card.op-card-custdue .card-title-text { color: #fde68a !important; }
+    .dark-theme .modern-op-card.op-card-custdue .card-val-text { color: #fef08a !important; }
+    .dark-theme .modern-op-card.op-card-custdue .card-sub-text { color: #fcd34d !important; }
+
+    .dark-theme .modern-op-card.op-card-purchase .card-title-text { color: #93c5fd !important; }
+    .dark-theme .modern-op-card.op-card-purchase .card-val-text { color: #bfdbfe !important; }
+    .dark-theme .modern-op-card.op-card-purchase .card-sub-text { color: #60a5fa !important; }
+
+    .dark-theme .modern-op-card.op-card-suppdue .card-title-text { color: #fca5a5 !important; }
+    .dark-theme .modern-op-card.op-card-suppdue .card-val-text { color: #fecdd3 !important; }
+    .dark-theme .modern-op-card.op-card-suppdue .card-sub-text { color: #f87171 !important; }
+
+    .dark-theme .modern-op-card.op-card-stock .card-title-text { color: #d8b4fe !important; }
+    .dark-theme .modern-op-card.op-card-stock .card-val-text { color: #e9d5ff !important; }
+    .dark-theme .modern-op-card.op-card-stock .card-sub-text { color: #c084fc !important; }
+
+    .dark-theme .modern-op-card.op-card-return .card-title-text { color: #a5f3fc !important; }
+    .dark-theme .modern-op-card.op-card-return .card-val-text { color: #cffafe !important; }
+    .dark-theme .modern-op-card.op-card-return .card-sub-text { color: #67e8f9 !important; }
 
     /* Tables & Lists */
     .dash-list-item { display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0.75rem; background: var(--cc-subnav-bg); border: 1px solid var(--cc-border); border-radius: 10px; margin-bottom: 0.6rem; transition: background 0.15s ease; }
@@ -1109,64 +1357,64 @@
         <div class="row row-deck mb-2">
             {{-- 1. Total Sale --}}
             <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
-                <div class="cc-kpi-card">
+                <div class="cc-kpi-card cc-kpi-sale">
                     <div class="kpi-card-header">
-                        <span class="kpi-card-title"><i class="fas fa-sack-dollar mr-1" style="color: #872c00;"></i> {{ __('Total Sale') }}</span>
+                        <span class="kpi-card-title"><i class="fas fa-sack-dollar mr-1"></i> {{ __('Total Sale') }}</span>
                     </div>
-                    <div class="kpi-metric-val text-success" id="kpiSale">৳ {{ number_format($data['sale'] ?? 0, 2) }}</div>
+                    <div class="kpi-metric-val" id="kpiSale">৳ {{ number_format($data['sale'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
-                        <span class="kpi-growth-pill positive" id="kpiSaleGrowth">
+                        <span class="kpi-growth-pill" id="kpiSaleGrowth">
                             <i class="fas fa-arrow-trend-up"></i> {{ $data['revenue_growth'] ?? 100 }}%
                         </span>
-                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevSale">{{ __('Previous') }} ৳ {{ number_format($data['prev_sale'] ?? 0, 2) }}</span>
+                        <span class="kpi-prev-text" style="font-size: 0.72rem;" id="kpiPrevSale">{{ __('Previous') }} ৳ {{ number_format($data['prev_sale'] ?? 0, 2) }}</span>
                     </div>
                 </div>
             </div>
 
             {{-- 2. Total Purchase --}}
             <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
-                <div class="cc-kpi-card">
+                <div class="cc-kpi-card cc-kpi-purchase">
                     <div class="kpi-card-header">
-                        <span class="kpi-card-title"><i class="fas fa-cart-shopping mr-1" style="color: #475569;"></i> {{ __('Total Purchase') }}</span>
+                        <span class="kpi-card-title"><i class="fas fa-cart-shopping mr-1"></i> {{ __('Total Purchase') }}</span>
                     </div>
                     <div class="kpi-metric-val" id="kpiPurchase">৳ {{ number_format($data['purchase'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
-                        <span class="kpi-growth-pill positive" id="kpiPurchaseGrowth">
+                        <span class="kpi-growth-pill" id="kpiPurchaseGrowth">
                             <i class="fas fa-arrow-trend-up"></i> {{ $data['purchase_growth'] ?? 100 }}%
                         </span>
-                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevPurchase">{{ __('Previous') }} ৳ {{ number_format($data['prev_purchase'] ?? 0, 2) }}</span>
+                        <span class="kpi-prev-text" style="font-size: 0.72rem;" id="kpiPrevPurchase">{{ __('Previous') }} ৳ {{ number_format($data['prev_purchase'] ?? 0, 2) }}</span>
                     </div>
                 </div>
             </div>
 
             {{-- 3. Total Expense --}}
             <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
-                <div class="cc-kpi-card">
+                <div class="cc-kpi-card cc-kpi-expense">
                     <div class="kpi-card-header">
-                        <span class="kpi-card-title"><i class="fas fa-file-invoice-dollar mr-1" style="color: #ef4444;"></i> {{ __('Total Expense') }}</span>
+                        <span class="kpi-card-title"><i class="fas fa-file-invoice-dollar mr-1"></i> {{ __('Total Expense') }}</span>
                     </div>
-                    <div class="kpi-metric-val text-danger" id="kpiExpense">৳ {{ number_format($data['expense'] ?? 0, 2) }}</div>
+                    <div class="kpi-metric-val" id="kpiExpense">৳ {{ number_format($data['expense'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
-                        <span class="kpi-growth-pill positive" id="kpiExpenseGrowth">
+                        <span class="kpi-growth-pill" id="kpiExpenseGrowth">
                             <i class="fas fa-arrow-trend-up"></i> {{ $data['expense_growth'] ?? 100 }}%
                         </span>
-                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevExpense">{{ __('Previous') }} ৳ {{ number_format($data['prev_expense'] ?? 0, 2) }}</span>
+                        <span class="kpi-prev-text" style="font-size: 0.72rem;" id="kpiPrevExpense">{{ __('Previous') }} ৳ {{ number_format($data['prev_expense'] ?? 0, 2) }}</span>
                     </div>
                 </div>
             </div>
 
             {{-- 4. Net Profit --}}
             <div class="col-6 col-md-6 col-lg-3 mb-2 px-1 px-sm-2">
-                <div class="cc-kpi-card">
+                <div class="cc-kpi-card cc-kpi-profit">
                     <div class="kpi-card-header">
-                        <span class="kpi-card-title"><i class="fas fa-chart-line mr-1" style="color: #10b981;"></i> {{ __('Net Profit') }}</span>
+                        <span class="kpi-card-title"><i class="fas fa-chart-line mr-1"></i> {{ __('Net Profit') }}</span>
                     </div>
-                    <div class="kpi-metric-val text-success" id="kpiProfit">৳ {{ number_format($data['profit'] ?? 0, 2) }}</div>
+                    <div class="kpi-metric-val" id="kpiProfit">৳ {{ number_format($data['profit'] ?? 0, 2) }}</div>
                     <div class="kpi-growth-row">
-                        <span class="kpi-growth-pill positive" id="kpiProfitGrowth">
+                        <span class="kpi-growth-pill" id="kpiProfitGrowth">
                             <i class="fas fa-arrow-trend-up"></i> {{ $data['profit_growth'] ?? 100 }}%
                         </span>
-                        <span class="text-muted" style="font-size: 0.72rem;" id="kpiPrevProfit">{{ __('Previous') }} ৳ {{ number_format($data['prev_profit'] ?? 0, 2) }}</span>
+                        <span class="kpi-prev-text" style="font-size: 0.72rem;" id="kpiPrevProfit">{{ __('Previous') }} ৳ {{ number_format($data['prev_profit'] ?? 0, 2) }}</span>
                     </div>
                 </div>
             </div>
@@ -1610,86 +1858,86 @@
                 <div id="summaryViewAnalytics">
                     <div class="row">
                         <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
-                            <a href="{{ route('invoice.index') }}" class="modern-op-card">
+                            <a href="{{ route('invoice.index') }}" class="modern-op-card op-card-sale">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon green"><i class="fas fa-sack-dollar"></i></div>
                                     <div class="text-truncate">
-                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Total Sale Amount') }}</div>
-                                        <div class="font-weight-bold text-success" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</div>
-                                        <div class="text-muted" style="font-size: 0.67rem;">{{ $invoicesCountVal }} Invoices</div>
+                                        <div class="card-title-text" style="font-size: 0.72rem; color: #047857; font-weight: 600;">{{ __('Total Sale Amount') }}</div>
+                                        <div class="card-val-text font-weight-bold" style="font-size: 1.05rem; color: #065f46;">{{ $currency }} {{ number_format($totalSalesVal, 0) }}</div>
+                                        <div class="card-sub-text" style="font-size: 0.67rem; color: #059669;">{{ $invoicesCountVal }} Invoices</div>
                                     </div>
                                 </div>
-                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                                <i class="fas fa-chevron-right" style="color: #10b981; font-size: 0.8rem;"></i>
                             </a>
                         </div>
 
                         <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
-                            <a href="{{ route('report.customer-due') }}" class="modern-op-card">
+                            <a href="{{ route('report.customer-due') }}" class="modern-op-card op-card-custdue">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon rose"><i class="fas fa-hand-holding-usd"></i></div>
                                     <div class="text-truncate">
-                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Total Customer Due') }}</div>
-                                        <div class="font-weight-bold text-danger" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</div>
-                                        <div class="text-muted" style="font-size: 0.67rem;">{{ $salesDueRate }}% Uncollected</div>
+                                        <div class="card-title-text" style="font-size: 0.72rem; color: #b45309; font-weight: 600;">{{ __('Total Customer Due') }}</div>
+                                        <div class="card-val-text font-weight-bold" style="font-size: 1.05rem; color: #92400e;">{{ $currency }} {{ number_format($totalSalesDueVal, 0) }}</div>
+                                        <div class="card-sub-text" style="font-size: 0.67rem; color: #d97706;">{{ $salesDueRate }}% Uncollected</div>
                                     </div>
                                 </div>
-                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                                <i class="fas fa-chevron-right" style="color: #f59e0b; font-size: 0.8rem;"></i>
                             </a>
                         </div>
 
                         <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
-                            <a href="{{ route('purchase.index') }}" class="modern-op-card">
+                            <a href="{{ route('purchase.index') }}" class="modern-op-card op-card-purchase">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon slate"><i class="fas fa-shopping-cart"></i></div>
                                     <div class="text-truncate">
-                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Total Purchase Amount') }}</div>
-                                        <div class="font-weight-bold" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</div>
-                                        <div class="text-muted" style="font-size: 0.67rem;">{{ __('Procurement Cost') }}</div>
+                                        <div class="card-title-text" style="font-size: 0.72rem; color: #1d4ed8; font-weight: 600;">{{ __('Total Purchase Amount') }}</div>
+                                        <div class="card-val-text font-weight-bold" style="font-size: 1.05rem; color: #1e3a8a;">{{ $currency }} {{ number_format($totalPurchaseVal, 0) }}</div>
+                                        <div class="card-sub-text" style="font-size: 0.67rem; color: #2563eb;">{{ __('Procurement Cost') }}</div>
                                     </div>
                                 </div>
-                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                                <i class="fas fa-chevron-right" style="color: #3b82f6; font-size: 0.8rem;"></i>
                             </a>
                         </div>
 
                         <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
-                            <a href="{{ route('report.supplier-due') }}" class="modern-op-card">
+                            <a href="{{ route('report.supplier-due') }}" class="modern-op-card op-card-suppdue">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon red"><i class="fas fa-history"></i></div>
                                     <div class="text-truncate">
-                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Total Supplier Due') }}</div>
-                                        <div class="font-weight-bold text-danger" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($totalPurchaseDueVal, 0) }}</div>
-                                        <div class="text-muted" style="font-size: 0.67rem;">{{ $purchaseDueRate }}% Payable</div>
+                                        <div class="card-title-text" style="font-size: 0.72rem; color: #be123c; font-weight: 600;">{{ __('Total Supplier Due') }}</div>
+                                        <div class="card-val-text font-weight-bold" style="font-size: 1.05rem; color: #9f1239;">{{ $currency }} {{ number_format($totalPurchaseDueVal, 0) }}</div>
+                                        <div class="card-sub-text" style="font-size: 0.67rem; color: #e11d48;">{{ $purchaseDueRate }}% Payable</div>
                                     </div>
                                 </div>
-                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                                <i class="fas fa-chevron-right" style="color: #f43f5e; font-size: 0.8rem;"></i>
                             </a>
                         </div>
 
                         <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
-                            <a href="{{ route('report.stock') }}" class="modern-op-card">
+                            <a href="{{ route('report.stock') }}" class="modern-op-card op-card-stock">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon purple"><i class="fas fa-layer-group"></i></div>
                                     <div class="text-truncate">
-                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Stock (Cost Value)') }}</div>
-                                        <div class="font-weight-bold" style="font-size: 1.05rem; color: #872c00;">{{ $currency }} {{ number_format($stockCostVal, 0) }}</div>
-                                        <div class="text-muted" style="font-size: 0.67rem;">{{ $productsCountVal }} Products</div>
+                                        <div class="card-title-text" style="font-size: 0.72rem; color: #7e22ce; font-weight: 600;">{{ __('Stock (Cost Value)') }}</div>
+                                        <div class="card-val-text font-weight-bold" style="font-size: 1.05rem; color: #581c87;">{{ $currency }} {{ number_format($stockCostVal, 0) }}</div>
+                                        <div class="card-sub-text" style="font-size: 0.67rem; color: #9333ea;">{{ $productsCountVal }} Products</div>
                                     </div>
                                 </div>
-                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                                <i class="fas fa-chevron-right" style="color: #a855f7; font-size: 0.8rem;"></i>
                             </a>
                         </div>
 
                         <div class="col-6 col-md-6 col-lg-4 mb-2 px-1 px-sm-2">
-                            <a href="{{ route('return.sale') }}" class="modern-op-card">
+                            <a href="{{ route('return.sale') }}" class="modern-op-card op-card-return">
                                 <div class="d-flex align-items-center overflow-hidden mr-2">
                                     <div class="summary-op-icon amber"><i class="fas fa-undo"></i></div>
                                     <div class="text-truncate">
-                                        <div style="font-size: 0.72rem; color: var(--cc-text-muted);">{{ __('Sales Return') }}</div>
-                                        <div class="font-weight-bold text-warning" style="font-size: 1.05rem;">{{ $currency }} {{ number_format($salesReturnVal, 0) }}</div>
-                                        <div class="text-muted" style="font-size: 0.67rem;">{{ __('Returned Products') }}</div>
+                                        <div class="card-title-text" style="font-size: 0.72rem; color: #0e7490; font-weight: 600;">{{ __('Sales Return') }}</div>
+                                        <div class="card-val-text font-weight-bold" style="font-size: 1.05rem; color: #155e75;">{{ $currency }} {{ number_format($salesReturnVal, 0) }}</div>
+                                        <div class="card-sub-text" style="font-size: 0.67rem; color: #0891b2;">{{ __('Returned Products') }}</div>
                                     </div>
                                 </div>
-                                <i class="fas fa-chevron-right" style="color: #94a3b8; font-size: 0.8rem;"></i>
+                                <i class="fas fa-chevron-right" style="color: #06b6d4; font-size: 0.8rem;"></i>
                             </a>
                         </div>
                     </div>
@@ -2158,24 +2406,24 @@
     <div id="tab-panel-overview" class="tab-content-panel {{ $activeTabKey === 'overview' ? 'active' : '' }}">
         <div class="row">
             <div class="col-12 col-md-4 mb-3">
-                <div class="cc-kpi-card">
-                    <span class="kpi-card-title"><i class="fas fa-boxes-stacked mr-1" style="color: #872c00;"></i> {{ __('Stock Purchase Value') }}</span>
+                <div class="cc-kpi-card cc-kpi-purchase">
+                    <span class="kpi-card-title"><i class="fas fa-boxes-stacked mr-1"></i> {{ __('Stock Purchase Value') }}</span>
                     <div class="kpi-metric-val">৳ {{ number_format($totalPrice ?? 0, 2) }}</div>
-                    <span class="text-muted" style="font-size: 0.72rem;">{{ __('Current inventory valuation at purchase cost') }}</span>
+                    <span class="kpi-prev-text" style="font-size: 0.72rem;">{{ __('Current inventory valuation at purchase cost') }}</span>
                 </div>
             </div>
             <div class="col-12 col-md-4 mb-3">
-                <div class="cc-kpi-card">
-                    <span class="kpi-card-title"><i class="fas fa-tags mr-1" style="color: #10b981;"></i> {{ __('Stock Expected Sales Value') }}</span>
+                <div class="cc-kpi-card cc-kpi-sale">
+                    <span class="kpi-card-title"><i class="fas fa-tags mr-1"></i> {{ __('Stock Expected Sales Value') }}</span>
                     <div class="kpi-metric-val">৳ {{ number_format($available_stock_sale_val ?? 0, 2) }}</div>
-                    <span class="text-muted" style="font-size: 0.72rem;">{{ __('Estimated revenue if all current inventory is sold') }}</span>
+                    <span class="kpi-prev-text" style="font-size: 0.72rem;">{{ __('Estimated revenue if all current inventory is sold') }}</span>
                 </div>
             </div>
             <div class="col-12 col-md-4 mb-3">
-                <div class="cc-kpi-card">
-                    <span class="kpi-card-title"><i class="fas fa-truck mr-1" style="color: #ef4444;"></i> {{ __('Total Supplier Due / Payables') }}</span>
+                <div class="cc-kpi-card cc-kpi-expense">
+                    <span class="kpi-card-title"><i class="fas fa-truck mr-1"></i> {{ __('Total Supplier Due / Payables') }}</span>
                     <div class="kpi-metric-val">৳ {{ number_format($total_pur_due ?? 0, 2) }}</div>
-                    <span class="text-muted" style="font-size: 0.72rem;">{{ __('Pending payments owed to suppliers') }}</span>
+                    <span class="kpi-prev-text" style="font-size: 0.72rem;">{{ __('Pending payments owed to suppliers') }}</span>
                 </div>
             </div>
         </div>
