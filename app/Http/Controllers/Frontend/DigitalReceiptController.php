@@ -10,10 +10,19 @@ class DigitalReceiptController extends Controller
 {
     public function show($invoice_no)
     {
-        $invoice = Invoice::with(['customer', 'user', 'branch', 'invoiceItems.product'])
-            ->where('invoice_no', $invoice_no)
-            ->orWhere('id', $invoice_no)
-            ->firstOrFail();
+        $invoice = Invoice::with([
+            'customer',
+            'user',
+            'branch',
+            'invoiceItems.product.unit',
+            'invoiceItems.product_variation.size',
+            'invoiceItems.product_variation.color',
+            'installment.schedules'
+        ])
+        ->where('invoice_no', $invoice_no)
+        ->orWhere('unique_id', $invoice_no)
+        ->orWhere('id', $invoice_no)
+        ->firstOrFail();
 
         return view('frontend.digital_receipt', compact('invoice'));
     }

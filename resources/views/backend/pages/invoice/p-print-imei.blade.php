@@ -476,50 +476,15 @@
                                 <div style="padding-left: 15px;"># Exchange should be done within 7 days with good condition at Once.</div>
                             </div>
 
-                            {{-- QR CODE SECTION --}}
+                            {{-- DIGITAL INVOICE QR CODE (SCAN FOR FULL INVOICE DETAILS) --}}
                             @php
-                                if (get_setting('inv_details') == 'branch' && $invoice->branch_id) {
-                                    $branch = App\Models\Branch::where('id', $invoice->branch_id)->first();
-                                    $contactNumber = $branch ? $branch->phone : get_setting('com_phone');
-                                    $sellerName    = $branch->shop_name ?? (get_setting('com_name') ?: config('app.name', 'POS'));
-                                    $vatNumber     = $branch->vat_no ?? (get_setting('vat_no') ?: '300000000000003');
-                                } else {
-                                    $contactNumber = empty(get_setting('com_phone')) ? '' : get_setting('com_phone');
-                                    $sellerName    = get_setting('com_name') ?: config('app.name', 'POS');
-                                    $vatNumber     = get_setting('vat_no') ?: '300000000000003';
-                                }
+                                $digitalReceiptUrl = route('receipt.digital', $invoice->invoice_no ?: $invoice->id);
                             @endphp
-
-                            @if(is_invoice_qr_enabled() && env('APP_ZATCA') === 'yes')
-                                {{-- ZATCA Phase-1 QR Code Section --}}
-                                @php
-                                    $zatcaQrBase64 = zatca_qr_code(
-                                        $sellerName,
-                                        $vatNumber,
-                                        $invoice->created_at ?? $invoice->date ?? now(),
-                                        $invoice->total_amount ?? 0,
-                                        $invoice->vat_amount ?? 0
-                                    );
-                                @endphp
-                                <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 12px; text-align: center;">
-                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode($zatcaQrBase64) }}" 
-                                         alt="ZATCA QR Code" 
-                                         style="width: 110px; height: 110px; display: inline-block;" />
-                                    <div style="font-size: 10px; font-weight: bold; margin-top: 4px;">ZATCA E-Invoice QR</div>
-                                </div>
-                            @elseif(is_invoice_qr_enabled())
-                                @php
-                                    $digitalReceiptUrl = url('/receipt/' . ($invoice->invoice_no ?: $invoice->id));
-                                @endphp
-                                <div class="text-center my-3" style="margin-top: 12px; margin-bottom: 12px; text-align: center;">
-                                    <div style="display: inline-block; padding: 4px; background: #fff; border: 1px solid #000; border-radius: 4px;">
-                                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=95x95&data={{ urlencode($digitalReceiptUrl) }}" 
-                                             alt="Digital Receipt QR" 
-                                             style="width: 90px; height: 90px; display: block;" />
-                                    </div>
-                                    <div style="font-size: 9px; font-weight: bold; margin-top: 3px;">📱 Scan for Digital E-Receipt</div>
-                                </div>
-                            @endif
+                            <div style="margin-top: 18px; margin-bottom: 6px; text-align: center;">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($digitalReceiptUrl) }}" 
+                                     alt="Invoice QR Code" 
+                                     style="width: 115px; height: 115px; display: inline-block;" />
+                            </div>
 
                         </div>
                         <hr>
