@@ -1,23 +1,18 @@
 @forelse($products as $data)
     @php
-        $count_inv = App\Models\InvoiceItem::where('product_id', $data->id)->count();
-        $count_pur = App\Models\PurchaseItem::where('product_id', $data->id)->count();
+        $count_inv = $data->invoice_items_count ?? 0;
+        $count_pur = $data->purchase_items_count ?? 0;
 
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
 
+        $branch_product = $data->branch_products ?? collect();
         if ($userBranchId == 1) {
             if ($filterBranchId) {
-                $branch_product = App\Models\BranchProduct::where('branch_id', $filterBranchId)
-                    ->where('product_id', $data->id)
-                    ->get();
-            } else {
-                $branch_product = App\Models\BranchProduct::where('product_id', $data->id)->get();
+                $branch_product = $branch_product->where('branch_id', $filterBranchId);
             }
         } else {
-            $branch_product = App\Models\BranchProduct::where('product_id', $data->id)
-                ->where('branch_id', $userBranchId)
-                ->get();
+            $branch_product = $branch_product->where('branch_id', $userBranchId);
         }
     @endphp
     <tr>
@@ -73,7 +68,7 @@
         </td>
         <td class="table_data_style_right">
             <div class="dropdown">
-                <button class="btn add_list_btn btn-sm dropdown-toggle" type="button"
+                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button"
                     data-toggle="dropdown">
                     {{ __('Action') }}
                 </button>

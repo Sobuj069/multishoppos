@@ -17,6 +17,7 @@ use App\Models\ReturnTbl;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
@@ -77,34 +78,72 @@ class DashboardController extends Controller
         $sale_amu = $total_inv - $profit;
 
         $branchIdForStock = (!$isGlobalSuperAdmin && count($scopedBranchIds) === 1) ? $scopedBranchIds[0] : null;
-        if (!$isGlobalSuperAdmin) {
-            $productIds = BranchProduct::whereIn('branch_id', $scopedBranchIds)->pluck('product_id');
-            $stockProducts = Product::whereIn('id', $productIds)->where('is_service', 0)->with('unit')->get();
-        } else {
-            $stockProducts = Product::where('is_service', 0)->with('unit')->get();
-        }
 
-        $avail_stock = 0;
-        $avail_stock_sale = 0;
-        foreach ($stockProducts as $product) {
-            $fakeStockQty = product_fake_stock_val($product, $branchIdForStock);
-            $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
-            if ($factor <= 0) $factor = 1;
+        // Unified High-Performance Stock Metrics (Cached for 180s to maintain superfast response for 50,000+ items)
+        $stockCacheKey = 'dashboard_stock_metrics_' . ($isGlobalSuperAdmin ? 'global' : implode('_', $scopedBranchIds));
+        $stockMetrics = Cache::remember($stockCacheKey, 180, function() use ($scopedBranchIds, $isGlobalSuperAdmin, $branchIdForStock, $total_inv, $total_pur) {
+            if (!$isGlobalSuperAdmin) {
+                $productIds = BranchProduct::whereIn('branch_id', $scopedBranchIds)->pluck('product_id');
+                $stockProducts = Product::whereIn('id', $productIds)->where('is_service', 0)->with('unit.related_unit')->get();
+            } else {
+                $stockProducts = Product::where('is_service', 0)->with('unit.related_unit')->get();
+            }
 
-            $unitCost = product_purchase_unit_cost($product, $branchIdForStock);
-            $sellingPriceUnit = ((float) $product->selling_price) / $factor;
+            $avail_stock = 0;
+            $avail_stock_sale = 0;
+            $lowStockList = [];
+            $outCount = 0;
+            $lowCount = 0;
+            $adequateCount = 0;
 
-            $avail_stock += $fakeStockQty * $unitCost;
-            $avail_stock_sale += $fakeStockQty * $sellingPriceUnit;
-        }
+            foreach ($stockProducts as $product) {
+                $fakeStockQty = product_fake_stock_val($product, $branchIdForStock);
+                $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
+                if ($factor <= 0) $factor = 1;
 
-        // When no sales have occurred yet, sync stock purchase valuation to total purchase amount
-        if (($total_inv ?? 0) <= 0 && ($total_pur ?? 0) > 0) {
-            $avail_stock = $total_pur;
-        }
+                $unitCost = product_purchase_unit_cost($product, $branchIdForStock);
+                $sellingPriceUnit = ((float) $product->selling_price) / $factor;
 
-        $data['totalPrice'] = $avail_stock;
-        $data['available_stock_sale_val'] = $avail_stock_sale;
+                $avail_stock += $fakeStockQty * $unitCost;
+                $avail_stock_sale += $fakeStockQty * $sellingPriceUnit;
+
+                $alertQty = !empty($product->alert_quantity) ? (float)$product->alert_quantity : 5;
+                if ($fakeStockQty <= 0) {
+                    $outCount++;
+                    $product->current_stock_qty = $fakeStockQty;
+                    $lowStockList[] = $product;
+                } elseif ($fakeStockQty <= $alertQty) {
+                    $lowCount++;
+                    $product->current_stock_qty = $fakeStockQty;
+                    $lowStockList[] = $product;
+                } else {
+                    $adequateCount++;
+                }
+            }
+
+            if (($total_inv ?? 0) <= 0 && ($total_pur ?? 0) > 0) {
+                $avail_stock = $total_pur;
+            }
+
+            usort($lowStockList, fn($a, $b) => $a->current_stock_qty <=> $b->current_stock_qty);
+
+            return [
+                'totalPrice' => $avail_stock,
+                'available_stock_sale_val' => $avail_stock_sale,
+                'low_stock_products' => array_slice($lowStockList, 0, 6),
+                'stock_health' => [
+                    'adequate' => $adequateCount,
+                    'low' => $lowCount,
+                    'out' => $outCount,
+                ],
+            ];
+        });
+
+        $data['totalPrice'] = $stockMetrics['totalPrice'];
+        $data['available_stock_sale_val'] = $stockMetrics['available_stock_sale_val'];
+        $data['low_stock_products'] = $stockMetrics['low_stock_products'];
+        $data['stock_health'] = $stockMetrics['stock_health'];
+
         $items = $this->getDashboardData('Today');
         $branch_id = session('branch_id');
 
@@ -120,18 +159,6 @@ class DashboardController extends Controller
             $recentInvoicesQ->whereIn('branch_id', $scopedBranchIds);
         }
         $data['recent_invoices'] = $recentInvoicesQ->latest()->take(6)->get();
-
-        $lowStockList = [];
-        foreach ($stockProducts as $product) {
-            $qty = product_fake_stock_val($product, $branchIdForStock);
-            $alertQty = !empty($product->alert_quantity) ? (float)$product->alert_quantity : 5;
-            if ($qty <= $alertQty) {
-                $product->current_stock_qty = $qty;
-                $lowStockList[] = $product;
-            }
-        }
-        usort($lowStockList, fn($a, $b) => $a->current_stock_qty <=> $b->current_stock_qty);
-        $data['low_stock_products'] = array_slice($lowStockList, 0, 6);
 
         $topCustQ = Invoice::select('customer_id', \DB::raw('COUNT(*) as orders_count'), \DB::raw('SUM(total_amount) as total_spent'))
             ->whereNotNull('customer_id')
@@ -187,27 +214,6 @@ class DashboardController extends Controller
         $data['last7_days_labels'] = $last7DaysLabels;
         $data['last7_days_sales'] = $last7DaysSales;
         $data['last7_days_orders'] = $last7DaysOrders;
-
-        // Stock Health Status Counts
-        $outCount = 0;
-        $lowCount = 0;
-        $adequateCount = 0;
-        foreach ($stockProducts as $p) {
-            $qtyVal = product_fake_stock_val($p, $branchIdForStock);
-            $alertVal = !empty($p->alert_quantity) ? (float)$p->alert_quantity : 5;
-            if ($qtyVal <= 0) {
-                $outCount++;
-            } elseif ($qtyVal <= $alertVal) {
-                $lowCount++;
-            } else {
-                $adequateCount++;
-            }
-        }
-        $data['stock_health'] = [
-            'adequate' => $adequateCount,
-            'low' => $lowCount,
-            'out' => $outCount,
-        ];
 
         // Monthly Statistics for Analytics Chart
         $currentYear = date('Y');

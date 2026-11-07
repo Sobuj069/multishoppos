@@ -48,8 +48,9 @@ class ProductController extends Controller
             'subCategory',
             'unit.related_unit',
             'product_variations.size',
-            'product_variations.color'
-        ])->where('is_service', 0);
+            'product_variations.color',
+            'branch_products.branch'
+        ])->withCount(['invoiceItems', 'purchaseItems'])->where('is_service', 0);
 
         if (!$isGlobalSuperAdmin) {
             $productIds = BranchProduct::whereIn('branch_id', $scopedBranchIds)->pluck('product_id');
@@ -69,8 +70,15 @@ class ProductController extends Controller
             }
         }
 
-        // Dropdown list of all products for this branch/scope
-        $data['produc'] = $scopedProductQuery->orderBy('name', 'asc')->get(['id', 'name']);
+        // Dropdown list of products for filter: limit to 100 to prevent browser crash on 50,000+ products
+        $producList = $scopedProductQuery->orderBy('name', 'asc')->limit(100)->get(['id', 'name']);
+        if ($request->filled('product_id') && !$producList->contains('id', $request->product_id)) {
+            $selProd = Product::where('id', $request->product_id)->select('id', 'name')->first();
+            if ($selProd) {
+                $producList->prepend($selProd);
+            }
+        }
+        $data['produc'] = $producList;
         $data['com'] = BusinessSetting::where('id', 6)->first();
 
         // Filters

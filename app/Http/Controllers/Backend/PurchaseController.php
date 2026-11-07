@@ -43,12 +43,17 @@ class PurchaseController extends Controller
         if ($branchId) {
             $productIds = BranchProduct::where('branch_id', $branchId)->pluck('product_id');
             $categoryIds = BranchCategory::where('branch_id', $branchId)->pluck('category_id');
-            $data['allProduct'] = Product::whereIn('id', $productIds)->orderBy('name', 'asc')->get();
+            $allProd = Product::whereIn('id', $productIds)->orderBy('name', 'asc')->limit(100)->get(['id', 'name']);
             $data['allCategory'] = Category::whereIn('id', $categoryIds)->orderBy('name', 'asc')->get();
         } else {
-            $data['allProduct'] = Product::orderBy('name', 'asc')->get();
+            $allProd = Product::orderBy('name', 'asc')->limit(100)->get(['id', 'name']);
             $data['allCategory'] = Category::orderBy('name', 'asc')->get();
         }
+        if ($request->filled('product_id') && !$allProd->contains('id', $request->product_id)) {
+            $selP = Product::where('id', $request->product_id)->select('id', 'name')->first();
+            if ($selP) $allProd->prepend($selP);
+        }
+        $data['allProduct'] = $allProd;
 
         $query = Purchase::with('supplier', 'user', 'purchaseItems.product')
             ->when($branchId, function ($q) use ($branchId) {
@@ -124,7 +129,7 @@ class PurchaseController extends Controller
                 $categoryIds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
                 $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
                 $categories = Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get();
-                $products = Product::whereIn('id', $productIds)->orderBy('name', 'asc')->get();
+                $products = collect(); // Purchase items added via high-speed AJAX/scanner (#product_search)
                 $rackIds = BranchRack::where('branch_id', $filterBranchId)->pluck('rack_id');
                 $racks = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
             } else {
@@ -134,7 +139,7 @@ class PurchaseController extends Controller
                     ->orderBy('name', 'asc')
                     ->get();
                 $categories = Category::orderBy('name', 'asc')->get();
-                $products = Product::orderBy('name', 'asc')->get();
+                $products = collect();
                 $racks = Rack::orderBy('name', 'asc')->get();
             }
         } else {
@@ -147,7 +152,7 @@ class PurchaseController extends Controller
             $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
             $rackIds = BranchRack::where('branch_id', $userBranchId)->pluck('rack_id');
             $categories = Category::whereIn('id', $categoryIds)->orderBy('id', 'desc')->get();
-            $products = Product::whereIn('id', $productIds)->orderBy('name', 'asc')->get();
+            $products = collect();
             $racks = Rack::whereIn('id', $rackIds)->orderBy('name', 'asc')->get();
         }
 

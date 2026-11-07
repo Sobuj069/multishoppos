@@ -35,20 +35,27 @@ class QuotationController extends Controller
             $query = Quotation::with('customer', 'user', 'updatedBy', 'branch', 'quotationItems.product')->where('branch_id', auth()->user()->branch_id);
         }
 
-        $data['allCustomer'] = Customer::get();
+        $data['allCustomer'] = Customer::take(200)->get();
 
+        $prodLimit = 100;
         if ($userBranchId == 1) {
             if ($filterBranchId) {
                 $productIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id');
-                $data['allProduct'] = Product::whereIn('id', $productIds)->orderBy('id', 'desc')->get();
+                $data['allProduct'] = Product::whereIn('id', $productIds)->orderBy('id', 'desc')->take($prodLimit)->get();
                 $query->where('branch_id', $filterBranchId);
             } else {
-                $data['allProduct'] = Product::orderBy('id', 'desc')->get();
+                $data['allProduct'] = Product::orderBy('id', 'desc')->take($prodLimit)->get();
             }
         } else {
             $productIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id');
-            $data['allProduct'] = Product::whereIn('id', $productIds)->orderBy('id', 'desc')->get();
+            $data['allProduct'] = Product::whereIn('id', $productIds)->orderBy('id', 'desc')->take($prodLimit)->get();
             $query->where('branch_id', $userBranchId);
+        }
+        if ($request->filled('product_id')) {
+            $selProd = Product::find($request->product_id);
+            if ($selProd && !$data['allProduct']->contains('id', $selProd->id)) {
+                $data['allProduct']->prepend($selProd);
+            }
         }
 
         if ($request->startDate != null && $request->endDate != null) {
