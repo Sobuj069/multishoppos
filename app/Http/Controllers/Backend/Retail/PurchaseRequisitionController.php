@@ -59,10 +59,17 @@ class PurchaseRequisitionController extends Controller
             ->where('main_qty', '<=', $threshold);
 
         if (!empty($supplierId)) {
-            $query->where('supplier_id', $supplierId);
+            // Find products previously purchased from this supplier
+            $supplierProductIds = \App\Models\PurchaseItem::join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+                ->where('purchases.supplier_id', $supplierId)
+                ->distinct()
+                ->pluck('purchase_items.product_id')
+                ->toArray();
+
+            $query->whereIn('id', $supplierProductIds);
         }
 
-        $lowStockItems = $query->with('supplier')->get();
+        $lowStockItems = $query->get();
 
         if ($lowStockItems->isEmpty()) {
             return redirect()->back()->with('warning', __('No low-stock products found below threshold :t units.', ['t' => $threshold]));
@@ -72,15 +79,21 @@ class PurchaseRequisitionController extends Controller
         if (!empty($supplierId)) {
             $groups = [$supplierId => $lowStockItems];
         } else {
-            $groups = $lowStockItems->groupBy(function($item) {
-                if (!empty($item->supplier_id)) {
-                    return (int)$item->supplier_id;
-                }
-                $lastSupp = \App\Models\PurchaseItem::where('product_id', $item->id)
-                    ->whereNotNull('supplier_id')
-                    ->latest('id')
-                    ->value('supplier_id');
-                return $lastSupp ? (int)$lastSupp : 0;
+            $productIds = $lowStockItems->pluck('id')->toArray();
+
+            // Single fast indexed query: map each low stock product to its most recent supplier from purchases
+            $latestSuppliers = \App\Models\PurchaseItem::whereIn('purchase_items.product_id', $productIds)
+                ->join('purchases', 'purchases.id', '=', 'purchase_items.purchase_id')
+                ->whereNotNull('purchases.supplier_id')
+                ->where('purchases.supplier_id', '>', 0)
+                ->orderBy('purchase_items.id', 'desc')
+                ->select('purchase_items.product_id', 'purchases.supplier_id')
+                ->get()
+                ->unique('product_id')
+                ->pluck('supplier_id', 'product_id');
+
+            $groups = $lowStockItems->groupBy(function($item) use ($latestSuppliers) {
+                return (int) ($latestSuppliers[$item->id] ?? 0);
             });
         }
 
