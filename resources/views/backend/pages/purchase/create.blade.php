@@ -864,6 +864,37 @@
                 </div>
             </div>
 
+            {{-- 1.5. PURCHASE REQUISITION QUICK-LOAD BAR (Auto-Split Supplier Requisitions) --}}
+            <div class="requisition-import-bar mb-3 p-2.5 rounded-lg border d-flex align-items-center justify-content-between flex-wrap" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-color: #86efac; gap: 10px; border-radius: 12px; box-shadow: 0 2px 6px rgba(16,185,129,0.08);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge badge-success font-weight-bold px-2 py-1.5" style="font-size: 11px; background: #059669; border-radius: 6px;">
+                        <i class="feather icon-clipboard mr-1"></i> {{ __('Requisition Import') }}
+                    </span>
+                    <span class="small font-weight-bold text-dark d-none d-md-inline" style="color: #065f46 !important;">
+                        {{ __('Load Low-Stock Items by Requisition No:') }}
+                    </span>
+                </div>
+                <div class="d-flex align-items-center flex-grow-1 justify-content-end gap-2" style="max-width: 640px;">
+                    <select id="req_picker_select" class="form-control form-control-sm select2" style="width: 300px;">
+                        <option value="">{{ __('-- Select Auto-Split Requisition PO --') }}</option>
+                        @foreach($activeRequisitions ?? [] as $r)
+                            <option value="{{ $r->id }}" data-reqno="{{ $r->requisition_no }}" data-supplier="{{ $r->supplier_id }}" {{ (isset($preloadRequisition) && $preloadRequisition->id == $r->id) ? 'selected' : '' }}>
+                                {{ $r->requisition_no }} ({{ $r->supplier?->name ?? 'General' }})
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="input-group input-group-sm" style="width: 200px;">
+                        <input type="text" id="req_no_manual_input" class="form-control form-control-sm font-weight-bold text-uppercase" placeholder="REQ-PRAN-..." value="{{ $preloadRequisition->requisition_no ?? '' }}">
+                        <div class="input-group-append">
+                            <button type="button" id="btn_import_requisition" class="btn btn-sm btn-success font-weight-bold px-2.5">
+                                <i class="feather icon-download mr-1"></i> {{ __('Import') }}
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" name="purchase_requisition_id" id="loaded_requisition_id" value="{{ $preloadRequisition->id ?? '' }}">
+                </div>
+            </div>
+
             {{-- 2. HIGH-VELOCITY SCANNER & LIVE PRODUCT SEARCH BAR --}}
             <div class="scanner-search-box">
                 <div class="scanner-icon-wrap">
@@ -1256,12 +1287,12 @@
             addProductRow(productId);
         }
 
-        function addProductRow(productId) {
+        function addProductRow(productId, targetQty = null) {
             let url = "{{ route('sc-search-product-id', 'my_id') }}".replace("my_id", productId);
             let branchId = $('#branch_id').val();
 
             $.get(url, { branch_id: branchId }, (data) => {
-                let initialQty = pendingProductCounts[productId] || 1;
+                let initialQty = (targetQty !== null && targetQty !== undefined && targetQty > 0) ? targetQty : (pendingProductCounts[productId] || 1);
                 delete pendingProductCounts[productId];
 
                 let isImei = data.product.imei == 1 || data.product.imei == '1';
@@ -2037,6 +2068,101 @@
             }
             $('#btnPostPurchase').css({'pointer-events': 'none', 'opacity': '0.75'}).html('<i class="fa fa-spinner fa-spin mr-2"></i> {{ __("Posting Purchase...") }}');
         });
+
+        // ══════════════════════════════════════════════════════════════════════════
+        // REQUISITION QUICK-IMPORT INTEGRATION
+        // ══════════════════════════════════════════════════════════════════════════
+        function importRequisitionProducts(requisitionIdOrNo) {
+            if (!requisitionIdOrNo) {
+                iziToast.warning({ title: "{{ __('Warning') }}", message: "{{ __('Please select or type a Requisition No.') }}", position: "topRight" });
+                return;
+            }
+
+            let $btn = $('#btn_import_requisition');
+            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i>');
+
+            let url = "{{ route('retail.requisitions.data', ':id') }}".replace(':id', encodeURIComponent(requisitionIdOrNo));
+
+            $.get(url, function(res) {
+                $btn.prop('disabled', false).html('<i class="feather icon-download mr-1"></i> {{ __("Import") }}');
+
+                if (!res || !res.success || !res.requisition) {
+                    iziToast.error({ title: "{{ __('Error') }}", message: res.message || "{{ __('Requisition not found.') }}", position: "topRight" });
+                    return;
+                }
+
+                let req = res.requisition;
+
+                // 1. Auto-select Supplier
+                if (req.supplier_id) {
+                    $('#supplier').val(req.supplier_id).trigger('change');
+                }
+
+                // 2. Set hidden requisition id and input box
+                $('#loaded_requisition_id').val(req.id);
+                $('#req_no_manual_input').val(req.requisition_no);
+
+                // 3. Import each line item with its suggested reorder quantity
+                if (req.items && req.items.length > 0) {
+                    req.items.forEach(function(item) {
+                        addProductRow(item.product_id, item.reorder_quantity);
+                    });
+
+                    iziToast.success({
+                        title: "{{ __('Requisition Loaded!') }}",
+                        message: `{{ __('Loaded :c items from :no (:s)') }}`.replace(':c', req.items.length).replace(':no', req.requisition_no).replace(':s', req.supplier_name),
+                        position: "topRight",
+                        timeout: 3000
+                    });
+                } else {
+                    iziToast.warning({
+                        title: "{{ __('Empty Requisition') }}",
+                        message: "{{ __('This requisition has no line items.') }}",
+                        position: "topRight"
+                    });
+                }
+            }).fail(function(xhr) {
+                $btn.prop('disabled', false).html('<i class="feather icon-download mr-1"></i> {{ __("Import") }}');
+                let errMsg = xhr.responseJSON?.message || "{{ __('Failed to load requisition.') }}";
+                iziToast.error({ title: "{{ __('Error') }}", message: errMsg, position: "topRight" });
+            });
+        }
+
+        // When dropdown option selected
+        $('#req_picker_select').on('change', function() {
+            let selectedVal = $(this).val();
+            let selectedNo = $(this).find('option:selected').data('reqno');
+            if (selectedNo) {
+                $('#req_no_manual_input').val(selectedNo);
+            }
+            if (selectedVal) {
+                importRequisitionProducts(selectedVal);
+            }
+        });
+
+        // When Import button clicked
+        $('#btn_import_requisition').on('click', function() {
+            let val = $('#req_no_manual_input').val().trim() || $('#req_picker_select').val();
+            importRequisitionProducts(val);
+        });
+
+        // When Enter pressed on manual input
+        $('#req_no_manual_input').on('keydown', function(e) {
+            if (e.keyCode === 13) {
+                e.preventDefault();
+                let val = $(this).val().trim();
+                if (val) {
+                    importRequisitionProducts(val);
+                }
+            }
+        });
+
+        @if(isset($preloadRequisition))
+            // Auto-load requisition passed via URL query
+            setTimeout(function() {
+                importRequisitionProducts("{{ $preloadRequisition->id }}");
+            }, 600);
+        @endif
     });
 </script>
 @endpush

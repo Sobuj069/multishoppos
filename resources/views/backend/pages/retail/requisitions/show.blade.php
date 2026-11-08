@@ -51,6 +51,9 @@
                     <small class="text-muted">{{ __('Created on') }} {{ $requisition->requisition_date->format('d M, Y') }} {{ __('by') }} {{ $requisition->creator?->name }}</small>
                 </div>
                 <div class="d-flex align-items-center gap-2">
+                    <a href="{{ route('purchase.create', ['requisition_id' => $requisition->id]) }}" class="btn btn-sm btn-success font-weight-bold shadow-sm">
+                        <i class="feather icon-shopping-cart mr-1"></i> {{ __('Convert to Purchase (পারচেজ করুন)') }} ➔
+                    </a>
                     <form action="{{ route('retail.requisitions.status', $requisition->id) }}" method="POST" class="form-inline">
                         @csrf
                         <select name="status" class="form-control form-control-sm mr-1 font-weight-bold" onchange="this.form.submit()">

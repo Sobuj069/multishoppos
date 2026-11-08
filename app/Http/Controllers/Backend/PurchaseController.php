@@ -114,7 +114,7 @@ class PurchaseController extends Controller
         return response()->json(['purchase_no' => $newNumber]);
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
@@ -161,7 +161,27 @@ class PurchaseController extends Controller
         $bank_accounts = BankAccount::where('status', 1)->get();
         $allBranch = Branch::get();
 
-        return view('backend.pages.purchase.create', compact('suppliers', 'filterBranchId', 'categories', 'products', 'bank_accounts', 'allBranch', 'racks'));
+        // Support preloading & picker for Purchase Requisitions (Supplier Auto-Split POs)
+        $preloadRequisition = null;
+        if ($request->filled('requisition_id') || $request->filled('requisition_no')) {
+            $reqIdOrNo = $request->requisition_id ?? $request->requisition_no;
+            $preloadRequisition = \App\Models\PurchaseRequisition::with(['supplier', 'items.product.unit'])
+                ->where(function($q) use ($reqIdOrNo) {
+                    if (is_numeric($reqIdOrNo)) {
+                        $q->where('id', $reqIdOrNo)->orWhere('requisition_no', $reqIdOrNo);
+                    } else {
+                        $q->where('requisition_no', $reqIdOrNo);
+                    }
+                })->first();
+        }
+
+        $activeRequisitions = \App\Models\PurchaseRequisition::with('supplier')
+            ->whereIn('status', ['Draft', 'Pending', 'Approved'])
+            ->latest()
+            ->take(30)
+            ->get();
+
+        return view('backend.pages.purchase.create', compact('suppliers', 'filterBranchId', 'categories', 'products', 'bank_accounts', 'allBranch', 'racks', 'preloadRequisition', 'activeRequisitions'));
     }
 
     public function store(Request $request)
@@ -395,6 +415,13 @@ class PurchaseController extends Controller
                 $this->createPurchaseInv($request, $id, $type);
             }
         });
+
+        if ($request->filled('purchase_requisition_id')) {
+            $pReq = \App\Models\PurchaseRequisition::find($request->purchase_requisition_id);
+            if ($pReq && in_array($pReq->status, ['Draft', 'Pending', 'Approved'])) {
+                $pReq->update(['status' => 'Ordered']);
+            }
+        }
 
         $purchase->load('supplier', 'purchaseItems.product');
         session()->flash('success', 'Purchase Created Successfully');

@@ -866,6 +866,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         // Low-Stock Auto Purchase Requisitions
         Route::get('/requisitions', [PurchaseRequisitionController::class, 'index'])->name('requisitions.index');
         Route::post('/requisitions/auto', [PurchaseRequisitionController::class, 'generateAutoRequisition'])->name('requisitions.auto');
+        Route::get('/requisitions/data/{idOrNo}', [PurchaseRequisitionController::class, 'getRequisitionData'])->name('requisitions.data');
         Route::get('/requisitions/{id}', [PurchaseRequisitionController::class, 'show'])->name('requisitions.show');
         Route::post('/requisitions/status/{id}', [PurchaseRequisitionController::class, 'updateStatus'])->name('requisitions.status');
         Route::delete('/requisitions/{id}', [PurchaseRequisitionController::class, 'destroy'])->name('requisitions.destroy');

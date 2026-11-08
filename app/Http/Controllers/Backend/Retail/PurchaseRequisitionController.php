@@ -54,48 +54,132 @@ class PurchaseRequisitionController extends Controller
         $filterBranchId = session('branch_filter_id', null);
         $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
 
-        $lowStockItems = Product::where('status', 1)
+        $query = Product::where('status', 1)
             ->where('is_service', 0)
-            ->where('main_qty', '<=', $threshold)
-            ->get();
+            ->where('main_qty', '<=', $threshold);
+
+        if (!empty($supplierId)) {
+            $query->where('supplier_id', $supplierId);
+        }
+
+        $lowStockItems = $query->with('supplier')->get();
 
         if ($lowStockItems->isEmpty()) {
             return redirect()->back()->with('warning', __('No low-stock products found below threshold :t units.', ['t' => $threshold]));
         }
 
-        $reqNo = 'REQ-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
-
-        $req = PurchaseRequisition::create([
-            'requisition_no'          => $reqNo,
-            'branch_id'               => $branchId,
-            'supplier_id'             => $supplierId ?: null,
-            'created_by'              => auth()->id(),
-            'status'                  => 'Draft',
-            'requisition_date'        => Carbon::today(),
-            'total_estimated_amount'  => 0,
-            'notes'                   => "Auto-generated Requisition PO Draft for {$lowStockItems->count()} low-stock items.",
-        ]);
-
-        $totalEstimated = 0;
-        foreach ($lowStockItems as $p) {
-            $cost = (float)($p->purchase_price ?: 0);
-            $qty = $reorderQty;
-            $lineTotal = $cost * $qty;
-            $totalEstimated += $lineTotal;
-
-            PurchaseRequisitionItem::create([
-                'purchase_requisition_id' => $req->id,
-                'product_id'              => $p->id,
-                'current_stock'           => (float)($p->main_qty ?? 0),
-                'reorder_quantity'        => $qty,
-                'estimated_unit_cost'     => $cost,
-                'total_estimated_cost'    => $lineTotal,
-            ]);
+        // Auto-split by Supplier: Group products by supplier_id
+        if (!empty($supplierId)) {
+            $groups = [$supplierId => $lowStockItems];
+        } else {
+            $groups = $lowStockItems->groupBy(function($item) {
+                if (!empty($item->supplier_id)) {
+                    return (int)$item->supplier_id;
+                }
+                $lastSupp = \App\Models\PurchaseItem::where('product_id', $item->id)
+                    ->whereNotNull('supplier_id')
+                    ->latest('id')
+                    ->value('supplier_id');
+                return $lastSupp ? (int)$lastSupp : 0;
+            });
         }
 
-        $req->update(['total_estimated_amount' => $totalEstimated]);
+        $createdSummary = [];
+        $todayStr = date('Ymd');
 
-        return redirect()->back()->with('success', __('Auto Purchase Requisition :no created with :count items!', ['no' => $reqNo, 'count' => $lowStockItems->count()]));
+        foreach ($groups as $suppKey => $items) {
+            $supplier = $suppKey > 0 ? Supplier::find($suppKey) : null;
+            $suppPrefix = 'GEN';
+            if ($supplier) {
+                $clean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', substr($supplier->name, 0, 8)));
+                $suppPrefix = !empty($clean) ? $clean : 'SUP' . $suppKey;
+            }
+
+            $existingCount = PurchaseRequisition::where('requisition_no', 'LIKE', "REQ-{$suppPrefix}-{$todayStr}-%")->count();
+            $seqNo = sprintf('%02d', $existingCount + 1);
+            $reqNo = "REQ-{$suppPrefix}-{$todayStr}-{$seqNo}";
+
+            $req = PurchaseRequisition::create([
+                'requisition_no'          => $reqNo,
+                'branch_id'               => $branchId,
+                'supplier_id'             => $supplier ? $supplier->id : null,
+                'created_by'              => auth()->id(),
+                'status'                  => 'Draft',
+                'requisition_date'        => Carbon::today(),
+                'total_estimated_amount'  => 0,
+                'notes'                   => "Auto-generated Requisition PO for " . ($supplier ? $supplier->name : 'General / Multiple Suppliers') . " ({$items->count()} items).",
+            ]);
+
+            $totalEstimated = 0;
+            foreach ($items as $p) {
+                $cost = (float)($p->purchase_price ?: 0);
+                $qty = $reorderQty;
+                $lineTotal = $cost * $qty;
+                $totalEstimated += $lineTotal;
+
+                PurchaseRequisitionItem::create([
+                    'purchase_requisition_id' => $req->id,
+                    'product_id'              => $p->id,
+                    'current_stock'           => (float)($p->main_qty ?? 0),
+                    'reorder_quantity'        => $qty,
+                    'estimated_unit_cost'     => $cost,
+                    'total_estimated_cost'    => $lineTotal,
+                ]);
+            }
+
+            $req->update(['total_estimated_amount' => $totalEstimated]);
+            $suppTitle = $supplier ? $supplier->name : __('General / Local');
+            $createdSummary[] = "<strong>{$reqNo}</strong> ({$suppTitle}: {$items->count()} " . __('items') . ")";
+        }
+
+        $summaryMsg = count($createdSummary) === 1
+            ? __('Auto Requisition created:') . ' ' . $createdSummary[0]
+            : count($createdSummary) . ' ' . __('supplier-specific requisitions created successfully!') . '<br>' . implode('<br>', $createdSummary);
+
+        return redirect()->back()->with('success', $summaryMsg);
+    }
+
+    public function getRequisitionData($idOrNo)
+    {
+        $requisition = PurchaseRequisition::with(['supplier', 'items.product.unit'])
+            ->where(function($q) use ($idOrNo) {
+                if (is_numeric($idOrNo)) {
+                    $q->where('id', $idOrNo)->orWhere('requisition_no', $idOrNo);
+                } else {
+                    $q->where('requisition_no', $idOrNo);
+                }
+            })->first();
+
+        if (!$requisition) {
+            return response()->json(['success' => false, 'message' => __('Requisition not found.')], 404);
+        }
+
+        $items = $requisition->items->map(function($item) {
+            return [
+                'product_id'       => $item->product_id,
+                'name'             => $item->product?->name ?? 'Unknown',
+                'barcode'          => $item->product?->barcode ?? '',
+                'purchase_price'   => (float)($item->estimated_unit_cost ?: ($item->product?->purchase_price ?: 0)),
+                'reorder_quantity' => (float)$item->reorder_quantity,
+                'current_stock'    => (float)$item->current_stock,
+                'unit_name'        => $item->product?->unit?->name ?? 'pcs',
+                'imei'             => $item->product?->imei ?? 0,
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'requisition' => [
+                'id'                     => $requisition->id,
+                'requisition_no'         => $requisition->requisition_no,
+                'supplier_id'            => $requisition->supplier_id,
+                'supplier_name'          => $requisition->supplier?->name ?? __('General / Walking Supplier'),
+                'status'                 => $requisition->status,
+                'total_estimated_amount' => (float)$requisition->total_estimated_amount,
+                'items_count'            => $items->count(),
+                'items'                  => $items,
+            ]
+        ]);
     }
 
     public function show($id)

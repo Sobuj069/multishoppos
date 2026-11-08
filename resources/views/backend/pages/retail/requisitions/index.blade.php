@@ -117,7 +117,7 @@
                     </div>
                     <div class="form-group mr-2 mb-2">
                         <select name="supplier_id" class="form-control form-control-sm select2">
-                            <option value="">{{ __('Default / Any Supplier') }}</option>
+                            <option value="">{{ __('⚡ Auto-Split by Supplier (All Suppliers)') }}</option>
                             @foreach($suppliers as $s)
                                 <option value="{{ $s->id }}">{{ $s->name }}</option>
                             @endforeach
@@ -180,6 +180,9 @@
                                     </span>
                                 </td>
                                 <td style="text-align: center;">
+                                    <a href="{{ route('purchase.create', ['requisition_id' => $req->id]) }}" class="btn btn-sm btn-success font-weight-bold mr-1" title="{{ __('Convert to Purchase Order') }}">
+                                        <i class="feather icon-shopping-cart"></i> {{ __('Purchase') }} ➔
+                                    </a>
                                     <a href="{{ route('retail.requisitions.show', $req->id) }}" class="btn btn-sm btn-outline-primary" title="View Items">
                                         <i class="feather icon-eye"></i> View
                                     </a>
