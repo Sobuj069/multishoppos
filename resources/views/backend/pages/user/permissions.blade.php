@@ -383,7 +383,7 @@ body.dark-theme .perm-item-label.is-checked .perm-item-text {
                                 </label>
                                 <div>
                                     <h6 class="perm-cat-title {{ $isDashboard ? '' : 'text-capitalize' }} mb-0">
-                                        {{ $isDashboard ? __('Dashboard Sections & Widgets') : str_replace(['-', '_'], ' ', $key) }}
+                                        {{ $isDashboard ? __('Dashboard Sections & Widgets') : ($key === 'return' ? __('Return (Sale & Purchase Return)') : ($key === 'invoice' ? __('Invoice & Sales') : str_replace(['-', '_'], ' ', $key))) }}
                                     </h6>
                                     @if($isDashboard)
                                         <span class="text-muted" style="font-size: 11px;">(ড্যাশবোর্ড সেকশন ও উইজেট নিয়ন্ত্রণ)</span>
@@ -429,7 +429,7 @@ body.dark-theme .perm-item-label.is-checked .perm-item-text {
                                                value="{{ $k }}"
                                                data-group="{{ $key }}"
                                                {{ $routeList[$key][$k] ? 'checked' : '' }}>
-                                        <span class="perm-item-text text-capitalize">{{ str_replace(['-', '_'], ' ', $k) }}</span>
+                                        <span class="perm-item-text text-capitalize">{{ function_exists('get_permission_friendly_label') ? get_permission_friendly_label($key, $k) : str_replace(['-', '_'], ' ', $k) }}</span>
                                     </label>
                                 @endforeach
                             @endif

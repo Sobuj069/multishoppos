@@ -236,6 +236,44 @@ if (!function_exists('check_dashboard_permission')) {
     }
 }
 
+if (!function_exists('get_permission_friendly_label')) {
+    function get_permission_friendly_label(string $group, string $action): string
+    {
+        $custom = [
+            'return' => [
+                'sale'     => __('Sale Return (List / Sidebar)'),
+                'create'   => __('Create Return (Action Button)'),
+                'insert'   => __('Submit Return'),
+                'delete'   => __('Delete Return'),
+                'purchase' => __('Purchase Return'),
+            ],
+            'invoice' => [
+                'index'        => __('Sales History / List'),
+                'create'       => __('Create Invoice (New Sale)'),
+                'store'        => __('Save Invoice'),
+                'return'       => __('Sale Return Authorization'),
+                'pay'          => __('Collect Payment / Pay Due'),
+                'print'        => __('Print Invoice'),
+                'show'         => __('View Invoice Details'),
+                'edit'         => __('Edit Invoice'),
+                'up'           => __('Update Invoice'),
+                'destroy'      => __('Delete Invoice'),
+                'online'       => __('Online Sale / Orders'),
+                'exchange'     => __('Exchange Product'),
+                'ex'           => __('Exchange Update'),
+                'hold'         => __('Hold Invoice (POS)'),
+                'offline-data' => __('Offline Data Sync'),
+            ],
+        ];
+
+        if (isset($custom[$group][$action])) {
+            return $custom[$group][$action];
+        }
+
+        return str_replace(['-', '_'], ' ', ucfirst($action));
+    }
+}
+
 //get all route list
 function get_route_list()
 {
@@ -375,6 +413,26 @@ function check_permission($routeName)
         }
     }
 
+    // 4. Return & Sale Return synchronization:
+    // When invoice.return or full invoice access is granted, allow return.sale, return.create, return.insert
+    if ($module === 'return' && in_array($action, ['sale', 'create', 'insert'])) {
+        if (!empty($authUserPermissions['return'][$action]) ||
+            !empty($authUserPermissions['return']['sale']) ||
+            !empty($authUserPermissions['return']['create']) ||
+            !empty($authUserPermissions['invoice']['return']) ||
+            (!empty($authUserPermissions['invoice']['index']) && !empty($authUserPermissions['invoice']['create']))) {
+            return true;
+        }
+    }
+
+    if ($module === 'invoice' && $action === 'return') {
+        if (!empty($authUserPermissions['invoice']['return']) ||
+            !empty($authUserPermissions['return']['sale']) ||
+            !empty($authUserPermissions['return']['create'])) {
+            return true;
+        }
+    }
+
     return false;
 }
 
@@ -392,6 +450,11 @@ function main_menu_permission($menuName)
     $authUserPermissions = $user->getEffectivePermissions();
     if (!is_array($authUserPermissions) || empty($authUserPermissions)) {
         return false;
+    }
+
+    // Fallback: If checking 'return' menu, allow if user has return permissions OR invoice.return / full invoice
+    if ($menuName === 'return' && (!empty($authUserPermissions['invoice']['return']) || (!empty($authUserPermissions['invoice']['index']) && !empty($authUserPermissions['invoice']['create'])))) {
+        return true;
     }
 
     if (isset($authUserPermissions[$menuName]) && is_array($authUserPermissions[$menuName])) {

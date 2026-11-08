@@ -453,7 +453,7 @@
 
                                                      <div class="dropdown-divider my-1"></div>
 
-                                                     @if (check_permission('return.create'))
+                                                     @if (check_permission('return.create') || check_permission('return.sale') || check_permission('invoice.return'))
                                                          <a href="{{ url('return/sale/' . $data->id) }}" class="dropdown-item text-danger">
                                                              <i class="feather icon-corner-up-left mr-2"></i> <span>{{ __('Return') }}</span>
                                                          </a>

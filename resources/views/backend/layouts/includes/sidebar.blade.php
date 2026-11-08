@@ -614,7 +614,7 @@
                         <span>{{ __('Sales History') }}</span>
                     </a>
                 @endif
-                @if (check_permission('return.sale'))
+                @if (check_permission('return.sale') || check_permission('invoice.return'))
                     <a href="{{ route('return.sale') }}" class="{{ $currentRoute === 'return.sale' ? 'active-sub' : '' }}">
                         <i class="feather icon-corner-up-left"></i>
                         <span>{{ __('Sale Return') }}</span>

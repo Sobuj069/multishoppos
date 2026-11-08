@@ -351,7 +351,7 @@ body.dark-theme .matrix-counter-badge {
                                 </div>
                                 <div>
                                     <h6 class="perm-cat-title mb-0">
-                                        {{ $isDashboard ? __('Dashboard Sections & Widgets') : str_replace('-', ' ', str_replace('_', ' ', ucfirst($key))) }}
+                                        {{ $isDashboard ? __('Dashboard Sections & Widgets') : ($key === 'return' ? __('Return (Sale & Purchase Return)') : ($key === 'invoice' ? __('Invoice & Sales') : str_replace('-', ' ', str_replace('_', ' ', ucfirst($key))))) }}
                                     </h6>
                                     @if($isDashboard)
                                         <span class="text-muted" style="font-size: 11px;">(ড্যাশবোর্ড সেকশন ও উইজেট নিয়ন্ত্রণ)</span>
@@ -402,7 +402,7 @@ body.dark-theme .matrix-counter-badge {
                                             value="{{ $item }}"
                                             data-group="{{ $key }}">
                                         <span class="perm-item-text">
-                                            {{ str_replace('-', ' ', str_replace('_', ' ', ucfirst($item))) }}
+                                            {{ function_exists('get_permission_friendly_label') ? get_permission_friendly_label($key, $item) : str_replace('-', ' ', str_replace('_', ' ', ucfirst($item))) }}
                                         </span>
                                     </label>
                                 @endforeach
