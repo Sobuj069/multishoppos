@@ -260,6 +260,9 @@
         <div class="card fin-filter-card">
             <div class="print-header p-4 text-center border-bottom">
                 <h2 class="font-weight-bold mb-1">{{ get_setting('com_name') ?? 'Business Name' }}</h2>
+                @if(get_setting('com_address') || get_setting('com_phone'))
+                    <p class="mb-1 text-muted small">{{ get_setting('com_address') }}{{ get_setting('com_phone') ? ' | 📞 ' . get_setting('com_phone') : '' }}</p>
+                @endif
                 <h4 class="font-weight-bold text-muted mb-1">{{ __('Profit & Loss Statement (Income Statement)') }}</h4>
                 <p class="mb-0 text-muted">{{ __('For the period: ') }} {{ date('d M Y', strtotime($startDate)) }} {{ __('to') }} {{ date('d M Y', strtotime($endDate)) }}</p>
             </div>

@@ -7,9 +7,16 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
 </head>
 <body>  
-                <h1 Class="text-center fs-4" style="text-align: center">Stock Report</h1>
-                <h2 class="text-center fs-5" style="text-align: center">Total Product List</h2>
-            <hr>
+    @php
+        $merchant = function_exists('get_current_merchant_info') ? get_current_merchant_info() : null;
+    @endphp
+    <div style="text-align: center; margin-bottom: 12px;">
+        <h2 style="font-weight: bold; margin: 0 0 4px 0;">{{ $merchant['name'] ?? (get_setting('com_name') ?: 'SM Cloud POS') }}</h2>
+        <p style="margin: 0; font-size: 11px; color: #555;">{{ $merchant['address'] ?? get_setting('com_address') }} | 📞 {{ $merchant['phone'] ?? get_setting('com_phone') }}</p>
+    </div>
+    <h3 class="text-center fs-5" style="text-align: center; margin-bottom: 2px;">{{ __('Stock Report') }}</h3>
+    <div class="text-center text-muted" style="text-align: center; font-size: 11px; margin-bottom: 10px;">{{ __('Total Product List') }}</div>
+    <hr>
             <table class="table table-bordered table-striped table-hover custom_table">
                 <thead class="table-dark">
                     <tr>

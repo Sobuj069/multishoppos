@@ -214,6 +214,9 @@
 
         <div class="print-header p-4 text-center border-bottom mb-3">
             <h2 class="font-weight-bold mb-1">{{ get_setting('com_name') ?? 'Business Name' }}</h2>
+            @if(get_setting('com_address') || get_setting('com_phone'))
+                <p class="mb-1 text-muted small">{{ get_setting('com_address') }}{{ get_setting('com_phone') ? ' | 📞 ' . get_setting('com_phone') : '' }}</p>
+            @endif
             <h4 class="font-weight-bold text-muted mb-1">{{ __('Balance Sheet (Statement of Financial Position)') }}</h4>
             <p class="mb-0 text-muted">{{ __('As of: ') }} {{ date('d M Y', strtotime($endDate)) }}</p>
         </div>

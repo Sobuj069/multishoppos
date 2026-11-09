@@ -470,9 +470,125 @@ function main_menu_permission($menuName)
 }
 
 
+if (!function_exists('get_current_merchant_info')) {
+    /**
+     * Resolves the current tenant merchant / active branch business profile.
+     * Guaranteed to return tenant merchant company name, address, phone, email, and logo
+     * instead of global platform defaults whenever a merchant is logged in.
+     */
+    function get_current_merchant_info(): array
+    {
+        $user = auth()->user();
+        $branch = null;
+        $tenant = null;
+
+        if ($user) {
+            $activeBranchId = session('branch_filter_id', $user->branch_id);
+            if ($activeBranchId) {
+                $branch = \App\Models\Branch::find($activeBranchId);
+            }
+            if (!$branch && $user->branch) {
+                $branch = $user->branch;
+            }
+
+            $tenantId = !empty($user->tenant_id) ? $user->tenant_id : ($branch?->tenant_id ?? null);
+            if (!empty($tenantId)) {
+                $tenant = \App\Models\SaasTenant::find($tenantId);
+            }
+        }
+
+        // Company Name resolution:
+        $companyName = '';
+        if ($branch && !empty(trim($branch->shop_name))) {
+            $companyName = trim($branch->shop_name);
+        } elseif ($tenant && !empty(trim($tenant->company_name))) {
+            $companyName = trim($tenant->company_name);
+        } elseif ($branch && !empty(trim($branch->name)) && !in_array(strtolower(trim($branch->name)), ['admin branch', 'default branch'])) {
+            $companyName = trim($branch->name);
+        } elseif ($tenant && !empty(trim($tenant->name))) {
+            $companyName = trim($tenant->name);
+        } else {
+            $companyName = 'SM Cloud POS';
+        }
+
+        // Phone resolution:
+        $phone = '';
+        if ($branch && !empty(trim($branch->phone))) {
+            $phone = trim($branch->phone);
+        } elseif ($tenant && !empty(trim($tenant->phone))) {
+            $phone = trim($tenant->phone);
+        }
+
+        // Address resolution:
+        $address = '';
+        if ($branch && !empty(trim($branch->address))) {
+            $address = trim($branch->address);
+        } elseif ($tenant && !empty($tenant->settings_json['company_address'] ?? null)) {
+            $address = trim($tenant->settings_json['company_address']);
+        }
+
+        // Email resolution:
+        $email = '';
+        if ($branch && !empty(trim($branch->email))) {
+            $email = trim($branch->email);
+        } elseif ($tenant && !empty(trim($tenant->email))) {
+            $email = trim($tenant->email);
+        }
+
+        // Logo resolution:
+        $logo = '';
+        if ($branch && !empty($branch->logo)) {
+            if (file_exists(public_path('uploads/logo/' . $branch->logo))) {
+                $logo = asset('uploads/logo/' . $branch->logo);
+            } elseif (file_exists(public_path('uploads/branch/' . $branch->logo))) {
+                $logo = asset('uploads/branch/' . $branch->logo);
+            }
+        } elseif ($tenant && !empty($tenant->settings_json['company_logo'] ?? null)) {
+            $logo = asset($tenant->settings_json['company_logo']);
+        }
+
+        return [
+            'name'       => $companyName,
+            'phone'      => $phone,
+            'address'    => $address,
+            'email'      => $email,
+            'logo'       => $logo,
+            'branch'     => $branch?->name,
+            'is_tenant'  => !empty($tenant) || ($branch && $branch->id > 1),
+        ];
+    }
+}
+
 if (!function_exists('get_setting')) {
     function get_setting($key)
     {
+        // 1. Multi-Tenant Merchant Override:
+        // When a SaaS tenant or merchant branch is logged in, return their specific profile
+        if (in_array($key, ['com_name', 'com_phone', 'com_address', 'com_email', 'system_logo'])) {
+            try {
+                $merchant = get_current_merchant_info();
+                if (!empty($merchant['is_tenant'])) {
+                    if ($key === 'com_name' && !empty($merchant['name']) && $merchant['name'] !== 'SM Cloud POS') {
+                        return $merchant['name'];
+                    }
+                    if ($key === 'com_phone' && !empty($merchant['phone'])) {
+                        return $merchant['phone'];
+                    }
+                    if ($key === 'com_address' && !empty($merchant['address'])) {
+                        return $merchant['address'];
+                    }
+                    if ($key === 'com_email' && !empty($merchant['email'])) {
+                        return $merchant['email'];
+                    }
+                    if ($key === 'system_logo' && !empty($merchant['logo'])) {
+                        return $merchant['logo'];
+                    }
+                }
+            } catch (\Throwable $t) {
+                // Ignore and fall back to global
+            }
+        }
+
         try {
             $settings = Cache::remember('business_settings', 86400, function () {
                 return BusinessSetting::all();

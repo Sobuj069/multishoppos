@@ -1,6 +1,17 @@
 <!-- =========================================================
      UNIVERSAL REPORT EXPORT ENGINE (CSV, EXCEL, PDF)
+     Multi-Tenant Merchant Branded Reports
      ========================================================= -->
+@php
+    $merchantInfo = function_exists('get_current_merchant_info') ? get_current_merchant_info() : [
+        'name'    => get_setting('com_name') ?: 'SM Cloud POS',
+        'phone'   => get_setting('com_phone') ?: '',
+        'address' => get_setting('com_address') ?: '',
+        'email'   => get_setting('com_email') ?: '',
+        'logo'    => '',
+    ];
+@endphp
+
 <style>
 .report-export-btn-group {
     display: inline-flex;
@@ -160,11 +171,12 @@ function downloadTableCSV(table, filename) {
 }
 
 /**
- * 2. Download Table as Rich HTML/XML Excel (.xls)
+ * 2. Download Table as Rich HTML/XML Excel (.xls) with Merchant Branding
  */
 function downloadTableExcel(table, filename, reportTitle) {
-    const storeName = "{{ get_setting('com_name') ?: 'SM Cloud POS' }}";
-    const storePhone = "{{ get_setting('com_phone') ?: '' }}";
+    const storeName = @json($merchantInfo['name'] ?: 'SM Cloud POS');
+    const storePhone = @json($merchantInfo['phone'] ?: '');
+    const storeAddr = @json($merchantInfo['address'] ?: '');
     const curDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
     const clone = table.cloneNode(true);
@@ -202,7 +214,7 @@ function downloadTableExcel(table, filename, reportTitle) {
             <table>
                 <tr><td colspan="8" class="store-title">${storeName}</td></tr>
                 <tr><td colspan="8" class="report-header">${reportTitle}</td></tr>
-                <tr><td colspan="8" class="meta-header">Generated on: ${curDate} | Helpline: ${storePhone}</td></tr>
+                <tr><td colspan="8" class="meta-header">${storeAddr ? storeAddr + ' | ' : ''}Generated on: ${curDate}${storePhone ? ' | Contact: ' + storePhone : ''}</td></tr>
                 <tr><td colspan="8"></td></tr>
             </table>
             ${clone.outerHTML}
@@ -222,12 +234,14 @@ function downloadTableExcel(table, filename, reportTitle) {
 }
 
 /**
- * 3. High-Resolution Branded PDF / Print Generator
+ * 3. High-Resolution Branded PDF / Print Generator with Merchant Company Info & Logo
  */
 function printTablePDF(table, reportTitle) {
-    const storeName = "{{ get_setting('com_name') ?: 'SM Cloud POS' }}";
-    const storePhone = "{{ get_setting('com_phone') ?: '' }}";
-    const storeAddr = "{{ get_setting('com_address') ?: '' }}";
+    const storeName = @json($merchantInfo['name'] ?: 'SM Cloud POS');
+    const storePhone = @json($merchantInfo['phone'] ?: '');
+    const storeAddr = @json($merchantInfo['address'] ?: '');
+    const storeEmail = @json($merchantInfo['email'] ?: '');
+    const storeLogo = @json($merchantInfo['logo'] ?: '');
     const curDate = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
     const clone = table.cloneNode(true);
@@ -331,9 +345,12 @@ function printTablePDF(table, reportTitle) {
         </head>
         <body onload="window.print()">
             <div class="pdf-header">
-                <div>
-                    <h2 class="store-title">${storeName}</h2>
-                    <p class="store-sub">${storeAddr} | 📞 ${storePhone}</p>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    ${storeLogo ? `<img src="${storeLogo}" style="max-height: 44px; max-width: 120px; object-fit: contain;">` : ''}
+                    <div>
+                        <h2 class="store-title">${storeName}</h2>
+                        <p class="store-sub">${storeAddr}${storePhone ? ' | 📞 ' + storePhone : ''}${storeEmail ? ' | ✉ ' + storeEmail : ''}</p>
+                    </div>
                 </div>
                 <div class="report-badge">
                     <h3 class="report-name">${reportTitle}</h3>
@@ -342,7 +359,7 @@ function printTablePDF(table, reportTitle) {
             </div>
             ${clone.outerHTML}
             <div class="pdf-footer">
-                <span>System: SM Cloud POS & ERP</span>
+                <span>System: ${storeName}</span>
                 <span>Authorized Confidential Report</span>
             </div>
         </body>
