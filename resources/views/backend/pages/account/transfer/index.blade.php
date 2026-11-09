@@ -1,155 +1,268 @@
 @extends('backend.layouts.master')
 @section('section-title', __('Account'))
-@section('page-title', __('Transfer'))
+@section('page-title', __('Inter-Account Fund Transfer'))
 
-@if (check_permission('bank-transfer-create'))
-    @section('action-button')
-        <a href="#" id="modal_btn" class="btn add_list_btn">
-            <i class="feather icon-plus mr-2"></i>
-            {{ __('Add Transfer') }}
-        </a>
-    @endsection
-@endif
+@push('css')
+<style>
+    .transfer-hero-banner {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0284c7 100%);
+        border-radius: 16px;
+        padding: 24px;
+        color: #ffffff;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.25);
+    }
+    .transfer-hero-banner::after {
+        content: '';
+        position: absolute;
+        top: -40%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .transfer-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .transfer-kpi-card {
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 18px 20px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        position: relative;
+        overflow: hidden;
+    }
+    .transfer-kpi-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: #0284c7;
+    }
+    .transfer-table-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        overflow: hidden;
+    }
+    .transfer-table thead th {
+        background: #0f172a;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px 16px;
+        border: none;
+    }
+    .transfer-table tbody td {
+        padding: 12px 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13px;
+    }
+    .flow-badge-from {
+        background: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-weight: 700;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .flow-badge-to {
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+        border-radius: 8px;
+        padding: 4px 10px;
+        font-weight: 700;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .flow-arrow-icon {
+        color: #0284c7;
+        font-size: 14px;
+        margin: 0 6px;
+    }
+</style>
+@endpush
 
 @section('content')
-    <div class="row">
-        <div class="col-lg-12">
-            <div class="card m-b-30 card_style">
-                <div class="card-body">
-                    <div class="table-responsive mt-3">
-                        <table id="datatable-buttons" class="table table-striped text-center">
-                            <thead class="header_bg">
-                                <tr>
-                                    <th class="header_style_left"> {{ __('Date') }} </th>
-                                    <th> {{ __('Branch') }}</th>
-                                    <th> {{ __('From Account') }} </th>
-                                    <th> {{ __('To Account') }} </th>
-                                    <th> {{ __('Note') }} </th>
-                                    <th> {{ __('Amount') }} </th>
-                                    <th class="header_style_right"> {{ __('Created By') }} </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @php $total = 0; @endphp
-                                @forelse ($bank_transfers as $transfer)
-                                    <tr>
-                                        <td class="table_data_style_left"> {{ date('d-M-Y', strtotime($transfer->date)) }} </td>
-                                        <td> {{ $transfer->branch?->name }} </td>
-                                        <td>
-                                            <span class="badge badge-danger">
-                                                {{ $transfer->from_bank_account->bank_name }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="badge badge-success">
-                                                {{ $transfer->to_bank_account->bank_name }}
-                                            </span>
-                                        </td>
-                                        <td> {{ $transfer->note ?: '--' }} </td>
-                                        <td class="font-weight-bold"> 
-                                            {{ number_format($transfer->amount, 2) }} {{ get_setting('com_currency') }}
-                                        </td>
-                                        <td class="table_data_style_right">
-                                            {{ $transfer->user->name }}
-                                        </td>
-                                    </tr>
-                                    @php $total += $transfer->amount; @endphp
-                                @empty
-                                    <tr>
-                                        <td colspan="100%" class="text-center no_data_style text-danger">
-                                            {{ __('No Data Available') }}
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                            @if($bank_transfers->count() > 0)
-                            <tfoot>
-                                <tr class="header_bg text-white">
-                                    <th colspan="5" class="header_style_left text-right"> {{ __('Total Amount') }} </th>
-                                    <th class="header_style_right text-left"> 
-                                        {{ number_format($total, 2) }} {{ get_setting('com_currency') }}
-                                    </th>
-                                    <th></th>
-                                </tr>
-                            </tfoot>
-                            @endif
-                        </table>
-                    </div>
-                </div>
-                @if($bank_transfers->hasPages())
-                <div class="card-footer bg-transparent border-0 py-4">
-                    <div class="pagination justify-content-center">
-                        {{ $bank_transfers->links() }}
-                    </div>
-                </div>
-                @endif
+@php
+    $currency = get_setting('com_currency') ?: '৳';
+@endphp
+
+{{-- ═══════════════════════════════════════════════════════
+     HERO TRANSFER & QUICK ACTION BANNER
+     ═══════════════════════════════════════════════════════ --}}
+<div class="transfer-hero-banner">
+    <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 16px;">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge badge-pill badge-info px-3 py-1 font-weight-bold" style="background: rgba(14, 165, 233, 0.35); border: 1px solid rgba(125, 211, 252, 0.4);">
+                    <i class="feather icon-repeat mr-1"></i> {{ __('Inter-Account Clearing') }}
+                </span>
+                <span class="text-white-50 small">| {{ __('Instant Vault Settlement') }}</span>
             </div>
+            <h3 class="m-0 font-weight-extrabold text-white" style="letter-spacing: -0.5px;">
+                {{ __('Fund Transfer & Account Balancing') }}
+            </h3>
+        </div>
+        <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+            <button type="button" id="modal_btn" class="btn btn-light font-weight-bold shadow-sm" style="color: #0369a1;">
+                <i class="feather icon-plus mr-1"></i> {{ __('Initiate New Transfer') }}
+            </button>
+            <a href="{{ route('bank-account.index') }}" class="btn btn-outline-light font-weight-bold">
+                <i class="feather icon-credit-card mr-1"></i> {{ __('All Accounts') }}
+            </a>
+            <a href="{{ route('transaction-history') }}" class="btn btn-outline-light font-weight-bold">
+                <i class="feather icon-file-text mr-1"></i> {{ __('Statement') }}
+            </a>
         </div>
     </div>
-    @include('backend.pages.account.transfer.model')
+</div>
+
+{{-- ═══════════════════════════════════════════════════════
+     TRANSFER KPI SUMMARY
+     ═══════════════════════════════════════════════════════ --}}
+<div class="transfer-kpi-grid">
+    <div class="transfer-kpi-card">
+        <div class="small font-weight-bold text-muted text-uppercase mb-1">
+            <i class="feather icon-check-circle text-primary mr-1"></i> {{ __('Total Cleared Transfers') }}
+        </div>
+        <div class="font-weight-extrabold text-dark font-mono" style="font-size: 24px;">
+            {{ number_format($totalTransfersSum ?? 0, 2) }} <span style="font-size: 15px; font-weight: 600;">{{ $currency }}</span>
+        </div>
+        <small class="text-muted d-block mt-1">{{ __('Total funds moved between internal accounts') }}</small>
+    </div>
+
+    <div class="transfer-kpi-card">
+        <div class="small font-weight-bold text-muted text-uppercase mb-1">
+            <i class="feather icon-activity text-info mr-1"></i> {{ __('Transfer Operations') }}
+        </div>
+        <div class="font-weight-extrabold text-info font-mono" style="font-size: 24px;">
+            {{ $transfersCount ?? $bank_transfers->total() }} <span style="font-size: 15px; font-weight: 600; color: #64748b;">{{ __('Transactions') }}</span>
+        </div>
+        <small class="text-muted d-block mt-1">{{ __('Historical clearing count') }}</small>
+    </div>
+
+    <div class="transfer-kpi-card">
+        <div class="small font-weight-bold text-muted text-uppercase mb-1">
+            <i class="feather icon-shield text-success mr-1"></i> {{ __('Active Transfer Channels') }}
+        </div>
+        <div class="font-weight-extrabold text-success font-mono" style="font-size: 24px;">
+            {{ $all_accounts->count() }} <span style="font-size: 15px; font-weight: 600; color: #64748b;">{{ __('Accounts') }}</span>
+        </div>
+        <small class="text-muted d-block mt-1">{{ __('Ready for immediate fund relocation') }}</small>
+    </div>
+</div>
+
+{{-- ═══════════════════════════════════════════════════════
+     TRANSFER LEDGER LOG TABLE
+     ═══════════════════════════════════════════════════════ --}}
+<div class="transfer-table-card mb-4">
+    <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-dark">
+            <i class="feather icon-list mr-1 text-primary"></i>
+            {{ __('Transfer Clearing Ledger') }}
+        </h6>
+        <span class="badge badge-light border text-muted px-2.5 py-1">
+            {{ $bank_transfers->total() }} {{ __('Transfer Records') }}
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table transfer-table mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 45px; text-align: center;">#</th>
+                    <th>{{ __('Date') }}</th>
+                    <th>{{ __('Branch') }}</th>
+                    <th>{{ __('Transfer Flow (From ➔ To)') }}</th>
+                    <th>{{ __('Note / Reference') }}</th>
+                    <th style="text-align: right;">{{ __('Transferred Amount') }}</th>
+                    <th style="text-align: center;">{{ __('Authorized By') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($bank_transfers as $index => $transfer)
+                    <tr>
+                        <td style="text-align: center; font-weight: 700; color: #64748b;">
+                            {{ $bank_transfers->firstItem() + $index }}
+                        </td>
+                        <td>
+                            <strong class="text-dark">{{ date('d M, Y', strtotime($transfer->date)) }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge badge-light border text-dark">{{ $transfer->branch?->name ?: __('Main Branch') }}</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center flex-wrap" style="gap: 4px;">
+                                <span class="flow-badge-from" title="Debit Source">
+                                    <i class="feather icon-arrow-up-right"></i>
+                                    {{ $transfer->from_bank_account?->bank_name ?: __('Unknown') }}
+                                </span>
+                                <i class="feather icon-arrow-right flow-arrow-icon"></i>
+                                <span class="flow-badge-to" title="Credit Destination">
+                                    <i class="feather icon-arrow-down-left"></i>
+                                    {{ $transfer->to_bank_account?->bank_name ?: __('Unknown') }}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="text-muted small">{{ $transfer->note ?: '--' }}</span>
+                        </td>
+                        <td style="text-align: right; font-family: monospace; font-size: 14px; font-weight: 800; color: #0369a1;">
+                            {{ number_format($transfer->amount, 2) }} {{ $currency }}
+                        </td>
+                        <td style="text-align: center;">
+                            <span class="badge badge-light border text-muted">{{ $transfer->user?->name ?: 'System' }}</span>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="feather icon-repeat fa-3x mb-3 text-muted d-block"></i>
+                            <h6>{{ __('No fund transfers initiated yet.') }}</h6>
+                            <p class="small text-muted">{{ __('Use "+ Initiate New Transfer" to relocate funds between your accounts.') }}</p>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if ($bank_transfers->hasPages())
+        <div class="p-3 bg-light border-top d-flex justify-content-center">
+            {{ $bank_transfers->links() }}
+        </div>
+    @endif
+</div>
+
+@include('backend.pages.account.transfer.model')
 @endsection
 
 @push('js')
-    <script type="text/javascript">
-        $("#modal_btn").on("click", function () {
-            $("#modal").modal("show");
-        });
-
-        // Toggle Balance Logic
-        function formatBalance(amount) {
-            return parseFloat(amount).toLocaleString('en-US', { minimumFractionDigits: 2 });
-        }
-
-        $(document).on('change', '.from_bank_id', function(){
-            var bank_id = $(this).val();
-            if (bank_id != '') {
-                $.ajax({
-                    url: "{{ route('get-account-balance') }}",
-                    type: "GET",
-                    data: { bank_id: bank_id },
-                    success: function(data){
-                        var currency = "{{ get_setting('com_currency') }}";
-                        var balanceText = "{{ __('Current Balance') }}: " + formatBalance(data.balance) + " " + currency;
-                        $('#from_amount').html('<span class="text-danger font-bold uppercase text-[11px]"><i class="feather icon-info mr-1"></i> ' + balanceText + '</span>');
-                        $('.from_amount').val(data.balance);
-                    }
-                });
-            }
-        });
-
-        $(document).on('change', '.to_bank_id', function(){
-            var bank_id = $(this).val();
-            if (bank_id != '') {
-                $.ajax({
-                    url: "{{ route('get-account-balance') }}",
-                    type: "GET",
-                    data: { bank_id: bank_id },
-                    success: function(data){
-                        var currency = "{{ get_setting('com_currency') }}";
-                        var balanceText = "{{ __('Current Balance') }}: " + formatBalance(data.balance) + " " + currency;
-                        $('#to_amount').html('<span class="text-emerald-500 font-bold uppercase text-[11px]"><i class="feather icon-check-circle mr-1"></i> ' + balanceText + '</span>');
-                    }
-                });
-            }
-        });
-
-        $(document).on('change', '#from_bank_id', function(){
-            var from_bank_id = $(this).val();
-            if (from_bank_id != '') {
-                $.ajax({
-                    url:"{{ route('get-to-account') }}",
-                    type:"GET",
-                    data:{from_bank_id:from_bank_id},
-                    success:function(data){
-                        var html = '<option value="">{{ __('Select Account') }}</option>';
-                        $.each(data, function(key, v){
-                            html +='<option value="'+v.id+'">'+v.bank_name+'</option>';
-                        });
-                        $('#to_bank_id').html(html);
-                        $('.to_bank_id').trigger('change');
-                    }
-                });
-            }
-        });
-    </script>
+<script>
+    $("#modal_btn").on("click", function () {
+        $("#modal").modal("show");
+    });
+</script>
 @endpush
