@@ -6032,11 +6032,7 @@
                                 <input type="hidden" name="quotation_id" value="{{ $quotation->id }}">
                             @endif
 
-                            @if (auth()->user()->branch_id == 1)
-                                <input type="hidden" name="branch_id" id="branch_id" value="{{ $filterBranchId }}">
-                            @else
-                                <input type="hidden" name="branch_id" id="branch_id" value="{{ auth()->user()->branch_id }}">
-                            @endif
+                            <input type="hidden" name="branch_id" id="branch_id" value="{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}">
 
                             <div class="shwapno-pos-wrapper">
                                 <!-- 1. SHWAPNO TOP STATUS BAR -->
@@ -6655,11 +6651,7 @@
                                 <input type="hidden" name="quotation_id" value="{{ $quotation->id }}">
                             @endif
 
-                            @if (auth()->user()->branch_id == 1)
-                                <input type="hidden" name="branch_id" id="branch_id" value="{{ $filterBranchId }}">
-                            @else
-                                <input type="hidden" name="branch_id" id="branch_id" value="{{ auth()->user()->branch_id }}">
-                            @endif
+                            <input type="hidden" name="branch_id" id="branch_id" value="{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}">
 
                             <div class="shwapno-pos-wrapper">
                                 <!-- 1. SHWAPNO TOP STATUS BAR -->
@@ -8718,7 +8710,7 @@
                 weight = parsed ? parsed.weight : (term.length >= 11 ? (parseFloat(term.substring(6, 11)) || null) : null);
 
                 let url = "{{ route('sc-product-search') }}";
-                let branchId = $('#branch_id').val();
+                let branchId = ($('#branch_id').val() || '{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}');
                 $.get(url, {
                     req: barcode,
                     branch_id: branchId
@@ -8807,9 +8799,14 @@
 
                 // 🚀 Layer 1: Instant In-Memory Filter (0-1ms)
                 let termLower = term.toLowerCase();
+                let currentBranchId = ($('#branch_id').val() || '{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}');
+                let branchKey = 'pos-offline-products-b' + currentBranchId;
                 let cachedProducts = [];
                 try {
-                    cachedProducts = JSON.parse(localStorage.getItem('pos-offline-products') || '[]');
+                    // Purge legacy unscoped cache immediately to prevent cross-merchant leakage
+                    localStorage.removeItem('pos-offline-products');
+                    localStorage.removeItem('pos-offline-customers');
+                    cachedProducts = JSON.parse(localStorage.getItem(branchKey) || '[]');
                 } catch(e) {
                     cachedProducts = [];
                 }
@@ -8850,7 +8847,7 @@
                 if (!navigator.onLine) return;
 
                 let url = "{{ route('sc-product-search') }}";
-                let branchId = $('#branch_id').val();
+                let branchId = ($('#branch_id').val() || '{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}');
                 $.get(url, { req: term, branch_id: branchId }, function(data) {
                     if (data.length === 1 && data[0].matched_variation_id) {
                         variation_code = data[0].matched_variation_id;
@@ -10869,15 +10866,37 @@
             iziToast.success({ title: "{{ __('Hold invoice applied') }}", position: "topRight" });
         });
 
-        // Offline Data Sync
+        function getPosBranchId() {
+            let bId = $('#branch_id').val();
+            if (!bId || bId === '') {
+                bId = '{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}';
+            }
+            return bId || '1';
+        }
+
+        function getBranchProductCacheKey() {
+            return 'pos-offline-products-b' + getPosBranchId();
+        }
+
+        function getBranchCustomerCacheKey() {
+            return 'pos-offline-customers-b' + getPosBranchId();
+        }
+
+        function getBranchInvoicesCacheKey() {
+            return 'pos-offline-invoices-b' + getPosBranchId();
+        }
+
         // Offline Data Sync
         function syncOfflineData() {
             if (!navigator.onLine) return;
             $('.offline_sync_btn, #offline_sync_btn, #offline_sync_btn_alt').find('i').addClass('fa-spin');
-            $.get("{{ route('invoice.offline-data') }}", function(data) {
-                if (data) {
-                    localStorage.setItem('pos-offline-products', JSON.stringify(data.products || []));
-                    localStorage.setItem('pos-offline-customers', JSON.stringify(data.customers || []));
+            let branchId = getPosBranchId();
+            $.get("{{ route('invoice.offline-data') }}", { branch_id: branchId }, function(data) {
+                if (data && data.products) {
+                    localStorage.removeItem('pos-offline-products');
+                    localStorage.removeItem('pos-offline-customers');
+                    localStorage.setItem(getBranchProductCacheKey(), JSON.stringify(data.products || []));
+                    localStorage.setItem(getBranchCustomerCacheKey(), JSON.stringify(data.customers || []));
                     $('.offline_sync_btn, #offline_sync_btn, #offline_sync_btn_alt').find('i').removeClass('fa-spin');
                     updateOfflineCustomerDropdown();
                 }
@@ -10888,8 +10907,8 @@
 
         function updateOfflineCustomerDropdown() {
             if (navigator.onLine) return;
-            let customers = JSON.parse(localStorage.getItem('pos-offline-customers') || '[]');
-            let offlineCusts = JSON.parse(localStorage.getItem('pos-offline-customers-new') || '[]');
+            let customers = JSON.parse(localStorage.getItem(getBranchCustomerCacheKey()) || '[]');
+            let offlineCusts = JSON.parse(localStorage.getItem('pos-offline-customers-new-b' + getPosBranchId()) || '[]');
             let all = [{id: 1, name: 'Walking Customer', phone: '00000000000'}].concat(customers, offlineCusts);
             let html = '';
             let seen = {};
@@ -10940,7 +10959,7 @@
                 customer_id: custId,
                 customer_name: custName,
                 date: $("#date").val() || new Date().toISOString().slice(0, 10),
-                branch_id: $('#branch_id').val() || 2,
+                branch_id: getPosBranchId(),
                 items: items,
                 total: totalAmount,
                 discount: parseFloat($('.discount').val()) || 0,
@@ -10951,9 +10970,9 @@
                 due_amount: dueAmount
             };
 
-            let offline_list = JSON.parse(localStorage.getItem('pos-offline-invoices') || '[]');
+            let offline_list = JSON.parse(localStorage.getItem(getBranchInvoicesCacheKey()) || '[]');
             offline_list.push(offline_inv);
-            localStorage.setItem('pos-offline-invoices', JSON.stringify(offline_list));
+            localStorage.setItem(getBranchInvoicesCacheKey(), JSON.stringify(offline_list));
             
             clearCart();
             $('#payment_modal').modal('hide');
@@ -10962,12 +10981,12 @@
         }
 
         function updateOfflineSaleCount() {
-            let count = JSON.parse(localStorage.getItem('pos-offline-invoices') || '[]').length;
+            let count = JSON.parse(localStorage.getItem(getBranchInvoicesCacheKey()) || '[]').length;
             $('.offline_sale_count, #offline_sale_count, #offline_sale_count_alt').text(count);
         }
 
         $(document).on('click', '#offline_sales_btn, #offline_sales_btn_alt, .offline_sales_btn', function() {
-            let sales = JSON.parse(localStorage.getItem('pos-offline-invoices') || '[]');
+            let sales = JSON.parse(localStorage.getItem(getBranchInvoicesCacheKey()) || '[]');
             let html = '';
             if (sales.length > 0) {
                 sales.forEach((s, idx) => {
@@ -10998,7 +11017,7 @@
 
         $(document).on('click', '.apply-offline', function() {
             let idx = $(this).data('index');
-            let sales = JSON.parse(localStorage.getItem('pos-offline-invoices') || '[]');
+            let sales = JSON.parse(localStorage.getItem(getBranchInvoicesCacheKey()) || '[]');
             let sale = sales[idx];
             
             if (!navigator.onLine) {
@@ -11015,7 +11034,7 @@
                 _token: "{{ csrf_token() }}",
                 customer_id: sale.customer_id || 1,
                 date: sale.date || new Date().toISOString().slice(0, 10),
-                branch_id: sale.branch_id || $('#branch_id').val() || 2,
+                branch_id: sale.branch_id || getPosBranchId(),
                 estimated_amount: sale.total || 0,
                 discount_amount: sale.discount_amount || 0,
                 discount: sale.discount || 0,
@@ -11047,9 +11066,9 @@
                 data: formData,
                 timeout: 30000,
                 success: function(res) {
-                    let sales = JSON.parse(localStorage.getItem('pos-offline-invoices') || '[]');
+                    let sales = JSON.parse(localStorage.getItem(getBranchInvoicesCacheKey()) || '[]');
                     let newSales = sales.filter(s => s.unique_id !== sale.unique_id);
-                    localStorage.setItem('pos-offline-invoices', JSON.stringify(newSales));
+                    localStorage.setItem(getBranchInvoicesCacheKey(), JSON.stringify(newSales));
                     updateOfflineSaleCount();
                     
                     if ($('#offlineSalesModal').is(':visible')) {
@@ -11072,9 +11091,9 @@
 
         $(document).on('click', '.delete-offline', function() {
             let idx = $(this).data('index');
-            let sales = JSON.parse(localStorage.getItem('pos-offline-invoices') || '[]');
+            let sales = JSON.parse(localStorage.getItem(getBranchInvoicesCacheKey()) || '[]');
             sales.splice(idx, 1);
-            localStorage.setItem('pos-offline-invoices', JSON.stringify(sales));
+            localStorage.setItem(getBranchInvoicesCacheKey(), JSON.stringify(sales));
             $('#offline_sales_btn, #offline_sales_btn_alt, .offline_sales_btn').first().trigger('click');
             updateOfflineSaleCount();
         });
@@ -11085,7 +11104,7 @@
                 return;
             }
             
-            let sales = JSON.parse(localStorage.getItem('pos-offline-invoices') || '[]');
+            let sales = JSON.parse(localStorage.getItem(getBranchInvoicesCacheKey()) || '[]');
             if (sales.length === 0) return;
 
             let syncBtn = $(this);
@@ -11130,6 +11149,23 @@
             iziToast.success({ title: successCount + " {{ __('Invoices synced successfully!') }}", position: "topRight" });
             if (successCount > 0) setTimeout(() => location.reload(), 1500);
         });
+
+        // Strict Multi-Merchant Cache Isolation: Purge legacy unscoped caches immediately
+        try {
+            localStorage.removeItem('pos-offline-products');
+            localStorage.removeItem('pos-offline-customers');
+            let currentBKey = getBranchProductCacheKey();
+            let currentCKey = getBranchCustomerCacheKey();
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                let k = localStorage.key(i);
+                if (k && (k.startsWith('pos-offline-products-b') && k !== currentBKey)) {
+                    localStorage.removeItem(k);
+                }
+                if (k && (k.startsWith('pos-offline-customers-b') && k !== currentCKey)) {
+                    localStorage.removeItem(k);
+                }
+            }
+        } catch(e) {}
 
         $(document).on('click', '#offline_sync_btn, #offline_sync_btn_alt, .offline_sync_btn', syncOfflineData);
         syncOfflineData();

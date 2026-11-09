@@ -71,39 +71,39 @@ class OthersController extends Controller
 
     public function productSearch(Request $request)
     {
-        $userBranchId   = auth()->user()->branch_id;
-        $filterBranchId = $request->branch_id ?? session('branch_filter_id', auth()->user()->branch_id);
-        $query          = trim(request('req'));
-        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
-        
-        $assignedProductIds = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
-        $purchasedProductIds = PurchaseItem::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
-        $branchProductIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
-        $isGlobalAdmin = ($userBranchId == 1 && !session('branch_filter_id') && !$request->branch_id);
+        $user = auth()->user();
+        $userBranchId = $user ? (int)$user->branch_id : 1;
+        $rawReqBranch = $request->input('branch_id');
+        if (!empty($rawReqBranch) && is_numeric($rawReqBranch)) {
+            $activeBranchId = (int)$rawReqBranch;
+        } elseif (session()->has('branch_filter_id') && !empty(session('branch_filter_id'))) {
+            $activeBranchId = (int)session('branch_filter_id');
+        } else {
+            $activeBranchId = (int)($userBranchId ?: 1);
+        }
 
-        $effectiveBranchId = $isGlobalAdmin ? null : $activeBranchId;
+        $query = trim((string)request('req'));
+        $validProductIds = get_valid_branch_product_ids($activeBranchId);
+
+        if (empty($validProductIds)) {
+            return response()->json([]);
+        }
 
         // --- Variation barcode resolution ---
         // If the scanned code matches a concatenated variation barcode (product_barcode + variation_id)
         // return only that parent product with matched_variation_id set.
         $resolved = resolveProductAndVariationFromBarcode($query);
         if ($resolved['product_id']) {
-            $productQuery = Product::where('id', $resolved['product_id'])
+            $product = Product::where('id', $resolved['product_id'])
+                ->whereIn('id', $validProductIds)
                 ->with('unit.related_unit')
                 ->where('status', 1)
-                ->where('is_service', 0);
+                ->where('is_service', 0)
+                ->first();
 
-            if (!$isGlobalAdmin) {
-                $productQuery->where(function($q) use ($branchProductIds) {
-                    $q->whereIn('id', $branchProductIds)
-                      ->orWhere('is_service', 1);
-                });
-            }
-
-            $product = $productQuery->first();
             if ($product) {
-                $product->stock_qty_text       = product_stock($product, $effectiveBranchId);
-                $product->stock_qty            = (float) product_fake_stock_val($product, $effectiveBranchId);
+                $product->stock_qty_text       = product_stock($product, $activeBranchId);
+                $product->stock_qty            = (float) product_fake_stock_val($product, $activeBranchId);
                 $product->matched_variation_id = $resolved['variation_id'];
                 return response()->json([$product]);
             }
@@ -111,19 +111,16 @@ class OthersController extends Controller
 
         // Fast-path: Exact barcode match (Indexed lookup < 0.5ms for 50,000+ items)
         if (!empty($query)) {
-            $exactBarcodeQ = Product::where('barcode', $query)
+            $exactProduct = Product::where('barcode', $query)
+                ->whereIn('id', $validProductIds)
                 ->where('status', 1)
                 ->where('is_service', 0)
-                ->with('unit.related_unit');
-            if (!$isGlobalAdmin) {
-                $exactBarcodeQ->where(function($q) use ($branchProductIds) {
-                    $q->whereIn('id', $branchProductIds)->orWhere('is_service', 1);
-                });
-            }
-            $exactProduct = $exactBarcodeQ->first();
+                ->with('unit.related_unit')
+                ->first();
+
             if ($exactProduct) {
-                $exactProduct->stock_qty_text = product_stock($exactProduct, $effectiveBranchId);
-                $exactProduct->stock_qty      = (float) product_fake_stock_val($exactProduct, $effectiveBranchId);
+                $exactProduct->stock_qty_text = product_stock($exactProduct, $activeBranchId);
+                $exactProduct->stock_qty      = (float) product_fake_stock_val($exactProduct, $activeBranchId);
                 return response()->json([$exactProduct]);
             }
         }
@@ -132,41 +129,44 @@ class OthersController extends Controller
         if (!empty($query) && strlen($query) >= 2) {
             $cleanQuery = trim($query);
             $serialProductIds = SerialNumber::where('serial', 'LIKE', "%{$cleanQuery}%")
+                ->where(function($q) use ($activeBranchId) {
+                    $q->where('branch_id', $activeBranchId)->orWhereNull('branch_id');
+                })
                 ->pluck('product_id')->toArray();
 
             $purchaseProductIds = [];
             $invoiceProductIds  = [];
             if (preg_match('/[0-9]{3,}/', $cleanQuery)) {
                 $purchaseProductIds = PurchaseItem::where('imei', 'LIKE', "%{$cleanQuery}%")
+                    ->where('branch_id', $activeBranchId)
                     ->pluck('product_id')->toArray();
                 $invoiceProductIds  = InvoiceItem::where('imei', 'LIKE', "%{$cleanQuery}%")
+                    ->where('branch_id', $activeBranchId)
                     ->pluck('product_id')->toArray();
             }
 
             $productImeiIds = Product::where('imei', 'LIKE', "%{$cleanQuery}%")
+                ->whereIn('id', $validProductIds)
                 ->pluck('id')->toArray();
 
-            $matchingProductIds = array_unique(array_merge($serialProductIds, $purchaseProductIds, $invoiceProductIds, $productImeiIds));
+            $matchingProductIds = array_intersect(
+                array_unique(array_merge($serialProductIds, $purchaseProductIds, $invoiceProductIds, $productImeiIds)),
+                $validProductIds
+            );
         }
 
         $productBaseQuery = Product::with('unit.related_unit')
-            ->where('status', 1);
-
-        if (!$isGlobalAdmin) {
-            $productBaseQuery->where(function($q) use ($branchProductIds) {
-                $q->whereIn('id', $branchProductIds)
-                  ->orWhere('is_service', 1);
-            });
-        }
+            ->where('status', 1)
+            ->whereIn('id', $validProductIds);
 
         if (strtolower($query) == 'out of stock') {
             $products = (clone $productBaseQuery)->where('is_service', 0)
                 ->get()
-                ->filter(fn ($p) => (float) product_fake_stock_val($p, $effectiveBranchId) <= 0)
+                ->filter(fn ($p) => (float) product_fake_stock_val($p, $activeBranchId) <= 0)
                 ->take(10)
-                ->map(function ($product) use ($effectiveBranchId) {
-                    $product->stock_qty_text = product_stock($product, $effectiveBranchId);
-                    $product->stock_qty      = (float) product_fake_stock_val($product, $effectiveBranchId);
+                ->map(function ($product) use ($activeBranchId) {
+                    $product->stock_qty_text = product_stock($product, $activeBranchId);
+                    $product->stock_qty      = (float) product_fake_stock_val($product, $activeBranchId);
                     return $product;
                 });
         } else {
@@ -180,9 +180,9 @@ class OthersController extends Controller
                 })
                 ->limit(10)
                 ->get()
-                ->map(function ($product) use ($effectiveBranchId) {
-                    $product->stock_qty_text = ($product->is_service == 1) ? __('Service Item') : product_stock($product, $effectiveBranchId);
-                    $product->stock_qty      = ($product->is_service == 1) ? 999999 : (float) product_fake_stock_val($product, $effectiveBranchId);
+                ->map(function ($product) use ($activeBranchId) {
+                    $product->stock_qty_text = ($product->is_service == 1) ? __('Service Item') : product_stock($product, $activeBranchId);
+                    $product->stock_qty      = ($product->is_service == 1) ? 999999 : (float) product_fake_stock_val($product, $activeBranchId);
                     return $product;
                 });
         }
@@ -203,35 +203,36 @@ class OthersController extends Controller
 
     public function scProductSearch(Request $request)
     {
-        $userBranchId   = auth()->user()->branch_id;
-        $filterBranchId = $request->branch_id ?? session('branch_filter_id', auth()->user()->branch_id);
-        $query          = trim(request('req'));
-        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
-        
-        $assignedProductIds = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
-        $purchasedProductIds = PurchaseItem::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
-        $branchProductIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
-        $isGlobalAdmin = ($userBranchId == 1 && !session('branch_filter_id') && !$request->branch_id);
-        $effectiveBranchId = $isGlobalAdmin ? null : $activeBranchId;
+        $user = auth()->user();
+        $userBranchId = $user ? (int)$user->branch_id : 1;
+        $rawReqBranch = $request->input('branch_id');
+        if (!empty($rawReqBranch) && is_numeric($rawReqBranch)) {
+            $activeBranchId = (int)$rawReqBranch;
+        } elseif (session()->has('branch_filter_id') && !empty(session('branch_filter_id'))) {
+            $activeBranchId = (int)session('branch_filter_id');
+        } else {
+            $activeBranchId = (int)($userBranchId ?: 1);
+        }
+
+        $query = trim((string)request('req'));
+        $validProductIds = get_valid_branch_product_ids($activeBranchId);
+
+        if (empty($validProductIds)) {
+            return response()->json([]);
+        }
 
         // --- Variation barcode resolution ---
         $resolved = resolveProductAndVariationFromBarcode($query);
         if ($resolved['product_id']) {
-            $productQuery = Product::where('id', $resolved['product_id'])
+            $product = Product::where('id', $resolved['product_id'])
+                ->whereIn('id', $validProductIds)
                 ->with('unit.related_unit')
-                ->where('status', 1);
+                ->where('status', 1)
+                ->first();
 
-            if (!$isGlobalAdmin) {
-                $productQuery->where(function($q) use ($branchProductIds) {
-                    $q->whereIn('id', $branchProductIds)
-                      ->orWhere('is_service', 1);
-                });
-            }
-
-            $product = $productQuery->first();
             if ($product) {
-                $product->stock_qty_text       = ($product->is_service == 1) ? __('Service Item') : product_stock($product, $effectiveBranchId);
-                $product->stock_qty            = ($product->is_service == 1) ? 999999 : (float) product_fake_stock_val($product, $effectiveBranchId);
+                $product->stock_qty_text       = ($product->is_service == 1) ? __('Service Item') : product_stock($product, $activeBranchId);
+                $product->stock_qty            = ($product->is_service == 1) ? 999999 : (float) product_fake_stock_val($product, $activeBranchId);
                 $product->matched_variation_id = $resolved['variation_id'];
                 return response()->json([$product]);
             }
@@ -241,21 +242,15 @@ class OthersController extends Controller
         if (preg_match('/^(\d{6})(\d{5,7})$/', $query, $scaleMatches)) {
             $scaleBarcode = $scaleMatches[1];
             $scaleGrams   = (float) substr($scaleMatches[2], 0, 5);
-            $scaleProductQuery = Product::where('barcode', $scaleBarcode)
+            $scaleProduct = Product::where('barcode', $scaleBarcode)
+                ->whereIn('id', $validProductIds)
                 ->with('unit.related_unit')
-                ->where('status', 1);
+                ->where('status', 1)
+                ->first();
 
-            if (!$isGlobalAdmin) {
-                $scaleProductQuery->where(function($q) use ($branchProductIds) {
-                    $q->whereIn('id', $branchProductIds)
-                      ->orWhere('is_service', 1);
-                });
-            }
-
-            $scaleProduct = $scaleProductQuery->first();
             if ($scaleProduct) {
-                $scaleProduct->stock_qty_text = ($scaleProduct->is_service == 1) ? __('Service Item') : product_stock($scaleProduct, $effectiveBranchId);
-                $scaleProduct->stock_qty      = ($scaleProduct->is_service == 1) ? 999999 : (float) product_fake_stock_val($scaleProduct, $effectiveBranchId);
+                $scaleProduct->stock_qty_text = ($scaleProduct->is_service == 1) ? __('Service Item') : product_stock($scaleProduct, $activeBranchId);
+                $scaleProduct->stock_qty      = ($scaleProduct->is_service == 1) ? 999999 : (float) product_fake_stock_val($scaleProduct, $activeBranchId);
                 $scaleProduct->scale_weight   = $scaleGrams;
                 return response()->json([$scaleProduct]);
             }
@@ -263,18 +258,15 @@ class OthersController extends Controller
 
         // Fast-path: Exact barcode match (Indexed lookup < 0.5ms for 50,000+ items)
         if (!empty($query)) {
-            $exactBarcodeQ = Product::where('barcode', $query)
+            $exactProduct = Product::where('barcode', $query)
+                ->whereIn('id', $validProductIds)
                 ->where('status', 1)
-                ->with('unit.related_unit');
-            if (!$isGlobalAdmin) {
-                $exactBarcodeQ->where(function($q) use ($branchProductIds) {
-                    $q->whereIn('id', $branchProductIds)->orWhere('is_service', 1);
-                });
-            }
-            $exactProduct = $exactBarcodeQ->first();
+                ->with('unit.related_unit')
+                ->first();
+
             if ($exactProduct) {
-                $exactProduct->stock_qty_text = ($exactProduct->is_service == 1) ? __('Service Item') : product_stock($exactProduct, $effectiveBranchId);
-                $exactProduct->stock_qty      = ($exactProduct->is_service == 1) ? 999999 : (float) product_fake_stock_val($exactProduct, $effectiveBranchId);
+                $exactProduct->stock_qty_text = ($exactProduct->is_service == 1) ? __('Service Item') : product_stock($exactProduct, $activeBranchId);
+                $exactProduct->stock_qty      = ($exactProduct->is_service == 1) ? 999999 : (float) product_fake_stock_val($exactProduct, $activeBranchId);
                 return response()->json([$exactProduct]);
             }
         }
@@ -283,42 +275,45 @@ class OthersController extends Controller
         if (!empty($query) && strlen($query) >= 2) {
             $cleanQuery = trim($query);
             $serialProductIds = SerialNumber::where('serial', 'LIKE', "%{$cleanQuery}%")
+                ->where(function($q) use ($activeBranchId) {
+                    $q->where('branch_id', $activeBranchId)->orWhereNull('branch_id');
+                })
                 ->pluck('product_id')->toArray();
 
             $purchaseProductIds = [];
             $invoiceProductIds  = [];
             if (preg_match('/[0-9]{3,}/', $cleanQuery)) {
                 $purchaseProductIds = PurchaseItem::where('imei', 'LIKE', "%{$cleanQuery}%")
+                    ->where('branch_id', $activeBranchId)
                     ->pluck('product_id')->toArray();
                 $invoiceProductIds  = InvoiceItem::where('imei', 'LIKE', "%{$cleanQuery}%")
+                    ->where('branch_id', $activeBranchId)
                     ->pluck('product_id')->toArray();
             }
 
             $productImeiIds = Product::where('imei', 'LIKE', "%{$cleanQuery}%")
+                ->whereIn('id', $validProductIds)
                 ->pluck('id')->toArray();
 
-            $matchingProductIds = array_unique(array_merge($serialProductIds, $purchaseProductIds, $invoiceProductIds, $productImeiIds));
+            $matchingProductIds = array_intersect(
+                array_unique(array_merge($serialProductIds, $purchaseProductIds, $invoiceProductIds, $productImeiIds)),
+                $validProductIds
+            );
         }
 
         $productQuery = Product::with('unit.related_unit')
-            ->where('status', 1);
-
-        if (!$isGlobalAdmin) {
-            $productQuery->where(function($q) use ($branchProductIds) {
-                $q->whereIn('id', $branchProductIds)
-                  ->orWhere('is_service', 1);
-            });
-        }
+            ->where('status', 1)
+            ->whereIn('id', $validProductIds);
 
         if (strtolower($query) == 'out of stock') {
             $products = $productQuery->where('is_service', 0)->get()
-                ->filter(function ($product) use ($effectiveBranchId) {
-                    return (float) product_fake_stock_val($product, $effectiveBranchId) <= 0;
+                ->filter(function ($product) use ($activeBranchId) {
+                    return (float) product_fake_stock_val($product, $activeBranchId) <= 0;
                 })
                 ->take(10)
-                ->map(function ($product) use ($effectiveBranchId) {
-                    $product->stock_qty_text = product_stock($product, $effectiveBranchId);
-                    $product->stock_qty = (float) product_fake_stock_val($product, $effectiveBranchId);
+                ->map(function ($product) use ($activeBranchId) {
+                    $product->stock_qty_text = product_stock($product, $activeBranchId);
+                    $product->stock_qty = (float) product_fake_stock_val($product, $activeBranchId);
                     return $product;
                 });
             return response()->json($products);
@@ -333,9 +328,9 @@ class OthersController extends Controller
                 })
                 ->limit(10)
                 ->get()
-                ->map(function ($product) use ($effectiveBranchId) {
-                    $product->stock_qty_text = ($product->is_service == 1) ? __('Service Item') : product_stock($product, $effectiveBranchId);
-                    $product->stock_qty = ($product->is_service == 1) ? 999999 : (float) product_fake_stock_val($product, $effectiveBranchId);
+                ->map(function ($product) use ($activeBranchId) {
+                    $product->stock_qty_text = ($product->is_service == 1) ? __('Service Item') : product_stock($product, $activeBranchId);
+                    $product->stock_qty = ($product->is_service == 1) ? 999999 : (float) product_fake_stock_val($product, $activeBranchId);
                     return $product;
                 });
 
@@ -346,7 +341,7 @@ class OthersController extends Controller
                 $promotions = \App\Models\RetailPromotion::with(['items.product.unit.related_unit', 'branch'])
                     ->where('is_active', 1)
                     ->where(function($q) use ($activeBranchId) {
-                        $q->whereNull('branch_id')->orWhere('branch_id', $activeBranchId);
+                        $q->where('branch_id', $activeBranchId);
                     })
                     ->where(function($q) use ($today) {
                         $q->whereNull('start_date')->orWhere('start_date', '<=', $today);
@@ -360,14 +355,14 @@ class OthersController extends Controller
                     })
                     ->limit(5)
                     ->get()
-                    ->map(function($promo) use ($effectiveBranchId) {
+                    ->map(function($promo) use ($activeBranchId) {
                         $allInStock = true;
                         $itemsDetail = [];
                         $totalBundlePrice = 0;
 
                         foreach ($promo->items as $pi) {
                             if (!$pi->product) continue;
-                            $prodStock = ($pi->product->is_service == 1) ? 999999 : (float) product_fake_stock_val($pi->product, $effectiveBranchId);
+                            $prodStock = ($pi->product->is_service == 1) ? 999999 : (float) product_fake_stock_val($pi->product, $activeBranchId);
                             $reqQty = (float)($pi->role === 'get_free' ? ($pi->reward_qty ?: 1) : ($pi->required_qty ?: 1));
                             if ($pi->product->is_service == 0 && $prodStock < $reqQty) {
                                 $allInStock = false;
@@ -385,7 +380,7 @@ class OthersController extends Controller
                                 'selling_price' => $price,
                                 'discount_pct'  => (float)($pi->discount_pct ?: 0),
                                 'stock_qty'     => $prodStock,
-                                'stock_text'    => ($pi->product->is_service == 1) ? __('Service') : product_stock($pi->product, $effectiveBranchId),
+                                'stock_text'    => ($pi->product->is_service == 1) ? __('Service') : product_stock($pi->product, $activeBranchId),
                                 'is_service'    => $pi->product->is_service
                             ];
                         }
@@ -565,14 +560,31 @@ class OthersController extends Controller
 
     public function productSearchDetails($my_id)
     {
-        $userBranchId   = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
-        $effectiveBranchId = ($userBranchId == 1 && !session('branch_filter_id')) ? null : $activeBranchId;
+        $user = auth()->user();
+        $userBranchId   = $user ? (int)$user->branch_id : 1;
+        $rawReqBranch   = request('branch_id');
+        if (!empty($rawReqBranch) && is_numeric($rawReqBranch)) {
+            $activeBranchId = (int)$rawReqBranch;
+        } elseif (session()->has('branch_filter_id') && !empty(session('branch_filter_id'))) {
+            $activeBranchId = (int)session('branch_filter_id');
+        } else {
+            $activeBranchId = (int)($userBranchId ?: 1);
+        }
 
-        $data['product'] = Product::where('id', $my_id)->with('unit.related_unit')->where('status', 1)->limit(10)->first();
-        $data['stock_qty'] = product_stock($data['product'], $effectiveBranchId);
-        $data['pure_stock'] = product_fake_stock_val($data['product'], $effectiveBranchId);
+        $validProductIds = get_valid_branch_product_ids($activeBranchId);
+
+        $data['product'] = Product::where('id', $my_id)
+            ->whereIn('id', $validProductIds)
+            ->with('unit.related_unit')
+            ->where('status', 1)
+            ->first();
+
+        if (!$data['product']) {
+            return response()->json(['error' => __('Product not found in this branch.')], 404);
+        }
+
+        $data['stock_qty'] = product_stock($data['product'], $activeBranchId);
+        $data['pure_stock'] = product_fake_stock_val($data['product'], $activeBranchId);
         $data['brand'] = Brand::find($data['product']->brand_id);
 
         $data['imeis'] = $this->getProductImeis($my_id);
@@ -600,18 +612,32 @@ class OthersController extends Controller
     public function scproductSearchDetails($my_id)
     {
         $request = request();
-        $userBranchId   = auth()->user()->branch_id;
-        $filterBranchId = $request->branch_id ?? session('branch_filter_id', auth()->user()->branch_id);
-        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
-        $effectiveBranchId = ($userBranchId == 1 && !session('branch_filter_id') && !$request->branch_id) ? null : $activeBranchId;
+        $user = auth()->user();
+        $userBranchId   = $user ? (int)$user->branch_id : 1;
+        $rawReqBranch   = $request->input('branch_id');
+        if (!empty($rawReqBranch) && is_numeric($rawReqBranch)) {
+            $activeBranchId = (int)$rawReqBranch;
+        } elseif (session()->has('branch_filter_id') && !empty(session('branch_filter_id'))) {
+            $activeBranchId = (int)session('branch_filter_id');
+        } else {
+            $activeBranchId = (int)($userBranchId ?: 1);
+        }
+
+        $validProductIds = get_valid_branch_product_ids($activeBranchId);
 
         $data['product'] = Product::where('id', $my_id)
+            ->whereIn('id', $validProductIds)
             ->with(['unit.related_unit', 'racks'])
             ->first();
-        $data['rack_ids'] = $data['product'] ? $data['product']->racks->pluck('id')->toArray() : [];
 
-        $data['stock_qty'] = product_stock($data['product'], $effectiveBranchId);
-        $data['pure_stock'] = product_fake_stock_val($data['product'], $effectiveBranchId);
+        if (!$data['product']) {
+            return response()->json(['error' => __('Product not found in this branch.')], 404);
+        }
+
+        $data['rack_ids'] = $data['product']->racks->pluck('id')->toArray();
+
+        $data['stock_qty'] = product_stock($data['product'], $activeBranchId);
+        $data['pure_stock'] = product_fake_stock_val($data['product'], $activeBranchId);
 
         // Variation গুলো size name অনুযায়ী sort হবে
         $variations = $data['product']->product_variations()

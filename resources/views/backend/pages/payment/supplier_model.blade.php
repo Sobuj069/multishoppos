@@ -83,8 +83,7 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Wallet Adjustment Type *') }}</label>
                             <select class="select2 wallet_type form-control" name="wallet_type" id="wallet_type" required>
-                                <option selected value="">{{ __('Select Wallet') }}</option>
-                                <option value="Due Adjust">{{ __('Due Adjust (বকেয়া সমন্বয়)') }}</option>
+                                <option value="Due Adjust" selected>{{ __('Due Adjust (বকেয়া সমন্বয়)') }}</option>
                                 <option value="Balance Adjust">{{ __('Balance Adjust (ব্যালেন্স সমন্বয়)') }}</option>
                             </select>
                             <div class="error text-danger small">{{ (isset($errors) && $errors->has('wallet_type')) ? $errors->first('wallet_type') : '' }}</div>

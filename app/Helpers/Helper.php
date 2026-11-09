@@ -3542,6 +3542,83 @@ if (!function_exists('get_scoped_branch_ids')) {
     }
 }
 
+if (!function_exists('get_valid_branch_product_ids')) {
+    /**
+     * Get all valid product IDs belonging strictly to a specific branch and its tenant/merchant.
+     * Prevents cross-merchant and cross-branch product visibility leakage in POS and Inventory.
+     *
+     * @param int|null $branchId
+     * @return array<int>
+     */
+    function get_valid_branch_product_ids($branchId = null): array
+    {
+        $user = auth()->user();
+        $userBranchId = $user ? (int)$user->branch_id : 1;
+
+        $targetBranchId = (int)($branchId ?: (session('branch_filter_id') ?: ($userBranchId ?: 1)));
+        if ($targetBranchId <= 0) {
+            $targetBranchId = 1;
+        }
+
+        // 1. Identify Tenant / Merchant
+        $tenantId = !empty($user?->tenant_id) ? $user->tenant_id : ($user?->branch?->tenant_id ?? null);
+        $branchObj = \App\Models\Branch::find($targetBranchId);
+        if ($branchObj && !empty($branchObj->tenant_id)) {
+            $tenantId = $branchObj->tenant_id;
+        }
+
+        // 2. Identify allowed branch IDs for this merchant
+        if (!empty($tenantId)) {
+            $allowedBranchIds = \App\Models\Branch::where('tenant_id', $tenantId)
+                ->pluck('id')
+                ->map(fn($id) => (int)$id)
+                ->toArray();
+            if (!in_array($targetBranchId, $allowedBranchIds, true)) {
+                $allowedBranchIds[] = $targetBranchId;
+            }
+        } else {
+            // Standalone or Platform Admin scoped to a specific branch
+            $allowedBranchIds = [$targetBranchId];
+        }
+
+        // 3. Products assigned to these branches
+        $assignedProductIds = \App\Models\BranchProduct::whereIn('branch_id', $allowedBranchIds)
+            ->pluck('product_id')
+            ->toArray();
+
+        // 4. Products purchased in these branches
+        $purchasedProductIds = \App\Models\PurchaseItem::whereIn('branch_id', $allowedBranchIds)
+            ->pluck('product_id')
+            ->toArray();
+
+        // 5. Products transferred to these branches
+        $transferredProductIds = \App\Models\TransferItem::whereIn('to_branch_id', $allowedBranchIds)
+            ->where('status', 1)
+            ->pluck('product_id')
+            ->toArray();
+
+        // 6. Products created by users belonging to this tenant or branch
+        $tenantUserIds = \App\Models\User::when(!empty($tenantId), function ($q) use ($tenantId) {
+            $q->where('tenant_id', $tenantId);
+        })->when(empty($tenantId), function ($q) use ($allowedBranchIds) {
+            $q->whereIn('branch_id', $allowedBranchIds);
+        })->pluck('id')->toArray();
+
+        $createdProductIds = !empty($tenantUserIds)
+            ? \App\Models\Product::whereIn('created_by', $tenantUserIds)->pluck('id')->toArray()
+            : [];
+
+        $allProductIds = array_values(array_unique(array_filter(array_merge(
+            $assignedProductIds,
+            $purchasedProductIds,
+            $transferredProductIds,
+            $createdProductIds
+        ))));
+
+        return array_map('intval', $allProductIds);
+    }
+}
+
 if (!function_exists('is_weight_scale_enabled')) {
     /**
      * Determine if digital weighing scale barcode scanning is enabled.

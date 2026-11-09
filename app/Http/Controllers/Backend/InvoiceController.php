@@ -376,31 +376,26 @@ class InvoiceController extends Controller
 
         $query = Customer::orderBy('id', 'asc');
 
-        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? (int)$filterBranchId : (int)$userBranchId;
+        $validProductIds = get_valid_branch_product_ids($activeBranchId);
 
         $productsQuery = Product::where('status', 1)
             ->where('is_service', 0)
+            ->whereIn('id', $validProductIds)
             ->with('unit.related_unit');
 
         $servicesQuery = Product::where('status', 1)
             ->where('is_service', 1)
+            ->whereIn('id', $validProductIds)
             ->with('unit.related_unit');
 
-        if ($userBranchId == 1 && !$filterBranchId) {
-            $data['categories'] = Category::orderBy('name', 'ASC')->get();
-        } else {
-            $assignedProductIds = BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
-            $purchasedProductIds = PurchaseItem::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
-            $productId = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
-            $categoryId = BranchCategory::where('branch_id', $activeBranchId)->pluck('category_id');
-
-            $allAssignedServiceIds = BranchProduct::pluck('product_id')->toArray();
-            $productsQuery->whereIn('id', $productId);
-            $servicesQuery->where(function($q) use ($productId, $allAssignedServiceIds) {
-                $q->whereIn('id', $productId)
-                  ->orWhereNotIn('id', $allAssignedServiceIds);
-            });
+        $categoryId = BranchCategory::where('branch_id', $activeBranchId)->pluck('category_id');
+        if ($categoryId->isNotEmpty()) {
             $data['categories'] = Category::whereIn('id', $categoryId)->orderBy('name', 'ASC')->get();
+        } else {
+            $data['categories'] = Category::whereIn('id', function($q) use ($validProductIds) {
+                $q->select('category_id')->from('products')->whereIn('id', $validProductIds);
+            })->orderBy('name', 'ASC')->get();
         }
 
         $data['products'] = $productsQuery->orderBy('name', 'ASC')->paginate(16);
@@ -437,7 +432,7 @@ class InvoiceController extends Controller
         $data['platforms'] = \App\Models\Platform::where('status', 1)->orderBy('name', 'asc')->get();
         $data['hold_count'] = \App\Models\HoldInvoice::where('branch_id', $activeBranchId)->count();
 
-        return view('backend.pages.invoice.sc-create', $data, compact('filterBranchId', 'userBranchId', 'quotation'));
+        return view('backend.pages.invoice.sc-create', $data, compact('filterBranchId', 'userBranchId', 'quotation', 'activeBranchId'));
     }
 
     public function store(Request $request)
@@ -2201,37 +2196,36 @@ class InvoiceController extends Controller
             ->where('unique_id', $id)->first();
         return view('backend.pages.invoice.online-invoice', compact('invoice'));
     }
-    public function getOfflineData()
+    public function getOfflineData(Request $request)
     {
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', null);
-        $branchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
-        $isGlobalAdmin = ($userBranchId == 1 && !$filterBranchId);
-        $effectiveBranchId = $isGlobalAdmin ? null : $branchId;
+        $user = auth()->user();
+        $userBranchId = $user ? (int)$user->branch_id : 1;
+        $rawReqBranch = $request->input('branch_id');
+        if (!empty($rawReqBranch) && is_numeric($rawReqBranch)) {
+            $branchId = (int)$rawReqBranch;
+        } elseif (session()->has('branch_filter_id') && !empty(session('branch_filter_id'))) {
+            $branchId = (int)session('branch_filter_id');
+        } else {
+            $branchId = (int)($userBranchId ?: 1);
+        }
+
+        $validProductIds = get_valid_branch_product_ids($branchId);
 
         // Fetch Products for current active branch with units and variations
         $productsQuery = Product::where('status', 1)
-            ->where('is_service', 0)
+            ->whereIn('id', $validProductIds)
             ->select('id', 'name', 'barcode', 'selling_price', 'unit_id', 'imei', 'is_service')
             ->with(['unit:id,name,related_unit,related_value', 'variations:id,product_id,attribute_values,price']);
 
-        if (!$isGlobalAdmin) {
-            $assignedProductIds = BranchProduct::where('branch_id', $branchId)->pluck('product_id')->toArray();
-            $purchasedProductIds = PurchaseItem::where('branch_id', $branchId)->pluck('product_id')->toArray();
-            $transferProductIds = TransferItem::where('to_branch_id', $branchId)->where('status', 1)->pluck('product_id')->toArray();
-            $allProductIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds, $transferProductIds)));
-            $productsQuery->whereIn('id', $allProductIds);
-        }
-
         // Limit to 1000 items to guarantee instant response (<50ms) and fit inside 5MB browser localStorage
-        $products = $productsQuery->orderByDesc('id')->take(1000)->get()->map(function($product) {
+        $products = $productsQuery->orderByDesc('id')->take(1000)->get()->map(function($product) use ($branchId) {
             return [
                 'id' => $product->id,
                 'name' => $product->name,
                 'barcode' => $product->barcode,
                 'selling_price' => $product->selling_price,
-                'stock_qty' => 'In Stock',
-                'pure_stock' => 9999,
+                'stock_qty' => ($product->is_service == 1) ? __('Service Item') : product_stock($product, $branchId),
+                'pure_stock' => ($product->is_service == 1) ? 9999 : (float) product_fake_stock_val($product, $branchId),
                 'unit' => $product->unit,
                 'variations' => $product->variations,
                 'imei' => $product->imei,
@@ -2239,10 +2233,19 @@ class InvoiceController extends Controller
             ];
         });
 
-        // Fetch Customers (limit to 200)
-        $customers = Customer::select('id', 'name', 'phone')->orderByDesc('id')->take(200)->get();
+        // Fetch Customers for current active branch
+        $customers = Customer::where(function($q) use ($branchId) {
+                $q->where('branch_id', $branchId)
+                  ->orWhereNull('branch_id');
+            })
+            ->select('id', 'name', 'phone')
+            ->orderByDesc('id')
+            ->take(200)
+            ->get();
 
         return response()->json([
+            'status' => 'success',
+            'branch_id' => $branchId,
             'products' => $products,
             'customers' => $customers
         ]);

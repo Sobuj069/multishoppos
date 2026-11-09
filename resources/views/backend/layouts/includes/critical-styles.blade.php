@@ -374,6 +374,28 @@
         color: #f1f5f9 !important;
     }
 
+    /* Explicit DataTables Class Overrides (.odd, .even, .sorting_1) */
+    .dark-theme table.dataTable tbody tr.odd,
+    .dark-theme table.dataTable tbody tr.even,
+    .dark-theme table.dataTable tbody tr.odd td,
+    .dark-theme table.dataTable tbody tr.even td,
+    .dark-theme table.dataTable tbody tr.odd > td,
+    .dark-theme table.dataTable tbody tr.even > td,
+    .dark-theme table.dataTable tbody tr.odd > .sorting_1,
+    .dark-theme table.dataTable tbody tr.even > .sorting_1,
+    body.dark-theme table.dataTable tbody tr.odd,
+    body.dark-theme table.dataTable tbody tr.even,
+    body.dark-theme table.dataTable tbody tr.odd td,
+    body.dark-theme table.dataTable tbody tr.even td,
+    body.dark-theme table.dataTable tbody tr.odd > td,
+    body.dark-theme table.dataTable tbody tr.even > td,
+    body.dark-theme table.dataTable tbody tr.odd > .sorting_1,
+    body.dark-theme table.dataTable tbody tr.even > .sorting_1 {
+        background: #181438 !important;
+        background-color: #181438 !important;
+        color: #f1f5f9 !important;
+    }
+
     /* Hover state in dark mode */
     .dark-theme table tbody tr:hover td,
     .dark-theme table.table tbody tr:hover td,
