@@ -162,22 +162,40 @@ class PurchaseController extends Controller
         $allBranch = Branch::get();
 
         // Support preloading & picker for Purchase Requisitions (Supplier Auto-Split POs)
+        $scopedBranchIds = get_scoped_branch_ids();
+        $isGlobalSuperAdmin = empty($scopedBranchIds);
+
         $preloadRequisition = null;
         if ($request->filled('requisition_id') || $request->filled('requisition_no')) {
             $reqIdOrNo = $request->requisition_id ?? $request->requisition_no;
-            $preloadRequisition = \App\Models\PurchaseRequisition::with(['supplier', 'items.product.unit'])
+            $preloadReqQuery = \App\Models\PurchaseRequisition::with(['supplier', 'items.product.unit'])
                 ->where(function($q) use ($reqIdOrNo) {
                     if (is_numeric($reqIdOrNo)) {
                         $q->where('id', $reqIdOrNo)->orWhere('requisition_no', $reqIdOrNo);
                     } else {
                         $q->where('requisition_no', $reqIdOrNo);
                     }
-                })->first();
+                });
+
+            if (!$isGlobalSuperAdmin) {
+                $preloadReqQuery->whereIn('branch_id', $scopedBranchIds);
+            } elseif ($filterBranchId) {
+                $preloadReqQuery->where('branch_id', $filterBranchId);
+            }
+
+            $preloadRequisition = $preloadReqQuery->first();
         }
 
-        $activeRequisitions = \App\Models\PurchaseRequisition::with('supplier')
-            ->whereIn('status', ['Draft', 'Pending', 'Approved'])
-            ->latest()
+        $activeReqQuery = \App\Models\PurchaseRequisition::with('supplier')
+            ->whereIn('status', ['Draft', 'Pending', 'Approved']);
+
+        if (!$isGlobalSuperAdmin) {
+            $activeReqQuery->whereIn('branch_id', $scopedBranchIds);
+        } elseif ($filterBranchId) {
+            $activeReqQuery->where('branch_id', $filterBranchId);
+        }
+
+        $activeRequisitions = $activeReqQuery->latest()
             ->take(30)
             ->get();
 
@@ -417,9 +435,13 @@ class PurchaseController extends Controller
         });
 
         if ($request->filled('purchase_requisition_id')) {
+            $scopedBranchIds = get_scoped_branch_ids();
+            $isGlobalSuperAdmin = empty($scopedBranchIds);
             $pReq = \App\Models\PurchaseRequisition::find($request->purchase_requisition_id);
-            if ($pReq && in_array($pReq->status, ['Draft', 'Pending', 'Approved'])) {
-                $pReq->update(['status' => 'Ordered']);
+            if ($pReq && ($isGlobalSuperAdmin || in_array((int)$pReq->branch_id, $scopedBranchIds, true))) {
+                if (in_array($pReq->status, ['Draft', 'Pending', 'Approved'])) {
+                    $pReq->update(['status' => 'Ordered']);
+                }
             }
         }
 
