@@ -6202,6 +6202,7 @@
                                                     <span class="hotkey-pill"><kbd>F4</kbd> Hold</span>
                                                     <span class="hotkey-pill"><kbd>F8</kbd> Full Paid</span>
                                                     <span class="hotkey-pill"><kbd>F9</kbd> Full Due</span>
+                                                    <span class="hotkey-pill" style="color: #0284c7; font-weight: 700;"><kbd>F10</kbd> QR Pay</span>
                                                     <span class="hotkey-pill"><kbd>F12/Enter</kbd> Print Bill</span>
                                                 </div>
                                                 <div class="shwapno-cart-summary-text font-weight-bold">
@@ -6411,12 +6412,15 @@
                                                 </button>
                                                 @endif
 
-                                                <div class="d-flex" style="gap: 6px;">
-                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
-                                                        <i class="fa-solid fa-circle-minus mr-1 text-danger"></i> {{ __('FULL DUE (F9)') }}
+                                                <div class="d-flex" style="gap: 5px;">
+                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9" style="flex: 1 1 auto; padding: 0 8px;">
+                                                        <i class="fa-solid fa-circle-minus mr-1 text-danger"></i> {{ __('DUE (F9)') }}
                                                     </button>
-                                                    <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
-                                                        <i class="fa-solid fa-print mr-2"></i> {{ __('PRINT / BILL (F12)') }}
+                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10" style="flex: 1 1 auto; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; border: none; font-weight: 700; padding: 0 8px;">
+                                                        <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
+                                                    </button>
+                                                    <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter" style="flex: 1.4 1 auto;">
+                                                        <i class="fa-solid fa-print mr-1"></i> {{ __('BILL (F12)') }}
                                                     </button>
                                                 </div>
                                                 @endif
@@ -6821,6 +6825,7 @@
                                                     <span class="hotkey-pill"><kbd>F4</kbd> Hold</span>
                                                     <span class="hotkey-pill"><kbd>F8</kbd> Full Paid</span>
                                                     <span class="hotkey-pill"><kbd>F9</kbd> Full Due</span>
+                                                    <span class="hotkey-pill" style="color: #0284c7; font-weight: 700;"><kbd>F10</kbd> QR Pay</span>
                                                     <span class="hotkey-pill"><kbd>F12/Enter</kbd> Print Bill</span>
                                                 </div>
                                                 <div class="shwapno-cart-summary-text font-weight-bold">
@@ -7030,12 +7035,15 @@
                                                 </button>
                                                 @endif
 
-                                                <div class="d-flex" style="gap: 6px;">
-                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
-                                                        <i class="fa-solid fa-circle-minus mr-1 text-danger"></i> {{ __('FULL DUE (F9)') }}
+                                                <div class="d-flex" style="gap: 5px;">
+                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9" style="flex: 1 1 auto; padding: 0 8px;">
+                                                        <i class="fa-solid fa-circle-minus mr-1 text-danger"></i> {{ __('DUE (F9)') }}
                                                     </button>
-                                                    <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
-                                                        <i class="fa-solid fa-print mr-2"></i> {{ __('PRINT / BILL (F12)') }}
+                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10" style="flex: 1 1 auto; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; border: none; font-weight: 700; padding: 0 8px;">
+                                                        <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
+                                                    </button>
+                                                    <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter" style="flex: 1.4 1 auto;">
+                                                        <i class="fa-solid fa-print mr-1"></i> {{ __('BILL (F12)') }}
                                                     </button>
                                                 </div>
                                                 @endif
@@ -11780,6 +11788,34 @@
             $('#payment_form').submit();
         });
 
+        // QR Pay (F10) Handler
+        $(document).on('click', '.btn-qr-checkout, #qr_checkout_btn', function() {
+            var $btn = $(this);
+            if ($('#tbody tr').length === 0) {
+                iziToast.warning({
+                    title: '{{ __("Warning") }}',
+                    message: '{{ __("Please add at least one product to the cart.") }}'
+                });
+                return;
+            }
+            if ($btn.prop('disabled')) return;
+            $btn.prop('disabled', true).html('<i class="feather icon-loader mr-1"></i> {{ __("Processing...") }}');
+            setTimeout(function() {
+                $btn.prop('disabled', false).html('<i class="fa-solid fa-qrcode mr-1"></i> {{ __("QR PAY (F10)") }}');
+            }, 5000);
+
+            // Set due to trigger online payment checkout
+            $('.full_due_btn').trigger('click');
+            iziToast.info({
+                title: '{{ __("QR Pay") }}',
+                message: '{{ __("Opening Online QR Payment Checkout...") }}',
+                position: 'topRight'
+            });
+            setTimeout(function() {
+                $('#payment_form').submit();
+            }, 250);
+        });
+
         // Keyboard Shortcuts
         document.addEventListener('keydown', function(event) {
             // F2 for Barcode Scan Focus
@@ -11813,6 +11849,11 @@
                 if (!isInstallmentActive) {
                     $('.full_due_btn:visible').first().click();
                 }
+            }
+            // F10 for QR Pay
+            if (event.key === 'F10') {
+                event.preventDefault();
+                $('#qr_checkout_btn:visible').first().click();
             }
             // F12 for Checkout
             if (event.key === 'F12') {

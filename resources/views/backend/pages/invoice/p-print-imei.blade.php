@@ -115,6 +115,68 @@
             <div class="col-md-12">
                 <div class="row justify-content-center">
                     <div class="col-md-7 col-lg-6 card card-body print shadow-sm" style="background:#fff; border-radius: 8px;">
+                        @php
+                            $isSsl = is_ssl_enabled_for_branch($invoice->branch_id);
+                            $checkoutUrl = route('payment.sslcommerz.checkout', $invoice->id);
+                            $digitalReceiptUrl = route('receipt.digital', $invoice->invoice_no ?: $invoice->id);
+                            $targetQrUrl = $isSsl ? $checkoutUrl : $digitalReceiptUrl;
+                            $dueAmount = (float) $invoice->total_due;
+                            $payableAmount = $dueAmount > 0 ? $dueAmount : (float)$invoice->total_amount;
+                        @endphp
+
+                        <!-- COUNTER CUSTOMER SCAN & PAY DISPLAY (SCREEN ONLY) -->
+                        <div class="card shadow border-0 mb-3 print_hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 12px; overflow: hidden;">
+                            <div class="card-body p-3 text-center">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="badge badge-warning font-weight-bold px-2 py-1" style="font-size: 11.5px; border-radius: 6px;">
+                                        <i class="feather icon-maximize-2 mr-1"></i> {{ __('COUNTER SCAN & PAY') }}
+                                    </span>
+                                    <span class="badge badge-light text-dark font-weight-bold px-2 py-1" style="font-size: 11.5px; border-radius: 6px;">
+                                        {{ $invoice->invoice_no }}
+                                    </span>
+                                </div>
+
+                                <div class="my-2">
+                                    <span class="text-light small text-uppercase" style="letter-spacing: 0.5px; opacity: 0.85;">
+                                        {{ $dueAmount > 0 ? __('Payable Due') : __('Total Payable') }}
+                                    </span>
+                                    <div class="font-weight-bold {{ $dueAmount > 0 ? 'text-warning' : 'text-success' }}" style="font-size: 26px; line-height: 1.2;">
+                                        ৳{{ number_format($payableAmount, 2) }}
+                                    </div>
+                                    @if($dueAmount > 0 && (float)$invoice->total_paid > 0)
+                                        <small class="text-light" style="opacity: 0.8;">{{ __('Total:') }} ৳{{ number_format($invoice->total_amount, 2) }} | {{ __('Paid:') }} ৳{{ number_format($invoice->total_paid, 2) }}</small>
+                                    @endif
+                                </div>
+
+                                <!-- Counter QR Code -->
+                                <div class="d-inline-block bg-white p-2 rounded shadow-sm my-2" style="border: 3px solid #e2136e;">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data={{ urlencode($targetQrUrl) }}" 
+                                         alt="Scan to Pay QR" 
+                                         style="width: 175px; height: 175px; display: block; margin: 0 auto;" />
+                                    <div class="font-weight-bold text-uppercase mt-1" style="font-size: 10.5px; color: #e2136e; letter-spacing: 0.4px;">
+                                        bKash • Nagad • Rocket • Cards
+                                    </div>
+                                </div>
+
+                                <div class="text-light small mt-1 mb-3" style="font-size: 11.5px; opacity: 0.9;">
+                                    {{ __('Customer can point mobile camera or bKash / Nagad app at this screen to pay!') }}
+                                </div>
+
+                                <div class="d-flex justify-content-center" style="gap: 6px; flex-wrap: wrap;">
+                                    <a href="{{ $targetQrUrl }}" target="_blank" class="btn btn-sm text-white font-weight-bold px-3" style="background: #e2136e; border-radius: 6px;">
+                                        <i class="feather icon-external-link mr-1"></i> {{ __('Open Checkout') }}
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-light font-weight-bold px-3" style="border-radius: 6px;"
+                                            onclick="navigator.clipboard.writeText('{{ $targetQrUrl }}'); alert('{{ __('Payment Link copied!') }}');">
+                                        <i class="feather icon-copy mr-1"></i> {{ __('Copy Link') }}
+                                    </button>
+                                    <a href="{{ route('invoice.create') }}" class="btn btn-sm btn-success font-weight-bold px-3" style="border-radius: 6px;">
+                                        <i class="feather icon-plus mr-1"></i> {{ __('New Sale (POS)') }}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
                         <div id="print-area">
                             
                             {{-- SHOP HEADER --}}
@@ -476,14 +538,26 @@
                                 <div style="padding-left: 15px;"># Exchange should be done within 7 days with good condition at Once.</div>
                             </div>
 
-                            {{-- DIGITAL INVOICE QR CODE (SCAN FOR FULL INVOICE DETAILS) --}}
-                            @php
-                                $digitalReceiptUrl = route('receipt.digital', $invoice->invoice_no ?: $invoice->id);
-                            @endphp
-                            <div style="margin-top: 18px; margin-bottom: 6px; text-align: center;">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ urlencode($digitalReceiptUrl) }}" 
-                                     alt="Invoice QR Code" 
-                                     style="width: 115px; height: 115px; display: inline-block;" />
+                            {{-- PAYMENT & INVOICE QR CODE --}}
+                            <div style="margin-top: 14px; margin-bottom: 6px; text-align: center; border: 1.5px dashed #000; padding: 6px 4px; border-radius: 4px;">
+                                @if($isSsl && $dueAmount > 0)
+                                    <div style="font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">⚡ SCAN TO PAY ONLINE ⚡</div>
+                                    <div style="font-size: 11px; font-weight: bold; margin-bottom: 3px;">bKash | Nagad | Upay | Cards</div>
+                                @elseif($isSsl)
+                                    <div style="font-weight: 900; font-size: 12px; text-transform: uppercase;">⚡ ONLINE PAYMENT QR ⚡</div>
+                                    <div style="font-size: 10.5px; font-weight: bold; margin-bottom: 3px;">bKash | Nagad | Cards</div>
+                                @else
+                                    <div style="font-weight: 900; font-size: 12px; text-transform: uppercase;">SCAN FOR DIGITAL RECEIPT</div>
+                                @endif
+
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ urlencode($targetQrUrl) }}" 
+                                     alt="Invoice Payment QR" 
+                                     style="width: 120px; height: 120px; display: inline-block; margin: 3px auto;" />
+
+                                @if($isSsl && $dueAmount > 0)
+                                    <div style="font-size: 12px; font-weight: 900; margin-top: 3px;">Payable Due: ৳{{ number_format($dueAmount, 2) }}</div>
+                                @endif
+                                <div style="font-size: 9.5px; color: #111; margin-top: 2px;">Point mobile camera or bKash app to scan</div>
                             </div>
 
                         </div>

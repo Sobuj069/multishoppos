@@ -144,6 +144,49 @@
             <div class="col-md-12">
                 <div class="row justify-content-center">
                     <div class="col-md-7 card card-body print">
+                        @php
+                            $isSsl = is_ssl_enabled_for_branch($invoice->branch_id);
+                            $checkoutUrl = route('payment.sslcommerz.checkout', $invoice->id);
+                            $digitalReceiptUrl = route('receipt.digital', $invoice->invoice_no ?: $invoice->id);
+                            $targetQrUrl = $isSsl ? $checkoutUrl : $digitalReceiptUrl;
+                            $dueAmount = (float) $invoice->total_due;
+                            $payableAmount = $dueAmount > 0 ? $dueAmount : (float)$invoice->total_amount;
+                        @endphp
+
+                        <!-- SCREEN ONLY: Counter Scan & Pay Display -->
+                        <div class="card shadow border-0 mb-3 print_hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 12px; overflow: hidden;">
+                            <div class="card-body p-3 text-center">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="badge badge-warning font-weight-bold px-2 py-1" style="font-size: 11.5px; border-radius: 6px;">
+                                        <i class="feather icon-maximize-2 mr-1"></i> {{ __('COUNTER SCAN & PAY') }}
+                                    </span>
+                                    <span class="badge badge-light text-dark font-weight-bold px-2 py-1" style="font-size: 11.5px; border-radius: 6px;">
+                                        {{ $invoice->invoice_no }}
+                                    </span>
+                                </div>
+                                <div class="font-weight-bold {{ $dueAmount > 0 ? 'text-warning' : 'text-success' }}" style="font-size: 26px; line-height: 1.2;">
+                                    {{ $dueAmount > 0 ? __('Payable Due: ৳') : __('Grand Total: ৳') }}{{ number_format($payableAmount, 2) }}
+                                </div>
+                                <div class="d-inline-block bg-white p-2 rounded shadow-sm my-2" style="border: 3px solid #e2136e;">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($targetQrUrl) }}" 
+                                         alt="Scan to Pay QR" style="width: 150px; height: 150px; display: block; margin: 0 auto;" />
+                                    <div class="font-weight-bold text-uppercase mt-1" style="font-size: 10px; color: #e2136e;">bKash • Nagad • Rocket • Cards</div>
+                                </div>
+                                <div class="text-light small mb-2" style="font-size: 11.5px;">{{ __('Customer can scan using mobile phone to pay instantly') }}</div>
+                                <div class="d-flex justify-content-center" style="gap: 6px; flex-wrap: wrap;">
+                                    <a href="{{ $targetQrUrl }}" target="_blank" class="btn btn-sm text-white font-weight-bold px-3" style="background: #e2136e; border-radius: 6px;">
+                                        <i class="feather icon-external-link mr-1"></i> {{ __('Open Checkout') }}
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-light font-weight-bold px-3" style="border-radius: 6px;"
+                                            onclick="navigator.clipboard.writeText('{{ $targetQrUrl }}'); alert('{{ __('Payment Link copied!') }}');">
+                                        <i class="feather icon-copy mr-1"></i> {{ __('Copy Pay Link') }}
+                                    </button>
+                                    <a href="{{ route('invoice.create') }}" class="btn btn-sm btn-success font-weight-bold px-3" style="border-radius: 6px;">
+                                        <i class="feather icon-plus mr-1"></i> {{ __('New Sale (POS)') }}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
                         <div id="print-area">
                             <div class="invoice-header row">
                                 @if (get_setting('inv_details') == 'branch')
@@ -354,13 +397,16 @@
                                 </div>
                             @elseif(is_invoice_qr_enabled())
                                 @php
-                                    $qrInvoiceData = (string) ($invoice->invoice_no ?: $invoice->id);
+                                    $qrInvoiceData = $targetQrUrl;
                                 @endphp
                                 <div class="text-center my-3" style="margin-top: 15px; margin-bottom: 12px; text-align: center;">
                                     <div style="display: inline-block; padding: 5px; background: #fff; border: 1.5px solid #1e293b; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
                                         <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data={{ urlencode($qrInvoiceData) }}" 
                                              alt="Invoice QR Code" 
                                              style="width: 95px; height: 95px; display: block;" />
+                                        <div style="font-size: 8.5px; font-weight: 800; color: #1e293b; margin-top: 2px; text-transform: uppercase;">
+                                            {{ ($isSsl && $dueAmount > 0) ? __('Scan & Pay (bKash)') : __('Scan for Receipt') }}
+                                        </div>
                                     </div>
                                 </div>
                             @endif

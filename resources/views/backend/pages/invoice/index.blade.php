@@ -741,6 +741,10 @@
                                                     <i class="feather icon-printer text-success mr-2"></i> <span>{{ __('Print Invoice') }}</span>
                                                 </a>
 
+                                                <a class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#paymentQrModal-{{ $data->id }}" style="font-weight: 600; color: #0284c7;">
+                                                    <i class="feather icon-maximize-2 text-info mr-2"></i> <span>{{ __('Payment QR Code') }}</span>
+                                                </a>
+
                                                 @if (check_permission('invoice.edit'))
                                                     @if ($return_tbl?->invoice_id == $data->id)
                                                         <a class="dropdown-item text-muted disabled" href="#" onclick="alert('{{ __('This invoice has returns and cannot be edited. Please delete the return first.') }}'); return false;">
@@ -869,6 +873,9 @@
 
                     {{-- Details Modal --}}
                     @include('backend.pages.invoice.details-modal', ['data' => $data])
+
+                    {{-- Payment QR Code Modal --}}
+                    @include('backend.pages.invoice.qr-payment-modal', ['data' => $data])
                 @endforeach
             </div>
 
