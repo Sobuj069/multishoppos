@@ -37103,12 +37103,13 @@ table.focus-on tfoot tr.focused td {
     border: 1px solid #e2e8f0 !important;
     color: #1e293b !important;
 }
-tbody tr {
+body:not(.dark-theme) tbody tr {
     background: #ffffff !important;
     border-color: #cbd5e1 !important;
 }
-.dark-theme tbody tr {
-    background: #130f2e !important;
+.dark-theme tbody tr,
+body.dark-theme tbody tr {
+    background: #181438 !important;
     border-color: #334155 !important;
 }
 .card_top{

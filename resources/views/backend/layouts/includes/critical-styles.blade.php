@@ -16,20 +16,20 @@
        SYSTEM-WIDE MODERN DESIGN SYSTEM & HIGH-CONTRAST BORDERS
        ========================================================= */
 
-    /* 1. Global Tables & DataTables - Crisp High-Contrast Grid Borders */
     /* 1. Global Tables & DataTables - Crisp High-Contrast Excel Spreadsheet Matrix Grid */
-    table.table,
-    .table-bordered,
-    .table-hover,
-    .table-striped,
-    .pos-table,
-    .return-table,
-    .modern-table,
-    .purchase-table,
-    .report-table,
-    .excel-matrix-table,
-    table.dataTable,
-    .dataTable-table {
+    body:not(.dark-theme) table.table,
+    body:not(.dark-theme) .table-bordered,
+    body:not(.dark-theme) .table-hover,
+    body:not(.dark-theme) .table-striped,
+    body:not(.dark-theme) .pos-table,
+    body:not(.dark-theme) .return-table,
+    body:not(.dark-theme) .modern-table,
+    body:not(.dark-theme) .purchase-table,
+    body:not(.dark-theme) .report-table,
+    body:not(.dark-theme) .excel-matrix-table,
+    body:not(.dark-theme) table.dataTable,
+    body:not(.dark-theme) .dataTable-table,
+    body:not(.dark-theme) .inv-master-table {
         border: 1px solid #cbd5e1 !important;
         border-collapse: collapse !important;
         background: #ffffff !important;
@@ -93,22 +93,23 @@
         color: #f8fafc !important;
     }
 
-    /* Table Body Cells - Clean Crisp 1px Excel Grid Lines */
-    table.table tbody td,
-    table.table tbody th,
-    .table-bordered tbody td,
-    .table-bordered td,
-    .pos-table tbody td,
-    .return-table tbody td,
-    .modern-table tbody td,
-    .purchase-table tbody td,
-    .report-table tbody td,
-    .excel-matrix-table tbody td,
-    table.dataTable tbody td,
-    .dataTable-table tbody td,
-    .table_data_style,
-    .table_data_style_left,
-    .table_data_style_right {
+    /* Table Body Cells - Clean Crisp 1px Excel Grid Lines (Light Theme Only) */
+    body:not(.dark-theme) table.table tbody td,
+    body:not(.dark-theme) table.table tbody th,
+    body:not(.dark-theme) .table-bordered tbody td,
+    body:not(.dark-theme) .table-bordered td,
+    body:not(.dark-theme) .pos-table tbody td,
+    body:not(.dark-theme) .return-table tbody td,
+    body:not(.dark-theme) .modern-table tbody td,
+    body:not(.dark-theme) .purchase-table tbody td,
+    body:not(.dark-theme) .report-table tbody td,
+    body:not(.dark-theme) .excel-matrix-table tbody td,
+    body:not(.dark-theme) table.dataTable tbody td,
+    body:not(.dark-theme) .dataTable-table tbody td,
+    body:not(.dark-theme) .inv-master-table tbody td,
+    body:not(.dark-theme) .table_data_style,
+    body:not(.dark-theme) .table_data_style_left,
+    body:not(.dark-theme) .table_data_style_right {
         border: 1px solid #e2e8f0 !important;
         vertical-align: middle !important;
         padding: 7px 9px !important;
@@ -119,61 +120,64 @@
         background: #ffffff;
     }
 
-    /* Row Striping & Soft Warm Light Orange Hover */
-    .table-striped tbody tr:nth-of-type(odd) td,
-    table.table tbody tr:nth-of-type(odd) td {
+    /* Row Striping & Soft Warm Light Orange Hover (Light Theme Only) */
+    body:not(.dark-theme) .table-striped tbody tr:nth-of-type(odd) td,
+    body:not(.dark-theme) table.table tbody tr:nth-of-type(odd) td,
+    body:not(.dark-theme) .inv-master-table tbody tr:nth-of-type(odd) td {
         background-color: #ffffff !important;
     }
-    .table-striped tbody tr:nth-of-type(even) td,
-    table.table tbody tr:nth-of-type(even) td {
+    body:not(.dark-theme) .table-striped tbody tr:nth-of-type(even) td,
+    body:not(.dark-theme) table.table tbody tr:nth-of-type(even) td,
+    body:not(.dark-theme) .inv-master-table tbody tr:nth-of-type(even) td {
         background-color: #fcfcfd !important;
     }
-    table.table tbody tr:hover td,
-    .table-hover tbody tr:hover td,
-    .table-striped tbody tr:hover td,
-    .table-bordered tbody tr:hover td,
-    .excel-matrix-table tbody tr:hover td,
-    table.dataTable tbody tr:hover td {
+    body:not(.dark-theme) table.table tbody tr:hover td,
+    body:not(.dark-theme) .table-hover tbody tr:hover td,
+    body:not(.dark-theme) .table-striped tbody tr:hover td,
+    body:not(.dark-theme) .table-bordered tbody tr:hover td,
+    body:not(.dark-theme) .excel-matrix-table tbody tr:hover td,
+    body:not(.dark-theme) table.dataTable tbody tr:hover td,
+    body:not(.dark-theme) .inv-master-table tbody tr:hover td {
         background-color: #fff7ed !important; /* Soft Light Orange Hover */
     }
 
-    /* Table Footer (tfoot) - Clean Professional Excel Total Row */
-    table tfoot,
-    table.dataTable tfoot,
-    .table-bordered tfoot,
-    .table tfoot,
-    .tfoot_style,
-    .footer_style,
-    tfoot.header_bg,
-    tfoot .header_bg {
+    /* Table Footer (tfoot) - Clean Professional Excel Total Row (Light Theme Only) */
+    body:not(.dark-theme) table tfoot,
+    body:not(.dark-theme) table.dataTable tfoot,
+    body:not(.dark-theme) .table-bordered tfoot,
+    body:not(.dark-theme) .table tfoot,
+    body:not(.dark-theme) .tfoot_style,
+    body:not(.dark-theme) .footer_style,
+    body:not(.dark-theme) tfoot.header_bg,
+    body:not(.dark-theme) tfoot .header_bg {
         background: #f8fafc !important;
         background-color: #f8fafc !important;
         border-top: 2px solid #64748b !important;
         border-bottom: 3px double #334155 !important;
     }
 
-    table tfoot tr,
-    table.dataTable tfoot tr,
-    .table-bordered tfoot tr,
-    .table tfoot tr,
-    .table-footer-row,
-    tfoot tr.header_bg {
+    body:not(.dark-theme) table tfoot tr,
+    body:not(.dark-theme) table.dataTable tfoot tr,
+    body:not(.dark-theme) .table-bordered tfoot tr,
+    body:not(.dark-theme) .table tfoot tr,
+    body:not(.dark-theme) .table-footer-row,
+    body:not(.dark-theme) tfoot tr.header_bg {
         background: #f8fafc !important;
         background-color: #f8fafc !important;
     }
 
-    table tfoot td,
-    table tfoot th,
-    table.dataTable tfoot td,
-    table.dataTable tfoot th,
-    .table-bordered tfoot td,
-    .table-bordered tfoot th,
-    .table tfoot td,
-    .table tfoot th,
-    .table-footer-row td,
-    .table-footer-row th,
-    tfoot tr.header_bg td,
-    tfoot tr.header_bg th {
+    body:not(.dark-theme) table tfoot td,
+    body:not(.dark-theme) table tfoot th,
+    body:not(.dark-theme) table.dataTable tfoot td,
+    body:not(.dark-theme) table.dataTable tfoot th,
+    body:not(.dark-theme) .table-bordered tfoot td,
+    body:not(.dark-theme) .table-bordered tfoot th,
+    body:not(.dark-theme) .table tfoot td,
+    body:not(.dark-theme) .table tfoot th,
+    body:not(.dark-theme) .table-footer-row td,
+    body:not(.dark-theme) .table-footer-row th,
+    body:not(.dark-theme) tfoot tr.header_bg td,
+    body:not(.dark-theme) tfoot tr.header_bg th {
         background: #f8fafc !important;
         background-color: #f8fafc !important;
         color: #0f172a !important;
@@ -188,73 +192,256 @@
         font-variant-numeric: tabular-nums !important;
     }
 
-    table tfoot td strong,
-    table tfoot th strong,
-    table.dataTable tfoot td strong,
-    table.dataTable tfoot th strong,
-    .table-bordered tfoot td strong,
-    .table-bordered tfoot th strong,
-    .table tfoot td strong,
-    .table tfoot th strong,
-    tfoot tr.header_bg td strong,
-    .total-val {
+    body:not(.dark-theme) table tfoot td strong,
+    body:not(.dark-theme) table tfoot th strong,
+    body:not(.dark-theme) table.dataTable tfoot td strong,
+    body:not(.dark-theme) table.dataTable tfoot th strong,
+    body:not(.dark-theme) .table-bordered tfoot td strong,
+    body:not(.dark-theme) .table-bordered tfoot th strong,
+    body:not(.dark-theme) .table tfoot td strong,
+    body:not(.dark-theme) .table tfoot th strong,
+    body:not(.dark-theme) tfoot tr.header_bg td strong,
+    body:not(.dark-theme) .total-val {
         color: #0f172a !important;
         font-weight: 800 !important;
         font-size: 13px !important;
     }
 
-    table tfoot td.text-white,
-    table tfoot th.text-white,
-    table.dataTable tfoot td.text-white,
-    table.dataTable tfoot th.text-white,
-    .table tfoot td.text-white,
-    .table tfoot th.text-white {
+    body:not(.dark-theme) table tfoot td.text-white,
+    body:not(.dark-theme) table tfoot th.text-white,
+    body:not(.dark-theme) table.dataTable tfoot td.text-white,
+    body:not(.dark-theme) table.dataTable tfoot th.text-white,
+    body:not(.dark-theme) .table tfoot td.text-white,
+    body:not(.dark-theme) .table tfoot th.text-white {
         color: #0f172a !important;
     }
 
-    table tfoot td .text-warning,
-    table.dataTable tfoot td .text-warning,
-    table tfoot td.text-warning {
+    body:not(.dark-theme) table tfoot td .text-warning,
+    body:not(.dark-theme) table.dataTable tfoot td .text-warning,
+    body:not(.dark-theme) table tfoot td.text-warning {
         color: #ea580c !important;
     }
 
-    /* Dark Theme Table Overrides */
+    /* =========================================================
+       COMPREHENSIVE ZERO-LEAK DARK THEME TABLE SYSTEM
+       ========================================================= */
+    .dark-theme table,
     .dark-theme table.table,
     .dark-theme .table-bordered,
+    .dark-theme .table-hover,
+    .dark-theme .table-striped,
     .dark-theme .pos-table,
     .dark-theme .return-table,
     .dark-theme .modern-table,
-    .dark-theme table.dataTable {
+    .dark-theme .purchase-table,
+    .dark-theme .report-table,
+    .dark-theme .excel-matrix-table,
+    .dark-theme table.dataTable,
+    .dark-theme .dataTable-table,
+    .dark-theme .inv-master-table,
+    body.dark-theme table,
+    body.dark-theme table.table,
+    body.dark-theme .table-bordered,
+    body.dark-theme .table-hover,
+    body.dark-theme .table-striped,
+    body.dark-theme .pos-table,
+    body.dark-theme .return-table,
+    body.dark-theme .modern-table,
+    body.dark-theme .purchase-table,
+    body.dark-theme .report-table,
+    body.dark-theme .excel-matrix-table,
+    body.dark-theme table.dataTable,
+    body.dark-theme .dataTable-table,
+    body.dark-theme .inv-master-table,
+    html.dark-theme table,
+    html.dark-theme table.table {
         border-color: #334155 !important;
         background: #181438 !important;
+        background-color: #181438 !important;
+        color: #f1f5f9 !important;
     }
 
+    /* All tbody, tr, td, th in dark theme */
+    .dark-theme table tbody,
+    .dark-theme table.table tbody,
+    .dark-theme table tbody tr,
+    .dark-theme table.table tbody tr,
+    .dark-theme .table-striped tbody tr,
+    .dark-theme .inv-master-table tbody tr,
+    body.dark-theme table tbody,
+    body.dark-theme table.table tbody,
+    body.dark-theme table tbody tr,
+    body.dark-theme table.table tbody tr,
+    body.dark-theme .table-striped tbody tr,
+    body.dark-theme .inv-master-table tbody tr {
+        background: #181438 !important;
+        background-color: #181438 !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+
+    .dark-theme table tbody td,
+    .dark-theme table tbody th,
     .dark-theme table.table tbody td,
+    .dark-theme table.table tbody th,
     .dark-theme .table-bordered tbody td,
+    .dark-theme .table-bordered tbody th,
     .dark-theme .pos-table tbody td,
     .dark-theme .return-table tbody td,
     .dark-theme .modern-table tbody td,
-    .dark-theme table.dataTable tbody td {
+    .dark-theme .purchase-table tbody td,
+    .dark-theme .report-table tbody td,
+    .dark-theme .excel-matrix-table tbody td,
+    .dark-theme table.dataTable tbody td,
+    .dark-theme .dataTable-table tbody td,
+    .dark-theme .inv-master-table tbody td,
+    .dark-theme .table_data_style,
+    .dark-theme .table_data_style_left,
+    .dark-theme .table_data_style_right,
+    body.dark-theme table tbody td,
+    body.dark-theme table tbody th,
+    body.dark-theme table.table tbody td,
+    body.dark-theme table.table tbody th,
+    body.dark-theme .table-bordered tbody td,
+    body.dark-theme .table-bordered tbody th,
+    body.dark-theme .pos-table tbody td,
+    body.dark-theme .return-table tbody td,
+    body.dark-theme .modern-table tbody td,
+    body.dark-theme .purchase-table tbody td,
+    body.dark-theme .report-table tbody td,
+    body.dark-theme .excel-matrix-table tbody td,
+    body.dark-theme table.dataTable tbody td,
+    body.dark-theme .dataTable-table tbody td,
+    body.dark-theme .inv-master-table tbody td,
+    body.dark-theme .table_data_style,
+    body.dark-theme .table_data_style_left,
+    body.dark-theme .table_data_style_right {
         border: 1px solid #334155 !important;
-        color: #e2e8f0 !important;
+        color: #f1f5f9 !important;
         background: #181438 !important;
+        background-color: #181438 !important;
     }
 
-    .dark-theme table.table tbody tr:nth-child(even) td {
+    /* Odd Rows (Primary Dark Tone) - Completely overrides any odd row styling */
+    .dark-theme table tbody tr:nth-of-type(odd) td,
+    .dark-theme table.table tbody tr:nth-of-type(odd) td,
+    .dark-theme .table-striped tbody tr:nth-of-type(odd) td,
+    .dark-theme table.dataTable tbody tr:nth-of-type(odd) td,
+    .dark-theme .inv-master-table tbody tr:nth-of-type(odd) td,
+    .dark-theme table tbody tr:nth-child(odd) td,
+    .dark-theme table.table tbody tr:nth-child(odd) td,
+    .dark-theme .table-striped tbody tr:nth-child(odd) td,
+    .dark-theme table.dataTable tbody tr:nth-child(odd) td,
+    .dark-theme .inv-master-table tbody tr:nth-child(odd) td,
+    body.dark-theme table tbody tr:nth-of-type(odd) td,
+    body.dark-theme table.table tbody tr:nth-of-type(odd) td,
+    body.dark-theme .table-striped tbody tr:nth-of-type(odd) td,
+    body.dark-theme table.dataTable tbody tr:nth-of-type(odd) td,
+    body.dark-theme .inv-master-table tbody tr:nth-of-type(odd) td,
+    body.dark-theme table tbody tr:nth-child(odd) td,
+    body.dark-theme table.table tbody tr:nth-child(odd) td,
+    body.dark-theme .table-striped tbody tr:nth-child(odd) td,
+    body.dark-theme table.dataTable tbody tr:nth-child(odd) td,
+    body.dark-theme .inv-master-table tbody tr:nth-child(odd) td {
+        background: #181438 !important;
+        background-color: #181438 !important;
+        color: #f1f5f9 !important;
+    }
+
+    /* Even Rows (Subtle deep contrast tone) */
+    .dark-theme table tbody tr:nth-of-type(even) td,
+    .dark-theme table.table tbody tr:nth-of-type(even) td,
+    .dark-theme .table-striped tbody tr:nth-of-type(even) td,
+    .dark-theme table.dataTable tbody tr:nth-of-type(even) td,
+    .dark-theme .inv-master-table tbody tr:nth-of-type(even) td,
+    .dark-theme table tbody tr:nth-child(even) td,
+    .dark-theme table.table tbody tr:nth-child(even) td,
+    .dark-theme .table-striped tbody tr:nth-child(even) td,
+    .dark-theme table.dataTable tbody tr:nth-child(even) td,
+    .dark-theme .inv-master-table tbody tr:nth-child(even) td,
+    body.dark-theme table tbody tr:nth-of-type(even) td,
+    body.dark-theme table.table tbody tr:nth-of-type(even) td,
+    body.dark-theme .table-striped tbody tr:nth-of-type(even) td,
+    body.dark-theme table.dataTable tbody tr:nth-of-type(even) td,
+    body.dark-theme .inv-master-table tbody tr:nth-of-type(even) td,
+    body.dark-theme table tbody tr:nth-child(even) td,
+    body.dark-theme table.table tbody tr:nth-child(even) td,
+    body.dark-theme .table-striped tbody tr:nth-child(even) td,
+    body.dark-theme table.dataTable tbody tr:nth-child(even) td,
+    body.dark-theme .inv-master-table tbody tr:nth-child(even) td {
+        background: #1d1944 !important;
         background-color: #1d1944 !important;
+        color: #f1f5f9 !important;
     }
 
-    .dark-theme table.table tbody tr:hover td {
+    /* Hover state in dark mode */
+    .dark-theme table tbody tr:hover td,
+    .dark-theme table.table tbody tr:hover td,
+    .dark-theme .table-striped tbody tr:hover td,
+    .dark-theme .table-hover tbody tr:hover td,
+    .dark-theme .table-bordered tbody tr:hover td,
+    .dark-theme table.dataTable tbody tr:hover td,
+    .dark-theme .inv-master-table tbody tr:hover td,
+    body.dark-theme table tbody tr:hover td,
+    body.dark-theme table.table tbody tr:hover td,
+    body.dark-theme .table-striped tbody tr:hover td,
+    body.dark-theme .table-hover tbody tr:hover td,
+    body.dark-theme .table-bordered tbody tr:hover td,
+    body.dark-theme table.dataTable tbody tr:hover td,
+    body.dark-theme .inv-master-table tbody tr:hover td {
+        background: #272259 !important;
         background-color: #272259 !important;
+        color: #ffffff !important;
     }
 
+    /* Dark Theme Table Footer */
+    .dark-theme table tfoot,
+    .dark-theme table tfoot tr,
     .dark-theme table tfoot td,
-    .dark-theme table tfoot th {
-        background: #1e1b4b !important;
-        background-color: #1e1b4b !important;
+    .dark-theme table tfoot th,
+    .dark-theme table.dataTable tfoot td,
+    .dark-theme table.dataTable tfoot th,
+    .dark-theme .inv-footer-row td,
+    body.dark-theme table tfoot,
+    body.dark-theme table tfoot tr,
+    body.dark-theme table tfoot td,
+    body.dark-theme table tfoot th,
+    body.dark-theme table.dataTable tfoot td,
+    body.dark-theme table.dataTable tfoot th,
+    body.dark-theme .inv-footer-row td {
+        background: #100d26 !important;
+        background-color: #100d26 !important;
         color: #ffffff !important;
-        border-top-color: #64748b !important;
+        border-top: 2px solid #475569 !important;
         border-bottom: 3px double #94a3b8 !important;
+        border-color: #334155 !important;
+    }
+
+    /* Dark theme text contrast inside tables & components */
+    .dark-theme table tbody td .text-dark,
+    .dark-theme table tbody td.text-dark,
+    body.dark-theme table tbody td .text-dark,
+    body.dark-theme table tbody td.text-dark,
+    .dark-theme .text-dark,
+    body.dark-theme .text-dark {
+        color: #f1f5f9 !important;
+    }
+    .dark-theme table tbody td .text-muted,
+    body.dark-theme table tbody td .text-muted,
+    .dark-theme .text-muted,
+    body.dark-theme .text-muted {
+        color: #94a3b8 !important;
+    }
+    .dark-theme .badge-light,
+    body.dark-theme .badge-light {
+        background-color: #1e1b4b !important;
+        color: #cbd5e1 !important;
+        border-color: #334155 !important;
+    }
+    .dark-theme .bg-white,
+    body.dark-theme .bg-white {
+        background-color: #181438 !important;
+        color: #f1f5f9 !important;
     }
 
     /* 2. Global Removal of Legacy Harsh Blue & Replacement with Modern Palette */

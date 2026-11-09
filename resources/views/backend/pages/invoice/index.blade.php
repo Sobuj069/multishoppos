@@ -131,9 +131,22 @@
             box-shadow: 0 2px 12px rgba(0,0,0,0.03);
             overflow: visible !important;
         }
-        .dark-theme .inv-table-card, body.dark-theme .inv-table-card {
-            background: #1e293b;
-            border-color: #334155;
+        .dark-theme .inv-table-card, body.dark-theme .inv-table-card,
+        .dark-theme .inv-filter-card, body.dark-theme .inv-filter-card {
+            background: #181438 !important;
+            border-color: #334155 !important;
+        }
+        .dark-theme .inv-filter-card .input-group-text.bg-white,
+        body.dark-theme .inv-filter-card .input-group-text.bg-white {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #cbd5e1 !important;
+        }
+        .dark-theme .barcode-filter-input,
+        body.dark-theme .barcode-filter-input {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #ffffff !important;
         }
 
         /* Bulletproof Table Styling (Fixes White Row Bug in Dark Mode) */
@@ -163,23 +176,14 @@
             border-bottom: 2px solid #334155 !important;
         }
 
-        .inv-master-table tbody tr {
+        body:not(.dark-theme) .inv-master-table tbody tr {
             background-color: #ffffff !important;
             transition: all 0.15s ease !important;
         }
-        .inv-master-table tbody tr:hover {
+        body:not(.dark-theme) .inv-master-table tbody tr:hover {
             background-color: #f8fafc !important;
         }
-        .dark-theme .inv-master-table tbody tr,
-        body.dark-theme .inv-master-table tbody tr {
-            background-color: #1e293b !important;
-        }
-        .dark-theme .inv-master-table tbody tr:hover,
-        body.dark-theme .inv-master-table tbody tr:hover {
-            background-color: #26354a !important;
-        }
-
-        .inv-master-table tbody td {
+        body:not(.dark-theme) .inv-master-table tbody td {
             padding: 13px 16px !important;
             font-size: 13.5px !important;
             vertical-align: middle !important;
@@ -189,9 +193,41 @@
             border-right: none !important;
             color: #1e293b !important;
         }
-        .dark-theme .inv-master-table tbody td,
-        body.dark-theme .inv-master-table tbody td {
+
+        .dark-theme .inv-master-table,
+        body.dark-theme .inv-master-table {
+            background-color: #181438 !important;
+        }
+        .dark-theme .inv-master-table tbody tr,
+        body.dark-theme .inv-master-table tbody tr,
+        .dark-theme .inv-master-table tbody tr td,
+        body.dark-theme .inv-master-table tbody tr td,
+        .dark-theme .inv-master-table tbody tr:nth-of-type(odd) td,
+        body.dark-theme .inv-master-table tbody tr:nth-of-type(odd) td {
+            background-color: #181438 !important;
             border-bottom: 1px solid #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        .dark-theme .inv-master-table tbody tr:nth-of-type(even) td,
+        body.dark-theme .inv-master-table tbody tr:nth-of-type(even) td {
+            background-color: #1d1944 !important;
+            border-bottom: 1px solid #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        .dark-theme .inv-master-table tbody tr:hover,
+        body.dark-theme .inv-master-table tbody tr:hover,
+        .dark-theme .inv-master-table tbody tr:hover td,
+        body.dark-theme .inv-master-table tbody tr:hover td {
+            background-color: #272259 !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .inv-master-table td .text-dark,
+        body.dark-theme .inv-master-table td .text-dark,
+        .dark-theme .inv-master-table .text-dark,
+        body.dark-theme .inv-master-table .text-dark,
+        .dark-theme .text-dark,
+        body.dark-theme .text-dark {
             color: #f1f5f9 !important;
         }
 
