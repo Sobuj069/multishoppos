@@ -1,134 +1,162 @@
-<div class="modal fade" id="modal" tabindex="-1" aria-labelledby="paymentModalLabel"
-    aria-hidden="true">
+<div class="modal fade" id="modal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
 
-            <div class="modal-header d-flex justify-content-between align-items-center">
-                <h5 class="modal-title font-weight-bold" id="paymentModalLabel">{{ __('Pay Customer') }}</h5>
-                <button type="button" class="close_modal_btn" data-dismiss="modal" aria-label="Close">
-                    <i class="feather icon-x"></i>
+            <!-- Modal Header -->
+            <div class="modal-header text-white px-4 py-3" style="background: linear-gradient(135deg, #064e3b 0%, #0f172a 60%, #134e4a 100%);">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle bg-white text-success d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; font-size: 16px;">
+                        <i class="feather icon-arrow-down-left"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title font-weight-bold mb-0 text-white" id="paymentModalLabel">{{ __('Customer Collection Voucher') }}</h5>
+                        <span class="text-xs text-slate-300">{{ __('Accounts Receivable Inward Recovery & Due Adjustment') }}</span>
+                    </div>
+                </div>
+                <button type="button" class="close text-white opacity-75 hover:opacity-100" data-dismiss="modal" aria-label="Close" style="font-size: 24px; outline: none;">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
 
-            <div class="modal-body">
-                <div class="row justify-content-center">
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="">
-                                    <form class="row g-3 needs-validation" method="POST" action="{{ route('payment.pay-customer-store') }}" enctype="multipart/form-data">
-                                        @csrf
-                                        @if (auth()->user()->branch_id == 1)
-                                            <div class="mt-2 col-md-12">
-                                                <label class="form-label fw-bold">Branch *</label>
-                                                <select class="select2" name="branch_id" id="branch_id" required>
-                                                    <option value="">Select Branch</option>
-                                                    @foreach ($allBranch as $branch)
-                                                        <option value="{{ $branch->id }}">{{ $branch->name }}</option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-                                        @else
-                                            <input type="hidden" name="branch_id" id="branch_id"
-                                                value="{{ auth()->user()->branch_id }}">
-                                        @endif
-                                        {{-- Date --}}
-                                        <div class="mt-2 col-md-6">
-                                            <label class="form-label font-weight-bold">Date</label>
-                                            <input type="date" class="form-control" value="{{ date('Y-m-d') }}" name="date" required>
-                                            <div class="error">{{ (isset($errors) && $errors->has('date')) ? $errors->first('date') : '' }}</div>
-                                        </div>
+            <!-- Modal Body -->
+            <div class="modal-body p-4 bg-light">
+                <form class="needs-validation" method="POST" action="{{ route('payment.pay-customer-store') }}" enctype="multipart/form-data">
+                    @csrf
 
-                                        {{-- Supplier --}}
-                                        <div class="mt-2 col-md-6">
-                                            <label class="form-label font-weight-bold">Customer *</label>
-                                            <select class="select2 customer_id" id="customer_id" name="customer_id" required>
-                                                <option selected value="">Select Customer</option>
-                                                {{-- @foreach ($customers as $customer)
-                                                    <option value="{{ $customer->id }}">{{ $customer->name }}</option>
-                                                @endforeach --}}
-                                            </select>
-                                            <input type="hidden" name="account_type" value="Customer">
-                                            <div class="error">{{ (isset($errors) && $errors->has('account_type')) ? $errors->first('account_type') : '' }}</div>
-                                            <div class="error">{{ (isset($errors) && $errors->has('customer_id')) ? $errors->first('customer_id') : '' }}</div>
-                                        </div>
+                    @if (auth()->user()->branch_id == 1)
+                        <div class="form-group mb-3">
+                            <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Operating Branch *') }}</label>
+                            <select class="select2 form-control" name="branch_id" id="branch_id" required>
+                                <option value="">{{ __('Select Branch') }}</option>
+                                @foreach ($allBranch as $branch)
+                                    <option value="{{ $branch->id }}">{{ $branch->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @else
+                        <input type="hidden" name="branch_id" id="branch_id" value="{{ auth()->user()->branch_id }}">
+                    @endif
 
-                                        {{-- Details --}}
-                                        <div class="mt-2 col-md-12 text-center" id="details">
-                                            <strong>Total (<strong id="due_invoice"></strong>) Invoice Due : <span id="total_invoice_due"></span> {{ empty(get_setting('com_currency')) ? : get_setting('com_currency') }} </strong>
-                                            <span id="id_hint"></span>
-                                            <hr>
-                                            <strong><span class="wb_text">Personal Balance : </span><span id="wallet_balance"></span> {{ empty(get_setting('com_currency')) ? : get_setting('com_currency') }} </strong>
-                                            <span id="wb_hint"></span>
-                                            <input type="hidden" name="invoice_due" class="invoice_due" value="">
-                                            <input type="hidden" name="wallet_balance" class="wallet_balance" value="">
-                                        </div>
+                    <div class="row g-3">
+                        <!-- Date -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Collection Date *') }}</label>
+                            <input type="date" class="form-control" value="{{ date('Y-m-d') }}" name="date" required>
+                            <div class="error text-danger small">{{ (isset($errors) && $errors->has('date')) ? $errors->first('date') : '' }}</div>
+                        </div>
 
-                                        {{-- wallet_type --}}
-                                        <div class="mt-2 col-md-6">
-                                            <label class="form-label fw-bold">Wallet Type *</label>
-                                            <select class="select2 wallet_type" name="wallet_type" id="wallet_type" required>
-                                                <option selected value="">Select Wallet</option>
-                                                    <option value="Due Adjust">Due Adjust</option>
-                                                    <option value="Balance Adjust">Balance Adjust</option>
-                                            </select>
-                                            <div class="error">{{ (isset($errors) && $errors->has('wallet_type')) ? $errors->first('wallet_type') : '' }}</div>
-                                        </div>
-
-                                        {{-- wallet_type --}}
-                                        <div class="mt-2 col-md-6">
-                                            <label class="form-label fw-bold">Pay Type *</label>
-                                            <select class="select2 pay_type" name="pay_type" id="pay_type" required>
-                                                <option selected value="">Select Pay</option>
-                                            </select>
-                                            <div class="error">{{ (isset($errors) && $errors->has('pay_type')) ? $errors->first('pay_type') : '' }}</div>
-                                        </div>
-
-                                        {{-- Amount --}}
-                                        <div class="mt-2 col-md-6">
-                                            <label for="amount" class="form-label fw-bold">Amount *</label>
-                                            <input type="number" class="form-control" min="1" step="any"
-                                                placeholder="Enter Amount" name="amount">
-                                            <div class="error">{{ (isset($errors) && $errors->has('amount')) ? $errors->first('amount') : '' }}</div>
-                                        </div>
-                                        {{-- discount --}}
-                                        <div class="mt-2 col-md-6">
-                                            <label for="discount" class="form-label fw-bold">Discount</label>
-                                            <input type="number" class="form-control" min="1" step="any"
-                                                placeholder="Enter Amount" name="discount_amount">
-                                            <div class="error">{{ (isset($errors) && $errors->has('discount_amount')) ? $errors->first('discount_amount') : '' }}</div>
-                                        </div>
-
-                                        {{-- Supplier --}}
-                                        <div class="mt-2 col-md-6">
-                                            <label class="form-label font-weight-bold">Bank Account *</label>
-                                            <select class="select2" name="bank_id" required>
-                                                <option selected value="">Select Account</option>
-                                                @foreach ($bank_accounts as $bank_account)
-                                                    <option value="{{ $bank_account->id }}">
-                                                        {{ $bank_account->bank_name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-
-                                        {{-- Details --}}
-                                        <div class="mt-2 col-md-6">
-                                            <label for="details" class="form-label fw-bold">Note</label>
-                                            <textarea name="note" class="form-control" rows="3"></textarea>
-                                        </div>
-
-                                        {{-- Submit Button --}}
-                                        <div class="mt-2 col-md-12">
-                                            <button class="btn save_btn float-right" type="submit">Save</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
+                        <!-- Customer Selection -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Client / Customer *') }}</label>
+                            <select class="select2 customer_id form-control" id="customer_id" name="customer_id" required>
+                                <option selected value="">{{ __('Select Customer') }}</option>
+                            </select>
+                            <input type="hidden" name="account_type" value="Customer">
+                            <div class="error text-danger small">{{ (isset($errors) && $errors->has('customer_id')) ? $errors->first('customer_id') : '' }}</div>
                         </div>
                     </div>
-                </div>
+
+                    <!-- Live Customer Balance Preview Card -->
+                    <div class="p-3 rounded-lg mb-3" id="details" style="background: #ffffff; border: 1.5px dashed #cbd5e1;">
+                        <div class="row align-items-center text-center">
+                            <div class="col-6 border-right">
+                                <div class="text-xs text-muted font-weight-bold uppercase">{{ __('Total Invoice Due') }} (<span id="due_invoice">0</span>)</div>
+                                <div class="h5 font-weight-bold text-danger mb-0 mt-1">
+                                    <span id="total_invoice_due">0.00</span> {{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}
+                                </div>
+                                <div class="text-xs text-muted" id="id_hint"></div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-xs text-muted font-weight-bold uppercase"><span class="wb_text">{{ __('Personal Balance') }}</span></div>
+                                <div class="h5 font-weight-bold text-success mb-0 mt-1">
+                                    <span id="wallet_balance">0.00</span> {{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}
+                                </div>
+                                <div class="text-xs text-muted" id="wb_hint"></div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="invoice_due" class="invoice_due" value="">
+                        <input type="hidden" name="wallet_balance" class="wallet_balance" value="">
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Wallet Type -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Wallet Adjustment Type *') }}</label>
+                            <select class="select2 wallet_type form-control" name="wallet_type" id="wallet_type" required>
+                                <option selected value="">{{ __('Select Wallet') }}</option>
+                                <option value="Due Adjust">{{ __('Due Adjust (বকেয়া আদায় সমন্বয়)') }}</option>
+                                <option value="Balance Adjust">{{ __('Balance Adjust (ওয়ালেট ব্যালেন্স সমন্বয়)') }}</option>
+                            </select>
+                            <div class="error text-danger small">{{ (isset($errors) && $errors->has('wallet_type')) ? $errors->first('wallet_type') : '' }}</div>
+                        </div>
+
+                        <!-- Pay Type -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Collection Mode / Pay Type *') }}</label>
+                            <select class="select2 pay_type form-control" name="pay_type" id="pay_type" required>
+                                <option selected value="">{{ __('Select Pay Type') }}</option>
+                            </select>
+                            <div class="error text-danger small">{{ (isset($errors) && $errors->has('pay_type')) ? $errors->first('pay_type') : '' }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Collected Amount -->
+                        <div class="col-md-6 mb-3">
+                            <label for="amount" class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Collection Amount *') }}</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-white font-weight-bold text-success">+</span>
+                                </div>
+                                <input type="number" class="form-control font-weight-bold" min="1" step="any" placeholder="0.00" name="amount" required style="font-size: 15px;">
+                            </div>
+                            <div class="error text-danger small">{{ (isset($errors) && $errors->has('amount')) ? $errors->first('amount') : '' }}</div>
+                        </div>
+
+                        <!-- Discount Amount -->
+                        <div class="col-md-6 mb-3">
+                            <label for="discount" class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Discount Allowed') }}</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-white font-weight-bold text-warning">%</span>
+                                </div>
+                                <input type="number" class="form-control" min="0" step="any" placeholder="0.00" name="discount_amount">
+                            </div>
+                            <div class="error text-danger small">{{ (isset($errors) && $errors->has('discount_amount')) ? $errors->first('discount_amount') : '' }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <!-- Credit Bank Account Destination -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Credit Bank / Cash Account *') }}</label>
+                            <select class="select2 form-control" name="bank_id" required>
+                                <option selected value="">{{ __('Select Treasury Account') }}</option>
+                                @foreach ($bank_accounts as $bank_account)
+                                    <option value="{{ $bank_account->id }}">
+                                        {{ $bank_account->bank_name }} ({{ $bank_account->account_number }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Voucher Note -->
+                        <div class="col-md-6 mb-3">
+                            <label for="details" class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Reference / Receipt Note') }}</label>
+                            <input type="text" name="note" class="form-control" placeholder="{{ __('e.g. Cleared via Cheque / Bank Transfer') }}">
+                        </div>
+                    </div>
+
+                    <!-- Modal Actions -->
+                    <div class="d-flex align-items-center justify-content-end gap-2 pt-3 border-top mt-2">
+                        <button type="button" class="btn btn-light font-weight-bold rounded-lg px-4" data-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button class="btn btn-success font-weight-bold rounded-lg px-4 shadow-sm" type="submit">
+                            <i class="feather icon-check mr-1"></i> {{ __('Record Collection') }}
+                        </button>
+                    </div>
+                </form>
             </div>
+
         </div>
     </div>
 </div>
