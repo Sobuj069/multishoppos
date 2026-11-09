@@ -452,6 +452,63 @@
             e.preventDefault();
             $('#modal').modal('show');
         });
+
+        // Modal Select2 initialization
+        $('#modal').on('shown.bs.modal', function () {
+            $('#modal .select2').select2({
+                dropdownParent: $('#modal'),
+                width: '100%'
+            });
+            // Ensure pay_type is populated according to wallet_type
+            if ($('#wallet_type').val()) {
+                $('#wallet_type').trigger('change');
+            }
+        });
+
+        // Supplier balance details loader
+        $(document).on('change', '.supplier_id, #supplier_id', function () {
+            let supplier_id = $(this).val();
+            if (!supplier_id) {
+                $("#details").hide(300);
+                return;
+            }
+            let url = "{{ route('supplier-account-balance', ':id') }}".replace(':id', supplier_id);
+            $.get(url, function(data) {
+                $("#details").show(300);
+                $("#account_name").text(data.supplier_name || '');
+                $("#due_purchase").text(data.due_purchase || '0');
+                $("#total_purchase_due").text(data.purchase_due || '0.00');
+                $("#wallet_balance").text(data.walletBalance || '0.00');
+
+                let currency = "{{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}";
+                $("#id_hint").html('<span class="text-danger font-weight-bold">*** ক্রয় বাবদ দেনা আছে ' + Math.abs(data.purchase_due || 0) + ' ' + currency + ' ***</span>');
+
+                if ((data.walletBalance || 0) >= 0) {
+                    $("#wb_hint").html('<span class="text-primary font-weight-bold">**** আপনার থেকে সাপ্লাইয়ার পাবেঃ ' + Math.abs(data.walletBalance || 0) + ' ' + currency + ' ****</span>');
+                } else {
+                    $("#wb_hint").html('<span class="text-success font-weight-bold">**** সাপ্লাইয়ারের কাছে জমা আছেঃ ' + Math.abs(data.walletBalance || 0) + ' ' + currency + ' ****</span>');
+                }
+
+                $(".purchase_due").val(data.purchase_due || 0);
+                $(".wallet_balance").val(data.walletBalance || 0);
+            });
+        });
+
+        // Dynamic Pay Mode / Type Populator
+        $(document).on('change', '#wallet_type', function() {
+            let wallet_type = $(this).val();
+            let html = '<option value="">{{ __('Select Pay Type') }}</option>';
+            if (wallet_type === 'Due Adjust') {
+                html += '<option value="Money Payment" selected>{{ __('Money Payment') }}</option>';
+            } else if (wallet_type === 'Balance Adjust') {
+                html += '<option value="Money Payment" selected>{{ __('Money Payment') }}</option>';
+                html += '<option value="Money Received">{{ __('Money Received') }}</option>';
+            } else {
+                html += '<option value="Money Payment" selected>{{ __('Money Payment') }}</option>';
+                html += '<option value="Money Received">{{ __('Money Received') }}</option>';
+            }
+            $('#pay_type').html(html).trigger('change');
+        });
     });
 </script>
 @endpush

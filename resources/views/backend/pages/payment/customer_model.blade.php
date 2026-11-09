@@ -94,7 +94,9 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label font-weight-bold small text-muted text-uppercase mb-1">{{ __('Collection Mode / Pay Type *') }}</label>
                             <select class="select2 pay_type form-control" name="pay_type" id="pay_type" required>
-                                <option selected value="">{{ __('Select Pay Type') }}</option>
+                                <option value="">{{ __('Select Pay Type') }}</option>
+                                <option value="Money Received" selected>{{ __('Money Received') }}</option>
+                                <option value="Money Payment">{{ __('Money Payment') }}</option>
                             </select>
                             <div class="error text-danger small">{{ (isset($errors) && $errors->has('pay_type')) ? $errors->first('pay_type') : '' }}</div>
                         </div>
