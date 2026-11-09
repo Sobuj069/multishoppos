@@ -417,31 +417,246 @@
         border-color: #334155 !important;
     }
 
-    /* Dark theme text contrast inside tables & components */
-    .dark-theme table tbody td .text-dark,
-    .dark-theme table tbody td.text-dark,
-    body.dark-theme table tbody td .text-dark,
-    body.dark-theme table tbody td.text-dark,
-    .dark-theme .text-dark,
-    body.dark-theme .text-dark {
+    /* =========================================================
+       UNIVERSAL ZERO-WHITE DARK THEME ENGINE (ALL PAGES & COMPONENTS)
+       ========================================================= */
+
+    /* 1. Global Cards, Panels, KPI Bento Cards, and Containers */
+    .dark-theme .card,
+    .dark-theme .card-body,
+    .dark-theme .card-footer,
+    .dark-theme .pos-modern-card,
+    .dark-theme .pos-modern-card-body,
+    .dark-theme .summary-card,
+    .dark-theme .modern-card,
+    .dark-theme .card_style,
+    .dark-theme .card_top,
+    .dark-theme .kpi-card,
+    .dark-theme .kpi-grid > div,
+    .dark-theme .kpi-bento-card,
+    .dark-theme .kpi-stat-box,
+    .dark-theme .bank-kpi-card,
+    .dark-theme .inv-kpi-card,
+    .dark-theme .stat-card-box,
+    .dark-theme .stat-box-item,
+    .dark-theme .stat-card,
+    .dark-theme .scan-search-card,
+    .dark-theme .perm-cat-card,
+    .dark-theme .feat-toggle-card,
+    .dark-theme .cfg-block,
+    .dark-theme .cfg-card,
+    .dark-theme .role-card,
+    .dark-theme .report-filter-card,
+    .dark-theme .report-table-card,
+    .dark-theme .filter-card,
+    .dark-theme .filter-bento-strip,
+    .dark-theme .table-card,
+    .dark-theme .inv-table-card,
+    .dark-theme .inv-filter-card,
+    body.dark-theme .card,
+    body.dark-theme .card-body,
+    body.dark-theme .card-footer,
+    body.dark-theme .pos-modern-card,
+    body.dark-theme .pos-modern-card-body,
+    body.dark-theme .summary-card,
+    body.dark-theme .modern-card,
+    body.dark-theme .card_style,
+    body.dark-theme .card_top,
+    body.dark-theme .kpi-card,
+    body.dark-theme .kpi-grid > div,
+    body.dark-theme .kpi-bento-card,
+    body.dark-theme .kpi-stat-box,
+    body.dark-theme .bank-kpi-card,
+    body.dark-theme .inv-kpi-card,
+    body.dark-theme .stat-card-box,
+    body.dark-theme .stat-box-item,
+    body.dark-theme .stat-card,
+    body.dark-theme .scan-search-card,
+    body.dark-theme .perm-cat-card,
+    body.dark-theme .feat-toggle-card,
+    body.dark-theme .cfg-block,
+    body.dark-theme .cfg-card,
+    body.dark-theme .role-card,
+    body.dark-theme .report-filter-card,
+    body.dark-theme .report-table-card,
+    body.dark-theme .filter-card,
+    body.dark-theme .filter-bento-strip,
+    body.dark-theme .table-card,
+    body.dark-theme .inv-table-card,
+    body.dark-theme .inv-filter-card,
+    html.dark-theme .card,
+    html.dark-theme .kpi-card,
+    html.dark-theme .report-filter-card,
+    html.dark-theme .report-table-card {
+        background: #181438 !important;
+        background-color: #181438 !important;
+        border-color: #334155 !important;
         color: #f1f5f9 !important;
     }
-    .dark-theme table tbody td .text-muted,
-    body.dark-theme table tbody td .text-muted,
-    .dark-theme .text-muted,
-    body.dark-theme .text-muted {
-        color: #94a3b8 !important;
+
+    /* 2. Universal Dark Overrides for Bootstrap .bg-light, .bg-white, and Light Panels */
+    .dark-theme .bg-light,
+    .dark-theme .bg-light-primary,
+    .dark-theme .bg-white,
+    .dark-theme .card-header.bg-light,
+    .dark-theme .card-header.bg-transparent,
+    .dark-theme .card-footer.bg-light,
+    .dark-theme div.bg-light,
+    .dark-theme div.bg-white,
+    .dark-theme header.bg-light,
+    .dark-theme footer.bg-light,
+    .dark-theme span.bg-white,
+    body.dark-theme .bg-light,
+    body.dark-theme .bg-light-primary,
+    body.dark-theme .bg-white,
+    body.dark-theme .card-header.bg-light,
+    body.dark-theme .card-header.bg-transparent,
+    body.dark-theme .card-footer.bg-light,
+    body.dark-theme div.bg-light,
+    body.dark-theme div.bg-white,
+    body.dark-theme header.bg-light,
+    body.dark-theme footer.bg-light,
+    body.dark-theme span.bg-white,
+    html.dark-theme .bg-light,
+    html.dark-theme .bg-white {
+        background: #130f2e !important;
+        background-color: #130f2e !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+
+    /* 3. Universal Dark Borders (Neutral separators) */
+    .dark-theme .border,
+    .dark-theme .border-top,
+    .dark-theme .border-bottom,
+    .dark-theme .border-left,
+    .dark-theme .border-right,
+    body.dark-theme .border,
+    body.dark-theme .border-top,
+    body.dark-theme .border-bottom,
+    body.dark-theme .border-left,
+    body.dark-theme .border-right {
+        border-color: #334155 !important;
+    }
+    /* Preserve intentional status borders */
+    .dark-theme .border-primary, body.dark-theme .border-primary { border-color: #4f46e5 !important; }
+    .dark-theme .border-success, body.dark-theme .border-success { border-color: #10b981 !important; }
+    .dark-theme .border-warning, body.dark-theme .border-warning { border-color: #f59e0b !important; }
+    .dark-theme .border-danger, body.dark-theme .border-danger { border-color: #ef4444 !important; }
+    .dark-theme .border-info, body.dark-theme .border-info { border-color: #06b6d4 !important; }
+
+    /* 4. Universal Dark Modals */
+    .dark-theme .modal-content,
+    body.dark-theme .modal-content {
+        background-color: #181438 !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.6) !important;
+    }
+    .dark-theme .modal-header,
+    .dark-theme .modal-footer,
+    body.dark-theme .modal-header,
+    body.dark-theme .modal-footer {
+        background-color: #130f2e !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+
+    /* 5. Universal Dark Dropdowns */
+    .dark-theme .dropdown-menu,
+    body.dark-theme .dropdown-menu {
+        background-color: #181438 !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+    }
+    .dark-theme .dropdown-item,
+    body.dark-theme .dropdown-item {
+        color: #cbd5e1 !important;
+    }
+    .dark-theme .dropdown-item:hover,
+    .dark-theme .dropdown-item:focus,
+    body.dark-theme .dropdown-item:hover,
+    body.dark-theme .dropdown-item:focus {
+        background-color: #272259 !important;
+        color: #ffffff !important;
+    }
+
+    /* 6. Universal Dark Pagination */
+    .dark-theme .page-link,
+    body.dark-theme .page-link {
+        background-color: #181438 !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+    .dark-theme .page-item.disabled .page-link,
+    body.dark-theme .page-item.disabled .page-link {
+        background-color: #0f172a !important;
+        border-color: #334155 !important;
+        color: #64748b !important;
+    }
+    .dark-theme .page-item.active .page-link,
+    body.dark-theme .page-item.active .page-link {
+        background: linear-gradient(135deg, #9e3602 0%, #872c00 100%) !important;
+        background-color: #872c00 !important;
+        border-color: #872c00 !important;
+        color: #ffffff !important;
+    }
+    .dark-theme .page-link:hover,
+    body.dark-theme .page-link:hover {
+        background-color: #272259 !important;
+        border-color: #ea580c !important;
+        color: #ffffff !important;
+    }
+
+    /* 7. Universal Dark Buttons & Badges */
+    .dark-theme .btn-light,
+    body.dark-theme .btn-light {
+        background-color: #130f2e !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+    .dark-theme .btn-light:hover,
+    body.dark-theme .btn-light:hover {
+        background-color: #272259 !important;
+        border-color: #475569 !important;
+        color: #ffffff !important;
     }
     .dark-theme .badge-light,
-    body.dark-theme .badge-light {
+    .dark-theme .badge-secondary,
+    body.dark-theme .badge-light,
+    body.dark-theme .badge-secondary {
         background-color: #1e1b4b !important;
         color: #cbd5e1 !important;
         border-color: #334155 !important;
     }
-    .dark-theme .bg-white,
-    body.dark-theme .bg-white {
-        background-color: #181438 !important;
+
+    /* 8. Universal Dark Typography & Contrast */
+    .dark-theme h1, .dark-theme h2, .dark-theme h3, .dark-theme h4, .dark-theme h5, .dark-theme h6,
+    body.dark-theme h1, body.dark-theme h2, body.dark-theme h3, body.dark-theme h4, body.dark-theme h5, body.dark-theme h6 {
+        color: #f8fafc;
+    }
+    .dark-theme .text-dark,
+    body.dark-theme .text-dark,
+    .dark-theme label,
+    body.dark-theme label,
+    .dark-theme table tbody td .text-dark,
+    body.dark-theme table tbody td .text-dark {
         color: #f1f5f9 !important;
+    }
+    .dark-theme .text-muted,
+    body.dark-theme .text-muted,
+    .dark-theme small.text-muted,
+    body.dark-theme small.text-muted,
+    .dark-theme table tbody td .text-muted,
+    body.dark-theme table tbody td .text-muted {
+        color: #94a3b8 !important;
+    }
+    .dark-theme .input-group-text,
+    body.dark-theme .input-group-text {
+        background-color: #171338 !important;
+        border-color: #475569 !important;
+        color: #94a3b8 !important;
     }
 
     /* 2. Global Removal of Legacy Harsh Blue & Replacement with Modern Palette */

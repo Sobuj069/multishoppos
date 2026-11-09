@@ -4,7 +4,7 @@
 
 @push('css')
     <style>
-        .report-filter-card {
+        body:not(.dark-theme) .report-filter-card {
             background: #ffffff;
             border-radius: 12px;
             border: 1px solid #e2e8f0;
@@ -13,7 +13,7 @@
             box-shadow: 0 2px 6px rgba(0,0,0,0.03);
         }
 
-        .report-table-card {
+        body:not(.dark-theme) .report-table-card {
             background: #ffffff;
             border-radius: 12px;
             border: 1px solid #e2e8f0;
@@ -33,7 +33,7 @@
             border: none;
         }
 
-        .report-table tbody td {
+        body:not(.dark-theme) .report-table tbody td {
             padding: 10px 14px;
             border-bottom: 1px solid #f1f5f9;
             color: #1e293b;
@@ -48,7 +48,7 @@
             margin-bottom: 20px;
         }
 
-        .kpi-card {
+        body:not(.dark-theme) .kpi-card {
             background: #ffffff;
             border-radius: 12px;
             border: 1px solid #e2e8f0;
@@ -61,6 +61,36 @@
             font-weight: 800;
             font-family: monospace;
             margin-top: 4px;
+        }
+
+        /* Dark Theme Support */
+        .dark-theme .kpi-card, body.dark-theme .kpi-card,
+        .dark-theme .report-filter-card, body.dark-theme .report-filter-card,
+        .dark-theme .report-table-card, body.dark-theme .report-table-card {
+            background: #181438 !important;
+            border-color: #334155 !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important;
+            color: #f1f5f9 !important;
+        }
+        .dark-theme .report-table tbody td, body.dark-theme .report-table tbody td {
+            background: #181438 !important;
+            border-bottom: 1px solid #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        .dark-theme .border-bottom, body.dark-theme .border-bottom,
+        .dark-theme .border-top, body.dark-theme .border-top {
+            border-color: #334155 !important;
+        }
+        .dark-theme .bg-light, body.dark-theme .bg-light {
+            background-color: #130f2e !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        .dark-theme .text-dark, body.dark-theme .text-dark {
+            color: #f1f5f9 !important;
+        }
+        .dark-theme label, body.dark-theme label {
+            color: #cbd5e1 !important;
         }
     </style>
 @endpush
