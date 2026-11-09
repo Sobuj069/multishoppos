@@ -759,7 +759,7 @@
                                                     </a>
                                                 @endif
 
-                                                @if ($data->total_due > 0)
+                                                @if ($data->total_due > 0 && is_ssl_enabled_for_branch($data->branch_id))
                                                     <a class="dropdown-item" href="{{ route('payment.sslcommerz.checkout', $data->id) }}" target="_blank" style="color: #e2136e; font-weight: 700;">
                                                         <i class="feather icon-credit-card mr-2" style="color: #e2136e;"></i> <span>{{ __('Pay Online (bKash/Nagad)') }}</span>
                                                     </a>

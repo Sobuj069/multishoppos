@@ -29,6 +29,11 @@ class SSLCommerzController extends Controller
             ->orWhere('invoice_no', $id)
             ->firstOrFail();
 
+        // Strict SuperAdmin Permission Check: Only permitted merchants can use SSLCommerz
+        if (!is_ssl_enabled_for_branch($invoice->branch_id)) {
+            abort(403, 'Online Payment Gateway is not permitted for this merchant. SuperAdmin authorization required.');
+        }
+
         $payments = SslcommerzPayment::where('invoice_id', $invoice->id)
             ->orderBy('id', 'desc')
             ->take(5)
@@ -48,6 +53,11 @@ class SSLCommerzController extends Controller
             ->orWhere('invoice_no', $id)
             ->firstOrFail();
 
+        // Strict SuperAdmin Permission Check: Only permitted merchants can use SSLCommerz
+        if (!is_ssl_enabled_for_branch($invoice->branch_id)) {
+            return back()->with('error', 'Online Payment Gateway is disabled for this merchant. SuperAdmin permission is required.');
+        }
+
         // Determine payable amount
         $requestedAmount = (float) $request->input('amount');
         if ($requestedAmount > 0) {
@@ -65,10 +75,11 @@ class SSLCommerzController extends Controller
         // Generate unique transaction ID
         $tran_id = 'SSLCZ_' . $invoice->id . '_' . date('YmdHis') . '_' . rand(100, 999);
 
-        // Fetch credentials from config
-        $storeId = config('sslcommerz.store_id', 'testbox');
-        $storePassword = config('sslcommerz.store_password', 'qwerty');
-        $mode = config('sslcommerz.mode', 'sandbox');
+        // Fetch credentials dynamically for this merchant/branch
+        $sslConfig = get_ssl_config_for_branch($invoice->branch_id);
+        $storeId = $sslConfig['store_id'];
+        $storePassword = $sslConfig['store_password'];
+        $mode = $sslConfig['mode'];
         $currency = config('sslcommerz.currency', 'BDT');
         $verifySsl = config('sslcommerz.verify_ssl', false);
 
@@ -192,8 +203,8 @@ class SSLCommerzController extends Controller
             return $this->redirectAfterPayment($paymentLog, 'Payment was already processed and verified successfully.');
         }
 
-        // Server-to-Server Validation Call
-        $validationResult = $this->validateTransactionWithServer($val_id);
+        // Server-to-Server Validation Call using branch credentials
+        $validationResult = $this->validateTransactionWithServer($val_id, $paymentLog->branch_id);
 
         if ($validationResult['valid']) {
             $valData = $validationResult['data'];
@@ -279,7 +290,7 @@ class SSLCommerzController extends Controller
             return response()->json(['status' => 'ALREADY_VALIDATED'], 200);
         }
 
-        $validationResult = $this->validateTransactionWithServer($val_id);
+        $validationResult = $this->validateTransactionWithServer($val_id, $paymentLog->branch_id);
         if ($validationResult['valid']) {
             $this->processPaymentSuccess($paymentLog, $validationResult['data'], $val_id);
             return response()->json(['status' => 'IPN_VALIDATED_SUCCESSFULLY'], 200);
@@ -295,14 +306,18 @@ class SSLCommerzController extends Controller
     {
         $paymentLog = SslcommerzPayment::with('invoice')->where('tran_id', $tran_id)->firstOrFail();
 
-        $mode = config('sslcommerz.mode', 'sandbox');
+        $sslConfig = get_ssl_config_for_branch($paymentLog->branch_id);
+        $storeId = $sslConfig['store_id'];
+        $storePassword = $sslConfig['store_password'];
+        $mode = $sslConfig['mode'];
+
         $statusUrl = config("sslcommerz.endpoints.{$mode}.transaction_status");
         $verifySsl = config('sslcommerz.verify_ssl', false);
 
         $response = Http::withOptions(['verify' => $verifySsl])->get($statusUrl, [
             'merchant_trans_id' => $tran_id,
-            'store_id'          => config('sslcommerz.store_id'),
-            'store_passwd'      => config('sslcommerz.store_password'),
+            'store_id'          => $storeId,
+            'store_passwd'      => $storePassword,
             'format'            => 'json',
         ]);
 
@@ -315,9 +330,13 @@ class SSLCommerzController extends Controller
     /**
      * Query SSLCommerz Order Validation API
      */
-    protected function validateTransactionWithServer($val_id): array
+    protected function validateTransactionWithServer($val_id, $branchId = null): array
     {
-        $mode = config('sslcommerz.mode', 'sandbox');
+        $sslConfig = get_ssl_config_for_branch($branchId);
+        $storeId = $sslConfig['store_id'];
+        $storePassword = $sslConfig['store_password'];
+        $mode = $sslConfig['mode'];
+
         $validateUrl = config("sslcommerz.endpoints.{$mode}.order_validate", 'https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php');
         $verifySsl = config('sslcommerz.verify_ssl', false);
 
@@ -326,8 +345,8 @@ class SSLCommerzController extends Controller
                 ->timeout(30)
                 ->get($validateUrl, [
                     'val_id'       => $val_id,
-                    'store_id'     => config('sslcommerz.store_id'),
-                    'store_passwd' => config('sslcommerz.store_password'),
+                    'store_id'     => $storeId,
+                    'store_passwd' => $storePassword,
                     'v'            => 1,
                     'format'       => 'json',
                 ]);

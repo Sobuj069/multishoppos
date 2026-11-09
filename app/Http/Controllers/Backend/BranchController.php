@@ -41,6 +41,14 @@ class BranchController extends Controller
         $branch->shop_name = $request->shop_name;
         $branch->status = 1;
         $branch->created_by = $user->id;
+
+        if ($user->isSuperAdmin() || $user->id == 1) {
+            $branch->ssl_permission = $request->has('ssl_permission') ? 1 : 0;
+            $branch->ssl_store_id = $request->ssl_store_id;
+            $branch->ssl_store_password = $request->ssl_store_password;
+            $branch->ssl_mode = $request->ssl_mode ?: 'sandbox';
+        }
+
         $image = $request->file('logo');
         $branch->save();
         if ($image) {
@@ -88,6 +96,14 @@ class BranchController extends Controller
         $branch->email = $request->email;
         $branch->phone = $request->phone;
         $branch->shop_name = $request->shop_name;
+
+        if ($user->isSuperAdmin() || $user->id == 1) {
+            $branch->ssl_permission = $request->has('ssl_permission') ? 1 : 0;
+            $branch->ssl_store_id = $request->ssl_store_id;
+            $branch->ssl_store_password = $request->ssl_store_password;
+            $branch->ssl_mode = $request->ssl_mode ?: 'sandbox';
+        }
+
         $image = $request->file('logo');
         if ($image) {
             $imgName = date('YmdHi') . $image->getClientOriginalName();
@@ -99,6 +115,35 @@ class BranchController extends Controller
         session()->flash('success', __('Branch updated successfully'));
         logActivity('Update Branch', "Branch '{$branch->name}' updated", $branch);
         return back();
+    }
+
+    /**
+     * Toggle SSLCommerz Gateway Permission (SuperAdmin Only)
+     */
+    public function toggleSsl(Request $request, $id)
+    {
+        $user = auth()->user();
+        if (!$user->isSuperAdmin() && $user->id != 1) {
+            abort(403, 'Only SuperAdmin can manage SSL payment gateway permission.');
+        }
+
+        $branch = Branch::withoutGlobalScopes()->findOrFail($id);
+        $branch->ssl_permission = $branch->ssl_permission ? 0 : 1;
+        $branch->save();
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'ssl_permission' => (int)$branch->ssl_permission,
+                'message' => $branch->ssl_permission 
+                    ? "SSLCommerz enabled for {$branch->name}" 
+                    : "SSLCommerz disabled for {$branch->name}"
+            ]);
+        }
+
+        return back()->with('success', $branch->ssl_permission 
+            ? "SSLCommerz payment gateway enabled for {$branch->name}" 
+            : "SSLCommerz payment gateway disabled for {$branch->name}");
     }
 
     /**

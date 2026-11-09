@@ -216,6 +216,17 @@ class SaasTenantController extends Controller
             'custom_domain' => $customDomain,
             'plan_id' => $request->plan_id,
             'status' => $request->status,
+            'ssl_permission' => $request->has('ssl_permission') ? 1 : 0,
+            'ssl_store_id' => $request->ssl_store_id,
+            'ssl_store_password' => $request->ssl_store_password,
+            'ssl_mode' => $request->ssl_mode ?: 'sandbox',
+        ]);
+
+        Branch::where('tenant_id', $tenant->id)->update([
+            'ssl_permission' => $request->has('ssl_permission') ? 1 : 0,
+            'ssl_store_id' => $request->ssl_store_id,
+            'ssl_store_password' => $request->ssl_store_password,
+            'ssl_mode' => $request->ssl_mode ?: 'sandbox',
         ]);
 
         if ($request->filled('subscription_ends_at')) {
@@ -325,6 +336,20 @@ class SaasTenantController extends Controller
         $tenant->update(['status' => $newStatus]);
 
         return redirect()->back()->with('success', "Tenant status changed to {$newStatus}.");
+    }
+
+    public function toggleSsl(Request $request, SaasTenant $tenant)
+    {
+        $tenant->ssl_permission = $tenant->ssl_permission ? 0 : 1;
+        $tenant->save();
+
+        Branch::where('tenant_id', $tenant->id)->update([
+            'ssl_permission' => $tenant->ssl_permission,
+        ]);
+
+        return redirect()->back()->with('success', $tenant->ssl_permission
+            ? "SSLCommerz enabled for merchant '{$tenant->company_name}'."
+            : "SSLCommerz disabled for merchant '{$tenant->company_name}'.");
     }
 
     public function impersonate(SaasTenant $tenant)

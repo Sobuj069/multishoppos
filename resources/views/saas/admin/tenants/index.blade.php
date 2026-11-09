@@ -53,6 +53,7 @@
                         <th>{{ __('Subdomain / Domain') }}</th>
                         <th>{{ __('Subscribed Plan') }}</th>
                         <th>{{ __('Status') }}</th>
+                        <th>{{ __('SSL Gateway') }}</th>
                         <th>{{ __('Expiration Date') }}</th>
                         <th class="text-right">{{ __('Actions') }}</th>
                     </tr>
@@ -84,6 +85,19 @@
                             @else
                                 <span class="badge badge-secondary">{{ ucfirst($tenant->status) }}</span>
                             @endif
+                        </td>
+                        <td>
+                            @if((int)($tenant->ssl_permission ?? 0) === 1)
+                                <span class="badge badge-success px-2 py-1" style="font-weight: 700;"><i class="fas fa-check-circle mr-1"></i> {{ __('Allowed') }}</span>
+                            @else
+                                <span class="badge badge-secondary px-2 py-1" style="font-weight: 600; opacity: 0.85;"><i class="fas fa-ban mr-1"></i> {{ __('Restricted') }}</span>
+                            @endif
+                            <form action="{{ route('saas.tenants.toggle-ssl', $tenant->id) }}" method="POST" class="d-inline ml-1">
+                                @csrf
+                                <button type="submit" class="btn btn-xs {{ (int)($tenant->ssl_permission ?? 0) === 1 ? 'btn-outline-danger' : 'btn-outline-success' }}" style="padding: 2px 7px; font-size: 11px; font-weight: 700;" title="{{ (int)($tenant->ssl_permission ?? 0) === 1 ? __('Revoke SSL Permission') : __('Grant SSL Permission') }}">
+                                    {{ (int)($tenant->ssl_permission ?? 0) === 1 ? __('Revoke') : __('Allow') }}
+                                </button>
+                            </form>
                         </td>
                         <td class="small">
                             {{ $tenant->status === 'trial' ? ($tenant->trial_ends_at?->format('d M Y') ?? 'N/A') : ($tenant->subscription_ends_at?->format('d M Y') ?? 'N/A') }}

@@ -28,6 +28,10 @@ class SaasTenant extends Model
         'db_username',
         'db_password',
         'settings_json',
+        'ssl_permission',
+        'ssl_store_id',
+        'ssl_store_password',
+        'ssl_mode',
     ];
 
     protected $casts = [

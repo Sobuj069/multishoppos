@@ -6322,6 +6322,9 @@
                                                     <div id="inline-pos-section">
                                                         <select class="form-control select2" name="bank_id" required>
                                                             @foreach ($bank_accounts as $bank_account)
+                                                                @if(str_contains(strtolower($bank_account->bank_name), 'sslcommerz') && !is_ssl_enabled_for_branch($userBranchId ?? auth()->user()->branch_id))
+                                                                    @continue
+                                                                @endif
                                                                 <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
                                                             @endforeach
                                                         </select>
@@ -6942,6 +6945,9 @@
                                                     <div id="inline-pos-section">
                                                         <select class="form-control select2" name="bank_id" required>
                                                             @foreach ($bank_accounts as $bank_account)
+                                                                @if(str_contains(strtolower($bank_account->bank_name), 'sslcommerz') && !is_ssl_enabled_for_branch($userBranchId ?? auth()->user()->branch_id))
+                                                                    @continue
+                                                                @endif
                                                                 <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
                                                             @endforeach
                                                         </select>

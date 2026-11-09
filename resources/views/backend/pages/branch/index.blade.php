@@ -38,6 +38,7 @@
                                     <th>{{ __('Name') }}</th>
                                     <th>{{ __('Phone ') }}</th>
                                     <th>{{ __('Address') }}</th>
+                                    <th>{{ __('SSL Gateway Permission') }}</th>
                                     <th class="header_style_right">{{ __('Action') }}</th>
                                 </tr>
                             </thead>
@@ -45,9 +46,29 @@
                                 @forelse($branchs as $data)
                                     <tr>
                                         <td class="table_data_style_left">{{ $loop->index + 1 }}</td>
-                                        <td>{{ $data->name }}</td>
+                                        <td><strong>{{ $data->name }}</strong></td>
                                         <td>{{ $data->phone }}</td>
                                         <td>{{ $data->address }}</td>
+                                        <td>
+                                            @if((int)($data->ssl_permission ?? 0) === 1)
+                                                <span class="badge badge-success px-2 py-1" style="font-weight: 700; border-radius: 6px;">
+                                                    <i class="feather icon-check-circle mr-1"></i> {{ __('Allowed') }}
+                                                </span>
+                                            @else
+                                                <span class="badge badge-secondary px-2 py-1" style="font-weight: 600; border-radius: 6px; opacity: 0.85;">
+                                                    <i class="feather icon-slash mr-1"></i> {{ __('Restricted') }}
+                                                </span>
+                                            @endif
+
+                                            @if(auth()->user()->isSuperAdmin() || auth()->id() == 1)
+                                                <form action="{{ route('branch.toggle.ssl', $data->id) }}" method="POST" class="d-inline ml-1">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-xs {{ (int)($data->ssl_permission ?? 0) === 1 ? 'btn-outline-danger' : 'btn-outline-success' }}" style="padding: 2px 8px; font-size: 11px; font-weight: 700; border-radius: 4px;" title="{{ (int)($data->ssl_permission ?? 0) === 1 ? __('Click to Revoke SSL Permission') : __('Click to Grant SSL Permission') }}">
+                                                        {{ (int)($data->ssl_permission ?? 0) === 1 ? __('Revoke') : __('Grant Permission') }}
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </td>
                                         <td class="table_data_style_right">
                                             <div class="dropdown">
                                                 <button class="btn add_list_btn btn-sm dropdown-toggle" type="button"
@@ -113,6 +134,41 @@
                                     <label class="form-label font-weight-bold">{{ __('Address') }}</label>
                                     <input type="text" class="form-control" name="address" value="{{ $data->address }}" placeholder="{{ __('Enter Address') }}">
                                 </div>
+
+                                @if(auth()->user()->isSuperAdmin() || auth()->id() == 1)
+                                    <div class="col-md-12 p-3 my-2 rounded text-left border" style="background: rgba(99, 102, 241, 0.05); border-color: rgba(99, 102, 241, 0.25) !important;">
+                                        <h6 class="font-weight-bold text-primary mb-2">
+                                            <i class="feather icon-shield mr-1"></i> {{ __('SSLCommerz Gateway Permission (SuperAdmin Only)') }}
+                                        </h6>
+                                        <div class="custom-control custom-switch mb-2">
+                                            <input type="checkbox" class="custom-control-input" id="ssl_permission_{{ $data->id }}" name="ssl_permission" value="1" {{ (int)($data->ssl_permission ?? 0) === 1 ? 'checked' : '' }}>
+                                            <label class="custom-control-label font-weight-bold" for="ssl_permission_{{ $data->id }}">
+                                                {{ __('Allow this merchant to accept bKash / Nagad / Cards via SSLCommerz') }}
+                                            </label>
+                                        </div>
+                                        <small class="text-muted d-block mb-3">
+                                            {{ __('If enabled, this merchant can accept online payments. Uncheck to immediately disable online payment for this merchant.') }}
+                                        </small>
+
+                                        <div class="row">
+                                            <div class="col-md-6 mb-2">
+                                                <label class="form-label font-weight-bold small">{{ __('Custom Store ID (Optional)') }}</label>
+                                                <input type="text" class="form-control form-control-sm" name="ssl_store_id" value="{{ $data->ssl_store_id }}" placeholder="{{ __('Leave blank to use default') }}">
+                                            </div>
+                                            <div class="col-md-6 mb-2">
+                                                <label class="form-label font-weight-bold small">{{ __('Custom Store Password (Optional)') }}</label>
+                                                <input type="password" class="form-control form-control-sm" name="ssl_store_password" value="{{ $data->ssl_store_password }}" placeholder="{{ __('Leave blank to use default') }}">
+                                            </div>
+                                            <div class="col-md-6 mb-2">
+                                                <label class="form-label font-weight-bold small">{{ __('Gateway Mode') }}</label>
+                                                <select class="form-control form-control-sm" name="ssl_mode">
+                                                    <option value="sandbox" {{ ($data->ssl_mode ?? 'sandbox') === 'sandbox' ? 'selected' : '' }}>Sandbox (Test Mode)</option>
+                                                    <option value="live" {{ ($data->ssl_mode ?? '') === 'live' ? 'selected' : '' }}>Live (Production)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
                             </x-edit-modal>
                         </form>
 
@@ -153,6 +209,41 @@
                 <label class="form-label font-weight-bold">{{ __('Address') }}</label>
                 <input type="text" class="form-control" name="address" placeholder="{{ __('Enter Address') }}">
             </div>
+
+            @if(auth()->user()->isSuperAdmin() || auth()->id() == 1)
+                <div class="col-md-12 p-3 my-2 rounded text-left border" style="background: rgba(99, 102, 241, 0.05); border-color: rgba(99, 102, 241, 0.25) !important;">
+                    <h6 class="font-weight-bold text-primary mb-2">
+                        <i class="feather icon-shield mr-1"></i> {{ __('SSLCommerz Gateway Permission (SuperAdmin Only)') }}
+                    </h6>
+                    <div class="custom-control custom-switch mb-2">
+                        <input type="checkbox" class="custom-control-input" id="add_ssl_permission" name="ssl_permission" value="1">
+                        <label class="custom-control-label font-weight-bold" for="add_ssl_permission">
+                            {{ __('Allow this merchant to accept bKash / Nagad / Cards via SSLCommerz') }}
+                        </label>
+                    </div>
+                    <small class="text-muted d-block mb-3">
+                        {{ __('Default is restricted. Only enabled merchants can use the online gateway.') }}
+                    </small>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label font-weight-bold small">{{ __('Custom Store ID (Optional)') }}</label>
+                            <input type="text" class="form-control form-control-sm" name="ssl_store_id" placeholder="{{ __('Leave blank to use default') }}">
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label font-weight-bold small">{{ __('Custom Store Password (Optional)') }}</label>
+                            <input type="password" class="form-control form-control-sm" name="ssl_store_password" placeholder="{{ __('Leave blank to use default') }}">
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="form-label font-weight-bold small">{{ __('Gateway Mode') }}</label>
+                            <select class="form-control form-control-sm" name="ssl_mode">
+                                <option value="sandbox" selected>Sandbox (Test Mode)</option>
+                                <option value="live">Live (Production)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </x-add-modal>
     </form>
 

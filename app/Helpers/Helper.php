@@ -3576,3 +3576,72 @@ if (!function_exists('is_storefront_online_enabled')) {
         return true;
     }
 }
+
+if (!function_exists('is_ssl_enabled_for_branch')) {
+    /**
+     * Check if SuperAdmin has granted SSLCommerz Payment Gateway permission for this merchant/branch.
+     * Only merchants with explicit permission granted by SuperAdmin are allowed to use SSLCommerz.
+     *
+     * @param int|null $branchId
+     * @return bool
+     */
+    function is_ssl_enabled_for_branch($branchId = null): bool
+    {
+        if (empty($branchId) && auth()->check()) {
+            $branchId = auth()->user()->branch_id;
+        }
+
+        if (empty($branchId)) {
+            $branchId = session('branch_filter_id') ?? 1;
+        }
+
+        if (empty($branchId)) {
+            return false;
+        }
+
+        $branch = \App\Models\Branch::withoutGlobalScopes()->find($branchId);
+        if (!$branch) {
+            return false;
+        }
+
+        // 1. Direct branch-level permission granted by SuperAdmin
+        if ((int)$branch->ssl_permission === 1) {
+            return true;
+        }
+
+        // 2. Tenant-level permission (if branch belongs to a SaaS merchant company)
+        if (!empty($branch->tenant_id)) {
+            $tenant = \App\Models\SaasTenant::find($branch->tenant_id);
+            if ($tenant && (int)$tenant->ssl_permission === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+if (!function_exists('get_ssl_config_for_branch')) {
+    /**
+     * Resolve SSLCommerz store credentials for a specific merchant branch.
+     * Uses merchant's custom store credentials if provided; otherwise falls back to system global config.
+     *
+     * @param int|null $branchId
+     * @return array
+     */
+    function get_ssl_config_for_branch($branchId = null): array
+    {
+        $branch = !empty($branchId) ? \App\Models\Branch::withoutGlobalScopes()->find($branchId) : null;
+        $tenant = ($branch && !empty($branch->tenant_id)) ? \App\Models\SaasTenant::find($branch->tenant_id) : null;
+
+        $storeId = !empty($branch?->ssl_store_id) ? $branch->ssl_store_id : (!empty($tenant?->ssl_store_id) ? $tenant->ssl_store_id : config('sslcommerz.store_id', 'testbox'));
+        $storePassword = !empty($branch?->ssl_store_password) ? $branch->ssl_store_password : (!empty($tenant?->ssl_store_password) ? $tenant->ssl_store_password : config('sslcommerz.store_password', 'qwerty'));
+        $mode = !empty($branch?->ssl_mode) ? $branch->ssl_mode : (!empty($tenant?->ssl_mode) ? $tenant->ssl_mode : config('sslcommerz.mode', 'sandbox'));
+
+        return [
+            'store_id' => trim($storeId),
+            'store_password' => trim($storePassword),
+            'mode' => in_array(strtolower(trim($mode)), ['live', 'production']) ? 'live' : 'sandbox',
+        ];
+    }
+}

@@ -119,6 +119,50 @@
                     </div>
                 </div>
 
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <div class="p-3 rounded border" style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label font-weight-bold mb-0 text-primary">
+                                    <i class="fas fa-shield-alt mr-1"></i> {{ __('SSLCommerz Gateway Permission (SuperAdmin Only)') }}
+                                </label>
+                                @if((int)($tenant->ssl_permission ?? 0) === 1)
+                                    <span class="badge badge-success px-2 py-1"><i class="fas fa-check-circle mr-1"></i> {{ __('Allowed') }}</span>
+                                @else
+                                    <span class="badge badge-secondary px-2 py-1"><i class="fas fa-ban mr-1"></i> {{ __('Restricted') }}</span>
+                                @endif
+                            </div>
+                            <div class="custom-control custom-switch mb-2">
+                                <input type="checkbox" class="custom-control-input" id="tenant_ssl_permission" name="ssl_permission" value="1" {{ (int)($tenant->ssl_permission ?? 0) === 1 ? 'checked' : '' }}>
+                                <label class="custom-control-label font-weight-bold" for="tenant_ssl_permission">
+                                    {{ __('Grant permission to accept bKash / Nagad / Cards via SSLCommerz') }}
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mb-3">
+                                {{ __('Only merchants granted permission by SuperAdmin are allowed to use SSLCommerz. If unchecked, online payment is strictly blocked.') }}
+                            </small>
+
+                            <div class="row">
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label font-weight-bold small">{{ __('Custom Store ID (Optional)') }}</label>
+                                    <input type="text" class="form-control form-control-sm" name="ssl_store_id" value="{{ $tenant->ssl_store_id }}" placeholder="{{ __('Leave blank to use default') }}">
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label font-weight-bold small">{{ __('Custom Store Password (Optional)') }}</label>
+                                    <input type="password" class="form-control form-control-sm" name="ssl_store_password" value="{{ $tenant->ssl_store_password }}" placeholder="{{ __('Leave blank to use default') }}">
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <label class="form-label font-weight-bold small">{{ __('Gateway Mode') }}</label>
+                                    <select class="form-control form-control-sm" name="ssl_mode">
+                                        <option value="sandbox" {{ ($tenant->ssl_mode ?? 'sandbox') === 'sandbox' ? 'selected' : '' }}>Sandbox (Test Mode)</option>
+                                        <option value="live" {{ ($tenant->ssl_mode ?? '') === 'live' ? 'selected' : '' }}>Live (Production)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="d-flex justify-content-end mt-4" style="gap: 10px;">
                     <a href="{{ route('saas.tenants.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
                     <button type="submit" class="btn btn-primary px-4" style="background: #872c00; border-color: #872c00;">{{ __('Update Merchant') }}</button>

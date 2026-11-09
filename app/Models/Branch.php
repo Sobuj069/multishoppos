@@ -18,6 +18,10 @@ class Branch extends Model
         'address',
         'logo',
         'status',
+        'ssl_permission',
+        'ssl_store_id',
+        'ssl_store_password',
+        'ssl_mode',
         'created_by',
     ];
 

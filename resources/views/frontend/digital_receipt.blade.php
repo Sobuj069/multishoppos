@@ -417,7 +417,7 @@
             <strong class="font-mono" style="{{ $invoice->total_due > 0 ? 'color: #dc2626;' : '' }}">{{ number_format($invoice->total_due, 2) }} {{ $currency }}</strong>
         </div>
 
-        @if((float)$invoice->total_due > 0)
+        @if((float)$invoice->total_due > 0 && is_ssl_enabled_for_branch($invoice->branch_id))
         <div style="margin: 16px 0; padding: 14px; background: linear-gradient(135deg, rgba(226, 19, 110, 0.08) 0%, rgba(247, 148, 29, 0.08) 100%); border: 1.5px dashed rgba(226, 19, 110, 0.4); border-radius: 12px; text-align: center;">
             <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
                 💳 {{ __('Pay Outstanding Due Online') }}
