@@ -877,6 +877,20 @@ Route::get('/customer/invoice/copy/{id}', [InvoiceController::class,'customerPri
 // Public Contactless Digital E-Receipt via QR Code
 Route::get('/receipt/{invoice_no}', [DigitalReceiptController::class, 'show'])->name('receipt.digital');
 
+// ==========================================
+// SSLCommerz Payment Gateway Routes (bKash / Nagad / Cards)
+// ==========================================
+Route::prefix('payment/sslcommerz')->name('payment.sslcommerz.')->group(function () {
+    Route::get('/checkout/{id}', [\App\Http\Controllers\Backend\SSLCommerzController::class, 'checkout'])->name('checkout');
+    Route::match(['get', 'post'], '/initiate/{id}', [\App\Http\Controllers\Backend\SSLCommerzController::class, 'initiate'])->name('initiate');
+    Route::get('/pay/{id}', [\App\Http\Controllers\Backend\SSLCommerzController::class, 'initiate'])->name('pay');
+    Route::post('/success', [\App\Http\Controllers\Backend\SSLCommerzController::class, 'success'])->name('success');
+    Route::post('/fail', [\App\Http\Controllers\Backend\SSLCommerzController::class, 'fail'])->name('fail');
+    Route::post('/cancel', [\App\Http\Controllers\Backend\SSLCommerzController::class, 'cancel'])->name('cancel');
+    Route::post('/ipn', [\App\Http\Controllers\Backend\SSLCommerzController::class, 'ipn'])->name('ipn');
+    Route::get('/status/{tran_id}', [\App\Http\Controllers\Backend\SSLCommerzController::class, 'checkStatus'])->name('status');
+});
+
 Route::get('lang/{lang}', [App\Http\Controllers\LanguageController::class, 'switchLang'])->name('lang.switch');
 
 // Maintenance & Cache Clear Route

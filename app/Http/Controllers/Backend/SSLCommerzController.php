@@ -1,0 +1,456 @@
+<?php
+
+namespace App\Http\Controllers\Backend;
+
+use App\Http\Controllers\Controller;
+use App\Models\BankAccount;
+use App\Models\BankTransaction;
+use App\Models\Branch;
+use App\Models\Customer;
+use App\Models\Invoice;
+use App\Models\SslcommerzPayment;
+use App\Models\Transaction;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class SSLCommerzController extends Controller
+{
+    /**
+     * Show Checkout & Online Payment Selection Page
+     */
+    public function checkout($id)
+    {
+        $invoice = Invoice::with(['customer', 'branch', 'invoiceItems.product'])
+            ->where('id', $id)
+            ->orWhere('unique_id', $id)
+            ->orWhere('invoice_no', $id)
+            ->firstOrFail();
+
+        $payments = SslcommerzPayment::where('invoice_id', $invoice->id)
+            ->orderBy('id', 'desc')
+            ->take(5)
+            ->get();
+
+        return view('backend.pages.payment.sslcommerz-checkout', compact('invoice', 'payments'));
+    }
+
+    /**
+     * Initiate Payment Request to SSLCommerz API
+     */
+    public function initiate(Request $request, $id)
+    {
+        $invoice = Invoice::with(['customer', 'branch', 'invoiceItems.product'])
+            ->where('id', $id)
+            ->orWhere('unique_id', $id)
+            ->orWhere('invoice_no', $id)
+            ->firstOrFail();
+
+        // Determine payable amount
+        $requestedAmount = (float) $request->input('amount');
+        if ($requestedAmount > 0) {
+            $payableAmount = $requestedAmount;
+        } elseif ((float) $invoice->total_due > 0) {
+            $payableAmount = (float) $invoice->total_due;
+        } else {
+            $payableAmount = (float) $invoice->total_amount;
+        }
+
+        if ($payableAmount <= 0) {
+            return back()->with('error', 'Payable amount must be greater than zero.');
+        }
+
+        // Generate unique transaction ID
+        $tran_id = 'SSLCZ_' . $invoice->id . '_' . date('YmdHis') . '_' . rand(100, 999);
+
+        // Fetch credentials from config
+        $storeId = config('sslcommerz.store_id', 'testbox');
+        $storePassword = config('sslcommerz.store_password', 'qwerty');
+        $mode = config('sslcommerz.mode', 'sandbox');
+        $currency = config('sslcommerz.currency', 'BDT');
+        $verifySsl = config('sslcommerz.verify_ssl', false);
+
+        $apiUrl = config("sslcommerz.endpoints.{$mode}.make_payment", 'https://sandbox.sslcommerz.com/gwprocess/v4/api.php');
+
+        // Prepare customer data with robust fallbacks
+        $customerName  = trim($invoice->customer?->name ?: 'Walk-in Customer');
+        $customerPhone = trim($invoice->customer?->phone ?: '01700000000');
+        $customerEmail = trim($invoice->customer?->email ?: 'customer@cloudpos.local');
+        $customerAddress = trim($invoice->customer?->address ?: 'Dhaka, Bangladesh');
+
+        // Construct SSLCommerz V4 Initiation Payload
+        $postData = [
+            'store_id'         => $storeId,
+            'store_passwd'     => $storePassword,
+            'total_amount'     => number_format($payableAmount, 2, '.', ''),
+            'currency'         => $currency,
+            'tran_id'          => $tran_id,
+            'success_url'      => route('payment.sslcommerz.success'),
+            'fail_url'         => route('payment.sslcommerz.fail'),
+            'cancel_url'       => route('payment.sslcommerz.cancel'),
+            'ipn_url'          => route('payment.sslcommerz.ipn'),
+
+            // Customer Information
+            'cus_name'         => $customerName,
+            'cus_email'        => $customerEmail,
+            'cus_add1'         => $customerAddress,
+            'cus_city'         => 'Dhaka',
+            'cus_state'        => 'Dhaka',
+            'cus_postcode'     => '1200',
+            'cus_country'      => 'Bangladesh',
+            'cus_phone'        => $customerPhone,
+
+            // Shipment Information
+            'shipping_method'  => 'NO',
+            'num_of_item'      => max(1, $invoice->invoiceItems->count()),
+
+            // Product Information
+            'product_name'     => 'Invoice #' . ($invoice->invoice_no ?: $invoice->id),
+            'product_category' => 'Retail POS',
+            'product_profile'  => 'general',
+
+            // Custom metadata references
+            'value_a'          => $invoice->id,
+            'value_b'          => $invoice->branch_id,
+            'value_c'          => auth()->id() ?? '',
+            'value_d'          => $invoice->invoice_no,
+        ];
+
+        // Create pending payment log in database
+        $paymentLog = SslcommerzPayment::create([
+            'branch_id'        => $invoice->branch_id,
+            'invoice_id'       => $invoice->id,
+            'customer_id'      => $invoice->customer_id,
+            'tran_id'          => $tran_id,
+            'amount'           => $payableAmount,
+            'currency'         => $currency,
+            'status'           => 'PENDING',
+            'payment_channel'  => 'sslcommerz',
+            'created_by'       => auth()->id() ?? $invoice->created_by,
+        ]);
+
+        try {
+            // Call SSLCommerz V4 API
+            $response = Http::withOptions(['verify' => $verifySsl])
+                ->asForm()
+                ->timeout(30)
+                ->post($apiUrl, $postData);
+
+            $resData = $response->json();
+
+            // Store raw response
+            $paymentLog->update([
+                'raw_init_response' => $resData ?: ['raw_body' => $response->body()],
+            ]);
+
+            if ($response->successful() && !empty($resData['status']) && $resData['status'] === 'SUCCESS' && !empty($resData['GatewayPageURL'])) {
+                // Redirect user to SSLCommerz Hosted Checkout (bKash, Nagad, Cards)
+                return redirect()->away($resData['GatewayPageURL']);
+            }
+
+            // Failure handling
+            $errorMessage = $resData['failedreason'] ?? 'Failed to initiate payment session with SSLCommerz gateway.';
+            $paymentLog->update([
+                'status'        => 'FAILED',
+                'error_message' => $errorMessage,
+            ]);
+
+            return back()->with('error', 'SSLCommerz Gateway Error: ' . $errorMessage);
+        } catch (\Exception $e) {
+            Log::error('SSLCommerz Initiation Exception: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            $paymentLog->update([
+                'status'        => 'FAILED',
+                'error_message' => $e->getMessage(),
+            ]);
+
+            return back()->with('error', 'Gateway Connection Error: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * SSLCommerz Success Callback (POST)
+     * Performs strict bank-grade server-to-server verification via Order Validation API
+     */
+    public function success(Request $request)
+    {
+        $tran_id = $request->input('tran_id');
+        $val_id  = $request->input('val_id');
+
+        if (empty($tran_id) || empty($val_id)) {
+            return redirect()->route('invoice.index')->with('error', 'Invalid callback payload from payment gateway.');
+        }
+
+        $paymentLog = SslcommerzPayment::where('tran_id', $tran_id)->first();
+        if (!$paymentLog) {
+            return redirect()->route('invoice.index')->with('error', 'Payment transaction record not found.');
+        }
+
+        // Check if already processed (Idempotency check)
+        if ($paymentLog->status === 'VALIDATED') {
+            return $this->redirectAfterPayment($paymentLog, 'Payment was already processed and verified successfully.');
+        }
+
+        // Server-to-Server Validation Call
+        $validationResult = $this->validateTransactionWithServer($val_id);
+
+        if ($validationResult['valid']) {
+            $valData = $validationResult['data'];
+
+            // Process invoice credit and bank transactions safely inside DB transaction
+            $this->processPaymentSuccess($paymentLog, $valData, $val_id);
+
+            $methodName = $valData['card_type'] ?? ($paymentLog->card_type ?: 'Digital Payment');
+            $msg = "Payment of {$paymentLog->currency} " . number_format($paymentLog->amount, 2) . " via {$methodName} completed and verified successfully!";
+
+            return $this->redirectAfterPayment($paymentLog, $msg, true);
+        }
+
+        // Validation failed
+        $paymentLog->update([
+            'status'        => 'FAILED',
+            'val_id'        => $val_id,
+            'error_message' => $validationResult['message'] ?? 'Validation server rejected transaction.',
+            'raw_payload'   => $validationResult['data'] ?? [],
+        ]);
+
+        return $this->redirectAfterPayment($paymentLog, 'Payment validation failed: ' . ($validationResult['message'] ?? 'Verification rejected.'), false);
+    }
+
+    /**
+     * SSLCommerz Fail Callback (POST)
+     */
+    public function fail(Request $request)
+    {
+        $tran_id = $request->input('tran_id');
+        $paymentLog = SslcommerzPayment::where('tran_id', $tran_id)->first();
+
+        if ($paymentLog && $paymentLog->status !== 'VALIDATED') {
+            $paymentLog->update([
+                'status'        => 'FAILED',
+                'error_message' => $request->input('error') ?: 'Customer cancelled or transaction was declined.',
+                'raw_payload'   => $request->all(),
+            ]);
+        }
+
+        return $this->redirectAfterPayment($paymentLog, 'Payment was declined or failed. You may retry checkout.', false);
+    }
+
+    /**
+     * SSLCommerz Cancel Callback (POST)
+     */
+    public function cancel(Request $request)
+    {
+        $tran_id = $request->input('tran_id');
+        $paymentLog = SslcommerzPayment::where('tran_id', $tran_id)->first();
+
+        if ($paymentLog && $paymentLog->status !== 'VALIDATED') {
+            $paymentLog->update([
+                'status'        => 'CANCELLED',
+                'error_message' => 'Payment transaction was cancelled by user.',
+                'raw_payload'   => $request->all(),
+            ]);
+        }
+
+        return $this->redirectAfterPayment($paymentLog, 'Payment process was cancelled.', false);
+    }
+
+    /**
+     * SSLCommerz Instant Payment Notification (IPN) Webhook
+     */
+    public function ipn(Request $request)
+    {
+        $tran_id = $request->input('tran_id');
+        $val_id  = $request->input('val_id');
+
+        Log::info('SSLCommerz IPN Received', $request->all());
+
+        if (empty($tran_id) || empty($val_id)) {
+            return response()->json(['status' => 'INVALID_INPUT'], 400);
+        }
+
+        $paymentLog = SslcommerzPayment::where('tran_id', $tran_id)->first();
+        if (!$paymentLog) {
+            return response()->json(['status' => 'TRANSACTION_NOT_FOUND'], 404);
+        }
+
+        if ($paymentLog->status === 'VALIDATED') {
+            return response()->json(['status' => 'ALREADY_VALIDATED'], 200);
+        }
+
+        $validationResult = $this->validateTransactionWithServer($val_id);
+        if ($validationResult['valid']) {
+            $this->processPaymentSuccess($paymentLog, $validationResult['data'], $val_id);
+            return response()->json(['status' => 'IPN_VALIDATED_SUCCESSFULLY'], 200);
+        }
+
+        return response()->json(['status' => 'VALIDATION_FAILED', 'reason' => $validationResult['message']], 400);
+    }
+
+    /**
+     * Check transaction status via SSLCommerz API
+     */
+    public function checkStatus($tran_id)
+    {
+        $paymentLog = SslcommerzPayment::with('invoice')->where('tran_id', $tran_id)->firstOrFail();
+
+        $mode = config('sslcommerz.mode', 'sandbox');
+        $statusUrl = config("sslcommerz.endpoints.{$mode}.transaction_status");
+        $verifySsl = config('sslcommerz.verify_ssl', false);
+
+        $response = Http::withOptions(['verify' => $verifySsl])->get($statusUrl, [
+            'merchant_trans_id' => $tran_id,
+            'store_id'          => config('sslcommerz.store_id'),
+            'store_passwd'      => config('sslcommerz.store_password'),
+            'format'            => 'json',
+        ]);
+
+        return response()->json([
+            'local_payment' => $paymentLog,
+            'sslcz_status'  => $response->json(),
+        ]);
+    }
+
+    /**
+     * Query SSLCommerz Order Validation API
+     */
+    protected function validateTransactionWithServer($val_id): array
+    {
+        $mode = config('sslcommerz.mode', 'sandbox');
+        $validateUrl = config("sslcommerz.endpoints.{$mode}.order_validate", 'https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php');
+        $verifySsl = config('sslcommerz.verify_ssl', false);
+
+        try {
+            $response = Http::withOptions(['verify' => $verifySsl])
+                ->timeout(30)
+                ->get($validateUrl, [
+                    'val_id'       => $val_id,
+                    'store_id'     => config('sslcommerz.store_id'),
+                    'store_passwd' => config('sslcommerz.store_password'),
+                    'v'            => 1,
+                    'format'       => 'json',
+                ]);
+
+            $valData = $response->json();
+
+            if (!$response->successful() || empty($valData)) {
+                return ['valid' => false, 'message' => 'Empty or failed HTTP response from validation server.', 'data' => []];
+            }
+
+            $status = strtoupper($valData['status'] ?? '');
+            if ($status === 'VALID' || $status === 'VALIDATED') {
+                return ['valid' => true, 'message' => 'Valid', 'data' => $valData];
+            }
+
+            return ['valid' => false, 'message' => 'Validation server returned status: ' . ($valData['status'] ?? 'UNKNOWN'), 'data' => $valData];
+        } catch (\Exception $e) {
+            Log::error('Order Validation Exception: ' . $e->getMessage());
+            return ['valid' => false, 'message' => 'Server communication error: ' . $e->getMessage(), 'data' => []];
+        }
+    }
+
+    /**
+     * Process validated payment into Invoice and Accounting Ledgers
+     */
+    protected function processPaymentSuccess(SslcommerzPayment $paymentLog, array $valData, string $val_id): void
+    {
+        DB::transaction(function () use ($paymentLog, $valData, $val_id) {
+            $invoice = Invoice::lockForUpdate()->find($paymentLog->invoice_id);
+            if (!$invoice) {
+                return;
+            }
+
+            $paidAmount   = (float) $paymentLog->amount;
+            $cardType     = $valData['card_type'] ?? 'SSLCommerz Gateway';
+            $cardBrand    = $valData['card_brand'] ?? 'ONLINE';
+            $bankTranId   = $valData['bank_tran_id'] ?? '';
+            $cardIssuer   = $valData['card_issuer'] ?? '';
+
+            // 1. Mark Payment Log VALIDATED
+            $paymentLog->update([
+                'val_id'       => $val_id,
+                'card_type'    => $cardType,
+                'card_brand'   => $cardBrand,
+                'card_issuer'  => $cardIssuer,
+                'bank_tran_id' => $bankTranId,
+                'status'       => 'VALIDATED',
+                'validated_at' => now(),
+                'raw_payload'  => $valData,
+            ]);
+
+            // 2. Ensure Gateway Bank Account Exists
+            $gatewayAccount = BankAccount::firstOrCreate(
+                ['bank_name' => 'SSLCommerz Gateway (bKash/Nagad/Card)'],
+                [
+                    'date'            => date('Y-m-d'),
+                    'account_number'  => 'SSLCZ-DIGITAL-01',
+                    'opening_balance' => 0.00,
+                    'status'          => 1,
+                    'created_by'      => $paymentLog->created_by ?: 1,
+                ]
+            );
+
+            // 3. Create Bank Transaction Record
+            $bankTx = new BankTransaction();
+            $bankTx->trans_type = 'deposit';
+            $bankTx->pay_type   = 'sslcommerz';
+            $bankTx->branch_id  = $invoice->branch_id;
+            $bankTx->bank_id    = $gatewayAccount->id;
+            $bankTx->invoice_id = $invoice->id;
+            $bankTx->date       = Carbon::now()->format('Y-m-d');
+            $bankTx->amount     = $paidAmount;
+            $bankTx->note       = "Online Payment [{$cardBrand} - {$cardType}] TranID: {$paymentLog->tran_id} (BankRef: {$bankTranId})";
+            $bankTx->status     = 'Approved';
+            $bankTx->created_by = $paymentLog->created_by ?: 1;
+            $bankTx->save();
+
+            // 4. Create General Ledger Transaction
+            $tx = new Transaction();
+            $tx->transaction_type = 'Received from Customer';
+            $tx->branch_id        = $invoice->branch_id;
+            $tx->bank_id          = $gatewayAccount->id;
+            $tx->invoice_id       = $invoice->id;
+            $tx->customer_id      = $invoice->customer_id;
+            $tx->date             = Carbon::now()->format('Y-m-d');
+            $tx->debit            = null;
+            $tx->credit           = $paidAmount;
+            $tx->created_by       = $paymentLog->created_by ?: 1;
+            $tx->save();
+
+            // 5. Update Invoice Balances & Status
+            $newTotalPaid = (float) $invoice->total_paid + $paidAmount;
+            $newTotalDue  = max(0, (float) $invoice->total_amount - $newTotalPaid);
+
+            $invoice->total_paid   = $newTotalPaid;
+            $invoice->total_due    = $newTotalDue;
+            $invoice->order_status = ($newTotalDue <= 0.01) ? 'Paid' : 'Partial';
+            $invoice->status       = 1;
+            $invoice->save();
+        });
+    }
+
+    /**
+     * Helper redirect after payment flow completes
+     */
+    protected function redirectAfterPayment(?SslcommerzPayment $paymentLog, string $message, bool $success = true)
+    {
+        $statusKey = $success ? 'success' : 'error';
+
+        if (!$paymentLog) {
+            return redirect()->route('invoice.index')->with($statusKey, $message);
+        }
+
+        // If user is logged in
+        if (auth()->check()) {
+            return redirect()->route('invoice.index')->with($statusKey, $message);
+        }
+
+        // If public customer checkout, redirect to public digital receipt
+        if ($paymentLog->invoice) {
+            return redirect()->route('receipt.digital', $paymentLog->invoice->invoice_no ?: $paymentLog->invoice->id)->with($statusKey, $message);
+        }
+
+        return redirect()->route('invoice.index')->with($statusKey, $message);
+    }
+}

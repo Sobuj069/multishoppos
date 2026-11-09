@@ -417,6 +417,20 @@
             <strong class="font-mono" style="{{ $invoice->total_due > 0 ? 'color: #dc2626;' : '' }}">{{ number_format($invoice->total_due, 2) }} {{ $currency }}</strong>
         </div>
 
+        @if((float)$invoice->total_due > 0)
+        <div style="margin: 16px 0; padding: 14px; background: linear-gradient(135deg, rgba(226, 19, 110, 0.08) 0%, rgba(247, 148, 29, 0.08) 100%); border: 1.5px dashed rgba(226, 19, 110, 0.4); border-radius: 12px; text-align: center;">
+            <div style="font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
+                💳 {{ __('Pay Outstanding Due Online') }}
+            </div>
+            <div style="font-size: 11px; color: #64748b; margin-bottom: 10px;">
+                {{ __('Instant verification via bKash, Nagad, Rocket, or Cards') }}
+            </div>
+            <a href="{{ route('payment.sslcommerz.checkout', $invoice->id) }}" style="display: inline-block; width: 100%; padding: 12px 16px; background: linear-gradient(135deg, #e2136e 0%, #f7941d 100%); color: #ffffff; text-decoration: none; font-weight: 800; font-size: 14px; border-radius: 10px; box-shadow: 0 4px 12px rgba(226, 19, 110, 0.35);">
+                {{ __('Pay ৳:due Online Now', ['due' => number_format($invoice->total_due, 2)]) }} &rarr;
+            </a>
+        </div>
+        @endif
+
         @if((float)$invoice->change_amount > 0)
         <div class="summary-row">
             <span>{{ __('Change Amount') }}</span>

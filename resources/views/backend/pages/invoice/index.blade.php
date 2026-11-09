@@ -759,6 +759,19 @@
                                                     </a>
                                                 @endif
 
+                                                @if ($data->total_due > 0)
+                                                    <a class="dropdown-item" href="{{ route('payment.sslcommerz.checkout', $data->id) }}" target="_blank" style="color: #e2136e; font-weight: 700;">
+                                                        <i class="feather icon-credit-card mr-2" style="color: #e2136e;"></i> <span>{{ __('Pay Online (bKash/Nagad)') }}</span>
+                                                    </a>
+                                                    <a class="dropdown-item" href="javascript:void(0)" onclick="navigator.clipboard.writeText('{{ route('payment.sslcommerz.checkout', $data->id) }}'); if(typeof toastr !== 'undefined'){ toastr.success('Online Payment Link copied!'); } else { alert('Online Payment Link copied!'); }">
+                                                        <i class="feather icon-copy text-primary mr-2"></i> <span>{{ __('Copy Pay Link') }}</span>
+                                                    </a>
+                                                @endif
+
+                                                <a class="dropdown-item" href="{{ route('receipt.digital', $data->invoice_no ?: $data->id) }}" target="_blank">
+                                                    <i class="feather icon-smartphone text-info mr-2"></i> <span>{{ __('Digital E-Receipt') }}</span>
+                                                </a>
+
                                                 <div class="dropdown-divider my-1"></div>
 
                                                 @if (check_permission('return.create') || check_permission('return.sale') || check_permission('invoice.return'))

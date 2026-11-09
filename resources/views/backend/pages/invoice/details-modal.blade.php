@@ -1056,7 +1056,15 @@ body.dark-theme .inv-modern-modal .inv-btn-close,
                     @endif
                 </div>
 
-                <div class="d-flex align-items-center">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    @if((float)$data->total_due > 0)
+                        <a href="{{ route('payment.sslcommerz.checkout', $data->id) }}" class="btn btn-sm text-white font-weight-bold" style="background: linear-gradient(135deg, #e2136e 0%, #f7941d 100%); border-radius: 10px; padding: 7px 14px; box-shadow: 0 4px 10px rgba(226, 19, 110, 0.3); text-decoration: none;" target="_blank">
+                            <i class="feather icon-credit-card mr-1"></i> {{ __('Pay Online (bKash/Nagad)') }}
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" style="border-radius: 10px; font-weight: 600;" onclick="navigator.clipboard.writeText('{{ route('payment.sslcommerz.checkout', $data->id) }}'); if(typeof toastr !== 'undefined'){ toastr.success('Online Payment Link copied to clipboard!'); } else { alert('Online Payment Link copied to clipboard!'); }">
+                            <i class="feather icon-copy mr-1"></i> {{ __('Copy Pay Link') }}
+                        </button>
+                    @endif
                     <button type="button" class="inv-btn-close mr-2" data-dismiss="modal">
                         {{ __('Close') }}
                     </button>
