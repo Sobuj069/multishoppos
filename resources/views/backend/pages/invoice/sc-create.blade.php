@@ -5607,6 +5607,362 @@
             display: none !important;
         }
 
+        /* ═══════════════════════════════════════════════════════════
+           SHWAPNO POS ULTRA-MODERN DARK THEME SUITE
+           ═══════════════════════════════════════════════════════════ */
+        .dark-theme .shwapno-pos-wrapper,
+        body.dark-theme .shwapno-pos-wrapper {
+            background: #0b081e !important;
+            color: #f1f5f9 !important;
+        }
+
+        .dark-theme .shwapno-operation-bar,
+        body.dark-theme .shwapno-operation-bar {
+            background: #181438 !important;
+            border: 1px solid #334155 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+        }
+
+        .dark-theme .shwapno-scan-input,
+        body.dark-theme .shwapno-scan-input {
+            background: #130f2e !important;
+            color: #f1f5f9 !important;
+            border: 1.5px solid #4f46e5 !important;
+            border-left: none !important;
+        }
+
+        .dark-theme .shwapno-scan-input:focus,
+        body.dark-theme .shwapno-scan-input:focus {
+            background: #181438 !important;
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+        }
+
+        .dark-theme .shwapno-barcode-icon,
+        body.dark-theme .shwapno-barcode-icon {
+            background: #4f46e5 !important;
+            border-color: #4f46e5 !important;
+        }
+
+        .dark-theme .shwapno-date-input,
+        body.dark-theme .shwapno-date-input {
+            background: #130f2e !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-theme .shwapno-customer-select-wrap .select2-container .select2-selection--single,
+        body.dark-theme .shwapno-customer-select-wrap .select2-container .select2-selection--single {
+            background-color: #130f2e !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+
+        .dark-theme .shwapno-customer-select-wrap .select2-container .select2-selection--single .select2-selection__rendered,
+        body.dark-theme .shwapno-customer-select-wrap .select2-container .select2-selection--single .select2-selection__rendered {
+            color: #f1f5f9 !important;
+        }
+
+        .dark-theme .btn-shwapno-tool,
+        body.dark-theme .btn-shwapno-tool {
+            background: #130f2e !important;
+            border-color: #334155 !important;
+            color: #cbd5e1 !important;
+        }
+
+        .dark-theme .btn-shwapno-tool:hover,
+        body.dark-theme .btn-shwapno-tool:hover {
+            background: #272259 !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .btn-shwapno-tool.hold_invoice_btn,
+        body.dark-theme .btn-shwapno-tool.hold_invoice_btn {
+            background: rgba(249, 115, 22, 0.15) !important;
+            border-color: rgba(249, 115, 22, 0.4) !important;
+            color: #fb923c !important;
+        }
+
+        .dark-theme .btn-shwapno-tool.hold_list_btn,
+        body.dark-theme .btn-shwapno-tool.hold_list_btn {
+            background: rgba(14, 165, 233, 0.15) !important;
+            border-color: rgba(14, 165, 233, 0.4) !important;
+            color: #38bdf8 !important;
+        }
+
+        /* Cart Matrix Left Table */
+        .dark-theme .shwapno-table-card,
+        body.dark-theme .shwapno-table-card {
+            background: #181438 !important;
+            border-color: #334155 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+        }
+
+        .dark-theme .shwapno-matrix-table-wrap,
+        body.dark-theme .shwapno-matrix-table-wrap {
+            background: #181438 !important;
+        }
+
+        .dark-theme .shwapno-thead-row th,
+        body.dark-theme .shwapno-thead-row th {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-theme .shwapno-cart-table tbody td,
+        body.dark-theme .shwapno-cart-table tbody td {
+            background: #181438 !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-theme .shwapno-cart-table tbody tr:nth-of-type(even) td,
+        body.dark-theme .shwapno-cart-table tbody tr:nth-of-type(even) td {
+            background: #1d1944 !important;
+        }
+
+        .dark-theme .shwapno-cart-table tbody tr:hover td,
+        body.dark-theme .shwapno-cart-table tbody tr:hover td {
+            background: #272259 !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .shwapno-cart-table tbody td input.form-control,
+        body.dark-theme .shwapno-cart-table tbody td input.form-control {
+            background: #130f2e !important;
+            color: #ffffff !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-theme .shwapno-cart-table tbody td input.form-control:focus,
+        body.dark-theme .shwapno-cart-table tbody td input.form-control:focus {
+            border-color: #4f46e5 !important;
+        }
+
+        .dark-theme .shwapno-cart-table tbody td input.form-control[readonly],
+        body.dark-theme .shwapno-cart-table tbody td input.form-control[readonly] {
+            background: #0f172a !important;
+            color: #38bdf8 !important;
+            border-color: #334155 !important;
+        }
+
+        /* Cart Bottom Shortcut Strip */
+        .dark-theme .shwapno-cart-bottom-strip,
+        body.dark-theme .shwapno-cart-bottom-strip {
+            background: #130f2e !important;
+            border-top: 1px solid #334155 !important;
+            color: #f1f5f9 !important;
+        }
+
+        .dark-theme .hotkey-pill,
+        body.dark-theme .hotkey-pill {
+            background: #1e1b4b !important;
+            color: #cbd5e1 !important;
+            border: 1px solid #334155 !important;
+        }
+
+        .dark-theme .hotkey-pill kbd,
+        body.dark-theme .hotkey-pill kbd {
+            background: #0f172a !important;
+            color: #38bdf8 !important;
+            border: 1px solid #475569 !important;
+        }
+
+        .dark-theme .shwapno-cart-summary-text,
+        body.dark-theme .shwapno-cart-summary-text {
+            color: #cbd5e1 !important;
+        }
+
+        /* Right Panel Register & Ledger */
+        .dark-theme .shwapno-register-card,
+        body.dark-theme .shwapno-register-card {
+            background: #181438 !important;
+            border-color: #334155 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+            color: #f1f5f9 !important;
+        }
+
+        .dark-theme .shwapno-ledger-box,
+        body.dark-theme .shwapno-ledger-box {
+            background: #130f2e !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-theme .shwapno-ledger-row,
+        body.dark-theme .shwapno-ledger-row {
+            color: #cbd5e1 !important;
+            border-bottom: 1px dashed #334155 !important;
+        }
+
+        .dark-theme .shwapno-ledger-row .ledger-label,
+        body.dark-theme .shwapno-ledger-row .ledger-label {
+            color: #cbd5e1 !important;
+        }
+
+        .dark-theme .shwapno-ledger-row .ledger-value,
+        body.dark-theme .shwapno-ledger-row .ledger-value {
+            color: #f1f5f9 !important;
+        }
+
+        .dark-theme .shwapno-inline-input,
+        body.dark-theme .shwapno-inline-input {
+            background: #1e1b4b !important;
+            border-color: #334155 !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .pos-promo-wrap,
+        body.dark-theme .pos-promo-wrap {
+            background: #130f2e !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-theme .pos_coupon_input,
+        body.dark-theme .pos_coupon_input {
+            background: #1e1b4b !important;
+            border-color: #334155 !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .shwapno-tender-label,
+        body.dark-theme .shwapno-tender-label {
+            color: #cbd5e1 !important;
+        }
+
+        .dark-theme .shwapno-tender-input,
+        body.dark-theme .shwapno-tender-input {
+            background: #064e3b !important;
+            color: #34d399 !important;
+            border-color: #059669 !important;
+        }
+
+        .dark-theme .shwapno-tender-input:focus,
+        body.dark-theme .shwapno-tender-input:focus {
+            background: #065f46 !important;
+        }
+
+        .dark-theme .btn-quick-cash,
+        body.dark-theme .btn-quick-cash {
+            background: #1e1b4b !important;
+            border-color: #334155 !important;
+            color: #cbd5e1 !important;
+        }
+
+        .dark-theme .btn-quick-cash:hover,
+        body.dark-theme .btn-quick-cash:hover {
+            background: #272259 !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .btn-quick-cash-full,
+        body.dark-theme .btn-quick-cash-full {
+            background: rgba(14, 165, 233, 0.15) !important;
+            border-color: rgba(14, 165, 233, 0.4) !important;
+            color: #38bdf8 !important;
+        }
+
+        .dark-theme .btn-quick-cash-clear,
+        body.dark-theme .btn-quick-cash-clear {
+            background: rgba(239, 68, 68, 0.15) !important;
+            border-color: rgba(239, 68, 68, 0.4) !important;
+            color: #f87171 !important;
+        }
+
+        .dark-theme .shwapno-status-box.change-box,
+        body.dark-theme .shwapno-status-box.change-box {
+            background: rgba(16, 185, 129, 0.12) !important;
+            border-color: rgba(16, 185, 129, 0.35) !important;
+        }
+
+        .dark-theme .shwapno-status-box.change-box .box-label,
+        body.dark-theme .shwapno-status-box.change-box .box-label {
+            color: #34d399 !important;
+        }
+
+        .dark-theme .shwapno-status-box.change-box .shwapno-box-input,
+        body.dark-theme .shwapno-status-box.change-box .shwapno-box-input {
+            color: #34d399 !important;
+        }
+
+        .dark-theme .shwapno-status-box.due-box,
+        body.dark-theme .shwapno-status-box.due-box {
+            background: rgba(239, 68, 68, 0.12) !important;
+            border-color: rgba(239, 68, 68, 0.35) !important;
+        }
+
+        .dark-theme .shwapno-status-box.due-box .box-label,
+        body.dark-theme .shwapno-status-box.due-box .box-label {
+            color: #f87171 !important;
+        }
+
+        .dark-theme .shwapno-status-box.due-box .shwapno-box-input,
+        body.dark-theme .shwapno-status-box.due-box .shwapno-box-input {
+            color: #f87171 !important;
+        }
+
+        .dark-theme #inline-checking-section,
+        body.dark-theme #inline-checking-section {
+            background: #130f2e !important;
+            border-color: #334155 !important;
+        }
+
+        .dark-theme .inline-checking-title,
+        body.dark-theme .inline-checking-title {
+            color: #94a3b8 !important;
+        }
+
+        .dark-theme .bank-name-label,
+        body.dark-theme .bank-name-label {
+            color: #cbd5e1 !important;
+        }
+
+        .dark-theme .bank-amount-input,
+        body.dark-theme .bank-amount-input {
+            background: #1e1b4b !important;
+            border-color: #334155 !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .shwapno-aux-tools-row,
+        body.dark-theme .shwapno-aux-tools-row {
+            border-top: 1px dashed #334155 !important;
+        }
+
+        .dark-theme .aux-pill,
+        body.dark-theme .aux-pill {
+            background: #130f2e !important;
+            border-color: #334155 !important;
+            color: #cbd5e1 !important;
+        }
+
+        .dark-theme .aux-btn,
+        body.dark-theme .aux-btn {
+            background: #130f2e !important;
+            border-color: #334155 !important;
+            color: #cbd5e1 !important;
+        }
+
+        .dark-theme .aux-input,
+        body.dark-theme .aux-input {
+            background: #1e1b4b !important;
+            border-color: #334155 !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .btn-shwapno-sub,
+        body.dark-theme .btn-shwapno-sub {
+            background: #1e1b4b !important;
+            border-color: #334155 !important;
+            color: #cbd5e1 !important;
+        }
+
+        .dark-theme .btn-shwapno-sub:hover,
+        body.dark-theme .btn-shwapno-sub:hover {
+            background: #272259 !important;
+            color: #ffffff !important;
+        }
+
         /* MOBILE WORKFLOW STYLING */
         @media (max-width: 991.98px) {
             .shwapno-pos-wrapper {

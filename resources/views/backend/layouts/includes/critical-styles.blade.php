@@ -484,6 +484,24 @@
     body.dark-theme .table-card,
     body.dark-theme .inv-table-card,
     body.dark-theme .inv-filter-card,
+    .dark-theme .shwapno-pos-wrapper,
+    .dark-theme .shwapno-operation-bar,
+    .dark-theme .shwapno-table-card,
+    .dark-theme .shwapno-matrix-table-wrap,
+    .dark-theme .shwapno-cart-bottom-strip,
+    .dark-theme .shwapno-register-card,
+    .dark-theme .shwapno-ledger-box,
+    .dark-theme .pos-promo-wrap,
+    .dark-theme #inline-checking-section,
+    body.dark-theme .shwapno-pos-wrapper,
+    body.dark-theme .shwapno-operation-bar,
+    body.dark-theme .shwapno-table-card,
+    body.dark-theme .shwapno-matrix-table-wrap,
+    body.dark-theme .shwapno-cart-bottom-strip,
+    body.dark-theme .shwapno-register-card,
+    body.dark-theme .shwapno-ledger-box,
+    body.dark-theme .pos-promo-wrap,
+    body.dark-theme #inline-checking-section,
     html.dark-theme .card,
     html.dark-theme .kpi-card,
     html.dark-theme .report-filter-card,
@@ -492,6 +510,122 @@
         background-color: #181438 !important;
         border-color: #334155 !important;
         color: #f1f5f9 !important;
+    }
+
+    /* POS Shwapno Suite Dark Enhancements */
+    .dark-theme .shwapno-cart-table tbody td,
+    body.dark-theme .shwapno-cart-table tbody td {
+        background: #181438 !important;
+        color: #f1f5f9 !important;
+        border-color: #334155 !important;
+    }
+    .dark-theme .shwapno-cart-table tbody tr:nth-of-type(even) td,
+    body.dark-theme .shwapno-cart-table tbody tr:nth-of-type(even) td {
+        background: #1d1944 !important;
+    }
+    .dark-theme .shwapno-cart-table tbody tr:hover td,
+    body.dark-theme .shwapno-cart-table tbody tr:hover td {
+        background: #272259 !important;
+        color: #ffffff !important;
+    }
+    .dark-theme .shwapno-cart-table tbody td input.form-control,
+    body.dark-theme .shwapno-cart-table tbody td input.form-control {
+        background: #130f2e !important;
+        color: #ffffff !important;
+        border-color: #334155 !important;
+    }
+    .dark-theme .shwapno-cart-bottom-strip,
+    body.dark-theme .shwapno-cart-bottom-strip {
+        background: #130f2e !important;
+        border-top: 1px solid #334155 !important;
+        color: #f1f5f9 !important;
+    }
+    .dark-theme .hotkey-pill,
+    body.dark-theme .hotkey-pill {
+        background: #1e1b4b !important;
+        color: #cbd5e1 !important;
+        border: 1px solid #334155 !important;
+    }
+    .dark-theme .hotkey-pill kbd,
+    body.dark-theme .hotkey-pill kbd {
+        background: #0f172a !important;
+        color: #38bdf8 !important;
+        border: 1px solid #475569 !important;
+    }
+    .dark-theme .shwapno-register-card,
+    body.dark-theme .shwapno-register-card {
+        background: #181438 !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+    .dark-theme .shwapno-ledger-box,
+    body.dark-theme .shwapno-ledger-box {
+        background: #130f2e !important;
+        border-color: #334155 !important;
+    }
+    .dark-theme .shwapno-ledger-row,
+    body.dark-theme .shwapno-ledger-row {
+        color: #cbd5e1 !important;
+        border-bottom: 1px dashed #334155 !important;
+    }
+    .dark-theme .shwapno-ledger-row .ledger-label,
+    body.dark-theme .shwapno-ledger-row .ledger-label {
+        color: #cbd5e1 !important;
+    }
+    .dark-theme .shwapno-ledger-row .ledger-value,
+    body.dark-theme .shwapno-ledger-row .ledger-value {
+        color: #f1f5f9 !important;
+    }
+    .dark-theme .shwapno-inline-input,
+    body.dark-theme .shwapno-inline-input {
+        background: #1e1b4b !important;
+        border-color: #334155 !important;
+        color: #ffffff !important;
+    }
+    .dark-theme .btn-quick-cash,
+    body.dark-theme .btn-quick-cash {
+        background: #1e1b4b !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+    .dark-theme .btn-quick-cash:hover,
+    body.dark-theme .btn-quick-cash:hover {
+        background: #272259 !important;
+        color: #ffffff !important;
+    }
+    .dark-theme .btn-shwapno-tool,
+    body.dark-theme .btn-shwapno-tool {
+        background: #130f2e !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+    .dark-theme .btn-shwapno-tool:hover,
+    body.dark-theme .btn-shwapno-tool:hover {
+        background: #272259 !important;
+        color: #ffffff !important;
+    }
+    .dark-theme .btn-shwapno-tool.hold_invoice_btn,
+    body.dark-theme .btn-shwapno-tool.hold_invoice_btn {
+        background: rgba(249, 115, 22, 0.15) !important;
+        border-color: rgba(249, 115, 22, 0.4) !important;
+        color: #fb923c !important;
+    }
+    .dark-theme .btn-shwapno-tool.hold_list_btn,
+    body.dark-theme .btn-shwapno-tool.hold_list_btn {
+        background: rgba(14, 165, 233, 0.15) !important;
+        border-color: rgba(14, 165, 233, 0.4) !important;
+        color: #38bdf8 !important;
+    }
+    .dark-theme .btn-shwapno-sub,
+    body.dark-theme .btn-shwapno-sub {
+        background: #1e1b4b !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+    .dark-theme .btn-shwapno-sub:hover,
+    body.dark-theme .btn-shwapno-sub:hover {
+        background: #272259 !important;
+        color: #ffffff !important;
     }
 
     /* 2. Universal Dark Overrides for Bootstrap .bg-light, .bg-white, and Light Panels */
