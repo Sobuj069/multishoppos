@@ -952,18 +952,75 @@
         height: 100%;
     }
     .launcher-kpi-item {
-        background: var(--cc-subnav-bg);
-        border: 1px solid var(--cc-border);
-        border-radius: 8px;
-        padding: 10px 12px;
+        border-radius: 10px;
+        padding: 10px 14px;
         display: flex;
         flex-direction: column;
         justify-content: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .dark-theme .launcher-kpi-item {
-        background: #1e1611;
-        border-color: #2e2118;
+    .launcher-kpi-item:hover {
+        transform: translateY(-2px);
     }
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(1) {
+        background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+        border: 1px solid #a7f3d0 !important;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);
+    }
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(1) .launcher-kpi-label { color: #047857 !important; }
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(1) .launcher-kpi-val { color: #065f46 !important; }
+
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(2) {
+        background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%) !important;
+        border: 1px solid #fde68a !important;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.08);
+    }
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(2) .launcher-kpi-label { color: #b45309 !important; }
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(2) .launcher-kpi-val { color: #92400e !important; }
+
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(3) {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+        border: 1px solid #bfdbfe !important;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.08);
+    }
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(3) .launcher-kpi-label { color: #1d4ed8 !important; }
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(3) .launcher-kpi-val { color: #1e3a8a !important; }
+
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(4) {
+        background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%) !important;
+        border: 1px solid #e9d5ff !important;
+        box-shadow: 0 2px 8px rgba(168, 85, 247, 0.08);
+    }
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(4) .launcher-kpi-label { color: #7e22ce !important; }
+    .launcher-kpi-grid .launcher-kpi-item:nth-child(4) .launcher-kpi-val { color: #581c87 !important; }
+
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(1) {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(5, 150, 105, 0.22) 100%) !important;
+        border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(1) .launcher-kpi-label { color: #6ee7b7 !important; }
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(1) .launcher-kpi-val { color: #a7f3d0 !important; }
+
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(2) {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(217, 119, 6, 0.22) 100%) !important;
+        border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(2) .launcher-kpi-label { color: #fde68a !important; }
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(2) .launcher-kpi-val { color: #fef3c7 !important; }
+
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(3) {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(37, 99, 235, 0.22) 100%) !important;
+        border-color: rgba(59, 130, 246, 0.35) !important;
+    }
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(3) .launcher-kpi-label { color: #93c5fd !important; }
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(3) .launcher-kpi-val { color: #bfdbfe !important; }
+
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(4) {
+        background: linear-gradient(135deg, rgba(168, 85, 247, 0.12) 0%, rgba(147, 51, 234, 0.22) 100%) !important;
+        border-color: rgba(168, 85, 247, 0.35) !important;
+    }
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(4) .launcher-kpi-label { color: #d8b4fe !important; }
+    .dark-theme .launcher-kpi-grid .launcher-kpi-item:nth-child(4) .launcher-kpi-val { color: #e9d5ff !important; }
     .launcher-kpi-label {
         font-size: 0.7rem;
         font-weight: 700;

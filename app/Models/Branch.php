@@ -29,19 +29,47 @@ class Branch extends Model
     public function scopeForCurrentTenant($query)
     {
         $user = auth()->user();
-        if ($user && $user->tenant_id) {
-            return $query->where('tenant_id', $user->tenant_id);
-        }
-        if ($user && $user->isSuperAdmin()) {
+        if (!$user) {
             return $query;
         }
-        return $query->where('id', $user->branch_id ?? 1);
+        $tenantId = !empty($user->tenant_id) ? $user->tenant_id : ($user->branch?->tenant_id ?? null);
+        if ($tenantId) {
+            return $query->where('branches.tenant_id', $tenantId);
+        }
+        if (($user->isSuperAdmin() || $user->id == 1) && empty($tenantId)) {
+            return $query;
+        }
+        return $query->where('branches.id', $user->branch_id ?? 1);
     }
 
     protected static function booted()
     {
         static::created(function ($branch) {
             static::ensureDefaultsForBranch($branch->id);
+        });
+
+        // Strict SaaS Tenant Isolation: ensure merchants never see other merchants' branches
+        static::addGlobalScope('tenantScope', function ($builder) {
+            if (auth()->check()) {
+                $user = auth()->user();
+                $tenantId = !empty($user->tenant_id) ? $user->tenant_id : ($user->branch?->tenant_id ?? null);
+
+                // 1. Only global platform superadmin (empty tenant_id AND isSuperAdmin/id==1) has full cross-tenant visibility
+                if (empty($tenantId) && ($user->isSuperAdmin() || $user->id == 1)) {
+                    return;
+                }
+
+                // 2. If user belongs to a SaaS merchant/tenant: strictly limit to branches belonging to their tenant
+                if (!empty($tenantId)) {
+                    $builder->where('branches.tenant_id', $tenantId);
+                    return;
+                }
+
+                // 3. For any standard single-branch non-tenant user: limit to their assigned branch
+                if (!empty($user->branch_id)) {
+                    $builder->where('branches.id', $user->branch_id);
+                }
+            }
         });
 
         if (env('HIDE_ADMIN_BRANCH') === 'yes') {

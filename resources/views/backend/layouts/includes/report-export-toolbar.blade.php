@@ -9,3 +9,6 @@
         <i class="fa fa-file-pdf-o"></i> PDF
     </button>
 </div>
+@once
+    @include('backend.layouts.includes.report-export-scripts')
+@endonce

@@ -102,7 +102,8 @@ class User extends Authenticatable
     public function getBranchIdAttribute($value)
     {
         // If user belongs to a SaaS tenant, ALWAYS respect their tenant branch!
-        if (!empty($this->tenant_id)) {
+        $tenantId = !empty($this->tenant_id) ? $this->tenant_id : ($this->branch?->tenant_id ?? null);
+        if (!empty($tenantId)) {
             return $value ? (int)$value : null;
         }
 
@@ -123,8 +124,9 @@ class User extends Authenticatable
         $filterBranchId = session('branch_filter_id', null);
 
         // 1. SaaS Tenant user
-        if (!empty($this->tenant_id)) {
-            $tenantBranches = Branch::where('tenant_id', $this->tenant_id)
+        $tenantId = !empty($this->tenant_id) ? $this->tenant_id : ($this->branch?->tenant_id ?? null);
+        if (!empty($tenantId)) {
+            $tenantBranches = Branch::where('tenant_id', $tenantId)
                 ->pluck('id')
                 ->map(fn($id) => (int)$id)
                 ->toArray();
@@ -140,8 +142,8 @@ class User extends Authenticatable
             return $tenantBranches;
         }
 
-        // 2. Platform Superadmin
-        if ($this->isSuperAdmin() || $this->getRawOriginal('branch_id') == 1) {
+        // 2. Global Platform Superadmin (Tenant-less master admin)
+        if (empty($tenantId) && ($this->isSuperAdmin() || $this->id == 1)) {
             if ($filterBranchId) {
                 return [(int)$filterBranchId];
             }

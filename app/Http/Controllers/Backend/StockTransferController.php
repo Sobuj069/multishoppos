@@ -73,7 +73,10 @@ class StockTransferController extends Controller
     {
         $data['products'] = Product::with('unit.related_unit')->orderBy('name', 'ASC')->paginate(8);
         $data['categories'] = Category::orderBy('name', 'ASC')->get();
-        $data['allBranch'] = Branch::get();
+        $userBranchId = auth()->user()->branch_id;
+        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $currentFromBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $data['allBranch'] = Branch::where('id', '!=', $currentFromBranchId)->get();
         $data['bank_accounts'] = BankAccount::where('status', 1)->get();
 
         $userBranchId = auth()->user()->branch_id;
@@ -87,7 +90,16 @@ class StockTransferController extends Controller
      */
     public function store(Request $request)
     {
-        // dd($request->all());
+        $request->validate([
+            'to_branch_id' => 'required',
+            'product_id'   => 'required|array',
+            'main_qty'     => 'required|array',
+        ]);
+
+        $allowedBranches = Branch::pluck('id')->toArray();
+        if (!in_array((int)$request->to_branch_id, $allowedBranches, true)) {
+            return back()->with('error', __('Invalid destination branch selected. You can only transfer stock between branches in your organization.'));
+        }
         $last_transfer_id = Transfer::orderBy('id', 'DESC')->select('transfer_no')->first();
         if ($last_transfer_id == null) {
             $transfer_no = "TNO-0000001";

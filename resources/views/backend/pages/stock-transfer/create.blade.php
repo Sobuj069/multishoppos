@@ -119,22 +119,16 @@
                                                 @endif
                                             </div>
                                             <div class="col-md-6">
-                                                <label for="unit_id" class="form-label fw-bold">{{ __('To *') }}</label>
-                                                <select class="select2 to_branch_id" name="to_branch_id" id="to_branch_id">
-                                                    <option selected value="">{{ __('Select Branch') }}</option>
-                                                    @foreach ($allBranch as $branch)
-                                                        @if ($userBranchId == 1)
-                                                            @if ($filterBranchId != $branch->id)
-                                                                <option value="{{ $branch->id }}">{{ $branch->name }}
-                                                                </option>
-                                                            @endif
-                                                        @else
-                                                            @if (auth()->user()->branch_id != $branch->id)
-                                                                <option value="{{ $branch->id }}">{{ $branch->name }}
-                                                                </option>
-                                                            @endif
-                                                        @endif
-                                                    @endforeach
+                                                <label for="to_branch_id" class="form-label fw-bold">{{ __('To *') }}</label>
+                                                <select class="select2 to_branch_id" name="to_branch_id" id="to_branch_id" required>
+                                                    @if($allBranch->isEmpty())
+                                                        <option selected value="" disabled>{{ __('No other branch available in your organization') }}</option>
+                                                    @else
+                                                        <option selected value="">{{ __('Select Branch') }}</option>
+                                                        @foreach ($allBranch as $branch)
+                                                            <option value="{{ $branch->id }}">{{ $branch->name }}</option>
+                                                        @endforeach
+                                                    @endif
                                                 </select>
                                             </div>
                                         </div>
@@ -248,22 +242,16 @@
                                                 @endif
                                             </div>
                                             <div class="col-md-6">
-                                                <label for="unit_id" class="form-label fw-bold">{{ __('To *') }}</label>
-                                                <select class="select2 to_branch_id" name="to_branch_id" id="to_branch_id">
-                                                    <option selected value="">{{ __('Select Branch') }}</option>
-                                                    @foreach ($allBranch as $branch)
-                                                        @if ($userBranchId == 1)
-                                                            @if ($filterBranchId != $branch->id)
-                                                                <option value="{{ $branch->id }}">{{ $branch->name }}
-                                                                </option>
-                                                            @endif
-                                                        @else
-                                                            @if (auth()->user()->branch_id != $branch->id)
-                                                                <option value="{{ $branch->id }}">{{ $branch->name }}
-                                                                </option>
-                                                            @endif
-                                                        @endif
-                                                    @endforeach
+                                                <label for="to_branch_id" class="form-label fw-bold">{{ __('To *') }}</label>
+                                                <select class="select2 to_branch_id" name="to_branch_id" id="to_branch_id" required>
+                                                    @if($allBranch->isEmpty())
+                                                        <option selected value="" disabled>{{ __('No other branch available in your organization') }}</option>
+                                                    @else
+                                                        <option selected value="">{{ __('Select Branch') }}</option>
+                                                        @foreach ($allBranch as $branch)
+                                                            <option value="{{ $branch->id }}">{{ $branch->name }}</option>
+                                                        @endforeach
+                                                    @endif
                                                 </select>
                                             </div>
                                         </div>

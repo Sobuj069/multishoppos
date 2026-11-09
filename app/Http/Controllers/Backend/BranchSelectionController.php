@@ -44,8 +44,16 @@ class BranchSelectionController extends Controller
             'branch_id' => 'required|exists:branches,id'
         ]);
 
+        $scopedBranchIds = get_scoped_branch_ids();
+        if (!empty($scopedBranchIds) && !in_array((int)$request->branch_id, $scopedBranchIds, true)) {
+            return redirect()->route('dashboard')->with('error', __('Unauthorized branch selection.'));
+        }
+
         // Save branch ID and Name in session
         $branch = Branch::find($request->branch_id);
+        if (!$branch) {
+            return redirect()->route('dashboard')->with('error', __('Branch not found or unauthorized.'));
+        }
         session(['branch_id' => $branch->id]);
         session(['branch_name' => $branch->name]);
         session(['branch_filter_id' => $branch->id]);
