@@ -12,6 +12,7 @@ use App\Models\Purchase;
 use App\Models\ReturnItem;
 use App\Models\ReturnPurchase;
 use App\Models\BankTransaction;
+use App\Models\BankAccount;
 use App\Models\Customer;
 use App\Models\ReturnTbl;
 use Carbon\Carbon;
@@ -399,11 +400,145 @@ public static function getRealSum($query, $column)
         $purchase_growth = $prev_purchase > 0 ? round((($totalpurchase - $prev_purchase) / $prev_purchase) * 100, 1) : 0;
         $expense_growth = $prev_expense > 0 ? round((($totalExpense - $prev_expense) / $prev_expense) * 100, 1) : 0;
 
+        // Bank & Payment Channel Sales Breakdown for selected date range
+        $bankAccounts = BankAccount::where('status', 1)->orderBy('id', 'asc')->get();
+        if ($bankAccounts->isEmpty()) {
+            $bankAccounts = collect([
+                (object)[
+                    'id' => 1,
+                    'bank_name' => 'Cash in Hand (Default)',
+                    'account_number' => 'CASH-001',
+                    'status' => 1,
+                ]
+            ]);
+        }
+
+        $bankSalesQ = BankTransaction::whereBetween('date', $dateRange)
+            ->where('trans_type', 'deposit')
+            ->where(function($q) {
+                $q->whereNotNull('invoice_id')
+                  ->orWhereNotNull('actual_pay_id')
+                  ->orWhereIn('pay_type', ['invpay', 'duepay', 'pos', 'sslcommerz', 'customer_pay']);
+            });
+
+        $bankReturnQ = BankTransaction::whereBetween('date', $dateRange)
+            ->where('trans_type', 'withdraw')
+            ->where(function($q) {
+                $q->whereNotNull('return_id')
+                  ->orWhere('pay_type', 'rtn_pay');
+            });
+
+        if (!$isGlobalSuperAdmin) {
+            $bankSalesQ->whereIn('branch_id', $scopedBranchIds);
+            $bankReturnQ->whereIn('branch_id', $scopedBranchIds);
+        }
+
+        $salesItems = BankTransaction::filterByFakeSale($bankSalesQ);
+        $returnItems = BankTransaction::filterByFakeSale($bankReturnQ);
+
+        // Include any accounts that have transactions in this period even if marked inactive
+        $txBankIds = $salesItems->pluck('bank_id')->filter()->unique();
+        $missingBankIds = $txBankIds->diff($bankAccounts->pluck('id'));
+        if ($missingBankIds->isNotEmpty()) {
+            $extraAccounts = BankAccount::whereIn('id', $missingBankIds)->get();
+            $bankAccounts = $bankAccounts->concat($extraAccounts);
+        }
+
+        $totalCollectedAll = 0;
+        $bankCollections = [];
+
+        foreach ($bankAccounts as $account) {
+            $isCash = ($account->id == 1 || stripos($account->bank_name, 'cash') !== false);
+
+            if ($isCash) {
+                $accSales = $salesItems->filter(fn($t) => $t->bank_id == $account->id || empty($t->bank_id));
+                $accReturns = $returnItems->filter(fn($t) => $t->bank_id == $account->id || empty($t->bank_id));
+            } else {
+                $accSales = $salesItems->filter(fn($t) => $t->bank_id == $account->id);
+                $accReturns = $returnItems->filter(fn($t) => $t->bank_id == $account->id);
+            }
+
+            $depositAmt = (float)$accSales->sum('amount');
+            $refundAmt = (float)$accReturns->sum('amount');
+            $netSales = max(0, $depositAmt - $refundAmt);
+            $invCount = $accSales->pluck('invoice_id')->filter()->unique()->count();
+            $totalCollectedAll += $netSales;
+
+            $nameLower = strtolower($account->bank_name);
+            $channelType = 'bank';
+            $icon = 'fas fa-building-columns';
+            $themeColor = '#0284c7';
+            $themeBg = 'rgba(2, 132, 199, 0.08)';
+            $themeBorder = 'rgba(2, 132, 199, 0.25)';
+
+            if (str_contains($nameLower, 'cash')) {
+                $channelType = 'cash';
+                $icon = 'fas fa-money-bill-wave';
+                $themeColor = '#10b981';
+                $themeBg = 'rgba(16, 185, 129, 0.08)';
+                $themeBorder = 'rgba(16, 185, 129, 0.25)';
+            } elseif (str_contains($nameLower, 'bkash')) {
+                $channelType = 'bkash';
+                $icon = 'fas fa-mobile-screen-button';
+                $themeColor = '#d12053';
+                $themeBg = 'rgba(209, 32, 83, 0.08)';
+                $themeBorder = 'rgba(209, 32, 83, 0.25)';
+            } elseif (str_contains($nameLower, 'nagad')) {
+                $channelType = 'nagad';
+                $icon = 'fas fa-wallet';
+                $themeColor = '#ea580c';
+                $themeBg = 'rgba(234, 88, 12, 0.08)';
+                $themeBorder = 'rgba(234, 88, 12, 0.25)';
+            } elseif (str_contains($nameLower, 'ssl') || str_contains($nameLower, 'gateway') || str_contains($nameLower, 'online')) {
+                $channelType = 'gateway';
+                $icon = 'fas fa-shield-halved';
+                $themeColor = '#6366f1';
+                $themeBg = 'rgba(99, 102, 241, 0.08)';
+                $themeBorder = 'rgba(99, 102, 241, 0.25)';
+            }
+
+            $bankCollections[] = [
+                'id'             => $account->id,
+                'bank_name'      => $account->bank_name,
+                'account_number' => $account->account_number ?? ('A/C-' . $account->id),
+                'channel_type'   => $channelType,
+                'icon'           => $icon,
+                'theme_color'    => $themeColor,
+                'theme_bg'       => $themeBg,
+                'theme_border'   => $themeBorder,
+                'amount'         => $netSales,
+                'amount_fmt'     => number_format($netSales, 2),
+                'invoices_count' => $invCount,
+            ];
+        }
+
+        // Failsafe: If bank transactions were omitted in legacy data but invoices were directly marked paid
+        if ($totalCollectedAll == 0 && (clone $invQ)->sum('total_paid') > 0) {
+            $directPaid = (float)(clone $invQ)->sum('total_paid');
+            foreach ($bankCollections as &$bCol) {
+                if ($bCol['channel_type'] === 'cash' || $bCol['id'] == 1) {
+                    $bCol['amount'] = $directPaid;
+                    $bCol['amount_fmt'] = number_format($directPaid, 2);
+                    $bCol['invoices_count'] = (clone $invQ)->where('total_paid', '>', 0)->count();
+                    $totalCollectedAll = $directPaid;
+                    break;
+                }
+            }
+            unset($bCol);
+        }
+
+        foreach ($bankCollections as &$col) {
+            $col['share_pct'] = $totalCollectedAll > 0 ? round(($col['amount'] / $totalCollectedAll) * 100, 1) : 0;
+        }
+        unset($col);
+
         return [
             'sale'                  => $total_sale_today,
             'purchase'              => $totalpurchase,
             'expense'               => $totalExpense,
             'profit'                => $profit,
+            'bank_collections'      => $bankCollections,
+            'total_bank_collected'  => $totalCollectedAll,
             'total_orders'          => $total_orders,
             'prev_orders'           => $prev_orders,
             'orders_growth'         => $orders_growth,

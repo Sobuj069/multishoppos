@@ -234,6 +234,226 @@
     .dark-theme .cc-filter-select option { background: #18120e; color: #ffffff; }
 
     /* ==========================================================================
+       BANK & PAYMENT CHANNEL SALES CARDS
+       ========================================================================== */
+    .bank-collections-card {
+        background: var(--cc-bg-card);
+        border: 1px solid var(--cc-border);
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+    .dark-theme .bank-collections-card {
+        background: #18120e;
+        border-color: #2e2118;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .bank-collections-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--cc-border);
+        gap: 8px;
+    }
+    .bank-collections-title {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: var(--cc-text-dark);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .bank-header-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: rgba(2, 132, 199, 0.12);
+        color: #0284c7;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+    }
+    .bank-subtitle-pill {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--cc-text-muted);
+        background: var(--cc-subnav-bg);
+        border: 1px solid var(--cc-border);
+        padding: 2px 8px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+    }
+    .bank-total-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+        font-size: 0.76rem;
+    }
+    .dark-theme .bank-total-badge {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: rgba(16, 185, 129, 0.3);
+        color: #34d399;
+    }
+    .bank-total-label {
+        font-weight: 600;
+        color: #047857;
+    }
+    .dark-theme .bank-total-label {
+        color: #6ee7b7;
+    }
+    .bank-total-val {
+        font-weight: 800;
+        letter-spacing: -0.2px;
+    }
+    .btn-bank-quicklink {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--cc-subnav-bg);
+        border: 1px solid var(--cc-border);
+        color: var(--cc-text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+    .btn-bank-quicklink:hover {
+        background: #872c00;
+        border-color: #872c00;
+        color: #ffffff;
+    }
+
+    /* Grid of bank items */
+    .bank-channel-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+    }
+    .bank-channel-item {
+        border-radius: 12px;
+        border: 1px solid var(--cc-border);
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        position: relative;
+        min-height: 110px;
+    }
+    .bank-channel-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+    .bank-channel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+    .bank-channel-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+    }
+    .bank-channel-badge {
+        font-size: 0.68rem;
+        font-weight: 800;
+        color: #ffffff;
+        padding: 2px 7px;
+        border-radius: 10px;
+        line-height: 1.2;
+    }
+    .bank-channel-body {
+        display: flex;
+        flex-direction: column;
+    }
+    .bank-channel-name {
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: var(--cc-text-dark);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+    }
+    .bank-channel-acc {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--cc-text-muted);
+        margin-top: 1px;
+        margin-bottom: 6px;
+        letter-spacing: 0.2px;
+    }
+    .bank-channel-amount {
+        font-size: 1.3rem;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        line-height: 1.15;
+        margin-bottom: 6px;
+    }
+    .bank-channel-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        color: var(--cc-text-muted);
+        font-weight: 600;
+        border-top: 1px dashed var(--cc-border);
+        padding-top: 6px;
+        margin-top: 2px;
+    }
+    .bank-active-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+        display: inline-block;
+        animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    @media (max-width: 576px) {
+        .bank-channel-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 8px !important;
+        }
+        .bank-channel-item {
+            padding: 9px 10px !important;
+            min-height: 100px !important;
+        }
+        .bank-channel-amount {
+            font-size: 1.05rem !important;
+        }
+        .bank-channel-name {
+            font-size: 0.74rem !important;
+        }
+        .bank-collections-card {
+            padding: 12px 10px !important;
+            margin-bottom: 0.85rem !important;
+        }
+    }
+
+    /* ==========================================================================
        bKash / Nagad Style Core Services & Quick Navigation Grid
        ========================================================================== */
     .bkash-services-card {
@@ -1477,6 +1697,79 @@
             </div>
         </div>
         @endif
+
+        {{-- ==========================================================================
+             3.1 BANK & PAYMENT CHANNEL SALES BREAKDOWN (TODAY / FILTERED SALES)
+             ========================================================================== --}}
+        @php
+            $bankCollectionsList = $data['bank_collections'] ?? [];
+            $totalBankCollectedVal = $data['total_bank_collected'] ?? 0;
+        @endphp
+        <div class="bank-collections-card mb-3">
+            <div class="bank-collections-header">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h6 class="bank-collections-title mb-0">
+                        <span class="bank-header-icon"><i class="fas fa-building-columns"></i></span>
+                        <span>{{ __('Sales by Payment Channel & Bank') }}</span>
+                    </h6>
+                    <span class="bank-subtitle-pill d-none d-sm-inline-flex">
+                        <i class="fas fa-bolt mr-1 text-warning"></i> {{ __('Live Collection Breakdown') }}
+                    </span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bank-total-badge">
+                        <span class="bank-total-label">{{ __('Total Collected') }}:</span>
+                        <strong class="bank-total-val" id="bankTotalCollectedVal">৳ {{ number_format($totalBankCollectedVal, 2) }}</strong>
+                    </div>
+                    @if(check_permission('bank_transaction.index'))
+                    <a href="{{ route('bank_transaction.index') }}" class="btn-bank-quicklink" title="{{ __('All Bank Transactions') }}">
+                        <i class="fas fa-arrow-up-right-from-square"></i>
+                    </a>
+                    @endif
+                </div>
+            </div>
+
+            <div class="bank-channel-grid" id="bankChannelGrid">
+                @forelse($bankCollectionsList as $b)
+                    @php
+                        $hasSales = ($b['amount'] ?? 0) > 0;
+                        $cardBorder = $hasSales ? ($b['theme_border'] ?? 'var(--cc-border)') : 'var(--cc-border)';
+                        $cardBg = $hasSales ? ($b['theme_bg'] ?? 'var(--cc-bg-card)') : 'var(--cc-bg-card)';
+                        $amountColor = $hasSales ? ($b['theme_color'] ?? '#0f172a') : 'var(--cc-text-muted)';
+                        $badgeBg = $hasSales ? ($b['theme_color'] ?? '#3b82f6') : '#94a3b8';
+                    @endphp
+                    <div class="bank-channel-item" style="border-color: {{ $cardBorder }}; background: {{ $cardBg }};">
+                        <div class="bank-channel-header">
+                            <div class="bank-channel-icon" style="background: {{ $b['theme_bg'] }}; color: {{ $b['theme_color'] }};">
+                                <i class="{{ $b['icon'] }}"></i>
+                            </div>
+                            <span class="bank-channel-badge" style="background: {{ $badgeBg }};">
+                                {{ ($b['share_pct'] ?? 0) > 0 ? $b['share_pct'].'%' : '0%' }}
+                            </span>
+                        </div>
+                        <div class="bank-channel-body">
+                            <div class="bank-channel-name" title="{{ $b['bank_name'] }}">{{ $b['bank_name'] }}</div>
+                            <div class="bank-channel-acc">{{ $b['account_number'] }}</div>
+                            <div class="bank-channel-amount" style="color: {{ $amountColor }};">
+                                ৳ {{ $b['amount_fmt'] }}
+                            </div>
+                            <div class="bank-channel-footer">
+                                <span class="bank-invoice-count">
+                                    <i class="fas fa-receipt mr-1"></i> {{ $b['invoices_count'] }} {{ $b['invoices_count'] == 1 ? __('Sale') : __('Sales') }}
+                                </span>
+                                @if($hasSales)
+                                    <span class="bank-active-dot" title="{{ __('Active Inflow') }}"></span>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-12 py-3 text-center text-muted" style="font-size: 0.85rem;">
+                        <i class="fas fa-wallet mr-1"></i> {{ __('No bank or payment accounts configured.') }}
+                    </div>
+                @endforelse
+            </div>
+        </div>
 
         {{-- ==========================================================================
              bKash / Nagad Style Core Services & Quick Navigation Grid
@@ -3324,6 +3617,51 @@
                             res.sources.pos || 0
                         ];
                         sourceDonutChart.update();
+                    }
+                }
+
+                // 5. Update Bank & Payment Channel Breakdown Cards
+                if (res.bank_collections && Array.isArray(res.bank_collections)) {
+                    const bankGrid = document.getElementById('bankChannelGrid');
+                    if (bankGrid) {
+                        let bHtml = '';
+                        res.bank_collections.forEach(function(b) {
+                            const hasSales = (b.amount || 0) > 0;
+                            const cardBorder = hasSales ? b.theme_border : 'var(--cc-border)';
+                            const cardBg = hasSales ? b.theme_bg : 'var(--cc-bg-card)';
+                            const amountColor = hasSales ? b.theme_color : 'var(--cc-text-muted)';
+                            const badgeBg = hasSales ? b.theme_color : '#94a3b8';
+
+                            bHtml += `
+                                <div class="bank-channel-item" style="border-color: ${cardBorder}; background: ${cardBg};">
+                                    <div class="bank-channel-header">
+                                        <div class="bank-channel-icon" style="background: ${b.theme_bg}; color: ${b.theme_color};">
+                                            <i class="${b.icon}"></i>
+                                        </div>
+                                        <span class="bank-channel-badge" style="background: ${badgeBg};">
+                                            ${b.share_pct > 0 ? b.share_pct + '%' : '0%'}
+                                        </span>
+                                    </div>
+                                    <div class="bank-channel-body">
+                                        <div class="bank-channel-name" title="${b.bank_name}">${b.bank_name}</div>
+                                        <div class="bank-channel-acc">${b.account_number}</div>
+                                        <div class="bank-channel-amount" style="color: ${amountColor};">
+                                            ৳ ${b.amount_fmt}
+                                        </div>
+                                        <div class="bank-channel-footer">
+                                            <span class="bank-invoice-count">
+                                                <i class="fas fa-receipt mr-1"></i> ${b.invoices_count} ${b.invoices_count == 1 ? 'Sale' : 'Sales'}
+                                            </span>
+                                            ${hasSales ? '<span class="bank-active-dot" title="Active Inflow"></span>' : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        bankGrid.innerHTML = bHtml;
+                    }
+                    if (document.getElementById('bankTotalCollectedVal')) {
+                        document.getElementById('bankTotalCollectedVal').innerText = '৳ ' + (res.total_bank_collected || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
                     }
                 }
             })
