@@ -737,8 +737,16 @@
                                                     <i class="feather icon-eye text-info mr-2"></i> <span>{{ __('View Details') }}</span>
                                                 </a>
 
-                                                <a class="dropdown-item" href="{{ route('invoice.print', $data->id) }}" target="_blank">
-                                                    <i class="feather icon-printer text-success mr-2"></i> <span>{{ __('Print Invoice') }}</span>
+                                                <a class="dropdown-item" href="{{ route('invoice.print', ['id' => $data->id, 'design' => 'a4']) }}" target="_blank" style="font-weight: 700; color: #1e3a8a;">
+                                                    <i class="feather icon-file-text text-primary mr-2"></i> <span>{{ __('Print A4 Invoice') }}</span>
+                                                </a>
+
+                                                <a class="dropdown-item" href="{{ route('invoice.print', ['id' => $data->id, 'design' => 'pos']) }}" target="_blank">
+                                                    <i class="feather icon-printer text-success mr-2"></i> <span>{{ __('Print POS Thermal (80mm)') }}</span>
+                                                </a>
+
+                                                <a class="dropdown-item" href="{{ route('invoice.print', ['id' => $data->id, 'design' => 'a5']) }}" target="_blank">
+                                                    <i class="feather icon-file text-secondary mr-2"></i> <span>{{ __('Print A5 Invoice') }}</span>
                                                 </a>
 
                                                 <a class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#paymentQrModal-{{ $data->id }}" style="font-weight: 600; color: #0284c7;">

@@ -67,6 +67,9 @@
                     <a href="{{ $targetUrl }}" target="_blank" class="btn btn-sm text-white font-weight-bold px-3" style="background: #e2136e; border-radius: 8px;">
                         <i class="feather icon-external-link mr-1"></i> {{ __('Open Checkout') }}
                     </a>
+                    <a href="{{ route('invoice.print', ['id' => $data->id, 'design' => 'a4']) }}" target="_blank" class="btn btn-sm btn-outline-primary font-weight-bold px-3" style="border-radius: 8px;">
+                        <i class="feather icon-file-text mr-1"></i> {{ __('A4 Invoice') }}
+                    </a>
                     <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold px-3" style="border-radius: 8px;"
                             onclick="navigator.clipboard.writeText('{{ $targetUrl }}'); if(typeof toastr !== 'undefined'){ toastr.success('Payment Link copied!'); } else { alert('Payment Link copied!'); }">
                         <i class="feather icon-copy mr-1"></i> {{ __('Copy Link') }}

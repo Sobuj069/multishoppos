@@ -1068,8 +1068,11 @@ body.dark-theme .inv-modern-modal .inv-btn-close,
                     <button type="button" class="inv-btn-close mr-2" data-dismiss="modal">
                         {{ __('Close') }}
                     </button>
-                    <a href="{{ route('invoice.print', $data->id) }}" class="inv-btn-print" target="_blank">
-                        <i class="feather icon-printer mr-1.5"></i> {{ __('Print Invoice') }}
+                    <a href="{{ route('invoice.print', ['id' => $data->id, 'design' => 'a4']) }}" class="inv-btn-print mr-2" target="_blank" style="background: #1e3a8a;">
+                        <i class="feather icon-file-text mr-1.5"></i> {{ __('Print A4') }}
+                    </a>
+                    <a href="{{ route('invoice.print', ['id' => $data->id, 'design' => 'pos']) }}" class="inv-btn-print" target="_blank">
+                        <i class="feather icon-printer mr-1.5"></i> {{ __('Print Slip') }}
                     </a>
                 </div>
             </div>

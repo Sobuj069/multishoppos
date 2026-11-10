@@ -1885,9 +1885,12 @@ class InvoiceController extends Controller
         logActivity('Due Payment', "Due paid for invoice #{$id}", $invoice, $request->all());
         return redirect()->route('due.invoice.print', $id);
     }
-        public function printInvoice($id)
+    public function printInvoice($id)
     {
-        $invDesign = get_setting('inv_design', 'pos');
+        $invDesign = request('design') ?: request('type') ?: get_setting('inv_design', 'pos');
+        if (empty($invDesign)) {
+            $invDesign = 'pos';
+        }
 
         // If a sticker template was selected as invoice design
         if (view()->exists("backend.pages.ecomdrive.courier.labels.{$invDesign}")) {

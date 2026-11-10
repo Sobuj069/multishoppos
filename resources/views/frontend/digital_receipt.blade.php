@@ -20,6 +20,7 @@
             color: #1e293b;
             min-height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 24px 12px;
@@ -243,9 +244,28 @@
         }
 
         @media print {
-            body { background: #fff !important; padding: 0 !important; }
-            .receipt-card { box-shadow: none !important; max-width: 100% !important; border-radius: 0 !important; }
-            .receipt-actions { display: none !important; }
+            body { 
+                background: #fff !important; 
+                padding: 0 !important; 
+                display: block !important; 
+                min-height: auto !important; 
+            }
+            .top-nav-bar, .receipt-actions { 
+                display: none !important; 
+            }
+            .receipt-card { 
+                box-shadow: none !important; 
+                max-width: 100% !important; 
+                width: 100% !important; 
+                margin: 0 !important; 
+                border-radius: 0 !important; 
+            }
+            .receipt-header {
+                border-radius: 0 !important;
+            }
+            .receipt-header::after {
+                display: none !important;
+            }
         }
     </style>
 </head>
@@ -261,6 +281,14 @@
 
     $cash = App\Models\BankTransaction::where('invoice_id', $invoice->id)->get();
 @endphp
+
+<!-- Top Nav Bar: 1-Click Switch to Full A4 Invoice Print -->
+<div class="top-nav-bar" style="max-width: 480px; width: 100%; margin-bottom: 12px; display: flex; gap: 8px;">
+    <a href="{{ route('invoice.print', ['id' => $invoice->id, 'design' => 'a4']) }}" target="_blank" 
+       style="flex: 1; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; text-decoration: none; padding: 11px 16px; border-radius: 12px; font-weight: 800; font-size: 13.5px; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(37,99,235,0.35);">
+        <i class="fa fa-file-invoice"></i> {{ __('View / Print Official A4 Invoice') }}
+    </a>
+</div>
 
 <div class="receipt-card">
     
@@ -478,9 +506,12 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="receipt-actions">
+        <div class="receipt-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px;">
+            <a href="{{ route('invoice.print', ['id' => $invoice->id, 'design' => 'a4']) }}" target="_blank" class="btn-rcpt" style="background: #2563eb; color: #ffffff !important; display: flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-weight: 700; grid-column: span 2;">
+                <i class="fa fa-file-invoice"></i> {{ __('Print Official A4 Invoice') }}
+            </a>
             <button onclick="window.print()" class="btn-rcpt btn-print">
-                <i class="fa fa-print"></i> {{ __('Print / PDF') }}
+                <i class="fa fa-print"></i> {{ __('Print Slip') }}
             </button>
             @if($comPhone)
             <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $comPhone) }}" target="_blank" class="btn-rcpt btn-wa">

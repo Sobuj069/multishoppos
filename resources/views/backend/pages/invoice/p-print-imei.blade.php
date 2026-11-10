@@ -163,6 +163,9 @@
                                 </div>
 
                                 <div class="d-flex justify-content-center" style="gap: 6px; flex-wrap: wrap;">
+                                    <a href="{{ route('invoice.print', ['id' => $invoice->id, 'design' => 'a4']) }}" target="_blank" class="btn btn-sm btn-primary font-weight-bold px-3" style="border-radius: 6px;">
+                                        <i class="feather icon-file-text mr-1"></i> {{ __('A4 Invoice') }}
+                                    </a>
                                     <a href="{{ $targetQrUrl }}" target="_blank" class="btn btn-sm text-white font-weight-bold px-3" style="background: #e2136e; border-radius: 6px;">
                                         <i class="feather icon-external-link mr-1"></i> {{ __('Open Checkout') }}
                                     </a>
@@ -565,6 +568,9 @@
                         <button class="btn btn-primary btn-block print_hidden" onclick="print_receipt('print-area')"> 
                             <i class="fa fa-print"></i> Print Receipt (Enter)
                         </button>
+                        <a href="{{ route('invoice.print', ['id' => $invoice->id, 'design' => 'a4']) }}" target="_blank" class="btn btn-outline-primary btn-block mt-2 font-weight-bold print_hidden">
+                            <i class="fa fa-file-invoice mr-1"></i> {{ __('Print A4 Invoice') }}
+                        </a>
                     </div>
                 </div>
             </div>
