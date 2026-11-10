@@ -101,8 +101,7 @@ class User extends Authenticatable
 
     public function getBranchIdAttribute($value)
     {
-        // If user belongs to a SaaS tenant, ALWAYS respect their tenant branch!
-        $tenantId = !empty($this->tenant_id) ? $this->tenant_id : ($this->branch?->tenant_id ?? null);
+        $tenantId = $this->attributes['tenant_id'] ?? null;
         if (!empty($tenantId)) {
             return $value ? (int)$value : null;
         }
@@ -124,9 +123,17 @@ class User extends Authenticatable
         $filterBranchId = session('branch_filter_id', null);
 
         // 1. SaaS Tenant user
-        $tenantId = !empty($this->tenant_id) ? $this->tenant_id : ($this->branch?->tenant_id ?? null);
+        $tenantId = $this->attributes['tenant_id'] ?? null;
+        if (empty($tenantId)) {
+            $rawBranchId = $this->getRawOriginal('branch_id');
+            if ($rawBranchId) {
+                $tenantId = \Illuminate\Support\Facades\DB::table('branches')->where('id', $rawBranchId)->value('tenant_id');
+            }
+        }
+
         if (!empty($tenantId)) {
-            $tenantBranches = Branch::where('tenant_id', $tenantId)
+            $tenantBranches = Branch::withoutGlobalScopes()
+                ->where('tenant_id', $tenantId)
                 ->pluck('id')
                 ->map(fn($id) => (int)$id)
                 ->toArray();

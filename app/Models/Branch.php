@@ -36,14 +36,21 @@ class Branch extends Model
         if (!$user) {
             return $query;
         }
-        $tenantId = !empty($user->tenant_id) ? $user->tenant_id : ($user->branch?->tenant_id ?? null);
+        $tenantId = $user->tenant_id;
+        if (empty($tenantId)) {
+            $rawBranchId = $user->getRawOriginal('branch_id');
+            if ($rawBranchId) {
+                $tenantId = \Illuminate\Support\Facades\DB::table('branches')->where('id', $rawBranchId)->value('tenant_id');
+            }
+        }
         if ($tenantId) {
             return $query->where('branches.tenant_id', $tenantId);
         }
         if (($user->isSuperAdmin() || $user->id == 1) && empty($tenantId)) {
             return $query;
         }
-        return $query->where('branches.id', $user->branch_id ?? 1);
+        $userBranchId = $user->getRawOriginal('branch_id') ?: 1;
+        return $query->where('branches.id', $userBranchId);
     }
 
     protected static function booted()
@@ -56,7 +63,13 @@ class Branch extends Model
         static::addGlobalScope('tenantScope', function ($builder) {
             if (auth()->check()) {
                 $user = auth()->user();
-                $tenantId = !empty($user->tenant_id) ? $user->tenant_id : ($user->branch?->tenant_id ?? null);
+                $tenantId = $user->tenant_id;
+                if (empty($tenantId)) {
+                    $rawBranchId = $user->getRawOriginal('branch_id');
+                    if ($rawBranchId) {
+                        $tenantId = \Illuminate\Support\Facades\DB::table('branches')->where('id', $rawBranchId)->value('tenant_id');
+                    }
+                }
 
                 // 1. Only global platform superadmin (empty tenant_id AND isSuperAdmin/id==1) has full cross-tenant visibility
                 if (empty($tenantId) && ($user->isSuperAdmin() || $user->id == 1)) {
@@ -70,9 +83,8 @@ class Branch extends Model
                 }
 
                 // 3. For any standard single-branch non-tenant user: limit to their assigned branch
-                if (!empty($user->branch_id)) {
-                    $builder->where('branches.id', $user->branch_id);
-                }
+                $userBranchId = $user->getRawOriginal('branch_id') ?: 1;
+                $builder->where('branches.id', $userBranchId);
             }
         });
 

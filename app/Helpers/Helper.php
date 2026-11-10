@@ -485,10 +485,13 @@ if (!function_exists('get_current_merchant_info')) {
         if ($user) {
             $activeBranchId = session('branch_filter_id', $user->branch_id);
             if ($activeBranchId) {
-                $branch = \App\Models\Branch::find($activeBranchId);
+                $branch = \App\Models\Branch::withoutGlobalScopes()->find($activeBranchId);
             }
-            if (!$branch && $user->branch) {
-                $branch = $user->branch;
+            if (!$branch) {
+                $rawBranchId = $user->getRawOriginal('branch_id');
+                if ($rawBranchId) {
+                    $branch = \App\Models\Branch::withoutGlobalScopes()->find($rawBranchId);
+                }
             }
 
             $tenantId = !empty($user->tenant_id) ? $user->tenant_id : ($branch?->tenant_id ?? null);
@@ -3561,8 +3564,14 @@ if (!function_exists('get_valid_branch_product_ids')) {
         }
 
         // 1. Identify Tenant / Merchant
-        $tenantId = !empty($user?->tenant_id) ? $user->tenant_id : ($user?->branch?->tenant_id ?? null);
-        $branchObj = \App\Models\Branch::find($targetBranchId);
+        $tenantId = !empty($user?->tenant_id) ? $user->tenant_id : null;
+        if (empty($tenantId) && $user) {
+            $rawBranchId = $user->getRawOriginal('branch_id');
+            if ($rawBranchId) {
+                $tenantId = \Illuminate\Support\Facades\DB::table('branches')->where('id', $rawBranchId)->value('tenant_id');
+            }
+        }
+        $branchObj = \App\Models\Branch::withoutGlobalScopes()->find($targetBranchId);
         if ($branchObj && !empty($branchObj->tenant_id)) {
             $tenantId = $branchObj->tenant_id;
         }

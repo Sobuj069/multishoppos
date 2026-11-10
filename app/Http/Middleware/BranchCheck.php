@@ -70,7 +70,7 @@ class BranchCheck
                 // Legacy / Root User
                 if (!session()->has('branch_id') || !is_branch_switch_enabled()) {
                     $userBranchId = $user->getRawOriginal('branch_id') ?: 1;
-                    $branch = \App\Models\Branch::find($userBranchId) ?: \App\Models\Branch::first();
+                    $branch = \App\Models\Branch::withoutGlobalScopes()->find($userBranchId) ?: \App\Models\Branch::withoutGlobalScopes()->first();
                     if ($branch) {
                         session([
                             'branch_id'        => $branch->id,
