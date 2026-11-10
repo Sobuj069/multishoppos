@@ -512,6 +512,38 @@ public static function getRealSum($query, $column)
             ];
         }
 
+        // Consolidate duplicate accounts by channel (e.g. merge multiple cash or SSLCommerz accounts)
+        $consolidated = [];
+        foreach ($bankCollections as $col) {
+            $key = $col['channel_type'] . '_' . strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $col['bank_name']));
+            if ($col['channel_type'] === 'cash') {
+                $key = 'channel_cash';
+                $col['bank_name'] = 'Cash in Hand';
+                $col['account_number'] = 'Counter Cash';
+            } elseif ($col['channel_type'] === 'gateway') {
+                $key = 'channel_gateway';
+                $col['bank_name'] = 'SSLCommerz Gateway';
+                $col['account_number'] = 'Online / Cards / MFS';
+            } elseif ($col['channel_type'] === 'bkash') {
+                $key = 'channel_bkash';
+                $col['bank_name'] = 'bKash Merchant';
+                $col['account_number'] = 'BKASH-001';
+            } elseif ($col['channel_type'] === 'nagad') {
+                $key = 'channel_nagad';
+                $col['bank_name'] = 'Nagad Merchant';
+                $col['account_number'] = 'NAGAD-001';
+            }
+
+            if (!isset($consolidated[$key])) {
+                $consolidated[$key] = $col;
+            } else {
+                $consolidated[$key]['amount'] += $col['amount'];
+                $consolidated[$key]['invoices_count'] += $col['invoices_count'];
+                $consolidated[$key]['amount_fmt'] = number_format($consolidated[$key]['amount'], 2);
+            }
+        }
+        $bankCollections = array_values($consolidated);
+
         // Failsafe: If bank transactions were omitted in legacy data but invoices were directly marked paid
         if ($totalCollectedAll == 0 && (clone $invQ)->sum('total_paid') > 0) {
             $directPaid = (float)(clone $invQ)->sum('total_paid');
@@ -529,15 +561,26 @@ public static function getRealSum($query, $column)
 
         foreach ($bankCollections as &$col) {
             $col['share_pct'] = $totalCollectedAll > 0 ? round(($col['amount'] / $totalCollectedAll) * 100, 1) : 0;
+            $col['has_sales'] = ($col['amount'] ?? 0) > 0;
         }
         unset($col);
+
+        // Sort so channels with active sales appear first
+        usort($bankCollections, function($a, $b) {
+            if ($b['amount'] == $a['amount']) return 0;
+            return ($b['amount'] > $a['amount']) ? 1 : -1;
+        });
+
+        // Filter active collections (amount > 0) so empty cards do not clutter the dashboard
+        $activeBankCollections = array_values(array_filter($bankCollections, fn($c) => ($c['amount'] ?? 0) > 0));
 
         return [
             'sale'                  => $total_sale_today,
             'purchase'              => $totalpurchase,
             'expense'               => $totalExpense,
             'profit'                => $profit,
-            'bank_collections'      => $bankCollections,
+            'bank_collections'      => $activeBankCollections,
+            'all_bank_collections'  => $bankCollections,
             'total_bank_collected'  => $totalCollectedAll,
             'total_orders'          => $total_orders,
             'prev_orders'           => $prev_orders,

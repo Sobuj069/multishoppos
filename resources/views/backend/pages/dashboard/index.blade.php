@@ -334,6 +334,33 @@
         border-color: #872c00;
         color: #ffffff;
     }
+    .btn-toggle-all-banks {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--cc-text-muted);
+        background: var(--cc-subnav-bg);
+        border: 1px solid var(--cc-border);
+        border-radius: 8px;
+        padding: 4px 9px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.2s ease;
+    }
+    .btn-toggle-all-banks:hover {
+        background: #872c00;
+        border-color: #872c00;
+        color: #ffffff;
+    }
+    .dark-theme .btn-toggle-all-banks {
+        background: #231913;
+        color: #cbd5e1;
+    }
+    .dark-theme .btn-toggle-all-banks:hover {
+        background: #ff6b00;
+        color: #ffffff;
+    }
 
     /* Grid of bank items */
     .bank-channel-grid {
@@ -1699,11 +1726,14 @@
         @endif
 
         {{-- ==========================================================================
-             3.1 BANK & PAYMENT CHANNEL SALES BREAKDOWN (TODAY / FILTERED SALES)
+             3.1 BANK & PAYMENT CHANNEL SALES BREAKDOWN (ACTIVE TODAY)
              ========================================================================== --}}
         @php
-            $bankCollectionsList = $data['bank_collections'] ?? [];
+            $activeBankCollections = $data['bank_collections'] ?? [];
+            $allBankCollections = $data['all_bank_collections'] ?? $activeBankCollections;
             $totalBankCollectedVal = $data['total_bank_collected'] ?? 0;
+            $activeCount = count($activeBankCollections);
+            $allCount = count($allBankCollections);
         @endphp
         <div class="bank-collections-card mb-3">
             <div class="bank-collections-header">
@@ -1715,12 +1745,25 @@
                     <span class="bank-subtitle-pill d-none d-sm-inline-flex">
                         <i class="fas fa-bolt mr-1 text-warning"></i> {{ __('Live Collection Breakdown') }}
                     </span>
+                    @if($activeCount > 0)
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem; border-radius: 8px;">
+                            <span id="activeChannelsCountBadge">{{ $activeCount }}</span> {{ $activeCount == 1 ? __('Active Channel') : __('Active Channels') }}
+                        </span>
+                    @endif
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <div class="bank-total-badge">
                         <span class="bank-total-label">{{ __('Total Collected') }}:</span>
                         <strong class="bank-total-val" id="bankTotalCollectedVal">৳ {{ number_format($totalBankCollectedVal, 2) }}</strong>
                     </div>
+
+                    @if($allCount > $activeCount)
+                    <button type="button" class="btn-toggle-all-banks" id="btnToggleAllBanks" onclick="toggleAllBankChannels()" title="{{ __('Toggle all accounts including ৳0 balance') }}">
+                        <i class="fas fa-eye" id="toggleBanksIcon"></i>
+                        <span id="toggleBanksText">{{ __('Show All') }} ({{ $allCount }})</span>
+                    </button>
+                    @endif
+
                     @if(check_permission('bank_transaction.index'))
                     <a href="{{ route('bank_transaction.index') }}" class="btn-bank-quicklink" title="{{ __('All Bank Transactions') }}">
                         <i class="fas fa-arrow-up-right-from-square"></i>
@@ -1729,8 +1772,42 @@
                 </div>
             </div>
 
+            {{-- 1. Active Channels with Sales (Default View: Only accounts that actually have sales) --}}
             <div class="bank-channel-grid" id="bankChannelGrid">
-                @forelse($bankCollectionsList as $b)
+                @forelse($activeBankCollections as $b)
+                    <div class="bank-channel-item" style="border-color: {{ $b['theme_border'] }}; background: {{ $b['theme_bg'] }};">
+                        <div class="bank-channel-header">
+                            <div class="bank-channel-icon" style="background: {{ $b['theme_bg'] }}; color: {{ $b['theme_color'] }};">
+                                <i class="{{ $b['icon'] }}"></i>
+                            </div>
+                            <span class="bank-channel-badge" style="background: {{ $b['theme_color'] }};">
+                                {{ ($b['share_pct'] ?? 0) > 0 ? $b['share_pct'].'%' : '100%' }}
+                            </span>
+                        </div>
+                        <div class="bank-channel-body">
+                            <div class="bank-channel-name" title="{{ $b['bank_name'] }}">{{ $b['bank_name'] }}</div>
+                            <div class="bank-channel-acc">{{ $b['account_number'] }}</div>
+                            <div class="bank-channel-amount" style="color: {{ $b['theme_color'] }};">
+                                ৳ {{ $b['amount_fmt'] }}
+                            </div>
+                            <div class="bank-channel-footer">
+                                <span class="bank-invoice-count">
+                                    <i class="fas fa-receipt mr-1"></i> {{ $b['invoices_count'] }} {{ $b['invoices_count'] == 1 ? __('Sale') : __('Sales') }}
+                                </span>
+                                <span class="bank-active-dot" title="{{ __('Active Inflow') }}"></span>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-12 py-3 text-center text-muted" style="font-size: 0.85rem;" id="bankEmptyMsg">
+                        <i class="fas fa-wallet mr-1 text-warning"></i> {{ __('No payment collections recorded for this period yet.') }}
+                    </div>
+                @endforelse
+            </div>
+
+            {{-- 2. Hidden All Channels (Toggled by Show All button) --}}
+            <div class="bank-channel-grid" id="bankChannelGridAll" style="display: none;">
+                @foreach($allBankCollections as $b)
                     @php
                         $hasSales = ($b['amount'] ?? 0) > 0;
                         $cardBorder = $hasSales ? ($b['theme_border'] ?? 'var(--cc-border)') : 'var(--cc-border)';
@@ -1763,11 +1840,7 @@
                             </div>
                         </div>
                     </div>
-                @empty
-                    <div class="col-12 py-3 text-center text-muted" style="font-size: 0.85rem;">
-                        <i class="fas fa-wallet mr-1"></i> {{ __('No bank or payment accounts configured.') }}
-                    </div>
-                @endforelse
+                @endforeach
             </div>
         </div>
 
@@ -3621,48 +3694,70 @@
                 }
 
                 // 5. Update Bank & Payment Channel Breakdown Cards
-                if (res.bank_collections && Array.isArray(res.bank_collections)) {
-                    const bankGrid = document.getElementById('bankChannelGrid');
-                    if (bankGrid) {
-                        let bHtml = '';
-                        res.bank_collections.forEach(function(b) {
-                            const hasSales = (b.amount || 0) > 0;
-                            const cardBorder = hasSales ? b.theme_border : 'var(--cc-border)';
-                            const cardBg = hasSales ? b.theme_bg : 'var(--cc-bg-card)';
-                            const amountColor = hasSales ? b.theme_color : 'var(--cc-text-muted)';
-                            const badgeBg = hasSales ? b.theme_color : '#94a3b8';
+                const bankGrid = document.getElementById('bankChannelGrid');
+                const bankGridAll = document.getElementById('bankChannelGridAll');
 
-                            bHtml += `
-                                <div class="bank-channel-item" style="border-color: ${cardBorder}; background: ${cardBg};">
-                                    <div class="bank-channel-header">
-                                        <div class="bank-channel-icon" style="background: ${b.theme_bg}; color: ${b.theme_color};">
-                                            <i class="${b.icon}"></i>
-                                        </div>
-                                        <span class="bank-channel-badge" style="background: ${badgeBg};">
-                                            ${b.share_pct > 0 ? b.share_pct + '%' : '0%'}
-                                        </span>
-                                    </div>
-                                    <div class="bank-channel-body">
-                                        <div class="bank-channel-name" title="${b.bank_name}">${b.bank_name}</div>
-                                        <div class="bank-channel-acc">${b.account_number}</div>
-                                        <div class="bank-channel-amount" style="color: ${amountColor};">
-                                            ৳ ${b.amount_fmt}
-                                        </div>
-                                        <div class="bank-channel-footer">
-                                            <span class="bank-invoice-count">
-                                                <i class="fas fa-receipt mr-1"></i> ${b.invoices_count} ${b.invoices_count == 1 ? 'Sale' : 'Sales'}
-                                            </span>
-                                            ${hasSales ? '<span class="bank-active-dot" title="Active Inflow"></span>' : ''}
-                                        </div>
-                                    </div>
+                function renderBankItem(b) {
+                    const hasSales = (b.amount || 0) > 0;
+                    const cardBorder = hasSales ? b.theme_border : 'var(--cc-border)';
+                    const cardBg = hasSales ? b.theme_bg : 'var(--cc-bg-card)';
+                    const amountColor = hasSales ? b.theme_color : 'var(--cc-text-muted)';
+                    const badgeBg = hasSales ? b.theme_color : '#94a3b8';
+
+                    return `
+                        <div class="bank-channel-item" style="border-color: ${cardBorder}; background: ${cardBg};">
+                            <div class="bank-channel-header">
+                                <div class="bank-channel-icon" style="background: ${b.theme_bg}; color: ${b.theme_color};">
+                                    <i class="${b.icon}"></i>
+                                </div>
+                                <span class="bank-channel-badge" style="background: ${badgeBg};">
+                                    ${b.share_pct > 0 ? b.share_pct + '%' : '0%'}
+                                </span>
+                            </div>
+                            <div class="bank-channel-body">
+                                <div class="bank-channel-name" title="${b.bank_name}">${b.bank_name}</div>
+                                <div class="bank-channel-acc">${b.account_number}</div>
+                                <div class="bank-channel-amount" style="color: ${amountColor};">
+                                    ৳ ${b.amount_fmt}
+                                </div>
+                                <div class="bank-channel-footer">
+                                    <span class="bank-invoice-count">
+                                        <i class="fas fa-receipt mr-1"></i> ${b.invoices_count} ${b.invoices_count == 1 ? 'Sale' : 'Sales'}
+                                    </span>
+                                    ${hasSales ? '<span class="bank-active-dot" title="Active Inflow"></span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                if (res.bank_collections && Array.isArray(res.bank_collections)) {
+                    if (bankGrid) {
+                        if (res.bank_collections.length === 0) {
+                            bankGrid.innerHTML = `
+                                <div class="col-12 py-3 text-center text-muted" style="font-size: 0.85rem;" id="bankEmptyMsg">
+                                    <i class="fas fa-wallet mr-1 text-warning"></i> {{ __('No payment collections recorded for this period yet.') }}
                                 </div>
                             `;
-                        });
-                        bankGrid.innerHTML = bHtml;
+                        } else {
+                            let bHtml = '';
+                            res.bank_collections.forEach(b => bHtml += renderBankItem(b));
+                            bankGrid.innerHTML = bHtml;
+                        }
                     }
-                    if (document.getElementById('bankTotalCollectedVal')) {
-                        document.getElementById('bankTotalCollectedVal').innerText = '৳ ' + (res.total_bank_collected || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    if (document.getElementById('activeChannelsCountBadge')) {
+                        document.getElementById('activeChannelsCountBadge').innerText = res.bank_collections.length;
                     }
+                }
+
+                if (res.all_bank_collections && Array.isArray(res.all_bank_collections) && bankGridAll) {
+                    let aHtml = '';
+                    res.all_bank_collections.forEach(b => aHtml += renderBankItem(b));
+                    bankGridAll.innerHTML = aHtml;
+                }
+
+                if (document.getElementById('bankTotalCollectedVal')) {
+                    document.getElementById('bankTotalCollectedVal').innerText = '৳ ' + (res.total_bank_collected || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
                 }
             })
             .catch(err => {
@@ -3674,6 +3769,30 @@
     function refreshDashboardAJAX() {
         const curFilter = document.getElementById('globalPeriodSelect')?.value || '1D';
         changeGlobalFilter(curFilter);
+    }
+
+    function toggleAllBankChannels() {
+        const gridActive = document.getElementById('bankChannelGrid');
+        const gridAll = document.getElementById('bankChannelGridAll');
+        const toggleText = document.getElementById('toggleBanksText');
+        const icon = document.getElementById('toggleBanksIcon');
+
+        if (!gridAll) return;
+
+        if (gridAll.style.display === 'none' || getComputedStyle(gridAll).display === 'none') {
+            gridAll.style.display = 'grid';
+            if (gridActive) gridActive.style.display = 'none';
+            if (toggleText) toggleText.innerText = "{{ __('Only Active') }}";
+            if (icon) { icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash'); }
+        } else {
+            gridAll.style.display = 'none';
+            if (gridActive) gridActive.style.display = 'grid';
+            if (toggleText) {
+                const totalCount = gridAll.children.length;
+                toggleText.innerText = "{{ __('Show All') }} (" + totalCount + ")";
+            }
+            if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
+        }
     }
 </script>
 @endpush

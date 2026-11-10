@@ -418,16 +418,21 @@ class SSLCommerzController extends Controller
             ]);
 
             // 2. Ensure Gateway Bank Account Exists
-            $gatewayAccount = BankAccount::firstOrCreate(
-                ['bank_name' => 'SSLCommerz Gateway (bKash/Nagad/Card)'],
-                [
-                    'date'            => date('Y-m-d'),
-                    'account_number'  => 'SSLCZ-DIGITAL-01',
+            $gatewayAccount = BankAccount::where('bank_name', 'LIKE', '%SSLCommerz%')
+                ->orWhere('account_number', 'SSLCZ-001')
+                ->orWhere('account_number', 'SSLCZ-DIGITAL-01')
+                ->first();
+
+            if (!$gatewayAccount) {
+                $gatewayAccount = BankAccount::create([
+                    'bank_name'       => 'SSLCommerz Gateway (bKash/Nagad/Cards)',
+                    'account_number'  => 'SSLCZ-001',
                     'opening_balance' => 0.00,
                     'status'          => 1,
+                    'date'            => date('Y-m-d'),
                     'created_by'      => $paymentLog->created_by ?: 1,
-                ]
-            );
+                ]);
+            }
 
             // 3. Create Bank Transaction Record
             $bankTx = new BankTransaction();
