@@ -13,25 +13,40 @@
     
     <style>
         :root {
-            --bank-bg-dark: #060b14;
-            --bank-card-bg: #0b1322;
-            --bank-elevated: #111e33;
-            --bank-elevated-hover: #162642;
-            --bank-border: rgba(255, 255, 255, 0.08);
-            --bank-border-focus: rgba(59, 130, 246, 0.5);
-            --bank-primary: #1d4ed8;
-            --bank-primary-gradient: linear-gradient(135deg, #1e40af 0%, #2563eb 50%, #0284c7 100%);
-            --bank-gold: #f59e0b;
-            --bank-gold-gradient: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-            --bank-emerald: #10b981;
-            --bank-emerald-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
+            /* Corporate Banking Light Theme (Default) */
+            --bg-page: #f1f5f9;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
+            --card-bg: #ffffff;
+            --card-elevated: #f8fafc;
+            --border-color: #e2e8f0;
+            --border-highlight: #cbd5e1;
+            --text-heading: #0f172a;
+            --text-body: #334155;
             --text-muted: #64748b;
-            --radius-xl: 24px;
+            --bank-primary: #1e40af;
+            --bank-primary-gradient: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #0284c7 100%);
+            --bank-emerald: #059669;
+            --bank-emerald-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --bank-gold: #d97706;
+            --shadow-subtle: 0 20px 45px -12px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.05);
+            --radius-xl: 22px;
             --radius-lg: 16px;
             --radius-md: 12px;
             --radius-sm: 8px;
+        }
+
+        /* Dark Theme Override (Toggleable) */
+        [data-theme="dark"] {
+            --bg-page: #0b1322;
+            --bg-gradient: linear-gradient(135deg, #090e17 0%, #0f1b2d 50%, #0b1322 100%);
+            --card-bg: #111d33;
+            --card-elevated: #162540;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(255, 255, 255, 0.16);
+            --text-heading: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-muted: #94a3b8;
+            --shadow-subtle: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
         }
 
         * {
@@ -43,19 +58,16 @@
         }
 
         body {
-            background-color: var(--bank-bg-dark);
-            color: var(--text-primary);
+            background-color: var(--bg-page);
+            background-image: var(--bg-gradient);
+            color: var(--text-body);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px 14px;
-            background-image: 
-                radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.15) 0%, transparent 45%),
-                radial-gradient(circle at 90% 90%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
-                radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.7) 0%, transparent 100%);
-            background-attachment: fixed;
+            padding: 24px 14px;
+            transition: background-color 0.3s ease;
         }
 
         .checkout-container {
@@ -64,21 +76,27 @@
             margin: 0 auto;
         }
 
-        /* Top Security Trust Ribbon */
+        /* Top Security Ribbon */
         .security-ribbon {
-            background: rgba(16, 185, 129, 0.08);
-            border: 1px solid rgba(16, 185, 129, 0.25);
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
             border-radius: 30px;
-            padding: 7px 16px;
+            padding: 8px 18px;
             margin-bottom: 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 700;
             letter-spacing: 0.04em;
+            color: #065f46;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.08);
+        }
+
+        [data-theme="dark"] .security-ribbon {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.25);
             color: #34d399;
-            backdrop-filter: blur(10px);
         }
 
         .security-ribbon-left {
@@ -103,7 +121,7 @@
             }
             70% {
                 transform: scale(1);
-                box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
+                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
             }
             100% {
                 transform: scale(0.95);
@@ -111,30 +129,33 @@
             }
         }
 
-        .security-ribbon-right {
+        .theme-toggle-btn {
+            background: transparent;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            font-size: 12px;
             display: flex;
             align-items: center;
             gap: 5px;
-            color: #cbd5e1;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 10.5px;
+            font-weight: 700;
         }
 
         /* Main Portal Card */
         .portal-card {
-            background: var(--bank-card-bg);
-            border: 1px solid var(--bank-border);
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
             border-radius: var(--radius-xl);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
+            box-shadow: var(--shadow-subtle);
             overflow: hidden;
-            backdrop-filter: blur(16px);
+            transition: all 0.3s ease;
         }
 
         /* Portal Header */
         .portal-header {
             padding: 22px 24px;
-            background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 100%);
-            border-bottom: 1px solid var(--bank-border);
+            background: linear-gradient(180deg, rgba(30, 64, 175, 0.03) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -147,28 +168,22 @@
         }
 
         .bank-emblem {
-            width: 44px;
-            height: 44px;
+            width: 46px;
+            height: 46px;
             border-radius: 12px;
             background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #0284c7 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             color: #ffffff;
-            font-size: 19px;
-            box-shadow: 0 6px 14px rgba(29, 78, 216, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .bank-titles {
-            display: flex;
-            flex-direction: column;
+            font-size: 20px;
+            box-shadow: 0 6px 14px rgba(29, 78, 216, 0.25);
         }
 
         .merchant-name {
             font-size: 17px;
             font-weight: 800;
-            color: #ffffff;
+            color: var(--text-heading);
             letter-spacing: -0.01em;
             line-height: 1.25;
             display: flex;
@@ -177,8 +192,8 @@
         }
 
         .verified-badge {
-            color: #38bdf8;
-            font-size: 13px;
+            color: #0284c7;
+            font-size: 14px;
         }
 
         .portal-subtitle {
@@ -191,25 +206,28 @@
         }
 
         .invoice-pill {
-            background: rgba(37, 99, 235, 0.12);
-            border: 1px solid rgba(37, 99, 235, 0.3);
-            color: #60a5fa;
+            background: rgba(37, 99, 235, 0.08);
+            border: 1px solid rgba(37, 99, 235, 0.25);
+            color: #2563eb;
             padding: 6px 12px;
             border-radius: 20px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: 0.02em;
-            display: flex;
-            align-items: center;
-            gap: 5px;
+        }
+
+        [data-theme="dark"] .invoice-pill {
+            color: #60a5fa;
+            border-color: rgba(96, 165, 250, 0.3);
+            background: rgba(96, 165, 250, 0.1);
         }
 
         .portal-body {
             padding: 24px;
         }
 
-        /* Flash Alerts */
+        /* Alerts */
         .bank-alert {
             padding: 13px 16px;
             border-radius: var(--radius-md);
@@ -220,38 +238,46 @@
             align-items: center;
             gap: 10px;
         }
-
         .alert-danger {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+        [data-theme="dark"] .alert-danger {
             background: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.3);
             color: #f87171;
         }
 
         .alert-success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #047857;
+        }
+        [data-theme="dark"] .alert-success {
             background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-color: rgba(16, 185, 129, 0.3);
             color: #34d399;
         }
 
         /* ------------------------------------------------------------------ */
-        /* SMART BANKING CARD (Virtual Credit / Debit Card Look)               */
+        /* VIRTUAL SMART CARD (Luxurious Sapphire Navy & Gold Chip)            */
         /* ------------------------------------------------------------------ */
         .smart-card-wrap {
-            margin-bottom: 24px;
-            perspective: 1000px;
+            margin-bottom: 22px;
         }
 
         .virtual-card {
-            background: linear-gradient(135deg, #0c1a30 0%, #0f274a 45%, #183e75 100%);
+            background: linear-gradient(135deg, #0a192f 0%, #102a4e 45%, #183e75 100%);
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 18px;
             padding: 22px 24px;
-            box-shadow: 0 15px 35px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            box-shadow: 0 16px 36px -10px rgba(10, 25, 47, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
             position: relative;
             overflow: hidden;
+            color: #ffffff;
         }
 
-        /* Subtle metallic card sheen / watermarks */
         .virtual-card::before {
             content: '';
             position: absolute;
@@ -260,18 +286,6 @@
             width: 200%;
             height: 200%;
             background: radial-gradient(circle at 75% 25%, rgba(255, 255, 255, 0.08) 0%, transparent 60%);
-            pointer-events: none;
-        }
-
-        .virtual-card::after {
-            content: '';
-            position: absolute;
-            bottom: -20px;
-            right: -20px;
-            width: 140px;
-            height: 140px;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, transparent 70%);
-            border-radius: 50%;
             pointer-events: none;
         }
 
@@ -298,7 +312,6 @@
         .card-contactless {
             color: #cbd5e1;
             font-size: 17px;
-            opacity: 0.85;
             transform: rotate(90deg);
         }
 
@@ -311,7 +324,6 @@
             z-index: 2;
         }
 
-        /* Gold EMV Chip */
         .emv-chip {
             width: 44px;
             height: 33px;
@@ -351,32 +363,32 @@
             border-radius: 3px;
         }
 
-        .card-scheme-logos {
+        .card-status-pill {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.06em;
-            color: #e2e8f0;
-            background: rgba(0, 0, 0, 0.25);
             padding: 4px 10px;
             border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.12);
         }
 
-        .card-scheme-logos i {
-            color: #38bdf8;
+        .pill-settled {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.4);
         }
 
-        /* Embossed Card Numbers */
         .card-embossed-ref {
             font-family: 'JetBrains Mono', monospace;
             font-size: 19px;
             font-weight: 800;
-            letter-spacing: 0.16em;
+            letter-spacing: 0.14em;
             color: #ffffff;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 1px rgba(255, 255, 255, 0.5);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8), 0 0 1px rgba(255, 255, 255, 0.4);
             margin-bottom: 20px;
             position: relative;
             z-index: 2;
@@ -390,11 +402,6 @@
             z-index: 2;
         }
 
-        .card-meta-block {
-            display: flex;
-            flex-direction: column;
-        }
-
         .card-meta-label {
             font-size: 9px;
             font-weight: 800;
@@ -402,34 +409,37 @@
             color: #94a3b8;
             text-transform: uppercase;
             margin-bottom: 3px;
+            display: block;
         }
 
         .card-meta-val {
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 700;
             color: #f1f5f9;
-            letter-spacing: 0.02em;
             text-transform: uppercase;
         }
 
         .card-payable-val {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 20px;
+            font-size: 21px;
             font-weight: 900;
-            color: #34d399;
-            text-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+            color: #38bdf8;
             letter-spacing: -0.01em;
         }
 
+        .card-payable-val.settled {
+            color: #34d399;
+        }
+
         /* ------------------------------------------------------------------ */
-        /* BANKING LEDGER SUMMARY TABLE                                       */
+        /* TRANSACTION LEDGER TABLE                                           */
         /* ------------------------------------------------------------------ */
         .ledger-box {
-            background: var(--bank-elevated);
-            border: 1px solid var(--bank-border);
+            background: var(--card-elevated);
+            border: 1px solid var(--border-color);
             border-radius: var(--radius-lg);
             padding: 16px 20px;
-            margin-bottom: 24px;
+            margin-bottom: 22px;
         }
 
         .ledger-header {
@@ -438,30 +448,24 @@
             justify-content: space-between;
             padding-bottom: 12px;
             margin-bottom: 12px;
-            border-bottom: 1px solid var(--bank-border);
+            border-bottom: 1px solid var(--border-color);
             font-size: 11.5px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
-            color: #cbd5e1;
-        }
-
-        .ledger-header-left {
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            color: var(--text-heading);
         }
 
         .ledger-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 0;
-            font-size: 13px;
+            padding: 7px 0;
+            font-size: 13.5px;
         }
 
         .ledger-label {
-            color: var(--text-secondary);
+            color: var(--text-muted);
             font-weight: 500;
             display: flex;
             align-items: center;
@@ -470,7 +474,7 @@
 
         .ledger-val {
             font-weight: 600;
-            color: var(--text-primary);
+            color: var(--text-heading);
             text-align: right;
             max-width: 60%;
             word-break: break-word;
@@ -482,56 +486,188 @@
         }
 
         .copy-pill {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--bank-border);
+            background: rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
             padding: 2px 7px;
             border-radius: 6px;
-            font-size: 10px;
-            color: #94a3b8;
+            font-size: 10.5px;
+            color: var(--text-muted);
             cursor: pointer;
             margin-left: 6px;
             transition: all 0.2s;
         }
-
         .copy-pill:hover {
-            background: rgba(37, 99, 235, 0.2);
-            color: #60a5fa;
-            border-color: rgba(37, 99, 235, 0.4);
+            background: rgba(37, 99, 235, 0.1);
+            color: #2563eb;
         }
 
         .ledger-divider {
             height: 1px;
-            background: var(--bank-border);
+            background: var(--border-color);
             margin: 10px 0;
         }
 
         .due-row {
-            background: rgba(16, 185, 129, 0.06);
-            border: 1px dashed rgba(16, 185, 129, 0.35);
+            background: rgba(37, 99, 235, 0.05);
+            border: 1px dashed rgba(37, 99, 235, 0.35);
             border-radius: var(--radius-sm);
             padding: 10px 12px;
             margin-top: 6px;
         }
 
-        .due-row .ledger-label {
-            font-weight: 800;
-            color: #f8fafc;
-            font-size: 13.5px;
+        .due-row.settled-bg {
+            background: rgba(5, 150, 105, 0.06);
+            border-color: rgba(5, 150, 105, 0.35);
         }
 
         .due-badge-highlight {
             font-family: 'JetBrains Mono', monospace;
             font-size: 19px;
             font-weight: 900;
-            color: #34d399;
+            color: #2563eb;
             letter-spacing: -0.01em;
         }
 
+        .due-badge-highlight.settled-color {
+            color: #059669;
+        }
+
         /* ------------------------------------------------------------------ */
-        /* PAYMENT GATEWAY CHANNELS                                           */
+        /* FULLY SETTLED CERTIFICATE (When total_due <= 0)                    */
+        /* ------------------------------------------------------------------ */
+        .settled-certificate-box {
+            background: linear-gradient(180deg, #ecfdf5 0%, #f0fdf4 100%);
+            border: 1.5px solid #a7f3d0;
+            border-radius: var(--radius-lg);
+            padding: 26px 22px;
+            text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(5, 150, 105, 0.1);
+            margin-bottom: 22px;
+        }
+
+        [data-theme="dark"] .settled-certificate-box {
+            background: linear-gradient(180deg, rgba(5, 150, 105, 0.12) 0%, rgba(5, 150, 105, 0.04) 100%);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .settled-stamp {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 16px;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .settled-headline {
+            font-size: 18px;
+            font-weight: 900;
+            color: #065f46;
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+
+        [data-theme="dark"] .settled-headline {
+            color: #34d399;
+        }
+
+        .settled-summary {
+            font-size: 13.5px;
+            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        [data-theme="dark"] .settled-summary {
+            color: #e2e8f0;
+        }
+
+        .settled-info-note {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid #d1fae5;
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 12px;
+            color: #047857;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            text-align: left;
+            line-height: 1.45;
+            margin-bottom: 18px;
+        }
+
+        [data-theme="dark"] .settled-info-note {
+            background: rgba(0, 0, 0, 0.25);
+            border-color: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+        }
+
+        .settled-actions-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-settled-receipt {
+            padding: 13px 20px;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            border: none;
+            border-radius: var(--radius-md);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+            transition: all 0.2s;
+        }
+
+        .btn-settled-receipt:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(5, 150, 105, 0.4);
+        }
+
+        .btn-settled-print {
+            padding: 13px 18px;
+            background: #ffffff;
+            border: 1.5px solid #d1d5db;
+            border-radius: var(--radius-md);
+            color: #374151;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        [data-theme="dark"] .btn-settled-print {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #f1f5f9;
+        }
+
+        .btn-settled-print:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        /* ------------------------------------------------------------------ */
+        /* PAYMENT FORM (When Due > 0)                                        */
         /* ------------------------------------------------------------------ */
         .gateway-section {
-            margin-bottom: 24px;
+            margin-bottom: 22px;
         }
 
         .gateway-title {
@@ -553,8 +689,8 @@
         }
 
         .channel-card {
-            background: var(--bank-elevated);
-            border: 1px solid var(--bank-border);
+            background: var(--card-elevated);
+            border: 1px solid var(--border-color);
             border-radius: var(--radius-md);
             padding: 12px 8px;
             display: flex;
@@ -563,14 +699,12 @@
             justify-content: center;
             gap: 6px;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
         }
 
         .channel-card:hover {
-            border-color: var(--bank-border-focus);
-            background: var(--bank-elevated-hover);
+            border-color: #93c5fd;
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.06);
         }
 
         .channel-icon {
@@ -580,7 +714,7 @@
         .channel-name {
             font-size: 11px;
             font-weight: 700;
-            color: var(--text-primary);
+            color: var(--text-heading);
         }
 
         .channel-sub {
@@ -589,15 +723,11 @@
             color: var(--text-muted);
         }
 
-        /* Channel specific icon tints */
         .c-bkash { color: #e2136e; }
         .c-nagad { color: #f7941d; }
         .c-rocket { color: #9c27b0; }
-        .c-card { color: #3b82f6; }
+        .c-card { color: #2563eb; }
 
-        /* ------------------------------------------------------------------ */
-        /* AUTHORIZATION FORM                                                 */
-        /* ------------------------------------------------------------------ */
         .auth-form-group {
             margin-bottom: 20px;
         }
@@ -610,17 +740,17 @@
         }
 
         .auth-label {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #cbd5e1;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-heading);
             text-transform: uppercase;
             letter-spacing: 0.04em;
         }
 
         .amount-preset-btn {
-            background: rgba(37, 99, 235, 0.15);
-            border: 1px solid rgba(37, 99, 235, 0.3);
-            color: #93c5fd;
+            background: rgba(37, 99, 235, 0.08);
+            border: 1px solid rgba(37, 99, 235, 0.25);
+            color: #2563eb;
             font-size: 11px;
             font-weight: 700;
             padding: 3px 8px;
@@ -630,8 +760,7 @@
         }
 
         .amount-preset-btn:hover {
-            background: rgba(37, 99, 235, 0.3);
-            color: #ffffff;
+            background: rgba(37, 99, 235, 0.16);
         }
 
         .bank-input-wrap {
@@ -647,42 +776,50 @@
             align-items: center;
             gap: 6px;
             padding: 6px 10px;
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--bank-border);
+            background: rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
             border-radius: 8px;
             font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
             font-weight: 800;
-            color: #38bdf8;
+            color: #2563eb;
             pointer-events: none;
+        }
+
+        [data-theme="dark"] .bank-currency-tag {
+            background: rgba(255, 255, 255, 0.06);
+            color: #38bdf8;
         }
 
         .bank-amount-input {
             width: 100%;
-            background: #091220;
-            border: 1.5px solid var(--bank-border);
+            background: #ffffff;
+            border: 1.5px solid var(--border-color);
             border-radius: var(--radius-md);
             padding: 16px 18px 16px 96px;
-            color: #ffffff;
+            color: var(--text-heading);
             font-family: 'JetBrains Mono', monospace;
             font-size: 22px;
             font-weight: 800;
             outline: none;
             transition: all 0.2s;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        [data-theme="dark"] .bank-amount-input {
+            background: #091220;
+            color: #ffffff;
         }
 
         .bank-amount-input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.5);
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
 
-        /* Primary Payment CTA */
         .btn-bank-authorize {
             width: 100%;
             padding: 17px 22px;
             background: var(--bank-primary-gradient);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            border: none;
             border-radius: var(--radius-md);
             color: #ffffff;
             font-size: 16px;
@@ -693,16 +830,14 @@
             align-items: center;
             justify-content: center;
             gap: 10px;
-            box-shadow: 0 12px 28px -6px rgba(37, 99, 235, 0.5);
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
-            overflow: hidden;
+            box-shadow: 0 12px 26px -6px rgba(37, 99, 235, 0.4);
+            transition: all 0.2s;
         }
 
         .btn-bank-authorize:hover {
             transform: translateY(-2px);
-            box-shadow: 0 18px 36px -6px rgba(37, 99, 235, 0.65);
-            filter: brightness(1.08);
+            box-shadow: 0 16px 32px -6px rgba(37, 99, 235, 0.55);
+            filter: brightness(1.05);
         }
 
         .btn-bank-authorize:active {
@@ -725,20 +860,20 @@
         }
 
         /* ------------------------------------------------------------------ */
-        /* COMPLIANCE & TRUST SEAL STRIP                                      */
+        /* COMPLIANCE SEALS & FOOTER                                          */
         /* ------------------------------------------------------------------ */
         .trust-seals-grid {
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 1px solid var(--bank-border);
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
         }
 
         .seal-pill {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: var(--card-elevated);
+            border: 1px solid var(--border-color);
             border-radius: 8px;
             padding: 8px 10px;
             display: flex;
@@ -746,19 +881,18 @@
             gap: 8px;
             font-size: 10.5px;
             font-weight: 600;
-            color: #94a3b8;
+            color: var(--text-muted);
         }
 
         .seal-pill i {
-            color: #38bdf8;
+            color: #2563eb;
             font-size: 13px;
         }
 
-        /* Footer */
         .portal-footer {
             padding: 16px 24px;
-            background: rgba(0, 0, 0, 0.3);
-            border-top: 1px solid var(--bank-border);
+            background: var(--card-elevated);
+            border-top: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -771,7 +905,7 @@
             align-items: center;
             gap: 6px;
             font-weight: 600;
-            color: #94a3b8;
+            color: var(--text-body);
         }
 
         .partner-seal i {
@@ -779,7 +913,7 @@
         }
 
         .portal-back-btn {
-            color: #60a5fa;
+            color: #2563eb;
             text-decoration: none;
             font-weight: 700;
             display: inline-flex;
@@ -789,19 +923,15 @@
         }
 
         .portal-back-btn:hover {
-            color: #93c5fd;
+            color: #1d4ed8;
             text-decoration: underline;
         }
 
-        /* Responsive Optimization */
         @media (max-width: 480px) {
             body {
-                padding: 12px 10px;
+                padding: 14px 10px;
             }
-            .portal-header {
-                padding: 18px 16px;
-            }
-            .portal-body {
+            .portal-header, .portal-body {
                 padding: 18px 16px;
             }
             .channel-grid {
@@ -839,8 +969,12 @@
     $customerPhone = $invoice->customer?->phone ?: 'N/A';
     $totalAmount = (float)$invoice->total_amount;
     $totalPaid = (float)$invoice->total_paid;
-    $totalDue = (float)$invoice->total_due > 0 ? (float)$invoice->total_due : ($totalPaid > 0 ? 0.00 : $totalAmount);
-    $defaultPayable = $totalDue > 0 ? $totalDue : $totalAmount;
+    $totalDue = (float)$invoice->total_due;
+    
+    // Strict multi-payment prevention:
+    // When total_due <= 0 and payment is made, invoice is fully settled
+    $isSettled = ($totalDue <= 0.01) && ($totalPaid >= $totalAmount && $totalPaid > 0);
+    $activeDue = max(0.00, $totalDue);
     $invoiceRef = $invoice->invoice_no ?: ('INV-' . str_pad($invoice->id, 7, '0', STR_PAD_LEFT));
 @endphp
 
@@ -850,12 +984,12 @@
     <div class="security-ribbon">
         <div class="security-ribbon-left">
             <span class="pulse-dot"></span>
-            <span>256-BIT SSL ENCRYPTED GATEWAY</span>
+            <span>256-BIT SSL SECURE BANK GATEWAY</span>
         </div>
-        <div class="security-ribbon-right">
-            <i class="fa-solid fa-lock"></i>
-            <span>TLS 1.3 SECURE</span>
-        </div>
+        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch Light/Dark Theme">
+            <i class="fa-solid fa-circle-half-stroke"></i>
+            <span id="themeLabel">Theme</span>
+        </button>
     </div>
 
     <!-- 2. Main Portal Card -->
@@ -872,12 +1006,11 @@
                         <span>{{ $branchName }}</span>
                         <i class="fa-solid fa-circle-check verified-badge" title="Verified Merchant"></i>
                     </div>
-                    <div class="portal-subtitle">Official Banking Portal</div>
+                    <div class="portal-subtitle">Digital Banking Counter</div>
                 </div>
             </div>
             <div class="invoice-pill" title="Official Invoice Number">
-                <i class="fa-solid fa-file-invoice"></i>
-                <span>#{{ $invoiceRef }}</span>
+                #{{ $invoiceRef }}
             </div>
         </div>
 
@@ -898,31 +1031,38 @@
                 </div>
             @endif
 
-            <!-- 3. Smart Virtual Banking Card Component -->
+            <!-- 3. Smart Virtual Banking Card -->
             <div class="smart-card-wrap">
                 <div class="virtual-card">
                     <!-- Top Row -->
                     <div class="card-row-top">
                         <div class="card-bank-badge">
                             <i class="fa-solid fa-shield-halved"></i>
-                            <span>{{ strtoupper($branchName) }} PAY</span>
+                            <span>{{ strtoupper($branchName) }}</span>
                         </div>
                         <div class="card-contactless">
                             <i class="fa-solid fa-wifi"></i>
                         </div>
                     </div>
 
-                    <!-- EMV Gold Chip & Security Scheme -->
+                    <!-- EMV Gold Chip & Card Status -->
                     <div class="card-row-chip">
                         <div class="emv-chip" title="EMV Smart Payment Chip">
                             <div class="chip-line-h"></div>
                             <div class="chip-line-v"></div>
                             <div class="chip-core"></div>
                         </div>
-                        <div class="card-scheme-logos">
-                            <i class="fa-solid fa-credit-card"></i>
-                            <span>DEBIT / MFS GATEWAY</span>
-                        </div>
+                        @if($isSettled)
+                            <div class="card-status-pill pill-settled">
+                                <i class="fa-solid fa-circle-check"></i>
+                                <span>PAID & SETTLED</span>
+                            </div>
+                        @else
+                            <div class="card-status-pill">
+                                <i class="fa-solid fa-lock"></i>
+                                <span>DEBIT / MFS</span>
+                            </div>
+                        @endif
                     </div>
 
                     <!-- Embossed Reference / Card Digits -->
@@ -936,12 +1076,14 @@
                     <!-- Bottom Row: Cardholder & Amount Payable -->
                     <div class="card-row-bottom">
                         <div class="card-meta-block">
-                            <span class="card-meta-label">AUTHORIZED PAYER</span>
+                            <span class="card-meta-label">BILLING ACCOUNT</span>
                             <span class="card-meta-val">{{ Str::limit($customerName, 20) }}</span>
                         </div>
                         <div class="card-meta-block" style="text-align: right;">
-                            <span class="card-meta-label">PAYABLE BALANCE</span>
-                            <span class="card-payable-val">৳ {{ number_format($defaultPayable, 2) }}</span>
+                            <span class="card-meta-label">{{ $isSettled ? 'OUTSTANDING DUE' : 'NET PAYABLE' }}</span>
+                            <span class="card-payable-val {{ $isSettled ? 'settled' : '' }}">
+                                ৳ {{ number_format($activeDue, 2) }}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -950,11 +1092,8 @@
             <!-- 4. Bank Transaction Ledger Summary -->
             <div class="ledger-box">
                 <div class="ledger-header">
-                    <div class="ledger-header-left">
-                        <i class="fa-solid fa-receipt"></i>
-                        <span>Transaction Ledger Details</span>
-                    </div>
-                    <span style="color: var(--text-muted); font-size: 10px;">BANGLADESH BANK REGULATED</span>
+                    <span>Transaction Ledger Breakdown</span>
+                    <span style="color: var(--text-muted); font-size: 10px; font-weight: 700;">BANGLADESH BANK REGULATED</span>
                 </div>
 
                 <div class="ledger-row">
@@ -972,105 +1111,144 @@
                     <span class="ledger-val">
                         <strong>{{ $customerName }}</strong>
                         @if($customerPhone && $customerPhone !== 'N/A')
-                            <span style="color: var(--text-secondary); display: block; font-size: 11.5px; font-family: 'JetBrains Mono', monospace;">{{ $customerPhone }}</span>
+                            <span style="color: var(--text-muted); display: block; font-size: 11.5px; font-family: 'JetBrains Mono', monospace;">{{ $customerPhone }}</span>
                         @endif
                     </span>
                 </div>
 
                 <div class="ledger-row">
-                    <span class="ledger-label"><i class="fa-regular fa-calendar-check" style="font-size: 11px;"></i> Transaction Date:</span>
+                    <span class="ledger-label"><i class="fa-regular fa-calendar-check" style="font-size: 11px;"></i> Date & Time:</span>
                     <span class="ledger-val">{{ date('d M, Y • h:i A', strtotime($invoice->created_at)) }}</span>
                 </div>
 
                 <div class="ledger-row">
-                    <span class="ledger-label"><i class="fa-solid fa-calculator" style="font-size: 11px;"></i> Total Bill:</span>
+                    <span class="ledger-label"><i class="fa-solid fa-receipt" style="font-size: 11px;"></i> Total Amount:</span>
                     <span class="ledger-val ledger-val-mono">৳ {{ number_format($totalAmount, 2) }}</span>
                 </div>
 
                 <div class="ledger-row">
-                    <span class="ledger-label"><i class="fa-solid fa-circle-check" style="font-size: 11px; color: #10b981;"></i> Settled Amount:</span>
-                    <span class="ledger-val ledger-val-mono" style="color: #34d399;">৳ {{ number_format($totalPaid, 2) }}</span>
+                    <span class="ledger-label"><i class="fa-solid fa-circle-check" style="font-size: 11px; color: #059669;"></i> Total Paid:</span>
+                    <span class="ledger-val ledger-val-mono" style="color: #059669;">৳ {{ number_format($totalPaid, 2) }}</span>
                 </div>
 
-                <div class="due-row ledger-row">
+                <div class="due-row ledger-row {{ $isSettled ? 'settled-bg' : '' }}">
                     <span class="ledger-label">
-                        <i class="fa-solid fa-wallet" style="color: #f59e0b;"></i> Net Payable (Due):
+                        <i class="fa-solid fa-wallet" style="color: {{ $isSettled ? '#059669' : '#2563eb' }};"></i> 
+                        {{ $isSettled ? 'Current Due Status:' : 'Remaining Due Balance:' }}
                     </span>
-                    <span class="due-badge-highlight">৳ {{ number_format($defaultPayable, 2) }}</span>
+                    <span class="due-badge-highlight {{ $isSettled ? 'settled-color' : '' }}">
+                        ৳ {{ number_format($activeDue, 2) }}
+                    </span>
                 </div>
             </div>
 
-            <!-- 5. Supported Payment Channels -->
-            <div class="gateway-section">
-                <div class="gateway-title">
-                    <span><i class="fa-solid fa-building-columns" style="color: #38bdf8;"></i> Supported Banking & MFS Networks</span>
-                    <span style="color: #34d399; font-size: 10px;">● ZERO CONVENIENCE FEE</span>
-                </div>
-                <div class="channel-grid">
-                    <div class="channel-card">
-                        <i class="fa-solid fa-mobile-screen-button channel-icon c-bkash"></i>
-                        <span class="channel-name">bKash</span>
-                        <span class="channel-sub">MFS Wallet</span>
+            <!-- 5. CONDITIONAL LOGIC: FULLY SETTLED vs PAYABLE DUE -->
+            @if($isSettled)
+                <!-- ======================================================== -->
+                <!-- FULLY SETTLED: MULTIPLE PAYMENTS STRICTLY PREVENTED      -->
+                <!-- ======================================================== -->
+                <div class="settled-certificate-box">
+                    <div class="settled-stamp">
+                        <i class="fa-solid fa-check-double"></i>
                     </div>
-                    <div class="channel-card">
-                        <i class="fa-solid fa-wallet channel-icon c-nagad"></i>
-                        <span class="channel-name">Nagad</span>
-                        <span class="channel-sub">MFS Wallet</span>
+                    <div class="settled-headline">Payment Completed & Invoice Closed</div>
+                    <div class="settled-summary">
+                        Total ৳ {{ number_format($totalPaid, 2) }} has been completely received and verified.
                     </div>
-                    <div class="channel-card">
-                        <i class="fa-solid fa-bolt channel-icon c-rocket"></i>
-                        <span class="channel-name">Rocket / Upay</span>
-                        <span class="channel-sub">Bank Wallet</span>
+                    <div class="settled-info-note">
+                        <i class="fa-solid fa-shield-halved" style="font-size: 16px; margin-top: 2px;"></i>
+                        <div>
+                            <strong>Duplicate Payment Protection Active:</strong>
+                            Further payments are strictly locked because this invoice has 0 due. If the cashier adds items or changes billing in POS, any newly created due balance will automatically become payable here.
+                        </div>
                     </div>
-                    <div class="channel-card">
-                        <i class="fa-solid fa-credit-card channel-icon c-card"></i>
-                        <span class="channel-name">Visa / Cards</span>
-                        <span class="channel-sub">Net Banking</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 6. Payment Authorization Form -->
-            <form action="{{ route('payment.sslcommerz.initiate', $invoice->id) }}" method="POST" id="bankPaymentForm">
-                @csrf
-                <div class="auth-form-group">
-                    <div class="auth-label-row">
-                        <label class="auth-label" for="amount">
-                            <i class="fa-solid fa-coins" style="color: #f59e0b;"></i> Authorization Amount (BDT)
-                        </label>
-                        <button type="button" class="amount-preset-btn" onclick="resetFullDue({{ $defaultPayable }})">
-                            Pay Full ৳{{ number_format($defaultPayable, 2) }}
+                    <div class="settled-actions-row">
+                        <a href="{{ route('receipt.digital', $invoice->invoice_no ?: $invoice->id) }}" class="btn-settled-receipt">
+                            <i class="fa-solid fa-file-invoice"></i> View Official Digital Receipt
+                        </a>
+                        <button type="button" onclick="window.print()" class="btn-settled-print">
+                            <i class="fa-solid fa-print"></i> Print Receipt
                         </button>
                     </div>
-                    <div class="bank-input-wrap">
-                        <div class="bank-currency-tag">
-                            <span>BDT</span>
-                            <span>৳</span>
+                </div>
+
+            @else
+                <!-- ======================================================== -->
+                <!-- ACTIVE DUE: ALLOWS PAYMENT ONLY FOR REMAINING BALANCE    -->
+                <!-- ======================================================== -->
+
+                <!-- Supported Payment Channels -->
+                <div class="gateway-section">
+                    <div class="gateway-title">
+                        <span><i class="fa-solid fa-building-columns" style="color: #2563eb;"></i> Supported Payment Networks</span>
+                        <span style="color: #059669; font-size: 10px;">● ZERO CONVENIENCE FEE</span>
+                    </div>
+                    <div class="channel-grid">
+                        <div class="channel-card">
+                            <i class="fa-solid fa-mobile-screen-button channel-icon c-bkash"></i>
+                            <span class="channel-name">bKash</span>
+                            <span class="channel-sub">MFS Wallet</span>
                         </div>
-                        <input type="number" 
-                               step="0.01" 
-                               min="1" 
-                               max="{{ $defaultPayable > 0 ? $defaultPayable : $totalAmount }}" 
-                               id="amount" 
-                               name="amount" 
-                               class="bank-amount-input" 
-                               value="{{ number_format($defaultPayable, 2, '.', '') }}" 
-                               required>
+                        <div class="channel-card">
+                            <i class="fa-solid fa-wallet channel-icon c-nagad"></i>
+                            <span class="channel-name">Nagad</span>
+                            <span class="channel-sub">MFS Wallet</span>
+                        </div>
+                        <div class="channel-card">
+                            <i class="fa-solid fa-bolt channel-icon c-rocket"></i>
+                            <span class="channel-name">Rocket / Upay</span>
+                            <span class="channel-sub">Bank Wallet</span>
+                        </div>
+                        <div class="channel-card">
+                            <i class="fa-solid fa-credit-card channel-icon c-card"></i>
+                            <span class="channel-name">Visa / Cards</span>
+                            <span class="channel-sub">Net Banking</span>
+                        </div>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-bank-authorize" id="paySubmitBtn">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    <span>Authorize & Pay with SSLCommerz</span>
-                </button>
-            </form>
+                <!-- Payment Authorization Form -->
+                <form action="{{ route('payment.sslcommerz.initiate', $invoice->id) }}" method="POST" id="bankPaymentForm">
+                    @csrf
+                    <div class="auth-form-group">
+                        <div class="auth-label-row">
+                            <label class="auth-label" for="amount">
+                                <i class="fa-solid fa-coins" style="color: #d97706;"></i> Payment Amount (BDT)
+                            </label>
+                            <button type="button" class="amount-preset-btn" onclick="resetFullDue({{ $activeDue }})">
+                                Pay Exact Due (৳{{ number_format($activeDue, 2) }})
+                            </button>
+                        </div>
+                        <div class="bank-input-wrap">
+                            <div class="bank-currency-tag">
+                                <span>BDT</span>
+                                <span>৳</span>
+                            </div>
+                            <input type="number" 
+                                   step="0.01" 
+                                   min="1" 
+                                   max="{{ $activeDue }}" 
+                                   id="amount" 
+                                   name="amount" 
+                                   class="bank-amount-input" 
+                                   value="{{ number_format($activeDue, 2, '.', '') }}" 
+                                   required>
+                        </div>
+                    </div>
 
-            <div class="sub-cta-note">
-                <i class="fa-solid fa-lock"></i>
-                <span>Direct encrypted connection via Bangladesh Bank approved PSO</span>
-            </div>
+                    <button type="submit" class="btn-bank-authorize" id="paySubmitBtn">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span>Authorize & Pay with SSLCommerz</span>
+                    </button>
+                </form>
 
-            <!-- 7. Compliance Trust Seals -->
+                <div class="sub-cta-note">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>Direct encrypted connection via Bangladesh Bank approved PSO</span>
+                </div>
+            @endif
+
+            <!-- 6. Compliance Trust Seals -->
             <div class="trust-seals-grid">
                 <div class="seal-pill">
                     <i class="fa-solid fa-shield-check"></i>
@@ -1092,7 +1270,7 @@
 
         </div>
 
-        <!-- 8. Footer -->
+        <!-- 7. Footer -->
         <div class="portal-footer">
             <div class="partner-seal">
                 <i class="fa-solid fa-certificate"></i>
@@ -1115,11 +1293,35 @@
 </div>
 
 <script>
+    // Theme Management
+    function initTheme() {
+        const savedTheme = localStorage.getItem('pos_checkout_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeLabel(savedTheme);
+    }
+
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('pos_checkout_theme', newTheme);
+        updateThemeLabel(newTheme);
+    }
+
+    function updateThemeLabel(theme) {
+        const label = document.getElementById('themeLabel');
+        if (label) {
+            label.textContent = theme === 'dark' ? 'Dark' : 'Light';
+        }
+    }
+
+    initTheme();
+
     function copyRef(text, btn) {
         if (navigator.clipboard) {
             navigator.clipboard.writeText(text).then(() => {
                 const originalHtml = btn.innerHTML;
-                btn.innerHTML = '<i class="fa-solid fa-check" style="color: #10b981;"></i> Copied';
+                btn.innerHTML = '<i class="fa-solid fa-check" style="color: #059669;"></i> Copied';
                 setTimeout(() => {
                     btn.innerHTML = originalHtml;
                 }, 2000);

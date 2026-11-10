@@ -39,7 +39,12 @@ class SSLCommerzController extends Controller
             ->take(5)
             ->get();
 
-        return view('backend.pages.payment.sslcommerz-checkout', compact('invoice', 'payments'));
+        $totalDue = (float) $invoice->total_due;
+        $totalPaid = (float) $invoice->total_paid;
+        $totalAmount = (float) $invoice->total_amount;
+        $isFullySettled = ($totalDue <= 0.01) && ($totalPaid >= $totalAmount && $totalPaid > 0);
+
+        return view('backend.pages.payment.sslcommerz-checkout', compact('invoice', 'payments', 'isFullySettled'));
     }
 
     /**
@@ -58,18 +63,32 @@ class SSLCommerzController extends Controller
             return back()->with('error', 'Online Payment Gateway is disabled for this merchant. SuperAdmin permission is required.');
         }
 
+        $totalDue = (float) $invoice->total_due;
+        $totalPaid = (float) $invoice->total_paid;
+        $totalAmount = (float) $invoice->total_amount;
+
+        // Prevent duplicate / multiple payments if already fully settled
+        if ($totalDue <= 0.01 && $totalPaid >= $totalAmount && $totalPaid > 0) {
+            return back()->with('error', 'This invoice has already been fully paid and settled. Multiple payments are disabled unless new balance is added in POS.');
+        }
+
         // Determine payable amount
         $requestedAmount = (float) $request->input('amount');
         if ($requestedAmount > 0) {
             $payableAmount = $requestedAmount;
-        } elseif ((float) $invoice->total_due > 0) {
-            $payableAmount = (float) $invoice->total_due;
+        } elseif ($totalDue > 0) {
+            $payableAmount = $totalDue;
         } else {
-            $payableAmount = (float) $invoice->total_amount;
+            $payableAmount = $totalAmount;
+        }
+
+        // Strictly prevent paying more than the remaining due balance
+        if ($totalDue > 0 && $payableAmount > $totalDue) {
+            $payableAmount = $totalDue;
         }
 
         if ($payableAmount <= 0) {
-            return back()->with('error', 'Payable amount must be greater than zero.');
+            return back()->with('error', 'Payable balance is 0. No payment is required.');
         }
 
         // Generate unique transaction ID
