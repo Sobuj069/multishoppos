@@ -58,9 +58,12 @@
                     </div>
                 </div>
 
-                <p class="text-muted mt-2 mb-0" style="font-size: 11.5px;">
-                    {{ __('Customer can scan using mobile camera or payment apps') }}
-                </p>
+                <div class="text-primary font-weight-bold mt-2 mb-0" style="font-size: 12px;">
+                    <i class="feather icon-camera mr-1"></i> {{ __('ফোনের সাধারণ ক্যামেরা (Camera) দিয়ে স্ক্যান করুন') }}
+                </div>
+                <div class="text-muted small mb-1" style="font-size: 10.5px;">
+                    {{ __('(বিকাশ অ্যাপের ভেতরের স্ক্যানার দিয়ে নয় — মোবাইল ক্যামেরা বা গুগল লেন্স দিয়ে স্ক্যান করুন)') }}
+                </div>
 
                 <!-- Action Button Group -->
                 <div class="d-flex justify-content-center mt-3" style="gap: 8px; flex-wrap: wrap;">

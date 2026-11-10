@@ -679,7 +679,12 @@
                                  alt="Scan to Pay QR" style="width: 150px; height: 150px; display: block; margin: 0 auto;" />
                             <div class="font-weight-bold text-uppercase mt-1" style="font-size: 10px; color: #e2136e;">bKash • Nagad • Rocket • Cards</div>
                         </div>
-                        <div class="text-light small mb-2" style="font-size: 11.5px;">{{ __('Customer can scan using mobile phone to pay instantly') }}</div>
+                        <div class="text-warning font-weight-bold mt-1 mb-0" style="font-size: 12.5px;">
+                            <i class="feather icon-camera mr-1"></i> {{ __('ফোনের ক্যামেরা (Phone Camera) দিয়ে স্ক্যান করুন') }}
+                        </div>
+                        <div class="text-light small mb-2" style="font-size: 10.5px; opacity: 0.9;">
+                            {{ __('(বিকাশ অ্যাপ দিয়ে নয় — ফোনের সাধারণ ক্যামেরা বা Google Lens দিয়ে স্ক্যান করলেই বিকাশ পেমেন্ট পেজ আসবে)') }}
+                        </div>
                         <div class="d-flex justify-content-center" style="gap: 6px; flex-wrap: wrap;">
                             <a href="{{ $targetQrUrl }}" target="_blank" class="btn btn-sm text-white font-weight-bold px-3" style="background: #e2136e; border-radius: 6px;">
                                 <i class="feather icon-external-link mr-1"></i> {{ __('Open Checkout') }}

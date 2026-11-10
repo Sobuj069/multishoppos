@@ -158,8 +158,11 @@
                                     </div>
                                 </div>
 
-                                <div class="text-light small mt-1 mb-3" style="font-size: 11.5px; opacity: 0.9;">
-                                    {{ __('Customer can point mobile camera or bKash / Nagad app at this screen to pay!') }}
+                                <div class="text-warning font-weight-bold mt-2 mb-0" style="font-size: 13px;">
+                                    <i class="feather icon-camera mr-1"></i> {{ __('ফোনের ক্যামেরা (Phone Camera) দিয়ে স্ক্যান করুন') }}
+                                </div>
+                                <div class="text-light small mb-3" style="font-size: 11px; opacity: 0.9;">
+                                    {{ __('(বিকাশ অ্যাপ দিয়ে নয় — ফোনের সাধারণ ক্যামেরা বা Google Lens দিয়ে স্ক্যান করলেই বিকাশ পেমেন্ট পেজ আসবে)') }}
                                 </div>
 
                                 <div class="d-flex justify-content-center" style="gap: 6px; flex-wrap: wrap;">
@@ -560,7 +563,8 @@
                                 @if($isSsl && $dueAmount > 0)
                                     <div style="font-size: 12px; font-weight: 900; margin-top: 3px;">Payable Due: ৳{{ number_format($dueAmount, 2) }}</div>
                                 @endif
-                                <div style="font-size: 9.5px; color: #111; margin-top: 2px;">Point mobile camera or bKash app to scan</div>
+                                <div style="font-size: 9.5px; font-weight: bold; color: #000; margin-top: 2px;">ফোনের ক্যামেরা (Camera/Lens) দিয়ে স্ক্যান করুন</div>
+                                <div style="font-size: 8px; color: #555;">(বিকাশ অ্যাপ দিয়ে নয়, মোবাইল ক্যামেরা দিয়ে)</div>
                             </div>
 
                         </div>
