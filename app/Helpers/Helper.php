@@ -3692,6 +3692,14 @@ if (!function_exists('is_ssl_enabled_for_branch')) {
             if ($tenant && (int)$tenant->ssl_permission === 1) {
                 return true;
             }
+            return false;
+        }
+
+        // 3. Store Owner / Non-tenant branches (e.g. Supershop, Head Office):
+        // Automatically enable if SSLCommerz credentials exist in branch or global .env
+        $globalStore = config('sslcommerz.store_id');
+        if (!empty($branch->ssl_store_id) || (!empty($globalStore) && $globalStore !== '')) {
+            return true;
         }
 
         return false;

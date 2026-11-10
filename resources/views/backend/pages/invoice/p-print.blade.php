@@ -119,7 +119,7 @@
                             $isSsl = is_ssl_enabled_for_branch($invoice->branch_id);
                             $checkoutUrl = route('payment.sslcommerz.checkout', $invoice->id);
                             $digitalReceiptUrl = route('receipt.digital', $invoice->invoice_no ?: $invoice->id);
-                            $targetQrUrl = $isSsl ? $checkoutUrl : $digitalReceiptUrl;
+                            $targetQrUrl = $checkoutUrl;
                             $dueAmount = (float) $invoice->total_due;
                             $payableAmount = $dueAmount > 0 ? $dueAmount : (float)$invoice->total_amount;
                         @endphp
