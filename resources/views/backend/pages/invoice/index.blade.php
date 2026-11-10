@@ -749,9 +749,11 @@
                                                     <i class="feather icon-file text-secondary mr-2"></i> <span>{{ __('Print A5 Invoice') }}</span>
                                                 </a>
 
-                                                <a class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#paymentQrModal-{{ $data->id }}" style="font-weight: 600; color: #0284c7;">
-                                                    <i class="feather icon-maximize-2 text-info mr-2"></i> <span>{{ __('Payment QR Code') }}</span>
-                                                </a>
+                                                @if ($data->total_due > 0 && is_ssl_enabled_for_branch($data->branch_id))
+                                                    <a class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#paymentQrModal-{{ $data->id }}" style="font-weight: 600; color: #0284c7;">
+                                                        <i class="feather icon-maximize-2 text-info mr-2"></i> <span>{{ __('Payment QR Code') }}</span>
+                                                    </a>
+                                                @endif
 
                                                 @if (check_permission('invoice.edit'))
                                                     @if ($return_tbl?->invoice_id == $data->id)
@@ -780,9 +782,11 @@
                                                     </a>
                                                 @endif
 
-                                                <a class="dropdown-item" href="{{ route('receipt.digital', $data->invoice_no ?: $data->id) }}" target="_blank">
-                                                    <i class="feather icon-smartphone text-info mr-2"></i> <span>{{ __('Digital E-Receipt') }}</span>
-                                                </a>
+                                                @if ($data->isOnlineBilled())
+                                                    <a class="dropdown-item" href="{{ route('receipt.digital', $data->invoice_no ?: $data->id) }}" target="_blank">
+                                                        <i class="feather icon-smartphone text-info mr-2"></i> <span>{{ __('Digital E-Receipt') }}</span>
+                                                    </a>
+                                                @endif
 
                                                 <div class="dropdown-divider my-1"></div>
 
@@ -882,8 +886,10 @@
                     {{-- Details Modal --}}
                     @include('backend.pages.invoice.details-modal', ['data' => $data])
 
-                    {{-- Payment QR Code Modal --}}
-                    @include('backend.pages.invoice.qr-payment-modal', ['data' => $data])
+                    {{-- Payment QR Code Modal (Only for unpaid invoices with SSL active) --}}
+                    @if ($data->total_due > 0 && is_ssl_enabled_for_branch($data->branch_id))
+                        @include('backend.pages.invoice.qr-payment-modal', ['data' => $data])
+                    @endif
                 @endforeach
             </div>
 

@@ -153,6 +153,7 @@
                             $payableAmount = $dueAmount > 0 ? $dueAmount : (float)$invoice->total_amount;
                         @endphp
 
+                        @if($isSsl && $dueAmount > 0)
                         <!-- SCREEN ONLY: Counter Scan & Pay Display -->
                         <div class="card shadow border-0 mb-3 print_hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 12px; overflow: hidden;">
                             <div class="card-body p-3 text-center">
@@ -164,8 +165,8 @@
                                         {{ $invoice->invoice_no }}
                                     </span>
                                 </div>
-                                <div class="font-weight-bold {{ $dueAmount > 0 ? 'text-warning' : 'text-success' }}" style="font-size: 26px; line-height: 1.2;">
-                                    {{ $dueAmount > 0 ? __('Payable Due: ৳') : __('Grand Total: ৳') }}{{ number_format($payableAmount, 2) }}
+                                <div class="font-weight-bold text-warning" style="font-size: 26px; line-height: 1.2;">
+                                    {{ __('Payable Due: ৳') }}{{ number_format($dueAmount, 2) }}
                                 </div>
                                 <div class="d-inline-block bg-white p-2 rounded shadow-sm my-2" style="border: 3px solid #e2136e;">
                                     <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($targetQrUrl) }}" 
@@ -192,6 +193,7 @@
                                 </div>
                             </div>
                         </div>
+                        @endif
                         <div id="print-area">
                             <div class="invoice-header row">
                                 @if (get_setting('inv_details') == 'branch')

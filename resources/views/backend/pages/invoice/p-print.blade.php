@@ -124,6 +124,7 @@
                             $payableAmount = $dueAmount > 0 ? $dueAmount : (float)$invoice->total_amount;
                         @endphp
 
+                        @if($isSsl && $dueAmount > 0)
                         <!-- COUNTER CUSTOMER SCAN & PAY DISPLAY (SCREEN ONLY) -->
                         <div class="card shadow border-0 mb-3 print_hidden" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 12px; overflow: hidden;">
                             <div class="card-body p-3 text-center">
@@ -138,12 +139,12 @@
 
                                 <div class="my-2">
                                     <span class="text-light small text-uppercase" style="letter-spacing: 0.5px; opacity: 0.85;">
-                                        {{ $dueAmount > 0 ? __('Payable Due') : __('Total Payable') }}
+                                        {{ __('Payable Due') }}
                                     </span>
-                                    <div class="font-weight-bold {{ $dueAmount > 0 ? 'text-warning' : 'text-success' }}" style="font-size: 26px; line-height: 1.2;">
-                                        ৳{{ number_format($payableAmount, 2) }}
+                                    <div class="font-weight-bold text-warning" style="font-size: 26px; line-height: 1.2;">
+                                        ৳{{ number_format($dueAmount, 2) }}
                                     </div>
-                                    @if($dueAmount > 0 && (float)$invoice->total_paid > 0)
+                                    @if((float)$invoice->total_paid > 0)
                                         <small class="text-light" style="opacity: 0.8;">{{ __('Total:') }} ৳{{ number_format($invoice->total_amount, 2) }} | {{ __('Paid:') }} ৳{{ number_format($invoice->total_paid, 2) }}</small>
                                     @endif
                                 </div>
@@ -182,6 +183,30 @@
                                 </div>
                             </div>
                         </div>
+                        @else
+                        <!-- BILL SETTLED CONFIRMATION BAR (SCREEN ONLY) -->
+                        <div class="card shadow-sm border-0 mb-3 print_hidden" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px;">
+                            <div class="card-body p-3 d-flex align-items-center justify-content-between flex-wrap" style="gap: 10px;">
+                                <div class="d-flex align-items-center" style="gap: 10px;">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; background: #10b981; color: #fff; font-size: 18px;">
+                                        <i class="feather icon-check"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-weight-bold text-dark" style="font-size: 14px;">{{ __('Invoice Paid in Full') }} (#{{ $invoice->invoice_no }})</div>
+                                        <small class="text-muted">{{ __('Total Paid:') }} ৳{{ number_format($invoice->total_paid, 2) }} | {{ __('Due:') }} ৳0.00</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex" style="gap: 6px;">
+                                    <a href="{{ route('invoice.print', ['id' => $invoice->id, 'design' => 'a4']) }}" target="_blank" class="btn btn-sm btn-primary font-weight-bold" style="border-radius: 6px;">
+                                        <i class="feather icon-file-text mr-1"></i> {{ __('A4 Invoice') }}
+                                    </a>
+                                    <a href="{{ route('invoice.create') }}" class="btn btn-sm btn-success font-weight-bold" style="border-radius: 6px;">
+                                        <i class="feather icon-plus mr-1"></i> {{ __('New Sale (POS)') }}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
 
                         <div id="print-area">
                             
@@ -544,28 +569,21 @@
                                 <div style="padding-left: 15px;"># Exchange should be done within 7 days with good condition at Once.</div>
                             </div>
 
-                            {{-- PAYMENT & INVOICE QR CODE --}}
-                            <div style="margin-top: 14px; margin-bottom: 6px; text-align: center; border: 1.5px dashed #000; padding: 6px 4px; border-radius: 4px;">
-                                @if($isSsl && $dueAmount > 0)
+                            {{-- PAYMENT QR CODE (ONLY WHEN DUE AMOUNT > 0) --}}
+                            @if($isSsl && $dueAmount > 0)
+                                <div style="margin-top: 14px; margin-bottom: 6px; text-align: center; border: 1.5px dashed #000; padding: 6px 4px; border-radius: 4px;">
                                     <div style="font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">⚡ SCAN TO PAY ONLINE ⚡</div>
                                     <div style="font-size: 11px; font-weight: bold; margin-bottom: 3px;">bKash | Nagad | Upay | Cards</div>
-                                @elseif($isSsl)
-                                    <div style="font-weight: 900; font-size: 12px; text-transform: uppercase;">⚡ ONLINE PAYMENT QR ⚡</div>
-                                    <div style="font-size: 10.5px; font-weight: bold; margin-bottom: 3px;">bKash | Nagad | Cards</div>
-                                @else
-                                    <div style="font-weight: 900; font-size: 12px; text-transform: uppercase;">SCAN FOR DIGITAL RECEIPT</div>
-                                @endif
 
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ urlencode($targetQrUrl) }}" 
-                                     alt="Invoice Payment QR" 
-                                     style="width: 120px; height: 120px; display: inline-block; margin: 3px auto;" />
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ urlencode($targetQrUrl) }}" 
+                                         alt="Invoice Payment QR" 
+                                         style="width: 120px; height: 120px; display: inline-block; margin: 3px auto;" />
 
-                                @if($isSsl && $dueAmount > 0)
                                     <div style="font-size: 12px; font-weight: 900; margin-top: 3px;">Payable Due: ৳{{ number_format($dueAmount, 2) }}</div>
-                                @endif
-                                <div style="font-size: 9.5px; font-weight: bold; color: #000; margin-top: 2px;">ফোনের ক্যামেরা (Camera/Lens) দিয়ে স্ক্যান করুন</div>
-                                <div style="font-size: 8px; color: #555;">(বিকাশ অ্যাপ দিয়ে নয়, মোবাইল ক্যামেরা দিয়ে)</div>
-                            </div>
+                                    <div style="font-size: 9.5px; font-weight: bold; color: #000; margin-top: 2px;">ফোনের ক্যামেরা (Camera/Lens) দিয়ে স্ক্যান করুন</div>
+                                    <div style="font-size: 8px; color: #555;">(বিকাশ অ্যাপ দিয়ে নয়, মোবাইল ক্যামেরা দিয়ে)</div>
+                                </div>
+                            @endif
 
                         </div>
                         <hr>

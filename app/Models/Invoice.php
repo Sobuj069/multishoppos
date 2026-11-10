@@ -60,6 +60,49 @@ class Invoice extends Model
         return $this->hasMany(InvoiceEditLog::class, 'invoice_id')->orderBy('created_at', 'desc');
     }
 
+    public function sslcommerzPayments()
+    {
+        return $this->hasMany(SslcommerzPayment::class, 'invoice_id');
+    }
+
+    /**
+     * Check if this invoice was billed or paid online (SSLCommerz / Web / Online Sale).
+     */
+    public function isOnlineBilled(): bool
+    {
+        // 1. Sale type is explicitly Online
+        if (strtolower(trim($this->sale_type ?? '')) === 'online') {
+            return true;
+        }
+
+        // 2. Verified SSLCommerz / Online Gateway payment exists
+        $hasSsl = SslcommerzPayment::where('invoice_id', $this->id)
+            ->whereIn('status', ['VALID', 'SUCCESS', 'VALIDATED'])
+            ->exists();
+        if ($hasSsl) {
+            return true;
+        }
+
+        // 3. Bank transactions contain online payment gateway
+        if ($this->relationLoaded('bankTransactions')) {
+            $hasOnlineTx = $this->bankTransactions->contains(function ($tx) {
+                return in_array(strtolower($tx->pay_type ?? ''), ['sslcommerz', 'online', 'bkash_online', 'nagad_online']);
+            });
+            if ($hasOnlineTx) {
+                return true;
+            }
+        } else {
+            $hasOnlineTx = BankTransaction::where('invoice_id', $this->id)
+                ->whereIn('pay_type', ['sslcommerz', 'online', 'bkash_online', 'nagad_online'])
+                ->exists();
+            if ($hasOnlineTx) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
 
 
 
