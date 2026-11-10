@@ -493,6 +493,19 @@
             .terms-box * {
                 color: #000000 !important;
             }
+
+            .receipt-qr-box {
+                margin-top: 6px !important;
+                margin-bottom: 2px !important;
+                padding: 4px !important;
+                border: 1px dashed #000000 !important;
+                background: transparent !important;
+            }
+
+            .receipt-qr-box img {
+                width: 90px !important;
+                height: 90px !important;
+            }
         }
     </style>
 </head>
@@ -739,6 +752,43 @@
             <strong style="color: #0f172a;">Terms & Conditions:</strong>
             <div># Product can be exchange but not refund.</div>
             <div># Exchange should be done within 7 days with good condition at Once.</div>
+        </div>
+
+        {{-- INVOICE QR CODE (PAYMENT WHEN DUE > 0, OR VERIFIED DIGITAL RECEIPT WHEN PAID) --}}
+        @php
+            $hasDue = (float)$invoice->total_due > 0;
+            $sslActive = is_ssl_enabled_for_branch($invoice->branch_id);
+            if ($hasDue && $sslActive) {
+                $qrTargetUrl = route('payment.sslcommerz.checkout', $invoice->id);
+                $qrHeading = '⚡ SCAN TO PAY ONLINE ⚡';
+                $qrSubtext = 'bKash • Nagad • Rocket • Cards';
+                $qrBadge = 'Due: ৳' . number_format($invoice->total_due, 2);
+            } else {
+                $qrTargetUrl = route('receipt.digital', $invoice->invoice_no ?: $invoice->id);
+                $qrHeading = '✔ SCAN FOR DIGITAL RECEIPT';
+                $qrSubtext = 'Official Verification & Warranty';
+                $qrBadge = 'Invoice #' . ($invoice->invoice_no ?: $invoice->id);
+            }
+        @endphp
+
+        <div class="receipt-qr-box" style="margin-top: 14px; text-align: center; border: 1.5px dashed #0f172a; padding: 10px 8px; border-radius: 8px; background: #ffffff;">
+            <div style="font-weight: 900; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #0f172a;">
+                {{ $qrHeading }}
+            </div>
+            <div style="font-size: 10.5px; font-weight: 700; color: #475569; margin-bottom: 4px;">
+                {{ $qrSubtext }}
+            </div>
+
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ urlencode($qrTargetUrl) }}" 
+                 alt="Invoice QR Code" 
+                 style="width: 110px; height: 110px; display: inline-block; margin: 4px auto;" />
+
+            <div style="font-size: 11px; font-weight: 800; color: #0f172a; margin-top: 3px;">
+                {{ $qrBadge }}
+            </div>
+            <div style="font-size: 9.5px; font-weight: 600; color: #64748b; margin-top: 2px;">
+                ফোনের ক্যামেরা (Camera/Lens) দিয়ে স্ক্যান করুন
+            </div>
         </div>
 
         <!-- Action Buttons (Screen Only) -->

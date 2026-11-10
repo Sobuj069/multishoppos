@@ -569,21 +569,38 @@
                                 <div style="padding-left: 15px;"># Exchange should be done within 7 days with good condition at Once.</div>
                             </div>
 
-                            {{-- PAYMENT QR CODE (ONLY WHEN DUE AMOUNT > 0) --}}
-                            @if($isSsl && $dueAmount > 0)
-                                <div style="margin-top: 14px; margin-bottom: 6px; text-align: center; border: 1.5px dashed #000; padding: 6px 4px; border-radius: 4px;">
-                                    <div style="font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">⚡ SCAN TO PAY ONLINE ⚡</div>
-                                    <div style="font-size: 11px; font-weight: bold; margin-bottom: 3px;">bKash | Nagad | Upay | Cards</div>
+                            {{-- INVOICE QR CODE (PAYMENT WHEN DUE > 0, OR VERIFIED DIGITAL RECEIPT WHEN PAID) --}}
+                            @php
+                                if ($isSsl && $dueAmount > 0) {
+                                    $qrPrintUrl = $checkoutUrl;
+                                    $qrPrintTitle = '⚡ SCAN TO PAY ONLINE ⚡';
+                                    $qrPrintSub = 'bKash | Nagad | Upay | Cards';
+                                    $qrPrintBadge = 'Payable Due: ৳' . number_format($dueAmount, 2);
+                                } else {
+                                    $qrPrintUrl = $digitalReceiptUrl;
+                                    $qrPrintTitle = '✔ SCAN FOR DIGITAL RECEIPT';
+                                    $qrPrintSub = 'Official Verification & Warranty';
+                                    $qrPrintBadge = 'Invoice #' . ($invoice->invoice_no ?: $invoice->id);
+                                }
+                            @endphp
 
-                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ urlencode($targetQrUrl) }}" 
-                                         alt="Invoice Payment QR" 
-                                         style="width: 120px; height: 120px; display: inline-block; margin: 3px auto;" />
-
-                                    <div style="font-size: 12px; font-weight: 900; margin-top: 3px;">Payable Due: ৳{{ number_format($dueAmount, 2) }}</div>
-                                    <div style="font-size: 9.5px; font-weight: bold; color: #000; margin-top: 2px;">ফোনের ক্যামেরা (Camera/Lens) দিয়ে স্ক্যান করুন</div>
-                                    <div style="font-size: 8px; color: #555;">(বিকাশ অ্যাপ দিয়ে নয়, মোবাইল ক্যামেরা দিয়ে)</div>
+                            <div style="margin-top: 10px; margin-bottom: 6px; text-align: center; border: 1.5px dashed #000; padding: 6px 4px; border-radius: 4px;">
+                                <div style="font-weight: 900; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.5px;">
+                                    {{ $qrPrintTitle }}
                                 </div>
-                            @endif
+                                <div style="font-size: 10.5px; font-weight: bold; margin-bottom: 3px;">
+                                    {{ $qrPrintSub }}
+                                </div>
+
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data={{ urlencode($qrPrintUrl) }}" 
+                                     alt="Invoice QR" 
+                                     style="width: 110px; height: 110px; display: inline-block; margin: 3px auto;" />
+
+                                <div style="font-size: 11px; font-weight: 900; margin-top: 2px;">
+                                    {{ $qrPrintBadge }}
+                                </div>
+                                <div style="font-size: 9.5px; font-weight: bold; color: #000; margin-top: 2px;">ফোনের ক্যামেরা (Camera/Lens) দিয়ে স্ক্যান করুন</div>
+                            </div>
 
                         </div>
                         <hr>
