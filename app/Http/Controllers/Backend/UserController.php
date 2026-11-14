@@ -15,7 +15,7 @@ class UserController extends Controller
     public function index()
     {
         $authUser = auth()->user();
-        $query = User::where('status', 1)->where('id', '!=', 2)->with('role')->orderBy('id', 'desc');
+        $query = User::where('id', '!=', 2)->with('role')->orderBy('id', 'desc');
 
         if ($authUser->tenant_id) {
             $query->where('tenant_id', $authUser->tenant_id);

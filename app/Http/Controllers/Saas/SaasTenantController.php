@@ -229,6 +229,13 @@ class SaasTenantController extends Controller
             'ssl_mode' => $request->ssl_mode ?: 'sandbox',
         ]);
 
+        // Sync active/inactive status across all users belonging to this tenant
+        if (in_array($request->status, ['suspended', 'cancelled', 'inactive'])) {
+            User::where('tenant_id', $tenant->id)->update(['status' => 0]);
+        } elseif ($request->status === 'active' || $request->status === 'trial') {
+            User::where('tenant_id', $tenant->id)->update(['status' => 1]);
+        }
+
         if ($request->filled('subscription_ends_at')) {
             $tenant->update(['subscription_ends_at' => Carbon::parse($request->subscription_ends_at)]);
         }
@@ -335,7 +342,12 @@ class SaasTenantController extends Controller
         $newStatus = $tenant->status === 'active' ? 'suspended' : 'active';
         $tenant->update(['status' => $newStatus]);
 
-        return redirect()->back()->with('success', "Tenant status changed to {$newStatus}.");
+        // Automatically sync all users belonging to this tenant
+        User::where('tenant_id', $tenant->id)->update([
+            'status' => $newStatus === 'active' ? 1 : 0
+        ]);
+
+        return redirect()->back()->with('success', "Merchant status changed to {$newStatus}. Associated users " . ($newStatus === 'active' ? 'activated.' : 'deactivated.'));
     }
 
     public function toggleSsl(Request $request, SaasTenant $tenant)

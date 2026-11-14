@@ -6,11 +6,15 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Models\User;
+use App\Models\SaasTenant;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\Contracts\LogoutResponse;
 
@@ -31,6 +35,45 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(function () {
             return view('auth.login');
+        });
+
+        // Strict Multi-Tenant & User Inactivity Verification on Login
+        Fortify::authenticateUsing(function (Request $request) {
+            $username = $request->input(Fortify::username());
+
+            $user = User::where('email', $username)
+                ->orWhere('phone', $username)
+                ->first();
+
+            if ($user && Hash::check($request->password, $user->password)) {
+                // Check 1: User active status
+                if ((int)$user->status !== 1) {
+                    throw ValidationException::withMessages([
+                        Fortify::username() => ['আপনার অ্যাকাউন্টটি নিষ্ক্রিয় (Inactive) করা রয়েছে। অনুগ্রহ করে অ্যাডমিনের সাথে যোগাযোগ করুন।'],
+                    ]);
+                }
+
+                // Check 2: Tenant active/suspended status
+                if ($user->tenant_id && !$user->isSuperAdmin()) {
+                    $tenant = SaasTenant::find($user->tenant_id);
+                    if ($tenant) {
+                        if (in_array($tenant->status, ['suspended', 'cancelled', 'inactive'])) {
+                            throw ValidationException::withMessages([
+                                Fortify::username() => ['আপনার মার্চেন্ট স্টোর সাময়িকভাবে স্থগিত বা নিষ্ক্রিয় (Suspended) করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।'],
+                            ]);
+                        }
+                        if ($tenant->isExpired()) {
+                            throw ValidationException::withMessages([
+                                Fortify::username() => ['আপনার মার্চেন্ট সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। অ্যাপ বা সিস্টেমে কাজ চালাতে প্ল্যান রিনিউ করুন।'],
+                            ]);
+                        }
+                    }
+                }
+
+                return $user;
+            }
+
+            return null;
         });
 
         Fortify::createUsersUsing(CreateNewUser::class);

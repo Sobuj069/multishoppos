@@ -20,6 +20,43 @@ class BranchCheck
         if (Auth::check()) {
             $user = Auth::user();
 
+            // 1. Strict Real-Time Inactive User Lockout
+            if ((int)$user->status !== 1) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                if ($request->expectsJson() || $request->isXmlHttpRequest()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Your account has been deactivated.',
+                        'redirect' => route('login'),
+                    ], 403);
+                }
+
+                return redirect()->route('login')->with('error', 'আপনার অ্যাকাউন্টটি নিষ্ক্রিয় (Inactive) করা হয়েছে। আপনি সিস্টেমে প্রবেশ করতে পারবেন না। অ্যাডমিনের সাথে যোগাযোগ করুন।');
+            }
+
+            // 2. Strict Real-Time Suspended / Inactive Merchant Tenant Lockout
+            if ($user->tenant_id && !$user->isSuperAdmin()) {
+                $tenant = \App\Models\SaasTenant::find($user->tenant_id);
+                if ($tenant && in_array($tenant->status, ['suspended', 'cancelled', 'inactive'])) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+
+                    if ($request->expectsJson() || $request->isXmlHttpRequest()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Your merchant account has been suspended or deactivated.',
+                            'redirect' => route('login'),
+                        ], 403);
+                    }
+
+                    return redirect()->route('login')->with('error', 'আপনার মার্চেন্ট স্টোর সাময়িকভাবে স্থগিত বা নিষ্ক্রিয় (Suspended) করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।');
+                }
+            }
+
             // Self-Healing Tenant Association: link tenant if user email matches a tenant
             if (!$user->tenant_id) {
                 $matchedTenant = \App\Models\SaasTenant::where('email', $user->email)->first();
