@@ -1,5 +1,5 @@
 {
-  "name": "multishoppos-desktop",
+  "name": "sm-cloud-it-pos",
   "version": "1.0.0",
   "description": "SM Cloud IT POS Desktop Application for Windows",
   "main": "main.js",
@@ -15,13 +15,14 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "top.smcloudit.multishoppos.desktop",
+    "appId": "top.smcloudit.pos.desktop",
     "productName": "SM Cloud IT POS",
     "copyright": "Copyright © 2026 SM Cloud IT",
     "directories": {
       "output": "dist"
     },
     "win": {
+      "artifactName": "SM-Cloud-IT-POS-Setup.${ext}",
       "target": [
         {
           "target": "nsis",

@@ -17,11 +17,12 @@ class MobileAppController extends Controller
             abort(403, __('Unauthorized. You do not have permission to download the mobile application.'));
         }
 
-        $filePath = public_path('downloads/MultiShopPOS.apk');
+        $filePath = public_path('downloads/SM-Cloud-IT-POS.apk');
 
         // Check alternate paths
         if (!file_exists($filePath)) {
             $altPaths = [
+                public_path('downloads/MultiShopPOS.apk'),
                 public_path('apk/MultiShopPOS.apk'),
                 base_path('mobile_app/build/app/outputs/flutter-apk/app-release.apk'),
             ];
@@ -34,7 +35,7 @@ class MobileAppController extends Controller
         }
 
         if (file_exists($filePath)) {
-            return response()->download($filePath, 'MultiShopPOS.apk', [
+            return response()->download($filePath, 'SM-Cloud-IT-POS.apk', [
                 'Content-Type' => 'application/vnd.android.package-archive',
             ]);
         }
@@ -56,11 +57,13 @@ class MobileAppController extends Controller
             abort(403, __('Unauthorized. You do not have permission to download the PC application.'));
         }
 
-        $filePath = public_path('downloads/MultiShopPOS-Setup.exe');
+        $filePath = public_path('downloads/SM-Cloud-IT-POS-Setup.exe');
 
         if (!file_exists($filePath)) {
             $altPaths = [
+                public_path('downloads/MultiShopPOS-Setup.exe'),
                 public_path('downloads/MultiShopPOS.exe'),
+                base_path('desktop_app/dist/SM-Cloud-IT-POS-Setup.exe'),
                 base_path('desktop_app/dist/MultiShop POS Setup 1.0.0.exe'),
             ];
             foreach ($altPaths as $alt) {
@@ -72,9 +75,9 @@ class MobileAppController extends Controller
         }
 
         if (file_exists($filePath)) {
-            return response()->download($filePath, 'MultiShopPOS-Setup.exe', [
+            return response()->download($filePath, 'SM-Cloud-IT-POS-Setup.exe', [
                 'Content-Type' => 'application/vnd.microsoft.portable-executable',
-                'Content-Disposition' => 'attachment; filename="MultiShopPOS-Setup.exe"',
+                'Content-Disposition' => 'attachment; filename="SM-Cloud-IT-POS-Setup.exe"',
             ]);
         }
 

@@ -70,11 +70,12 @@ jobs:
       - name: Copy APK to public/downloads/ and commit
         run: |
           mkdir -p public/downloads
+          cp mobile_app/build/app/outputs/flutter-apk/app-release.apk public/downloads/SM-Cloud-IT-POS.apk
           cp mobile_app/build/app/outputs/flutter-apk/app-release.apk public/downloads/MultiShopPOS.apk
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/downloads/MultiShopPOS.apk
-          git commit -m "chore(mobile): update compiled MultiShopPOS.apk [skip ci]" || echo "No changes to commit"
+          git add public/downloads/SM-Cloud-IT-POS.apk public/downloads/MultiShopPOS.apk
+          git commit -m "chore(mobile): update compiled SM-Cloud-IT-POS.apk [skip ci]" || echo "No changes to commit"
           git push origin main || echo "Push skipped or already up to date"
 
       - name: Create or Update GitHub Release
