@@ -107,7 +107,7 @@
 <div id="pwaInstallBanner" role="dialog" aria-label="Install SM Cloud IT POS">
     <div class="d-flex align-items-center" style="gap: 12px; flex: 1; min-width: 0;">
         <div class="pwa-banner-icon">
-            <img src="{{ asset('backend/images/pwa-icon-192.png') }}?v={{ time() }}" alt="SMCloud IT Logo">
+            <img src="{{ asset('backend/images/pwa-icon-192-v3.png') }}?v={{ time() }}" alt="SMCloud IT Logo">
         </div>
         <div class="pwa-banner-text">
             <div class="pwa-banner-title">{{ __('SM Cloud IT POS') }}</div>
@@ -130,7 +130,7 @@
         <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
             <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center" style="gap: 10px;">
-                    <img src="{{ asset('backend/images/pwa-icon-192-v2.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
+                    <img src="{{ asset('backend/images/pwa-icon-192-v3.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
                     <div>
                         <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('SM Cloud IT POS') }}</h6>
                         <small class="text-muted">{{ __('Direct Desktop App Installation') }}</small>
@@ -178,7 +178,7 @@
         <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
             <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center" style="gap: 10px;">
-                    <img src="{{ asset('backend/images/pwa-icon-192-v2.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
+                    <img src="{{ asset('backend/images/pwa-icon-192-v3.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
                     <div>
                         <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('SM Cloud IT POS Mobile App') }}</h6>
                         <small class="text-muted">{{ __('Android Installation') }}</small>
