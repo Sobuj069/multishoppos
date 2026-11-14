@@ -1,8 +1,9 @@
 {
+  "id": "/?pwa=smclouditpos",
   "name": "SM Cloud IT POS",
   "short_name": "SM Cloud IT POS",
   "description": "SM Cloud IT POS & Smart Inventory Management System",
-  "start_url": "/",
+  "start_url": "/?pwa=smclouditpos",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",

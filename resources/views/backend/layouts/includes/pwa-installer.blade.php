@@ -141,25 +141,29 @@
                 </button>
             </div>
             <div class="modal-body p-4 text-center">
-                <div class="p-3 rounded-lg mb-3 text-left" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;">
+                <!-- Direct Install Action Button -->
+                <button type="button" class="btn btn-block font-weight-bold text-white mb-3 shadow" id="btnPcInstallNow" onclick="window.triggerPcInstallNow()" style="background: linear-gradient(135deg, #872c00 0%, #b83d00 100%); border-radius: 14px; padding: 13px; font-size: 15px; border: none; letter-spacing: 0.2px;">
+                    <i class="fas fa-bolt mr-1"></i> {{ __('১-ক্লিকে এখনই ইনস্টল করুন (Install Now)') }}
+                </button>
+
+                <div id="pcAddressBarGuide" class="p-3 rounded-lg mb-3 text-left" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; transition: all 0.3s ease;">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('কোনো ফাইল ডাউনলোড ছাড়াই ১-ক্লিকে ইনস্ট্যান্ট অ্যাপ') }}</span>
+                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('সহজ নিয়ম') }}</span>
+                        <strong style="color: #166534; font-size: 12.5px;">{{ __('ক্রোম ব্রাউজারের অ্যাড্রেস বার থেকে:') }}</strong>
                     </div>
-                    <div style="font-size: 13px; color: #166534; line-height: 1.6;">
-                        কোনো ফাইল ডাউনলোড বা সেভ করতে হবে না! আপনার ব্রাউজারের (Chrome/Edge) <strong>অ্যাড্রেস বারের ডানে</strong> (যেখানে লিঙ্ক থাকে) দেখুন একটি <strong>💻 বা ⊕ (Install SM Cloud IT POS)</strong> আইকন আছে।
-                        <br><br>
-                        সেখানে চাপ দিলেই ১ সেকেন্ডে আপনার ডেক্সটপে <strong>SM Cloud IT POS</strong> নামে অ্যাপ ইনস্টল হয়ে যাবে এবং সরাসরি লগইন অবস্থায় ওপেন হবে!
-                    </div>
-                </div>
-
-                <div class="p-3 rounded-lg mb-3 text-left" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;">
-                    <div style="font-size: 12.5px; color: #475569; line-height: 1.5;">
-                        💡 <strong>টিপস:</strong> আপনার ডেক্সটপে যদি আগে থেকে কোনো পুরোনো শর্টকাট থাকে, সেটি Delete করে ব্রাউজারের অ্যাড্রেস বার থেকে নতুন করে Install চাপুন।
+                    <div style="font-size: 12.5px; color: #166534; line-height: 1.6;">
+                        ব্রাউজারের ঠিক উপরে যেখানে লিঙ্ক থাকে, তার <strong>ডানপাশে 💻 বা ⊕ (Install SM Cloud IT POS)</strong> আইকনে চাপ দিন। কোনো ফাইল ডাউনলোড ছাড়াই সরাসরি ডেক্সটপে ইনস্টল হয়ে যাবে!
                     </div>
                 </div>
 
-                <button type="button" class="btn btn-block font-weight-bold text-white" data-dismiss="modal" style="background: #872c00; border-radius: 12px; padding: 12px; font-size: 14px;">
-                    <i class="fas fa-check-circle mr-1"></i> {{ __('ঠিক আছে, বুঝতে পেরেছি') }}
+                <div class="p-3 rounded-lg mb-3 text-left" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px;">
+                    <div style="font-size: 12px; color: #92400e; line-height: 1.5;">
+                        ⚠️ <strong>টিপস:</strong> আপনার ডেক্সটপে আগের পুরোনো <strong>"MultiShop POS"</strong> আইকন থাকলে, সেটির উপর Right Click করে <strong>Delete</strong> করে দিন। এরপর ব্রাউজার থেকে নতুন <strong>Install</strong> করুন।
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-block btn-light text-muted font-weight-bold" data-dismiss="modal" style="border-radius: 12px; padding: 10px; font-size: 13px; border: 1px solid #e2e8f0;">
+                    <i class="fas fa-times mr-1"></i> {{ __('বন্ধ করুন (Close)') }}
                 </button>
 
                 <div class="mt-3">
@@ -189,17 +193,23 @@
                 </button>
             </div>
             <div class="modal-body p-4 text-center">
+                <!-- Direct Mobile Install Action Button -->
+                <button type="button" class="btn btn-block font-weight-bold text-white mb-3 shadow" id="btnAndroidInstallNow" onclick="window.triggerMobileInstallNow()" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border-radius: 14px; padding: 13px; font-size: 15px; border: none; letter-spacing: 0.2px;">
+                    <i class="fas fa-bolt mr-1"></i> {{ __('১-ট্যাপে সরাসরি ফোনে ইনস্টল করুন (Install Now)') }}
+                </button>
+
                 <div class="p-3 rounded-lg mb-3 text-left" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;">
                     <div class="d-flex align-items-center gap-2 mb-2">
-                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('১-ট্যাপ ইনস্টল (কোনো ফাইল ছাড়াই)') }}</span>
+                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('বিকল্প নিয়ম') }}</span>
+                        <strong style="color: #166534; font-size: 12.5px;">{{ __('Chrome মেন্যু থেকে:') }}</strong>
                     </div>
-                    <div style="font-size: 13px; color: #166534; line-height: 1.6;">
+                    <div style="font-size: 12.5px; color: #166534; line-height: 1.6;">
                         Chrome ব্রাউজারের উপরে ডানদিকের <strong>থ্রি-ডট (⋮)</strong> মেন্যুতে চাপ দিয়ে <strong>"Install app"</strong> অথবা <strong>"Add to Home screen"</strong> চাপুন। সরাসরি ফোনে নতুন লোগো সহ অ্যাপ ইনস্টল হয়ে যাবে!
                     </div>
                 </div>
 
-                <button type="button" class="btn btn-block font-weight-bold text-white mb-2" data-dismiss="modal" style="background: #872c00; border-radius: 12px; padding: 12px; font-size: 14px;">
-                    <i class="fas fa-check-circle mr-1"></i> {{ __('ঠিক আছে') }}
+                <button type="button" class="btn btn-block btn-light text-muted font-weight-bold mb-2" data-dismiss="modal" style="border-radius: 12px; padding: 10px; font-size: 13px; border: 1px solid #e2e8f0;">
+                    <i class="fas fa-times mr-1"></i> {{ __('বন্ধ করুন (Close)') }}
                 </button>
 
                 <div class="mt-2">
@@ -247,18 +257,19 @@
     // Check if already running as standalone installed app
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isStandalone) {
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.pwa-install-menu-item').forEach(el => el.style.display = 'none');
+        });
         return;
     }
 
-    let pwaPrompt = null;
     const banner = document.getElementById('pwaInstallBanner');
 
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
-        pwaPrompt = e;
         window.deferredPwaPrompt = e;
 
-        // Check if dismissed recently (24 hours)
+        // Auto show floating banner after 1.2s if not recently dismissed
         const dismissedAt = localStorage.getItem('pwa_banner_dismissed_at');
         const now = Date.now();
         if (!dismissedAt || (now - parseInt(dismissedAt)) > (24 * 60 * 60 * 1000)) {
@@ -268,16 +279,54 @@
         }
     });
 
-    window.installPwaPcApp = function(e) {
-        if (e && e.preventDefault) e.preventDefault();
+    window.addEventListener('appinstalled', () => {
+        window.deferredPwaPrompt = null;
+        if (banner) banner.classList.remove('is-visible');
+        $('#pcPwaModal').modal('hide');
+        $('#androidPwaModal').modal('hide');
+    });
+
+    function promptInstall(successCallback) {
         if (window.deferredPwaPrompt) {
             window.deferredPwaPrompt.prompt();
             window.deferredPwaPrompt.userChoice.then((choiceResult) => {
                 if (choiceResult.outcome === 'accepted') {
                     if (banner) banner.classList.remove('is-visible');
+                    $('#pcPwaModal').modal('hide');
+                    $('#androidPwaModal').modal('hide');
+                    if (typeof successCallback === 'function') successCallback();
                 }
                 window.deferredPwaPrompt = null;
             });
+            return true;
+        }
+        return false;
+    }
+
+    window.triggerPcInstallNow = function() {
+        if (!promptInstall()) {
+            const guide = document.getElementById('pcAddressBarGuide');
+            if (guide) {
+                guide.style.border = '2px solid #16a34a';
+                guide.style.background = '#dcfce7';
+                guide.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    };
+
+    window.triggerMobileInstallNow = function() {
+        if (!promptInstall()) {
+            const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+            if (isIos) {
+                $('#androidPwaModal').modal('hide');
+                $('#iosPwaModal').modal('show');
+            }
+        }
+    };
+
+    window.installPwaPcApp = function(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (promptInstall()) {
             return;
         }
         $('#pcPwaModal').modal('show');
@@ -285,14 +334,7 @@
 
     window.installPwaMobileApp = function(e) {
         if (e && e.preventDefault) e.preventDefault();
-        if (window.deferredPwaPrompt) {
-            window.deferredPwaPrompt.prompt();
-            window.deferredPwaPrompt.userChoice.then((choiceResult) => {
-                if (choiceResult.outcome === 'accepted') {
-                    if (banner) banner.classList.remove('is-visible');
-                }
-                window.deferredPwaPrompt = null;
-            });
+        if (promptInstall()) {
             return;
         }
         const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());

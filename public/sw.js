@@ -1,5 +1,5 @@
 // SM Cloud IT POS Service Worker for PWA (Android / iOS / Desktop)
-const CACHE_NAME = 'smclouditpos-cache-v5';
+const CACHE_NAME = 'smclouditpos-cache-v6';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
