@@ -124,6 +124,87 @@
     </div>
 </div>
 
+<!-- PC Desktop Instruction Modal -->
+<div class="modal fade" id="pcPwaModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center" style="gap: 10px;">
+                    <img src="{{ asset('backend/images/pwa-icon-192.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
+                    <div>
+                        <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('MultiShop POS Desktop App') }}</h6>
+                        <small class="text-muted">{{ __('Windows PC Installation') }}</small>
+                    </div>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="outline: none;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="p-3 rounded-lg mb-3" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('পদ্ধতি ১: কোনো ফাইল ছাড়া ১-ক্লিকে ইনস্ট্যান্ট অ্যাপ (Auto-Login)') }}</span>
+                    </div>
+                    <div style="font-size: 13px; color: #166534; line-height: 1.5;" class="mt-2">
+                        আপনার ব্রাউজারের (Chrome/Edge) <strong>অ্যাড্রেস বারের ডানে</strong> থাকা 💻 বা ⊕ <strong>(Install MultiShop POS)</strong> আইকনে একটি ক্লিক করুন। কোনো ফাইল ডাউনলোড ছাড়াই সরাসরি ডেক্সটপ অ্যাপ ওপেন হয়ে যাবে এবং <strong>অটোমেটিক লগইন</strong> থাকবে!
+                    </div>
+                </div>
+
+                <div class="text-center my-3 text-muted" style="font-size: 12px; position: relative;">
+                    <span style="background: #fff; padding: 0 10px; position: relative; z-index: 1;">{{ __('অথবা উইন্ডোজ ইন্সটলার ব্যবহার করুন') }}</span>
+                    <hr style="position: absolute; top: 50%; left: 0; right: 0; margin: 0; z-index: 0;">
+                </div>
+
+                <a href="{{ route('pc-app.download') }}" class="btn btn-block font-weight-bold text-white d-flex align-items-center justify-content-center" style="gap: 8px; background: #0284c7; border-radius: 12px; padding: 12px; font-size: 14px; text-decoration: none;">
+                    <i class="fab fa-windows"></i> {{ __('Download MultiShopPOS-Setup.exe') }}
+                </a>
+                <p class="text-center text-muted small mt-2 mb-0" style="font-size: 11px;">
+                    {{ __('Windows 10 / 11 (64-bit) Supported') }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Android Instruction Modal -->
+<div class="modal fade" id="androidPwaModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center" style="gap: 10px;">
+                    <img src="{{ asset('backend/images/pwa-icon-192.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
+                    <div>
+                        <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('MultiShop POS Mobile App') }}</h6>
+                        <small class="text-muted">{{ __('Android Installation') }}</small>
+                    </div>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="outline: none;">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="p-3 rounded-lg mb-3" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('১-ট্যাপ ইনস্টল (কোনো ফাইল ছাড়া)') }}</span>
+                    </div>
+                    <div style="font-size: 13px; color: #166534; line-height: 1.5;" class="mt-2">
+                        Chrome ব্রাউজারের উপরে ডানদিকের <strong>থ্রি-ডট (⋮)</strong> মেন্যুতে চাপ দিয়ে <strong>"Install app"</strong> অথবা <strong>"Add to Home screen"</strong> চাপুন। সরাসরি ফোনে অ্যাপ ইনস্টল হয়ে যাবে এবং কোনো ফাইল সেভ করতে হবে না!
+                    </div>
+                </div>
+
+                <div class="text-center my-3 text-muted" style="font-size: 12px; position: relative;">
+                    <span style="background: #fff; padding: 0 10px; position: relative; z-index: 1;">{{ __('অথবা সরাসরি APK ইনস্টল করুন') }}</span>
+                    <hr style="position: absolute; top: 50%; left: 0; right: 0; margin: 0; z-index: 0;">
+                </div>
+
+                <a href="{{ route('mobile-app.download') }}" class="btn btn-block font-weight-bold text-white d-flex align-items-center justify-content-center" style="gap: 8px; background: #10b981; border-radius: 12px; padding: 12px; font-size: 14px; text-decoration: none;">
+                    <i class="fab fa-android"></i> {{ __('Download Android APK (MultiShopPOS.apk)') }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- iOS Instruction Modal -->
 <div class="modal fade" id="iosPwaModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 380px;">
@@ -159,7 +240,6 @@
     // Check if already running as standalone installed app
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isStandalone) {
-        // Already installed and running in App mode! Do not show install prompts
         return;
     }
 
@@ -181,8 +261,8 @@
         }
     });
 
-    window.installPwaApp = function() {
-        // If Android / Desktop Chrome / Edge prompt is available
+    window.installPwaPcApp = function(e) {
+        if (e && e.preventDefault) e.preventDefault();
         if (window.deferredPwaPrompt) {
             window.deferredPwaPrompt.prompt();
             window.deferredPwaPrompt.userChoice.then((choiceResult) => {
@@ -193,17 +273,36 @@
             });
             return;
         }
+        $('#pcPwaModal').modal('show');
+    };
 
-        // Check if iOS Safari
+    window.installPwaMobileApp = function(e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (window.deferredPwaPrompt) {
+            window.deferredPwaPrompt.prompt();
+            window.deferredPwaPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    if (banner) banner.classList.remove('is-visible');
+                }
+                window.deferredPwaPrompt = null;
+            });
+            return;
+        }
         const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
         if (isIos) {
             $('#iosPwaModal').modal('show');
             return;
         }
+        $('#androidPwaModal').modal('show');
+    };
 
-        // Fallback for other browsers: show guide or APK download
-        if (banner) banner.classList.remove('is-visible');
-        window.location.href = "{{ route('mobile-app.download') }}";
+    window.installPwaApp = function(e) {
+        const isMobile = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(navigator.userAgent.toLowerCase());
+        if (isMobile) {
+            window.installPwaMobileApp(e);
+        } else {
+            window.installPwaPcApp(e);
+        }
     };
 
     window.dismissPwaBanner = function() {
