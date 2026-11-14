@@ -5,10 +5,16 @@
     <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport">
     <title>{{ get_setting('com_name') ?: 'MultiShop' }} — Sign In</title>
     
-    <!-- Favicon -->
+    <!-- Favicon & PWA -->
     <link rel="shortcut icon" href="{{ url('favicon.ico') }}?v={{ time() }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
     <link rel="apple-touch-icon" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="theme-color" content="#872C00">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MultiShop POS">
 
     <!-- Google Fonts & Material Symbols -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -433,6 +439,14 @@
             @endif
         });
     @endif
+</script>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('{{ asset("sw.js") }}').catch(() => {});
+        });
+    }
 </script>
 
 </body>

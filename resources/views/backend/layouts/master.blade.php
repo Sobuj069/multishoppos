@@ -17,10 +17,16 @@
     <meta name="author" content="SM Cloud IT">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, minimal-ui">
     <title>{{ get_setting('com_name') ?: 'SM Cloud POS' }} | @yield('page-title')</title>
-    <!-- Favicon -->
+    <!-- Favicon & PWA -->
     <link rel="shortcut icon" href="{{ url('favicon.ico') }}?v={{ time() }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
     <link rel="apple-touch-icon" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="theme-color" content="#872C00">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MultiShop POS">
     
     <!-- Google Font: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -208,5 +214,19 @@
     @include('backend.layouts.includes.report-export-scripts')
     @stack('js')
 
+    <!-- PWA Service Worker & Native Desktop/Mobile App Install Handler -->
+    <script>
+        window.pwaInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            window.pwaInstallPrompt = e;
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('{{ asset("sw.js") }}').catch(() => {});
+            });
+        }
+    </script>
 </body>
 </html>

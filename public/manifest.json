@@ -1,0 +1,37 @@
+{
+  "name": "MultiShop POS",
+  "short_name": "MultiShop POS",
+  "description": "MultiShop POS & Smart Inventory Management System",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#872C00",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/desktop_app/assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/backend/images/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "POS Terminal",
+      "url": "/pos",
+      "description": "Quick POS Checkout"
+    },
+    {
+      "name": "Dashboard",
+      "url": "/dashboard",
+      "description": "Store Overview"
+    }
+  ]
+}
