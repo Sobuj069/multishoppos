@@ -104,13 +104,13 @@
 </style>
 
 <!-- Floating PWA Install Banner -->
-<div id="pwaInstallBanner" role="dialog" aria-label="Install MultiShop POS">
+<div id="pwaInstallBanner" role="dialog" aria-label="Install SM Cloud IT POS">
     <div class="d-flex align-items-center" style="gap: 12px; flex: 1; min-width: 0;">
         <div class="pwa-banner-icon">
             <img src="{{ asset('backend/images/pwa-icon-192.png') }}?v={{ time() }}" alt="SMCloud IT Logo">
         </div>
         <div class="pwa-banner-text">
-            <div class="pwa-banner-title">{{ __('MultiShop POS App') }}</div>
+            <div class="pwa-banner-title">{{ __('SM Cloud IT POS') }}</div>
             <div class="pwa-banner-sub">{{ __('Install directly to your home screen. No downloads needed!') }}</div>
         </div>
     </div>
@@ -132,7 +132,7 @@
                 <div class="d-flex align-items-center" style="gap: 10px;">
                     <img src="{{ asset('backend/images/pwa-icon-192.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
                     <div>
-                        <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('MultiShop POS Desktop App') }}</h6>
+                        <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('SM Cloud IT POS Desktop App') }}</h6>
                         <small class="text-muted">{{ __('Windows PC Installation') }}</small>
                     </div>
                 </div>
@@ -146,7 +146,7 @@
                         <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('পদ্ধতি ১: কোনো ফাইল ছাড়া ১-ক্লিকে ইনস্ট্যান্ট অ্যাপ (Auto-Login)') }}</span>
                     </div>
                     <div style="font-size: 13px; color: #166534; line-height: 1.5;" class="mt-2">
-                        আপনার ব্রাউজারের (Chrome/Edge) <strong>অ্যাড্রেস বারের ডানে</strong> থাকা 💻 বা ⊕ <strong>(Install MultiShop POS)</strong> আইকনে একটি ক্লিক করুন। কোনো ফাইল ডাউনলোড ছাড়াই সরাসরি ডেক্সটপ অ্যাপ ওপেন হয়ে যাবে এবং <strong>অটোমেটিক লগইন</strong> থাকবে!
+                        আপনার ব্রাউজারের (Chrome/Edge) <strong>অ্যাড্রেস বারের ডানে</strong> থাকা 💻 বা ⊕ <strong>(Install SM Cloud IT POS)</strong> আইকনে একটি ক্লিক করুন। কোনো ফাইল ডাউনলোড ছাড়াই সরাসরি ডেক্সটপ অ্যাপ ওপেন হয়ে যাবে এবং <strong>অটোমেটিক লগইন</strong> থাকবে!
                     </div>
                 </div>
 
@@ -156,7 +156,7 @@
                 </div>
 
                 <a href="{{ route('pc-app.download') }}" class="btn btn-block font-weight-bold text-white d-flex align-items-center justify-content-center" style="gap: 8px; background: #0284c7; border-radius: 12px; padding: 12px; font-size: 14px; text-decoration: none;">
-                    <i class="fab fa-windows"></i> {{ __('Download MultiShopPOS-Setup.exe') }}
+                    <i class="fab fa-windows"></i> {{ __('Download Windows Setup (.exe)') }}
                 </a>
                 <p class="text-center text-muted small mt-2 mb-0" style="font-size: 11px;">
                     {{ __('Windows 10 / 11 (64-bit) Supported') }}
@@ -174,7 +174,7 @@
                 <div class="d-flex align-items-center" style="gap: 10px;">
                     <img src="{{ asset('backend/images/pwa-icon-192.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
                     <div>
-                        <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('MultiShop POS Mobile App') }}</h6>
+                        <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('SM Cloud IT POS Mobile App') }}</h6>
                         <small class="text-muted">{{ __('Android Installation') }}</small>
                     </div>
                 </div>

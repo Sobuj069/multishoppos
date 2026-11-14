@@ -1,7 +1,7 @@
 {
   "name": "multishoppos-desktop",
   "version": "1.0.0",
-  "description": "MultiShop POS Desktop Application for Windows",
+  "description": "SM Cloud IT POS Desktop Application for Windows",
   "main": "main.js",
   "author": "SM Cloud IT",
   "scripts": {
@@ -16,7 +16,7 @@
   },
   "build": {
     "appId": "top.smcloudit.multishoppos.desktop",
-    "productName": "MultiShop POS",
+    "productName": "SM Cloud IT POS",
     "copyright": "Copyright © 2026 SM Cloud IT",
     "directories": {
       "output": "dist"
@@ -43,7 +43,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "MultiShop POS"
+      "shortcutName": "SM Cloud IT POS"
     }
   }
 }

@@ -27,7 +27,7 @@ class MultiShopPosApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'MultiShop POS',
+      title: 'SM Cloud IT POS',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -264,7 +264,7 @@ class _PosWebViewScreenState extends State<PosWebViewScreen> {
     final generator = Generator(size, profile);
     List<int> bytes = [];
 
-    bytes += generator.text("MULTISHOP POS",
+    bytes += generator.text("SM CLOUD IT POS",
         styles: const PosStyles(align: PosAlign.center, bold: true, height: PosTextSize.size2, width: PosTextSize.size2));
     bytes += generator.text("Bluetooth Printer Test", styles: const PosStyles(align: PosAlign.center));
     bytes += generator.hr();
@@ -277,7 +277,7 @@ class _PosWebViewScreenState extends State<PosWebViewScreen> {
       PosColumn(text: "SUCCESS (OK)", width: 6, styles: const PosStyles(align: PosAlign.right, bold: true)),
     ]);
     bytes += generator.hr();
-    bytes += generator.text("Thank you for choosing MultiShop POS!",
+    bytes += generator.text("Thank you for choosing SM Cloud IT POS!",
         styles: const PosStyles(align: PosAlign.center));
     bytes += generator.feed(2);
     bytes += generator.cut();
@@ -297,7 +297,7 @@ class _PosWebViewScreenState extends State<PosWebViewScreen> {
       final generator = Generator(size, profile);
       List<int> bytes = [];
 
-      String shopName = data['shop_name'] ?? 'MULTISHOP POS';
+      String shopName = data['shop_name'] ?? 'SM CLOUD IT POS';
       String invoiceNo = data['invoice_no'] ?? 'INV-00000';
       String date = data['date'] ?? DateTime.now().toString().substring(0, 10);
       String customer = data['customer'] ?? 'Walk-in Customer';
@@ -448,7 +448,7 @@ class _PosWebViewScreenState extends State<PosWebViewScreen> {
           final shouldExit = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text("Exit MultiShop POS?"),
+              title: const Text("Exit SM Cloud IT POS?"),
               content: const Text("Do you really want to close the POS application?"),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Cancel")),
@@ -480,7 +480,7 @@ class _PosWebViewScreenState extends State<PosWebViewScreen> {
                             ),
                             const SizedBox(height: 8),
                             const Text(
-                              "Unable to reach MultiShop POS server. Please check your internet connection.",
+                              "Unable to reach SM Cloud IT POS server. Please check your internet connection.",
                               textAlign: TextAlign.center,
                               style: TextStyle(color: Colors.grey),
                             ),

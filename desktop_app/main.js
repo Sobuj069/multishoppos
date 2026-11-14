@@ -25,7 +25,7 @@ function createWindow() {
     height: 800,
     minWidth: 1024,
     minHeight: 680,
-    title: 'MultiShop POS',
+    title: 'SM Cloud IT POS',
     icon: path.join(__dirname, 'assets', 'icon.png'),
     backgroundColor: '#f8fafc',
     webPreferences: {
@@ -89,12 +89,12 @@ function createWindow() {
           click: () => mainWindow.webContents.toggleDevTools()
         },
         {
-          label: 'About MultiShop POS',
+          label: 'About SM Cloud IT POS',
           click: () => {
             dialog.showMessageBox(mainWindow, {
               type: 'info',
-              title: 'MultiShop POS Desktop',
-              message: 'MultiShop POS Desktop Application v1.0.0',
+              title: 'SM Cloud IT POS Desktop',
+              message: 'SM Cloud IT POS Desktop Application v1.0.0',
               detail: 'Supercharged POS & Inventory System powered by SM Cloud IT.'
             });
           }

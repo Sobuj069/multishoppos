@@ -1,5 +1,5 @@
-// MultiShop POS Service Worker for PWA (Android / iOS / Desktop)
-const CACHE_NAME = 'multishoppos-cache-v2';
+// SM Cloud IT POS Service Worker for PWA (Android / iOS / Desktop)
+const CACHE_NAME = 'smclouditpos-cache-v3';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
