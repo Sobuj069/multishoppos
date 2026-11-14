@@ -57,6 +57,8 @@ jobs:
             sed -i 's/minSdkVersion = flutter.minSdkVersion/minSdkVersion = 23/g' android/app/build.gradle.kts
           fi
           flutter pub get
+          # Fix deprecated proguard-android.txt in legacy pub packages for AGP compatibility
+          find /home/runner/.pub-cache -name "build.gradle" -exec sed -i "s/'proguard-android.txt'/'proguard-android-optimize.txt'/g" {} + 2>/dev/null || true
 
       - name: Build Android Release APK
         run: |
