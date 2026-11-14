@@ -39,15 +39,29 @@ jobs:
       - name: Verify Flutter & Environment
         run: flutter doctor -v
 
-      - name: Install Flutter Dependencies
+      - name: Generate Compatible Android Platform Files
         run: |
           cd mobile_app
+          # Save custom AndroidManifest
+          cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml
+          # Recreate clean android folder matched to Flutter toolchain
+          rm -rf android
+          flutter create . --platforms=android --org=top.smcloudit --project-name=multishoppos_app
+          # Restore custom AndroidManifest with camera and bluetooth permissions
+          cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          # Ensure minSdkVersion 23 for modern plugins
+          if [ -f android/app/build.gradle ]; then
+            sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle
+          fi
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/minSdkVersion = flutter.minSdkVersion/minSdkVersion = 23/g' android/app/build.gradle.kts
+          fi
           flutter pub get
 
       - name: Build Android Release APK
         run: |
           cd mobile_app
-          flutter build apk --release --no-tree-shake-icons --android-skip-build-dependency-validation
+          flutter build apk --release --no-tree-shake-icons
 
       - name: Copy APK to public/downloads/ and commit
         run: |
