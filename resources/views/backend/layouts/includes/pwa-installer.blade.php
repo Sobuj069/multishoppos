@@ -29,14 +29,19 @@
         width: 44px;
         height: 44px;
         border-radius: 11px;
-        background: linear-gradient(135deg, #872c00 0%, #b43b00 100%);
-        color: #ffffff;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 20px;
         flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(135, 44, 0, 0.3);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+    .pwa-banner-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
     }
     .pwa-banner-text {
         flex: 1;
@@ -102,7 +107,7 @@
 <div id="pwaInstallBanner" role="dialog" aria-label="Install MultiShop POS">
     <div class="d-flex align-items-center" style="gap: 12px; flex: 1; min-width: 0;">
         <div class="pwa-banner-icon">
-            <i class="fas fa-store"></i>
+            <img src="{{ asset('backend/images/pwa-icon-192.png') }}?v={{ time() }}" alt="SMCloud IT Logo">
         </div>
         <div class="pwa-banner-text">
             <div class="pwa-banner-title">{{ __('MultiShop POS App') }}</div>

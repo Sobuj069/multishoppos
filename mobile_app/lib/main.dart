@@ -510,8 +510,14 @@ class _PosWebViewScreenState extends State<PosWebViewScreen> {
                         domStorageEnabled: true,
                         databaseEnabled: true,
                         clearCache: false,
-                        useHybridComposition: true,
+                        transparentBackground: false,
                       ),
+                      shouldOverrideUrlLoading: (controller, navigationAction) async {
+                        return NavigationActionPolicy.ALLOW;
+                      },
+                      onReceivedServerTrustAuthRequest: (controller, challenge) async {
+                        return ServerTrustAuthResponse(action: ServerTrustAuthResponseAction.PROCEED);
+                      },
                       pullToRefreshController: pullToRefreshController,
                       onWebViewCreated: (controller) {
                         webViewController = controller;
@@ -582,12 +588,48 @@ class _PosWebViewScreenState extends State<PosWebViewScreen> {
                       },
                     ),
 
-              // Loading Progress Bar
+              // Branded Splash & Loading Overlay with SMCloud IT Logo
               if (progress < 1.0 && !isOffline)
-                LinearProgressIndicator(
-                  value: progress,
-                  backgroundColor: Colors.transparent,
-                  valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFFF6B00)),
+                Container(
+                  color: Colors.white,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          'assets/icon/icon.png',
+                          width: 140,
+                          height: 140,
+                        ),
+                        const SizedBox(height: 28),
+                        const SizedBox(
+                          width: 160,
+                          child: LinearProgressIndicator(
+                            backgroundColor: Color(0xFFF1F5F9),
+                            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF872C00)),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        const Text(
+                          "SMCloud IT POS",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E293B),
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          "Connecting to live system...",
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
 
               // Floating Controls for Quick Actions

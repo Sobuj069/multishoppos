@@ -42,13 +42,15 @@ jobs:
       - name: Generate Compatible Android Platform Files
         run: |
           cd mobile_app
-          # Save custom AndroidManifest
+          # Save custom AndroidManifest and launcher icons
           cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml
+          cp -r android/app/src/main/res /tmp/res_backup || true
           # Recreate clean android folder matched to Flutter toolchain
           rm -rf android
           flutter create . --platforms=android --org=top.smcloudit --project-name=multishoppos_app
-          # Restore custom AndroidManifest with camera and bluetooth permissions
+          # Restore custom AndroidManifest and mipmaps
           cp /tmp/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          cp -r /tmp/res_backup/* android/app/src/main/res/ 2>/dev/null || true
           # Ensure minSdkVersion 23 for modern plugins
           if [ -f android/app/build.gradle ]; then
             sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/g' android/app/build.gradle
