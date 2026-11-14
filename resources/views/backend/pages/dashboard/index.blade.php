@@ -1764,8 +1764,8 @@
                     </button>
                     @endif
 
-                    @if(check_permission('bank_transaction.index'))
-                    <a href="{{ route('bank_transaction.index') }}" class="btn-bank-quicklink" title="{{ __('All Bank Transactions') }}">
+                    @if(check_permission('bank-account.index') || main_menu_permission('bank-account') || main_menu_permission('financial'))
+                    <a href="{{ url('bank-account') }}" class="btn-bank-quicklink" title="{{ __('Bank Accounts & Capital') }}">
                         <i class="fas fa-arrow-up-right-from-square"></i>
                     </a>
                     @endif
