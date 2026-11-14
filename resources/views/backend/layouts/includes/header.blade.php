@@ -932,19 +932,19 @@
 
                         {{-- Download Mobile & Desktop Apps (Permitted Merchants & Superadmin Only) --}}
                         @if(function_exists('can_download_mobile_app') && can_download_mobile_app())
-                        <a href="{{ route('pc-app.download') }}" onclick="if(window.pwaInstallPrompt){event.preventDefault(); window.pwaInstallPrompt.prompt();}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease;">
+                        <a href="{{ route('pc-app.download') }}" onclick="if(window.installPwaApp){event.preventDefault(); window.installPwaApp();}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease;">
                             <div class="d-flex align-items-center" style="gap: 8px;">
                                 <i class="fab fa-windows" style="color: #0284c7; width: 16px; font-size: 1rem;"></i>
                                 <span>{{ __('Install for PC (Desktop)') }}</span>
                             </div>
                             <span class="badge badge-pill badge-info" style="background: #0284c7; font-size: 0.65rem; color: #fff; padding: 2px 7px;">PC APP</span>
                         </a>
-                        <a href="{{ route('mobile-app.download') }}" onclick="if(window.pwaInstallPrompt){event.preventDefault(); window.pwaInstallPrompt.prompt();}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease;">
+                        <a href="{{ route('mobile-app.download') }}" onclick="if(window.installPwaApp){event.preventDefault(); window.installPwaApp();}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease;">
                             <div class="d-flex align-items-center" style="gap: 8px;">
                                 <i class="fab fa-android" style="color: #10b981; width: 16px; font-size: 1rem;"></i>
-                                <span>{{ __('Get in App') }}</span>
+                                <span>{{ __('Install on Mobile (1-Tap)') }}</span>
                             </div>
-                            <span class="badge badge-pill badge-success" style="background: #10b981; font-size: 0.65rem; color: #fff; padding: 2px 7px;">APK</span>
+                            <span class="badge badge-pill badge-success" style="background: #10b981; font-size: 0.65rem; color: #fff; padding: 2px 7px;">APP</span>
                         </a>
                         @endif
 

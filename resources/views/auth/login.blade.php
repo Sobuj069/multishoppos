@@ -441,6 +441,8 @@
     @endif
 </script>
 
+@include('backend.layouts.includes.pwa-installer')
+
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {

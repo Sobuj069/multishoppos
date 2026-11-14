@@ -212,16 +212,11 @@
     @include('vendor.lara-izitoast.toast')
     @include('backend.layouts.includes.calculator')
     @include('backend.layouts.includes.report-export-scripts')
+    @include('backend.layouts.includes.pwa-installer')
     @stack('js')
 
-    <!-- PWA Service Worker & Native Desktop/Mobile App Install Handler -->
+    <!-- PWA Service Worker Registration -->
     <script>
-        window.pwaInstallPrompt = null;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            window.pwaInstallPrompt = e;
-        });
-
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('{{ asset("sw.js") }}').catch(() => {});
