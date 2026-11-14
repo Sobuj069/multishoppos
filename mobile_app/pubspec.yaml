@@ -1,0 +1,26 @@
+name: multishoppos_app
+description: "MultiShop POS & Inventory Management Mobile App with Bluetooth Thermal Printing and Camera Barcode Scanner"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_inappwebview: ^6.1.5
+  print_bluetooth_thermal: ^1.1.0
+  esc_pos_utils_plus: ^2.0.4
+  mobile_scanner: ^5.2.3
+  permission_handler: ^11.3.1
+  shared_preferences: ^2.3.2
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
