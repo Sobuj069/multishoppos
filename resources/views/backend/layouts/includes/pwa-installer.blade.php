@@ -130,37 +130,43 @@
         <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
             <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center" style="gap: 10px;">
-                    <img src="{{ asset('backend/images/pwa-icon-192.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
+                    <img src="{{ asset('backend/images/pwa-icon-192-v2.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
                     <div>
-                        <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('SM Cloud IT POS Desktop App') }}</h6>
-                        <small class="text-muted">{{ __('Windows PC Installation') }}</small>
+                        <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('SM Cloud IT POS') }}</h6>
+                        <small class="text-muted">{{ __('Direct Desktop App Installation') }}</small>
                     </div>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="outline: none;">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body p-4">
-                <div class="p-3 rounded-lg mb-3" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('পদ্ধতি ১: কোনো ফাইল ছাড়া ১-ক্লিকে ইনস্ট্যান্ট অ্যাপ (Auto-Login)') }}</span>
+            <div class="modal-body p-4 text-center">
+                <div class="p-3 rounded-lg mb-3 text-left" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('কোনো ফাইল ডাউনলোড ছাড়াই ১-ক্লিকে ইনস্ট্যান্ট অ্যাপ') }}</span>
                     </div>
-                    <div style="font-size: 13px; color: #166534; line-height: 1.5;" class="mt-2">
-                        আপনার ব্রাউজারের (Chrome/Edge) <strong>অ্যাড্রেস বারের ডানে</strong> থাকা 💻 বা ⊕ <strong>(Install SM Cloud IT POS)</strong> আইকনে একটি ক্লিক করুন। কোনো ফাইল ডাউনলোড ছাড়াই সরাসরি ডেক্সটপ অ্যাপ ওপেন হয়ে যাবে এবং <strong>অটোমেটিক লগইন</strong> থাকবে!
+                    <div style="font-size: 13px; color: #166534; line-height: 1.6;">
+                        কোনো ফাইল ডাউনলোড বা সেভ করতে হবে না! আপনার ব্রাউজারের (Chrome/Edge) <strong>অ্যাড্রেস বারের ডানে</strong> (যেখানে লিঙ্ক থাকে) দেখুন একটি <strong>💻 বা ⊕ (Install SM Cloud IT POS)</strong> আইকন আছে।
+                        <br><br>
+                        সেখানে চাপ দিলেই ১ সেকেন্ডে আপনার ডেক্সটপে <strong>SM Cloud IT POS</strong> নামে অ্যাপ ইনস্টল হয়ে যাবে এবং সরাসরি লগইন অবস্থায় ওপেন হবে!
                     </div>
                 </div>
 
-                <div class="text-center my-3 text-muted" style="font-size: 12px; position: relative;">
-                    <span style="background: #fff; padding: 0 10px; position: relative; z-index: 1;">{{ __('অথবা উইন্ডোজ ইন্সটলার ব্যবহার করুন') }}</span>
-                    <hr style="position: absolute; top: 50%; left: 0; right: 0; margin: 0; z-index: 0;">
+                <div class="p-3 rounded-lg mb-3 text-left" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px;">
+                    <div style="font-size: 12.5px; color: #475569; line-height: 1.5;">
+                        💡 <strong>টিপস:</strong> আপনার ডেক্সটপে যদি আগে থেকে কোনো পুরোনো শর্টকাট থাকে, সেটি Delete করে ব্রাউজারের অ্যাড্রেস বার থেকে নতুন করে Install চাপুন।
+                    </div>
                 </div>
 
-                <a href="{{ route('pc-app.download') }}" class="btn btn-block font-weight-bold text-white d-flex align-items-center justify-content-center" style="gap: 8px; background: #0284c7; border-radius: 12px; padding: 12px; font-size: 14px; text-decoration: none;">
-                    <i class="fab fa-windows"></i> {{ __('Download Windows Setup (.exe)') }}
-                </a>
-                <p class="text-center text-muted small mt-2 mb-0" style="font-size: 11px;">
-                    {{ __('Windows 10 / 11 (64-bit) Supported') }}
-                </p>
+                <button type="button" class="btn btn-block font-weight-bold text-white" data-dismiss="modal" style="background: #872c00; border-radius: 12px; padding: 12px; font-size: 14px;">
+                    <i class="fas fa-check-circle mr-1"></i> {{ __('ঠিক আছে, বুঝতে পেরেছি') }}
+                </button>
+
+                <div class="mt-3">
+                    <a href="{{ route('pc-app.download') }}" class="text-muted" style="font-size: 11.5px; text-decoration: underline;">
+                        {{ __('যদি উইন্ডোজ ইনস্টলার ফাইল (.exe) ডাউনলোড করতে চান এখানে ক্লিক করুন') }}
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -172,7 +178,7 @@
         <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
             <div class="modal-header border-0 pb-0 pt-4 px-4 d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center" style="gap: 10px;">
-                    <img src="{{ asset('backend/images/pwa-icon-192.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
+                    <img src="{{ asset('backend/images/pwa-icon-192-v2.png') }}?v={{ time() }}" alt="SMCloud IT Logo" style="width: 40px; height: 40px; border-radius: 10px; object-fit: contain; border: 1px solid #e2e8f0; padding: 2px;">
                     <div>
                         <h6 class="font-weight-bold text-dark m-0" style="font-size: 15px;">{{ __('SM Cloud IT POS Mobile App') }}</h6>
                         <small class="text-muted">{{ __('Android Installation') }}</small>
@@ -182,24 +188,25 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body p-4">
-                <div class="p-3 rounded-lg mb-3" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('১-ট্যাপ ইনস্টল (কোনো ফাইল ছাড়া)') }}</span>
+            <div class="modal-body p-4 text-center">
+                <div class="p-3 rounded-lg mb-3 text-left" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="badge badge-success font-weight-bold" style="font-size: 11px;">{{ __('১-ট্যাপ ইনস্টল (কোনো ফাইল ছাড়াই)') }}</span>
                     </div>
-                    <div style="font-size: 13px; color: #166534; line-height: 1.5;" class="mt-2">
-                        Chrome ব্রাউজারের উপরে ডানদিকের <strong>থ্রি-ডট (⋮)</strong> মেন্যুতে চাপ দিয়ে <strong>"Install app"</strong> অথবা <strong>"Add to Home screen"</strong> চাপুন। সরাসরি ফোনে অ্যাপ ইনস্টল হয়ে যাবে এবং কোনো ফাইল সেভ করতে হবে না!
+                    <div style="font-size: 13px; color: #166534; line-height: 1.6;">
+                        Chrome ব্রাউজারের উপরে ডানদিকের <strong>থ্রি-ডট (⋮)</strong> মেন্যুতে চাপ দিয়ে <strong>"Install app"</strong> অথবা <strong>"Add to Home screen"</strong> চাপুন। সরাসরি ফোনে নতুন লোগো সহ অ্যাপ ইনস্টল হয়ে যাবে!
                     </div>
                 </div>
 
-                <div class="text-center my-3 text-muted" style="font-size: 12px; position: relative;">
-                    <span style="background: #fff; padding: 0 10px; position: relative; z-index: 1;">{{ __('অথবা সরাসরি APK ইনস্টল করুন') }}</span>
-                    <hr style="position: absolute; top: 50%; left: 0; right: 0; margin: 0; z-index: 0;">
-                </div>
+                <button type="button" class="btn btn-block font-weight-bold text-white mb-2" data-dismiss="modal" style="background: #872c00; border-radius: 12px; padding: 12px; font-size: 14px;">
+                    <i class="fas fa-check-circle mr-1"></i> {{ __('ঠিক আছে') }}
+                </button>
 
-                <a href="{{ route('mobile-app.download') }}" class="btn btn-block font-weight-bold text-white d-flex align-items-center justify-content-center" style="gap: 8px; background: #10b981; border-radius: 12px; padding: 12px; font-size: 14px; text-decoration: none;">
-                    <i class="fab fa-android"></i> {{ __('Download Android APK (MultiShopPOS.apk)') }}
-                </a>
+                <div class="mt-2">
+                    <a href="{{ route('mobile-app.download') }}" class="text-muted" style="font-size: 11.5px; text-decoration: underline;">
+                        {{ __('অথবা সরাসরি APK ফাইল ইনস্টল করতে চান? এখানে ক্লিক করুন') }}
+                    </a>
+                </div>
             </div>
         </div>
     </div>

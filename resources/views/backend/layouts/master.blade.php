@@ -20,8 +20,8 @@
     <!-- Favicon & PWA -->
     <link rel="shortcut icon" href="{{ url('favicon.ico') }}?v={{ time() }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
-    <link rel="apple-touch-icon" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
-    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <link rel="apple-touch-icon" href="{{ url('backend/images/pwa-icon-192-v2.png') }}?v={{ time() }}">
+    <link rel="manifest" href="{{ asset('manifest.json') }}?v={{ time() }}">
     <meta name="theme-color" content="#872C00">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
