@@ -328,6 +328,10 @@ body.dark-theme .master-save-bar {
             <i class="feather icon-sidebar"></i>
             <span>{{ __('Sidebar Modules Visibility') }}</span>
         </button>
+        <button type="button" onclick="switchMasterTab('mobileapp')" id="tabBtn-mobileapp" class="master-tab-btn">
+            <i class="fab fa-android text-success"></i>
+            <span>{{ __('Mobile App & APK') }}</span>
+        </button>
     </div>
 
     <!-- 3. Tab Contents -->
@@ -803,6 +807,153 @@ body.dark-theme .master-save-bar {
                 </button>
             </div>
         </form>
+    </div>
+
+    <!-- TAB 3: MOBILE APP & APK MANAGEMENT -->
+    <div id="masterTab-mobileapp" class="master-tab-content d-none">
+        <div class="row">
+            <!-- Left Column: APK Status & Direct Download -->
+            <div class="col-lg-6 mb-4">
+                <div class="card border-0 shadow-sm rounded-xl h-100" style="border: 1px solid #e2e8f0 !important;">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="feat-icon-box bg-emerald-50 text-emerald-600" style="background: #ecfdf5; color: #059669;">
+                                <i class="fab fa-android font-size-18"></i>
+                            </div>
+                            <div>
+                                <h6 class="font-bold text-dark mb-0" style="font-size: 14.5px;">{{ __('Android Application Package (APK)') }}</h6>
+                                <small class="text-muted">{{ __('MultiShop POS Mobile App Distribution') }}</small>
+                            </div>
+                        </div>
+                        @if($hasApk)
+                            <span class="badge badge-pill badge-success px-3 py-1 font-weight-bold" style="background: #10b981; font-size: 11px;">
+                                <i class="fas fa-check-circle mr-1"></i> {{ __('Live & Available') }}
+                            </span>
+                        @else
+                            <span class="badge badge-pill badge-warning px-3 py-1 font-weight-bold" style="background: #f59e0b; color: #fff; font-size: 11px;">
+                                <i class="fas fa-exclamation-circle mr-1"></i> {{ __('Not Uploaded Yet') }}
+                            </span>
+                        @endif
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="p-3 rounded-lg mb-4" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;">
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted font-weight-semibold" style="font-size: 13px;">{{ __('Package Status') }}</span>
+                                <span class="font-weight-bold {{ $hasApk ? 'text-success' : 'text-danger' }}" style="font-size: 13px;">
+                                    {{ $hasApk ? __('Ready for Download') : __('No APK File Found') }}
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted font-weight-semibold" style="font-size: 13px;">{{ __('App Version') }}</span>
+                                <span class="badge badge-light border font-weight-bold text-primary" style="font-size: 12px;">v{{ $apkVersion }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted font-weight-semibold" style="font-size: 13px;">{{ __('File Size') }}</span>
+                                <span class="font-weight-bold text-dark" style="font-size: 13px;">{{ $hasApk ? $apkSize . ' MB' : '---' }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <span class="text-muted font-weight-semibold" style="font-size: 13px;">{{ __('Last Updated') }}</span>
+                                <span class="font-weight-bold text-dark" style="font-size: 13px;">{{ $apkModified ?: '---' }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2">
+                                <span class="text-muted font-weight-semibold" style="font-size: 13px;">{{ __('Storage Location') }}</span>
+                                <code class="small text-muted" style="font-size: 11.5px;">public/downloads/MultiShopPOS.apk</code>
+                            </div>
+                        </div>
+
+                        @if($hasApk)
+                            <a href="{{ route('mobile-app.download') }}" class="btn btn-success btn-block py-2.5 font-weight-bold d-flex align-items-center justify-content-center gap-2" style="border-radius: 10px; background: #10b981; border: none;">
+                                <i class="fas fa-download"></i> {{ __('Download Test APK (Admin)') }}
+                            </a>
+                        @else
+                            <div class="alert alert-info py-2 px-3 mb-0 small text-center" style="border-radius: 8px;">
+                                <i class="feather icon-info mr-1"></i> {{ __('Upload your compiled APK using the form on the right to enable downloads.') }}
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Upload New APK & Version -->
+            <div class="col-lg-6 mb-4">
+                <div class="card border-0 shadow-sm rounded-xl h-100" style="border: 1px solid #e2e8f0 !important;">
+                    <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+                        <div class="feat-icon-box bg-primary-50 text-primary" style="background: #eef2ff; color: #4f46e5;">
+                            <i class="feather icon-upload-cloud font-size-18"></i>
+                        </div>
+                        <div>
+                            <h6 class="font-bold text-dark mb-0" style="font-size: 14.5px;">{{ __('Upload / Update APK') }}</h6>
+                            <small class="text-muted">{{ __('Replace or install new Android APK build') }}</small>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="POST" action="{{ route('super-admin.settings.upload-apk') }}" enctype="multipart/form-data">
+                            @csrf
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold text-dark small mb-1">{{ __('App Version Name / Code') }} <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-white"><i class="feather icon-tag text-muted"></i></span>
+                                    </div>
+                                    <input type="text" name="apk_version" class="form-control" value="{{ $apkVersion }}" placeholder="e.g. 1.0.0" required>
+                                </div>
+                                <small class="text-muted">{{ __('Displayed to merchants and users upon downloading.') }}</small>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label class="font-weight-bold text-dark small mb-1">{{ __('Select APK File (.apk)') }} <span class="text-danger">*</span></label>
+                                <div class="custom-file">
+                                    <input type="file" name="apk_file" class="custom-file-input" id="customApkFile" accept=".apk" required onchange="$(this).next('.custom-file-label').html(this.files[0] ? this.files[0].name : 'Choose .apk file...')">
+                                    <label class="custom-file-label" for="customApkFile">{{ __('Choose .apk file...') }}</label>
+                                </div>
+                                <small class="text-muted mt-1 d-block"><i class="feather icon-info mr-1 text-primary"></i>{{ __('Maximum allowed upload size is 200MB. Only valid .apk files are supported.') }}</small>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block py-2.5 font-weight-bold" style="border-radius: 10px; background: #4f46e5; border: none;">
+                                <i class="feather icon-upload mr-1.5"></i> {{ __('Upload & Publish APK') }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Width: Merchant Permission Control Guide -->
+            <div class="col-12 mb-4">
+                <div class="card border-0 shadow-sm rounded-xl" style="border: 1px solid #e2e8f0 !important; background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="feat-icon-box mt-1" style="background: #fef3c7; color: #d97706;">
+                                    <i class="feather icon-shield font-size-20"></i>
+                                </div>
+                                <div>
+                                    <h5 class="font-bold text-dark mb-1" style="font-size: 15px;">{{ __('Merchant Permission & Access Control') }}</h5>
+                                    <p class="text-muted mb-2" style="font-size: 13px; max-width: 750px;">
+                                        {{ __('Only merchants and staff with the') }} <code class="font-weight-bold text-primary">mobile-app.download</code> {{ __('permission will see the "Download Mobile App" option in their top-right user profile dropdown and have access to download the APK. By default, Superadmin (User ID 1) always has full access.') }}
+                                    </p>
+                                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                                        <span class="badge badge-light border px-2.5 py-1 text-dark" style="font-size: 11.5px;">
+                                            <i class="fas fa-lock text-warning mr-1"></i> {{ __('Guarded by Roles & Permissions') }}
+                                        </span>
+                                        <span class="badge badge-light border px-2.5 py-1 text-dark" style="font-size: 11.5px;">
+                                            <i class="fas fa-ban text-danger mr-1"></i> {{ __('Non-permitted users receive 403 Forbidden') }}
+                                        </span>
+                                        <span class="badge badge-light border px-2.5 py-1 text-dark" style="font-size: 11.5px;">
+                                            <i class="fas fa-user-check text-success mr-1"></i> {{ __('Multi-Tenant Isolation Enforced') }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <a href="{{ route('roles-permission.index') }}" class="btn btn-outline-primary font-weight-bold px-3 py-2" style="border-radius: 10px;">
+                                    <i class="feather icon-settings mr-1.5"></i> {{ __('Configure Roles & Permissions') }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 @endsection
 

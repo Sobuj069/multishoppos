@@ -3739,3 +3739,27 @@ if (!function_exists('get_ssl_config_for_branch')) {
         ];
     }
 }
+
+if (!function_exists('can_download_mobile_app')) {
+    /**
+     * Determine whether the currently authenticated user has permission to download the mobile app.
+     * SuperAdmin and primary owner (id == 1) always have permission.
+     * Other merchants/users require explicit 'mobile-app.download' permission assigned via Roles & Permissions or Custom Permissions.
+     */
+    function can_download_mobile_app(): bool
+    {
+        if (!auth()->check()) {
+            return false;
+        }
+
+        $user = auth()->user();
+
+        // 1. Super Admin and primary owner (id == 1) always have unconditional access
+        if ($user->isSuperAdmin() || $user->id == 1) {
+            return true;
+        }
+
+        // 2. Check if user or role has the 'mobile-app.download' permission
+        return check_permission('mobile-app.download');
+    }
+}

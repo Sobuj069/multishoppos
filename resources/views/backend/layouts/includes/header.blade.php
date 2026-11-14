@@ -930,6 +930,17 @@
                             <span class="badge badge-pill badge-primary" style="background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%); font-size: 0.65rem;">AI</span>
                         </div>
 
+                        {{-- Download Mobile App (Permitted Merchants & Superadmin Only) --}}
+                        @if(function_exists('can_download_mobile_app') && can_download_mobile_app())
+                        <a href="{{ route('mobile-app.download') }}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease;">
+                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                <i class="fab fa-android" style="color: #10b981; width: 16px; font-size: 1rem;"></i>
+                                <span>{{ __('Download Mobile App') }}</span>
+                            </div>
+                            <span class="badge badge-pill badge-success" style="background: #10b981; font-size: 0.65rem; color: #fff; padding: 2px 7px;">APK</span>
+                        </a>
+                        @endif
+
                         <div class="dropdown-divider my-1"></div>
                         <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topbarLogoutForm').submit();" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-danger font-weight-bold" style="font-size: 0.82rem; gap: 8px; background: #fef2f2;">
                             <i class="fas fa-arrow-right-from-bracket text-danger" style="width: 16px;"></i> {{ __('Sign Out') }}

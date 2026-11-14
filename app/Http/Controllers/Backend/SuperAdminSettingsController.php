@@ -24,7 +24,50 @@ class SuperAdminSettingsController extends Controller
     {
         $hiddenModules = json_decode(get_setting('hidden_sidebar_modules'), true) ?: [];
         
-        return view('backend.pages.superadmin.settings', compact('hiddenModules'));
+        $apkPath = public_path('downloads/MultiShopPOS.apk');
+        $hasApk = file_exists($apkPath);
+        $apkSize = $hasApk ? round(filesize($apkPath) / (1024 * 1024), 2) : 0;
+        $apkModified = $hasApk ? date('d M Y, h:i A', filemtime($apkPath)) : null;
+        $apkVersion = get_setting('apk_version') ?: '1.0.0';
+
+        return view('backend.pages.superadmin.settings', compact('hiddenModules', 'hasApk', 'apkSize', 'apkModified', 'apkVersion'));
+    }
+
+    public function uploadMobileApk(Request $request)
+    {
+        $request->validate([
+            'apk_file' => 'required|file|max:204800', // up to 200MB
+        ]);
+
+        $file = $request->file('apk_file');
+        $ext = strtolower($file->getClientOriginalExtension());
+        if ($ext !== 'apk') {
+            return back()->with('error', __('Only .apk format files are allowed.'));
+        }
+
+        $destDir = public_path('downloads');
+        if (!file_exists($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+
+        $file->move($destDir, 'MultiShopPOS.apk');
+
+        // Save metadata
+        BusinessSetting::updateOrCreate(
+            ['type' => 'apk_uploaded_at'],
+            ['value' => now()->toDateTimeString()]
+        );
+        if ($request->filled('apk_version')) {
+            BusinessSetting::updateOrCreate(
+                ['type' => 'apk_version'],
+                ['value' => trim($request->input('apk_version'))]
+            );
+        }
+
+        Cache::forget('business_settings');
+
+        session()->flash('success', __('Mobile App APK file uploaded and updated successfully! Permitted merchants can now download it.'));
+        return back();
     }
 
     public function updateEnv(Request $request)

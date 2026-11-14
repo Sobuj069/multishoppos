@@ -707,7 +707,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('/settings/env', fn() => redirect()->route('super-admin.settings'))->name('settings.env.get');
         Route::post('/settings/env', 'updateEnv')->name('settings.env');
         Route::post('/settings/sidebar', 'updateSidebar')->name('settings.sidebar');
+        Route::post('/settings/upload-apk', 'uploadMobileApk')->name('settings.upload-apk');
     });
+
+    // --------------------> Mobile App Download <--------------------
+    Route::get('/mobile-app/download', [\App\Http\Controllers\Backend\MobileAppController::class, 'download'])->name('mobile-app.download');
 
     // --------------------> roles & permission <--------------------
     Route::controller(RolesPermissionController::class)->group(function () {
