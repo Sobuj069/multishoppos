@@ -862,9 +862,14 @@ body.dark-theme .master-save-bar {
                         </div>
 
                         @if($hasApk)
-                            <a href="{{ route('mobile-app.download') }}" class="btn btn-success btn-block py-2.5 font-weight-bold d-flex align-items-center justify-content-center gap-2" style="border-radius: 10px; background: #10b981; border: none;">
-                                <i class="fas fa-download"></i> {{ __('Download Test APK (Admin)') }}
-                            </a>
+                            <div class="d-flex" style="gap: 10px;">
+                                <a href="{{ route('mobile-app.download') }}" class="btn btn-success flex-fill py-2.5 font-weight-bold d-flex align-items-center justify-content-center gap-2" style="border-radius: 10px; background: #10b981; border: none; font-size: 13px;">
+                                    <i class="fab fa-android"></i> {{ __('Download Mobile APK') }}
+                                </a>
+                                <a href="{{ route('pc-app.download') }}" class="btn btn-info flex-fill py-2.5 font-weight-bold d-flex align-items-center justify-content-center gap-2" style="border-radius: 10px; background: #0284c7; border: none; font-size: 13px;">
+                                    <i class="fab fa-windows"></i> {{ __('Download PC App (.exe)') }}
+                                </a>
+                            </div>
                         @else
                             <div class="alert alert-info py-2 px-3 mb-0 small text-center" style="border-radius: 8px;">
                                 <i class="feather icon-info mr-1"></i> {{ __('Upload your compiled APK using the form on the right to enable downloads.') }}

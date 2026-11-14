@@ -930,8 +930,15 @@
                             <span class="badge badge-pill badge-primary" style="background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%); font-size: 0.65rem;">AI</span>
                         </div>
 
-                        {{-- Download Mobile App / Get in App (Permitted Merchants & Superadmin Only) --}}
+                        {{-- Download Mobile & Desktop Apps (Permitted Merchants & Superadmin Only) --}}
                         @if(function_exists('can_download_mobile_app') && can_download_mobile_app())
+                        <a href="{{ route('pc-app.download') }}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease;">
+                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                <i class="fab fa-windows" style="color: #0284c7; width: 16px; font-size: 1rem;"></i>
+                                <span>{{ __('Download for PC') }}</span>
+                            </div>
+                            <span class="badge badge-pill badge-info" style="background: #0284c7; font-size: 0.65rem; color: #fff; padding: 2px 7px;">EXE</span>
+                        </a>
                         <a href="{{ route('mobile-app.download') }}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease;">
                             <div class="d-flex align-items-center" style="gap: 8px;">
                                 <i class="fab fa-android" style="color: #10b981; width: 16px; font-size: 1rem;"></i>

@@ -710,8 +710,9 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::post('/settings/upload-apk', 'uploadMobileApk')->name('settings.upload-apk');
     });
 
-    // --------------------> Mobile App Download <--------------------
+    // --------------------> Mobile & PC App Download <--------------------
     Route::get('/mobile-app/download', [\App\Http\Controllers\Backend\MobileAppController::class, 'download'])->name('mobile-app.download');
+    Route::get('/pc-app/download', [\App\Http\Controllers\Backend\MobileAppController::class, 'downloadPc'])->name('pc-app.download');
 
     // --------------------> roles & permission <--------------------
     Route::controller(RolesPermissionController::class)->group(function () {

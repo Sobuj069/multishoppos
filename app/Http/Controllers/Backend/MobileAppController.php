@@ -45,4 +45,43 @@ class MobileAppController extends Controller
 
         return redirect()->back()->with('error', __('Mobile app APK is currently being updated by administration. Please try again soon.'));
     }
+
+    /**
+     * Download the latest MultiShop POS Windows (.exe) desktop application.
+     * Accessible by SuperAdmin or merchants with 'mobile-app.download' permission.
+     */
+    public function downloadPc()
+    {
+        if (!function_exists('can_download_mobile_app') || !can_download_mobile_app()) {
+            abort(403, __('Unauthorized. You do not have permission to download the PC application.'));
+        }
+
+        $filePath = public_path('downloads/MultiShopPOS-Setup.exe');
+
+        if (!file_exists($filePath)) {
+            $altPaths = [
+                public_path('downloads/MultiShopPOS.exe'),
+                base_path('desktop_app/dist/MultiShop POS Setup 1.0.0.exe'),
+            ];
+            foreach ($altPaths as $alt) {
+                if (file_exists($alt)) {
+                    $filePath = $alt;
+                    break;
+                }
+            }
+        }
+
+        if (file_exists($filePath)) {
+            return response()->download($filePath, 'MultiShopPOS-Setup.exe', [
+                'Content-Type' => 'application/vnd.microsoft.portable-executable',
+                'Content-Disposition' => 'attachment; filename="MultiShopPOS-Setup.exe"',
+            ]);
+        }
+
+        if (auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->id == 1)) {
+            return redirect()->back()->with('error', __('Windows PC installer (.exe) is currently building. Please wait a moment and try again.'));
+        }
+
+        return redirect()->back()->with('error', __('The PC Windows application is currently being updated by administration. Please try again soon.'));
+    }
 }
