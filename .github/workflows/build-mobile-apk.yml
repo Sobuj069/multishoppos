@@ -75,6 +75,15 @@ jobs:
           git commit -m "chore(mobile): update compiled MultiShopPOS.apk [skip ci]" || echo "No changes to commit"
           git push origin main || echo "Push skipped or already up to date"
 
+      - name: Create or Update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.0.0 mobile_app/build/app/outputs/flutter-apk/app-release.apk#MultiShopPOS.apk \
+            --title "MultiShop POS Mobile App v1.0.0" \
+            --notes "Official MultiShop POS Android Application Package (.apk)" \
+            --clobber || true
+
       - name: Upload APK Artifact for Download
         uses: actions/upload-artifact@v4
         with:
