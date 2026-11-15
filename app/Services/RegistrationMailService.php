@@ -321,4 +321,111 @@ class RegistrationMailService
 
         return ['success' => false, 'email_sent' => false, 'error' => $res['error']];
     }
+
+    /**
+     * Send Password Change OTP to Gmail
+     */
+    public static function sendPasswordChangeOtp(string $email, string $name, string $otp): array
+    {
+        $appName = config('app.name', 'SM Cloud IT POS');
+        $subject = '🔒 ' . $appName . ' Password Change Code: ' . $otp;
+        $logoUrl = asset('backend/images/pwa-icon-192-v3.png');
+
+        $html = '
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>' . htmlspecialchars($subject) . '</title>
+        </head>
+        <body style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px;">
+            <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 36px 28px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
+                <div style="margin-bottom: 20px;">
+                    <img src="' . $logoUrl . '" alt="' . htmlspecialchars($appName) . '" style="width: 72px; height: 72px; object-fit: contain; border-radius: 16px; border: 1px solid #e2e8f0; padding: 4px;">
+                </div>
+                <div style="display: inline-block; background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 14px;">
+                    নিরাপত্তা যাচাইকরণ
+                </div>
+                <h2 style="color: #0f172a; font-size: 22px; font-weight: 800; margin: 0 0 10px;">পাসওয়ার্ড পরিবর্তন ভেরিফিকেশন কোড</h2>
+                <p style="color: #64748b; font-size: 14px; line-height: 1.5; margin: 0 0 24px;">
+                    হ্যালো <strong>' . htmlspecialchars($name ?: 'ব্যবহারকারী') . '</strong>,<br>
+                    আপনার <strong>' . htmlspecialchars($appName) . '</strong> একাউন্টের পাসওয়ার্ড পরিবর্তনের অনুরোধ পাওয়া গেছে। নিশ্চিত করতে নিচের ৬-ডিজিটের ভেরিফিকেশন কোডটি ব্যবহার করুন:
+                </p>
+                <div style="background: #fff7ed; border: 2px dashed #fb923c; border-radius: 14px; padding: 18px 24px; margin-bottom: 24px;">
+                    <span style="font-size: 34px; font-weight: 900; letter-spacing: 10px; color: #ea580c; font-family: monospace;">' . $otp . '</span>
+                </div>
+                <p style="color: #94a3b8; font-size: 12.5px; line-height: 1.5; margin: 0 0 24px;">
+                    ⏱️ এই কোডটি আগামী <strong>১০ মিনিট</strong> কার্যকর থাকবে।<br>
+                    ⚠️ যদি আপনি পাসওয়ার্ড পরিবর্তনের অনুরোধ না করে থাকেন, তবে দ্রুত আপনার একাউন্ট সুরক্ষিত রাখুন।
+                </p>
+                <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 24px 0;">
+                <p style="color: #94a3b8; font-size: 11px; margin: 0;">
+                    © ' . date('Y') . ' ' . htmlspecialchars($appName) . '. All rights reserved.
+                </p>
+            </div>
+        </body>
+        </html>
+        ';
+
+        $res = self::sendHtmlEmail($email, $subject, $html);
+
+        if ($res['success']) {
+            return ['success' => true, 'email_sent' => true, 'message' => 'Verification code sent to your Gmail.'];
+        }
+
+        return [
+            'success' => false,
+            'email_sent' => false,
+            'error' => $res['error'],
+            'message' => 'Failed sending OTP to Gmail.',
+        ];
+    }
+
+    /**
+     * Send Password Changed Notification Email
+     */
+    public static function sendPasswordChangedNotification(string $email, string $name): array
+    {
+        $appName = config('app.name', 'SM Cloud IT POS');
+        $subject = '✅ ' . $appName . ' Password Changed Successfully';
+        $logoUrl = asset('backend/images/pwa-icon-192-v3.png');
+        $timeStr = now()->format('d M Y, h:i A');
+
+        $html = '
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>' . htmlspecialchars($subject) . '</title>
+        </head>
+        <body style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px;">
+            <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 36px 28px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
+                <div style="margin-bottom: 20px;">
+                    <img src="' . $logoUrl . '" alt="' . htmlspecialchars($appName) . '" style="width: 72px; height: 72px; object-fit: contain; border-radius: 16px; border: 1px solid #e2e8f0; padding: 4px;">
+                </div>
+                <h2 style="color: #16a34a; font-size: 22px; font-weight: 800; margin: 0 0 10px;">পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে</h2>
+                <p style="color: #64748b; font-size: 14px; line-height: 1.5; margin: 0 0 24px;">
+                    হ্যালো <strong>' . htmlspecialchars($name ?: 'ব্যবহারকারী') . '</strong>,<br>
+                    আপনার <strong>' . htmlspecialchars($appName) . '</strong> একাউন্টের পাসওয়ার্ড সফলভাবে আপডেট করা হয়েছে।
+                </p>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; font-size: 13px; color: #475569; margin-bottom: 24px; text-align: left;">
+                    🕒 <strong>তারিখ ও সময়:</strong> ' . $timeStr . '<br>
+                    📧 <strong>রেজিস্টার্ড ইমেইল:</strong> ' . htmlspecialchars($email) . '
+                </div>
+                <p style="color: #94a3b8; font-size: 12px; line-height: 1.5; margin: 0 0 24px;">
+                    ⚠️ আপনি যদি এই পরিবর্তন না করে থাকেন, তবে অবিলম্বে সাপোর্ট অথবা এডমিনের সাথে যোগাযোগ করুন।
+                </p>
+                <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 24px 0;">
+                <p style="color: #94a3b8; font-size: 11px; margin: 0;">
+                    © ' . date('Y') . ' ' . htmlspecialchars($appName) . '. All rights reserved.
+                </p>
+            </div>
+        </body>
+        </html>
+        ';
+
+        return self::sendHtmlEmail($email, $subject, $html);
+    }
 }
