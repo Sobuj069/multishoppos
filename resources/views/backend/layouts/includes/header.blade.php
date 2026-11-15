@@ -900,14 +900,24 @@
                     </div>
 
                     <div class="p-2">
-                        @if (env('APP_MODE') != 'demo')
-                        <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; gap: 8px;">
-                            <i class="far fa-user" style="color: #872c00; width: 16px;"></i> {{ __('My Profile') }}
+                        {{-- My Profile & Password Update Option --}}
+                        <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; gap: 8px; text-decoration: none;">
+                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                <i class="fas fa-user-circle" style="color: #872c00; width: 16px; font-size: 0.95rem;"></i>
+                                <span>{{ __('My Profile') }}</span>
+                            </div>
+                            <span class="badge badge-pill badge-light" style="font-size: 0.65rem; color: #872c00; background: #fff7ed; border: 1px solid #fed7aa;">Edit Info</span>
                         </a>
-                        <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; gap: 8px;">
-                            <i class="fas fa-key" style="color: #ea580c; width: 16px;"></i> {{ __('Change Password') }}
+
+                        <a href="{{ route('profile') }}#security" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; gap: 8px; text-decoration: none;">
+                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                <i class="fas fa-key" style="color: #ea580c; width: 16px; font-size: 0.9rem;"></i>
+                                <span>{{ __('Change Password') }}</span>
+                            </div>
+                            <span class="badge badge-pill badge-warning" style="font-size: 0.62rem; color: #9a3412; background: #ffedd5; border: 1px solid #fed7aa;">OTP</span>
                         </a>
-                        @endif
+
+                        <div class="dropdown-divider my-1"></div>
 
                         {{-- Dark / Light Theme Mode Toggle in Dropdown --}}
                         <div class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" onclick="toggleTheme(event)" id="dropdown-theme-toggle" style="font-size: 0.82rem; cursor: pointer; user-select: none;">

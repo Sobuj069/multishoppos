@@ -22,8 +22,8 @@ class UserProfileController extends Controller
     {
         $id = $request->id ?: Auth::id();
 
-        if (env('APP_MODE') == 'demo') {
-            session()->flash('error', __('This Feature is not available in Demo'));
+        if (env('APP_MODE') == 'demo' && in_array(Auth::user()?->email, ['demopos@smcloud.com', 'admin@admin.com'])) {
+            session()->flash('error', __('This Feature is not available for default demo account'));
             return back();
         }
 
@@ -57,8 +57,8 @@ class UserProfileController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 401);
         }
 
-        if (env('APP_MODE') == 'demo') {
-            return response()->json(['status' => 'error', 'message' => __('This Feature is not available in Demo')], 403);
+        if (env('APP_MODE') == 'demo' && in_array($user->email, ['demopos@smcloud.com', 'admin@admin.com'])) {
+            return response()->json(['status' => 'error', 'message' => __('This Feature is not available for default demo account')], 403);
         }
 
         $request->validate([
@@ -127,11 +127,11 @@ class UserProfileController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 401);
         }
 
-        if (env('APP_MODE') == 'demo') {
+        if (env('APP_MODE') == 'demo' && in_array($user->email, ['demopos@smcloud.com', 'admin@admin.com'])) {
             if ($request->ajax()) {
-                return response()->json(['status' => 'error', 'message' => __('This Feature is not available in Demo')], 403);
+                return response()->json(['status' => 'error', 'message' => __('This Feature is not available for default demo account')], 403);
             }
-            session()->flash('error', __('This Feature is not available in Demo'));
+            session()->flash('error', __('This Feature is not available for default demo account'));
             return back();
         }
 

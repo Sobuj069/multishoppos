@@ -445,5 +445,14 @@
                 }
             }, 1000);
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.location.hash === '#security' || window.location.search.includes('tab=security')) {
+                const secBtn = document.querySelectorAll('.tab-btn')[1];
+                if (secBtn) {
+                    switchTab('security-settings', secBtn);
+                }
+            }
+        });
     </script>
 @endsection
