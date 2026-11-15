@@ -428,4 +428,59 @@ class RegistrationMailService
 
         return self::sendHtmlEmail($email, $subject, $html);
     }
+
+    /**
+     * Send Password Reset Link to Gmail
+     */
+    public static function sendPasswordResetLink(string $email, string $name, string $resetUrl): array
+    {
+        $appName = config('app.name', 'SM Cloud IT POS');
+        $subject = '🔒 ' . $appName . ' Password Reset Request';
+        $logoUrl = asset('backend/images/pwa-icon-192-v3.png');
+
+        $html = '
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>' . htmlspecialchars($subject) . '</title>
+        </head>
+        <body style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px;">
+            <div style="max-width: 520px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 36px 28px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.05);">
+                <div style="margin-bottom: 20px;">
+                    <img src="' . $logoUrl . '" alt="' . htmlspecialchars($appName) . '" style="width: 72px; height: 72px; object-fit: contain; border-radius: 16px; border: 1px solid #e2e8f0; padding: 4px;">
+                </div>
+                <div style="display: inline-block; background: #fff7ed; border: 1px solid #fed7aa; color: #c2410c; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 14px;">
+                    পাসওয়ার্ড রিসেট
+                </div>
+                <h2 style="color: #0f172a; font-size: 22px; font-weight: 800; margin: 0 0 10px;">পাসওয়ার্ড রিসেট লিঙ্ক</h2>
+                <p style="color: #64748b; font-size: 14px; line-height: 1.5; margin: 0 0 24px;">
+                    হ্যালো <strong>' . htmlspecialchars($name ?: 'ব্যবহারকারী') . '</strong>,<br>
+                    আপনার <strong>' . htmlspecialchars($appName) . '</strong> একাউন্টের পাসওয়ার্ড রিসেট করার অনুরোধ পাওয়া গেছে। আপনার নতুন পাসওয়ার্ড সেট করতে নিচের বাটনে ক্লিক করুন:
+                </p>
+                <div style="margin-bottom: 26px;">
+                    <a href="' . $resetUrl . '" style="background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%); color: #ffffff; text-decoration: none; padding: 14px 34px; border-radius: 12px; font-size: 15px; font-weight: 700; display: inline-block; box-shadow: 0 4px 14px rgba(135,44,0,0.3);">
+                        পাসওয়ার্ড রিসেট করুন (Reset Password)
+                    </a>
+                </div>
+                <p style="color: #94a3b8; font-size: 12.5px; line-height: 1.5; margin: 0 0 24px;">
+                    ⏱️ এই লিঙ্কটি আগামী <strong>৬০ মিনিট</strong> কার্যকর থাকবে।<br>
+                    ⚠️ যদি আপনি এই অনুরোধ না করে থাকেন, তবে কোনো পদক্ষেপ নেওয়ার প্রয়োজন নেই।
+                </p>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; text-align: left; margin-bottom: 20px; word-break: break-all;">
+                    <p style="color: #64748b; font-size: 11px; margin: 0 0 4px;">বাটন কাজ না করলে নিচের লিঙ্কটি ব্রাউজারে পেস্ট করুন:</p>
+                    <a href="' . $resetUrl . '" style="color: #872c00; font-size: 11px; text-decoration: underline;">' . $resetUrl . '</a>
+                </div>
+                <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 24px 0;">
+                <p style="color: #94a3b8; font-size: 11px; margin: 0;">
+                    © ' . date('Y') . ' ' . htmlspecialchars($appName) . '. All rights reserved.
+                </p>
+            </div>
+        </body>
+        </html>
+        ';
+
+        return self::sendHtmlEmail($email, $subject, $html);
+    }
 }

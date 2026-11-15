@@ -161,6 +161,23 @@ class User extends Authenticatable
         $branchId = (int)($this->getRawOriginal('branch_id') ?: 1);
         return [$branchId];
     }
+
+    /**
+     * Send Password Reset Notification using resilient multi-tier mailer
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $resetUrl = url(route('password.reset', [
+            'token' => $token,
+            'email' => $this->getEmailForPasswordReset(),
+        ], false));
+
+        \App\Services\RegistrationMailService::sendPasswordResetLink(
+            $this->getEmailForPasswordReset(),
+            $this->name,
+            $resetUrl
+        );
+    }
 }
 
 
