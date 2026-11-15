@@ -247,6 +247,10 @@
         let pwdCountdownTimer = null;
         let pendingNewPassword = '';
 
+        function getCsrfToken() {
+            return document.querySelector('input[name="_token"]')?.value || '{{ csrf_token() }}';
+        }
+
         function showNotification(type, message) {
             if (typeof ToastMagic !== 'undefined' && window.toastMagic) {
                 if (type === 'success') window.toastMagic.success(message);
@@ -284,15 +288,17 @@
             btnText.innerHTML = '<i class="fa fa-spinner fa-spin"></i> ভেরিফিকেশন কোড পাঠানো হচ্ছে...';
 
             pendingNewPassword = newPwd;
+            const csrfToken = getCsrfToken();
 
             fetch("{{ route('profile.password.sendOtp') }}", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                    "X-CSRF-TOKEN": csrfToken,
                     "Accept": "application/json"
                 },
                 body: JSON.stringify({
+                    _token: csrfToken,
                     password: currentPwd,
                     new_password: newPwd,
                     con_password: conPwd
@@ -340,14 +346,17 @@
             btn.disabled = true;
             btnText.innerHTML = '<i class="fa fa-spinner fa-spin"></i> যাচাই করা হচ্ছে...';
 
+            const csrfToken = getCsrfToken();
+
             fetch("{{ route('profile.password') }}", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                    "X-CSRF-TOKEN": csrfToken,
                     "Accept": "application/json"
                 },
                 body: JSON.stringify({
+                    _token: csrfToken,
                     otp: otp,
                     new_password: pendingNewPassword
                 })
@@ -397,14 +406,17 @@
             resendBtn.disabled = true;
             resendBtn.innerText = 'কোড পাঠানো হচ্ছে...';
 
+            const csrfToken = getCsrfToken();
+
             fetch("{{ route('profile.password.sendOtp') }}", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "X-CSRF-TOKEN": "{{ csrf_token() }}",
+                    "X-CSRF-TOKEN": csrfToken,
                     "Accept": "application/json"
                 },
                 body: JSON.stringify({
+                    _token: csrfToken,
                     password: currentPwd,
                     new_password: newPwd,
                     con_password: newPwd

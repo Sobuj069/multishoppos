@@ -159,12 +159,9 @@ class UserProfileController extends Controller
         // Validate OTP
         $request->validate([
             'otp' => 'required|string|size:6',
-            'new_password' => 'required|min:6',
         ], [
             'otp.required' => '৬-ডিজিটের ভেরিফিকেশন কোড লিখুন।',
             'otp.size' => 'ভেরিফিকেশন কোডটি অবশ্যই ৬ সংখ্যার হতে হবে।',
-            'new_password.required' => 'নতুন পাসওয়ার্ড লিখুন।',
-            'new_password.min' => 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।',
         ]);
 
         $cacheKey = 'pwd_change_otp_' . $user->id;
@@ -188,13 +185,18 @@ class UserProfileController extends Controller
             return back();
         }
 
+        $newPassword = $request->new_password ?: ($cached['new_password'] ?? null);
+        if (!$newPassword || strlen($newPassword) < 6) {
+            return response()->json(['status' => 'error', 'message' => 'নতুন পাসওয়ার্ড পাওয়া যায়নি বা অবৈধ। দয়া করে আবার চেষ্টা করুন।'], 422);
+        }
+
         // OTP is verified! Clear cache
         Cache::forget($cacheKey);
         session()->forget('pending_pwd_change');
 
         // Update password
         User::where('id', $user->id)->update([
-            'password' => Hash::make($request->new_password),
+            'password' => Hash::make($newPassword),
         ]);
 
         // Send confirmation email

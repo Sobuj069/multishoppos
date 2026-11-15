@@ -16,5 +16,7 @@ class VerifyCsrfToken extends Middleware
         'api/payment/sslcommerz/*',
         'register/send-otp',
         'register/verify-otp',
+        'user/profile/password/send-otp',
+        'user/profile/change/password',
     ];
 }
