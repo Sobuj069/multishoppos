@@ -217,8 +217,12 @@
                     </p>
                 </div>
 
-                <div id="dev-otp-banner" class="hidden mt-3 p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-700 text-center font-mono">
-                    Development OTP: <strong id="dev-otp-code"></strong>
+                <div id="dev-otp-banner" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 text-center shadow-sm">
+                    🔔 <strong>আপনার ভেরিফিকেশন কোড (OTP):</strong> 
+                    <span id="dev-otp-code" class="text-lg font-bold text-rose-600 font-mono tracking-widest bg-white px-2 py-0.5 rounded border border-rose-200 ml-1"></span>
+                    <div class="text-[11px] text-amber-700 mt-1">
+                        (সার্ভারে SMTP মেইল সার্ভার যুক্ত না থাকলে উপরের এই কোডটি নিচের ঘরে বসিয়ে ভেরিফাই করুন)
+                    </div>
                 </div>
 
                 <form id="verify-otp-form" class="mt-6 space-y-5">
@@ -405,6 +409,7 @@
                         const devBanner = document.getElementById('dev-otp-banner');
                         document.getElementById('dev-otp-code').textContent = data.dev_otp;
                         devBanner.classList.remove('hidden');
+                        document.getElementById('otp').value = data.dev_otp;
                     }
 
                     toast.success(data.message);
