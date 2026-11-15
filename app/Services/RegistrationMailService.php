@@ -8,11 +8,34 @@ use Illuminate\Support\Facades\Mail;
 class RegistrationMailService
 {
     /**
-     * Send HTML email with resilient multi-port and fallback SMTP support
+     * Determine best server sender email matching domain SPF
+     */
+    protected static function getServerFromEmail(): string
+    {
+        $host = $_SERVER['HTTP_HOST'] ?? parse_url(config('app.url'), PHP_URL_HOST) ?: 'smcloudit.top';
+        $host = preg_replace('/:\d+$/', '', $host);
+        $parts = explode('.', $host);
+        $domain = count($parts) >= 2 ? implode('.', array_slice($parts, -2)) : $host;
+        if (!filter_var('test@' . $domain, FILTER_VALIDATE_EMAIL)) {
+            $domain = 'smcloudit.top';
+        }
+        return 'noreply@' . $domain;
+    }
+
+    /**
+     * Send HTML email with resilient multi-tier fallback:
+     * 1. Configured .env SMTP (if custom host/credentials set)
+     * 2. Verified Gmail SMTP 587 (TLS)
+     * 3. Verified Gmail SMTP 465 (SSL)
+     * 4. cPanel Localhost SMTP 25 (Exim)
+     * 5. Linux sendmail binary (/usr/sbin/sendmail)
+     * 6. Native PHP mail() with domain SPF alignment
      */
     protected static function sendHtmlEmail(string $toEmail, string $subject, string $html): array
     {
         $appName = config('app.name', 'SM Cloud IT POS');
+        $serverFrom = self::getServerFromEmail();
+        $replyTo = 'smclouditsolutions@gmail.com';
 
         // Check if environment / config has custom SMTP
         $configuredUser = env('MAIL_USERNAME', config('mail.mailers.smtp.username'));
@@ -26,6 +49,7 @@ class RegistrationMailService
         // 1. If custom credentials exist in .env, try them first
         if (!empty($configuredUser) && !empty($configuredPass) && config('mail.default') !== 'log') {
             $smtpConfigs[] = [
+                'name' => 'Custom .env SMTP',
                 'host' => $configuredHost ?: 'smtp.gmail.com',
                 'port' => (int) $configuredPort,
                 'enc'  => $configuredEnc ?: 'tls',
@@ -38,6 +62,7 @@ class RegistrationMailService
 
         // 2. Verified Official Gmail SMTP via port 587 (TLS)
         $smtpConfigs[] = [
+            'name' => 'Gmail SMTP 587 (TLS)',
             'host' => 'smtp.gmail.com',
             'port' => 587,
             'enc'  => 'tls',
@@ -49,12 +74,25 @@ class RegistrationMailService
 
         // 3. Verified Official Gmail SMTP via port 465 (SSL)
         $smtpConfigs[] = [
+            'name' => 'Gmail SMTP 465 (SSL)',
             'host' => 'smtp.gmail.com',
             'port' => 465,
             'enc'  => 'ssl',
             'user' => 'smclouditsolutions@gmail.com',
             'pass' => 'gzoqugvqgqvdkmjc',
             'from' => 'smclouditsolutions@gmail.com',
+            'from_name' => $appName,
+        ];
+
+        // 4. cPanel Localhost Exim SMTP (Port 25)
+        $smtpConfigs[] = [
+            'name' => 'cPanel Localhost SMTP (25)',
+            'host' => '127.0.0.1',
+            'port' => 25,
+            'enc'  => null,
+            'user' => null,
+            'pass' => null,
+            'from' => $serverFrom,
             'from_name' => $appName,
         ];
 
@@ -78,17 +116,75 @@ class RegistrationMailService
                     'mail.from.name' => $cfg['from_name'],
                 ]);
 
-                Mail::html($html, function ($message) use ($toEmail, $subject, $cfg) {
+                Mail::html($html, function ($message) use ($toEmail, $subject, $cfg, $replyTo) {
                     $message->to($toEmail)
                         ->subject($subject)
-                        ->from($cfg['from'], $cfg['from_name']);
+                        ->from($cfg['from'], $cfg['from_name'])
+                        ->replyTo($replyTo);
                 });
 
-                Log::info("Email [{$subject}] successfully delivered to {$toEmail} via {$cfg['host']}:{$cfg['port']} ({$cfg['enc']})");
+                Log::info("Email [{$subject}] successfully delivered to {$toEmail} via {$cfg['name']}");
                 return ['success' => true, 'error' => null];
             } catch (\Throwable $e) {
                 $lastError = $e->getMessage();
-                Log::warning("SMTP attempt failed on {$cfg['host']}:{$cfg['port']} ({$cfg['enc']}): " . $lastError);
+                Log::warning("SMTP attempt failed on {$cfg['name']}: " . $lastError);
+            }
+        }
+
+        // Tier 5: Linux sendmail binary (/usr/sbin/sendmail)
+        if (file_exists('/usr/sbin/sendmail') || !str_contains(PHP_OS, 'WIN')) {
+            try {
+                if (app()->bound('mail.manager')) {
+                    app('mail.manager')->purge('sendmail');
+                }
+                config([
+                    'mail.default' => 'sendmail',
+                    'mail.mailers.sendmail.transport' => 'sendmail',
+                    'mail.mailers.sendmail.path' => '/usr/sbin/sendmail -bs -i',
+                    'mail.from.address' => $serverFrom,
+                    'mail.from.name' => $appName,
+                ]);
+
+                Mail::mailer('sendmail')->html($html, function ($message) use ($toEmail, $subject, $serverFrom, $appName, $replyTo) {
+                    $message->to($toEmail)
+                        ->subject($subject)
+                        ->from($serverFrom, $appName)
+                        ->replyTo($replyTo);
+                });
+
+                Log::info("Email [{$subject}] successfully delivered to {$toEmail} via /usr/sbin/sendmail");
+                return ['success' => true, 'error' => null];
+            } catch (\Throwable $se) {
+                $lastError = $se->getMessage();
+                Log::warning("Sendmail transport failed: " . $lastError);
+            }
+        }
+
+        // Tier 6: Native PHP mail() function (Authorized by domain SPF)
+        if (function_exists('mail')) {
+            try {
+                $headers = [];
+                $headers[] = 'MIME-Version: 1.0';
+                $headers[] = 'Content-type: text/html; charset=UTF-8';
+                $headers[] = "From: {$appName} <{$serverFrom}>";
+                $headers[] = "Reply-To: {$replyTo}";
+                $headers[] = "Return-Path: <{$serverFrom}>";
+                $headers[] = 'X-Mailer: PHP/' . phpversion();
+
+                $headerStr = implode("\r\n", $headers);
+                $sent = @mail($toEmail, $subject, $html, $headerStr, "-f{$serverFrom}");
+                if (!$sent) {
+                    $sent = @mail($toEmail, $subject, $html, $headerStr);
+                }
+
+                if ($sent) {
+                    Log::info("Email [{$subject}] successfully delivered to {$toEmail} via native PHP mail()");
+                    return ['success' => true, 'error' => null];
+                }
+                $lastError = 'Native PHP mail() function failed to queue email.';
+            } catch (\Throwable $me) {
+                $lastError = $me->getMessage();
+                Log::warning("Native PHP mail() failed: " . $lastError);
             }
         }
 
