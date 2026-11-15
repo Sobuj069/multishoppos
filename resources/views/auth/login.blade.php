@@ -213,20 +213,18 @@
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
                 </button>
+
+                <!-- Direct Register Now Link -->
+                <div class="pt-4 text-center">
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">
+                        Don't have an account? 
+                        <a class="font-bold text-brand-500 hover:text-brand-600 hover:underline transition ml-1" href="{{ route('register') }}">
+                            Register Now
+                        </a>
+                    </p>
+                </div>
             </form>
         </div>
-
-        @if(!is_frontend_landing_disabled())
-        <!-- Footer / Registration Link Only -->
-        <footer class="pt-8 text-center" data-purpose="form-footer">
-            <p class="text-xs sm:text-sm text-slate-500 font-medium">
-                Don't have an account? 
-                <a class="font-bold text-brand-500 hover:text-brand-600 hover:underline transition ml-1" href="{{ Route::has('saas.signup') ? route('saas.signup') : (Route::has('register') ? route('register') : url('/register')) }}">
-                    Sign up for free!
-                </a>
-            </p>
-        </footer>
-        @endif
 
     </section>
 
@@ -243,33 +241,6 @@
                      onerror="this.src='{{ url('backend/images/default_login_bg.png') }}'; this.onerror=null;">
             </div>
         @endforeach
-
-        <!-- Minimalist Bottom Indicators -->
-        <div class="absolute bottom-8 left-8 right-8 z-30 flex items-center justify-between gap-4 pointer-events-auto">
-            
-            <!-- Progress Bar Indicators -->
-            <div class="flex items-center gap-2 flex-1 max-w-xs px-3.5 py-2 rounded-full bg-black/30 backdrop-blur-md border border-white/20 shadow-xl">
-                @foreach($slides as $index => $imageUrl)
-                    <button class="carousel-dot flex-1 h-1.5 rounded-full bg-white/30 overflow-hidden cursor-pointer transition-all hover:bg-white/60 focus:outline-none" 
-                            data-target-index="{{ $index }}" 
-                            aria-label="Slide {{ $index + 1 }}"
-                            type="button">
-                        <div class="slide-progress h-full w-0 bg-white rounded-full shadow"></div>
-                    </button>
-                @endforeach
-            </div>
-
-            <!-- Subtle Prev/Next Controls -->
-            <div class="flex items-center gap-2">
-                <button id="prev-slide-btn" class="w-9 h-9 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all active:scale-95 shadow-lg cursor-pointer" type="button" aria-label="Previous Slide">
-                    <span class="material-symbols-outlined text-sm">chevron_left</span>
-                </button>
-                <button id="next-slide-btn" class="w-9 h-9 rounded-full bg-black/30 hover:bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all active:scale-95 shadow-lg cursor-pointer" type="button" aria-label="Next Slide">
-                    <span class="material-symbols-outlined text-sm">chevron_right</span>
-                </button>
-            </div>
-
-        </div>
 
     </section>
 

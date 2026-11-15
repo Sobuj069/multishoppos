@@ -14,5 +14,7 @@ class VerifyCsrfToken extends Middleware
     protected $except = [
         'payment/sslcommerz/*',
         'api/payment/sslcommerz/*',
+        'register/send-otp',
+        'register/verify-otp',
     ];
 }

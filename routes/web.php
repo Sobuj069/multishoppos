@@ -1123,4 +1123,10 @@ Route::get('/plans', [\App\Http\Controllers\Frontend\LandingController::class, '
 Route::get('/register-shop', [\App\Http\Controllers\Saas\SaasSignupController::class, 'showSignup'])->name('saas.signup');
 Route::post('/register-shop', [\App\Http\Controllers\Saas\SaasSignupController::class, 'processSignup'])->name('saas.signup.process');
 
+// Gmail OTP Verification & Auto Credentials Registration Routes
+Route::get('/register', [\App\Http\Controllers\Auth\RegisterController::class, 'showRegisterForm'])->name('register');
+Route::post('/register/send-otp', [\App\Http\Controllers\Auth\RegisterController::class, 'sendOtp'])->name('register.send-otp');
+Route::post('/register/verify-otp', [\App\Http\Controllers\Auth\RegisterController::class, 'verifyOtp'])->name('register.verify-otp');
+
+
 

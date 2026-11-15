@@ -37,12 +37,39 @@ class FortifyServiceProvider extends ServiceProvider
             return view('auth.login');
         });
 
+        Fortify::registerView(function () {
+            $comName = 'SM Cloud IT POS';
+            $systemLogo = url('backend/images/pwa-icon-192-v3.png');
+            try {
+                $setting = \Illuminate\Support\Facades\DB::table('business_settings')->where('type', 'system_logo')->first();
+                if ($setting && !empty($setting->value)) {
+                    $customPath = 'uploads/system/' . $setting->value;
+                    if (file_exists(public_path($customPath))) {
+                        $systemLogo = url($customPath);
+                    }
+                }
+                $nameSetting = \Illuminate\Support\Facades\DB::table('business_settings')->where('type', 'com_name')->first();
+                if ($nameSetting && !empty($nameSetting->value)) {
+                    $comName = $nameSetting->value;
+                }
+            } catch (\Throwable $e) {}
+
+            $slides = [
+                'https://images.unsplash.com/photo-1556742049-0a67e557224d?q=80&w=1600&auto=format&fit=crop',
+                'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1600&auto=format&fit=crop',
+                url('backend/images/default_login_bg.png')
+            ];
+
+            return view('auth.register', compact('comName', 'systemLogo', 'slides'));
+        });
+
         // Strict Multi-Tenant & User Inactivity Verification on Login
         Fortify::authenticateUsing(function (Request $request) {
             $username = $request->input(Fortify::username());
 
             $user = User::where('email', $username)
                 ->orWhere('phone', $username)
+                ->orWhere('name', $username)
                 ->first();
 
             if ($user && Hash::check($request->password, $user->password)) {
