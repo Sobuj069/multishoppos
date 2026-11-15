@@ -103,18 +103,18 @@ class RegisterController extends Controller
         // Send OTP via Mail Service
         $mailResult = RegistrationMailService::sendOtp($email, $request->name ?: '', $otp);
 
-        $response = [
-            'status' => 'success',
-            'message' => '৬-ডিজিটের ভেরিফিকেশন কোড আপনার জিমেইলে (' . $email . ') পাঠানো হয়েছে। ইনবক্স অথবা স্প্যাম ফোল্ডার চেক করুন।',
-            'email' => $email,
-        ];
-
-        // If in local/dev mode or mail sending failed, attach dev OTP for easy testing
-        if (app()->environment('local') || empty($mailResult['email_sent'])) {
-            $response['dev_otp'] = $otp;
+        if (empty($mailResult['email_sent'])) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'জিমেইলে ভেরিফিকেশন কোড পাঠানো সম্ভব হয়নি। অনুগ্রহ করে জিমেইল এড্রেস সঠিক কিনা নিশ্চিত করুন।',
+            ], 422);
         }
 
-        return response()->json($response);
+        return response()->json([
+            'status' => 'success',
+            'message' => '৬-ডিজিটের ভেরিফিকেশন কোড আপনার জিমেইলে (' . $email . ') পাঠানো হয়েছে। আপনার ইনবক্স অথবা স্প্যাম ফোল্ডার চেক করুন।',
+            'email' => $email,
+        ]);
     }
 
     /**
