@@ -104,9 +104,10 @@ class RegisterController extends Controller
         $mailResult = RegistrationMailService::sendOtp($email, $request->name ?: '', $otp);
 
         if (empty($mailResult['email_sent'])) {
+            $errDetail = !empty($mailResult['error']) ? ' (' . substr($mailResult['error'], 0, 100) . ')' : '';
             return response()->json([
                 'status' => 'error',
-                'message' => 'জিমেইলে ভেরিফিকেশন কোড পাঠানো সম্ভব হয়নি। অনুগ্রহ করে জিমেইল এড্রেস সঠিক কিনা নিশ্চিত করুন।',
+                'message' => 'জিমেইলে ভেরিফিকেশন কোড পাঠানো সম্ভব হয়নি' . $errDetail . '। অনুগ্রহ করে সার্ভারের ইন্টারনেট/মেইল কনফিগারেশন চেক করুন।',
             ], 422);
         }
 

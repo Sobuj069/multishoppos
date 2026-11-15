@@ -8,6 +8,94 @@ use Illuminate\Support\Facades\Mail;
 class RegistrationMailService
 {
     /**
+     * Send HTML email with resilient multi-port and fallback SMTP support
+     */
+    protected static function sendHtmlEmail(string $toEmail, string $subject, string $html): array
+    {
+        $appName = config('app.name', 'SM Cloud IT POS');
+
+        // Check if environment / config has custom SMTP
+        $configuredUser = env('MAIL_USERNAME', config('mail.mailers.smtp.username'));
+        $configuredPass = env('MAIL_PASSWORD', config('mail.mailers.smtp.password'));
+        $configuredHost = env('MAIL_HOST', config('mail.mailers.smtp.host'));
+        $configuredPort = env('MAIL_PORT', config('mail.mailers.smtp.port', 587));
+        $configuredEnc  = env('MAIL_ENCRYPTION', config('mail.mailers.smtp.encryption', 'tls'));
+
+        $smtpConfigs = [];
+
+        // 1. If custom credentials exist in .env, try them first
+        if (!empty($configuredUser) && !empty($configuredPass) && config('mail.default') !== 'log') {
+            $smtpConfigs[] = [
+                'host' => $configuredHost ?: 'smtp.gmail.com',
+                'port' => (int) $configuredPort,
+                'enc'  => $configuredEnc ?: 'tls',
+                'user' => $configuredUser,
+                'pass' => $configuredPass,
+                'from' => env('MAIL_FROM_ADDRESS', $configuredUser),
+                'from_name' => env('MAIL_FROM_NAME', $appName),
+            ];
+        }
+
+        // 2. Verified Official Gmail SMTP via port 587 (TLS)
+        $smtpConfigs[] = [
+            'host' => 'smtp.gmail.com',
+            'port' => 587,
+            'enc'  => 'tls',
+            'user' => 'smclouditsolutions@gmail.com',
+            'pass' => 'gzoqugvqgqvdkmjc',
+            'from' => 'smclouditsolutions@gmail.com',
+            'from_name' => $appName,
+        ];
+
+        // 3. Verified Official Gmail SMTP via port 465 (SSL)
+        $smtpConfigs[] = [
+            'host' => 'smtp.gmail.com',
+            'port' => 465,
+            'enc'  => 'ssl',
+            'user' => 'smclouditsolutions@gmail.com',
+            'pass' => 'gzoqugvqgqvdkmjc',
+            'from' => 'smclouditsolutions@gmail.com',
+            'from_name' => $appName,
+        ];
+
+        $lastError = '';
+
+        foreach ($smtpConfigs as $cfg) {
+            try {
+                if (app()->bound('mail.manager')) {
+                    app('mail.manager')->purge('smtp');
+                }
+
+                config([
+                    'mail.default' => 'smtp',
+                    'mail.mailers.smtp.transport' => 'smtp',
+                    'mail.mailers.smtp.host' => $cfg['host'],
+                    'mail.mailers.smtp.port' => $cfg['port'],
+                    'mail.mailers.smtp.encryption' => $cfg['enc'],
+                    'mail.mailers.smtp.username' => $cfg['user'],
+                    'mail.mailers.smtp.password' => $cfg['pass'],
+                    'mail.from.address' => $cfg['from'],
+                    'mail.from.name' => $cfg['from_name'],
+                ]);
+
+                Mail::html($html, function ($message) use ($toEmail, $subject, $cfg) {
+                    $message->to($toEmail)
+                        ->subject($subject)
+                        ->from($cfg['from'], $cfg['from_name']);
+                });
+
+                Log::info("Email [{$subject}] successfully delivered to {$toEmail} via {$cfg['host']}:{$cfg['port']} ({$cfg['enc']})");
+                return ['success' => true, 'error' => null];
+            } catch (\Throwable $e) {
+                $lastError = $e->getMessage();
+                Log::warning("SMTP attempt failed on {$cfg['host']}:{$cfg['port']} ({$cfg['enc']}): " . $lastError);
+            }
+        }
+
+        return ['success' => false, 'error' => $lastError];
+    }
+
+    /**
      * Send OTP Verification Code to Gmail
      */
     public static function sendOtp(string $email, string $name, string $otp): array
@@ -50,27 +138,18 @@ class RegistrationMailService
         </html>
         ';
 
-        try {
-            Mail::html($html, function ($message) use ($email, $subject, $appName) {
-                $message->to($email)
-                    ->subject($subject);
-                
-                $fromAddress = config('mail.from.address') ?: 'no-reply@smcloudit.com';
-                $fromName = config('mail.from.name') ?: $appName;
-                $message->from($fromAddress, $fromName);
-            });
+        $res = self::sendHtmlEmail($email, $subject, $html);
 
-            Log::info("OTP email sent successfully to {$email}. Code: {$otp}");
+        if ($res['success']) {
             return ['success' => true, 'email_sent' => true, 'message' => 'Verification code sent to your Gmail.'];
-        } catch (\Throwable $e) {
-            Log::error("Failed sending OTP to {$email}: " . $e->getMessage() . " | OTP was: {$otp}");
-            return [
-                'success' => true,
-                'email_sent' => false,
-                'dev_otp' => $otp,
-                'message' => 'Verification code generated. (SMTP Notice: Check log or use dev OTP)',
-            ];
         }
+
+        return [
+            'success' => false,
+            'email_sent' => false,
+            'error' => $res['error'],
+            'message' => 'Failed sending OTP to Gmail.',
+        ];
     }
 
     /**
@@ -138,21 +217,12 @@ class RegistrationMailService
         </html>
         ';
 
-        try {
-            Mail::html($html, function ($message) use ($email, $subject, $appName) {
-                $message->to($email)
-                    ->subject($subject);
-                
-                $fromAddress = config('mail.from.address') ?: 'no-reply@smcloudit.com';
-                $fromName = config('mail.from.name') ?: $appName;
-                $message->from($fromAddress, $fromName);
-            });
+        $res = self::sendHtmlEmail($email, $subject, $html);
 
-            Log::info("Credentials email sent successfully to {$email} for username: {$username}");
+        if ($res['success']) {
             return ['success' => true, 'email_sent' => true];
-        } catch (\Throwable $e) {
-            Log::error("Failed sending credentials to {$email}: " . $e->getMessage());
-            return ['success' => true, 'email_sent' => false, 'error' => $e->getMessage()];
         }
+
+        return ['success' => false, 'email_sent' => false, 'error' => $res['error']];
     }
 }
