@@ -143,7 +143,7 @@
             <div class="modal-body p-4 text-center">
                 <!-- Direct Install Action Button -->
                 <button type="button" class="btn btn-block font-weight-bold text-white mb-3 shadow" id="btnPcInstallNow" onclick="window.triggerPcInstallNow()" style="background: linear-gradient(135deg, #872c00 0%, #b83d00 100%); border-radius: 14px; padding: 13px; font-size: 15px; border: none; letter-spacing: 0.2px;">
-                    <i class="fas fa-bolt mr-1"></i> {{ __('১-ক্লিকে এখনই ইনস্টল করুন (Install Now)') }}
+                    <i class="fas fa-download mr-1"></i> {{ __('সরাসরি ডাউনলোড ও ইনস্টল করুন (Download .exe)') }}
                 </button>
 
                 <div id="pcAddressBarGuide" class="p-3 rounded-lg mb-3 text-left" style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; transition: all 0.3s ease;">
@@ -304,14 +304,8 @@
     }
 
     window.triggerPcInstallNow = function() {
-        if (!promptInstall()) {
-            const guide = document.getElementById('pcAddressBarGuide');
-            if (guide) {
-                guide.style.border = '2px solid #16a34a';
-                guide.style.background = '#dcfce7';
-                guide.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
+        $('#pcPwaModal').modal('hide');
+        window.location.href = "{{ route('pc-app.download') }}";
     };
 
     window.triggerMobileInstallNow = function() {
@@ -326,10 +320,7 @@
 
     window.installPwaPcApp = function(e) {
         if (e && e.preventDefault) e.preventDefault();
-        if (promptInstall()) {
-            return;
-        }
-        $('#pcPwaModal').modal('show');
+        window.location.href = "{{ route('pc-app.download') }}";
     };
 
     window.installPwaMobileApp = function(e) {

@@ -932,7 +932,7 @@
 
                         {{-- Download Mobile & Desktop Apps (Permitted Merchants & Superadmin Only) --}}
                         @if(function_exists('can_download_mobile_app') && can_download_mobile_app())
-                        <a href="javascript:void(0)" onclick="window.installPwaPcApp ? window.installPwaPcApp(event) : (window.installPwaApp && window.installPwaApp(event))" class="dropdown-item pwa-install-menu-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease; cursor: pointer;">
+                        <a href="{{ route('pc-app.download') }}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease; cursor: pointer;">
                             <div class="d-flex align-items-center" style="gap: 8px;">
                                 <i class="fab fa-windows" style="color: #0284c7; width: 16px; font-size: 1rem;"></i>
                                 <span>{{ __('Install for PC (Desktop)') }}</span>
