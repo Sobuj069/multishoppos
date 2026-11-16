@@ -92,27 +92,6 @@
             @endif
 
             @include('backend.layouts.includes.header')
-
-            @php
-                $activeTenant = \App\Services\TenantManager::getTenant() ?: (auth()->check() && auth()->user()->tenant_id ? \App\Models\SaasTenant::find(auth()->user()->tenant_id) : null);
-            @endphp
-            @if(auth()->check() && !auth()->user()->isSuperAdmin() && $activeTenant && $activeTenant->isTrialing())
-                @php
-                    $daysRemaining = $activeTenant->trialDaysLeft();
-                    $waMsg = "Hello SuperAdmin, amar store '{$activeTenant->company_name}' er 14-days free trial cholche. Subscription package somporke jante chai.";
-                @endphp
-                <div class="alert m-0 rounded-0 d-flex align-items-center justify-content-between px-3 py-1.5 shadow-sm" style="background: linear-gradient(90deg, #fffbeb, #fef3c7); color: #92400e; border-bottom: 1px solid #fde68a; font-size: 0.82rem; font-weight: 600; z-index: 1040;">
-                    <div>
-                        <i class="fas fa-hourglass-half mr-1 text-warning"></i>
-                        <span>আপনার <b>১৪ দিনের ফ্রি ট্রায়াল</b> চালু রয়েছে (আর <b>{{ $daysRemaining }}</b> দিন বাকি)।</span>
-                    </div>
-                    <div>
-                        <a href="https://wa.me/88017121551970?text={{ urlencode($waMsg) }}" target="_blank" class="btn btn-xs btn-success font-weight-bold px-2 py-1" style="background: #25D366; border-color: #25D366; border-radius: 5px; font-size: 11px;">
-                            <i class="fab fa-whatsapp mr-1"></i> WhatsApp: 017121551970
-                        </a>
-                    </div>
-                </div>
-            @endif
             @if (request()->is('system-preview/pos') || $route == 'invoice.create'|| $route == 'quotation.create' || $route == 'quotation.edit' || $route == 'quotation.print' || $route == 'purchase.return.print' || $route == 'stock-adjust.show' ||$route == 'stock-adjust.create'||$route == 'employee.salary.details'|| $route == 'transfer.print'|| $route == 'transfer.create' || $route == 'purchase.imei-print' || $route == 'due.invoice.print' || $route == 'used.create' || $route == 'return.create' || $route == 'damage.create' || $route == 'invoice.exchange' || $route == 'inv.edit' || $route == 'invoice.print' || $route == 'purchase.print')
                 <div class="flex-grow w-full">
                     @yield('invoice')
