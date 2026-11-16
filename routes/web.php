@@ -138,6 +138,15 @@ Route::prefix('store/{shop_slug}')->name('store.')->group(function () {
 
 Route::get('/system-preview/{page}', [\App\Http\Controllers\Backend\SystemPreviewController::class, 'preview'])->name('system.preview');
 
+// Google Play Store Submission Kit & Documentation
+Route::get('/playstore-kit', function () {
+    return view('saas.playstore_kit');
+})->name('playstore.kit');
+
+Route::get('/downloads/PlayStore_Submission_Kit.html', function () {
+    return view('saas.playstore_kit');
+});
+
 // Clear & Self-Healing Sync
 
 // Automated Database Migration Web Runner
