@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "top.smcloudit.demopos.twa",
+        "sha256_cert_fingerprints": ["7C:B8:EA:50:27:BF:D0:48:36:95:84:2C:1F:3B:20:19:1B:5C:C1:66:15:93:A1:08:60:24:2D:06:0E:0E:FD:3B"]
+      }
+    }]
