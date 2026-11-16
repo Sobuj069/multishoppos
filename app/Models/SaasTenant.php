@@ -73,12 +73,52 @@ class SaasTenant extends Model
         return $this->users()->orderBy('id', 'asc')->first();
     }
 
-    public function isTrialing()
+    public function isTrialExpired(): bool
     {
-        return $this->status === 'trial' && $this->trial_ends_at && $this->trial_ends_at->isFuture();
+        // If superadmin activated the merchant, they are not on trial
+        if ($this->status === 'active') {
+            if ($this->subscription_ends_at && $this->subscription_ends_at->isPast()) {
+                return true;
+            }
+            return false;
+        }
+
+        // Suspended or cancelled or expired
+        if (in_array($this->status, ['suspended', 'cancelled', 'expired'])) {
+            return true;
+        }
+
+        // Trial expiration check
+        if ($this->trial_ends_at) {
+            return $this->trial_ends_at->isPast();
+        }
+
+        if ($this->created_at) {
+            return $this->created_at->copy()->addDays(14)->isPast();
+        }
+
+        return false;
     }
 
-    public function isActive()
+    public function isTrialing(): bool
+    {
+        if ($this->status === 'active') {
+            return false;
+        }
+
+        if ($this->status === 'trial') {
+            if ($this->trial_ends_at) {
+                return $this->trial_ends_at->isFuture();
+            }
+            if ($this->created_at) {
+                return $this->created_at->copy()->addDays(14)->isFuture();
+            }
+        }
+
+        return false;
+    }
+
+    public function isActive(): bool
     {
         if ($this->status === 'active') {
             if ($this->subscription_ends_at && $this->subscription_ends_at->isPast()) {
@@ -89,12 +129,36 @@ class SaasTenant extends Model
         return $this->isTrialing();
     }
 
-    public function isExpired()
+    public function isExpired(): bool
     {
-        if ($this->isTrialing()) {
-            return false;
+        if ($this->status === 'active') {
+            return $this->subscription_ends_at && $this->subscription_ends_at->isPast();
         }
-        return ($this->subscription_ends_at && $this->subscription_ends_at->isPast()) || $this->status === 'expired';
+
+        if (in_array($this->status, ['suspended', 'expired', 'cancelled'])) {
+            return true;
+        }
+
+        return $this->isTrialExpired();
+    }
+
+    public function isLocked(): bool
+    {
+        return $this->isExpired() || $this->isTrialExpired() || in_array($this->status, ['suspended', 'cancelled', 'expired']);
+    }
+
+    public function trialDaysLeft(): int
+    {
+        if ($this->status === 'active') {
+            return 999;
+        }
+
+        $endDate = $this->trial_ends_at ?: ($this->created_at ? $this->created_at->copy()->addDays(14) : null);
+        if (!$endDate || $endDate->isPast()) {
+            return 0;
+        }
+
+        return (int) max(0, ceil(now()->diffInHours($endDate, false) / 24));
     }
 
     public function getSubdomainUrlAttribute()

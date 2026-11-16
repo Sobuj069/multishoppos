@@ -86,6 +86,9 @@
                 </p>
             </div>
             <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                <a href="https://wa.me/88017121551970?text={{ urlencode('Hello SuperAdmin, amar store ' . ($tenant?->company_name ?? 'POS') . ' er subscription niye kotha bolte chai.') }}" target="_blank" class="btn btn-success font-weight-bold px-3 py-2 mr-2" style="background: #25D366; border-color: #25D366; border-radius: 8px;">
+                    <i class="fab fa-whatsapp mr-1"></i> WhatsApp
+                </a>
                 <button type="button" class="btn btn-light text-dark font-weight-bold px-4 py-2" data-toggle="modal" data-target="#upgradePlanModal" style="border-radius: 8px;">
                     <i class="fas fa-crown mr-1 text-warning"></i> {{ __('Change / Upgrade') }}
                 </button>

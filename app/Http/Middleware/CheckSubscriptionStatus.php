@@ -5,23 +5,66 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use App\Services\TenantManager;
+use App\Models\SaasTenant;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckSubscriptionStatus
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $tenant = TenantManager::getTenant();
+        // 1. Guests are not checked here
+        if (!auth()->check()) {
+            return $next($request);
+        }
 
+        $user = auth()->user();
+
+        // 2. Superadmin platform owner is NEVER blocked
+        if ($user->isSuperAdmin()) {
+            return $next($request);
+        }
+
+        // 3. Excluded routes (logout, trial expired lock screen, saas-admin)
+        if (
+            $request->routeIs('logout') || 
+            $request->is('logout*') || 
+            $request->routeIs('saas.trial.lock') || 
+            $request->is('subscription-expired*') ||
+            $request->is('saas-admin*') ||
+            $request->is('sanctum/*') ||
+            $request->is('livewire/*')
+        ) {
+            return $next($request);
+        }
+
+        // 4. Resolve tenant for this merchant user
+        $tenant = null;
+        if ($user->tenant_id) {
+            $tenant = $user->tenant ?: SaasTenant::find($user->tenant_id);
+        }
+        if (!$tenant) {
+            $tenant = TenantManager::getTenant();
+        }
+
+        // 5. If merchant has a tenant, enforce 14-day trial and subscription check
         if ($tenant) {
-            if ($tenant->isExpired() && !$request->is('my-subscription*') && !$request->is('logout*') && !$request->is('saas*')) {
-                return redirect()->route('saas.tenant.subscription')
-                    ->with('error', 'Your subscription has expired. Please renew your plan to continue uninterrupted access.');
-            }
+            if ($tenant->isLocked()) {
+                $whatsappNumber = '017121551970';
+                $waMessage = "Hello SuperAdmin, amar store '{$tenant->company_name}' ({$user->email}) er 14-days free trial sesh hoyeche. Please amar account approve kore din.";
+                $waUrl = "https://wa.me/88{$whatsappNumber}?text=" . urlencode($waMessage);
 
-            if ($tenant->status === 'suspended' && !$request->is('my-subscription*') && !$request->is('logout*') && !$request->is('saas*')) {
-                return redirect()->route('saas.tenant.subscription')
-                    ->with('error', 'Your store account is currently suspended. Please contact platform support or renew your billing.');
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json([
+                        'status' => 'trial_expired',
+                        'locked' => true,
+                        'message' => 'আপনার ১৪ দিনের ফ্রি ট্রায়ালের মেয়াদ শেষ হয়েছে! সফটওয়্যার ব্যবহারের জন্য সুপারঅ্যাডমিনের হোয়াটসঅ্যাপে (' . $whatsappNumber . ') যোগাযোগ করুন।',
+                        'whatsapp' => $whatsappNumber,
+                        'whatsapp_url' => $waUrl,
+                        'redirect' => route('saas.trial.lock'),
+                    ], 403);
+                }
+
+                return redirect()->route('saas.trial.lock');
             }
         }
 

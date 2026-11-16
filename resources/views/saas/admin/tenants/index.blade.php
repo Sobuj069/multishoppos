@@ -76,14 +76,22 @@
                             <span class="badge badge-primary px-2 py-1">{{ $tenant->plan?->name ?? 'No Plan' }}</span>
                         </td>
                         <td>
-                            @if($tenant->status === 'active')
-                                <span class="badge badge-success">{{ __('Active') }}</span>
-                            @elseif($tenant->status === 'trial')
-                                <span class="badge badge-warning">{{ __('Trial (14-Day)') }}</span>
+                            @if($tenant->status === 'trial')
+                                @if($tenant->isTrialExpired())
+                                    <span class="badge badge-danger px-2 py-1 font-weight-bold" style="letter-spacing: 0.3px;"><i class="fas fa-lock mr-1"></i> {{ __('Trial Expired (Blocked)') }}</span>
+                                @else
+                                    <span class="badge badge-warning px-2 py-1 font-weight-bold" style="color: #854d0e; background: #fef08a;"><i class="fas fa-clock mr-1"></i> {{ __('Trial') }} ({{ $tenant->trialDaysLeft() }}d left)</span>
+                                @endif
+                            @elseif($tenant->status === 'active')
+                                @if($tenant->isExpired())
+                                    <span class="badge badge-danger px-2 py-1 font-weight-bold"><i class="fas fa-exclamation-circle mr-1"></i> {{ __('Plan Expired') }}</span>
+                                @else
+                                    <span class="badge badge-success px-2 py-1 font-weight-bold"><i class="fas fa-check-circle mr-1"></i> {{ __('Active') }}</span>
+                                @endif
                             @elseif($tenant->status === 'suspended')
-                                <span class="badge badge-danger">{{ __('Suspended') }}</span>
+                                <span class="badge badge-secondary px-2 py-1 font-weight-bold"><i class="fas fa-ban mr-1"></i> {{ __('Suspended') }}</span>
                             @else
-                                <span class="badge badge-secondary">{{ ucfirst($tenant->status) }}</span>
+                                <span class="badge badge-secondary px-2 py-1">{{ ucfirst($tenant->status) }}</span>
                             @endif
                         </td>
                         <td>
@@ -116,6 +124,9 @@
                             </a>
                             <button type="button" class="btn btn-sm btn-outline-warning" data-toggle="modal" data-target="#resetPasswordModal{{ $tenant->id }}" title="{{ __('Set / Reset Store Password') }}">
                                 <i class="fas fa-key"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-success font-weight-bold" data-toggle="modal" data-target="#approveTenantModal{{ $tenant->id }}" title="{{ __('Approve & Activate Subscription for ' . $tenant->company_name) }}">
+                                <i class="fas fa-check-circle mr-1"></i> {{ __('Approve') }}
                             </button>
                             <a href="{{ route('saas.tenants.impersonate', $tenant->id) }}" class="btn btn-sm btn-primary" title="{{ __('Login into Store Dashboard') }}">
                                 <i class="fas fa-right-to-bracket mr-1"></i> {{ __('Login') }}
@@ -171,6 +182,65 @@
                                                 <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">{{ __('Cancel') }}</button>
                                                 <button type="submit" class="btn btn-primary btn-sm font-weight-bold px-3" style="background: #872c00; border-color: #872c00;">
                                                     <i class="fas fa-save mr-1"></i> {{ __('Save New Password') }}
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Approve & Activate Subscription Modal -->
+                            <div class="modal fade text-left" id="approveTenantModal{{ $tenant->id }}" tabindex="-1" role="dialog" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered" role="document">
+                                    <div class="modal-content border-0 shadow">
+                                        <div class="modal-header bg-success text-white">
+                                            <h5 class="modal-title font-weight-bold">
+                                                <i class="fas fa-check-circle mr-1"></i> {{ __('Approve & Activate Merchant') }}
+                                            </h5>
+                                            <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <form action="{{ route('saas.tenants.approve', $tenant->id) }}" method="POST">
+                                            @csrf
+                                            <div class="modal-body">
+                                                <div class="alert alert-light border mb-3">
+                                                    <div class="font-weight-bold text-dark h6 mb-1">{{ $tenant->company_name }}</div>
+                                                    <div class="small text-muted mb-1"><i class="fas fa-user mr-1"></i> {{ $tenant->name }} &bull; <i class="fas fa-envelope mr-1"></i> {{ $tenantUser ? $tenantUser->email : $tenant->email }}</div>
+                                                    <div class="small">
+                                                        <span class="text-muted">{{ __('Current Status') }}:</span>
+                                                        @if($tenant->status === 'trial')
+                                                            <span class="badge badge-warning">{{ __('Trial') }} ({{ $tenant->isTrialExpired() ? __('Expired') : $tenant->trialDaysLeft() . ' days left' }})</span>
+                                                        @elseif($tenant->status === 'active')
+                                                            <span class="badge badge-success">{{ __('Active') }}</span>
+                                                        @else
+                                                            <span class="badge badge-secondary">{{ ucfirst($tenant->status) }}</span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-group mb-3">
+                                                    <label class="form-label font-weight-bold">{{ __('Select Activation Duration') }} <span class="text-danger">*</span></label>
+                                                    <select name="days" class="form-control font-weight-bold">
+                                                        <option value="30" selected>1 Month (30 Days) - Recommended</option>
+                                                        <option value="90">3 Months (90 Days)</option>
+                                                        <option value="180">6 Months (180 Days)</option>
+                                                        <option value="365">1 Year (365 Days)</option>
+                                                    </select>
+                                                    <small class="text-muted">{{ __('Merchant will be instantly unblocked and gain full access to Dashboard, POS, and all features.') }}</small>
+                                                </div>
+
+                                                <div class="form-group mb-2">
+                                                    <label class="form-label font-weight-bold small text-muted">{{ __('Or Extend Free Trial') }}:</label>
+                                                    <button type="submit" formaction="{{ route('saas.tenants.extend-trial', $tenant->id) }}" class="btn btn-outline-warning btn-sm btn-block font-weight-bold text-dark">
+                                                        <i class="fas fa-clock mr-1"></i> {{ __('Extend 14 Days Free Trial') }}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer bg-light py-2">
+                                                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">{{ __('Close') }}</button>
+                                                <button type="submit" class="btn btn-success btn-sm font-weight-bold px-3">
+                                                    <i class="fas fa-check-circle mr-1"></i> {{ __('Confirm Approve & Activate') }}
                                                 </button>
                                             </div>
                                         </form>

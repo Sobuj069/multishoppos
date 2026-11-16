@@ -337,6 +337,74 @@ class SaasTenantController extends Controller
         return redirect()->back()->with('success', "Password for merchant '{$tenant->company_name}' ({$tenantUser->email}) has been updated to: {$request->password}");
     }
 
+    public function approveTenant(Request $request, SaasTenant $tenant)
+    {
+        $days = (int) ($request->input('days', 30));
+        if ($days <= 0) {
+            $days = 30;
+        }
+
+        // Calculate new expiration date
+        $currentEnd = $tenant->subscription_ends_at && $tenant->subscription_ends_at->isFuture()
+            ? $tenant->subscription_ends_at
+            : Carbon::now();
+
+        $newEndsAt = $currentEnd->copy()->addDays($days);
+
+        $tenant->update([
+            'status' => 'active',
+            'subscription_ends_at' => $newEndsAt,
+        ]);
+
+        // Activate all users belonging to this tenant
+        User::where('tenant_id', $tenant->id)->update(['status' => 1]);
+
+        // Ensure Branch is active
+        Branch::where('tenant_id', $tenant->id)->update(['status' => 1]);
+
+        // Log subscription activation
+        $plan = $tenant->plan ?: SaasPlan::first();
+        SaasSubscription::create([
+            'tenant_id' => $tenant->id,
+            'plan_id' => $plan ? $plan->id : 1,
+            'starts_at' => Carbon::now(),
+            'ends_at' => $newEndsAt,
+            'billing_cycle' => $days >= 365 ? 'yearly' : 'monthly',
+            'amount' => $plan ? $plan->price_monthly : 0,
+            'payment_status' => 'paid',
+            'payment_method' => 'admin_approval',
+            'invoice_no' => 'APPV-' . strtoupper(Str::random(8)),
+            'notes' => "Approved by Superadmin for {$days} days. Active until " . $newEndsAt->format('d M Y'),
+        ]);
+
+        return redirect()->back()->with('success', "Merchant '{$tenant->company_name}' successfully APPROVED and ACTIVATED for {$days} days (Valid until: " . $newEndsAt->format('d M Y') . ")! The merchant can now use the app immediately.");
+    }
+
+    public function extendTrial(Request $request, SaasTenant $tenant)
+    {
+        $days = (int) ($request->input('days', 14));
+        if ($days <= 0) {
+            $days = 14;
+        }
+
+        $currentTrialEnd = $tenant->trial_ends_at && $tenant->trial_ends_at->isFuture()
+            ? $tenant->trial_ends_at
+            : Carbon::now();
+
+        $newTrialEnd = $currentTrialEnd->copy()->addDays($days);
+
+        $tenant->update([
+            'status' => 'trial',
+            'trial_ends_at' => $newTrialEnd,
+            'subscription_ends_at' => $newTrialEnd,
+        ]);
+
+        // Ensure users are active
+        User::where('tenant_id', $tenant->id)->update(['status' => 1]);
+
+        return redirect()->back()->with('success', "Trial for '{$tenant->company_name}' extended by {$days} days (Valid until: " . $newTrialEnd->format('d M Y') . ")!");
+    }
+
     public function toggleStatus(SaasTenant $tenant)
     {
         $newStatus = $tenant->status === 'active' ? 'suspended' : 'active';

@@ -42,6 +42,7 @@ class Kernel extends HttpKernel
             SetActiveBranch::class,
             \App\Http\Middleware\BranchCheck::class,
             \App\Http\Middleware\IdentifyTenant::class,
+            \App\Http\Middleware\CheckSubscriptionStatus::class,
         ],
 
         'api' => [

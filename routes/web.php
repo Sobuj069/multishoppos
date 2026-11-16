@@ -1062,7 +1062,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 // =========================================================================
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->group(function () {
-    // Tenant-Facing Subscription Management
+    // Tenant-Facing Subscription Management & 14-Day Trial Lock
+    Route::get('/subscription-expired', [\App\Http\Controllers\Saas\SaasTenantSubscriptionController::class, 'trialExpiredLock'])->name('saas.trial.lock');
     Route::get('/my-subscription', [\App\Http\Controllers\Saas\SaasTenantSubscriptionController::class, 'index'])->name('saas.tenant.subscription');
     Route::post('/my-subscription/upgrade', [\App\Http\Controllers\Saas\SaasTenantSubscriptionController::class, 'upgradePlan'])->name('saas.tenant.subscription.upgrade');
 
@@ -1072,6 +1073,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         
         // Tenant Management & Impersonation
         Route::resource('tenants', \App\Http\Controllers\Saas\SaasTenantController::class);
+        Route::post('tenants/{tenant}/approve', [\App\Http\Controllers\Saas\SaasTenantController::class, 'approveTenant'])->name('tenants.approve');
+        Route::post('tenants/{tenant}/extend-trial', [\App\Http\Controllers\Saas\SaasTenantController::class, 'extendTrial'])->name('tenants.extend-trial');
         Route::post('tenants/{tenant}/toggle-status', [\App\Http\Controllers\Saas\SaasTenantController::class, 'toggleStatus'])->name('tenants.toggle-status');
         Route::post('tenants/{tenant}/toggle-ssl', [\App\Http\Controllers\Saas\SaasTenantController::class, 'toggleSsl'])->name('tenants.toggle-ssl');
         Route::post('tenants/{tenant}/reset-password', [\App\Http\Controllers\Saas\SaasTenantController::class, 'resetPassword'])->name('tenants.reset-password');

@@ -80,18 +80,46 @@ class FortifyServiceProvider extends ServiceProvider
                     ]);
                 }
 
-                // Check 2: Tenant active/suspended status
+                // Check 2: Strict Tenant 14-Day Free Trial & Approval Verification
                 if ($user->tenant_id && !$user->isSuperAdmin()) {
                     $tenant = SaasTenant::find($user->tenant_id);
                     if ($tenant) {
-                        if (in_array($tenant->status, ['suspended', 'cancelled', 'inactive'])) {
+                        if ($tenant->isLocked() || $tenant->isTrialExpired() || $tenant->isExpired()) {
+                            $whatsappNumber = '017121551970';
+                            $storeName = $tenant->company_name ?: $tenant->name;
+                            $userEmail = $user->email;
+                            $waMessage = "Hello SuperAdmin, amar store '{$storeName}' ({$userEmail}) er 14-days free trial sesh hoyeche. Please amar account approve kore din.";
+                            $waUrl = "https://wa.me/88{$whatsappNumber}?text=" . urlencode($waMessage);
+
+                            session()->flash('trial_expired_modal', true);
+                            session()->flash('trial_expired_tenant_name', $storeName);
+                            session()->flash('trial_expired_user_email', $userEmail);
+                            session()->flash('trial_expired_whatsapp', $whatsappNumber);
+                            session()->flash('trial_expired_wa_url', $waUrl);
+                            session()->flash('trial_expired_date', $tenant->trial_ends_at ? $tenant->trial_ends_at->format('d M Y') : ($tenant->created_at ? $tenant->created_at->copy()->addDays(14)->format('d M Y') : '14 Days'));
+
                             throw ValidationException::withMessages([
-                                Fortify::username() => ['আপনার মার্চেন্ট স্টোর সাময়িকভাবে স্থগিত বা নিষ্ক্রিয় (Suspended) করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করুন।'],
+                                Fortify::username() => [
+                                    "আপনার ১৪ দিনের ফ্রি ট্রায়ালের মেয়াদ শেষ হয়েছে! অ্যাকাউন্ট চালু করতে সুপারঅ্যাডমিনের সাথে হোয়াটসঅ্যাপে ({$whatsappNumber}) যোগাযোগ করুন।"
+                                ],
                             ]);
                         }
-                        if ($tenant->isExpired()) {
+
+                        if (in_array($tenant->status, ['suspended', 'cancelled', 'inactive'])) {
+                            $whatsappNumber = '017121551970';
+                            $storeName = $tenant->company_name ?: $tenant->name;
+                            $userEmail = $user->email;
+                            $waMessage = "Hello SuperAdmin, amar store '{$storeName}' ({$userEmail}) suspended ache. Please check.";
+                            $waUrl = "https://wa.me/88{$whatsappNumber}?text=" . urlencode($waMessage);
+
+                            session()->flash('trial_expired_modal', true);
+                            session()->flash('trial_expired_tenant_name', $storeName);
+                            session()->flash('trial_expired_user_email', $userEmail);
+                            session()->flash('trial_expired_whatsapp', $whatsappNumber);
+                            session()->flash('trial_expired_wa_url', $waUrl);
+
                             throw ValidationException::withMessages([
-                                Fortify::username() => ['আপনার মার্চেন্ট সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। অ্যাপ বা সিস্টেমে কাজ চালাতে প্ল্যান রিনিউ করুন।'],
+                                Fortify::username() => ['আপনার মার্চেন্ট স্টোর সাময়িকভাবে স্থগিত বা নিষ্ক্রিয় (Suspended) করা হয়েছে। সুপারঅ্যাডমিনের হোয়াটসঅ্যাপে (' . $whatsappNumber . ') যোগাযোগ করুন।'],
                             ]);
                         }
                     }

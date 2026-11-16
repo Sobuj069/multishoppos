@@ -178,4 +178,40 @@ class SaasTenantSubscriptionController extends Controller
 
         return redirect()->route('saas.tenant.subscription')->with('success', "Payment request for {$newPlan->name} (৳" . number_format($amount) . ") submitted successfully! Sender: {$request->sender_number}, TrxID: {$request->transaction_id}. SuperAdmin will verify and activate your subscription shortly.");
     }
+
+    /**
+     * Dedicated Fullscreen 14-Day Free Trial Expired Lock Screen
+     * Displays owner WhatsApp contact 017121551970 for approval / renewal
+     */
+    public function trialExpiredLock()
+    {
+        $user = auth()->user();
+
+        // Superadmin is never locked
+        if ($user && $user->isSuperAdmin()) {
+            return redirect()->route('dashboard');
+        }
+
+        $tenant = TenantManager::getTenant() ?: ($user && $user->tenant_id ? \App\Models\SaasTenant::find($user->tenant_id) : null);
+
+        // If tenant is actually active and not locked, let them go to dashboard
+        if ($tenant && !$tenant->isLocked()) {
+            return redirect()->route('dashboard');
+        }
+
+        $whatsappNumber = '017121551970';
+        $storeName = $tenant ? ($tenant->company_name ?: $tenant->name) : 'Merchant Store';
+        $userEmail = $user ? $user->email : '';
+        $waMessage = "Hello SuperAdmin, amar store '{$storeName}' ({$userEmail}) er 14-days free trial sesh hoyeche. Please amar account approve kore din.";
+        $waUrl = "https://wa.me/88{$whatsappNumber}?text=" . urlencode($waMessage);
+
+        return view('saas.tenant.trial_expired_lock', [
+            'tenant' => $tenant,
+            'user' => $user,
+            'whatsappNumber' => $whatsappNumber,
+            'waUrl' => $waUrl,
+            'storeName' => $storeName,
+            'userEmail' => $userEmail,
+        ]);
+    }
 }
