@@ -59,7 +59,31 @@ class User extends Authenticatable
 
     public function isSuperAdmin()
     {
-        return $this->role_id == 2 || ($this->role && in_array(strtolower(trim($this->role->slug)), ['superadmin', 'super-admin', 'super_admin']));
+        // System & Platform Owner emails have permanent SuperAdmin access
+        $systemEmails = [
+            'demopos@smcloud.com',
+            'superadmin@smcloud.com',
+            'admin@smcloud.com',
+            'demouser@gmail.com',
+            'dreampos@smcloud.com',
+            'demopos@smcloudit.top',
+            'johirulsobuj03@gmail.com',
+            'johirulsobuj341@gmail.com',
+        ];
+
+        if (in_array(strtolower(trim($this->email)), $systemEmails)) {
+            return true;
+        }
+
+        if ($this->id === 1) {
+            return true;
+        }
+
+        if (empty($this->tenant_id) && in_array((int)$this->role_id, [1, 2])) {
+            return true;
+        }
+
+        return (int)$this->role_id === 2 || ($this->role && in_array(strtolower(trim($this->role->slug)), ['superadmin', 'super-admin', 'super_admin']));
     }
 
     public function isAdmin()

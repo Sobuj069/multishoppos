@@ -187,15 +187,26 @@ class SaasTenantSubscriptionController extends Controller
     {
         $user = auth()->user();
 
-        // Superadmin is never locked
-        if ($user && $user->isSuperAdmin()) {
+        $systemEmails = [
+            'demopos@smcloud.com',
+            'superadmin@smcloud.com',
+            'admin@smcloud.com',
+            'demouser@gmail.com',
+            'dreampos@smcloud.com',
+            'demopos@smcloudit.top',
+            'johirulsobuj03@gmail.com',
+            'johirulsobuj341@gmail.com',
+        ];
+
+        // Superadmin & Platform Owners are NEVER locked
+        if (!$user || $user->isSuperAdmin() || (int)$user->id === 1 || empty($user->tenant_id) || in_array(strtolower(trim($user->email)), $systemEmails)) {
             return redirect()->route('dashboard');
         }
 
-        $tenant = TenantManager::getTenant() ?: ($user && $user->tenant_id ? \App\Models\SaasTenant::find($user->tenant_id) : null);
+        $tenant = $user->tenant ?: \App\Models\SaasTenant::find($user->tenant_id);
 
         // If tenant is actually active and not locked, let them go to dashboard
-        if ($tenant && !$tenant->isLocked()) {
+        if (!$tenant || !$tenant->isLocked()) {
             return redirect()->route('dashboard');
         }
 

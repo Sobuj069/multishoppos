@@ -31,6 +31,35 @@ class TenantManager
             if (Schema::hasTable('saas_plans') && \App\Models\SaasPlan::count() > 0 && \App\Models\SaasPlan::where('is_active', true)->count() === 0) {
                 \App\Models\SaasPlan::query()->update(['is_active' => true]);
             }
+
+            // Permanent Lifetime Exemption for Platform Owner & SuperAdmin Accounts
+            if (Schema::hasTable('users')) {
+                $superEmails = [
+                    'demopos@smcloud.com',
+                    'superadmin@smcloud.com',
+                    'admin@smcloud.com',
+                    'demouser@gmail.com',
+                    'dreampos@smcloud.com',
+                    'demopos@smcloudit.top',
+                    'johirulsobuj03@gmail.com',
+                ];
+                \App\Models\User::whereIn('email', $superEmails)
+                    ->orWhere('id', 1)
+                    ->update([
+                        'role_id' => 2,
+                        'tenant_id' => null,
+                        'status' => 1,
+                    ]);
+            }
+
+            // Ensure Default Platform Tenant 1 is permanently active
+            if (Schema::hasTable('saas_tenants')) {
+                \App\Models\SaasTenant::where('id', 1)->update([
+                    'status' => 'active',
+                    'trial_ends_at' => \Carbon\Carbon::now()->addYears(50),
+                    'subscription_ends_at' => \Carbon\Carbon::now()->addYears(50),
+                ]);
+            }
         } catch (\Throwable $e) {
             // Silently handle
         }
@@ -77,6 +106,10 @@ class TenantManager
 
             // 3. Fallback: Use demo tenant or first active tenant in development
             if (!static::$currentTenant) {
+                // If user is superadmin or platform owner, do not attach an arbitrary tenant
+                if (auth()->check() && (auth()->user()->isSuperAdmin() || empty(auth()->user()->tenant_id))) {
+                    return null;
+                }
                 static::$currentTenant = SaasTenant::first();
             }
 
@@ -99,6 +132,10 @@ class TenantManager
                 static::$currentTenant = SaasTenant::find(session('saas_active_tenant_id'));
             }
             if (!static::$currentTenant) {
+                // If user is superadmin or platform owner, do not attach an arbitrary tenant
+                if (auth()->check() && (auth()->user()->isSuperAdmin() || empty(auth()->user()->tenant_id))) {
+                    return null;
+                }
                 static::$currentTenant = SaasTenant::first();
             }
             return static::$currentTenant;

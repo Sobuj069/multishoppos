@@ -81,7 +81,19 @@ class FortifyServiceProvider extends ServiceProvider
                 }
 
                 // Check 2: Strict Tenant 14-Day Free Trial & Approval Verification
-                if ($user->tenant_id && !$user->isSuperAdmin()) {
+                // SuperAdmins & Platform Owners are 100% exempt from any lock
+                $systemEmails = [
+                    'demopos@smcloud.com',
+                    'superadmin@smcloud.com',
+                    'admin@smcloud.com',
+                    'demouser@gmail.com',
+                    'dreampos@smcloud.com',
+                    'demopos@smcloudit.top',
+                    'johirulsobuj03@gmail.com',
+                    'johirulsobuj341@gmail.com',
+                ];
+
+                if (!empty($user->tenant_id) && !$user->isSuperAdmin() && (int)$user->id !== 1 && !in_array(strtolower(trim($user->email)), $systemEmails)) {
                     $tenant = SaasTenant::find($user->tenant_id);
                     if ($tenant) {
                         if ($tenant->isLocked() || $tenant->isTrialExpired() || $tenant->isExpired()) {

@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use App\Services\TenantManager;
 use App\Models\SaasTenant;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,8 +18,23 @@ class CheckSubscriptionStatus
 
         $user = auth()->user();
 
-        // 2. Superadmin platform owner is NEVER blocked
-        if ($user->isSuperAdmin()) {
+        // 2. Superadmin & Platform Owner accounts are PERMANENTLY EXEMPT from all subscription/trial checks
+        if ($user->isSuperAdmin() || (int)$user->id === 1 || empty($user->tenant_id)) {
+            return $next($request);
+        }
+
+        // Additional safeguard for system owner emails
+        $systemEmails = [
+            'demopos@smcloud.com',
+            'superadmin@smcloud.com',
+            'admin@smcloud.com',
+            'demouser@gmail.com',
+            'dreampos@smcloud.com',
+            'demopos@smcloudit.top',
+            'johirulsobuj03@gmail.com',
+            'johirulsobuj341@gmail.com',
+        ];
+        if (in_array(strtolower(trim($user->email)), $systemEmails)) {
             return $next($request);
         }
 
@@ -37,14 +51,8 @@ class CheckSubscriptionStatus
             return $next($request);
         }
 
-        // 4. Resolve tenant for this merchant user
-        $tenant = null;
-        if ($user->tenant_id) {
-            $tenant = $user->tenant ?: SaasTenant::find($user->tenant_id);
-        }
-        if (!$tenant) {
-            $tenant = TenantManager::getTenant();
-        }
+        // 4. ONLY check actual merchants who have a tenant_id
+        $tenant = $user->tenant ?: SaasTenant::find($user->tenant_id);
 
         // 5. If merchant has a tenant, enforce 14-day trial and subscription check
         if ($tenant) {
