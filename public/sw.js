@@ -1,7 +1,9 @@
 // SM Cloud IT POS Service Worker for PWA (Android / iOS / Desktop)
-const CACHE_NAME = 'smclouditpos-cache-v6';
+const CACHE_NAME = 'smclouditpos-cache-v7';
+const OFFLINE_URL = '/offline.html';
 const STATIC_ASSETS = [
   '/',
+  OFFLINE_URL,
   '/manifest.json',
   '/backend/images/pwa-icon-192-v3.png',
   '/backend/images/pwa-icon-512-v3.png',
@@ -33,11 +35,19 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Always let network take priority for dynamic POS data
+  // Always let network take priority for dynamic POS data, fallback to offline page
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => {
-        return caches.match(event.request) || caches.match('/');
+      fetch(event.request).catch(async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedResponse = await cache.match(event.request);
+        if (cachedResponse) {
+          return cachedResponse;
+        }
+        const offlineResponse = await cache.match(OFFLINE_URL);
+        return offlineResponse || new Response('Offline - SM Cloud IT POS', {
+          headers: { 'Content-Type': 'text/plain' }
+        });
       })
     );
     return;

@@ -1,16 +1,36 @@
 {
   "id": "/?pwa=smclouditpos",
   "name": "SM Cloud IT POS",
-  "short_name": "SM Cloud IT POS",
-  "description": "SM Cloud IT POS & Smart Inventory Management System",
+  "short_name": "SM Cloud POS",
+  "description": "SM Cloud IT POS - Smart Cloud Inventory & Point of Sale Management System for Retail, Super Shop, Restaurant and Wholesale businesses.",
+  "lang": "en-US",
+  "dir": "ltr",
   "start_url": "/?pwa=smclouditpos",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "background_color": "#ffffff",
   "theme_color": "#872C00",
   "orientation": "any",
   "prefer_related_applications": false,
-  "categories": ["business", "finance", "shopping"],
+  "categories": [
+    "business",
+    "finance",
+    "productivity",
+    "shopping",
+    "utilities"
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "edge_side_panel": {
+    "preferred_width": 480
+  },
   "icons": [
     {
       "src": "/backend/images/pwa-icon-192-v3.png",
@@ -40,13 +60,79 @@
   "shortcuts": [
     {
       "name": "POS Terminal",
+      "short_name": "POS",
+      "description": "Quick POS Checkout & Billing",
       "url": "/pos",
-      "description": "Quick POS Checkout"
+      "icons": [
+        {
+          "src": "/backend/images/pwa-icon-192-v3.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
-      "name": "Dashboard",
+      "name": "Executive Dashboard",
+      "short_name": "Dashboard",
+      "description": "Business Analytics & Real-Time Stats",
       "url": "/dashboard",
-      "description": "Store Overview"
+      "icons": [
+        {
+          "src": "/backend/images/pwa-icon-192-v3.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "New Order",
+      "short_name": "Order",
+      "description": "Create New Sales Invoice",
+      "url": "/invoice/create",
+      "icons": [
+        {
+          "src": "/backend/images/pwa-icon-192-v3.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/01_pos_terminal.png",
+      "sizes": "1600x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "POS Billing Terminal & Barcode Scanner"
+    },
+    {
+      "src": "/screenshots/02_executive_dashboard.png",
+      "sizes": "1600x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Executive Business Analytics Dashboard"
+    },
+    {
+      "src": "/screenshots/03_inventory_products.png",
+      "sizes": "1600x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Real-Time Stock & Inventory Management"
+    },
+    {
+      "src": "/screenshots/mobile_screenshot_pos.png",
+      "sizes": "750x1334",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mobile Point of Sale Checkout"
+    },
+    {
+      "src": "/screenshots/mobile_screenshot_dash.png",
+      "sizes": "750x1334",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mobile Dashboard & Business Insights"
     }
   ]
 }
