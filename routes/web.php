@@ -147,6 +147,78 @@ Route::get('/downloads/PlayStore_Submission_Kit.html', function () {
     return view('saas.playstore_kit');
 });
 
+Route::get('/downloads/SM-Cloud-POS.aab', function () {
+    $path = public_path('downloads/SM-Cloud-POS.aab');
+    if (file_exists($path)) {
+        return response()->download($path, 'SM-Cloud-POS.aab', [
+            'Content-Type' => 'application/octet-stream'
+        ]);
+    }
+    abort(404, 'AAB package file not found');
+});
+
+Route::get('/downloads/SM-Cloud-POS.apk', function () {
+    $path = public_path('downloads/SM-Cloud-POS.apk');
+    if (file_exists($path)) {
+        return response()->download($path, 'SM-Cloud-POS.apk', [
+            'Content-Type' => 'application/vnd.android.package-archive'
+        ]);
+    }
+    abort(404, 'APK package file not found');
+});
+
+Route::get('/.well-known/assetlinks.json', function () {
+    $path = public_path('.well-known/assetlinks.json');
+    if (file_exists($path)) {
+        return response()->file($path, ['Content-Type' => 'application/json']);
+    }
+    return response()->json([
+        [
+            "relation" => ["delegate_permission/common.handle_all_urls"],
+            "target" => [
+                "namespace" => "android_app",
+                "package_name" => "top.smcloudit.demopos.twa",
+                "sha256_cert_fingerprints" => [
+                    "14:67:82:17:16:D5:85:4E:5F:97:EB:EB:02:EB:6E:9E:07:40:54:1A:A2:B6:02:2C:13:05:4B:CF:E2:07:F0:8A"
+                ]
+            ]
+        ]
+    ]);
+});
+
+// Diagnostics for Product list and error log
+Route::get('/debug-product', function () {
+    try {
+        $user = \App\Models\User::where('email', 'demopos@smcloud.com')->first() ?: \App\Models\User::first();
+        if ($user) {
+            auth()->login($user);
+        }
+        $request = request();
+        $controller = new \App\Http\Controllers\Backend\ProductController();
+        $res = $controller->index($request);
+        if ($res instanceof \Illuminate\View\View) {
+            $html = $res->render();
+            return "SUCCESS: Rendered " . strlen($html) . " bytes";
+        }
+        return response()->json(['status' => 'success', 'data' => $res]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'status' => 'ERROR',
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+            'trace' => array_slice(explode("\n", $e->getTraceAsString()), 0, 12),
+        ], 200);
+    }
+});
+
+Route::get('/debug-log', function () {
+    $file = storage_path('logs/laravel.log');
+    if (!file_exists($file)) return "No log file found.";
+    $lines = file($file);
+    return "<pre>" . htmlspecialchars(implode("", array_slice($lines, -150))) . "</pre>";
+});
+
 // Clear & Self-Healing Sync
 
 // Automated Database Migration Web Runner
