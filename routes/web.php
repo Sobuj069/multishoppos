@@ -186,39 +186,6 @@ Route::get('/.well-known/assetlinks.json', function () {
     ]);
 });
 
-// Diagnostics for Product list and error log
-Route::get('/debug-product', function () {
-    try {
-        $user = \App\Models\User::where('email', 'demopos@smcloud.com')->first() ?: \App\Models\User::first();
-        if ($user) {
-            auth()->login($user);
-        }
-        $request = request();
-        $controller = new \App\Http\Controllers\Backend\ProductController();
-        $res = $controller->index($request);
-        if ($res instanceof \Illuminate\View\View) {
-            $html = $res->render();
-            return "SUCCESS: Rendered " . strlen($html) . " bytes";
-        }
-        return response()->json(['status' => 'success', 'data' => $res]);
-    } catch (\Throwable $e) {
-        return response()->json([
-            'status' => 'ERROR',
-            'message' => $e->getMessage(),
-            'file' => $e->getFile(),
-            'line' => $e->getLine(),
-            'trace' => array_slice(explode("\n", $e->getTraceAsString()), 0, 12),
-        ], 200);
-    }
-});
-
-Route::get('/debug-log', function () {
-    $file = storage_path('logs/laravel.log');
-    if (!file_exists($file)) return "No log file found.";
-    $lines = file($file);
-    return "<pre>" . htmlspecialchars(implode("", array_slice($lines, -150))) . "</pre>";
-});
-
 // Clear & Self-Healing Sync
 
 // Automated Database Migration Web Runner
