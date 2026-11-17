@@ -245,9 +245,33 @@
             }
         }
 
-        @media (max-width: 576px) {
+        @media (max-width: 767.98px) {
             .kpi-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 8px !important;
+                margin-bottom: 14px !important;
+            }
+            .kpi-card {
+                padding: 10px 12px !important;
+                border-radius: 10px !important;
+                min-height: 72px !important;
+            }
+            .kpi-title {
+                font-size: 10px !important;
+                margin-bottom: 3px !important;
+                letter-spacing: 0.3px !important;
+            }
+            .kpi-val {
+                font-size: 15px !important;
+                letter-spacing: 0 !important;
+                line-height: 1.2 !important;
+            }
+            .kpi-sub {
+                font-size: 9.5px !important;
+                margin-top: 3px !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
             }
         }
     </style>

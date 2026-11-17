@@ -1261,6 +1261,87 @@
         }
     }
 
+    /* =========================================================
+       UNIVERSAL COMPACT 2-COLUMN MOBILE GRID FOR ALL KPI CARDS
+       ========================================================= */
+    @media (max-width: 767.98px) {
+        .kpi-grid,
+        .kpi-grid-4,
+        .bank-kpi-grid,
+        .transfer-kpi-grid,
+        .pillar-grid-container,
+        .ratio-grid-container,
+        .pl-kpi-grid-container,
+        .equity-kpi-grid,
+        .ownership-kpi-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 8px !important;
+            margin-bottom: 12px !important;
+        }
+
+        .kpi-grid > *:last-child:nth-child(odd),
+        .kpi-grid-4 > *:last-child:nth-child(odd),
+        .bank-kpi-grid > *:last-child:nth-child(odd),
+        .transfer-kpi-grid > *:last-child:nth-child(odd),
+        .pillar-grid-container > *:last-child:nth-child(odd),
+        .ratio-grid-container > *:last-child:nth-child(odd),
+        .pl-kpi-grid-container > *:last-child:nth-child(odd),
+        .equity-kpi-grid > *:last-child:nth-child(odd),
+        .ownership-kpi-grid > *:last-child:nth-child(odd) {
+            grid-column: span 2 !important;
+        }
+
+        .kpi-card,
+        .bank-kpi-card,
+        .transfer-kpi-card,
+        .pillar-card,
+        .ratio-card,
+        .pl-kpi-card,
+        .equity-kpi-card {
+            padding: 10px 12px !important;
+            border-radius: 10px !important;
+            min-height: 70px !important;
+        }
+
+        .kpi-label,
+        .kpi-title,
+        .pillar-label,
+        .ratio-title,
+        .pl-kpi-title,
+        .equity-kpi-label {
+            font-size: 10px !important;
+            margin-bottom: 2px !important;
+            letter-spacing: 0.2px !important;
+            line-height: 1.2 !important;
+        }
+
+        .kpi-value,
+        .kpi-val,
+        .pillar-amount,
+        .ratio-val,
+        .pl-kpi-val,
+        .equity-kpi-val {
+            font-size: 15px !important;
+            letter-spacing: -0.3px !important;
+            line-height: 1.2 !important;
+        }
+
+        .kpi-sub,
+        .kpi-card small,
+        .pillar-subtext,
+        .ratio-desc,
+        .pl-kpi-sub,
+        .equity-kpi-sub {
+            font-size: 9px !important;
+            margin-top: 2px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            line-height: 1.2 !important;
+        }
+    }
+
     /* Global Print Layout Optimization Styles */
     @media print {
         .modern-sidebar,

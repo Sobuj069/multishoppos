@@ -45,7 +45,35 @@
             .kpi-grid { grid-template-columns: repeat(3, 1fr); }
         }
         @media (max-width: 768px) {
-            .kpi-grid { grid-template-columns: 1fr; }
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 8px !important;
+                margin-bottom: 14px !important;
+            }
+            .kpi-grid > .kpi-card:nth-child(5) {
+                grid-column: span 2 !important;
+            }
+            .kpi-card {
+                padding: 10px 12px !important;
+                border-radius: 10px !important;
+                min-height: 72px !important;
+            }
+            .kpi-label {
+                font-size: 10px !important;
+                margin-bottom: 2px !important;
+                line-height: 1.2 !important;
+            }
+            .kpi-value {
+                font-size: 15px !important;
+                margin: 2px 0 1px 0 !important;
+                line-height: 1.2 !important;
+            }
+            .kpi-card small {
+                font-size: 9.5px !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
         }
 
         .kpi-card {

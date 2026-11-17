@@ -80,6 +80,34 @@
         line-height: 1.2;
     }
 
+    @media (max-width: 767.98px) {
+        .bank-kpi-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 8px !important;
+            margin-bottom: 14px !important;
+        }
+        .bank-kpi-card {
+            padding: 10px 12px !important;
+            border-radius: 10px !important;
+            min-height: 72px !important;
+        }
+        .bank-kpi-card .kpi-label {
+            font-size: 9.5px !important;
+            margin-bottom: 2px !important;
+            letter-spacing: 0.2px !important;
+        }
+        .bank-kpi-card .kpi-value {
+            font-size: 15px !important;
+            line-height: 1.2 !important;
+        }
+        .bank-kpi-card small, .bank-kpi-card .text-muted {
+            font-size: 9px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+    }
+
     /* ══ VIRTUAL BANK CARDS GRID ══ */
     .bank-cards-grid {
         display: grid;

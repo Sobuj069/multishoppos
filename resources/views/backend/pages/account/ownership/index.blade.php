@@ -107,6 +107,31 @@
         margin-top: 6px;
     }
 
+    @media (max-width: 767.98px) {
+        .equity-kpi-card {
+            padding: 10px 12px !important;
+            border-radius: 10px !important;
+            min-height: 72px !important;
+        }
+        .equity-kpi-label {
+            font-size: 9.5px !important;
+            margin-bottom: 2px !important;
+            letter-spacing: 0.2px !important;
+            line-height: 1.2 !important;
+        }
+        .equity-kpi-val {
+            font-size: 15px !important;
+            line-height: 1.2 !important;
+        }
+        .equity-kpi-sub {
+            font-size: 9px !important;
+            margin-top: 2px !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+    }
+
     /* Partner Bento Cards */
     .partner-card {
         background: #ffffff;
@@ -260,9 +285,9 @@
         </div>
 
         <!-- ══ 4 EXECUTIVE EQUITY KPI CARDS ══ -->
-        <div class="row g-3 mb-4">
+        <div class="row g-2 g-md-3 mb-3 mb-md-4">
             <!-- 1. Total Injected Capital -->
-            <div class="col-xl-3 col-md-6 col-12 mb-2">
+            <div class="col-xl-3 col-md-6 col-6 mb-2 px-1 px-md-3">
                 <div class="equity-kpi-card eq-green">
                     <div>
                         <div class="equity-kpi-label text-success">
@@ -278,7 +303,7 @@
             </div>
 
             <!-- 2. Total Drawings / Withdrawals -->
-            <div class="col-xl-3 col-md-6 col-12 mb-2">
+            <div class="col-xl-3 col-md-6 col-6 mb-2 px-1 px-md-3">
                 <div class="equity-kpi-card eq-rose">
                     <div>
                         <div class="equity-kpi-label text-danger">
@@ -294,7 +319,7 @@
             </div>
 
             <!-- 3. Net Equity Balance -->
-            <div class="col-xl-3 col-md-6 col-12 mb-2">
+            <div class="col-xl-3 col-md-6 col-6 mb-2 px-1 px-md-3">
                 <div class="equity-kpi-card eq-purple">
                     <div>
                         <div class="equity-kpi-label" style="color: #9333ea;">
@@ -310,7 +335,7 @@
             </div>
 
             <!-- 4. Active Partners Count -->
-            <div class="col-xl-3 col-md-6 col-12 mb-2">
+            <div class="col-xl-3 col-md-6 col-6 mb-2 px-1 px-md-3">
                 <div class="equity-kpi-card eq-blue">
                     <div>
                         <div class="equity-kpi-label text-primary">

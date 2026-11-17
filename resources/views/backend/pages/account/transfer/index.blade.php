@@ -49,6 +49,29 @@
         height: 100%;
         background: #0284c7;
     }
+    @media (max-width: 767.98px) {
+        .transfer-kpi-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 8px !important;
+            margin-bottom: 14px !important;
+        }
+        .transfer-kpi-grid > .transfer-kpi-card:last-child:nth-child(odd) {
+            grid-column: span 2 !important;
+        }
+        .transfer-kpi-card {
+            padding: 10px 12px !important;
+            border-radius: 10px !important;
+            min-height: 72px !important;
+        }
+        .transfer-kpi-card .h3 {
+            font-size: 16px !important;
+            line-height: 1.2 !important;
+        }
+        .transfer-kpi-card small, .transfer-kpi-card .small {
+            font-size: 9.5px !important;
+            line-height: 1.2 !important;
+        }
+    }
     .transfer-table-card {
         background: #ffffff;
         border-radius: 16px;

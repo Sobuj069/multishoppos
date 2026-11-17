@@ -101,9 +101,24 @@
                 grid-template-columns: repeat(2, 1fr);
             }
         }
-        @media (max-width: 576px) {
+        @media (max-width: 767.98px) {
             .kpi-grid-4 {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 8px !important;
+                margin-bottom: 14px !important;
+            }
+            .kpi-card {
+                padding: 10px 12px !important;
+                border-radius: 10px !important;
+                min-height: 72px !important;
+            }
+            .kpi-val {
+                font-size: 16px !important;
+                line-height: 1.2 !important;
+            }
+            .kpi-card small, .kpi-card .text-xs {
+                font-size: 9.5px !important;
+                line-height: 1.2 !important;
             }
         }
         .kpi-card {
