@@ -19,6 +19,18 @@ class Product extends Model
     {
         return $this->hasMany(ProductVariation::class);
     }
+    public function branch_products()
+    {
+        return $this->hasMany(BranchProduct::class, 'product_id');
+    }
+    public function branchProducts()
+    {
+        return $this->hasMany(BranchProduct::class, 'product_id');
+    }
+    public function branches()
+    {
+        return $this->belongsToMany(Branch::class, 'branch_products', 'product_id', 'branch_id');
+    }
 
     public function size()
     {
