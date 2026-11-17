@@ -119,6 +119,48 @@
         margin-top: 6px;
     }
 
+    /* Mobile Compact 2-Column Responsive Grid */
+    @media (max-width: 767.98px) {
+        .pl-kpi-grid-container {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 8px !important;
+            margin-bottom: 16px !important;
+        }
+        .pl-kpi-grid-container > [class*="col-"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: none !important;
+            padding: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .pl-kpi-grid-container > [class*="col-"]:nth-child(5) {
+            grid-column: span 2 !important;
+        }
+        .pl-kpi-card {
+            padding: 10px 12px !important;
+            border-radius: 12px !important;
+            min-height: 82px !important;
+        }
+        .pl-kpi-label {
+            font-size: 10px !important;
+            font-weight: 800 !important;
+            margin-bottom: 4px !important;
+        }
+        .pl-kpi-val {
+            font-size: 15px !important;
+            line-height: 1.15 !important;
+        }
+        .pl-kpi-sub {
+            font-size: 9px !important;
+            margin-top: 3px !important;
+            line-height: 1.2 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+    }
+
     /* Audited Statement Table */
     .statement-table {
         width: 100%;
@@ -224,6 +266,13 @@
 @section('content')
 @php
     $currency = empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency');
+    $netSales = $netSales ?? ($metrics['netSales'] ?? 0);
+    $grossSales = $grossSales ?? ($metrics['grossSales'] ?? 0);
+    $cogs = $cogs ?? ($metrics['totalCogs'] ?? 0);
+    $grossProfit = $grossProfit ?? ($metrics['grossProfit'] ?? 0);
+    $grossProfitMargin = $grossProfitMargin ?? ($metrics['grossMarginPercent'] ?? 0);
+    $operatingExpenses = $operatingExpenses ?? ($metrics['totalOperatingExpenses'] ?? 0);
+    $netProfit = $netProfit ?? ($metrics['netProfit'] ?? 0);
     $merchant = function_exists('get_current_merchant_info') ? get_current_merchant_info() : [
         'name' => get_setting('com_name') ?: 'Business Enterprise',
         'address' => get_setting('com_address') ?: '',
@@ -307,9 +356,9 @@
         </div>
 
         <!-- ══ EXECUTIVE WATERFALL KPI CARDS ══ -->
-        <div class="row g-3 mb-4">
+        <div class="row g-3 mb-4 pl-kpi-grid-container">
             <!-- Net Sales -->
-            <div class="col-xl-2 col-md-4 col-sm-6 col-12 mb-2">
+            <div class="col-xl-2 col-md-4 col-sm-6 col-6 mb-2">
                 <div class="pl-kpi-card" style="border-left: 4px solid #3b82f6;">
                     <div>
                         <div class="pl-kpi-label text-primary">{{ __('Net Sales Revenue') }}</div>
@@ -320,7 +369,7 @@
             </div>
 
             <!-- COGS -->
-            <div class="col-xl-2 col-md-4 col-sm-6 col-12 mb-2">
+            <div class="col-xl-2 col-md-4 col-sm-6 col-6 mb-2">
                 <div class="pl-kpi-card" style="border-left: 4px solid #f97316;">
                     <div>
                         <div class="pl-kpi-label" style="color: #ea580c;">{{ __('Cost of Goods (COGS)') }}</div>
@@ -333,7 +382,7 @@
             </div>
 
             <!-- Gross Profit -->
-            <div class="col-xl-2 col-md-4 col-sm-6 col-12 mb-2">
+            <div class="col-xl-2 col-md-4 col-sm-6 col-6 mb-2">
                 <div class="pl-kpi-card" style="border-left: 4px solid #10b981;">
                     <div>
                         <div class="pl-kpi-label text-success">{{ __('Gross Profit') }}</div>
@@ -346,7 +395,7 @@
             </div>
 
             <!-- Operating Expenses -->
-            <div class="col-xl-3 col-md-6 col-sm-6 col-12 mb-2">
+            <div class="col-xl-3 col-md-6 col-sm-6 col-6 mb-2">
                 <div class="pl-kpi-card" style="border-left: 4px solid #ef4444;">
                     <div>
                         <div class="pl-kpi-label text-danger">{{ __('Operating Expenses') }}</div>

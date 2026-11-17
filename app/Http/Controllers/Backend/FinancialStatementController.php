@@ -273,6 +273,8 @@ class FinancialStatementController extends Controller
             'adCostsTotal'           => $adCostsTotal,
             'payrollTotal'           => $payrollTotal,
             'totalOperatingExpenses' => $totalOperatingExpenses,
+            'operatingProfit'        => $grossProfit - $totalOperatingExpenses,
+            'taxAmount'              => 0,
             'netProfit'              => $netProfit,
             'netMarginPercent'       => $netMarginPercent,
             'bankAccounts'           => $bankAccounts,
@@ -452,8 +454,9 @@ class FinancialStatementController extends Controller
         $ctx = $this->getFilterContext($request);
         $m = $this->computeFinancialMetrics($ctx['branchId'], $ctx['startDate'], $ctx['endDate']);
 
-        return view('backend.pages.financial.profit_loss', array_merge($ctx, [
+        return view('backend.pages.financial.profit_loss', array_merge($ctx, $m, [
             'metrics' => $m,
+            'expenseCategories' => $m['expensesByCategory'] ?? [],
         ]));
     }
 

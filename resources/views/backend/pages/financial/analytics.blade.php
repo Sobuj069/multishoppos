@@ -138,6 +138,52 @@
         margin-top: 6px;
     }
 
+    /* Mobile Compact 2-Column Responsive Grid */
+    @media (max-width: 767.98px) {
+        .ratio-grid-container {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 8px !important;
+            margin-bottom: 16px !important;
+        }
+        .ratio-grid-container > [class*="col-"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex: none !important;
+            padding: 0 !important;
+            margin-bottom: 0 !important;
+        }
+        .ratio-grid-container > [class*="col-"]:nth-child(5) {
+            grid-column: span 2 !important;
+        }
+        .ratio-card {
+            padding: 10px 12px !important;
+            border-radius: 12px !important;
+            min-height: 82px !important;
+        }
+        .ratio-card::before {
+            width: 4px !important;
+        }
+        .ratio-label {
+            font-size: 10px !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.2px !important;
+            margin-bottom: 4px !important;
+        }
+        .ratio-val {
+            font-size: 16px !important;
+            line-height: 1.15 !important;
+        }
+        .ratio-sub {
+            font-size: 9px !important;
+            margin-top: 3px !important;
+            line-height: 1.2 !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+    }
+
     /* Analytics Chart Container */
     .analytics-card {
         background: #ffffff;
@@ -246,9 +292,9 @@
         </div>
 
         <!-- ══ 5 CORE FINANCIAL HEALTH RATIOS ══ -->
-        <div class="row g-3 mb-4">
+        <div class="row g-3 mb-4 ratio-grid-container">
             <!-- 1. Gross Margin -->
-            <div class="col-xl-2 col-md-4 col-sm-6 col-12 mb-2">
+            <div class="col-xl-2 col-md-4 col-sm-6 col-6 mb-2">
                 <div class="ratio-card ratio-card-1">
                     <div>
                         <div class="ratio-label">
@@ -262,7 +308,7 @@
             </div>
 
             <!-- 2. Net Profit Margin -->
-            <div class="col-xl-2 col-md-4 col-sm-6 col-12 mb-2">
+            <div class="col-xl-2 col-md-4 col-sm-6 col-6 mb-2">
                 <div class="ratio-card ratio-card-2">
                     <div>
                         <div class="ratio-label">
@@ -280,7 +326,7 @@
             </div>
 
             <!-- 3. Expense Ratio -->
-            <div class="col-xl-2 col-md-4 col-sm-6 col-12 mb-2">
+            <div class="col-xl-2 col-md-4 col-sm-6 col-6 mb-2">
                 <div class="ratio-card ratio-card-3">
                     <div>
                         <div class="ratio-label">
@@ -294,7 +340,7 @@
             </div>
 
             <!-- 4. Current Liquidity Ratio -->
-            <div class="col-xl-3 col-md-6 col-sm-6 col-12 mb-2">
+            <div class="col-xl-3 col-md-6 col-sm-6 col-6 mb-2">
                 <div class="ratio-card ratio-card-4">
                     <div>
                         <div class="ratio-label">
