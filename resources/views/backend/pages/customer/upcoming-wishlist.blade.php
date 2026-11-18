@@ -93,7 +93,7 @@
                     <!-- Filter Form -->
                     <form action="{{ route('customer.upcoming-wishlist') }}" method="GET" class="mb-3" id="filterForm">
                         <div class="row align-items-end">
-                            <div class="col-lg-3 col-md-4 mb-2">
+                            <div class="col-lg-3 col-md-4 col-12 mb-2">
                                 <label class="font-weight-bold text-dark mb-1" style="font-size: 13px;">{{ __('Event Type') }}</label>
                                 <select name="type" class="form-control filter-select">
                                     <option value="all" {{ $filterType == 'all' ? 'selected' : '' }}>{{ __('All (Birthday / Anniversary)') }}</option>
@@ -101,15 +101,15 @@
                                     <option value="anniversary" {{ $filterType == 'anniversary' ? 'selected' : '' }}>{{ __('Anniversary') }}</option>
                                 </select>
                             </div>
-                            <div class="col-lg-3 col-md-4 mb-2">
-                                <label class="font-weight-bold text-dark mb-1" style="font-size: 13px;">{{ __('Start Date') }}</label>
+                            <div class="col-lg-3 col-md-4 col-6 px-1 px-md-2 mb-2">
+                                <label class="font-weight-bold text-dark mb-1" style="font-size: 12px;">{{ __('Start Date') }}</label>
                                 <input type="date" name="start_date" id="start_date" value="{{ $startDate->format('Y-m-d') }}" class="form-control filter-input">
                             </div>
-                            <div class="col-lg-3 col-md-4 mb-2">
-                                <label class="font-weight-bold text-dark mb-1" style="font-size: 13px;">{{ __('End Date') }}</label>
+                            <div class="col-lg-3 col-md-4 col-6 px-1 px-md-2 mb-2">
+                                <label class="font-weight-bold text-dark mb-1" style="font-size: 12px;">{{ __('End Date') }}</label>
                                 <input type="date" name="end_date" id="end_date" value="{{ $endDate->format('Y-m-d') }}" class="form-control filter-input">
                             </div>
-                            <div class="col-lg-3 col-md-12 mb-2 d-flex gap-2">
+                            <div class="col-lg-3 col-md-12 col-12 mb-2 d-flex gap-2">
                                 
                                 <a href="{{ route('customer.upcoming-wishlist') }}" class="btn btn-reset flex-fill">{{ __('Reset') }}</a>
                             </div>

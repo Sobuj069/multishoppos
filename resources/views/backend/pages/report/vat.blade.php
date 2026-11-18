@@ -185,17 +185,17 @@
         <div class="report-filter-card h-hide" id="h-hide">
             <form action="{{ route('report.vat') }}" method="GET">
                 <div class="form-row align-items-end">
-                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-3 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Start Date') }}</label>
                         <input type="date" name="start_date" class="form-control" style="height: 38px !important;" value="{{ $sdateStr }}">
                     </div>
 
-                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-3 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('End Date') }}</label>
                         <input type="date" name="end_date" class="form-control" style="height: 38px !important;" value="{{ $edateStr }}">
                     </div>
 
-                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-3 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Type') }}</label>
                         <select class="form-control select2" name="type" style="height: 38px !important;">
                             <option value="all" {{ ($type ?? '') == 'all' ? 'selected' : '' }}>{{ __('All (Sales & Purchases)') }}</option>
@@ -204,7 +204,7 @@
                         </select>
                     </div>
 
-                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-3 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Customer') }}</label>
                         <select class="form-control select2" name="customer_id">
                             <option value="">{{ __('All Customers') }}</option>
@@ -214,7 +214,7 @@
                         </select>
                     </div>
 
-                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-3 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Supplier') }}</label>
                         <select class="form-control select2" name="supplier_id">
                             <option value="">{{ __('All Suppliers') }}</option>
@@ -224,7 +224,7 @@
                         </select>
                     </div>
 
-                    <div class="col-lg-2 col-md-6 col-12 mb-3">
+                    <div class="col-lg-2 col-md-6 col-12 px-1 px-md-2 mb-2 mb-md-3">
                         <div class="d-flex align-items-center gap-1">
                             
                             <a href="{{ route('report.vat') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">

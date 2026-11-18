@@ -46,17 +46,17 @@
                             $products = App\Models\Product::get();
                         @endphp
                         <div class="row h-hide">
-                            <div class="col-md-3 col-12 mt-3">
+                            <div class="col-md-3 col-6 mt-2 mt-md-3 px-1 px-md-3">
                                 <input type="date" class="form-control" name="startDate" value="{{ $startDate }}" />
                             </div>
-                            <div class="col-md-3 col-12 mt-3">
+                            <div class="col-md-3 col-6 mt-2 mt-md-3 px-1 px-md-3">
                                 <input type="date" class="form-control" name="endDate" value="{{ $endDate }}" />
                             </div>
-                            <div class="col-md-3 col-12 mt-3">
+                            <div class="col-md-3 col-6 mt-2 mt-md-3 px-1 px-md-3">
                                 <input type="text" placeholder="{{ __('Scan Barcode / Transfer No') }}" name="barcode"
                                     value="{{ $barcode ?? ($invoice_no ?? '') }}" class="form-control barcode-filter-input" data-barcode-input>
                             </div>
-                            <div class="col-md-3 col-12 mt-3">
+                            <div class="col-md-3 col-6 mt-2 mt-md-3 px-1 px-md-3">
                                 <select name="product_id" id="" class="select2">
                                     <option value="">{{ __('Select Product') }}</option>
                                     @foreach ($products as $item)

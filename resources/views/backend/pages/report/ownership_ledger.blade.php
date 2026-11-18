@@ -66,15 +66,15 @@
             <div class="card card-body card_style mb-2" style="mask-type: -5px;" id="h-hide">
                 <form action="#">
                     <div class="form-row align-items-end">
-                        <div class="form-group col-md-3">
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
                             <label class="font-weight-bold text-muted small uppercase">{{ __('Start Date') }}</label>
                             <input type="date" name="start_date" class="form-control" style="height: 38px !important;" value="{{ (isset($sdate))?date('Y-m-d', strtotime($sdate)):''; }}">
                         </div>
-                        <div class="form-group col-md-3">
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
                             <label class="font-weight-bold text-muted small uppercase">{{ __('End Date') }}</label>
                             <input type="date" name="end_date" class="form-control" style="height: 38px !important;" value="{{ (isset($edate))?date('Y-m-d', strtotime($edate)):''; }}">
                         </div>
-                        <div class="form-group col-md-6">
+                        <div class="form-group col-12 col-md-6 px-1 px-md-2 mb-2">
                             <label class="d-none d-md-block">&nbsp;</label>
                             <div class="d-flex flex-wrap justify-content-between align-items-center">
                                 <div class="mb-2 mb-sm-0">

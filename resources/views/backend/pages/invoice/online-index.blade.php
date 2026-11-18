@@ -176,20 +176,20 @@
                             $products = App\Models\Product::get();
                         @endphp
                         <div class="row h-hide align-items-end mb-2">
-                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6 mb-2 px-1 px-md-2">
                                 <label class="font-weight-bold text-muted small mb-1">{{ __('Start Date') }}</label>
                                 <input type="date" class="form-control" name="startDate" value="{{ $startDate }}" />
                             </div>
-                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6 mb-2 px-1 px-md-2">
                                 <label class="font-weight-bold text-muted small mb-1">{{ __('End Date') }}</label>
                                 <input type="date" class="form-control" name="endDate" value="{{ $endDate }}" />
                             </div>
-                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                            <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6 mb-2 px-1 px-md-2">
                                 <label class="font-weight-bold text-muted small mb-1">{{ __('Barcode / Invoice') }}</label>
                                 <input type="text" placeholder="{{ __('Scan Barcode / Invoice No') }}" name="barcode"
                                     value="{{ $barcode ?? ($invoice_no ?? '') }}" class="form-control barcode-filter-input" data-barcode-input>
                             </div>
-                            <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                            <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-6 mb-2 px-1 px-md-2">
                                 <label class="font-weight-bold text-muted small mb-1">{{ __('Product') }}</label>
                                 <select name="product_id" id="" class="select2 form-control">
                                     <option value="">{{ __('Select Product') }}</option>
@@ -199,7 +199,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 mb-2">
+                            <div class="col-xl-3 col-lg-3 col-md-4 col-sm-6 col-12 mb-2 px-1 px-md-2">
                                 <label class="font-weight-bold text-muted small mb-1">{{ __('Customer') }}</label>
                                 <select name="customer_id" id="" class="select2 form-control">
                                     <option value="">{{ __('Select Customer') }}</option>

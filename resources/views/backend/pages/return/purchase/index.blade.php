@@ -183,6 +183,39 @@
         border: 1px solid #334155;
         transition: all 0.2s ease;
     }
+    @media (max-width: 767.98px) {
+        .filter-bento-strip {
+            padding: 10px 12px !important;
+            margin-bottom: 12px !important;
+        }
+        .filter-bento-strip .form-group {
+            margin-bottom: 6px !important;
+        }
+        .filter-bento-strip .form-control,
+        .filter-bento-strip .btn {
+            height: 36px !important;
+            font-size: 12px !important;
+        }
+        .filter-bento-strip label {
+            font-size: 10.5px !important;
+            margin-bottom: 2px !important;
+        }
+        .kpi-bento-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 8px !important;
+        }
+        .kpi-bento-card {
+            padding: 10px 12px !important;
+            border-radius: 10px !important;
+            min-height: 70px !important;
+        }
+        .kpi-bento-card .kpi-title {
+            font-size: 10px !important;
+        }
+        .kpi-bento-card .kpi-value {
+            font-size: 15px !important;
+        }
+    }
 </style>
 @endpush
 
@@ -242,13 +275,13 @@
         <div class="filter-bento-strip" id="h-hide">
             <form action="{{ url('rtnPurchase')}}">
                 <div class="form-row align-items-end">
-                    <div class="form-group col-md-3 mb-2">
-                        <label class="font-weight-bold mb-1" style="font-size: 12px; text-transform: uppercase;">{{ __('Barcode / Purchase No') }}</label>
+                    <div class="form-group col-6 col-md-3 mb-2 px-1 px-md-2">
+                        <label class="font-weight-bold mb-1" style="font-size: 11.5px; text-transform: uppercase;">{{ __('Barcode / Purchase No') }}</label>
                         <input type="text" name="barcode" class="form-control barcode-filter-input font-weight-bold" data-barcode-input
                             placeholder="{{ __('Scan or type ref...') }}" value="{{ $barcode ?? '' }}" style="border-radius: 8px; border: 1.5px solid #cbd5e1; height: 40px;">
                     </div>
-                    <div class="form-group col-md-3 mb-2">
-                        <label class="font-weight-bold mb-1" style="font-size: 12px; text-transform: uppercase;">{{ __('Supplier') }}</label>
+                    <div class="form-group col-6 col-md-3 mb-2 px-1 px-md-2">
+                        <label class="font-weight-bold mb-1" style="font-size: 11.5px; text-transform: uppercase;">{{ __('Supplier') }}</label>
                         <select class="select2 form-control" name="supplier_id" style="width: 100%;">
                             <option selected value="">{{ __('All Suppliers') }}</option>
                             @foreach ($suppliers as $supplier)
@@ -256,15 +289,15 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="form-group col-md-2 mb-2">
-                        <label class="font-weight-bold mb-1" style="font-size: 12px; text-transform: uppercase;">{{ __('Start Date') }}</label>
+                    <div class="form-group col-6 col-md-2 mb-2 px-1 px-md-2">
+                        <label class="font-weight-bold mb-1" style="font-size: 11.5px; text-transform: uppercase;">{{ __('Start Date') }}</label>
                         <input type="date" name="startDate" class="form-control font-weight-bold" value="{{ $startDate ?? '' }}" style="border-radius: 8px; border: 1.5px solid #cbd5e1; height: 40px;">
                     </div>
-                    <div class="form-group col-md-2 mb-2">
-                        <label class="font-weight-bold mb-1" style="font-size: 12px; text-transform: uppercase;">{{ __('End Date') }}</label>
+                    <div class="form-group col-6 col-md-2 mb-2 px-1 px-md-2">
+                        <label class="font-weight-bold mb-1" style="font-size: 11.5px; text-transform: uppercase;">{{ __('End Date') }}</label>
                         <input type="date" name="endDate" class="form-control font-weight-bold" value="{{ $endDate ?? '' }}" style="border-radius: 8px; border: 1.5px solid #cbd5e1; height: 40px;">
                     </div>
-                    <div class="form-group col-md-2 mb-2 d-flex align-items-center gap-2">
+                    <div class="form-group col-12 col-md-2 mb-2 px-1 px-md-2 d-flex align-items-center gap-2">
                         <button type="submit" class="btn btn-filter-action flex-grow-1" style="height: 40px;">
                             <i class="feather icon-filter mr-1"></i> {{ __('Filter') }}
                         </button>

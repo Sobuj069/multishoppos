@@ -101,17 +101,17 @@
                 <div class="card-body pt-1">
                     <form action="{{ route('quotation.index') }}" method="GET">
                         <div class="row h-hide">
-                            <div class="col-md col-12 mt-1">
+                            <div class="col-md col-6 mt-1 px-1 px-md-2">
                                 <input type="date" class="form-control" name="startDate" value="{{ request('startDate') }}" />
                             </div>
-                            <div class="col-md col-12 mt-1">
+                            <div class="col-md col-6 mt-1 px-1 px-md-2">
                                 <input type="date" class="form-control" name="endDate" value="{{ request('endDate') }}" />
                             </div>
-                            <div class="col-md col-12 mt-1">
+                            <div class="col-md col-6 mt-1 px-1 px-md-2">
                                 <input type="text" placeholder="{{ __('Scan Barcode / Quotation No') }}" name="barcode"
                                     value="{{ $barcode ?? (request('quotation_no') ?? '') }}" class="form-control barcode-filter-input" data-barcode-input>
                             </div>
-                            <div class="col-md col-12 mt-1">
+                            <div class="col-md col-6 mt-1 px-1 px-md-2">
                                 <select name="product_id" id="" class="select2">
                                     <option value="">{{ __('Select Product') }}</option>
                                     @foreach ($allProduct as $item)
@@ -120,7 +120,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md col-12 mt-1">
+                            <div class="col-md col-12 col-sm-6 mt-1 px-1 px-md-2">
                                 <select name="customer_id" id="" class="select2">
                                     <option value="">{{ __('Select Customer') }}</option>
                                     @foreach ($allCustomer as $item)

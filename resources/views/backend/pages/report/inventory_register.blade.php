@@ -42,7 +42,7 @@
             <div class="card card-body card_style mb-2" style="margin-top: -5px;" id="h-hide">
                 <form action="{{ route('report.inventory.register') }}">
                     <div class="form-row align-items-end mb-2">
-                        <div class="form-group col-md-3">
+                        <div class="form-group col-12 col-md-3 px-1 px-md-2 mb-2">
                             <label class="font-weight-bold text-muted small uppercase">{{ __('Date Range') }}</label>
                             <div class="d-flex align-items-center">
                                 <input type="date" name="start_date" class="form-control" style="height: 38px !important;"
@@ -52,7 +52,7 @@
                                     value="{{ isset($edate) ? date('Y-m-d', strtotime($edate)) : '' }}">
                             </div>
                         </div>
-                        <div class="form-group col-md-2">
+                        <div class="form-group col-6 col-md-2 px-1 px-md-2 mb-2">
                             <label class="font-weight-bold text-muted small uppercase">{{ __('Product') }}</label>
                             <select name="product_id" class="select2 form-control">
                                 <option value="">{{ __('All Products') }}</option>
@@ -61,7 +61,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="form-group col-md-2">
+                        <div class="form-group col-6 col-md-2 px-1 px-md-2 mb-2">
                             <label class="font-weight-bold text-muted small uppercase">{{ __('Category') }}</label>
                             <select name="category_id" class="select2 form-control">
                                 <option value="">{{ __('All Categories') }}</option>
@@ -70,7 +70,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="form-group col-md-2">
+                        <div class="form-group col-6 col-md-2 px-1 px-md-2 mb-2">
                             <label class="font-weight-bold text-muted small uppercase">{{ __('Brand') }}</label>
                             <select name="brand_id" class="select2 form-control">
                                 <option value="">{{ __('All Brands') }}</option>
@@ -79,7 +79,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="form-group col-md-2">
+                        <div class="form-group col-6 col-md-2 px-1 px-md-2 mb-2">
                             <label class="font-weight-bold text-muted small uppercase">{{ __('Group By') }}</label>
                             <select name="group_by" class="form-control" style="height: 38px !important;">
                                 <option value="date_wise" {{ $group_by == 'date_wise' ? 'selected' : '' }}>{{ __('Date Wise') }}</option>

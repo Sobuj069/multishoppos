@@ -119,6 +119,23 @@
         color: #ffffff !important;
         transform: translateY(-1px);
     }
+    @media (max-width: 767.98px) {
+        .filter-card {
+            padding: 10px 12px !important;
+            margin-bottom: 12px !important;
+        }
+        .filter-card .form-group {
+            margin-bottom: 6px !important;
+        }
+        .filter-card .form-control {
+            height: 36px !important;
+            font-size: 12px !important;
+        }
+        .filter-card label {
+            font-size: 11px !important;
+            margin-bottom: 2px !important;
+        }
+    }
 </style>
 @endpush
 
@@ -129,13 +146,13 @@
             <div class="filter-card" id="h-hide">
                 <form action="{{ route('return.sale') }}">
                     <div class="form-row">
-                        <div class="form-group col-md-3">
-                            <label class="font-weight-bold mb-1" style="font-size: 12.5px;">{{ __('Barcode / Invoice') }}</label>
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
+                            <label class="font-weight-bold mb-1" style="font-size: 11.5px;">{{ __('Barcode / Invoice') }}</label>
                             <input type="text" name="barcode" class="form-control barcode-filter-input font-weight-bold" data-barcode-input
                                 placeholder="{{ __('Scan Barcode / Invoice') }}" value="{{ $barcode ?? '' }}" style="border-radius: 8px; border: 1.5px solid #94a3b8;">
                         </div>
-                        <div class="form-group col-md-3">
-                            <label class="font-weight-bold mb-1" style="font-size: 12.5px;">{{ __('Customer') }}</label>
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
+                            <label class="font-weight-bold mb-1" style="font-size: 11.5px;">{{ __('Customer') }}</label>
                             <select class="select2 form-control" name="customer_id" style="width: 100%;">
                                 <option selected value="">{{ __('Select Customer') }}</option>
                                 @foreach ($customers as $customer)
@@ -143,12 +160,12 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="form-group col-md-3">
-                            <label class="font-weight-bold mb-1" style="font-size: 12.5px;">{{ __('Start Date') }}</label>
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
+                            <label class="font-weight-bold mb-1" style="font-size: 11.5px;">{{ __('Start Date') }}</label>
                             <input type="date" name="startDate" class="form-control font-weight-bold" value="{{ $startDate ?? '' }}" style="border-radius: 8px; border: 1.5px solid #94a3b8;">
                         </div>
-                        <div class="form-group col-md-3">
-                            <label class="font-weight-bold mb-1" style="font-size: 12.5px;">{{ __('End Date') }}</label>
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
+                            <label class="font-weight-bold mb-1" style="font-size: 11.5px;">{{ __('End Date') }}</label>
                             <input type="date" name="endDate" class="form-control font-weight-bold" value="{{ $endDate ?? '' }}" style="border-radius: 8px; border: 1.5px solid #94a3b8;">
                         </div>
                     </div>

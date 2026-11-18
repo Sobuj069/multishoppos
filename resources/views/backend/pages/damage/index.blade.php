@@ -15,11 +15,11 @@
             <div class="card card-body card_style mb-2" style="margin-top: -3px" id="h-hide">
                 <form action="{{ route('damage.index') }}">
                     <div class="form-row">
-                        <div class="form-group col-md-3">
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
                             <input type="text" name="barcode" class="form-control barcode-filter-input" data-barcode-input
                                 placeholder="{{ __('Scan Barcode / Search Product') }}" value="{{ $barcode ?? '' }}">
                         </div>
-                        <div class="form-group col-md-3">
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
                             <select class="select2" name="product_id">
                                 <option selected value="">{{ __('Select Product') }}</option>
                                 @foreach ($products as $product)
@@ -29,11 +29,11 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="form-group col-md-3">
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
                             <input type="date" name="start_date" class="form-control"
                                 value="{{ isset($sdate) ? date('Y-m-d', strtotime($sdate)) : '' }}">
                         </div>
-                        <div class="form-group col-md-3">
+                        <div class="form-group col-6 col-md-3 px-1 px-md-2 mb-2">
                             <input type="date" name="end_date" class="form-control"
                                 value="{{ isset($edate) ? date('Y-m-d', strtotime($edate)) : '' }}">
                         </div>

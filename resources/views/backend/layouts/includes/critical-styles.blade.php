@@ -1342,6 +1342,63 @@
         }
     }
 
+    /* =========================================================
+       UNIVERSAL COMPACT 2-COLUMN MOBILE GRID FOR ALL FILTER FORMS
+       ========================================================= */
+    @media (max-width: 767.98px) {
+        .filter-card .form-row > [class*="col-"]:not(.col-12),
+        .filter-bento-strip .form-row > [class*="col-"]:not(.col-12),
+        .report-filter-card .form-row > [class*="col-"]:not(.col-12),
+        .report-filter-card .row > [class*="col-"]:not(.col-12),
+        .card_style form .row > [class*="col-"]:not(.col-12),
+        .card_style form .form-row > [class*="col-"]:not(.col-12),
+        .fin-filter-card form .row > [class*="col-"]:not(.col-12) {
+            flex: 0 0 50% !important;
+            max-width: 50% !important;
+            padding-left: 4px !important;
+            padding-right: 4px !important;
+            margin-bottom: 8px !important;
+        }
+
+        .filter-card,
+        .filter-bento-strip,
+        .report-filter-card,
+        .fin-filter-card {
+            padding: 10px 12px !important;
+            margin-bottom: 12px !important;
+        }
+
+        .filter-card .form-group,
+        .filter-bento-strip .form-group,
+        .report-filter-card .form-group {
+            margin-bottom: 6px !important;
+        }
+
+        .filter-card .form-control,
+        .filter-bento-strip .form-control,
+        .report-filter-card .form-control,
+        .card_style form .form-control {
+            height: 36px !important;
+            font-size: 12px !important;
+            padding: 4px 8px !important;
+        }
+
+        .filter-card label,
+        .filter-bento-strip label,
+        .report-filter-card label,
+        .card_style form label {
+            font-size: 10.5px !important;
+            margin-bottom: 2px !important;
+        }
+
+        .filter-card .select2-container,
+        .filter-bento-strip .select2-container,
+        .report-filter-card .select2-container,
+        .card_style form .select2-container {
+            width: 100% !important;
+        }
+    }
+
     /* Global Print Layout Optimization Styles */
     @media print {
         .modern-sidebar,

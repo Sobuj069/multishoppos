@@ -135,21 +135,21 @@
                 <div class="form-row align-items-end">
                     
                     {{-- Start Date --}}
-                    <div class="col-md-2 col-sm-6 col-12 mb-3">
+                    <div class="col-md-2 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Start Date') }}</label>
                         <input type="date" name="start_date" class="form-control" style="height: 38px !important;"
                             value="{{ $sdate }}">
                     </div>
 
                     {{-- End Date --}}
-                    <div class="col-md-2 col-sm-6 col-12 mb-3">
+                    <div class="col-md-2 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('End Date') }}</label>
                         <input type="date" name="end_date" class="form-control" style="height: 38px !important;"
                             value="{{ $edate }}">
                     </div>
 
                     {{-- Category --}}
-                    <div class="col-md-2 col-sm-6 col-12 mb-3">
+                    <div class="col-md-2 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Category') }}</label>
                         <select class="select2" name="category_id">
                             <option value="">{{ __('All Categories') }}</option>
@@ -163,7 +163,7 @@
 
                     {{-- Sub Category --}}
                     @if (env('APP_SUB_CATEGORY') == 'yes')
-                        <div class="col-md-2 col-sm-6 col-12 mb-3">
+                        <div class="col-md-2 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                             <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Sub Category') }}</label>
                             <select class="select2" name="sub_category_id">
                                 <option value="">{{ __('All Sub Categories') }}</option>
@@ -177,7 +177,7 @@
                     @endif
 
                     {{-- Brand --}}
-                    <div class="col-md-2 col-sm-6 col-12 mb-3">
+                    <div class="col-md-2 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Brand') }}</label>
                         <select class="select2" name="brand_id">
                             <option value="">{{ __('All Brands') }}</option>
@@ -190,7 +190,7 @@
                     </div>
 
                     {{-- Top Limit --}}
-                    <div class="col-md-2 col-sm-6 col-12 mb-3">
+                    <div class="col-md-2 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Top Limit') }}</label>
                         <select class="form-control" name="limit" style="height: 38px !important;">
                             <option value="10" {{ $limit == 10 ? 'selected' : '' }}>{{ __('Top 10 Products') }}</option>
@@ -202,7 +202,7 @@
                     </div>
 
                     {{-- Sort By --}}
-                    <div class="col-md-2 col-sm-6 col-12 mb-3">
+                    <div class="col-md-2 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Sort By') }}</label>
                         <select class="form-control" name="sort_by" style="height: 38px !important;">
                             <option value="qty" {{ $sortBy == 'qty' ? 'selected' : '' }}>{{ __('Highest Sold Qty') }}</option>
@@ -212,7 +212,7 @@
                     </div>
 
                     {{-- Action Buttons --}}
-                    <div class="col-md-4 col-12 mb-3">
+                    <div class="col-md-4 col-12 mb-2 mb-md-3 px-1 px-md-2">
                         <div class="d-flex align-items-center" style="gap: 5px;">
                             
                             <a href="{{ route('report.top-selling') }}" class="btn add_list_btn_reset flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">

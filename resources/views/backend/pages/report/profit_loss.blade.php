@@ -216,19 +216,19 @@
         <div class="report-filter-card h-hide" id="h-hide">
             <form action="{{ route('report.profit-loss') }}" method="GET">
                 <div class="form-row align-items-end">
-                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Start Month') }}</label>
                         <input type="month" name="start_month" class="form-control" style="height: 38px !important;"
                             value="{{ isset($sdate) ? date('Y-m', strtotime($sdate)) : date('Y-01') }}">
                     </div>
 
-                    <div class="col-lg-3 col-md-4 col-sm-6 mb-3">
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('End Month') }}</label>
                         <input type="month" name="end_month" class="form-control" style="height: 38px !important;"
                             value="{{ isset($edate) ? date('Y-m', strtotime($edate)) : date('Y-m') }}">
                     </div>
 
-                    <div class="col-lg-6 col-md-4 col-12 mb-3">
+                    <div class="col-lg-6 col-md-4 col-12 px-1 px-md-2 mb-2 mb-md-3">
                         <div class="d-flex align-items-center gap-1">
                             
                             <a href="{{ route('report.profit-loss') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">

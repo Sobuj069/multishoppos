@@ -36,13 +36,13 @@
                             $total_expense = 0 ;
                         @endphp
                         <div class="row h-hide">
-                            <div class="col-md-3 mt-2">
+                            <div class="col-md-3 col-6 mt-2 px-1 px-md-3">
                                 <input type="date" class="form-control" name="startDate" value="{{ $startDate }}" />
                             </div>
-                            <div class="col-md-3 mt-2">
+                            <div class="col-md-3 col-6 mt-2 px-1 px-md-3">
                                 <input type="date" class="form-control" name="endDate" value="{{ $endDate }}" />
                             </div>
-                            <div class="col-md-3 col-12 mt-2">
+                            <div class="col-md-3 col-12 mt-2 px-1 px-md-3">
                                 <select name="category_id" id="" class="select2">
                                     <option value="">{{ __('Select Category') }}</option>
                                     @foreach ($categorys as $item)
@@ -52,8 +52,8 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-3 mt-2">
-                                <div class="col-md-12 col-12">
+                            <div class="col-md-3 col-12 mt-2 px-1 px-md-3">
+                                <div class="col-md-12 col-12 p-0">
                                     
                                     <a href="{{ route('expense.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                                     <a href="" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>

@@ -94,24 +94,24 @@
         </div>
 
         <!-- Filter Form -->
-        <div class="p-3 border-bottom" style="background: #f8fafc; border-bottom: 1.5px solid #cbd5e1 !important;">
+        <div class="p-2 p-md-3 border-bottom" style="background: #f8fafc; border-bottom: 1.5px solid #cbd5e1 !important;">
             <form method="GET" action="{{ route('stock-audit.index') }}" class="row align-items-end">
-                <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
-                    <label class="font-weight-bold text-dark mb-1" style="font-size: 12px;">{{ __('Audit No') }}</label>
+                <div class="col-md-3 col-sm-6 col-6 px-1 px-md-3 mb-2 mb-md-0">
+                    <label class="font-weight-bold text-dark mb-1" style="font-size: 11.5px;">{{ __('Audit No') }}</label>
                     <input type="text" name="audit_no" value="{{ request('audit_no') }}" placeholder="SA-00001" class="form-control form-control-sm font-weight-bold" style="border: 1.5px solid #94a3b8; border-radius: 6px;">
                 </div>
 
-                <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
-                    <label class="font-weight-bold text-dark mb-1" style="font-size: 12px;">{{ __('Start Date') }}</label>
+                <div class="col-md-3 col-sm-6 col-6 px-1 px-md-3 mb-2 mb-md-0">
+                    <label class="font-weight-bold text-dark mb-1" style="font-size: 11.5px;">{{ __('Start Date') }}</label>
                     <input type="date" name="startDate" value="{{ request('startDate') }}" class="form-control form-control-sm font-weight-bold" style="border: 1.5px solid #94a3b8; border-radius: 6px;">
                 </div>
 
-                <div class="col-md-3 col-sm-6 mb-2 mb-md-0">
-                    <label class="font-weight-bold text-dark mb-1" style="font-size: 12px;">{{ __('End Date') }}</label>
+                <div class="col-md-3 col-sm-6 col-6 px-1 px-md-3 mb-2 mb-md-0">
+                    <label class="font-weight-bold text-dark mb-1" style="font-size: 11.5px;">{{ __('End Date') }}</label>
                     <input type="date" name="endDate" value="{{ request('endDate') }}" class="form-control form-control-sm font-weight-bold" style="border: 1.5px solid #94a3b8; border-radius: 6px;">
                 </div>
 
-                <div class="col-md-3 col-sm-6 d-flex align-items-center gap-2">
+                <div class="col-md-3 col-sm-6 col-6 px-1 px-md-3 d-flex align-items-center gap-2 mb-2 mb-md-0">
                     
                     <a href="{{ route('stock-audit.index') }}" class="btn btn-sm btn-outline-secondary font-weight-bold px-3 py-1" style="border-radius: 6px; height: 32px;">
                         {{ __('Reset') }}

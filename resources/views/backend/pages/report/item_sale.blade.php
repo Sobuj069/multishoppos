@@ -205,13 +205,13 @@
         <div class="report-filter-card h-hide" id="h-hide">
             <form action="{{ route('report.item-sale') }}" method="GET">
                 <div class="form-row align-items-end">
-                    <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-4 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Search Barcode') }}</label>
                         <input type="text" name="barcode" class="form-control barcode-filter-input" data-barcode-input style="height: 38px !important;"
                             placeholder="{{ __('Scan Barcode / Product') }}" value="{{ request('barcode') ?? '' }}">
                     </div>
 
-                    <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-4 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Category') }}</label>
                         <select class="select2 form-control" name="category_id">
                             <option value="">{{ __('All Categories') }}</option>
@@ -222,7 +222,7 @@
                     </div>
 
                     @if (env('APP_SUB_CATEGORY') == 'yes')
-                    <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-4 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Sub Category') }}</label>
                         <select class="select2 form-control" name="sub_category_id">
                             <option value="">{{ __('All Sub Categories') }}</option>
@@ -233,7 +233,7 @@
                     </div>
                     @endif
 
-                    <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-4 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Product') }}</label>
                         <select class="select2 form-control" name="product_id">
                             <option value="">{{ __('All Products') }}</option>
@@ -243,12 +243,12 @@
                         </select>
                     </div>
 
-                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-3 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Start Date') }}</label>
                         <input type="date" name="start_date" class="form-control" style="height: 38px !important;" value="{{ $sdateStr }}">
                     </div>
 
-                    <div class="col-lg-2 col-md-3 col-sm-6 mb-3">
+                    <div class="col-lg-2 col-md-3 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('End Date') }}</label>
                         <input type="date" name="end_date" class="form-control" style="height: 38px !important;" value="{{ $edateStr }}">
                     </div>

@@ -190,7 +190,7 @@
         <div class="report-filter-card h-hide" id="h-hide">
             <form action="{{ route('report.supplier-ledger') }}" method="GET">
                 <div class="form-row align-items-end">
-                    <div class="col-lg-4 col-md-5 col-12 mb-3">
+                    <div class="col-lg-4 col-md-5 col-12 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Select Supplier *') }}</label>
                         <select class="select2 form-control" id="supplier" name="supplier_id" required>
                             <option value="">{{ __('Select Supplier') }}</option>
@@ -203,17 +203,17 @@
                         </select>
                     </div>
 
-                    <div class="col-lg-3 col-md-3 col-sm-6 mb-3">
+                    <div class="col-lg-3 col-md-3 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Start Date') }}</label>
                         <input type="date" name="start_date" class="form-control" style="height: 38px !important;" value="{{ $sdateStr }}">
                     </div>
 
-                    <div class="col-lg-3 col-md-3 col-sm-6 mb-3">
+                    <div class="col-lg-3 col-md-3 col-sm-6 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('End Date') }}</label>
                         <input type="date" name="end_date" class="form-control" style="height: 38px !important;" value="{{ $edateStr }}">
                     </div>
 
-                    <div class="col-lg-2 col-md-6 col-12 mb-3">
+                    <div class="col-lg-2 col-md-6 col-12 px-1 px-md-2 mb-2 mb-md-3">
                         <div class="d-flex align-items-center gap-1">
                             
                             <a href="{{ route('report.supplier-ledger') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">

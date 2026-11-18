@@ -55,7 +55,7 @@
         <div class="card card-body card_style mb-2" id="h-hide">
             <form action="{{ route('report.account-ledger') }}" method="GET">
                 <div class="form-row align-items-end">
-                    <div class="col-md-3 col-12 mb-3">
+                    <div class="col-md-3 col-12 mb-2 mb-md-3 px-1 px-md-2">
                         <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Bank Account') }}</label>
                         <select class="select2 " name="bank_id" required>
                             <option value="">{{ __('Select Bank Account') }}</option>
@@ -66,15 +66,15 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-2 col-12 mb-3">
+                    <div class="col-md-2 col-6 mb-2 mb-md-3 px-1 px-md-2">
                         <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('Start Date') }}</label>
                         <input type="date" name="start_date" class="form-control" style="height: 38px !important;" value="{{ request('start_date') }}">
                     </div>
-                    <div class="col-md-2 col-12 mb-3">
+                    <div class="col-md-2 col-6 mb-2 mb-md-3 px-1 px-md-2">
                         <label class="font-weight-bold text-muted small uppercase mb-1">{{ __('End Date') }}</label>
                         <input type="date" name="end_date" class="form-control" style="height: 38px !important;" value="{{ request('end_date') }}">
                     </div>
-                    <div class="col-md-5 col-12 mb-3">
+                    <div class="col-md-5 col-12 mb-2 mb-md-3 px-1 px-md-2">
                         <div class="d-flex align-items-center" style="gap: 5px;">
                             
                             <a href="{{ route('report.account-ledger') }}" class="btn add_list_btn_reset flex-grow-1" style="height: 38px !important; display: flex; align-items: center; justify-content: center;">

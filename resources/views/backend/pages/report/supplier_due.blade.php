@@ -181,7 +181,7 @@
         <div class="report-filter-card h-hide">
             <form action="{{ route('report.supplier-due') }}" method="GET">
                 <div class="form-row align-items-end">
-                    <div class="col-lg-4 col-md-5 col-12 mb-3">
+                    <div class="col-lg-4 col-md-5 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Filter by Supplier') }}</label>
                         <select name="supplier_id" class="select2 form-control">
                             <option value="">{{ __('All Suppliers') }}</option>
@@ -193,12 +193,12 @@
                         </select>
                     </div>
 
-                    <div class="col-lg-4 col-md-4 col-12 mb-3">
+                    <div class="col-lg-4 col-md-4 col-6 px-1 px-md-2 mb-2 mb-md-3">
                         <label class="font-weight-bold text-muted small text-uppercase mb-1">{{ __('Search Phone Number') }}</label>
                         <input type="text" placeholder="{{ __('e.g. 01721551970') }}" name="phone_no" value="{{ $phone_no }}" class="form-control" style="height: 38px !important;">
                     </div>
 
-                    <div class="col-lg-4 col-md-3 col-12 mb-3">
+                    <div class="col-lg-4 col-md-3 col-12 px-1 px-md-2 mb-2 mb-md-3">
                         <div class="d-flex align-items-center gap-1">
                             
                             <a href="{{ route('report.supplier-due') }}" class="btn btn-light border btn-sm flex-grow-1 font-weight-bold" style="height: 38px; display:flex; align-items:center; justify-content:center;">
