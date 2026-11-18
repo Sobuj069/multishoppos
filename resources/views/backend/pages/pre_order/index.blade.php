@@ -51,11 +51,11 @@
                 {{-- Filter Form --}}
                 <form action="{{ route('pre-orders.index') }}" method="GET">
                     <div class="row h-hide mt-2">
-                        <div class="col-md col-12 mt-1">
+                        <div class="col-md-4 col-6 mt-1">
                             <input type="text" class="form-control" name="pre_order_no"
                                 value="{{ request('pre_order_no') }}" placeholder="{{ __('Pre-Order No') }}">
                         </div>
-                        <div class="col-md col-12 mt-1">
+                        <div class="col-md-4 col-6 mt-1">
                             <select name="customer_id" class="select2">
                                 <option value="">{{ __('All Customers') }}</option>
                                 @foreach ($customers as $cust)
@@ -65,7 +65,7 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="col-md col-12 mt-1">
+                        <div class="col-md-4 col-6 mt-1">
                             <select name="status" class="form-control">
                                 <option value="">{{ __('Pending (Default)') }}</option>
                                 <option value="pending"   {{ request('status') == 'pending'   ? 'selected' : '' }}>{{ __('Pending') }}</option>
@@ -76,7 +76,7 @@
                     </div>
                     <div class="row mt-2 h-hide">
                         <div class="col-md-12">
-                            
+                            <a href="{{ route('pre-orders.create') }}" class="btn add_list_btn"><i class="feather icon-plus mr-1"></i> {{ __('Add Pre-Order') }}</a>
                             <a href="{{ route('pre-orders.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
                         </div>
                     </div>

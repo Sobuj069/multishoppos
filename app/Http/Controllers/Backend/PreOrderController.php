@@ -20,10 +20,6 @@ class PreOrderController extends Controller
      */
     public function index(Request $request)
     {
-        if (env('APP_ONLINE') != 'yes') {
-            abort(403, 'Pre-Order module is disabled.');
-        }
-
         $userBranchId = auth()->user()->branch_id;
 
         $query = PreOrder::with(['customer', 'branch', 'user', 'items.product']);
@@ -57,14 +53,18 @@ class PreOrderController extends Controller
     }
 
     /**
+     * Show form to create a new pre-order (opens POS in pre-order mode).
+     */
+    public function create()
+    {
+        return redirect()->route('invoice.create', ['is_pre_order' => 1]);
+    }
+
+    /**
      * Store a new pre-order from POS (without deducting stock).
      */
     public function store(Request $request)
     {
-        if (env('APP_ONLINE') != 'yes') {
-            return response()->json(['status' => 'error', 'message' => __('Pre-Order module is disabled.')], 403);
-        }
-
         // Map POS input names (main_qty / quantity_input -> quantity, rate -> unit_price)
         $quantities = $request->input('quantity', $request->input('main_qty', $request->input('quantity_input', [])));
         $unitPrices = $request->input('unit_price', $request->input('rate', []));
@@ -247,11 +247,6 @@ class PreOrderController extends Controller
      */
     public function convertToSale($id)
     {
-        if (env('APP_ONLINE') != 'yes') {
-            session()->flash('error', __('Pre-Order module is disabled.'));
-            return redirect()->back();
-        }
-
         $preOrder = PreOrder::with('items.product', 'customer')->find($id);
 
         if (!$preOrder) {
@@ -304,57 +299,6 @@ class PreOrderController extends Controller
         }
 
         // --- Convert Pre-Order to Invoice (Sale & Stock Out) ---
-        if ($request->filled('pre_order_id')) {
-            $preOrder = PreOrder::find($request->pre_order_id);
-            if ($preOrder && $preOrder->status == 'pending') {
-                DB::beginTransaction();
-                try {
-                    $totalAmount = 0;
-                    $productIds  = $request->product_id;
-                    $quantities  = $request->quantity;
-                    $unitPrices  = $request->unit_price;
-
-                    foreach ($productIds as $index => $pid) {
-                        $qty   = (float) ($quantities[$index] ?? 1);
-                        $price = (float) ($unitPrices[$index] ?? 0);
-                        $totalAmount += ($qty * $price);
-                    }
-
-                    $preOrder->update([
-                        'customer_id'  => $request->customer_id,
-                        'total_amount' => $totalAmount,
-                        'note'         => $request->note ?? null,
-                    ]);
-
-                    PreOrderItem::where('pre_order_id', $preOrder->id)->delete();
-
-                    foreach ($productIds as $index => $pid) {
-                        $qty   = (float) ($quantities[$index] ?? 1);
-                        $price = (float) ($unitPrices[$index] ?? 0);
-
-                        PreOrderItem::create([
-                            'pre_order_id' => $preOrder->id,
-                            'product_id'   => $pid,
-                            'quantity'     => $qty,
-                            'unit_price'   => $price,
-                            'subtotal'     => $qty * $price,
-                        ]);
-                    }
-
-                    DB::commit();
-
-                    return response()->json([
-                        'status'  => 'success',
-                        'message' => __("Pre-Order :no updated successfully!", ['no' => $preOrder->pre_order_no]),
-                        'pre_order' => $preOrder
-                    ]);
-                } catch (\Exception $e) {
-                    DB::rollBack();
-                    return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
-                }
-            }
-        }
-
         DB::beginTransaction();
         try {
             // Generate Invoice No

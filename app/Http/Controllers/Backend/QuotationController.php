@@ -10,6 +10,7 @@ use App\Models\BranchProduct;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Product;
+use App\Models\PurchaseItem;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
 use Illuminate\Http\Request;

@@ -384,9 +384,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
     });
     Route::resource('invoice', InvoiceController::class);
 
-    // --------------------> Pre-Order System (APP_ONLINE == 'yes') <--------------------
+    // --------------------> Pre-Order System --------------------
     Route::controller(PreOrderController::class)->group(function () {
         Route::get('/pre-orders', 'index')->name('pre-orders.index');
+        Route::get('/pre-orders/create', 'create')->name('pre-orders.create');
+        Route::get('/pre-order/create', 'create');
         Route::get('/pre-order/show/{id}', 'show')->name('pre-orders.show');
         Route::post('/pre-order/store', 'store')->name('pre-orders.store');
         Route::get('/pre-order/edit/{id}', 'edit')->name('pre-orders.edit');
