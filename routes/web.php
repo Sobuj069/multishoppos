@@ -1180,5 +1180,14 @@ Route::get('/register', [\App\Http\Controllers\Auth\RegisterController::class, '
 Route::post('/register/send-otp', [\App\Http\Controllers\Auth\RegisterController::class, 'sendOtp'])->name('register.send-otp');
 Route::post('/register/verify-otp', [\App\Http\Controllers\Auth\RegisterController::class, 'verifyOtp'])->name('register.verify-otp');
 
+// Error Page Previews & Demos (401, 403, 404, 419, 429, 500, 503)
+Route::get('/preview-error/{code}', function ($code) {
+    if (view()->exists("errors.{$code}")) {
+        return view("errors.{$code}");
+    }
+    abort(404);
+})->name('preview.error');
+
+
 
 
