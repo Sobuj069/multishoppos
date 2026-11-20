@@ -530,12 +530,32 @@
         white-space: nowrap;
         border: 1px solid rgba(255, 255, 255, 0.2);
     }
-    .topbar-pos-card.card-items { background: #475569; }
-    .topbar-pos-card.card-gross { background: #1e293b; }
-    .topbar-pos-card.card-disc { background: #ea580c; }
+    .topbar-pos-card.card-items {
+        background: #292524;
+        border-color: #44403c;
+        color: #ffffff;
+    }
+    .topbar-pos-card.card-gross {
+        background: #1c1917;
+        border-color: #292524;
+        color: #ffffff;
+    }
+    .topbar-pos-card.card-disc {
+        background: #fff7ed;
+        color: #872c00;
+        border: 1px solid #fed7aa;
+    }
+    .dark-theme .topbar-pos-card.card-disc,
+    body.dark-theme .topbar-pos-card.card-disc {
+        background: rgba(135, 44, 0, 0.32);
+        color: #fdba74;
+        border-color: rgba(251, 146, 60, 0.45);
+    }
     .topbar-pos-card.card-net {
-        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
-        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        background: linear-gradient(135deg, #872c00 0%, #692100 100%);
+        color: #ffffff;
+        border: 1.5px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 3px 10px rgba(135, 44, 0, 0.28);
     }
     .topbar-pos-card .card-label {
         font-size: 8px;

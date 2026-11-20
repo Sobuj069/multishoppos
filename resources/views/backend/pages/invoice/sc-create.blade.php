@@ -4836,23 +4836,24 @@
             width: 100%;
             height: calc(100vh - 80px);
             min-height: 560px;
-            background: #f1f5f9;
+            background: #f5f5f4;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            color: #0f172a;
+            color: #1c1917;
             box-sizing: border-box;
             gap: 6px;
         }
 
-        /* 1. TOP SHWAPNO HEADER BAR */
+        /* 1. TOP SHWAPNO HEADER BAR (Warm Espresso & Copper) */
         .shwapno-header-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            background: linear-gradient(135deg, #1c1917 0%, #292524 100%);
+            border-bottom: 2px solid #872c00;
             color: #ffffff;
             padding: 6px 12px;
             border-radius: 8px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 2px 8px rgba(28, 25, 23, 0.2);
             flex-shrink: 0;
             gap: 10px;
         }
@@ -4868,14 +4869,14 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            background: linear-gradient(135deg, #872c00 0%, #692100 100%);
             color: #ffffff;
             font-weight: 800;
             font-size: 13px;
             padding: 4px 10px;
             border-radius: 6px;
             letter-spacing: 0.5px;
-            box-shadow: 0 2px 4px rgba(220, 38, 38, 0.3);
+            box-shadow: 0 2px 4px rgba(135, 44, 0, 0.35);
             text-transform: uppercase;
         }
 
@@ -4884,7 +4885,7 @@
             align-items: center;
             gap: 8px;
             font-size: 11.5px;
-            color: #cbd5e1;
+            color: #d6d3d1;
             flex-wrap: wrap;
         }
 
@@ -4894,13 +4895,21 @@
             white-space: nowrap;
         }
 
+        .shwapno-header-meta .meta-item i {
+            color: #fdba74 !important;
+        }
+
+        .shwapno-header-meta .meta-item i.fa-desktop {
+            color: #34d399 !important;
+        }
+
         .shwapno-header-meta .meta-item strong {
             color: #ffffff;
             margin-right: 3px;
         }
 
         .shwapno-header-meta .meta-divider {
-            color: #475569;
+            color: #57534e;
             font-size: 10px;
         }
 
@@ -4914,13 +4923,13 @@
         .shwapno-clock-badge {
             display: inline-flex;
             align-items: center;
-            background: #334155;
-            color: #38bdf8;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fef3c7;
             padding: 4px 10px;
             border-radius: 6px;
             font-size: 11.5px;
             font-family: monospace;
-            border: 1px solid #475569;
+            border: 1px solid rgba(255, 255, 255, 0.16);
         }
 
         .btn-shwapno-head {
@@ -4930,9 +4939,9 @@
             height: 28px;
             padding: 0 10px;
             border-radius: 6px;
-            background: #334155;
+            background: rgba(255, 255, 255, 0.12);
             color: #ffffff;
-            border: 1px solid #475569;
+            border: 1px solid rgba(255, 255, 255, 0.2);
             font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
@@ -4940,8 +4949,9 @@
         }
 
         .btn-shwapno-head:hover {
-            background: #475569;
-            color: #38bdf8;
+            background: #872c00;
+            border-color: #9e3602;
+            color: #ffffff;
         }
 
         /* 2. OPERATIONAL FAST SCAN & CUSTOMER STRIP */
@@ -4950,11 +4960,11 @@
             align-items: center;
             justify-content: space-between;
             background: #ffffff;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #e7e5e4;
             border-radius: 8px;
             padding: 6px 10px;
             gap: 10px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 1px 3px rgba(28, 25, 23, 0.05);
             flex-shrink: 0;
             flex-wrap: wrap;
         }
@@ -4969,29 +4979,31 @@
         }
 
         .shwapno-barcode-icon {
-            background: #dc2626 !important;
+            background: #872c00 !important;
             color: #ffffff !important;
-            border-color: #dc2626 !important;
+            border-color: #872c00 !important;
             font-size: 15px !important;
             padding: 0 10px !important;
             border-radius: 6px 0 0 6px !important;
         }
 
+        body:not(.dark-theme) .shwapno-pos-wrapper .shwapno-scan-input,
         .shwapno-scan-input {
             height: 36px !important;
             font-size: 13.5px !important;
             font-weight: 600 !important;
-            border: 1.5px solid #dc2626 !important;
+            border: 1.5px solid #872c00 !important;
             border-left: none !important;
             border-radius: 0 6px 6px 0 !important;
-            background: #fffafa !important;
-            color: #0f172a !important;
+            background: #fafaf9 !important;
+            color: #1c1917 !important;
         }
 
+        body:not(.dark-theme) .shwapno-pos-wrapper .shwapno-scan-input:focus,
         .shwapno-scan-input:focus {
             background: #ffffff !important;
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
-            border-color: #dc2626 !important;
+            box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.14) !important;
+            border-color: #872c00 !important;
         }
 
         .shwapno-customer-box {
@@ -5000,6 +5012,18 @@
             gap: 6px;
             flex: 1 1 360px;
             min-width: 240px;
+        }
+
+        .shwapno-customer-box .extra_btn.shwapno-icon-btn {
+            background: #872c00 !important;
+            border-color: #872c00 !important;
+            color: #ffffff !important;
+        }
+
+        .shwapno-customer-box .extra_btn.shwapno-icon-btn:hover {
+            background: #692100 !important;
+            border-color: #692100 !important;
+            color: #ffffff !important;
         }
 
         .shwapno-date-wrap {
@@ -5012,7 +5036,7 @@
             padding: 4px 6px !important;
             font-size: 12px !important;
             border-radius: 6px !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 1px solid #d6d3d1 !important;
             font-weight: 600 !important;
         }
 
@@ -5024,7 +5048,7 @@
         .shwapno-customer-select-wrap .select2-container .select2-selection--single {
             height: 36px !important;
             border-radius: 6px !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 1px solid #d6d3d1 !important;
             display: flex !important;
             align-items: center !important;
         }
@@ -5050,8 +5074,9 @@
         .shwapno-items-counter {
             display: flex;
             align-items: center;
-            background: #0f172a;
-            color: #ffffff;
+            background: #f5f5f4;
+            color: #292524;
+            border: 1px solid #d6d3d1;
             border-radius: 6px;
             padding: 2px 8px;
             height: 36px;
@@ -5060,14 +5085,14 @@
 
         .shwapno-items-counter .counter-label {
             font-size: 11px;
-            color: #94a3b8;
-            font-weight: 600;
+            color: #57534e;
+            font-weight: 700;
             text-transform: uppercase;
         }
 
         .shwapno-items-counter .counter-badge {
-            background: #eab308;
-            color: #0f172a;
+            background: #872c00;
+            color: #ffffff;
             font-size: 13.5px;
             font-weight: 900;
             padding: 1px 8px;
@@ -5082,9 +5107,9 @@
             border-radius: 6px;
             font-size: 11.5px;
             font-weight: 700;
-            border: 1px solid #cbd5e1;
-            background: #f8fafc;
-            color: #334155;
+            border: 1px solid #d6d3d1;
+            background: #fafaf9;
+            color: #44403c;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -5093,28 +5118,30 @@
         }
 
         .btn-shwapno-tool:hover {
-            background: #e2e8f0;
-            color: #0f172a;
+            background: #e7e5e4;
+            color: #1c1917;
         }
 
         .btn-shwapno-tool.hold_invoice_btn {
             border-color: #fed7aa;
             background: #fff7ed;
-            color: #c2410c;
+            color: #872c00;
         }
 
         .btn-shwapno-tool.hold_invoice_btn:hover {
             background: #ffedd5;
+            color: #692100;
         }
 
         .btn-shwapno-tool.hold_list_btn {
-            border-color: #bae6fd;
-            background: #f0f9ff;
-            color: #0284c7;
+            border-color: #d6d3d1;
+            background: #f5f5f4;
+            color: #292524;
         }
 
         .btn-shwapno-tool.hold_list_btn:hover {
-            background: #e0f2fe;
+            background: #e7e5e4;
+            color: #1c1917;
         }
 
         /* 3. MAIN WORKSPACE 2-COLUMN SPLIT (68% CART + 32% REGISTER) */
@@ -5149,9 +5176,9 @@
         /* LEFT PANEL: EXCEL MATRIX CART TABLE CARD */
         .shwapno-table-card {
             background: #ffffff;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #e7e5e4;
             border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 1px 3px rgba(28, 25, 23, 0.05);
             display: flex;
             flex-direction: column;
             height: 100%;
@@ -5172,15 +5199,19 @@
             border-collapse: collapse !important;
         }
 
+        body:not(.dark-theme) .shwapno-cart-table thead tr.shwapno-thead-row th,
+        .shwapno-cart-table thead tr.shwapno-thead-row th,
         .shwapno-thead-row th {
-            background: #1e293b !important;
+            background: #292524 !important;
+            background-color: #292524 !important;
             color: #ffffff !important;
             font-size: 11.5px !important;
             font-weight: 700 !important;
             padding: 8px 6px !important;
             text-transform: uppercase !important;
             letter-spacing: 0.3px !important;
-            border: 1px solid #334155 !important;
+            border: 1px solid #44403c !important;
+            border-bottom: 2px solid #872c00 !important;
             position: sticky !important;
             top: 0 !important;
             z-index: 10 !important;
@@ -5191,13 +5222,13 @@
             font-size: 12px !important;
             padding: 5px 6px !important;
             vertical-align: middle !important;
-            border: 1px solid #e2e8f0 !important;
-            color: #0f172a !important;
+            border: 1px solid #e7e5e4 !important;
+            color: #1c1917 !important;
             background: #ffffff;
         }
 
         .shwapno-cart-table tbody tr:nth-of-type(even) td {
-            background: #f8fafc !important;
+            background: #fafaf9 !important;
         }
 
         .shwapno-cart-table tbody tr:hover td {
@@ -5209,19 +5240,20 @@
             font-size: 12px !important;
             padding: 2px 4px !important;
             border-radius: 4px !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 1px solid #d6d3d1 !important;
             text-align: center !important;
             font-weight: 600 !important;
         }
 
         .shwapno-cart-table tbody td input.form-control:focus {
-            border-color: #2563eb !important;
-            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15) !important;
+            border-color: #872c00 !important;
+            box-shadow: 0 0 0 2px rgba(135, 44, 0, 0.14) !important;
         }
 
+        body:not(.dark-theme) .shwapno-cart-table tbody td input.form-control[readonly],
         .shwapno-cart-table tbody td input.form-control[readonly] {
-            background: #f1f5f9 !important;
-            color: #1e3a8a !important;
+            background: #f5f5f4 !important;
+            color: #1c1917 !important;
             font-weight: 700 !important;
         }
 
@@ -5229,8 +5261,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #f8fafc;
-            border-top: 1px solid #cbd5e1;
+            background: #fafaf9;
+            border-top: 1px solid #e7e5e4;
             padding: 6px 12px;
             font-size: 11.5px;
             flex-shrink: 0;
@@ -5249,8 +5281,9 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            background: #e2e8f0;
-            color: #334155;
+            background: #f5f5f4;
+            color: #44403c;
+            border: 1px solid #e7e5e4;
             padding: 2px 6px;
             border-radius: 4px;
             font-size: 11px;
@@ -5258,7 +5291,7 @@
         }
 
         .hotkey-pill kbd {
-            background: #0f172a;
+            background: #292524;
             color: #ffffff;
             font-size: 10px;
             padding: 1px 4px;
@@ -5266,12 +5299,16 @@
             font-weight: 700;
         }
 
+        .shwapno-cart-summary-text .total_item {
+            color: #872c00 !important;
+        }
+
         /* RIGHT PANEL: SETTLEMENT REGISTER CARD */
         .shwapno-register-card {
             background: #ffffff;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #e7e5e4;
             border-radius: 8px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 1px 3px rgba(28, 25, 23, 0.05);
             display: flex;
             flex-direction: column;
             height: 100%;
@@ -5283,8 +5320,8 @@
 
         /* 1. FINANCIAL LEDGER BOX */
         .shwapno-ledger-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: #fafaf9;
+            border: 1px solid #e7e5e4;
             border-radius: 6px;
             padding: 6px 10px;
             display: flex;
@@ -5297,9 +5334,9 @@
             align-items: center;
             justify-content: space-between;
             font-size: 12px;
-            color: #334155;
+            color: #44403c;
             padding: 2px 0;
-            border-bottom: 1px dashed #e2e8f0;
+            border-bottom: 1px dashed #e7e5e4;
         }
 
         .shwapno-ledger-row:last-child {
@@ -5314,7 +5351,7 @@
 
         .shwapno-ledger-row .ledger-value {
             font-size: 13px;
-            color: #0f172a;
+            color: #1c1917;
         }
 
         .shwapno-ledger-row .ledger-input-wrap {
@@ -5326,24 +5363,47 @@
             font-size: 11.5px !important;
             padding: 2px 6px !important;
             border-radius: 4px !important;
-            border: 1px solid #cbd5e1 !important;
+            border: 1px solid #d6d3d1 !important;
         }
 
-        /* 2. GRAND TOTAL LED HERO */
+        .shwapno-pos-wrapper .pos-promo-wrap {
+            background: #fafaf9 !important;
+            border: 1px solid #e7e5e4 !important;
+            border-radius: 8px !important;
+        }
+
+        .shwapno-pos-wrapper .pos-promo-wrap .text-primary,
+        .shwapno-pos-wrapper .shwapno-tender-label .text-primary {
+            color: #872c00 !important;
+        }
+
+        .shwapno-pos-wrapper .apply-pos-coupon-btn {
+            background: #872c00 !important;
+            border-color: #872c00 !important;
+            color: #ffffff !important;
+        }
+
+        .shwapno-pos-wrapper .apply-pos-coupon-btn:hover {
+            background: #692100 !important;
+            border-color: #692100 !important;
+            color: #ffffff !important;
+        }
+
+        /* 2. GRAND TOTAL LED HERO (Warm Espresso Dark + Crisp White Value) */
         .shwapno-grand-total-led {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            background: linear-gradient(135deg, #1c1917 0%, #292524 100%);
             border-radius: 8px;
             padding: 10px 14px;
             color: #ffffff;
             text-align: center;
-            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
-            border: 1.5px solid #334155;
+            box-shadow: 0 4px 14px rgba(28, 25, 23, 0.24);
+            border: 1.5px solid #44403c;
         }
 
         .shwapno-led-label {
             font-size: 11px;
             font-weight: 800;
-            color: #94a3b8;
+            color: #d6d3d1;
             letter-spacing: 1px;
             text-transform: uppercase;
             margin-bottom: 2px;
@@ -5359,13 +5419,13 @@
         .shwapno-led-display .shwapno-currency {
             font-size: 18px;
             font-weight: 700;
-            color: #22c55e;
+            color: #a7f3d0;
         }
 
         .shwapno-led-display .shwapno-led-val {
             font-size: 30px;
             font-weight: 900;
-            color: #22c55e;
+            color: #ffffff;
             font-family: monospace, sans-serif;
             letter-spacing: -0.5px;
             line-height: 1;
@@ -5380,7 +5440,7 @@
 
         .shwapno-tender-label {
             font-size: 11.5px;
-            color: #334155;
+            color: #44403c;
         }
 
         .shwapno-tender-input {
@@ -5388,15 +5448,15 @@
             font-size: 16px !important;
             font-weight: 800 !important;
             border-radius: 6px !important;
-            border: 1.5px solid #16a34a !important;
+            border: 1.5px solid #059669 !important;
             text-align: center !important;
-            color: #15803d !important;
-            background: #f0fdf4 !important;
+            color: #065f46 !important;
+            background: #ecfdf5 !important;
         }
 
         .shwapno-tender-input:focus {
             background: #ffffff !important;
-            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15) !important;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important;
         }
 
         .shwapno-quick-cash-row {
@@ -5410,9 +5470,9 @@
             flex: 1 1 calc(33.33% - 4px);
             height: 28px;
             border-radius: 4px;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            color: #334155;
+            background: #f5f5f4;
+            border: 1px solid #d6d3d1;
+            color: #292524;
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
@@ -5423,28 +5483,28 @@
         }
 
         .btn-quick-cash:hover {
-            background: #e2e8f0;
-            color: #0f172a;
+            background: #e7e5e4;
+            color: #1c1917;
         }
 
         .btn-quick-cash-full {
-            background: #e0f2fe;
-            border-color: #7dd3fc;
-            color: #0369a1;
+            background: #fff7ed;
+            border-color: #fed7aa;
+            color: #872c00;
         }
 
         .btn-quick-cash-full:hover {
-            background: #bae6fd;
+            background: #ffedd5;
         }
 
         .btn-quick-cash-clear {
-            background: #fee2e2;
-            border-color: #fca5a5;
-            color: #b91c1c;
+            background: #fff1f2;
+            border-color: #fda4af;
+            color: #be123c;
         }
 
         .btn-quick-cash-clear:hover {
-            background: #fecaca;
+            background: #ffe4e6;
         }
 
         /* TWIN OUTPUT STATUS BOXES */
@@ -5463,12 +5523,12 @@
         }
 
         .shwapno-status-box.change-box {
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
         }
 
         .shwapno-status-box.change-box .box-label {
-            color: #16a34a;
+            color: #047857;
             font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
@@ -5480,7 +5540,7 @@
         }
 
         .shwapno-status-box.due-box .box-label {
-            color: #e11d48;
+            color: #be123c;
             font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
@@ -5515,13 +5575,13 @@
             gap: 6px;
             flex-wrap: wrap;
             padding-top: 4px;
-            border-top: 1px dashed #e2e8f0;
+            border-top: 1px dashed #e7e5e4;
         }
 
         .aux-pill {
             font-size: 11px;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
+            background: #fafaf9;
+            border: 1px solid #d6d3d1;
             padding: 3px 6px;
             border-radius: 4px;
         }
@@ -5531,7 +5591,7 @@
             font-size: 10.5px;
             padding: 0 6px;
             border-radius: 4px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #d6d3d1;
             background: #ffffff;
             font-weight: 600;
         }
@@ -5544,7 +5604,7 @@
             border-radius: 4px;
         }
 
-        /* 4. ACTION FOOTER BUTTONS */
+        /* 4. ACTION FOOTER BUTTONS (Clean Non-Wrapping 2-Row Layout) */
         .shwapno-action-footer {
             margin-top: auto;
             display: flex;
@@ -5552,50 +5612,84 @@
             gap: 6px;
         }
 
-        .btn-shwapno-main {
+        .shwapno-action-subrow {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
             width: 100%;
-            height: 46px;
+        }
+
+        .btn-shwapno-main,
+        .shwapno-action-footer .btn-shwapno-main {
+            width: 100%;
+            height: 44px;
             border-radius: 8px;
-            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-            color: #ffffff;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+            color: #ffffff !important;
             border: none;
-            font-size: 14.5px;
+            font-size: 14px;
             font-weight: 800;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             text-transform: uppercase;
-            box-shadow: 0 3px 8px rgba(22, 163, 74, 0.35);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.34);
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
+            white-space: nowrap;
             transition: all 0.15s ease;
         }
 
-        .btn-shwapno-main:hover {
-            background: linear-gradient(135deg, #15803d 0%, #166534 100%);
-            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.45);
-            color: #ffffff;
+        .btn-shwapno-main:hover,
+        .shwapno-action-footer .btn-shwapno-main:hover {
+            background: linear-gradient(135deg, #047857 0%, #065f46 100%) !important;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.44);
+            color: #ffffff !important;
         }
 
         .btn-shwapno-sub {
-            flex: 1 1 auto;
-            height: 46px;
+            height: 36px;
             border-radius: 8px;
-            background: #f8fafc;
-            color: #0f172a;
-            border: 1.5px solid #cbd5e1;
-            font-size: 12.5px;
+            background: #f5f5f4;
+            color: #292524;
+            border: 1.5px solid #d6d3d1;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            white-space: nowrap;
+            padding: 0 10px;
             transition: all 0.15s ease;
         }
 
         .btn-shwapno-sub:hover {
-            background: #e2e8f0;
-            color: #0f172a;
+            background: #e7e5e4;
+            color: #1c1917;
+        }
+
+        .shwapno-action-footer .btn-shwapno-sub.btn-full-due {
+            background: #fff1f2 !important;
+            color: #be123c !important;
+            border: 1.5px solid #fda4af !important;
+        }
+
+        .shwapno-action-footer .btn-shwapno-sub.btn-full-due:hover {
+            background: #ffe4e6 !important;
+            border-color: #fb7185 !important;
+            color: #9f1239 !important;
+        }
+
+        .shwapno-action-footer .btn-shwapno-sub.btn-qr-checkout {
+            background: #292524 !important;
+            color: #ffffff !important;
+            border: 1px solid #44403c !important;
+        }
+
+        .shwapno-action-footer .btn-shwapno-sub.btn-qr-checkout:hover {
+            background: #1c1917 !important;
+            color: #ffffff !important;
         }
 
         /* SIDEBAR TOGGLE DRAWER STYLES */
@@ -5608,232 +5702,278 @@
         }
 
         /* ═══════════════════════════════════════════════════════════
-           SHWAPNO POS ULTRA-MODERN DARK THEME SUITE
+           SHWAPNO POS WARM ESPRESSO & COPPER DARK THEME SUITE
            ═══════════════════════════════════════════════════════════ */
         .dark-theme .shwapno-pos-wrapper,
         body.dark-theme .shwapno-pos-wrapper {
-            background: #0b081e !important;
-            color: #f1f5f9 !important;
+            background: #0c0a09 !important;
+            color: #f5f5f4 !important;
         }
 
         .dark-theme .shwapno-operation-bar,
         body.dark-theme .shwapno-operation-bar {
-            background: #181438 !important;
-            border: 1px solid #334155 !important;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+            background: #1c1917 !important;
+            border: 1px solid #44403c !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
         }
 
         .dark-theme .shwapno-scan-input,
         body.dark-theme .shwapno-scan-input {
-            background: #130f2e !important;
-            color: #f1f5f9 !important;
-            border: 1.5px solid #4f46e5 !important;
+            background: #0c0a09 !important;
+            color: #f5f5f4 !important;
+            border: 1.5px solid #9a3412 !important;
             border-left: none !important;
         }
 
         .dark-theme .shwapno-scan-input:focus,
         body.dark-theme .shwapno-scan-input:focus {
-            background: #181438 !important;
-            border-color: #6366f1 !important;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25) !important;
+            background: #1c1917 !important;
+            border-color: #c2410c !important;
+            box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.25) !important;
         }
 
         .dark-theme .shwapno-barcode-icon,
         body.dark-theme .shwapno-barcode-icon {
-            background: #4f46e5 !important;
-            border-color: #4f46e5 !important;
+            background: #872c00 !important;
+            border-color: #9a3412 !important;
+            color: #ffffff !important;
         }
 
         .dark-theme .shwapno-date-input,
         body.dark-theme .shwapno-date-input {
-            background: #130f2e !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
+            background: #0c0a09 !important;
+            color: #f5f5f4 !important;
+            border-color: #44403c !important;
         }
 
         .dark-theme .shwapno-customer-select-wrap .select2-container .select2-selection--single,
         body.dark-theme .shwapno-customer-select-wrap .select2-container .select2-selection--single {
-            background-color: #130f2e !important;
-            border-color: #334155 !important;
-            color: #f1f5f9 !important;
+            background-color: #0c0a09 !important;
+            border-color: #44403c !important;
+            color: #f5f5f4 !important;
         }
 
         .dark-theme .shwapno-customer-select-wrap .select2-container .select2-selection--single .select2-selection__rendered,
         body.dark-theme .shwapno-customer-select-wrap .select2-container .select2-selection--single .select2-selection__rendered {
-            color: #f1f5f9 !important;
+            color: #f5f5f4 !important;
+        }
+
+        .dark-theme .shwapno-items-counter,
+        body.dark-theme .shwapno-items-counter {
+            background: #292524 !important;
+            color: #f5f5f4 !important;
+            border: 1px solid #44403c !important;
+        }
+
+        .dark-theme .shwapno-items-counter .counter-label,
+        body.dark-theme .shwapno-items-counter .counter-label {
+            color: #d6d3d1 !important;
+        }
+
+        .dark-theme .shwapno-items-counter .counter-badge,
+        body.dark-theme .shwapno-items-counter .counter-badge {
+            background: #872c00 !important;
+            color: #ffffff !important;
         }
 
         .dark-theme .btn-shwapno-tool,
         body.dark-theme .btn-shwapno-tool {
-            background: #130f2e !important;
-            border-color: #334155 !important;
-            color: #cbd5e1 !important;
+            background: #292524 !important;
+            border-color: #44403c !important;
+            color: #d6d3d1 !important;
         }
 
         .dark-theme .btn-shwapno-tool:hover,
         body.dark-theme .btn-shwapno-tool:hover {
-            background: #272259 !important;
+            background: #44403c !important;
             color: #ffffff !important;
         }
 
         .dark-theme .btn-shwapno-tool.hold_invoice_btn,
         body.dark-theme .btn-shwapno-tool.hold_invoice_btn {
-            background: rgba(249, 115, 22, 0.15) !important;
-            border-color: rgba(249, 115, 22, 0.4) !important;
-            color: #fb923c !important;
+            background: rgba(135, 44, 0, 0.28) !important;
+            border-color: rgba(251, 146, 60, 0.45) !important;
+            color: #fdba74 !important;
         }
 
         .dark-theme .btn-shwapno-tool.hold_list_btn,
         body.dark-theme .btn-shwapno-tool.hold_list_btn {
-            background: rgba(14, 165, 233, 0.15) !important;
-            border-color: rgba(14, 165, 233, 0.4) !important;
-            color: #38bdf8 !important;
+            background: #292524 !important;
+            border-color: #57534e !important;
+            color: #f5f5f4 !important;
         }
 
         /* Cart Matrix Left Table */
         .dark-theme .shwapno-table-card,
         body.dark-theme .shwapno-table-card {
-            background: #181438 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+            background: #1c1917 !important;
+            border-color: #44403c !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
         }
 
         .dark-theme .shwapno-matrix-table-wrap,
         body.dark-theme .shwapno-matrix-table-wrap {
-            background: #181438 !important;
+            background: #1c1917 !important;
         }
 
+        .dark-theme .shwapno-cart-table thead tr.shwapno-thead-row th,
+        body.dark-theme .shwapno-cart-table thead tr.shwapno-thead-row th,
         .dark-theme .shwapno-thead-row th,
         body.dark-theme .shwapno-thead-row th {
-            background: #0f172a !important;
-            color: #f8fafc !important;
-            border-color: #334155 !important;
+            background: #292524 !important;
+            background-color: #292524 !important;
+            color: #f5f5f4 !important;
+            border-color: #44403c !important;
+            border-bottom: 2px solid #872c00 !important;
         }
 
         .dark-theme .shwapno-cart-table tbody td,
         body.dark-theme .shwapno-cart-table tbody td {
-            background: #181438 !important;
-            color: #f1f5f9 !important;
-            border-color: #334155 !important;
+            background: #1c1917 !important;
+            color: #f5f5f4 !important;
+            border-color: #292524 !important;
         }
 
         .dark-theme .shwapno-cart-table tbody tr:nth-of-type(even) td,
         body.dark-theme .shwapno-cart-table tbody tr:nth-of-type(even) td {
-            background: #1d1944 !important;
+            background: #231f1c !important;
         }
 
         .dark-theme .shwapno-cart-table tbody tr:hover td,
         body.dark-theme .shwapno-cart-table tbody tr:hover td {
-            background: #272259 !important;
+            background: #2d241f !important;
             color: #ffffff !important;
         }
 
         .dark-theme .shwapno-cart-table tbody td input.form-control,
         body.dark-theme .shwapno-cart-table tbody td input.form-control {
-            background: #130f2e !important;
+            background: #0c0a09 !important;
             color: #ffffff !important;
-            border-color: #334155 !important;
+            border-color: #44403c !important;
         }
 
         .dark-theme .shwapno-cart-table tbody td input.form-control:focus,
         body.dark-theme .shwapno-cart-table tbody td input.form-control:focus {
-            border-color: #4f46e5 !important;
+            border-color: #c2410c !important;
         }
 
         .dark-theme .shwapno-cart-table tbody td input.form-control[readonly],
         body.dark-theme .shwapno-cart-table tbody td input.form-control[readonly] {
-            background: #0f172a !important;
-            color: #38bdf8 !important;
-            border-color: #334155 !important;
+            background: #292524 !important;
+            color: #fdba74 !important;
+            border-color: #44403c !important;
         }
 
         /* Cart Bottom Shortcut Strip */
         .dark-theme .shwapno-cart-bottom-strip,
         body.dark-theme .shwapno-cart-bottom-strip {
-            background: #130f2e !important;
-            border-top: 1px solid #334155 !important;
-            color: #f1f5f9 !important;
+            background: #141210 !important;
+            border-top: 1px solid #44403c !important;
+            color: #f5f5f4 !important;
         }
 
         .dark-theme .hotkey-pill,
         body.dark-theme .hotkey-pill {
-            background: #1e1b4b !important;
-            color: #cbd5e1 !important;
-            border: 1px solid #334155 !important;
+            background: #292524 !important;
+            color: #d6d3d1 !important;
+            border: 1px solid #44403c !important;
         }
 
         .dark-theme .hotkey-pill kbd,
         body.dark-theme .hotkey-pill kbd {
-            background: #0f172a !important;
-            color: #38bdf8 !important;
-            border: 1px solid #475569 !important;
+            background: #0c0a09 !important;
+            color: #fdba74 !important;
+            border: 1px solid #57534e !important;
         }
 
         .dark-theme .shwapno-cart-summary-text,
         body.dark-theme .shwapno-cart-summary-text {
-            color: #cbd5e1 !important;
+            color: #d6d3d1 !important;
+        }
+
+        .dark-theme .shwapno-cart-summary-text .total_item,
+        body.dark-theme .shwapno-cart-summary-text .total_item {
+            color: #fdba74 !important;
         }
 
         /* Right Panel Register & Ledger */
         .dark-theme .shwapno-register-card,
         body.dark-theme .shwapno-register-card {
-            background: #181438 !important;
-            border-color: #334155 !important;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
-            color: #f1f5f9 !important;
+            background: #1c1917 !important;
+            border-color: #44403c !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+            color: #f5f5f4 !important;
         }
 
         .dark-theme .shwapno-ledger-box,
         body.dark-theme .shwapno-ledger-box {
-            background: #130f2e !important;
-            border-color: #334155 !important;
+            background: #141210 !important;
+            border-color: #44403c !important;
         }
 
         .dark-theme .shwapno-ledger-row,
         body.dark-theme .shwapno-ledger-row {
-            color: #cbd5e1 !important;
-            border-bottom: 1px dashed #334155 !important;
+            color: #d6d3d1 !important;
+            border-bottom: 1px dashed #44403c !important;
         }
 
         .dark-theme .shwapno-ledger-row .ledger-label,
         body.dark-theme .shwapno-ledger-row .ledger-label {
-            color: #cbd5e1 !important;
+            color: #d6d3d1 !important;
         }
 
         .dark-theme .shwapno-ledger-row .ledger-value,
         body.dark-theme .shwapno-ledger-row .ledger-value {
-            color: #f1f5f9 !important;
+            color: #f5f5f4 !important;
         }
 
         .dark-theme .shwapno-inline-input,
         body.dark-theme .shwapno-inline-input {
-            background: #1e1b4b !important;
-            border-color: #334155 !important;
+            background: #0c0a09 !important;
+            border-color: #44403c !important;
             color: #ffffff !important;
         }
 
-        .dark-theme .pos-promo-wrap,
-        body.dark-theme .pos-promo-wrap {
-            background: #130f2e !important;
-            border-color: #334155 !important;
+        .dark-theme .shwapno-pos-wrapper .pos-promo-wrap,
+        body.dark-theme .shwapno-pos-wrapper .pos-promo-wrap {
+            background: #1c1917 !important;
+            border-color: #44403c !important;
+        }
+
+        .dark-theme .shwapno-pos-wrapper .pos-promo-wrap .text-primary,
+        body.dark-theme .shwapno-pos-wrapper .pos-promo-wrap .text-primary,
+        .dark-theme .shwapno-pos-wrapper .shwapno-tender-label .text-primary,
+        body.dark-theme .shwapno-pos-wrapper .shwapno-tender-label .text-primary {
+            color: #fdba74 !important;
         }
 
         .dark-theme .pos_coupon_input,
         body.dark-theme .pos_coupon_input {
-            background: #1e1b4b !important;
-            border-color: #334155 !important;
+            background: #0c0a09 !important;
+            border-color: #44403c !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .shwapno-grand-total-led,
+        body.dark-theme .shwapno-grand-total-led {
+            background: linear-gradient(135deg, #0c0a09 0%, #292524 100%) !important;
+            border-color: #57534e !important;
+        }
+
+        .dark-theme .shwapno-grand-total-led .shwapno-led-val,
+        body.dark-theme .shwapno-grand-total-led .shwapno-led-val {
             color: #ffffff !important;
         }
 
         .dark-theme .shwapno-tender-label,
         body.dark-theme .shwapno-tender-label {
-            color: #cbd5e1 !important;
+            color: #d6d3d1 !important;
         }
 
         .dark-theme .shwapno-tender-input,
         body.dark-theme .shwapno-tender-input {
             background: #064e3b !important;
-            color: #34d399 !important;
+            color: #6ee7b7 !important;
             border-color: #059669 !important;
         }
 
@@ -5844,122 +5984,136 @@
 
         .dark-theme .btn-quick-cash,
         body.dark-theme .btn-quick-cash {
-            background: #1e1b4b !important;
-            border-color: #334155 !important;
-            color: #cbd5e1 !important;
+            background: #292524 !important;
+            border-color: #44403c !important;
+            color: #d6d3d1 !important;
         }
 
         .dark-theme .btn-quick-cash:hover,
         body.dark-theme .btn-quick-cash:hover {
-            background: #272259 !important;
+            background: #44403c !important;
             color: #ffffff !important;
         }
 
         .dark-theme .btn-quick-cash-full,
         body.dark-theme .btn-quick-cash-full {
-            background: rgba(14, 165, 233, 0.15) !important;
-            border-color: rgba(14, 165, 233, 0.4) !important;
-            color: #38bdf8 !important;
+            background: rgba(135, 44, 0, 0.25) !important;
+            border-color: rgba(251, 146, 60, 0.4) !important;
+            color: #fdba74 !important;
         }
 
         .dark-theme .btn-quick-cash-clear,
         body.dark-theme .btn-quick-cash-clear {
-            background: rgba(239, 68, 68, 0.15) !important;
-            border-color: rgba(239, 68, 68, 0.4) !important;
-            color: #f87171 !important;
+            background: rgba(225, 29, 72, 0.2) !important;
+            border-color: rgba(244, 63, 94, 0.45) !important;
+            color: #fda4af !important;
         }
 
         .dark-theme .shwapno-status-box.change-box,
         body.dark-theme .shwapno-status-box.change-box {
-            background: rgba(16, 185, 129, 0.12) !important;
+            background: rgba(5, 150, 105, 0.14) !important;
             border-color: rgba(16, 185, 129, 0.35) !important;
         }
 
         .dark-theme .shwapno-status-box.change-box .box-label,
         body.dark-theme .shwapno-status-box.change-box .box-label {
-            color: #34d399 !important;
+            color: #6ee7b7 !important;
         }
 
         .dark-theme .shwapno-status-box.change-box .shwapno-box-input,
         body.dark-theme .shwapno-status-box.change-box .shwapno-box-input {
-            color: #34d399 !important;
+            color: #6ee7b7 !important;
         }
 
         .dark-theme .shwapno-status-box.due-box,
         body.dark-theme .shwapno-status-box.due-box {
-            background: rgba(239, 68, 68, 0.12) !important;
-            border-color: rgba(239, 68, 68, 0.35) !important;
+            background: rgba(225, 29, 72, 0.14) !important;
+            border-color: rgba(244, 63, 94, 0.35) !important;
         }
 
         .dark-theme .shwapno-status-box.due-box .box-label,
         body.dark-theme .shwapno-status-box.due-box .box-label {
-            color: #f87171 !important;
+            color: #fda4af !important;
         }
 
         .dark-theme .shwapno-status-box.due-box .shwapno-box-input,
         body.dark-theme .shwapno-status-box.due-box .shwapno-box-input {
-            color: #f87171 !important;
+            color: #fda4af !important;
         }
 
         .dark-theme #inline-checking-section,
         body.dark-theme #inline-checking-section {
-            background: #130f2e !important;
-            border-color: #334155 !important;
+            background: #141210 !important;
+            border-color: #44403c !important;
         }
 
         .dark-theme .inline-checking-title,
         body.dark-theme .inline-checking-title {
-            color: #94a3b8 !important;
+            color: #a8a29e !important;
         }
 
         .dark-theme .bank-name-label,
         body.dark-theme .bank-name-label {
-            color: #cbd5e1 !important;
+            color: #d6d3d1 !important;
         }
 
         .dark-theme .bank-amount-input,
         body.dark-theme .bank-amount-input {
-            background: #1e1b4b !important;
-            border-color: #334155 !important;
+            background: #0c0a09 !important;
+            border-color: #44403c !important;
             color: #ffffff !important;
         }
 
         .dark-theme .shwapno-aux-tools-row,
         body.dark-theme .shwapno-aux-tools-row {
-            border-top: 1px dashed #334155 !important;
+            border-top: 1px dashed #44403c !important;
         }
 
         .dark-theme .aux-pill,
         body.dark-theme .aux-pill {
-            background: #130f2e !important;
-            border-color: #334155 !important;
-            color: #cbd5e1 !important;
+            background: #292524 !important;
+            border-color: #44403c !important;
+            color: #d6d3d1 !important;
         }
 
         .dark-theme .aux-btn,
         body.dark-theme .aux-btn {
-            background: #130f2e !important;
-            border-color: #334155 !important;
-            color: #cbd5e1 !important;
+            background: #292524 !important;
+            border-color: #44403c !important;
+            color: #d6d3d1 !important;
         }
 
         .dark-theme .aux-input,
         body.dark-theme .aux-input {
-            background: #1e1b4b !important;
-            border-color: #334155 !important;
+            background: #0c0a09 !important;
+            border-color: #44403c !important;
             color: #ffffff !important;
         }
 
         .dark-theme .btn-shwapno-sub,
         body.dark-theme .btn-shwapno-sub {
-            background: #1e1b4b !important;
-            border-color: #334155 !important;
-            color: #cbd5e1 !important;
+            background: #292524 !important;
+            border-color: #44403c !important;
+            color: #f5f5f4 !important;
         }
 
         .dark-theme .btn-shwapno-sub:hover,
         body.dark-theme .btn-shwapno-sub:hover {
-            background: #272259 !important;
+            background: #44403c !important;
+            color: #ffffff !important;
+        }
+
+        .dark-theme .shwapno-action-footer .btn-shwapno-sub.btn-full-due,
+        body.dark-theme .shwapno-action-footer .btn-shwapno-sub.btn-full-due {
+            background: rgba(225, 29, 72, 0.16) !important;
+            border-color: rgba(244, 63, 94, 0.45) !important;
+            color: #fda4af !important;
+        }
+
+        .dark-theme .shwapno-action-footer .btn-shwapno-sub.btn-qr-checkout,
+        body.dark-theme .shwapno-action-footer .btn-shwapno-sub.btn-qr-checkout {
+            background: #292524 !important;
+            border-color: #57534e !important;
             color: #ffffff !important;
         }
 
@@ -6202,7 +6356,7 @@
                                                     <span class="hotkey-pill"><kbd>F4</kbd> Hold</span>
                                                     <span class="hotkey-pill"><kbd>F8</kbd> Full Paid</span>
                                                     <span class="hotkey-pill"><kbd>F9</kbd> Full Due</span>
-                                                    <span class="hotkey-pill" style="color: #0284c7; font-weight: 700;"><kbd>F10</kbd> QR Pay</span>
+                                                    <span class="hotkey-pill"><kbd>F10</kbd> QR Pay</span>
                                                     <span class="hotkey-pill"><kbd>F12/Enter</kbd> Print Bill</span>
                                                 </div>
                                                 <div class="shwapno-cart-summary-text font-weight-bold">
@@ -6412,17 +6566,17 @@
                                                 </button>
                                                 @endif
 
-                                                <div class="d-flex" style="gap: 5px;">
-                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9" style="flex: 1 1 auto; padding: 0 8px;">
-                                                        <i class="fa-solid fa-circle-minus mr-1 text-danger"></i> {{ __('DUE (F9)') }}
+                                                <div class="shwapno-action-subrow">
+                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
+                                                        <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('DUE (F9)') }}
                                                     </button>
-                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10" style="flex: 1 1 auto; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; border: none; font-weight: 700; padding: 0 8px;">
+                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10">
                                                         <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
                                                     </button>
-                                                    <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter" style="flex: 1.4 1 auto;">
-                                                        <i class="fa-solid fa-print mr-1"></i> {{ __('BILL (F12)') }}
-                                                    </button>
                                                 </div>
+                                                <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
+                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL (F12)') }}
+                                                </button>
                                                 @endif
                                             </div>
 
@@ -6825,7 +6979,7 @@
                                                     <span class="hotkey-pill"><kbd>F4</kbd> Hold</span>
                                                     <span class="hotkey-pill"><kbd>F8</kbd> Full Paid</span>
                                                     <span class="hotkey-pill"><kbd>F9</kbd> Full Due</span>
-                                                    <span class="hotkey-pill" style="color: #0284c7; font-weight: 700;"><kbd>F10</kbd> QR Pay</span>
+                                                    <span class="hotkey-pill"><kbd>F10</kbd> QR Pay</span>
                                                     <span class="hotkey-pill"><kbd>F12/Enter</kbd> Print Bill</span>
                                                 </div>
                                                 <div class="shwapno-cart-summary-text font-weight-bold">
@@ -7035,17 +7189,17 @@
                                                 </button>
                                                 @endif
 
-                                                <div class="d-flex" style="gap: 5px;">
-                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9" style="flex: 1 1 auto; padding: 0 8px;">
-                                                        <i class="fa-solid fa-circle-minus mr-1 text-danger"></i> {{ __('DUE (F9)') }}
+                                                <div class="shwapno-action-subrow">
+                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
+                                                        <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('DUE (F9)') }}
                                                     </button>
-                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10" style="flex: 1 1 auto; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; border: none; font-weight: 700; padding: 0 8px;">
+                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10">
                                                         <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
                                                     </button>
-                                                    <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter" style="flex: 1.4 1 auto;">
-                                                        <i class="fa-solid fa-print mr-1"></i> {{ __('BILL (F12)') }}
-                                                    </button>
                                                 </div>
+                                                <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
+                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL (F12)') }}
+                                                </button>
                                                 @endif
                                             </div>
 
