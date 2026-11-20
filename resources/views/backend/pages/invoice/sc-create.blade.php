@@ -6137,6 +6137,185 @@
                 height: 350px !important;
             }
         }
+
+        /* ==========================================================================
+           POS PRODUCT CATALOG POPUP MODAL (Always Full-Width Main POS)
+           ========================================================================== */
+        .pos-layout-row .main-pos-col {
+            flex: 0 0 100% !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }
+
+        body.catalog-body-locked {
+            overflow: hidden !important;
+        }
+
+        #category-sidebar.sidebar-pos-hidden,
+        #category-sidebar-alt.sidebar-pos-hidden,
+        .sidebar-hidden #category-sidebar:not(.catalog-modal-open),
+        .sidebar-hidden #category-sidebar-alt:not(.catalog-modal-open) {
+            display: none !important;
+        }
+
+        #category-sidebar.catalog-modal-open,
+        #category-sidebar-alt.catalog-modal-open {
+            display: flex !important;
+            position: fixed !important;
+            inset: 0 !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            max-width: 100vw !important;
+            min-width: 0 !important;
+            height: 100vh !important;
+            margin: 0 !important;
+            padding: 20px !important;
+            background: rgba(12, 10, 9, 0.65) !important;
+            backdrop-filter: blur(4px) !important;
+            -webkit-backdrop-filter: blur(4px) !important;
+            z-index: 1200 !important;
+            align-items: center !important;
+            justify-content: center !important;
+            flex: none !important;
+            order: initial !important;
+            box-sizing: border-box !important;
+        }
+
+        #category-sidebar.catalog-modal-open > .card.card_top,
+        #category-sidebar-alt.catalog-modal-open > .card.card_top {
+            width: 100% !important;
+            max-width: 1080px !important;
+            height: 86vh !important;
+            max-height: 820px !important;
+            min-height: 420px !important;
+            margin: 0 auto !important;
+            border-radius: 16px !important;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45) !important;
+            border: 1px solid #44403c !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            animation: posCatalogPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        #category-sidebar.catalog-modal-open > .card.card_top > .card-body,
+        #category-sidebar-alt.catalog-modal-open > .card.card_top > .card-body {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            height: auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+        }
+
+        @keyframes posCatalogPopIn {
+            0% { opacity: 0; transform: translateY(14px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .pos-catalog-modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(135deg, #1c1917 0%, #292524 100%);
+            border-bottom: 2px solid #872c00;
+            color: #ffffff;
+            padding: 12px 16px;
+            flex-shrink: 0;
+        }
+
+        .pos-catalog-modal-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            letter-spacing: 0.2px;
+        }
+
+        .pos-catalog-cart-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #872c00;
+            color: #ffffff;
+            border: 1px solid rgba(253, 186, 116, 0.35);
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .pos-catalog-close-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            transition: all 0.15s ease;
+        }
+
+        .pos-catalog-close-btn:hover {
+            background: #be123c;
+            border-color: #fb7185;
+            color: #ffffff;
+            transform: scale(1.06);
+        }
+
+        /* Keep active category pill harmonized with Warm Copper */
+        .pos-cat-pill.active {
+            background: linear-gradient(135deg, #872c00 0%, #692100 100%) !important;
+            box-shadow: 0 3px 10px rgba(135, 44, 0, 0.3) !important;
+        }
+        .pos-cat-pill:hover {
+            border-color: #872c00 !important;
+            color: #872c00 !important;
+        }
+
+        /* Ensure Bootstrap modals (IMEI, Variation, Customer) & Select2 stay above the Catalog Popup */
+        .modal-backdrop {
+            z-index: 1240 !important;
+        }
+        .modal {
+            z-index: 1250 !important;
+        }
+        .select2-container--open {
+            z-index: 1260 !important;
+        }
+
+        @media (max-width: 767.98px) {
+            #category-sidebar.catalog-modal-open,
+            #category-sidebar-alt.catalog-modal-open {
+                padding: 10px !important;
+            }
+            #category-sidebar.catalog-modal-open > .card.card_top,
+            #category-sidebar-alt.catalog-modal-open > .card.card_top {
+                height: 90vh !important;
+                max-height: none !important;
+                min-height: 0 !important;
+                border-radius: 14px !important;
+            }
+            .pos-catalog-modal-header {
+                padding: 10px 12px;
+            }
+            .pos-catalog-modal-title {
+                font-size: 13px;
+            }
+        }
     </style>
 @endpush
 
@@ -6643,6 +6822,19 @@
                     <!-- PRODUCTS (left) order:1 -->
                     <div class="sidebar-pos-col sidebar-pos-hidden" id="category-sidebar">
                         <div class="card card_top border-0 shadow-sm" style="border-radius: 14px;">
+                            <div class="pos-catalog-modal-header">
+                                <div class="d-flex align-items-center" style="gap: 10px;">
+                                    <span class="pos-catalog-modal-title">
+                                        <i class="fa fa-th-large mr-2" style="color: #fdba74;"></i>{{ __('Product Catalog') }}
+                                    </span>
+                                    <span class="pos-catalog-cart-pill">
+                                        <i class="fa fa-shopping-basket mr-1"></i>{{ __('Cart') }}: <span class="total_item">0</span>
+                                    </span>
+                                </div>
+                                <button type="button" class="pos-catalog-close-btn" onclick="closeCategoryCatalogModal()" title="{{ __('Close Catalog (Esc)') }}" aria-label="Close">
+                                    &times;
+                                </button>
+                            </div>
                             <div class="card-body p-3">
                                 <!-- Catalog Topbar: Live Search & Category Selector -->
                                 <div class="pos-catalog-header mb-2">
@@ -7266,6 +7458,19 @@
                     <!-- PRODUCTS (left) order:1 -->
                     <div class="sidebar-pos-col sidebar-pos-hidden" id="category-sidebar-alt">
                         <div class="card card_top border-0 shadow-sm" style="border-radius: 14px;">
+                            <div class="pos-catalog-modal-header">
+                                <div class="d-flex align-items-center" style="gap: 10px;">
+                                    <span class="pos-catalog-modal-title">
+                                        <i class="fa fa-th-large mr-2" style="color: #fdba74;"></i>{{ __('Product Catalog') }}
+                                    </span>
+                                    <span class="pos-catalog-cart-pill">
+                                        <i class="fa fa-shopping-basket mr-1"></i>{{ __('Cart') }}: <span class="total_item">0</span>
+                                    </span>
+                                </div>
+                                <button type="button" class="pos-catalog-close-btn" onclick="closeCategoryCatalogModal()" title="{{ __('Close Catalog (Esc)') }}" aria-label="Close">
+                                    &times;
+                                </button>
+                            </div>
                             <div class="card-body p-3">
                             <!-- Catalog Topbar: Live Search & Category Selector -->
                             <div class="pos-catalog-header mb-2">
@@ -10360,40 +10565,62 @@
             $("#payment_form").submit();
         });
 
-        // Toggle Sidebar with Persistence
+        // Product Catalog Popup Modal Controls
+        function getActiveCatalogSidebar() {
+            return $('#category-sidebar').length ? $('#category-sidebar') : $('#category-sidebar-alt');
+        }
+
+        function openCategoryCatalogModal() {
+            const sidebar = getActiveCatalogSidebar();
+            if (!sidebar.length) return;
+            $('#pos-row-container, #pos-row-container-alt').addClass('sidebar-hidden');
+            sidebar.removeClass('sidebar-pos-hidden').addClass('catalog-modal-open');
+            $('body').addClass('catalog-body-locked');
+            $('#sidebar_toggle').prop('checked', true);
+            setTimeout(function() {
+                sidebar.find('.live-product-search-input').first().trigger('focus');
+            }, 120);
+        }
+
+        function closeCategoryCatalogModal() {
+            $('#category-sidebar, #category-sidebar-alt')
+                .removeClass('catalog-modal-open')
+                .addClass('sidebar-pos-hidden');
+            $('body').removeClass('catalog-body-locked');
+            $('#sidebar_toggle').prop('checked', false);
+            if ($(window).width() <= 991) {
+                $('.btn-mob-tab-products').removeClass('active');
+                $('.btn-mob-tab-cart').addClass('active');
+            }
+        }
+
         function toggleCategorySidebar() {
-            const sidebar = $('#category-sidebar');
-            const row = $('#pos-row-container');
-            
-            if (sidebar.hasClass('sidebar-pos-hidden')) {
-                sidebar.removeClass('sidebar-pos-hidden');
-                row.removeClass('sidebar-hidden');
-                localStorage.setItem('pos_sidebar_hidden', 'false');
-                $('#sidebar_toggle').prop('checked', true);
+            const sidebar = getActiveCatalogSidebar();
+            if (!sidebar.length) return;
+            if (sidebar.hasClass('catalog-modal-open')) {
+                closeCategoryCatalogModal();
             } else {
-                sidebar.addClass('sidebar-pos-hidden');
-                row.addClass('sidebar-hidden');
-                localStorage.setItem('pos_sidebar_hidden', 'true');
-                $('#sidebar_toggle').prop('checked', false);
+                openCategoryCatalogModal();
             }
         }
 
         function toggleCategorySidebarAlt() {
-            const sidebar = $('#category-sidebar-alt');
-            const row = $('#pos-row-container-alt');
-            
-            if (sidebar.hasClass('sidebar-pos-hidden')) {
-                sidebar.removeClass('sidebar-pos-hidden');
-                row.removeClass('sidebar-hidden');
-                localStorage.setItem('pos_sidebar_hidden_alt', 'false');
-                $('#sidebar_toggle').prop('checked', true);
-            } else {
-                sidebar.addClass('sidebar-pos-hidden');
-                row.addClass('sidebar-hidden');
-                localStorage.setItem('pos_sidebar_hidden_alt', 'true');
-                $('#sidebar_toggle').prop('checked', false);
-            }
+            toggleCategorySidebar();
         }
+
+        // Close Catalog Popup on backdrop click
+        $(document).on('click', '#category-sidebar.catalog-modal-open, #category-sidebar-alt.catalog-modal-open', function(e) {
+            if (e.target === this) {
+                closeCategoryCatalogModal();
+            }
+        });
+
+        // Close Catalog Popup on Escape key (unless a sub-modal like IMEI/Customer is open)
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && $('.sidebar-pos-col.catalog-modal-open').length && !$('.modal.show').length) {
+                closeCategoryCatalogModal();
+            }
+        });
 
         // Full Screen Mode Logic
         function enterFullScreen() {
@@ -10492,28 +10719,10 @@
                 }
             });
 
-            // Initialize POS layout states cleanly (Default to hidden for maximum full-width view)
-            const isHidden = localStorage.getItem('pos_sidebar_hidden');
-            if (isHidden === 'false') {
-                $('#category-sidebar').removeClass('sidebar-pos-hidden');
-                $('#pos-row-container').removeClass('sidebar-hidden');
-                $('#sidebar_toggle').prop('checked', true);
-            } else {
-                $('#category-sidebar').addClass('sidebar-pos-hidden');
-                $('#pos-row-container').addClass('sidebar-hidden');
-                $('#sidebar_toggle').prop('checked', false);
-            }
-
-            const isHiddenAlt = localStorage.getItem('pos_sidebar_hidden_alt');
-            if (isHiddenAlt === 'false') {
-                $('#category-sidebar-alt').removeClass('sidebar-pos-hidden');
-                $('#pos-row-container-alt').removeClass('sidebar-hidden');
-                $('#sidebar_toggle').prop('checked', true);
-            } else {
-                $('#category-sidebar-alt').addClass('sidebar-pos-hidden');
-                $('#pos-row-container-alt').addClass('sidebar-hidden');
-                $('#sidebar_toggle').prop('checked', false);
-            }
+            // Initialize POS layout with Catalog Popup closed & main POS full-width
+            $('#category-sidebar, #category-sidebar-alt').addClass('sidebar-pos-hidden').removeClass('catalog-modal-open');
+            $('#pos-row-container, #pos-row-container-alt').addClass('sidebar-hidden');
+            $('#sidebar_toggle').prop('checked', false);
         });
 
         // AJAX Pagination for Products
@@ -12843,24 +13052,24 @@
             }
 
             if (mode === 'cart') {
+                closeCategoryCatalogModal();
                 $('#pos-row-container, #pos-row-container-alt').addClass('show-mobile-cart');
                 $('.btn-mob-tab-products').removeClass('active');
                 $('.btn-mob-tab-cart').addClass('active');
                 $('#mobile-floating-cart-bar').hide();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
-                $('#pos-row-container, #pos-row-container-alt').removeClass('show-mobile-cart');
                 $('.btn-mob-tab-cart').removeClass('active');
                 $('.btn-mob-tab-products').addClass('active');
+                openCategoryCatalogModal();
                 updateMobileCartCounters();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
 
         $(document).ready(function() {
-            // Initial setup for mobile POS
+            // Initial setup for mobile POS: start cleanly on Cart/POS with Catalog popup closed
             if ($(window).width() <= 991) {
-                switchMobilePosMode('products');
+                switchMobilePosMode('cart');
             }
 
             $(window).on('resize', function() {
@@ -12868,10 +13077,13 @@
                     $('#pos-row-container, #pos-row-container-alt').removeClass('show-mobile-cart');
                     $('#mobile-floating-cart-bar').hide();
                 } else {
-                    if ($('.btn-mob-tab-cart').hasClass('active')) {
-                        switchMobilePosMode('cart');
+                    if ($('.sidebar-pos-col.catalog-modal-open').length) {
+                        $('.btn-mob-tab-cart').removeClass('active');
+                        $('.btn-mob-tab-products').addClass('active');
                     } else {
-                        switchMobilePosMode('products');
+                        $('#pos-row-container, #pos-row-container-alt').addClass('show-mobile-cart');
+                        $('.btn-mob-tab-products').removeClass('active');
+                        $('.btn-mob-tab-cart').addClass('active');
                     }
                 }
             });
