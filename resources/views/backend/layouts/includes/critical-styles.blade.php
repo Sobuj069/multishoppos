@@ -528,45 +528,45 @@
     html.dark-theme .kpi-card,
     html.dark-theme .report-filter-card,
     html.dark-theme .report-table-card {
-        background: #181438 !important;
-        background-color: #181438 !important;
-        border-color: #334155 !important;
+        background: #181c24 !important;
+        background-color: #181c24 !important;
+        border-color: #2c3445 !important;
         color: #f1f5f9 !important;
     }
 
     /* POS Shwapno Suite Dark Enhancements */
     .dark-theme .shwapno-cart-table tbody td,
     body.dark-theme .shwapno-cart-table tbody td {
-        background: #181438 !important;
+        background: #181c24 !important;
         color: #f1f5f9 !important;
-        border-color: #334155 !important;
+        border-color: #2c3445 !important;
     }
     .dark-theme .shwapno-cart-table tbody tr:nth-of-type(even) td,
     body.dark-theme .shwapno-cart-table tbody tr:nth-of-type(even) td {
-        background: #1d1944 !important;
+        background: #1c212b !important;
     }
     .dark-theme .shwapno-cart-table tbody tr:hover td,
     body.dark-theme .shwapno-cart-table tbody tr:hover td {
-        background: #272259 !important;
+        background: #232a38 !important;
         color: #ffffff !important;
     }
     .dark-theme .shwapno-cart-table tbody td input.form-control,
     body.dark-theme .shwapno-cart-table tbody td input.form-control {
-        background: #130f2e !important;
+        background: #14181f !important;
         color: #ffffff !important;
-        border-color: #334155 !important;
+        border-color: #2c3445 !important;
     }
     .dark-theme .shwapno-cart-bottom-strip,
     body.dark-theme .shwapno-cart-bottom-strip {
-        background: #130f2e !important;
-        border-top: 1px solid #334155 !important;
+        background: #14181f !important;
+        border-top: 1px solid #2c3445 !important;
         color: #f1f5f9 !important;
     }
     .dark-theme .hotkey-pill,
     body.dark-theme .hotkey-pill {
-        background: #1e1b4b !important;
+        background: #1e2430 !important;
         color: #cbd5e1 !important;
-        border: 1px solid #334155 !important;
+        border: 1px solid #2c3445 !important;
     }
     .dark-theme .hotkey-pill kbd,
     body.dark-theme .hotkey-pill kbd {
@@ -576,19 +576,19 @@
     }
     .dark-theme .shwapno-register-card,
     body.dark-theme .shwapno-register-card {
-        background: #181438 !important;
-        border-color: #334155 !important;
+        background: #181c24 !important;
+        border-color: #2c3445 !important;
         color: #f1f5f9 !important;
     }
     .dark-theme .shwapno-ledger-box,
     body.dark-theme .shwapno-ledger-box {
-        background: #130f2e !important;
-        border-color: #334155 !important;
+        background: #14181f !important;
+        border-color: #2c3445 !important;
     }
     .dark-theme .shwapno-ledger-row,
     body.dark-theme .shwapno-ledger-row {
         color: #cbd5e1 !important;
-        border-bottom: 1px dashed #334155 !important;
+        border-bottom: 1px dashed #2c3445 !important;
     }
     .dark-theme .shwapno-ledger-row .ledger-label,
     body.dark-theme .shwapno-ledger-row .ledger-label {
@@ -600,30 +600,30 @@
     }
     .dark-theme .shwapno-inline-input,
     body.dark-theme .shwapno-inline-input {
-        background: #1e1b4b !important;
-        border-color: #334155 !important;
+        background: #1e2430 !important;
+        border-color: #2c3445 !important;
         color: #ffffff !important;
     }
     .dark-theme .btn-quick-cash,
     body.dark-theme .btn-quick-cash {
-        background: #1e1b4b !important;
-        border-color: #334155 !important;
+        background: #1e2430 !important;
+        border-color: #2c3445 !important;
         color: #cbd5e1 !important;
     }
     .dark-theme .btn-quick-cash:hover,
     body.dark-theme .btn-quick-cash:hover {
-        background: #272259 !important;
+        background: #232a38 !important;
         color: #ffffff !important;
     }
     .dark-theme .btn-shwapno-tool,
     body.dark-theme .btn-shwapno-tool {
-        background: #130f2e !important;
-        border-color: #334155 !important;
+        background: #14181f !important;
+        border-color: #2c3445 !important;
         color: #cbd5e1 !important;
     }
     .dark-theme .btn-shwapno-tool:hover,
     body.dark-theme .btn-shwapno-tool:hover {
-        background: #272259 !important;
+        background: #232a38 !important;
         color: #ffffff !important;
     }
     .dark-theme .btn-shwapno-tool.hold_invoice_btn,
@@ -640,13 +640,13 @@
     }
     .dark-theme .btn-shwapno-sub,
     body.dark-theme .btn-shwapno-sub {
-        background: #1e1b4b !important;
-        border-color: #334155 !important;
+        background: #1e2430 !important;
+        border-color: #2c3445 !important;
         color: #cbd5e1 !important;
     }
     .dark-theme .btn-shwapno-sub:hover,
     body.dark-theme .btn-shwapno-sub:hover {
-        background: #272259 !important;
+        background: #232a38 !important;
         color: #ffffff !important;
     }
 
@@ -675,9 +675,9 @@
     body.dark-theme span.bg-white,
     html.dark-theme .bg-light,
     html.dark-theme .bg-white {
-        background: #130f2e !important;
-        background-color: #130f2e !important;
-        border-color: #334155 !important;
+        background: #14181f !important;
+        background-color: #14181f !important;
+        border-color: #2c3445 !important;
         color: #f1f5f9 !important;
     }
 
@@ -692,7 +692,7 @@
     body.dark-theme .border-bottom,
     body.dark-theme .border-left,
     body.dark-theme .border-right {
-        border-color: #334155 !important;
+        border-color: #2c3445 !important;
     }
     /* Preserve intentional status borders */
     .dark-theme .border-primary, body.dark-theme .border-primary { border-color: #4f46e5 !important; }
@@ -704,8 +704,8 @@
     /* 4. Universal Dark Modals */
     .dark-theme .modal-content,
     body.dark-theme .modal-content {
-        background-color: #181438 !important;
-        border-color: #334155 !important;
+        background-color: #181c24 !important;
+        border-color: #2c3445 !important;
         color: #f1f5f9 !important;
         box-shadow: 0 10px 40px rgba(0,0,0,0.6) !important;
     }
@@ -713,16 +713,16 @@
     .dark-theme .modal-footer,
     body.dark-theme .modal-header,
     body.dark-theme .modal-footer {
-        background-color: #130f2e !important;
-        border-color: #334155 !important;
+        background-color: #14181f !important;
+        border-color: #2c3445 !important;
         color: #f1f5f9 !important;
     }
 
     /* 5. Universal Dark Dropdowns */
     .dark-theme .dropdown-menu,
     body.dark-theme .dropdown-menu {
-        background-color: #181438 !important;
-        border-color: #334155 !important;
+        background-color: #181c24 !important;
+        border-color: #2c3445 !important;
         color: #f1f5f9 !important;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
     }
@@ -734,21 +734,21 @@
     .dark-theme .dropdown-item:focus,
     body.dark-theme .dropdown-item:hover,
     body.dark-theme .dropdown-item:focus {
-        background-color: #272259 !important;
+        background-color: #232a38 !important;
         color: #ffffff !important;
     }
 
     /* 6. Universal Dark Pagination */
     .dark-theme .page-link,
     body.dark-theme .page-link {
-        background-color: #181438 !important;
-        border-color: #334155 !important;
+        background-color: #181c24 !important;
+        border-color: #2c3445 !important;
         color: #cbd5e1 !important;
     }
     .dark-theme .page-item.disabled .page-link,
     body.dark-theme .page-item.disabled .page-link {
         background-color: #0f172a !important;
-        border-color: #334155 !important;
+        border-color: #2c3445 !important;
         color: #64748b !important;
     }
     .dark-theme .page-item.active .page-link,
@@ -760,7 +760,7 @@
     }
     .dark-theme .page-link:hover,
     body.dark-theme .page-link:hover {
-        background-color: #272259 !important;
+        background-color: #232a38 !important;
         border-color: #ea580c !important;
         color: #ffffff !important;
     }
@@ -768,13 +768,13 @@
     /* 7. Universal Dark Buttons & Badges */
     .dark-theme .btn-light,
     body.dark-theme .btn-light {
-        background-color: #130f2e !important;
-        border-color: #334155 !important;
+        background-color: #14181f !important;
+        border-color: #2c3445 !important;
         color: #cbd5e1 !important;
     }
     .dark-theme .btn-light:hover,
     body.dark-theme .btn-light:hover {
-        background-color: #272259 !important;
+        background-color: #232a38 !important;
         border-color: #475569 !important;
         color: #ffffff !important;
     }
@@ -782,9 +782,9 @@
     .dark-theme .badge-secondary,
     body.dark-theme .badge-light,
     body.dark-theme .badge-secondary {
-        background-color: #1e1b4b !important;
+        background-color: #1e2430 !important;
         color: #cbd5e1 !important;
-        border-color: #334155 !important;
+        border-color: #2c3445 !important;
     }
 
     /* 8. Universal Dark Typography & Contrast */
@@ -810,8 +810,8 @@
     }
     .dark-theme .input-group-text,
     body.dark-theme .input-group-text {
-        background-color: #171338 !important;
-        border-color: #475569 !important;
+        background-color: #1e2430 !important;
+        border-color: #2c3445 !important;
         color: #94a3b8 !important;
     }
 
@@ -867,8 +867,8 @@
     .dark-theme .card-header,
     .dark-theme .pos-modern-card-header,
     .dark-theme .modern-card-header {
-        border-bottom-color: #334155 !important;
-        background: #171338 !important;
+        border-bottom-color: #2c3445 !important;
+        background: #14181f !important;
     }
 
     .form-control,
@@ -884,8 +884,8 @@
     }
 
     .dark-theme .form-control {
-        border-color: #475569 !important;
-        background-color: #171338 !important;
+        border-color: #2c3445 !important;
+        background-color: #1e2430 !important;
         color: #ffffff !important;
     }
 

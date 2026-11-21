@@ -3,6 +3,15 @@
     $todaySalesCount = \App\Models\Invoice::where('date', date('Y-m-d'))->count();
     $totalNotifCount = min(99, $dueInvoicesCount > 0 ? $dueInvoicesCount : 6);
     $isPosRoute = request()->routeIs('invoice.create') || request()->routeIs('invoice.exchange') || request()->routeIs('inv.edit') || request()->is('*invoice/create*') || request()->is('*invoice/exchange*');
+
+    $authUser = Auth::user();
+    $authUserName = $authUser?->name ?? __('Admin');
+    $authUserEmail = $authUser?->email ?? '';
+    $authUserRole = $authUser?->role?->name ?? ($authUser?->isSuperAdmin() ? __('Super Admin') : __('Admin'));
+    $authAvatarUrl = $authUser ? $authUser->getAvatarUrl() : \App\Models\User::buildSystemAvatarSvgDataUri('avatar:royal-navy', 'Admin');
+    $authHasAvatar = $authUser ? $authUser->hasAvatarConfigured() : false;
+    $authCurrentPreset = ($authUser && !empty($authUser->image) && str_starts_with($authUser->image, 'avatar:')) ? $authUser->image : 'avatar:royal-navy';
+    $systemAvatarPresets = \App\Models\User::systemAvatarPresets();
 @endphp
 
 <style>
@@ -23,9 +32,9 @@
         transition: background-color 0.3s ease, border-color 0.3s ease;
     }
     .dark-theme .app-topbar {
-        background: #18120e;
-        border-bottom-color: #2e2118;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        background: #14181f;
+        border-bottom-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
     }
 
     .topbar-wrapper {
@@ -54,20 +63,16 @@
         flex-shrink: 0;
     }
     .dark-theme .topbar-toggle-btn {
-        background: #231913;
-        border-color: #3a281d;
-        color: #e2e8f0;
+        background: #1e2430;
+        border-color: #2c3445;
+        color: #f1f5f9;
     }
-    .topbar-toggle-btn:hover {
+    .topbar-toggle-btn:hover,
+    .dark-theme .topbar-toggle-btn:hover {
         background: #283040;
         border-color: #3b465c;
         color: #ffffff;
         transform: none;
-    }
-    .dark-theme .topbar-toggle-btn:hover {
-        background: #872c00;
-        border-color: #ff6b00;
-        color: #ffffff;
     }
 
     /* Branch Dropdown Box */
@@ -90,9 +95,9 @@
         font-size: 0.8rem;
     }
     .dark-theme .topbar-branch-box {
-        background: #231913;
-        border-color: #3a281d;
-        color: #cbd5e1;
+        background: #1e2430;
+        border-color: #2c3445;
+        color: #f1f5f9;
     }
     .topbar-branch-select,
     body:not(.dark-theme) select.topbar-branch-select,
@@ -119,12 +124,9 @@
         outline: none !important;
         box-shadow: none !important;
     }
-    .topbar-branch-select option {
-        background: #14181f;
-        color: #ffffff;
-    }
+    .topbar-branch-select option,
     .dark-theme .topbar-branch-select option {
-        background: #18120e;
+        background: #14181f;
         color: #ffffff;
     }
 
@@ -141,15 +143,16 @@
         cursor: pointer;
         transition: background-color 0.2s ease, border-color 0.2s ease;
     }
-    .topbar-mobile-search-btn:hover {
+    .topbar-mobile-search-btn:hover,
+    .dark-theme .topbar-mobile-search-btn:hover {
         background: #283040;
         border-color: #3b465c;
         color: #ffffff;
     }
     .dark-theme .topbar-mobile-search-btn {
-        background: #231913;
-        border-color: #3a281d;
-        color: #e2e8f0;
+        background: #1e2430;
+        border-color: #2c3445;
+        color: #f1f5f9;
     }
 
     /* Global Search Box */
@@ -186,20 +189,16 @@
         opacity: 0.85;
     }
     .dark-theme .topbar-search-input {
-        background: #231913;
-        border-color: #3a281d;
+        background: #1e2430;
+        border-color: #2c3445;
         color: #f8fafc;
     }
-    .topbar-search-input:focus {
+    .topbar-search-input:focus,
+    .dark-theme .topbar-search-input:focus {
         background: #1a202b;
         border-color: #dfb76c;
         color: #ffffff;
         box-shadow: 0 0 0 2px rgba(223, 183, 108, 0.22);
-    }
-    .dark-theme .topbar-search-input:focus {
-        background: #1c140f;
-        border-color: #ff6b00;
-        box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.2);
     }
 
     /* Center Quick Action Buttons */
@@ -226,29 +225,22 @@
         transition: all 0.2s ease;
     }
     .dark-theme .topbar-action-btn {
-        background: #231913;
-        border-color: #3a281d;
-        color: #e2e8f0;
+        background: #1e2430;
+        border-color: #2c3445;
+        color: #f1f5f9;
     }
-    .topbar-action-btn:hover {
+    .topbar-action-btn:hover,
+    .dark-theme .topbar-action-btn:hover {
         background: #283040;
         border-color: #3b465c;
         color: #ffffff;
         transform: none;
         box-shadow: none;
     }
-    .dark-theme .topbar-action-btn:hover {
-        background: #872c00;
-        border-color: #ff6b00;
-        color: #ffffff;
-        box-shadow: 0 2px 10px rgba(135, 44, 0, 0.35);
-    }
-    .topbar-action-btn i {
+    .topbar-action-btn i,
+    .dark-theme .topbar-action-btn i {
         font-size: 0.85rem;
         color: #94a3b8;
-    }
-    .dark-theme .topbar-action-btn i {
-        color: #ff6b00;
     }
     .topbar-action-btn:hover i {
         color: inherit;
@@ -295,67 +287,69 @@
         text-decoration: none !important;
     }
     .dark-theme .topbar-lang-toggle-btn {
-        background: #231913;
-        border-color: #3a281d;
-        color: #e2e8f0;
+        background: #1e2430;
+        border-color: #2c3445;
+        color: #f1f5f9;
     }
-    .topbar-lang-toggle-btn:hover {
+    .topbar-lang-toggle-btn:hover,
+    .dark-theme .topbar-lang-toggle-btn:hover {
         background: #283040;
         border-color: #3b465c;
         color: #ffffff;
         transform: none;
         box-shadow: none;
     }
-    .dark-theme .topbar-lang-toggle-btn:hover {
-        background: #872c00;
-        border-color: #ff6b00;
-        color: #ffffff;
-    }
     .topbar-lang-toggle-btn::after {
         display: none !important;
     }
     .topbar-lang-menu {
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        border-radius: 10px;
+        border: 1px solid #d8e0e8 !important;
+        background: #ffffff !important;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12) !important;
         padding: 6px;
-        min-width: 150px;
+        min-width: 155px;
     }
-    .dark-theme .topbar-lang-menu {
-        background: #1e1510;
-        border-color: #3a281d;
+    .dark-theme .topbar-lang-menu,
+    body.dark-theme .topbar-lang-menu {
+        background: #181c24 !important;
+        border-color: #2c3445 !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55) !important;
     }
     .topbar-lang-item {
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 8px 12px;
-        border-radius: 8px;
+        border-radius: 7px;
         font-size: 0.83rem;
         font-weight: 600;
-        color: #334155;
+        color: #1e293b !important;
         transition: all 0.2s ease;
         text-decoration: none !important;
     }
-    .dark-theme .topbar-lang-item {
-        color: #cbd5e1;
+    .dark-theme .topbar-lang-item,
+    body.dark-theme .topbar-lang-item {
+        color: #e2e8f0 !important;
     }
     .topbar-lang-item:hover {
-        background: #fff7ed;
-        color: #872c00;
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
     }
-    .dark-theme .topbar-lang-item:hover {
-        background: #2a1c14;
-        color: #ff8c3a;
+    .dark-theme .topbar-lang-item:hover,
+    body.dark-theme .topbar-lang-item:hover {
+        background: #232a38 !important;
+        color: #ffffff !important;
     }
     .topbar-lang-item.active {
-        background: rgba(135, 44, 0, 0.08);
-        color: #872c00;
+        background: #fff7ed !important;
+        color: #872c00 !important;
         font-weight: 700;
     }
-    .dark-theme .topbar-lang-item.active {
-        background: rgba(255, 107, 0, 0.15);
-        color: #ff8c3a;
+    .dark-theme .topbar-lang-item.active,
+    body.dark-theme .topbar-lang-item.active {
+        background: rgba(223, 183, 108, 0.14) !important;
+        color: #dfb76c !important;
     }
 
     /* Ask SM Cloud AI Button (Highlighted Special Button) */
@@ -427,22 +421,17 @@
         flex-shrink: 0;
     }
     .dark-theme .topbar-calc-btn {
-        border-color: #3a281d;
-        background: #231913;
-        color: #ff8c3a;
+        border-color: #2c3445;
+        background: #1e2430;
+        color: #f1f5f9;
     }
-    .topbar-calc-btn:hover {
+    .topbar-calc-btn:hover,
+    .dark-theme .topbar-calc-btn:hover {
         background: #283040;
         border-color: #3b465c;
         color: #ffffff;
         transform: none;
         box-shadow: none;
-    }
-    .dark-theme .topbar-calc-btn:hover {
-        background: #872c00;
-        border-color: #ff6b00;
-        color: #ffffff;
-        box-shadow: 0 4px 14px rgba(135, 44, 0, 0.4);
     }
     @media (max-width: 575.98px) {
         .topbar-calc-btn {
@@ -472,34 +461,27 @@
         flex-shrink: 0;
     }
     .dark-theme .topbar-circle-btn {
-        border-color: #3a281d;
-        background: #231913;
-        color: #e2e8f0;
+        border-color: #2c3445;
+        background: #1e2430;
+        color: #f1f5f9;
     }
-    .topbar-circle-btn:hover {
+    .topbar-circle-btn:hover,
+    .dark-theme .topbar-circle-btn:hover {
         background: #283040;
         border-color: #3b465c;
         color: #ffffff;
         transform: none;
         box-shadow: none;
     }
-    .dark-theme .topbar-circle-btn:hover {
-        background: #872c00;
-        border-color: #ff6b00;
-        color: #ffffff;
-        box-shadow: 0 4px 14px rgba(135, 44, 0, 0.4);
-    }
 
     /* Notification Bell Animation */
-    .notif-icon {
+    .notif-icon,
+    .dark-theme .notif-icon {
         color: #f1f5f9;
         font-size: 0.95rem;
         display: inline-block;
         animation: bellWiggle 3.5s infinite ease-in-out;
         transform-origin: top center;
-    }
-    .dark-theme .notif-icon {
-        color: #ff6b00;
     }
     .topbar-circle-btn:hover .notif-icon {
         color: inherit;
@@ -518,7 +500,8 @@
         75% { transform: rotate(-18deg); }
     }
 
-    .notif-badge-pill {
+    .notif-badge-pill,
+    .dark-theme .notif-badge-pill {
         position: absolute;
         top: -3px;
         right: -3px;
@@ -536,47 +519,468 @@
         border: 2px solid #14181f;
         box-shadow: none;
     }
-    .dark-theme .notif-badge-pill {
-        border-color: #18120e;
-    }
 
-    /* User Avatar Circle */
-    .topbar-avatar-circle {
-        width: 36px;
+    /* Topbar User Profile Pill Trigger (Image + Username) */
+    .topbar-user-trigger {
         height: 36px;
-        border-radius: 50%;
-        background: #872c00;
-        color: #ffffff;
-        font-size: 0.88rem;
-        font-weight: 800;
-        display: flex;
+        padding: 3px 10px 3px 4px;
+        border-radius: 8px;
+        background: #1e2430;
+        border: 1px solid #2c3445;
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        box-shadow: none;
-        border: 2px solid rgba(255, 255, 255, 0.28);
+        gap: 8px;
         cursor: pointer;
-        transition: transform 0.2s ease;
+        user-select: none;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
     }
-    .dark-theme .topbar-avatar-circle {
-        border-color: #231913;
+    .topbar-user-trigger:hover,
+    .dark-theme .topbar-user-trigger:hover {
+        background: #283040;
+        border-color: #3b465c;
     }
-    .topbar-avatar-circle:hover {
-        transform: scale(1.05);
+    .topbar-user-avatar-wrap {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+    }
+    .topbar-user-avatar-img {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1.5px solid #dfb76c;
+        background: #14181f;
+        display: block;
+    }
+    .topbar-user-online-dot {
+        position: absolute;
+        bottom: -1px;
+        right: -1px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10b981;
+        border: 1.5px solid #1e2430;
+    }
+    .topbar-user-name {
+        color: #f8fafc;
+        font-size: 0.8rem;
+        font-weight: 700;
+        max-width: 120px;
+        line-height: 1.1;
+    }
+    .topbar-user-caret {
+        color: #94a3b8;
+        font-size: 0.65rem;
+    }
+    @media (max-width: 575.98px) {
+        .topbar-user-trigger {
+            padding: 3px;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            justify-content: center;
+        }
     }
 
-    /* Dropdown Menus */
+    /* Dropdown Menus (Light & Dark Mode Safe) */
     .topbar-dropdown-menu {
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        border-radius: 12px !important;
+        border: 1px solid #d8e0e8 !important;
+        background: #ffffff !important;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14) !important;
         overflow: hidden;
         margin-top: 8px;
     }
-    .dark-theme .topbar-dropdown-menu {
-        background: #1c140f;
-        border-color: #3a281d;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    .dark-theme .topbar-dropdown-menu,
+    body.dark-theme .topbar-dropdown-menu {
+        background: #181c24 !important;
+        border-color: #2c3445 !important;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65) !important;
+    }
+    .topbar-dropdown-header {
+        background: #f5f7fa !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+    .dark-theme .topbar-dropdown-header,
+    body.dark-theme .topbar-dropdown-header {
+        background: #14181f !important;
+        border-bottom-color: #2c3445 !important;
+    }
+    .topbar-dropdown-footer {
+        background: #f5f7fa !important;
+        border-top: 1px solid #e2e8f0 !important;
+    }
+    .dark-theme .topbar-dropdown-footer,
+    body.dark-theme .topbar-dropdown-footer {
+        background: #14181f !important;
+        border-top-color: #2c3445 !important;
+    }
+    .topbar-dropdown-avatar-box {
+        position: relative;
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+    .topbar-dropdown-avatar-img {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #dfb76c;
+        background: #14181f;
+        display: block;
+    }
+    .topbar-avatar-cam-btn {
+        position: absolute;
+        bottom: -2px;
+        right: -2px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #872c00;
+        color: #ffffff;
+        border: 2px solid #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+    .dark-theme .topbar-avatar-cam-btn {
+        border-color: #14181f;
+    }
+    .topbar-user-title {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #0f172a !important;
+        line-height: 1.2;
+    }
+    .dark-theme .topbar-user-title,
+    body.dark-theme .topbar-user-title {
+        color: #f8fafc !important;
+    }
+    .topbar-user-email {
+        font-size: 0.73rem;
+        font-weight: 500;
+        color: #64748b !important;
+        margin-top: 1px;
+    }
+    .dark-theme .topbar-user-email,
+    body.dark-theme .topbar-user-email {
+        color: #94a3b8 !important;
+    }
+    .topbar-role-badge {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 5px;
+        padding: 2px 9px;
+        border-radius: 9999px;
+        font-size: 0.65rem;
+        font-weight: 700;
+        background: #fff7ed !important;
+        color: #9a3412 !important;
+        border: 1px solid #fed7aa !important;
+    }
+    .dark-theme .topbar-role-badge,
+    body.dark-theme .topbar-role-badge {
+        background: rgba(223, 183, 108, 0.15) !important;
+        color: #dfb76c !important;
+        border-color: rgba(223, 183, 108, 0.35) !important;
+    }
+
+    /* Dropdown Menu Items */
+    .topbar-dropdown-menu .topbar-menu-item {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px !important;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #1e293b !important;
+        text-decoration: none !important;
+        transition: background-color 0.15s ease, color 0.15s ease;
+        cursor: pointer;
+        gap: 8px;
+        background: transparent;
+    }
+    .topbar-dropdown-menu .topbar-menu-item:hover,
+    .topbar-dropdown-menu .topbar-menu-item:focus {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+    }
+    .dark-theme .topbar-dropdown-menu .topbar-menu-item,
+    body.dark-theme .topbar-dropdown-menu .topbar-menu-item {
+        color: #e2e8f0 !important;
+    }
+    .dark-theme .topbar-dropdown-menu .topbar-menu-item:hover,
+    .dark-theme .topbar-dropdown-menu .topbar-menu-item:focus,
+    body.dark-theme .topbar-dropdown-menu .topbar-menu-item:hover,
+    body.dark-theme .topbar-dropdown-menu .topbar-menu-item:focus {
+        background: #232a38 !important;
+        color: #ffffff !important;
+    }
+    .topbar-dropdown-menu .dropdown-divider {
+        border-top: 1px solid #e2e8f0 !important;
+    }
+    .dark-theme .topbar-dropdown-menu .dropdown-divider,
+    body.dark-theme .topbar-dropdown-menu .dropdown-divider {
+        border-top-color: #2c3445 !important;
+    }
+
+    /* Pill tags inside dropdown items */
+    .topbar-item-pill {
+        font-size: 0.64rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 9999px;
+        line-height: 1.3;
+        white-space: nowrap;
+    }
+    .topbar-item-pill.pill-copper {
+        background: #fff7ed;
+        color: #872c00;
+        border: 1px solid #fed7aa;
+    }
+    .dark-theme .topbar-item-pill.pill-copper {
+        background: rgba(249, 115, 22, 0.16);
+        color: #fdba74;
+        border-color: rgba(249, 115, 22, 0.35);
+    }
+    .topbar-item-pill.pill-amber {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fde68a;
+    }
+    .dark-theme .topbar-item-pill.pill-amber {
+        background: rgba(245, 158, 11, 0.16);
+        color: #fcd34d;
+        border-color: rgba(245, 158, 11, 0.35);
+    }
+    .topbar-item-pill.pill-ai {
+        background: #872c00;
+        color: #ffffff !important;
+        border: 1px solid #9a3412;
+    }
+    .topbar-item-pill.pill-blue {
+        background: #eff6ff;
+        color: #0284c7;
+        border: 1px solid #bae6fd;
+    }
+    .dark-theme .topbar-item-pill.pill-blue {
+        background: rgba(2, 132, 199, 0.18);
+        color: #7dd3fc;
+        border-color: rgba(56, 189, 248, 0.35);
+    }
+    .topbar-item-pill.pill-green {
+        background: #ecfdf5;
+        color: #059669;
+        border: 1px solid #a7f3d0;
+    }
+    .dark-theme .topbar-item-pill.pill-green {
+        background: rgba(16, 185, 129, 0.18);
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    /* Sign Out Button (Light & Dark Safe) */
+    .topbar-dropdown-menu .topbar-signout-item {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px !important;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        background: #fef2f2 !important;
+        color: #dc2626 !important;
+        border: 1px solid #fecaca !important;
+        text-decoration: none !important;
+        transition: all 0.15s ease;
+    }
+    .topbar-dropdown-menu .topbar-signout-item i {
+        color: #dc2626 !important;
+    }
+    .topbar-dropdown-menu .topbar-signout-item:hover {
+        background: #fee2e2 !important;
+        color: #b91c1c !important;
+    }
+    .dark-theme .topbar-dropdown-menu .topbar-signout-item,
+    body.dark-theme .topbar-dropdown-menu .topbar-signout-item {
+        background: rgba(239, 68, 68, 0.14) !important;
+        color: #fca5a5 !important;
+        border-color: rgba(239, 68, 68, 0.3) !important;
+    }
+    .dark-theme .topbar-dropdown-menu .topbar-signout-item i,
+    body.dark-theme .topbar-dropdown-menu .topbar-signout-item i {
+        color: #f87171 !important;
+    }
+    .dark-theme .topbar-dropdown-menu .topbar-signout-item:hover,
+    body.dark-theme .topbar-dropdown-menu .topbar-signout-item:hover {
+        background: #dc2626 !important;
+        color: #ffffff !important;
+        border-color: #dc2626 !important;
+    }
+    .dark-theme .topbar-dropdown-menu .topbar-signout-item:hover i,
+    body.dark-theme .topbar-dropdown-menu .topbar-signout-item:hover i {
+        color: #ffffff !important;
+    }
+
+    /* Notifications Dropdown Items */
+    .topbar-notif-item {
+        display: flex !important;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        white-space: normal !important;
+        text-decoration: none !important;
+        background: transparent !important;
+    }
+    .topbar-notif-item:hover {
+        background: #f8fafc !important;
+    }
+    .dark-theme .topbar-notif-item,
+    body.dark-theme .topbar-notif-item {
+        border-bottom-color: #2c3445 !important;
+    }
+    .dark-theme .topbar-notif-item:hover,
+    body.dark-theme .topbar-notif-item:hover {
+        background: #232a38 !important;
+    }
+
+    /* System-Generated Avatar & Photo Setup Modal */
+    .avatar-setup-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(3px);
+        z-index: 10050;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+    .avatar-setup-dialog {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        border: 1px solid #d8e0e8;
+        border-radius: 14px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        color: #0f172a;
+        animation: aiPopIn 0.2s ease-out;
+    }
+    .dark-theme .avatar-setup-dialog {
+        background: #181c24;
+        border-color: #2c3445;
+        color: #f8fafc;
+    }
+    .avatar-setup-header {
+        background: #14181f;
+        color: #ffffff;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .avatar-setup-body {
+        padding: 18px;
+        max-height: calc(100vh - 150px);
+        overflow-y: auto;
+    }
+    .avatar-preview-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #f5f7fa;
+        border: 1px solid #d8e0e8;
+        margin-bottom: 16px;
+    }
+    .dark-theme .avatar-preview-strip {
+        background: #14181f;
+        border-color: #2c3445;
+    }
+    .avatar-preset-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+    @media (max-width: 480px) {
+        .avatar-preset-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    .avatar-preset-card {
+        border: 1.5px solid #d8e0e8;
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 10px 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center;
+    }
+    .dark-theme .avatar-preset-card {
+        background: #1e2430;
+        border-color: #2c3445;
+    }
+    .avatar-preset-card:hover {
+        border-color: #872c00;
+        transform: translateY(-1px);
+    }
+    .avatar-preset-card.selected {
+        border-color: #872c00;
+        background: #fff7ed;
+        box-shadow: 0 0 0 2px rgba(135, 44, 0, 0.2);
+    }
+    .dark-theme .avatar-preset-card.selected {
+        border-color: #dfb76c;
+        background: rgba(223, 183, 108, 0.12);
+        box-shadow: 0 0 0 2px rgba(223, 183, 108, 0.25);
+    }
+    .avatar-preset-card img {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .avatar-preset-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #334155;
+    }
+    .dark-theme .avatar-preset-label {
+        color: #cbd5e1;
+    }
+    .avatar-upload-zone {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1.5px dashed #cbd5e1;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .dark-theme .avatar-upload-zone {
+        background: #14181f;
+        border-color: #2c3445;
     }
 
     /* POS Header Financial Cards */
@@ -929,86 +1333,101 @@
                 </div>
 
                 <div class="dropdown-menu dropdown-menu-right topbar-dropdown-menu p-0" style="min-width: 320px; right: 0; left: auto !important;">
-                    <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="background: #f8fafc;">
+                    <div class="topbar-dropdown-header d-flex align-items-center justify-content-between p-3">
                         <div class="d-flex align-items-center" style="gap: 6px;">
                             <i class="fas fa-bell" style="color: #872c00;"></i>
-                            <span class="font-weight-bold" style="font-size: 0.85rem;">{{ __('System Notifications') }}</span>
+                            <span class="topbar-user-title" style="font-size: 0.85rem;">{{ __('System Notifications') }}</span>
                         </div>
-                        <span class="badge badge-pill badge-primary" style="background: #872c00;">{{ $totalNotifCount }} {{ __('New') }}</span>
+                        <span class="topbar-item-pill pill-ai">{{ $totalNotifCount }} {{ __('New') }}</span>
                     </div>
 
                     <div style="max-height: 260px; overflow-y: auto;">
                         @if($dueInvoicesCount > 0)
-                        <a href="{{ route('invoice.index') }}" class="dropdown-item d-flex align-items-start py-2.5 px-3 border-bottom" style="gap: 10px; white-space: normal;">
-                            <div style="width: 32px; height: 32px; border-radius: 8px; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <a href="{{ route('invoice.index') }}" class="topbar-notif-item">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(234, 88, 12, 0.14); color: #ea580c; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                 <i class="fas fa-file-invoice-dollar"></i>
                             </div>
                             <div class="overflow-hidden">
-                                <div class="font-weight-bold" style="font-size: 0.8rem;">{{ __('Pending Due Invoices') }}</div>
-                                <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ $dueInvoicesCount }} {{ __('invoices require payment collection') }}</div>
+                                <div class="topbar-user-title" style="font-size: 0.8rem;">{{ __('Pending Due Invoices') }}</div>
+                                <div class="topbar-user-email text-truncate">{{ $dueInvoicesCount }} {{ __('invoices require payment collection') }}</div>
                             </div>
                         </a>
                         @endif
 
-                        <a href="{{ route('product.index') }}" class="dropdown-item d-flex align-items-start py-2.5 px-3 border-bottom" style="gap: 10px; white-space: normal;">
-                            <div style="width: 32px; height: 32px; border-radius: 8px; background: #ecfdf5; color: #059669; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <a href="{{ route('product.index') }}" class="topbar-notif-item">
+                            <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(16, 185, 129, 0.14); color: #10b981; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                                 <i class="fas fa-boxes-stacked"></i>
                             </div>
                             <div class="overflow-hidden">
-                                <div class="font-weight-bold" style="font-size: 0.8rem;">{{ __('Stock Inventory Status') }}</div>
-                                <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ __('Real-time stock alerts across branches') }}</div>
+                                <div class="topbar-user-title" style="font-size: 0.8rem;">{{ __('Stock Inventory Status') }}</div>
+                                <div class="topbar-user-email text-truncate">{{ __('Real-time stock alerts across branches') }}</div>
                             </div>
                         </a>
                     </div>
 
-                    <div class="p-2 text-center border-top" style="background: #f8fafc;">
-                        <a href="{{ route('invoice.index') }}" class="font-weight-bold" style="color: #872c00; font-size: 0.78rem;">{{ __('View All Activity') }} &rarr;</a>
+                    <div class="topbar-dropdown-footer p-2 text-center">
+                        <a href="{{ route('invoice.index') }}" class="font-weight-bold" style="color: #ea580c; font-size: 0.78rem; text-decoration: none;">{{ __('View All Activity') }} &rarr;</a>
                     </div>
                 </div>
             </div>
 
-            {{-- User Profile Avatar Dropdown --}}
+            {{-- User Profile Avatar + Name Dropdown --}}
             <div class="dropdown">
-                <div class="topbar-avatar-circle" id="userDropdown" data-toggle="dropdown" data-display="static" role="button" title="{{ Auth::user()?->name }}">
-                    {{ strtoupper(substr(Auth::user()?->name ?? 'A', 0, 1)) }}
+                <div class="topbar-user-trigger" id="userDropdown" data-toggle="dropdown" data-display="static" role="button" title="{{ $authUserName }}">
+                    <div class="topbar-user-avatar-wrap">
+                        <img src="{{ $authAvatarUrl }}" alt="{{ $authUserName }}" class="topbar-user-avatar-img js-user-avatar-img">
+                        <span class="topbar-user-online-dot"></span>
+                    </div>
+                    <span class="topbar-user-name d-none d-sm-inline-block text-truncate js-user-display-name">{{ $authUserName }}</span>
+                    <i class="fas fa-chevron-down topbar-user-caret d-none d-sm-inline-block"></i>
                 </div>
 
-                <div class="dropdown-menu dropdown-menu-right topbar-dropdown-menu p-0" style="min-width: 240px; right: 0; left: auto !important;">
-                    <div class="p-3 border-bottom d-flex align-items-center" style="background: #f8fafc;">
-                        <div class="topbar-avatar-circle mr-2.5" style="width: 38px; height: 38px; font-size: 0.95rem;">
-                            {{ strtoupper(substr(Auth::user()?->name ?? 'A', 0, 1)) }}
+                <div class="dropdown-menu dropdown-menu-right topbar-dropdown-menu p-0" style="min-width: 265px; right: 0; left: auto !important;">
+                    <div class="topbar-dropdown-header p-3 d-flex align-items-center" style="gap: 12px;">
+                        <div class="topbar-dropdown-avatar-box" onclick="openAvatarSetupModal(event)" title="{{ __('Click to Setup Avatar or Upload Photo') }}">
+                            <img src="{{ $authAvatarUrl }}" alt="{{ $authUserName }}" class="topbar-dropdown-avatar-img js-user-avatar-img">
+                            <span class="topbar-avatar-cam-btn"><i class="fas fa-camera"></i></span>
                         </div>
-                        <div class="overflow-hidden">
-                            <div class="font-weight-bold text-dark text-truncate" style="font-size: 0.84rem;">{{ Auth::user()?->name ?? __('User') }}</div>
-                            <div class="text-muted text-truncate" style="font-size: 0.72rem;">{{ Auth::user()?->email }}</div>
-                            <span class="badge badge-pill badge-primary mt-1" style="font-size: 0.65rem; background: #872c00;">{{ Auth::user()?->role?->name ?? __('Admin') }}</span>
+                        <div class="overflow-hidden flex-1">
+                            <div class="topbar-user-title text-truncate js-user-display-name">{{ $authUserName }}</div>
+                            <div class="topbar-user-email text-truncate">{{ $authUserEmail }}</div>
+                            <span class="topbar-role-badge">{{ $authUserRole }}</span>
                         </div>
                     </div>
 
                     <div class="p-2">
-                        {{-- My Profile & Password Update Option --}}
-                        <a href="{{ route('profile') }}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; gap: 8px; text-decoration: none;">
+                        {{-- System-Generated Avatar & Photo Setup Option --}}
+                        <div class="topbar-menu-item" onclick="openAvatarSetupModal(event)">
                             <div class="d-flex align-items-center" style="gap: 8px;">
-                                <i class="fas fa-user-circle" style="color: #872c00; width: 16px; font-size: 0.95rem;"></i>
+                                <i class="fas fa-user-astronaut" style="color: #0284c7; width: 16px; font-size: 0.95rem;"></i>
+                                <span>{{ __('Avatar & Photo Setup') }}</span>
+                            </div>
+                            <span class="topbar-item-pill pill-blue" id="topbarAvatarSetupBadge">{{ $authHasAvatar ? __('Change') : __('Auto Setup') }}</span>
+                        </div>
+
+                        {{-- My Profile & Password Update Option --}}
+                        <a href="{{ route('profile') }}" class="topbar-menu-item">
+                            <div class="d-flex align-items-center" style="gap: 8px;">
+                                <i class="fas fa-user-circle" style="color: #ea580c; width: 16px; font-size: 0.95rem;"></i>
                                 <span>{{ __('My Profile') }}</span>
                             </div>
-                            <span class="badge badge-pill badge-light" style="font-size: 0.65rem; color: #872c00; background: #fff7ed; border: 1px solid #fed7aa;">Edit Info</span>
+                            <span class="topbar-item-pill pill-copper">Edit Info</span>
                         </a>
 
-                        <a href="{{ route('profile') }}#security" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; gap: 8px; text-decoration: none;">
+                        <a href="{{ route('profile') }}#security" class="topbar-menu-item">
                             <div class="d-flex align-items-center" style="gap: 8px;">
-                                <i class="fas fa-key" style="color: #ea580c; width: 16px; font-size: 0.9rem;"></i>
+                                <i class="fas fa-key" style="color: #f59e0b; width: 16px; font-size: 0.9rem;"></i>
                                 <span>{{ __('Change Password') }}</span>
                             </div>
-                            <span class="badge badge-pill badge-warning" style="font-size: 0.62rem; color: #9a3412; background: #ffedd5; border: 1px solid #fed7aa;">OTP</span>
+                            <span class="topbar-item-pill pill-amber">OTP</span>
                         </a>
 
                         <div class="dropdown-divider my-1"></div>
 
                         {{-- Dark / Light Theme Mode Toggle in Dropdown --}}
-                        <div class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" onclick="toggleTheme(event)" id="dropdown-theme-toggle" style="font-size: 0.82rem; cursor: pointer; user-select: none;">
+                        <div class="topbar-menu-item" onclick="toggleTheme(event)" id="dropdown-theme-toggle" style="user-select: none;">
                             <div class="d-flex align-items-center" style="gap: 8px;">
-                                <i class="fas fa-moon" id="theme-dropdown-icon" style="color: #872c00; width: 16px;"></i>
+                                <i class="fas fa-moon" id="theme-dropdown-icon" style="color: #ea580c; width: 16px;"></i>
                                 <span id="theme-dropdown-text">{{ __('Dark Mode') }}</span>
                             </div>
                             <div class="custom-control custom-switch m-0" style="pointer-events: none;">
@@ -1018,35 +1437,36 @@
                         </div>
 
                         {{-- Ask SM Cloud AI Assistant in Dropdown --}}
-                        <div class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" onclick="toggleAIChat()" style="font-size: 0.82rem; cursor: pointer; user-select: none;">
+                        <div class="topbar-menu-item" onclick="toggleAIChat()" style="user-select: none;">
                             <div class="d-flex align-items-center" style="gap: 8px;">
-                                <i class="fas fa-wand-magic-sparkles" style="color: #872c00; width: 16px;"></i>
+                                <i class="fas fa-wand-magic-sparkles" style="color: #ea580c; width: 16px;"></i>
                                 <span>{{ __('Ask SM Cloud AI') }}</span>
                             </div>
-                            <span class="badge badge-pill badge-primary" style="background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%); font-size: 0.65rem;">AI</span>
+                            <span class="topbar-item-pill pill-ai">AI</span>
                         </div>
 
                         {{-- Download Mobile & Desktop Apps (Permitted Merchants & Superadmin Only) --}}
                         @if(function_exists('can_download_mobile_app') && can_download_mobile_app())
-                        <a href="{{ route('pc-app.download') }}" class="dropdown-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease; cursor: pointer;">
+                        <a href="{{ route('pc-app.download') }}" class="topbar-menu-item">
                             <div class="d-flex align-items-center" style="gap: 8px;">
                                 <i class="fab fa-windows" style="color: #0284c7; width: 16px; font-size: 1rem;"></i>
                                 <span>{{ __('Install for PC (Desktop)') }}</span>
                             </div>
-                            <span class="badge badge-pill badge-info" style="background: #0284c7; font-size: 0.65rem; color: #fff; padding: 2px 7px;">PC APP</span>
+                            <span class="topbar-item-pill pill-blue">PC APP</span>
                         </a>
-                        <a href="javascript:void(0)" onclick="window.installPwaMobileApp ? window.installPwaMobileApp(event) : (window.installPwaApp && window.installPwaApp(event))" class="dropdown-item pwa-install-menu-item d-flex align-items-center justify-content-between py-2 px-3 rounded font-weight-bold" style="font-size: 0.82rem; text-decoration: none; color: inherit; transition: background 0.15s ease; cursor: pointer;">
+                        <a href="javascript:void(0)" onclick="window.installPwaMobileApp ? window.installPwaMobileApp(event) : (window.installPwaApp && window.installPwaApp(event))" class="topbar-menu-item pwa-install-menu-item">
                             <div class="d-flex align-items-center" style="gap: 8px;">
                                 <i class="fab fa-android" style="color: #10b981; width: 16px; font-size: 1rem;"></i>
                                 <span>{{ __('Install on Mobile (1-Tap)') }}</span>
                             </div>
-                            <span class="badge badge-pill badge-success" style="background: #10b981; font-size: 0.65rem; color: #fff; padding: 2px 7px;">APP</span>
+                            <span class="topbar-item-pill pill-green">APP</span>
                         </a>
                         @endif
 
                         <div class="dropdown-divider my-1"></div>
-                        <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topbarLogoutForm').submit();" class="dropdown-item d-flex align-items-center py-2 px-3 rounded text-danger font-weight-bold" style="font-size: 0.82rem; gap: 8px; background: #fef2f2;">
-                            <i class="fas fa-arrow-right-from-bracket text-danger" style="width: 16px;"></i> {{ __('Sign Out') }}
+                        <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('topbarLogoutForm').submit();" class="topbar-signout-item">
+                            <i class="fas fa-arrow-right-from-bracket" style="width: 16px;"></i>
+                            <span>{{ __('Sign Out') }}</span>
                         </a>
                         <form id="topbarLogoutForm" action="{{ route('logout') }}" method="POST" class="d-none">@csrf</form>
                     </div>
@@ -1096,6 +1516,88 @@
         <button class="ai-send-btn" onclick="sendAIMessage()">
             <i class="fas fa-paper-plane"></i>
         </button>
+    </div>
+</div>
+
+{{-- ==========================================================================
+     SYSTEM-GENERATED AVATAR & PHOTO SETUP MODAL
+     ========================================================================== --}}
+<div id="avatarSetupModal" class="avatar-setup-backdrop" onclick="if(event.target === this) closeAvatarSetupModal()">
+    <div class="avatar-setup-dialog">
+        <div class="avatar-setup-header">
+            <div class="d-flex align-items-center" style="gap: 10px;">
+                <span style="width: 32px; height: 32px; border-radius: 8px; background: #1e2430; border: 1px solid #2c3445; color: #dfb76c; display: inline-flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-user-astronaut"></i>
+                </span>
+                <div>
+                    <div class="font-weight-bold" style="font-size: 0.92rem; line-height: 1.15;">{{ __('Profile Avatar & Photo Setup') }}</div>
+                    <div style="font-size: 0.72rem; color: #94a3b8;">{{ __('Choose a system-generated avatar or upload your own photo') }}</div>
+                </div>
+            </div>
+            <button type="button" onclick="closeAvatarSetupModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.05rem; cursor: pointer;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="avatar-setup-body">
+            {{-- Live Selected Avatar Preview --}}
+            <div class="avatar-preview-strip">
+                <div class="d-flex align-items-center" style="gap: 12px;">
+                    <img src="{{ $authAvatarUrl }}" id="avatarModalLivePreview" alt="{{ $authUserName }}" style="width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #dfb76c; background: #14181f;">
+                    <div>
+                        <div class="topbar-user-title js-user-display-name">{{ $authUserName }}</div>
+                        <div class="topbar-user-email" id="avatarModalSelectionLabel">{{ $authHasAvatar ? __('Active Profile Avatar') : __('System Generated Avatar') }}</div>
+                    </div>
+                </div>
+                <button type="button" onclick="randomizeSystemAvatar()" class="btn btn-sm font-weight-bold" style="background: #14181f; color: #dfb76c; border: 1px solid #2c3445; border-radius: 7px; font-size: 0.75rem; padding: 6px 11px;">
+                    <i class="fas fa-shuffle mr-1"></i> {{ __('Randomize') }}
+                </button>
+            </div>
+
+            {{-- 8 System-Generated Avatar Presets --}}
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="font-weight-bold" style="font-size: 0.78rem;">{{ __('1. System-Generated Avatars (Auto Setup)') }}</span>
+                <span style="font-size: 0.7rem; color: #64748b;">{{ __('Click any style to preview') }}</span>
+            </div>
+
+            <div class="avatar-preset-grid" id="avatarPresetGrid">
+                @foreach($systemAvatarPresets as $pKey => $pInfo)
+                    @php
+                        $pSvgUri = \App\Models\User::buildSystemAvatarSvgDataUri($pKey, $authUserName);
+                    @endphp
+                    <div class="avatar-preset-card {{ $authCurrentPreset === $pKey ? 'selected' : '' }}"
+                         data-preset-key="{{ $pKey }}"
+                         data-preset-label="{{ $pInfo['label'] }}"
+                         data-preset-uri="{{ $pSvgUri }}"
+                         onclick="selectSystemAvatarPreset(this)">
+                        <img src="{{ $pSvgUri }}" alt="{{ $pInfo['label'] }}">
+                        <span class="avatar-preset-label">{{ $pInfo['label'] }}</span>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Custom Photo Upload Zone --}}
+            <div class="avatar-upload-zone">
+                <div>
+                    <div class="font-weight-bold" style="font-size: 0.78rem;">{{ __('2. Or Upload Custom Photo') }}</div>
+                    <div style="font-size: 0.7rem; color: #64748b;">{{ __('JPG, PNG or WEBP (Max 4MB)') }}</div>
+                </div>
+                <label class="btn btn-sm font-weight-bold m-0" style="background: #872c00; color: #ffffff; border-radius: 7px; font-size: 0.75rem; padding: 6px 12px; cursor: pointer;">
+                    <i class="fas fa-upload mr-1"></i> {{ __('Choose Photo') }}
+                    <input type="file" id="avatarCustomFileInput" accept="image/*" class="d-none" onchange="previewCustomAvatarFile(this)">
+                </label>
+            </div>
+
+            {{-- Save Action Footer --}}
+            <div class="d-flex align-items-center justify-content-end mt-3 pt-2" style="gap: 8px; border-top: 1px solid rgba(148, 163, 184, 0.2);">
+                <button type="button" onclick="closeAvatarSetupModal()" class="btn btn-sm font-weight-bold" style="background: transparent; border: 1px solid #cbd5e1; color: inherit; border-radius: 7px; padding: 7px 14px; font-size: 0.78rem;">
+                    {{ __('Cancel') }}
+                </button>
+                <button type="button" id="btnSaveAvatarModal" onclick="saveUserAvatarChoice()" class="btn btn-sm font-weight-bold" style="background: #872c00; color: #ffffff; border: 1px solid #9a3412; border-radius: 7px; padding: 7px 16px; font-size: 0.78rem;">
+                    <i class="fas fa-check-circle mr-1"></i> <span id="btnSaveAvatarText">{{ __('Save Avatar') }}</span>
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1244,6 +1746,139 @@
                 openGlobalSearch();
             }
         }
+        if (e.key === 'Escape') {
+            closeAvatarSetupModal();
+        }
     });
+
+    // System-Generated Avatar & Photo Setup Logic
+    let selectedAvatarPresetKey = @json($authCurrentPreset);
+    let selectedCustomAvatarFile = null;
+
+    function openAvatarSetupModal(e) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        if (window.jQuery) {
+            $('.dropdown.show, .dropdown-menu.show').removeClass('show');
+        }
+        const modal = document.getElementById('avatarSetupModal');
+        if (modal) {
+            modal.style.display = 'flex';
+        }
+    }
+
+    function closeAvatarSetupModal() {
+        const modal = document.getElementById('avatarSetupModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    function selectSystemAvatarPreset(cardEl) {
+        if (!cardEl) return;
+        selectedCustomAvatarFile = null;
+        const fileInput = document.getElementById('avatarCustomFileInput');
+        if (fileInput) fileInput.value = '';
+
+        document.querySelectorAll('#avatarPresetGrid .avatar-preset-card').forEach(el => el.classList.remove('selected'));
+        cardEl.classList.add('selected');
+
+        selectedAvatarPresetKey = cardEl.getAttribute('data-preset-key');
+        const uri = cardEl.getAttribute('data-preset-uri');
+        const label = cardEl.getAttribute('data-preset-label');
+
+        const previewImg = document.getElementById('avatarModalLivePreview');
+        if (previewImg && uri) previewImg.src = uri;
+
+        const labelEl = document.getElementById('avatarModalSelectionLabel');
+        if (labelEl && label) labelEl.innerText = 'System Avatar: ' + label;
+    }
+
+    function randomizeSystemAvatar() {
+        const cards = Array.from(document.querySelectorAll('#avatarPresetGrid .avatar-preset-card'));
+        if (!cards.length) return;
+        const otherCards = cards.filter(c => c.getAttribute('data-preset-key') !== selectedAvatarPresetKey);
+        const pick = (otherCards.length ? otherCards : cards)[Math.floor(Math.random() * (otherCards.length || cards.length))];
+        selectSystemAvatarPreset(pick);
+    }
+
+    function previewCustomAvatarFile(input) {
+        if (!input || !input.files || !input.files[0]) return;
+        const file = input.files[0];
+        selectedCustomAvatarFile = file;
+
+        document.querySelectorAll('#avatarPresetGrid .avatar-preset-card').forEach(el => el.classList.remove('selected'));
+
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const previewImg = document.getElementById('avatarModalLivePreview');
+            if (previewImg && evt.target?.result) {
+                previewImg.src = evt.target.result;
+            }
+            const labelEl = document.getElementById('avatarModalSelectionLabel');
+            if (labelEl) {
+                labelEl.innerText = 'Custom Photo: ' + file.name;
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function saveUserAvatarChoice() {
+        const btn = document.getElementById('btnSaveAvatarModal');
+        const btnText = document.getElementById('btnSaveAvatarText');
+        if (!btn) return;
+
+        const formData = new FormData();
+        formData.append('_token', '{{ csrf_token() }}');
+        if (selectedCustomAvatarFile) {
+            formData.append('image', selectedCustomAvatarFile);
+        } else {
+            formData.append('avatar_preset', selectedAvatarPresetKey || 'avatar:royal-navy');
+        }
+
+        btn.disabled = true;
+        if (btnText) btnText.innerText = 'Saving...';
+
+        fetch("{{ route('profile.avatar.update') }}", {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            if (btnText) btnText.innerText = '{{ __('Save Avatar') }}';
+
+            if (data.status === 'success' && data.avatar_url) {
+                document.querySelectorAll('.js-user-avatar-img').forEach(img => {
+                    img.src = data.avatar_url;
+                });
+                const badge = document.getElementById('topbarAvatarSetupBadge');
+                if (badge) badge.innerText = '{{ __('Change') }}';
+                const hiddenPreset = document.getElementById('profileFormAvatarPreset');
+                if (hiddenPreset && !selectedCustomAvatarFile) {
+                    hiddenPreset.value = selectedAvatarPresetKey;
+                }
+                closeAvatarSetupModal();
+                if (window.toastMagic) {
+                    window.toastMagic.success(data.message || 'Avatar updated!');
+                } else if (typeof iziToast !== 'undefined') {
+                    iziToast.success({ title: 'Success', message: data.message || 'Avatar updated!', position: 'topRight' });
+                }
+            } else {
+                alert(data.message || 'Could not update avatar.');
+            }
+        })
+        .catch(() => {
+            btn.disabled = false;
+            if (btnText) btnText.innerText = '{{ __('Save Avatar') }}';
+            alert('Network error while saving avatar.');
+        });
+    }
 </script>
 @endpush

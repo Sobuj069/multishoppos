@@ -8,16 +8,17 @@
     {{-- Top Hero Overview Banner --}}
     <div class="profile-hero-banner mb-4">
         <div class="profile-hero-inner">
-            <div class="profile-hero-avatar-box">
-                <div class="profile-hero-avatar">
-                    {{ strtoupper(substr($data->name ?: 'U', 0, 1)) }}
-                </div>
+            <div class="profile-hero-avatar-box" onclick="if(typeof openAvatarSetupModal === 'function') openAvatarSetupModal(event)" style="cursor: pointer;" title="{{ __('Click to Change Avatar or Upload Photo') }}">
+                <img src="{{ $data->getAvatarUrl() }}" alt="{{ $data->name }}" class="profile-hero-avatar js-user-avatar-img" style="object-fit: cover; padding: 0;">
                 <span class="profile-hero-online-dot" title="Active & Verified"></span>
             </div>
 
             <div class="profile-hero-info">
                 <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
                     <h2 class="profile-hero-title mb-0">{{ $data->name }}</h2>
+                    <button type="button" onclick="if(typeof openAvatarSetupModal === 'function') openAvatarSetupModal(event)" class="profile-pill-badge badge-role" style="cursor: pointer;">
+                        <i class="feather icon-camera"></i> {{ $data->hasAvatarConfigured() ? __('Change Avatar / Photo') : __('Setup System Avatar') }}
+                    </button>
                     <span class="profile-pill-badge badge-verified">
                         <i class="feather icon-check-circle"></i> {{ __('Verified G-mail') }}
                     </span>
@@ -84,9 +85,24 @@
                 </div>
 
                 <div class="profile-card-body p-4">
-                    <form action="{{ route('profile.update') }}" method="POST">
+                    <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <input type="hidden" name="id" value="{{ $data->id }}">
+                        <input type="hidden" name="avatar_preset" id="profileFormAvatarPreset" value="{{ (!empty($data->image) && str_starts_with($data->image, 'avatar:')) ? $data->image : '' }}">
+
+                        {{-- Profile Avatar / System Avatar Quick Bar --}}
+                        <div class="modern-form-group mb-4 p-3 rounded-xl d-flex align-items-center justify-content-between flex-wrap" style="gap: 12px; border: 1px solid #d8e0e8; background: rgba(148, 163, 184, 0.08);">
+                            <div class="d-flex align-items-center" style="gap: 12px;">
+                                <img src="{{ $data->getAvatarUrl() }}" alt="{{ $data->name }}" class="js-user-avatar-img" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #dfb76c; background: #14181f;">
+                                <div>
+                                    <div class="font-weight-bold" style="font-size: 0.84rem;">{{ __('Profile Image / System Avatar') }}</div>
+                                    <div class="text-muted" style="font-size: 0.73rem;">{{ $data->hasUploadedImage() ? __('Custom uploaded photo active') : __('System-generated vector avatar active') }}</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="if(typeof openAvatarSetupModal === 'function') openAvatarSetupModal(event)" class="btn btn-sm font-weight-bold" style="background: #872c00; color: #ffffff; border-radius: 8px; padding: 6px 12px; font-size: 0.76rem;">
+                                <i class="feather icon-image mr-1"></i> {{ __('Setup Avatar / Photo') }}
+                            </button>
+                        </div>
 
                         {{-- Username / Full Name --}}
                         <div class="modern-form-group mb-4">
@@ -343,8 +359,8 @@
         transition: all 0.3s ease;
     }
     .dark-theme .profile-hero-banner {
-        background: #1c140f;
-        border-color: #3a281d;
+        background: #181c24;
+        border-color: #2c3445;
         box-shadow: 0 4px 25px rgba(0,0,0,0.4);
     }
     .profile-hero-inner {
@@ -372,7 +388,7 @@
         border: 3px solid #ffffff;
     }
     .dark-theme .profile-hero-avatar {
-        border-color: #2b1d16;
+        border-color: #2c3445;
     }
     .profile-hero-online-dot {
         position: absolute;
@@ -386,15 +402,17 @@
         box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
     }
     .dark-theme .profile-hero-online-dot {
-        border-color: #1c140f;
+        border-color: #181c24;
     }
-    .profile-hero-name {
+    .profile-hero-name,
+    .profile-hero-title {
         font-size: 1.45rem;
         font-weight: 800;
         color: #0f172a;
         letter-spacing: -0.02em;
     }
-    .dark-theme .profile-hero-name {
+    .dark-theme .profile-hero-name,
+    .dark-theme .profile-hero-title {
         color: #f8fafc;
     }
 
@@ -469,8 +487,8 @@
         overflow: hidden;
     }
     .dark-theme .profile-card {
-        background: #1c140f;
-        border-color: #3a281d;
+        background: #181c24;
+        border-color: #2c3445;
     }
     .profile-card-header {
         padding: 20px 24px;
@@ -478,8 +496,8 @@
         border-bottom: 1px solid #f1f5f9;
     }
     .dark-theme .profile-card-header {
-        background: #231913;
-        border-bottom-color: #3a281d;
+        background: #14181f;
+        border-bottom-color: #2c3445;
     }
     .profile-card-title {
         font-size: 1.05rem;
@@ -571,8 +589,8 @@
         transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .dark-theme .modern-input {
-        background: #231913;
-        border-color: #3a281d;
+        background: #1e2430;
+        border-color: #2c3445;
         color: #f1f5f9;
     }
     .modern-input:focus {
@@ -582,9 +600,9 @@
         outline: none;
     }
     .dark-theme .modern-input:focus {
-        background: #1c140f;
-        border-color: #ff6b00;
-        box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.2);
+        background: #14181f;
+        border-color: #dfb76c;
+        box-shadow: 0 0 0 4px rgba(223, 183, 108, 0.18);
     }
     .modern-input:focus + .modern-input-icon,
     .modern-input-wrapper:focus-within .modern-input-icon {

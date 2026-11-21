@@ -1446,9 +1446,11 @@
         <div class="flex items-center justify-between p-2 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] hover:border-[#dfb76c]/30 transition-all">
             <a href="{{ route('profile') }}" class="flex items-center gap-2.5 overflow-hidden flex-1 cursor-pointer no-underline group" title="{{ __('Manage Profile & Password') }}">
                 <div class="relative flex-shrink-0">
-                    <div class="w-8 h-8 rounded-full bg-[#14181f] text-[#dfb76c] border border-[#dfb76c] flex items-center justify-center font-bold text-xs shadow-sm group-hover:scale-105 transition-transform">
-                        {{ strtoupper(substr(Auth::user()?->name ?? 'S', 0, 1)) }}
-                    </div>
+                    @php
+                        $sidebarUser = Auth::user();
+                        $sidebarAvatarUrl = $sidebarUser ? $sidebarUser->getAvatarUrl() : \App\Models\User::buildSystemAvatarSvgDataUri('avatar:royal-navy', 'Admin');
+                    @endphp
+                    <img src="{{ $sidebarAvatarUrl }}" alt="{{ $sidebarUser?->name ?? 'User' }}" class="js-user-avatar-img w-8 h-8 rounded-full object-cover border border-[#dfb76c] shadow-sm group-hover:scale-105 transition-transform" style="background: #14181f;">
                     <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-[#0f1217]"></span>
                 </div>
                 <div class="sidebar-label overflow-hidden">

@@ -811,6 +811,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
     Route::controller(UserProfileController::class)->group(function () {
         Route::get('/user/profile', 'index')->name('profile');
         Route::post('/user/profile/update', 'update')->name('profile.update');
+        Route::post('/user/profile/avatar', 'updateAvatar')->name('profile.avatar.update');
         Route::post('/user/profile/change/password', 'changePassword')->name('profile.password');
         Route::post('/user/profile/password/send-otp', 'sendPasswordOtp')->name('profile.password.sendOtp');
     });

@@ -141,11 +141,11 @@
         --cc-orange-light: rgba(255, 107, 0, 0.12);
         --cc-emerald: #10b981;
         --cc-emerald-light: rgba(16, 185, 129, 0.15);
-        --cc-bg-card: #18120e;
-        --cc-border: #2e2118;
+        --cc-bg-card: #181c24;
+        --cc-border: #2c3445;
         --cc-text-dark: #f8fafc;
         --cc-text-muted: #94a3b8;
-        --cc-subnav-bg: #140e0b;
+        --cc-subnav-bg: #14181f;
     }
 
     .cc-dashboard-wrapper {
@@ -169,8 +169,8 @@
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .dark-theme .cc-command-strip {
-        background: #18120e;
-        border-bottom-color: #2e2118;
+        background: #181c24;
+        border-bottom-color: #2c3445;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
     .cc-nav-tabs {
@@ -270,7 +270,7 @@
         border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700;
         height: 32px;
     }
-    .dark-theme .cc-filter-dropdown-box { background: #1c140f; border-color: var(--cc-border); }
+    .dark-theme .cc-filter-dropdown-box { background: #1e2430; border-color: var(--cc-border); }
     .cc-filter-select,
     body:not(.dark-theme) select.cc-filter-select,
     body.dark-theme select.cc-filter-select {
@@ -295,7 +295,7 @@
         outline: none !important;
         box-shadow: none !important;
     }
-    .dark-theme .cc-filter-select option { background: #18120e; color: #ffffff; }
+    .dark-theme .cc-filter-select option { background: #14181f; color: #ffffff; }
 
     /* ==========================================================================
        BANK & PAYMENT CHANNEL SALES LEDGER CARD (#f5f7fa Table Style)
@@ -310,8 +310,8 @@
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .dark-theme .bank-collections-card {
-        background: #18120e;
-        border-color: #2e2118;
+        background: #181c24;
+        border-color: #2c3445;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     .bank-collections-header {
@@ -326,8 +326,8 @@
         gap: 10px;
     }
     .dark-theme .bank-collections-header {
-        background: #211812;
-        border-bottom-color: #2e2118;
+        background: #14181f;
+        border-bottom-color: #2c3445;
     }
     .bank-collections-title {
         font-size: 0.88rem;
@@ -350,9 +350,9 @@
         font-size: 0.85rem;
     }
     .dark-theme .bank-header-icon {
-        background: #2b2019;
-        border-color: #3f2f24;
-        color: #fdba74;
+        background: #1e2430;
+        border-color: #2c3445;
+        color: #dfb76c;
     }
     .bank-subtitle-pill {
         font-size: 0.7rem;
@@ -366,8 +366,8 @@
         align-items: center;
     }
     .dark-theme .bank-subtitle-pill {
-        background: #18120e;
-        border-color: #3a281d;
+        background: #1e2430;
+        border-color: #2c3445;
         color: #cbd5e1;
     }
     .bank-header-actions {
@@ -425,13 +425,13 @@
         color: #ffffff;
     }
     .dark-theme .btn-bank-quicklink {
-        background: #231913;
-        border-color: #3a281d;
+        background: #1e2430;
+        border-color: #2c3445;
         color: #cbd5e1;
     }
     .dark-theme .btn-bank-quicklink:hover {
-        background: #ff6b00;
-        border-color: #ff6b00;
+        background: #872c00;
+        border-color: #9a3412;
         color: #ffffff;
     }
     .btn-toggle-all-banks {
@@ -455,13 +455,13 @@
         color: #ffffff;
     }
     .dark-theme .btn-toggle-all-banks {
-        background: #231913;
-        border-color: #3a281d;
+        background: #1e2430;
+        border-color: #2c3445;
         color: #cbd5e1;
     }
     .dark-theme .btn-toggle-all-banks:hover {
-        background: #ff6b00;
-        border-color: #ff6b00;
+        background: #872c00;
+        border-color: #9a3412;
         color: #ffffff;
     }
 
@@ -485,8 +485,8 @@
         color: #64748b;
     }
     .dark-theme .bank-ledger-thead {
-        background: #140e0b;
-        border-bottom-color: #2e2118;
+        background: #14181f;
+        border-bottom-color: #2c3445;
         color: #94a3b8;
     }
     .bank-channel-item {
@@ -513,11 +513,11 @@
         box-shadow: none;
     }
     .dark-theme .bank-channel-item {
-        background: #18120e !important;
-        border-bottom-color: #2e2118;
+        background: #181c24 !important;
+        border-bottom-color: #2c3445;
     }
     .dark-theme .bank-channel-item:hover {
-        background: #211812 !important;
+        background: #232a38 !important;
     }
     .bank-ledger-left {
         display: flex;
@@ -554,9 +554,9 @@
         line-height: 1.2;
     }
     .dark-theme .bank-channel-badge {
-        background: #231913;
+        background: #1e2430;
         color: #cbd5e1;
-        border-color: #3a281d;
+        border-color: #2c3445;
     }
     .bank-channel-body {
         display: flex;
@@ -656,8 +656,8 @@
         box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .dark-theme .bkash-services-card {
-        background: #18120e;
-        border-color: #2e2118;
+        background: #181c24;
+        border-color: #2c3445;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     }
     .bkash-services-header {
@@ -813,7 +813,7 @@
         color: #475569; display: inline-flex; align-items: center; justify-content: center;
         font-size: 0.85rem; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
-    .dark-theme .btn-dash-refresh { background: #1c140f; border-color: var(--cc-border); color: #cbd5e1; }
+    .dark-theme .btn-dash-refresh { background: #1e2430; border-color: var(--cc-border); color: #cbd5e1; }
     .btn-dash-refresh:hover { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; transform: none; }
     .dark-theme .btn-dash-refresh:hover { background: #872c00; border-color: #ff6b00; color: #ffffff; }
 
@@ -824,7 +824,7 @@
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
         position: relative; overflow: hidden;
     }
-    .dark-theme .exec-pulse-card { background: #18120e; border-color: #2e2118; }
+    .dark-theme .exec-pulse-card { background: #181c24; border-color: #2c3445; }
     .exec-avatar-ring { position: relative; flex-shrink: 0; }
     .exec-avatar-inner {
         width: 44px; height: 44px; border-radius: 12px;
@@ -837,7 +837,7 @@
         width: 12px; height: 12px; border-radius: 50%;
         background: #10b981; border: 2px solid #ffffff;
     }
-    .dark-theme .exec-online-ping { border-color: #18120e; }
+    .dark-theme .exec-online-ping { border-color: #181c24; }
     .exec-greeting-chip {
         font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
         color: #872c00; background: #fff7ed; padding: 0.15rem 0.5rem;

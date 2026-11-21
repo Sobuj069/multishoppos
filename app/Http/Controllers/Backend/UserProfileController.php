@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserProfileController extends Controller
 {
@@ -20,30 +21,113 @@ class UserProfileController extends Controller
 
     public function update(Request $request)
     {
-        $id = $request->id ?: Auth::id();
-
-        if (env('APP_MODE') == 'demo' && in_array(Auth::user()?->email, ['demopos@smcloud.com', 'admin@admin.com'])) {
-            session()->flash('error', __('This Feature is not available for default demo account'));
-            return back();
-        }
-
-        $request->validate([
-            'name' => 'required',
-            'email' => 'required|email',
-            'phone' => 'required',
-        ]);
-
-        $update = User::where('id', $id)->update([
-            'name' => $request->name,
-            'email' => $request->email,
-            'phone' => $request->phone,
-        ]);
-
-        if ($update) {
-            session()->flash('success', __('User Information updated successfully!'));
+        $user = Auth::user();
+        if (!$user) {
             return redirect()->back();
         }
 
+        $request->validate([
+            'name'  => 'required|string|max:120',
+            'email' => 'required|email',
+            'phone' => 'required',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+        ]);
+
+        $user->name = $request->name;
+        $user->email = $request->email;
+        $user->phone = $request->phone;
+
+        if ($request->hasFile('image')) {
+            if ($user->hasUploadedImage()) {
+                @unlink(public_path('uploads/users/' . $user->image));
+            }
+            $image = $request->file('image');
+            $destinationPath = public_path('uploads/users');
+            if (!is_dir($destinationPath)) {
+                @mkdir($destinationPath, 0755, true);
+            }
+            $name = time() . '-' . mt_rand(1000, 999999) . '-' . Str::slug($user->name ?: 'user') . '.' . $image->getClientOriginalExtension();
+            $image->move($destinationPath, $name);
+            $user->image = $name;
+        } elseif ($request->filled('avatar_preset') && array_key_exists($request->avatar_preset, User::systemAvatarPresets())) {
+            if ($user->hasUploadedImage()) {
+                @unlink(public_path('uploads/users/' . $user->image));
+            }
+            $user->image = $request->avatar_preset;
+        }
+
+        $user->save();
+
+        session()->flash('success', __('User Information updated successfully!'));
+        return redirect()->back();
+    }
+
+    /**
+     * Update User Photo or System-Generated Avatar Preset (AJAX & Form Compatible)
+     */
+    public function updateAvatar(Request $request)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 401);
+        }
+
+        if ($request->hasFile('image')) {
+            $request->validate([
+                'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            ]);
+
+            if ($user->hasUploadedImage()) {
+                @unlink(public_path('uploads/users/' . $user->image));
+            }
+
+            $image = $request->file('image');
+            $destinationPath = public_path('uploads/users');
+            if (!is_dir($destinationPath)) {
+                @mkdir($destinationPath, 0755, true);
+            }
+            $name = time() . '-' . mt_rand(1000, 999999) . '-' . Str::slug($user->name ?: 'user') . '.' . $image->getClientOriginalExtension();
+            $image->move($destinationPath, $name);
+            $user->image = $name;
+            $user->save();
+        } elseif ($request->filled('avatar_preset')) {
+            $presetKey = trim($request->avatar_preset);
+            $presets = User::systemAvatarPresets();
+            if (!array_key_exists($presetKey, $presets)) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => __('Invalid avatar style selected.'),
+                ], 422);
+            }
+
+            if ($user->hasUploadedImage()) {
+                @unlink(public_path('uploads/users/' . $user->image));
+            }
+
+            $user->image = $presetKey;
+            $user->save();
+        } else {
+            return response()->json([
+                'status'  => 'error',
+                'message' => __('Please select a system avatar or upload an image file.'),
+            ], 422);
+        }
+
+        $freshUser = $user->fresh();
+        $msg = __('Avatar updated successfully!');
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'status'         => 'success',
+                'message'        => $msg,
+                'avatar_url'     => $freshUser->getAvatarUrl(),
+                'image_val'      => $freshUser->image,
+                'has_configured' => $freshUser->hasAvatarConfigured(),
+                'user_name'      => $freshUser->name,
+            ]);
+        }
+
+        session()->flash('success', $msg);
         return redirect()->back();
     }
 
