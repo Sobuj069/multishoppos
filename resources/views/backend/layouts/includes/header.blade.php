@@ -7,21 +7,19 @@
 
 <style>
     /* ==========================================================================
-       ECOMDRIVE COMMAND CENTER TOPBAR (DARK BURNT ORANGE & CHARCOAL)
+       ECOMDRIVE COMMAND CENTER TOPBAR (ZOHO / VYAPAR SOLID NAVY-SLATE)
        ========================================================================== */
     .app-topbar {
         height: 64px;
-        background: rgba(255, 255, 255, 0.98);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid #e2e8f0;
+        background: #1b2638;
+        border-bottom: 1px solid #121a27;
         position: sticky;
         top: 0;
         z-index: 1000;
         display: flex;
         align-items: center;
         padding: 0 1.15rem;
-        box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
         transition: background-color 0.3s ease, border-color 0.3s ease;
     }
     .dark-theme .app-topbar {
@@ -42,10 +40,10 @@
     .topbar-toggle-btn {
         width: 36px;
         height: 36px;
-        border-radius: 9px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        color: #334155;
+        border-radius: 7px;
+        background: #26364f;
+        border: 1px solid #354969;
+        color: #f1f5f9;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -61,10 +59,10 @@
         color: #e2e8f0;
     }
     .topbar-toggle-btn:hover {
-        background: #fff7ed;
-        border-color: #ffedd5;
-        color: #872c00;
-        transform: translateY(-1px);
+        background: #334869;
+        border-color: #47628d;
+        color: #ffffff;
+        transform: none;
     }
     .dark-theme .topbar-toggle-btn:hover {
         background: #872c00;
@@ -78,13 +76,17 @@
         align-items: center;
         gap: 6px;
         padding: 4px 10px;
-        border-radius: 8px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        background: #26364f;
+        border: 1px solid #354969;
         font-size: 0.8rem;
         font-weight: 700;
-        color: #475569;
+        color: #f1f5f9;
         flex-shrink: 0;
+    }
+    .topbar-branch-icon {
+        color: #f59e0b;
+        font-size: 0.8rem;
     }
     .dark-theme .topbar-branch-box {
         background: #231913;
@@ -102,9 +104,37 @@
         padding-right: 2px;
         max-width: 130px;
     }
+    .topbar-branch-select option {
+        background: #1b2638;
+        color: #ffffff;
+    }
     .dark-theme .topbar-branch-select option {
         background: #18120e;
         color: #ffffff;
+    }
+
+    /* Mobile Search Trigger */
+    .topbar-mobile-search-btn {
+        background: #26364f;
+        color: #f1f5f9;
+        border: 1px solid #354969;
+        border-radius: 7px;
+        width: 34px;
+        height: 34px;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .topbar-mobile-search-btn:hover {
+        background: #334869;
+        border-color: #47628d;
+        color: #ffffff;
+    }
+    .dark-theme .topbar-mobile-search-btn {
+        background: #231913;
+        border-color: #3a281d;
+        color: #e2e8f0;
     }
 
     /* Global Search Box */
@@ -127,14 +157,18 @@
         width: 100%;
         height: 36px;
         padding: 0 10px 0 34px;
-        border-radius: 9px;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
+        border-radius: 7px;
+        border: 1px solid #354969;
+        background: #26364f;
         font-size: 0.82rem;
         font-weight: 600;
-        color: #1e293b;
+        color: #f8fafc;
         outline: none;
         transition: all 0.2s ease;
+    }
+    .topbar-search-input::placeholder {
+        color: #cbd5e1;
+        opacity: 0.85;
     }
     .dark-theme .topbar-search-input {
         background: #231913;
@@ -142,9 +176,10 @@
         color: #f8fafc;
     }
     .topbar-search-input:focus {
-        background: #ffffff;
-        border-color: #872c00;
-        box-shadow: 0 0 0 3px rgba(135, 44, 0, 0.15);
+        background: #1f2d42;
+        border-color: #60a5fa;
+        color: #ffffff;
+        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25);
     }
     .dark-theme .topbar-search-input:focus {
         background: #1c140f;
@@ -165,13 +200,13 @@
         gap: 6px;
         height: 36px;
         padding: 0 12px;
-        border-radius: 9px;
+        border-radius: 7px;
         font-size: 0.78rem;
         font-weight: 700;
         text-decoration: none !important;
-        border: 1px solid #e2e8f0;
-        background: #ffffff;
-        color: #334155;
+        border: 1px solid #354969;
+        background: #26364f;
+        color: #f1f5f9;
         white-space: nowrap;
         transition: all 0.2s ease;
     }
@@ -181,11 +216,11 @@
         color: #e2e8f0;
     }
     .topbar-action-btn:hover {
-        background: #fff7ed;
-        border-color: #ffedd5;
-        color: #872c00;
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.08);
+        background: #334869;
+        border-color: #47628d;
+        color: #ffffff;
+        transform: none;
+        box-shadow: none;
     }
     .dark-theme .topbar-action-btn:hover {
         background: #872c00;
@@ -195,13 +230,29 @@
     }
     .topbar-action-btn i {
         font-size: 0.85rem;
-        color: #872c00;
+        color: #94a3b8;
     }
     .dark-theme .topbar-action-btn i {
         color: #ff6b00;
     }
     .topbar-action-btn:hover i {
         color: inherit;
+    }
+    .topbar-action-btn.topbar-action-primary,
+    .dark-theme .topbar-action-btn.topbar-action-primary {
+        background: #872c00;
+        border-color: #9a3412;
+        color: #ffffff !important;
+    }
+    .topbar-action-btn.topbar-action-primary i,
+    .dark-theme .topbar-action-btn.topbar-action-primary i {
+        color: #ffffff;
+    }
+    .topbar-action-btn.topbar-action-primary:hover,
+    .dark-theme .topbar-action-btn.topbar-action-primary:hover {
+        background: #9e3602;
+        border-color: #b45309;
+        color: #ffffff !important;
     }
 
     /* Language Switcher */
@@ -217,12 +268,12 @@
         gap: 6px;
         height: 36px;
         padding: 0 11px;
-        border-radius: 9px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        background: #26364f;
+        border: 1px solid #354969;
         font-size: 0.82rem;
         font-weight: 700;
-        color: #334155;
+        color: #f1f5f9;
         cursor: pointer;
         transition: all 0.25s ease;
         outline: none;
@@ -234,11 +285,11 @@
         color: #e2e8f0;
     }
     .topbar-lang-toggle-btn:hover {
-        background: #fff7ed;
-        border-color: #fed7aa;
-        color: #872c00;
-        transform: translateY(-1px);
-        box-shadow: 0 3px 8px rgba(135, 44, 0, 0.12);
+        background: #334869;
+        border-color: #47628d;
+        color: #ffffff;
+        transform: none;
+        box-shadow: none;
     }
     .dark-theme .topbar-lang-toggle-btn:hover {
         background: #872c00;
@@ -347,14 +398,14 @@
     .topbar-calc-btn {
         width: 36px;
         height: 36px;
-        border-radius: 9px;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
+        border-radius: 7px;
+        border: 1px solid #354969;
+        background: #26364f;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-size: 0.95rem;
-        color: #872c00;
+        color: #f1f5f9;
         cursor: pointer;
         transition: all 0.2s ease;
         text-decoration: none !important;
@@ -366,11 +417,11 @@
         color: #ff8c3a;
     }
     .topbar-calc-btn:hover {
-        background: #fff7ed;
-        border-color: #fed7aa;
-        color: #872c00;
-        transform: translateY(-1px);
-        box-shadow: 0 3px 10px rgba(135, 44, 0, 0.15);
+        background: #334869;
+        border-color: #47628d;
+        color: #ffffff;
+        transform: none;
+        box-shadow: none;
     }
     .dark-theme .topbar-calc-btn:hover {
         background: #872c00;
@@ -383,7 +434,7 @@
             width: 34px;
             height: 34px;
             font-size: 0.88rem;
-            border-radius: 8px;
+            border-radius: 7px;
         }
     }
 
@@ -392,13 +443,13 @@
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
+        border: 1px solid #354969;
+        background: #26364f;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-size: 0.9rem;
-        color: #334155;
+        color: #f1f5f9;
         position: relative;
         cursor: pointer;
         transition: all 0.2s ease;
@@ -411,11 +462,11 @@
         color: #e2e8f0;
     }
     .topbar-circle-btn:hover {
-        background: #fff7ed;
-        border-color: #fed7aa;
-        color: #872c00;
-        transform: translateY(-1px);
-        box-shadow: 0 3px 10px rgba(135, 44, 0, 0.12);
+        background: #334869;
+        border-color: #47628d;
+        color: #ffffff;
+        transform: none;
+        box-shadow: none;
     }
     .dark-theme .topbar-circle-btn:hover {
         background: #872c00;
@@ -426,7 +477,7 @@
 
     /* Notification Bell Animation */
     .notif-icon {
-        color: #872c00;
+        color: #f1f5f9;
         font-size: 0.95rem;
         display: inline-block;
         animation: bellWiggle 3.5s infinite ease-in-out;
@@ -467,8 +518,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 2px solid #ffffff;
-        box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+        border: 2px solid #1b2638;
+        box-shadow: none;
     }
     .dark-theme .notif-badge-pill {
         border-color: #18120e;
@@ -479,15 +530,15 @@
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #872c00 0%, #ff6b00 100%);
+        background: #872c00;
         color: #ffffff;
         font-size: 0.88rem;
         font-weight: 800;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.3);
-        border: 2px solid #ffffff;
+        box-shadow: none;
+        border: 2px solid rgba(255, 255, 255, 0.28);
         cursor: pointer;
         transition: transform 0.2s ease;
     }
@@ -718,7 +769,7 @@
 
             {{-- Branch Selector --}}
             <div class="topbar-branch-box d-none d-sm-inline-flex">
-                <i class="fas fa-store" style="color: #872c00; font-size: 0.8rem;"></i>
+                <i class="fas fa-store topbar-branch-icon"></i>
                 @php
                     $availableBranches = App\Models\Branch::forCurrentTenant()->get();
                     $activeBranchName = session('branch_name') ?? (auth()->user()->branch->name ?? __('Main Branch'));
@@ -741,7 +792,7 @@
 
             @if (!$isPosRoute)
             {{-- Mobile Search Trigger Icon --}}
-            <button type="button" class="topbar-action-icon-btn d-inline-flex d-md-none" onclick="openGlobalSearch()" title="{{ __('Global Search (Ctrl+K)') }}" style="background: rgba(135,44,0,0.08); color: #872c00; border: none; border-radius: 8px; width: 34px; height: 34px; align-items: center; justify-content: center; cursor: pointer;">
+            <button type="button" class="topbar-mobile-search-btn d-inline-flex d-md-none" onclick="openGlobalSearch()" title="{{ __('Global Search (Ctrl+K)') }}">
                 <i class="fas fa-search" style="font-size: 13px;"></i>
             </button>
 
@@ -819,7 +870,7 @@
             {{-- Quick Actions Group (EcomDrive Command Center style) --}}
             <div class="topbar-quick-actions d-none d-lg-flex">
                 @if (check_permission('invoice.create'))
-                <a href="{{ route('invoice.create') }}" class="topbar-action-btn">
+                <a href="{{ route('invoice.create') }}" class="topbar-action-btn topbar-action-primary">
                     <i class="fas fa-cart-plus"></i>
                     <span>{{ __('New Order') }}</span>
                 </a>

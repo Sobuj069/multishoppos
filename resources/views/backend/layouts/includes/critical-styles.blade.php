@@ -1399,6 +1399,26 @@
         }
     }
 
+    /* Option 3 — Zoho Books / Vyapar Cool Accounting Canvas (Light Mode Only) */
+    body:not(.dark-theme),
+    body:not(.dark-theme) .rightbar,
+    body:not(.dark-theme) .contentbar {
+        background-color: #edf1f5 !important;
+    }
+    body.dashboard-page .contentbar {
+        padding: 0 20px 12px 20px !important;
+    }
+    @media (max-width: 991px) {
+        body.dashboard-page .contentbar {
+            padding: 0 10px 12px 10px !important;
+        }
+    }
+    @media (max-width: 768px) {
+        body.dashboard-page .contentbar {
+            padding: 0 8px 12px 8px !important;
+        }
+    }
+
     /* Global Print Layout Optimization Styles */
     @media print {
         .modern-sidebar,

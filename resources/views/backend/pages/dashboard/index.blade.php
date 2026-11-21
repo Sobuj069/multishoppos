@@ -128,10 +128,10 @@
         --cc-emerald: #10b981;
         --cc-emerald-light: #ecfdf5;
         --cc-bg-card: #ffffff;
-        --cc-border: #e2e8f0;
+        --cc-border: #d8e0e8;
         --cc-text-dark: #0f172a;
-        --cc-text-muted: #64748b;
-        --cc-subnav-bg: #f8fafc;
+        --cc-text-muted: #475569;
+        --cc-subnav-bg: #f5f7fa;
     }
 
     .dark-theme {
@@ -153,29 +153,35 @@
         padding-bottom: 2.5rem;
     }
 
-    /* Sub-Header Command Strip */
+    /* Flush Sub-Header Command Strip (Zoho Books / Vyapar White Bar) */
     .cc-command-strip {
-        background: var(--cc-subnav-bg);
-        border: 1px solid var(--cc-border);
-        border-radius: 14px;
-        padding: 8px 14px;
-        margin-bottom: 1.25rem;
+        background: #ffffff;
+        border: none;
+        border-bottom: 1px solid #d8e0e8;
+        border-radius: 0;
+        padding: 0 20px;
+        margin: 0 -20px 1.15rem -20px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
         gap: 12px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .dark-theme .cc-command-strip {
+        background: #18120e;
+        border-bottom-color: #2e2118;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
     .cc-nav-tabs {
         display: flex !important;
         flex-wrap: nowrap !important;
         align-items: center;
-        gap: 6px;
+        gap: 2px;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch !important;
         touch-action: pan-x !important;
-        padding: 0 0 2px 0;
+        padding: 0;
         margin: 0;
         list-style: none !important;
         max-width: 100%;
@@ -191,58 +197,93 @@
         padding: 0 !important;
     }
     .cc-nav-tab-btn {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--cc-text-muted);
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: #475569;
         background: transparent;
-        border: 1px solid transparent;
-        padding: 6px 13px;
-        border-radius: 8px;
+        border: none;
+        border-bottom: 2.5px solid transparent;
+        padding: 11px 13px;
+        border-radius: 0;
         cursor: pointer;
         white-space: nowrap !important;
         flex-shrink: 0 !important;
-        transition: all 0.2s ease;
+        transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
         display: inline-flex;
         align-items: center;
         gap: 6px;
         user-select: none;
     }
-    .cc-nav-tab-btn:hover { color: var(--cc-text-dark); background: rgba(135, 44, 0, 0.06); }
+    .cc-nav-tab-btn:hover { color: #0f172a; background: #f8fafc; }
+    .dark-theme .cc-nav-tab-btn { color: #94a3b8; }
     .dark-theme .cc-nav-tab-btn:hover { background: rgba(255, 107, 0, 0.12); color: #ffffff; }
     .cc-nav-tab-btn.active {
-        background: #872c00;
-        color: #ffffff !important;
-        border-color: #872c00;
-        box-shadow: 0 2px 8px rgba(135, 44, 0, 0.28);
+        background: #f1f5f9;
+        color: #0f172a !important;
+        font-weight: 700;
+        border: none;
+        border-bottom: 2.5px solid #872c00;
+        border-radius: 0;
+        box-shadow: none;
     }
+    .cc-nav-tab-btn.active i { color: #872c00; }
     .dark-theme .cc-nav-tab-btn.active {
-        background: #ff6b00;
-        border-color: #ff6b00;
+        background: rgba(255, 107, 0, 0.14);
+        border: none;
+        border-bottom: 2.5px solid #ff6b00;
         color: #ffffff !important;
-        box-shadow: 0 2px 10px rgba(255, 107, 0, 0.4);
+        box-shadow: none;
+    }
+    .dark-theme .cc-nav-tab-btn.active i { color: #ff8c3a; }
+
+    .cc-strip-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; padding: 6px 0; }
+
+    .cc-perm-btn {
+        background: #fffbeb;
+        color: #92400e !important;
+        border: 1px solid #fde68a;
+        border-radius: 6px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 5px 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        text-decoration: none !important;
+        white-space: nowrap;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+    .cc-perm-btn:hover {
+        background: #fef3c7;
+        border-color: #fcd34d;
+        color: #78350f !important;
+    }
+    .dark-theme .cc-perm-btn {
+        background: rgba(245, 158, 11, 0.14);
+        color: #fbbf24 !important;
+        border-color: rgba(245, 158, 11, 0.3);
     }
 
-    .cc-strip-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    
     .cc-filter-dropdown-box {
         display: inline-flex; align-items: center; gap: 6px;
-        background: #ffffff; border: 1px solid var(--cc-border);
-        border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700;
+        background: #ffffff; border: 1px solid #cbd5e1;
+        border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700;
     }
-    .dark-theme .cc-filter-dropdown-box { background: #1c140f; }
+    .dark-theme .cc-filter-dropdown-box { background: #1c140f; border-color: var(--cc-border); }
     .cc-filter-select { background: transparent; border: none; outline: none; font-size: 0.78rem; font-weight: 700; color: var(--cc-text-dark); cursor: pointer; }
     .dark-theme .cc-filter-select option { background: #18120e; color: #ffffff; }
 
     /* ==========================================================================
-       BANK & PAYMENT CHANNEL SALES CARDS
+       BANK & PAYMENT CHANNEL SALES LEDGER CARD (#f5f7fa Table Style)
        ========================================================================== */
     .bank-collections-card {
         background: var(--cc-bg-card);
         border: 1px solid var(--cc-border);
-        border-radius: 14px;
-        padding: 16px 18px;
+        border-radius: 8px;
+        padding: 0;
+        overflow: hidden;
         margin-bottom: 1.25rem;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .dark-theme .bank-collections-card {
         background: #18120e;
@@ -253,10 +294,16 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 14px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--cc-border);
-        gap: 8px;
+        flex-wrap: wrap;
+        background: #f5f7fa;
+        margin-bottom: 0;
+        padding: 12px 16px;
+        border-bottom: 1px solid #d8e0e8;
+        gap: 10px;
+    }
+    .dark-theme .bank-collections-header {
+        background: #211812;
+        border-bottom-color: #2e2118;
     }
     .bank-collections-title {
         font-size: 0.88rem;
@@ -269,35 +316,53 @@
     .bank-header-icon {
         width: 28px;
         height: 28px;
-        border-radius: 8px;
-        background: rgba(2, 132, 199, 0.12);
-        color: #0284c7;
+        border-radius: 6px;
+        background: #e2e8f0;
+        border: 1px solid #cbd5e1;
+        color: #1b2638;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-size: 0.85rem;
     }
+    .dark-theme .bank-header-icon {
+        background: #2b2019;
+        border-color: #3f2f24;
+        color: #fdba74;
+    }
     .bank-subtitle-pill {
         font-size: 0.7rem;
-        font-weight: 700;
-        color: var(--cc-text-muted);
-        background: var(--cc-subnav-bg);
-        border: 1px solid var(--cc-border);
+        font-weight: 600;
+        color: #475569;
+        background: #ffffff;
+        border: 1px solid #d8e0e8;
         padding: 2px 8px;
-        border-radius: 12px;
+        border-radius: 6px;
         display: inline-flex;
         align-items: center;
+    }
+    .dark-theme .bank-subtitle-pill {
+        background: #18120e;
+        border-color: #3a281d;
+        color: #cbd5e1;
+    }
+    .bank-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
     }
     .bank-total-badge {
         display: inline-flex;
         align-items: center;
         gap: 6px;
         padding: 4px 10px;
-        border-radius: 8px;
+        border-radius: 6px;
         background: #ecfdf5;
         border: 1px solid #a7f3d0;
-        color: #065f46;
+        color: #047857;
         font-size: 0.76rem;
+        white-space: nowrap;
     }
     .dark-theme .bank-total-badge {
         background: rgba(16, 185, 129, 0.15);
@@ -314,14 +379,15 @@
     .bank-total-val {
         font-weight: 800;
         letter-spacing: -0.2px;
+        font-variant-numeric: tabular-nums;
     }
     .btn-bank-quicklink {
         width: 30px;
         height: 30px;
-        border-radius: 8px;
-        background: var(--cc-subnav-bg);
-        border: 1px solid var(--cc-border);
-        color: var(--cc-text-muted);
+        border-radius: 6px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #1e293b;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -330,153 +396,227 @@
         text-decoration: none;
     }
     .btn-bank-quicklink:hover {
-        background: #872c00;
-        border-color: #872c00;
+        background: #1b2638;
+        border-color: #1b2638;
+        color: #ffffff;
+    }
+    .dark-theme .btn-bank-quicklink {
+        background: #231913;
+        border-color: #3a281d;
+        color: #cbd5e1;
+    }
+    .dark-theme .btn-bank-quicklink:hover {
+        background: #ff6b00;
+        border-color: #ff6b00;
         color: #ffffff;
     }
     .btn-toggle-all-banks {
         font-size: 0.72rem;
         font-weight: 700;
-        color: var(--cc-text-muted);
-        background: var(--cc-subnav-bg);
-        border: 1px solid var(--cc-border);
-        border-radius: 8px;
+        color: #1e293b;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
         padding: 4px 9px;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         gap: 4px;
         transition: all 0.2s ease;
+        white-space: nowrap;
     }
     .btn-toggle-all-banks:hover {
-        background: #872c00;
-        border-color: #872c00;
+        background: #1b2638;
+        border-color: #1b2638;
         color: #ffffff;
     }
     .dark-theme .btn-toggle-all-banks {
         background: #231913;
+        border-color: #3a281d;
         color: #cbd5e1;
     }
     .dark-theme .btn-toggle-all-banks:hover {
         background: #ff6b00;
+        border-color: #ff6b00;
         color: #ffffff;
     }
 
-    /* Grid of bank items */
+    /* Structured Table-Style Ledger List */
     .bank-channel-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 12px;
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
     }
-    .bank-channel-item {
-        border-radius: 12px;
-        border: 1px solid var(--cc-border);
-        padding: 12px 14px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-        position: relative;
-        min-height: 110px;
-    }
-    .bank-channel-item:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
-    }
-    .bank-channel-header {
+    .bank-ledger-thead {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 8px;
+        padding: 7px 16px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 0.69rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+        color: #64748b;
+    }
+    .dark-theme .bank-ledger-thead {
+        background: #140e0b;
+        border-bottom-color: #2e2118;
+        color: #94a3b8;
+    }
+    .bank-channel-item {
+        border: none;
+        border-bottom: 1px solid #e2e8f0;
+        border-radius: 0;
+        padding: 11px 16px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        transition: background-color 0.15s ease;
+        position: relative;
+        min-height: auto;
+        background: #ffffff !important;
+    }
+    .bank-channel-item:last-child {
+        border-bottom: none;
+    }
+    .bank-channel-item:hover {
+        background: #f8fafc !important;
+        transform: none;
+        box-shadow: none;
+    }
+    .dark-theme .bank-channel-item {
+        background: #18120e !important;
+        border-bottom-color: #2e2118;
+    }
+    .dark-theme .bank-channel-item:hover {
+        background: #211812 !important;
+    }
+    .bank-ledger-left {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+        flex: 1;
+    }
+    .bank-ledger-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
     }
     .bank-channel-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.95rem;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+        border: 1px solid rgba(15, 23, 42, 0.08);
     }
     .bank-channel-badge {
-        font-size: 0.68rem;
-        font-weight: 800;
-        color: #ffffff;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #475569;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
         padding: 2px 7px;
-        border-radius: 10px;
+        border-radius: 4px;
         line-height: 1.2;
+    }
+    .dark-theme .bank-channel-badge {
+        background: #231913;
+        color: #cbd5e1;
+        border-color: #3a281d;
     }
     .bank-channel-body {
         display: flex;
         flex-direction: column;
+        min-width: 0;
     }
     .bank-channel-name {
-        font-size: 0.82rem;
-        font-weight: 800;
+        font-size: 0.83rem;
+        font-weight: 700;
         color: var(--cc-text-dark);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        line-height: 1.2;
+        line-height: 1.25;
     }
     .bank-channel-acc {
-        font-size: 0.68rem;
-        font-weight: 600;
+        font-size: 0.72rem;
+        font-weight: 500;
         color: var(--cc-text-muted);
-        margin-top: 1px;
-        margin-bottom: 6px;
-        letter-spacing: 0.2px;
+        margin-top: 2px;
+        margin-bottom: 0;
+        letter-spacing: 0.1px;
     }
     .bank-channel-amount {
-        font-size: 1.3rem;
-        font-weight: 900;
-        letter-spacing: -0.5px;
-        line-height: 1.15;
-        margin-bottom: 6px;
-    }
-    .bank-channel-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-size: 0.7rem;
-        color: var(--cc-text-muted);
-        font-weight: 600;
-        border-top: 1px dashed var(--cc-border);
-        padding-top: 6px;
-        margin-top: 2px;
+        font-size: 0.94rem;
+        font-weight: 800;
+        letter-spacing: -0.2px;
+        line-height: 1.2;
+        margin-bottom: 0;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
     }
     .bank-active-dot {
         width: 7px;
         height: 7px;
         border-radius: 50%;
         background: #10b981;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
         display: inline-block;
-        animation: pulseDot 2s infinite;
+        flex-shrink: 0;
     }
-    @keyframes pulseDot {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.25); opacity: 0.7; }
+    .bank-empty-ledger {
+        padding: 22px 16px;
+        text-align: center;
+        color: #64748b;
+        font-size: 0.84rem;
+        font-weight: 500;
+        background: var(--cc-bg-card);
+    }
+    .dark-theme .bank-empty-ledger {
+        color: #94a3b8;
     }
 
     @media (max-width: 576px) {
-        .bank-channel-grid {
-            grid-template-columns: repeat(2, 1fr) !important;
+        .bank-collections-card {
+            padding: 0 !important;
+            margin-bottom: 0.85rem !important;
+        }
+        .bank-collections-header {
+            padding: 10px 12px !important;
             gap: 8px !important;
         }
+        .bank-header-actions {
+            width: 100%;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .bank-channel-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0 !important;
+        }
+        .bank-ledger-thead {
+            padding: 6px 12px !important;
+        }
         .bank-channel-item {
-            padding: 9px 10px !important;
-            min-height: 100px !important;
+            padding: 10px 12px !important;
+            min-height: auto !important;
         }
         .bank-channel-amount {
-            font-size: 1.05rem !important;
+            font-size: 0.88rem !important;
         }
         .bank-channel-name {
-            font-size: 0.74rem !important;
-        }
-        .bank-collections-card {
-            padding: 12px 10px !important;
-            margin-bottom: 0.85rem !important;
+            font-size: 0.78rem !important;
         }
     }
 
@@ -486,10 +626,10 @@
     .bkash-services-card {
         background: var(--cc-bg-card);
         border: 1px solid var(--cc-border);
-        border-radius: 14px;
+        border-radius: 8px;
         padding: 16px 18px;
         margin-bottom: 1.25rem;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .dark-theme .bkash-services-card {
         background: #18120e;
@@ -644,13 +784,13 @@
     }
 
     .btn-dash-refresh {
-        width: 34px; height: 34px; border-radius: 8px;
-        background: #ffffff; border: 1px solid var(--cc-border);
-        color: var(--cc-text-muted); display: inline-flex; align-items: center; justify-content: center;
-        font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease;
+        width: 32px; height: 32px; border-radius: 6px;
+        background: #ffffff; border: 1px solid #cbd5e1;
+        color: #475569; display: inline-flex; align-items: center; justify-content: center;
+        font-size: 0.85rem; cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
-    .dark-theme .btn-dash-refresh { background: #1c140f; color: #cbd5e1; }
-    .btn-dash-refresh:hover { background: var(--cc-orange-light); border-color: #ffedd5; color: #872c00; transform: rotate(180deg); }
+    .dark-theme .btn-dash-refresh { background: #1c140f; border-color: var(--cc-border); color: #cbd5e1; }
+    .btn-dash-refresh:hover { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; transform: none; }
     .dark-theme .btn-dash-refresh:hover { background: #872c00; border-color: #ff6b00; color: #ffffff; }
 
     /* Executive Identity Strip */
@@ -1317,9 +1457,16 @@
     /* ==========================================================================
        RESPONSIVE MOBILE DASHBOARD ADJUSTMENTS (2-COLUMN CARDS & COMPACT FIT)
        ========================================================================== */
+    @media (max-width: 991px) {
+        .cc-command-strip {
+            margin: 0 -10px 1rem -10px !important;
+            padding: 0 10px !important;
+        }
+    }
+
     @media (max-width: 767.98px) {
         .cc-dashboard-wrapper {
-            padding: 0 8px 1.5rem 8px !important;
+            padding: 0 0 1.5rem 0 !important;
         }
         .cc-dashboard-wrapper .row {
             margin-left: -4px !important;
@@ -1333,11 +1480,12 @@
             display: flex !important;
             flex-direction: column !important;
             align-items: stretch !important;
-            padding: 8px 10px !important;
-            gap: 8px !important;
-            margin-bottom: 0.75rem !important;
+            margin: 0 -8px 0.85rem -8px !important;
+            padding: 0 10px 8px 10px !important;
+            gap: 6px !important;
             overflow: hidden !important;
-            border-radius: 14px !important;
+            border-radius: 0 !important;
+            border-bottom: 1px solid #d8e0e8 !important;
         }
         .cc-nav-tabs {
             display: flex !important;
@@ -1349,8 +1497,12 @@
             -ms-overflow-style: none !important;
             width: 100% !important;
             max-width: 100% !important;
-            padding: 2px 2px 5px 2px !important;
+            padding: 0 !important;
+            border-bottom: 1px solid #e2e8f0;
             margin: 0 !important;
+        }
+        .dark-theme .cc-nav-tabs {
+            border-bottom-color: #2e2118;
         }
         .cc-nav-tabs::-webkit-scrollbar {
             display: none !important;
@@ -1360,11 +1512,11 @@
             list-style: none !important;
         }
         .cc-nav-tab-btn {
-            padding: 6px 12px !important;
+            padding: 9px 11px !important;
             font-size: 0.75rem !important;
             flex-shrink: 0 !important;
             white-space: nowrap !important;
-            border-radius: 9px !important;
+            border-radius: 0 !important;
         }
         .cc-strip-controls {
             display: flex !important;
@@ -1372,11 +1524,12 @@
             justify-content: space-between !important;
             width: 100% !important;
             gap: 6px !important;
+            padding: 2px 0 0 0 !important;
         }
         .cc-filter-dropdown-box {
             flex: 1 !important;
             min-width: 0 !important;
-            border-radius: 9px !important;
+            border-radius: 6px !important;
         }
         .cc-filter-select {
             width: 100% !important;
@@ -1386,7 +1539,7 @@
             flex-shrink: 0 !important;
             width: 32px !important;
             height: 32px !important;
-            border-radius: 9px !important;
+            border-radius: 6px !important;
         }
         .exec-pulse-card {
             padding: 0.85rem 0.95rem !important;
@@ -1539,7 +1692,7 @@
     @php
         $dashShopSlug = function_exists('get_active_shop_slug') ? get_active_shop_slug() : 'demo-store';
     @endphp
-    <div class="mb-3 p-3 rounded-xl d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-xs" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); color: #ffffff; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px;">
+    <div class="mt-3 mb-3 p-3 rounded-xl d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-xs" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); color: #ffffff; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px;">
         <div class="d-flex align-items-center gap-3">
             <div class="rounded-lg d-flex align-items-center justify-content-center" style="background: rgba(255,255,255,0.15); width: 42px; height: 42px; border-radius: 12px;">
                 <i class="fas fa-store text-warning" style="font-size: 20px;"></i>
@@ -1614,8 +1767,8 @@
         {{-- Right: Global Period Filter & Refresh --}}
         <div class="cc-strip-controls">
             @if(auth()->check() && (auth()->user()->isSuperAdmin() || auth()->user()->isAdmin() || auth()->user()->id == 1 || check_permission('role.edit') || check_permission('user.permissions')))
-                <a href="{{ route('roles-permission.index') }}" class="btn btn-sm btn-outline-warning d-none d-md-inline-flex align-items-center mr-1" style="border-radius: 8px; font-size: 0.72rem; font-weight: 700; padding: 5px 9px;" title="{{ __('Manage Dashboard Permissions') }}">
-                    <i class="feather icon-shield mr-1"></i> {{ __('ড্যাশবোর্ড পারমিশন') }}
+                <a href="{{ route('roles-permission.index') }}" class="cc-perm-btn d-none d-md-inline-flex mr-1" title="{{ __('Manage Dashboard Permissions') }}">
+                    <i class="feather icon-shield"></i> {{ __('ড্যাশবোর্ড পারমিশন') }}
                 </a>
             @endif
 
@@ -1729,15 +1882,15 @@
                         <span>{{ __('Sales by Payment Channel & Bank') }}</span>
                     </h6>
                     <span class="bank-subtitle-pill d-none d-sm-inline-flex">
-                        <i class="fas fa-bolt mr-1 text-warning"></i> {{ __('Live Collection Breakdown') }}
+                        <i class="fas fa-layer-group mr-1"></i> {{ __('Live Collection Breakdown') }}
                     </span>
                     @if($activeCount > 0)
-                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem; border-radius: 8px;">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem; border-radius: 6px;">
                             <span id="activeChannelsCountBadge">{{ $activeCount }}</span> {{ $activeCount == 1 ? __('Active Channel') : __('Active Channels') }}
                         </span>
                     @endif
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="bank-header-actions">
                     <div class="bank-total-badge">
                         <span class="bank-total-label">{{ __('Total Collected') }}:</span>
                         <strong class="bank-total-val" id="bankTotalCollectedVal">৳ {{ number_format($totalBankCollectedVal, 2) }}</strong>
@@ -1758,72 +1911,78 @@
                 </div>
             </div>
 
-            {{-- 1. Active Channels with Sales (Default View: Only accounts that actually have sales) --}}
+            {{-- 1. Active Channels with Sales (Default View: Table-Style Ledger) --}}
             <div class="bank-channel-grid" id="bankChannelGrid">
+                @if($activeCount > 0)
+                    <div class="bank-ledger-thead">
+                        <span>{{ __('Payment Channel / Account') }}</span>
+                        <span>{{ __('Collected Amount') }}</span>
+                    </div>
+                @endif
                 @forelse($activeBankCollections as $b)
-                    <div class="bank-channel-item" style="border-color: {{ $b['theme_border'] }}; background: {{ $b['theme_bg'] }};">
-                        <div class="bank-channel-header">
+                    <div class="bank-channel-item">
+                        <div class="bank-ledger-left">
                             <div class="bank-channel-icon" style="background: {{ $b['theme_bg'] }}; color: {{ $b['theme_color'] }};">
                                 <i class="{{ $b['icon'] }}"></i>
                             </div>
-                            <span class="bank-channel-badge" style="background: {{ $b['theme_color'] }};">
+                            <div class="bank-channel-body">
+                                <div class="bank-channel-name" title="{{ $b['bank_name'] }}">{{ $b['bank_name'] }}</div>
+                                <div class="bank-channel-acc">
+                                    {{ $b['account_number'] }} &bull; {{ $b['invoices_count'] }} {{ $b['invoices_count'] == 1 ? __('Sale') : __('Sales') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bank-ledger-right">
+                            <span class="bank-channel-badge">
                                 {{ ($b['share_pct'] ?? 0) > 0 ? $b['share_pct'].'%' : '100%' }}
                             </span>
-                        </div>
-                        <div class="bank-channel-body">
-                            <div class="bank-channel-name" title="{{ $b['bank_name'] }}">{{ $b['bank_name'] }}</div>
-                            <div class="bank-channel-acc">{{ $b['account_number'] }}</div>
                             <div class="bank-channel-amount" style="color: {{ $b['theme_color'] }};">
                                 ৳ {{ $b['amount_fmt'] }}
                             </div>
-                            <div class="bank-channel-footer">
-                                <span class="bank-invoice-count">
-                                    <i class="fas fa-receipt mr-1"></i> {{ $b['invoices_count'] }} {{ $b['invoices_count'] == 1 ? __('Sale') : __('Sales') }}
-                                </span>
-                                <span class="bank-active-dot" title="{{ __('Active Inflow') }}"></span>
-                            </div>
+                            <span class="bank-active-dot" title="{{ __('Active Inflow') }}"></span>
                         </div>
                     </div>
                 @empty
-                    <div class="col-12 py-3 text-center text-muted" style="font-size: 0.85rem;" id="bankEmptyMsg">
-                        <i class="fas fa-wallet mr-1 text-warning"></i> {{ __('No payment collections recorded for this period yet.') }}
+                    <div class="bank-empty-ledger" id="bankEmptyMsg">
+                        <i class="fas fa-wallet mr-2" style="color: #94a3b8;"></i>{{ __('No payment collections recorded for this period yet.') }}
                     </div>
                 @endforelse
             </div>
 
             {{-- 2. Hidden All Channels (Toggled by Show All button) --}}
             <div class="bank-channel-grid" id="bankChannelGridAll" style="display: none;">
+                @if($allCount > 0)
+                    <div class="bank-ledger-thead">
+                        <span>{{ __('Payment Channel / Account') }}</span>
+                        <span>{{ __('Collected Amount') }}</span>
+                    </div>
+                @endif
                 @foreach($allBankCollections as $b)
                     @php
                         $hasSales = ($b['amount'] ?? 0) > 0;
-                        $cardBorder = $hasSales ? ($b['theme_border'] ?? 'var(--cc-border)') : 'var(--cc-border)';
-                        $cardBg = $hasSales ? ($b['theme_bg'] ?? 'var(--cc-bg-card)') : 'var(--cc-bg-card)';
                         $amountColor = $hasSales ? ($b['theme_color'] ?? '#0f172a') : 'var(--cc-text-muted)';
-                        $badgeBg = $hasSales ? ($b['theme_color'] ?? '#3b82f6') : '#94a3b8';
+                        $sharePct = ($b['share_pct'] ?? 0) > 0 ? $b['share_pct'].'%' : ($hasSales ? '100%' : '0%');
                     @endphp
-                    <div class="bank-channel-item" style="border-color: {{ $cardBorder }}; background: {{ $cardBg }};">
-                        <div class="bank-channel-header">
+                    <div class="bank-channel-item">
+                        <div class="bank-ledger-left">
                             <div class="bank-channel-icon" style="background: {{ $b['theme_bg'] }}; color: {{ $b['theme_color'] }};">
                                 <i class="{{ $b['icon'] }}"></i>
                             </div>
-                            <span class="bank-channel-badge" style="background: {{ $badgeBg }};">
-                                {{ ($b['share_pct'] ?? 0) > 0 ? $b['share_pct'].'%' : '0%' }}
-                            </span>
+                            <div class="bank-channel-body">
+                                <div class="bank-channel-name" title="{{ $b['bank_name'] }}">{{ $b['bank_name'] }}</div>
+                                <div class="bank-channel-acc">
+                                    {{ $b['account_number'] }} &bull; {{ $b['invoices_count'] }} {{ $b['invoices_count'] == 1 ? __('Sale') : __('Sales') }}
+                                </div>
+                            </div>
                         </div>
-                        <div class="bank-channel-body">
-                            <div class="bank-channel-name" title="{{ $b['bank_name'] }}">{{ $b['bank_name'] }}</div>
-                            <div class="bank-channel-acc">{{ $b['account_number'] }}</div>
+                        <div class="bank-ledger-right">
+                            <span class="bank-channel-badge">{{ $sharePct }}</span>
                             <div class="bank-channel-amount" style="color: {{ $amountColor }};">
                                 ৳ {{ $b['amount_fmt'] }}
                             </div>
-                            <div class="bank-channel-footer">
-                                <span class="bank-invoice-count">
-                                    <i class="fas fa-receipt mr-1"></i> {{ $b['invoices_count'] }} {{ $b['invoices_count'] == 1 ? __('Sale') : __('Sales') }}
-                                </span>
-                                @if($hasSales)
-                                    <span class="bank-active-dot" title="{{ __('Active Inflow') }}"></span>
-                                @endif
-                            </div>
+                            @if($hasSales)
+                                <span class="bank-active-dot" title="{{ __('Active Inflow') }}"></span>
+                            @endif
                         </div>
                     </div>
                 @endforeach
@@ -3679,39 +3838,34 @@
                     }
                 }
 
-                // 5. Update Bank & Payment Channel Breakdown Cards
+                // 5. Update Bank & Payment Channel Breakdown Ledger Rows
                 const bankGrid = document.getElementById('bankChannelGrid');
                 const bankGridAll = document.getElementById('bankChannelGridAll');
+                const ledgerTheadHtml = `<div class="bank-ledger-thead"><span>{{ __('Payment Channel / Account') }}</span><span>{{ __('Collected Amount') }}</span></div>`;
 
                 function renderBankItem(b) {
                     const hasSales = (b.amount || 0) > 0;
-                    const cardBorder = hasSales ? b.theme_border : 'var(--cc-border)';
-                    const cardBg = hasSales ? b.theme_bg : 'var(--cc-bg-card)';
-                    const amountColor = hasSales ? b.theme_color : 'var(--cc-text-muted)';
-                    const badgeBg = hasSales ? b.theme_color : '#94a3b8';
+                    const amountColor = hasSales ? (b.theme_color || '#0f172a') : 'var(--cc-text-muted)';
+                    const sharePct = b.share_pct > 0 ? b.share_pct + '%' : (hasSales ? '100%' : '0%');
+                    const salesWord = b.invoices_count == 1 ? '{{ __('Sale') }}' : '{{ __('Sales') }}';
 
                     return `
-                        <div class="bank-channel-item" style="border-color: ${cardBorder}; background: ${cardBg};">
-                            <div class="bank-channel-header">
+                        <div class="bank-channel-item">
+                            <div class="bank-ledger-left">
                                 <div class="bank-channel-icon" style="background: ${b.theme_bg}; color: ${b.theme_color};">
                                     <i class="${b.icon}"></i>
                                 </div>
-                                <span class="bank-channel-badge" style="background: ${badgeBg};">
-                                    ${b.share_pct > 0 ? b.share_pct + '%' : '0%'}
-                                </span>
+                                <div class="bank-channel-body">
+                                    <div class="bank-channel-name" title="${b.bank_name}">${b.bank_name}</div>
+                                    <div class="bank-channel-acc">${b.account_number} &bull; ${b.invoices_count} ${salesWord}</div>
+                                </div>
                             </div>
-                            <div class="bank-channel-body">
-                                <div class="bank-channel-name" title="${b.bank_name}">${b.bank_name}</div>
-                                <div class="bank-channel-acc">${b.account_number}</div>
+                            <div class="bank-ledger-right">
+                                <span class="bank-channel-badge">${sharePct}</span>
                                 <div class="bank-channel-amount" style="color: ${amountColor};">
                                     ৳ ${b.amount_fmt}
                                 </div>
-                                <div class="bank-channel-footer">
-                                    <span class="bank-invoice-count">
-                                        <i class="fas fa-receipt mr-1"></i> ${b.invoices_count} ${b.invoices_count == 1 ? 'Sale' : 'Sales'}
-                                    </span>
-                                    ${hasSales ? '<span class="bank-active-dot" title="Active Inflow"></span>' : ''}
-                                </div>
+                                ${hasSales ? '<span class="bank-active-dot" title="{{ __('Active Inflow') }}"></span>' : ''}
                             </div>
                         </div>
                     `;
@@ -3721,12 +3875,12 @@
                     if (bankGrid) {
                         if (res.bank_collections.length === 0) {
                             bankGrid.innerHTML = `
-                                <div class="col-12 py-3 text-center text-muted" style="font-size: 0.85rem;" id="bankEmptyMsg">
-                                    <i class="fas fa-wallet mr-1 text-warning"></i> {{ __('No payment collections recorded for this period yet.') }}
+                                <div class="bank-empty-ledger" id="bankEmptyMsg">
+                                    <i class="fas fa-wallet mr-2" style="color: #94a3b8;"></i>{{ __('No payment collections recorded for this period yet.') }}
                                 </div>
                             `;
                         } else {
-                            let bHtml = '';
+                            let bHtml = ledgerTheadHtml;
                             res.bank_collections.forEach(b => bHtml += renderBankItem(b));
                             bankGrid.innerHTML = bHtml;
                         }
@@ -3737,7 +3891,7 @@
                 }
 
                 if (res.all_bank_collections && Array.isArray(res.all_bank_collections) && bankGridAll) {
-                    let aHtml = '';
+                    let aHtml = res.all_bank_collections.length > 0 ? ledgerTheadHtml : '';
                     res.all_bank_collections.forEach(b => aHtml += renderBankItem(b));
                     bankGridAll.innerHTML = aHtml;
                 }
@@ -3774,7 +3928,7 @@
             gridAll.style.display = 'none';
             if (gridActive) gridActive.style.display = 'grid';
             if (toggleText) {
-                const totalCount = gridAll.children.length;
+                const totalCount = gridAll.querySelectorAll('.bank-channel-item').length;
                 toggleText.innerText = "{{ __('Show All') }} (" + totalCount + ")";
             }
             if (icon) { icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye'); }
