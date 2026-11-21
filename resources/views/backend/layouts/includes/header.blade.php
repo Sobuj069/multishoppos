@@ -7,19 +7,19 @@
 
 <style>
     /* ==========================================================================
-       ECOMDRIVE COMMAND CENTER TOPBAR (ZOHO / VYAPAR SOLID NAVY-SLATE)
+       ECOMDRIVE COMMAND CENTER TOPBAR (UNIFIED DEEP NAVY CHARCOAL #14181f)
        ========================================================================== */
     .app-topbar {
         height: 64px;
-        background: #1b2638;
-        border-bottom: 1px solid #121a27;
+        background: #14181f;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         position: sticky;
         top: 0;
         z-index: 1000;
         display: flex;
         align-items: center;
         padding: 0 1.15rem;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
         transition: background-color 0.3s ease, border-color 0.3s ease;
     }
     .dark-theme .app-topbar {
@@ -41,8 +41,8 @@
         width: 36px;
         height: 36px;
         border-radius: 7px;
-        background: #26364f;
-        border: 1px solid #354969;
+        background: #1e2430;
+        border: 1px solid #2c3445;
         color: #f1f5f9;
         display: inline-flex;
         align-items: center;
@@ -59,8 +59,8 @@
         color: #e2e8f0;
     }
     .topbar-toggle-btn:hover {
-        background: #334869;
-        border-color: #47628d;
+        background: #283040;
+        border-color: #3b465c;
         color: #ffffff;
         transform: none;
     }
@@ -76,16 +76,17 @@
         align-items: center;
         gap: 6px;
         padding: 4px 10px;
+        height: 36px;
         border-radius: 7px;
-        background: #26364f;
-        border: 1px solid #354969;
+        background: #1e2430;
+        border: 1px solid #2c3445;
         font-size: 0.8rem;
         font-weight: 700;
         color: #f1f5f9;
         flex-shrink: 0;
     }
     .topbar-branch-icon {
-        color: #f59e0b;
+        color: #dfb76c;
         font-size: 0.8rem;
     }
     .dark-theme .topbar-branch-box {
@@ -93,19 +94,33 @@
         border-color: #3a281d;
         color: #cbd5e1;
     }
-    .topbar-branch-select {
-        background: transparent;
-        color: inherit;
-        font-weight: 700;
-        font-size: 0.8rem;
-        border: none;
-        outline: none;
+    .topbar-branch-select,
+    body:not(.dark-theme) select.topbar-branch-select,
+    body.dark-theme select.topbar-branch-select {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #f1f5f9 !important;
+        font-weight: 700 !important;
+        font-size: 0.8rem !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 4px 0 0 !important;
+        margin: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
         cursor: pointer;
-        padding-right: 2px;
-        max-width: 130px;
+        max-width: 135px;
+        height: auto !important;
+    }
+    .topbar-branch-select:focus,
+    body:not(.dark-theme) select.topbar-branch-select:focus,
+    body.dark-theme select.topbar-branch-select:focus {
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
     }
     .topbar-branch-select option {
-        background: #1b2638;
+        background: #14181f;
         color: #ffffff;
     }
     .dark-theme .topbar-branch-select option {
@@ -115,9 +130,9 @@
 
     /* Mobile Search Trigger */
     .topbar-mobile-search-btn {
-        background: #26364f;
+        background: #1e2430;
         color: #f1f5f9;
-        border: 1px solid #354969;
+        border: 1px solid #2c3445;
         border-radius: 7px;
         width: 34px;
         height: 34px;
@@ -127,8 +142,8 @@
         transition: background-color 0.2s ease, border-color 0.2s ease;
     }
     .topbar-mobile-search-btn:hover {
-        background: #334869;
-        border-color: #47628d;
+        background: #283040;
+        border-color: #3b465c;
         color: #ffffff;
     }
     .dark-theme .topbar-mobile-search-btn {
@@ -158,8 +173,8 @@
         height: 36px;
         padding: 0 10px 0 34px;
         border-radius: 7px;
-        border: 1px solid #354969;
-        background: #26364f;
+        border: 1px solid #2c3445;
+        background: #1e2430;
         font-size: 0.82rem;
         font-weight: 600;
         color: #f8fafc;
@@ -176,10 +191,10 @@
         color: #f8fafc;
     }
     .topbar-search-input:focus {
-        background: #1f2d42;
-        border-color: #60a5fa;
+        background: #1a202b;
+        border-color: #dfb76c;
         color: #ffffff;
-        box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25);
+        box-shadow: 0 0 0 2px rgba(223, 183, 108, 0.22);
     }
     .dark-theme .topbar-search-input:focus {
         background: #1c140f;
@@ -204,8 +219,8 @@
         font-size: 0.78rem;
         font-weight: 700;
         text-decoration: none !important;
-        border: 1px solid #354969;
-        background: #26364f;
+        border: 1px solid #2c3445;
+        background: #1e2430;
         color: #f1f5f9;
         white-space: nowrap;
         transition: all 0.2s ease;
@@ -216,8 +231,8 @@
         color: #e2e8f0;
     }
     .topbar-action-btn:hover {
-        background: #334869;
-        border-color: #47628d;
+        background: #283040;
+        border-color: #3b465c;
         color: #ffffff;
         transform: none;
         box-shadow: none;
@@ -269,8 +284,8 @@
         height: 36px;
         padding: 0 11px;
         border-radius: 7px;
-        background: #26364f;
-        border: 1px solid #354969;
+        background: #1e2430;
+        border: 1px solid #2c3445;
         font-size: 0.82rem;
         font-weight: 700;
         color: #f1f5f9;
@@ -285,8 +300,8 @@
         color: #e2e8f0;
     }
     .topbar-lang-toggle-btn:hover {
-        background: #334869;
-        border-color: #47628d;
+        background: #283040;
+        border-color: #3b465c;
         color: #ffffff;
         transform: none;
         box-shadow: none;
@@ -399,8 +414,8 @@
         width: 36px;
         height: 36px;
         border-radius: 7px;
-        border: 1px solid #354969;
-        background: #26364f;
+        border: 1px solid #2c3445;
+        background: #1e2430;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -417,8 +432,8 @@
         color: #ff8c3a;
     }
     .topbar-calc-btn:hover {
-        background: #334869;
-        border-color: #47628d;
+        background: #283040;
+        border-color: #3b465c;
         color: #ffffff;
         transform: none;
         box-shadow: none;
@@ -443,8 +458,8 @@
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        border: 1px solid #354969;
-        background: #26364f;
+        border: 1px solid #2c3445;
+        background: #1e2430;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -462,8 +477,8 @@
         color: #e2e8f0;
     }
     .topbar-circle-btn:hover {
-        background: #334869;
-        border-color: #47628d;
+        background: #283040;
+        border-color: #3b465c;
         color: #ffffff;
         transform: none;
         box-shadow: none;
@@ -518,7 +533,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        border: 2px solid #1b2638;
+        border: 2px solid #14181f;
         box-shadow: none;
     }
     .dark-theme .notif-badge-pill {

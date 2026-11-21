@@ -22,7 +22,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url('backend/images/favicon.png') }}?v={{ time() }}">
     <link rel="apple-touch-icon" href="{{ url('backend/images/pwa-icon-192-v3.png') }}?v={{ time() }}">
     <link rel="manifest" href="{{ asset('manifest.json') }}?v={{ time() }}">
-    <meta name="theme-color" content="#1b2638">
+    <meta name="theme-color" content="#14181f">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

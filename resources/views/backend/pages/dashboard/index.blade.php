@@ -268,9 +268,33 @@
         display: inline-flex; align-items: center; gap: 6px;
         background: #ffffff; border: 1px solid #cbd5e1;
         border-radius: 6px; padding: 4px 10px; font-size: 0.78rem; font-weight: 700;
+        height: 32px;
     }
     .dark-theme .cc-filter-dropdown-box { background: #1c140f; border-color: var(--cc-border); }
-    .cc-filter-select { background: transparent; border: none; outline: none; font-size: 0.78rem; font-weight: 700; color: var(--cc-text-dark); cursor: pointer; }
+    .cc-filter-select,
+    body:not(.dark-theme) select.cc-filter-select,
+    body.dark-theme select.cc-filter-select {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 2px !important;
+        margin: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        color: var(--cc-text-dark) !important;
+        cursor: pointer;
+        height: auto !important;
+    }
+    .cc-filter-select:focus,
+    body:not(.dark-theme) select.cc-filter-select:focus,
+    body.dark-theme select.cc-filter-select:focus {
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
     .dark-theme .cc-filter-select option { background: #18120e; color: #ffffff; }
 
     /* ==========================================================================
@@ -319,7 +343,7 @@
         border-radius: 6px;
         background: #e2e8f0;
         border: 1px solid #cbd5e1;
-        color: #1b2638;
+        color: #14181f;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -396,8 +420,8 @@
         text-decoration: none;
     }
     .btn-bank-quicklink:hover {
-        background: #1b2638;
-        border-color: #1b2638;
+        background: #14181f;
+        border-color: #14181f;
         color: #ffffff;
     }
     .dark-theme .btn-bank-quicklink {
@@ -426,8 +450,8 @@
         white-space: nowrap;
     }
     .btn-toggle-all-banks:hover {
-        background: #1b2638;
-        border-color: #1b2638;
+        background: #14181f;
+        border-color: #14181f;
         color: #ffffff;
     }
     .dark-theme .btn-toggle-all-banks {

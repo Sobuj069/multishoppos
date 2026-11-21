@@ -401,6 +401,15 @@
     .rightbar.mini {
         margin-left: 80px;
     }
+
+    /* Seamless height & color alignment with unified #14181f Top App Bar */
+    .modern-sidebar .logo-area-wrapper {
+        background-color: #14181f !important;
+        height: 64px !important;
+        min-height: 64px !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-sizing: border-box !important;
+    }
 </style>
 
 <div class="modern-sidebar" id="modernSidebar">
