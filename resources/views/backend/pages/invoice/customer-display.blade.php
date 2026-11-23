@@ -1163,15 +1163,29 @@
                 document.getElementById('qr_display_amount').innerText = parseFloat(data.payable || 0).toFixed(2);
                 
                 const qrWrap = document.getElementById('cfd_qr_code_wrap');
-                qrWrap.innerHTML = '';
-                new QRCode(qrWrap, {
-                    text: data.qr_payload || ('PAY:BDT:' + (data.payable || 0)),
-                    width: 220,
-                    height: 220,
-                    colorDark: "#000000",
-                    colorLight: "#ffffff",
-                    correctLevel: QRCode.CorrectLevel.H
-                });
+                if (qrWrap) {
+                    qrWrap.innerHTML = '';
+                    var cfdQrOk = false;
+                    if (typeof QRCode !== 'undefined') {
+                        try {
+                            new QRCode(qrWrap, {
+                                text: data.qr_payload || ('PAY:BDT:' + (data.payable || 0)),
+                                width: 220,
+                                height: 220,
+                                colorDark: "#000000",
+                                colorLight: "#ffffff",
+                                correctLevel: QRCode.CorrectLevel.M
+                            });
+                            cfdQrOk = true;
+                        } catch (e) {
+                            console.warn('CFD QRCode render fallback:', e);
+                        }
+                    }
+                    if (!cfdQrOk) {
+                        var fallbackImgUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(data.qr_payload || ('PAY:BDT:' + (data.payable || 0)));
+                        qrWrap.innerHTML = '<img src="' + fallbackImgUrl + '" style="width:220px;height:220px;display:block;" alt="QR Code">';
+                    }
+                }
 
                 setView('qr');
                 return;

@@ -7763,7 +7763,7 @@
                                                         <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
                                                             <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('DUE (F9)') }}
                                                         </button>
-                                                        <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10">
+                                                        <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" onclick="openDynamicQrModal()" title="Shortcut: F10">
                                                             <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
                                                         </button>
                                                     </div>
@@ -8327,7 +8327,7 @@
                                                         <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
                                                             <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('DUE (F9)') }}
                                                         </button>
-                                                        <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10">
+                                                        <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" onclick="openDynamicQrModal()" title="Shortcut: F10">
                                                             <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
                                                         </button>
                                                     </div>
@@ -8989,26 +8989,44 @@
 
         // 4. Dynamic Bangla QR & MFS Generation
         function openDynamicQrModal() {
-            if ($('#tbody tr').length === 0) {
+            var itemsCount = $('#tbody tr.item-row').length || $('#tbody tr').length;
+            if (itemsCount === 0) {
                 iziToast.warning({
                     title: '{{ __("Warning") }}',
-                    message: '{{ __("Please add at least one product to the cart before generating QR.") }}'
+                    message: '{{ __("Please add at least one product to the cart before generating QR.") }}',
+                    position: 'topRight'
                 });
                 return;
             }
 
-            var payable = parseFloat($('#payable_amount').val()) || 0;
+            var payable = parseFloat($('#payable_amount').val()) 
+                || parseFloat($('.payable_amount').first().text()) 
+                || parseFloat($('.sub_total').first().text()) 
+                || 0;
+
+            if (payable <= 0) {
+                $('#tbody tr').each(function() {
+                    var r = parseFloat($(this).find('.rate').val()) || 0;
+                    var q = parseFloat($(this).find('.quantity, .main_qty').val()) || 1;
+                    payable += (r * q);
+                });
+            }
+
             if (payable <= 0) {
                 iziToast.warning({
                     title: '{{ __("Warning") }}',
-                    message: '{{ __("Payable amount must be greater than zero.") }}'
+                    message: '{{ __("Payable amount must be greater than zero.") }}',
+                    position: 'topRight'
                 });
                 return;
             }
 
             $('#modal_qr_amount_display').text(payable.toFixed(2));
-            generateDynamicQr(window.activeQrChannel || 'banglaqr');
             $('#dynamicQrPaymentModal').modal('show');
+
+            setTimeout(function() {
+                generateDynamicQr(window.activeQrChannel || 'banglaqr');
+            }, 60);
         }
 
         function switchQrChannel(channel, btn) {
@@ -9019,7 +9037,19 @@
         }
 
         function generateDynamicQr(channel) {
-            var payable = parseFloat($('#payable_amount').val()) || 0;
+            var payable = parseFloat($('#payable_amount').val()) 
+                || parseFloat($('.payable_amount').first().text()) 
+                || parseFloat($('.sub_total').first().text()) 
+                || 0;
+
+            if (payable <= 0) {
+                $('#tbody tr').each(function() {
+                    var r = parseFloat($(this).find('.rate').val()) || 0;
+                    var q = parseFloat($(this).find('.quantity, .main_qty').val()) || 1;
+                    payable += (r * q);
+                });
+            }
+
             var accounts = window.posBankAccounts || [];
             var merchantNo = '';
             var merchantName = '{{ get_setting("com_name") ?? "SM CLOUD IT" }}';
@@ -9061,23 +9091,38 @@
                 subtext = `Rocket Account: ${merchantNo} • Reference: ${refNo}`;
             } else {
                 channelTitle = 'Universal Bangla QR';
-                qrText = `00020101021229300012bd.gov.banglaqr0111${merchantNo}52045411530305054${cleanAmount.length}${cleanAmount}5802BD5911${encodeURIComponent(merchantName)}6005DHAKA62${refNo.length + 4}050${refNo.length}${refNo}6304`;
+                var amtLen = cleanAmount.length < 10 ? '0' + cleanAmount.length : String(cleanAmount.length);
+                qrText = `00020101021229300012bd.gov.banglaqr0111${merchantNo}52045411530305054${amtLen}${cleanAmount}5802BD5911${encodeURIComponent(merchantName)}6005DHAKA62${refNo.length + 4}050${refNo.length}${refNo}6304`;
                 subtext = `Universal Bangla QR • All Banks & MFS Supported`;
             }
 
             $('#modal_qr_subtext').text(subtext);
 
-            // Render in Modal
+            // Render in Modal with Error-Safe Fallback
             var container = document.getElementById('pos_modal_qr_container');
-            container.innerHTML = '';
-            new QRCode(container, {
-                text: qrText,
-                width: 200,
-                height: 200,
-                colorDark: "#000000",
-                colorLight: "#ffffff",
-                correctLevel: QRCode.CorrectLevel.H
-            });
+            if (container) {
+                container.innerHTML = '';
+                var renderedOk = false;
+                if (typeof QRCode !== 'undefined') {
+                    try {
+                        new QRCode(container, {
+                            text: qrText,
+                            width: 200,
+                            height: 200,
+                            colorDark: "#000000",
+                            colorLight: "#ffffff",
+                            correctLevel: QRCode.CorrectLevel.M
+                        });
+                        renderedOk = true;
+                    } catch (e) {
+                        console.warn('QRCode JS render fallback:', e);
+                    }
+                }
+                if (!renderedOk) {
+                    var safeImgUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(qrText);
+                    container.innerHTML = '<img src="' + safeImgUrl + '" style="width:200px;height:200px;display:block;" alt="Payment QR Code">';
+                }
+            }
 
             // Mirror to Customer Display live
             var cfdPayload = {
