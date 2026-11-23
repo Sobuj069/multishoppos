@@ -2347,6 +2347,62 @@ class InvoiceController extends Controller
         ]);
     }
 
+    /**
+     * Customer-Facing Dual Screen Display (CFD) View
+     */
+    public function customerDisplay(Request $request)
+    {
+        $branchId = $request->get('branch_id', auth()->check() ? auth()->user()->branch_id : 1);
+        $terminal = $request->get('terminal', 'POS-01');
+        $branch = \App\Models\Branch::find($branchId);
+        $business_name = get_setting('com_name') ?? config('app.name', 'Smart POS');
+        $business_logo = get_setting('logo') ?? null;
+        
+        // Pass bank accounts for dynamic QR display
+        $bank_accounts = \App\Models\BankAccount::where('status', 1)->orderBy('id', 'asc')->get();
+
+        return view('backend.pages.invoice.customer-display', compact('branch', 'terminal', 'business_name', 'business_logo', 'bank_accounts'));
+    }
+
+    /**
+     * Push current POS cart/status to Customer Display Cache (for remote tablet polling)
+     */
+    public function customerDisplayPush(Request $request)
+    {
+        $terminal = $request->input('terminal', 'POS-01');
+        $branchId = $request->input('branch_id', auth()->check() ? auth()->user()->branch_id : 1);
+        $cacheKey = 'pos_cfd_' . $branchId . '_' . $terminal;
+        
+        \Illuminate\Support\Facades\Cache::put($cacheKey, $request->all(), 300); // 5 minutes TTL
+        
+        return response()->json(['success' => true]);
+    }
+
+    /**
+     * Retrieve current POS state for Customer Display (for remote tablet polling)
+     */
+    public function customerDisplayState(Request $request)
+    {
+        $terminal = $request->input('terminal', 'POS-01');
+        $branchId = $request->input('branch_id', auth()->check() ? auth()->user()->branch_id : 1);
+        $cacheKey = 'pos_cfd_' . $branchId . '_' . $terminal;
+        
+        $state = \Illuminate\Support\Facades\Cache::get($cacheKey, [
+            'type' => 'idle',
+            'items' => [],
+            'subtotal' => '0.00',
+            'payable' => '0.00',
+            'discount' => '0.00',
+            'delivery' => '0.00',
+            'paid' => '0.00',
+            'change' => '0.00',
+            'due' => '0.00',
+            'customer_name' => __('Walk-in Customer')
+        ]);
+        
+        return response()->json(['success' => true, 'data' => $state]);
+    }
+
     private function createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $mainQty, $subQty, $rateVal, $discountVal, $itemDate, $selectedImeis = null, $warrantyVal = null, $warrantyUnit = null, $newDetails = null)
     {
         $invoice_item = new InvoiceItem();

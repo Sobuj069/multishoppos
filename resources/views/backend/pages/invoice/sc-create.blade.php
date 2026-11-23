@@ -7473,6 +7473,16 @@
                                             <i id="kiosk-btn-icon" class="fa-solid fa-expand"></i>
                                         </button>
 
+                                        <!-- Customer-Facing Dual Screen Display (CFD) -->
+                                        <button type="button" class="btn-shwapno-tool btn-cfd-open" onclick="openCustomerDisplayWindow()" title="{{ __('Open Customer-Facing Dual Screen (CFD)') }}" style="width: 36px; min-width: 36px; padding: 0; color: #0284c7;">
+                                            <i class="fa-solid fa-tv"></i>
+                                        </button>
+
+                                        <!-- Bangla Soundbox Voice Alert Toggle -->
+                                        <button type="button" class="btn-shwapno-tool btn-soundbox-toggle" id="soundbox_toggle_btn" onclick="toggleSoundboxState()" title="{{ __('Bangla Soundbox Voice Notification (Click to Toggle / Test)') }}" style="width: 36px; min-width: 36px; padding: 0; color: #16a34a;">
+                                            <i class="fa-solid fa-volume-high"></i>
+                                        </button>
+
                                         <div class="shwapno-items-counter">
                                             <span class="counter-label">{{ __('No. of Items') }}</span>
                                             <span class="counter-badge total_item">0</span>
@@ -8025,6 +8035,16 @@
                                         <!-- Fullscreen / Kiosk Toggle Icon Button -->
                                         <button type="button" onclick="toggleKioskMode()" class="btn-shwapno-tool kiosk-toggle-btn" title="{{ __('Full View / Kiosk Mode') }}" style="width: 36px; min-width: 36px; padding: 0;">
                                             <i id="kiosk-btn-icon" class="fa-solid fa-expand"></i>
+                                        </button>
+
+                                        <!-- Customer-Facing Dual Screen Display (CFD) -->
+                                        <button type="button" class="btn-shwapno-tool btn-cfd-open" onclick="openCustomerDisplayWindow()" title="{{ __('Open Customer-Facing Dual Screen (CFD)') }}" style="width: 36px; min-width: 36px; padding: 0; color: #0284c7;">
+                                            <i class="fa-solid fa-tv"></i>
+                                        </button>
+
+                                        <!-- Bangla Soundbox Voice Alert Toggle -->
+                                        <button type="button" class="btn-shwapno-tool btn-soundbox-toggle" id="soundbox_toggle_btn" onclick="toggleSoundboxState()" title="{{ __('Bangla Soundbox Voice Notification (Click to Toggle / Test)') }}" style="width: 36px; min-width: 36px; padding: 0; color: #16a34a;">
+                                            <i class="fa-solid fa-volume-high"></i>
                                         </button>
 
                                         <div class="shwapno-items-counter">
@@ -8826,6 +8846,277 @@
     @endif
 @endsection
 @push('js')
+    <script src="{{ asset('backend/js/qrcode.min.js') }}"></script>
+    <script src="{{ asset('backend/js/pos_soundbox.js') }}"></script>
+    <script>
+        // Global Bank Accounts & Store Data for QR and Soundbox
+        window.posBankAccounts = @json($bank_accounts ?? []);
+        window.cfdChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('pos_cfd_channel') : null;
+        window.activeQrChannel = 'banglaqr';
+
+        // 1. Customer-Facing Display (CFD) Window Opener
+        function openCustomerDisplayWindow() {
+            var url = "{{ route('pos.customer-display') }}?terminal=POS-01&branch_id={{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}";
+            var w = 1200;
+            var h = 800;
+            var left = (screen.width - w) / 2;
+            var top = (screen.height - h) / 2;
+            var cfdWin = window.open(url, 'PosCustomerDisplay', 'width=' + w + ',height=' + h + ',top=' + top + ',left=' + left + ',toolbar=no,menubar=no,scrollbars=yes,resizable=yes');
+            if (cfdWin) {
+                cfdWin.focus();
+                setTimeout(broadcastCurrentPosCart, 800);
+            }
+        }
+
+        // 2. Bangla Soundbox Toggle
+        function toggleSoundboxState() {
+            if (!window.PosSoundbox) return;
+            var isEnabled = window.PosSoundbox.toggle();
+            var $btn = $('#soundbox_toggle_btn, .btn-soundbox-toggle');
+            if (isEnabled) {
+                $btn.css('color', '#16a34a').html('<i class="fa-solid fa-volume-high"></i>');
+                iziToast.success({
+                    title: 'Bangla Soundbox',
+                    message: 'Voice Notifications: ENABLED',
+                    position: 'topRight'
+                });
+                window.PosSoundbox.speak('সাউন্ডবক্স ভয়েস নোটিফিকেশন চালু করা হয়েছে।');
+            } else {
+                $btn.css('color', '#9ca3af').html('<i class="fa-solid fa-volume-xmark"></i>');
+                iziToast.info({
+                    title: 'Bangla Soundbox',
+                    message: 'Voice Notifications: MUTED',
+                    position: 'topRight'
+                });
+            }
+        }
+
+        // 3. Real-time Customer Display State Broadcaster
+        function broadcastCurrentPosCart() {
+            var items = [];
+            $('#tbody tr').each(function() {
+                var $row = $(this);
+                var rawName = $row.find('.product-name, td:first').text().trim();
+                var lines = rawName.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+                var cleanName = lines[0] || 'Product';
+                var variation = lines.length > 1 ? lines.slice(1).join(' ') : '';
+                var rate = parseFloat($row.find('.rate').val()) || 0;
+                var qty = parseFloat($row.find('.quantity, .main_qty').val()) || 1;
+                var total = parseFloat($row.find('.total, .row-total').val()) || (rate * qty);
+                var img = $row.find('img').attr('src') || '';
+
+                items.push({
+                    name: cleanName,
+                    variation: variation,
+                    rate: rate,
+                    qty: qty,
+                    total: total,
+                    image: img
+                });
+            });
+
+            var subtotal = parseFloat($('.sub_total').first().text()) || 0;
+            var discount = parseFloat($('.discount_amount').val()) || 0;
+            var delivery = parseFloat($('.delivery_charge').val()) || 0;
+            var payable = parseFloat($('#payable_amount').val()) || 0;
+            var paid = parseFloat($('.pay_amount').val()) || 0;
+            var change = parseFloat($('.inline_change_amount').val()) || 0;
+            var due = parseFloat($('.inline_due_amount').val()) || 0;
+            var custName = $('#customer_id option:selected').text().trim() || 'Walk-in Customer';
+
+            var payload = {
+                type: items.length > 0 ? 'cart' : 'idle',
+                terminal: 'POS-01',
+                branch_id: "{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}",
+                items: items,
+                subtotal: subtotal,
+                discount: discount,
+                delivery: delivery,
+                payable: payable,
+                paid: paid,
+                change: change,
+                due: due,
+                customer_name: custName,
+                timestamp: Date.now()
+            };
+
+            // Level 1: BroadcastChannel
+            if (window.cfdChannel) {
+                try { window.cfdChannel.postMessage(payload); } catch (e) {}
+            }
+
+            // Level 1b: Storage sync fallback
+            try {
+                localStorage.setItem('pos_cfd_live_state', JSON.stringify(payload));
+            } catch (e) {}
+
+            // Level 2: Debounced Server Push for Wi-Fi tablets
+            if (window._cfdDebounceTimer) clearTimeout(window._cfdDebounceTimer);
+            window._cfdDebounceTimer = setTimeout(function() {
+                $.ajax({
+                    url: "{{ route('pos.customer-display.push') }}",
+                    type: "POST",
+                    data: Object.assign({}, payload, { _token: "{{ csrf_token() }}" }),
+                    dataType: "json"
+                }).fail(function() {});
+            }, 600);
+        }
+
+        // 4. Dynamic Bangla QR & MFS Generation
+        function openDynamicQrModal() {
+            if ($('#tbody tr').length === 0) {
+                iziToast.warning({
+                    title: '{{ __("Warning") }}',
+                    message: '{{ __("Please add at least one product to the cart before generating QR.") }}'
+                });
+                return;
+            }
+
+            var payable = parseFloat($('#payable_amount').val()) || 0;
+            if (payable <= 0) {
+                iziToast.warning({
+                    title: '{{ __("Warning") }}',
+                    message: '{{ __("Payable amount must be greater than zero.") }}'
+                });
+                return;
+            }
+
+            $('#modal_qr_amount_display').text(payable.toFixed(2));
+            generateDynamicQr(window.activeQrChannel || 'banglaqr');
+            $('#dynamicQrPaymentModal').modal('show');
+        }
+
+        function switchQrChannel(channel, btn) {
+            window.activeQrChannel = channel;
+            $('#qr_channel_btn_group .btn').removeClass('active btn-primary').addClass('btn-outline-primary');
+            $(btn).removeClass('btn-outline-primary').addClass('active btn-primary');
+            generateDynamicQr(channel);
+        }
+
+        function generateDynamicQr(channel) {
+            var payable = parseFloat($('#payable_amount').val()) || 0;
+            var accounts = window.posBankAccounts || [];
+            var merchantNo = '';
+            var merchantName = '{{ get_setting("com_name") ?? "SM CLOUD IT" }}';
+
+            // Find matching account
+            var matchedAccount = null;
+            if (channel === 'bkash') {
+                matchedAccount = accounts.find(a => (a.bank_name || '').toLowerCase().includes('bkash'));
+            } else if (channel === 'nagad') {
+                matchedAccount = accounts.find(a => (a.bank_name || '').toLowerCase().includes('nagad'));
+            } else if (channel === 'rocket') {
+                matchedAccount = accounts.find(a => (a.bank_name || '').toLowerCase().includes('rocket'));
+            }
+
+            if (matchedAccount) {
+                merchantNo = matchedAccount.account_number || '';
+            } else {
+                var firstMfs = accounts.find(a => a.account_number);
+                merchantNo = firstMfs ? firstMfs.account_number : '01700000000';
+            }
+
+            var cleanAmount = payable.toFixed(2);
+            var refNo = 'INV' + Math.floor(Date.now() / 1000);
+            var qrText = '';
+            var subtext = '';
+            var channelTitle = 'Bangla QR';
+
+            if (channel === 'bkash') {
+                channelTitle = 'bKash Merchant Pay';
+                qrText = `bkash://payment?account=${merchantNo}&amount=${cleanAmount}&ref=${refNo}`;
+                subtext = `bKash Merchant: ${merchantNo} • Reference: ${refNo}`;
+            } else if (channel === 'nagad') {
+                channelTitle = 'Nagad Payment';
+                qrText = `nagad://payment?account=${merchantNo}&amount=${cleanAmount}&ref=${refNo}`;
+                subtext = `Nagad Merchant: ${merchantNo} • Reference: ${refNo}`;
+            } else if (channel === 'rocket') {
+                channelTitle = 'Rocket Payment';
+                qrText = `rocket://payment?account=${merchantNo}&amount=${cleanAmount}&ref=${refNo}`;
+                subtext = `Rocket Account: ${merchantNo} • Reference: ${refNo}`;
+            } else {
+                channelTitle = 'Universal Bangla QR';
+                qrText = `00020101021229300012bd.gov.banglaqr0111${merchantNo}52045411530305054${cleanAmount.length}${cleanAmount}5802BD5911${encodeURIComponent(merchantName)}6005DHAKA62${refNo.length + 4}050${refNo.length}${refNo}6304`;
+                subtext = `Universal Bangla QR • All Banks & MFS Supported`;
+            }
+
+            $('#modal_qr_subtext').text(subtext);
+
+            // Render in Modal
+            var container = document.getElementById('pos_modal_qr_container');
+            container.innerHTML = '';
+            new QRCode(container, {
+                text: qrText,
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            // Mirror to Customer Display live
+            var cfdPayload = {
+                type: 'qr_payment',
+                qr_title: channelTitle,
+                qr_payload: qrText,
+                payable: payable
+            };
+
+            if (window.cfdChannel) {
+                try { window.cfdChannel.postMessage(cfdPayload); } catch (e) {}
+            }
+            try {
+                localStorage.setItem('pos_cfd_live_state', JSON.stringify(cfdPayload));
+            } catch (e) {}
+        }
+
+        // 5. Confirm QR Payment and Submit Form
+        function confirmQrPaymentAndSubmit() {
+            var payable = parseFloat($('#payable_amount').val()) || 0;
+            window.isFullDueManual = false;
+            $('.pay_amount').val(payable.toFixed(2));
+
+            // Select matching bank account if present
+            var channel = window.activeQrChannel || 'bkash';
+            var accounts = window.posBankAccounts || [];
+            var matched = accounts.find(a => (a.bank_name || '').toLowerCase().includes(channel));
+            if (matched) {
+                $('select[name="bank_id"]').val(matched.id).trigger('change');
+            }
+
+            if (typeof updateInlineAmounts === 'function') {
+                updateInlineAmounts();
+            }
+
+            // Play voice alert
+            if (window.PosSoundbox) {
+                window.PosSoundbox.announcePayment({
+                    method: channel,
+                    amount: payable
+                });
+            }
+
+            // Notify Customer Display
+            var completedPayload = {
+                type: 'bill_completed',
+                payment_mode: channel.toUpperCase(),
+                payable: payable,
+                paid: payable
+            };
+            if (window.cfdChannel) {
+                try { window.cfdChannel.postMessage(completedPayload); } catch (e) {}
+            }
+            try {
+                localStorage.setItem('pos_cfd_live_state', JSON.stringify(completedPayload));
+            } catch (e) {}
+
+            $('#dynamicQrPaymentModal').modal('hide');
+
+            setTimeout(function() {
+                $('#payment_form').submit();
+            }, 500);
+        }
+    </script>
     <script>
         // ===== SHWAPNO LIVE CLOCK & QUICK CASH ACTIONS =====
         function updateShwapnoLiveClock() {
@@ -9295,6 +9586,75 @@
             applyCustomerDiscountGroup(initialVal);
         });
     </script>
+
+    <!-- DYNAMIC BANGLA QR & MFS PAYMENT MODAL -->
+    <div class="modal fade" id="dynamicQrPaymentModal" tabindex="-1" role="dialog" aria-labelledby="dynamicQrPaymentModalLabel" aria-hidden="true" style="z-index: 10050;">
+        <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 480px;">
+            <div class="modal-content" style="border-radius: 12px; border: 2px solid #3b82f6; box-shadow: 0 15px 35px rgba(30, 58, 138, 0.35);">
+                <div class="modal-header" style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); color: #ffffff; padding: 12px 18px; border-top-left-radius: 10px; border-top-right-radius: 10px;">
+                    <h5 class="modal-title font-weight-bold d-flex align-items-center mb-0" id="dynamicQrPaymentModalLabel" style="font-size: 15px;">
+                        <i class="fa-solid fa-qrcode mr-2 text-warning"></i> {{ __('Dynamic MFS & Bangla QR Pay') }}
+                    </h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="opacity: 0.85;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-3 text-center" style="background: #f8fafc;">
+                    <!-- Channel Selector Tabs -->
+                    <div class="btn-group btn-group-sm w-100 mb-3" role="group" id="qr_channel_btn_group">
+                        <button type="button" class="btn btn-primary active font-weight-bold" onclick="switchQrChannel('banglaqr', this)">
+                            <i class="fa-solid fa-qrcode mr-1"></i> Bangla QR
+                        </button>
+                        <button type="button" class="btn btn-outline-primary font-weight-bold" onclick="switchQrChannel('bkash', this)">
+                            <img src="{{ asset('images/payments/bkash.svg') }}" style="height: 14px; vertical-align: middle; margin-right: 4px;" onerror="this.src='{{ asset('images/payment_methods/bkash.png') }}'"> bKash
+                        </button>
+                        <button type="button" class="btn btn-outline-primary font-weight-bold" onclick="switchQrChannel('nagad', this)">
+                            <img src="{{ asset('images/payments/nagad.svg') }}" style="height: 14px; vertical-align: middle; margin-right: 4px;" onerror="this.src='{{ asset('images/payment_methods/nagad.png') }}'"> Nagad
+                        </button>
+                        <button type="button" class="btn btn-outline-primary font-weight-bold" onclick="switchQrChannel('rocket', this)">
+                            Rocket
+                        </button>
+                    </div>
+
+                    <!-- QR Display Container -->
+                    <div class="d-inline-flex align-items-center justify-content-center p-3 bg-white border rounded shadow-sm mb-2" id="pos_modal_qr_container" style="min-width: 220px; min-height: 220px; position: relative;">
+                        <!-- QR Code Generated Here -->
+                    </div>
+
+                    <!-- Amount Badge -->
+                    <div class="mb-2">
+                        <span class="badge badge-success px-3 py-2 font-weight-bold" style="font-size: 19px; font-family: monospace, sans-serif; letter-spacing: 0.5px;">
+                            ৳ <span id="modal_qr_amount_display">0.00</span>
+                        </span>
+                    </div>
+
+                    <!-- Info line -->
+                    <div class="text-muted small mb-2" id="modal_qr_merchant_info">
+                        <i class="fa fa-info-circle text-primary mr-1"></i> <span id="modal_qr_subtext">{{ __('Scan with bKash, Nagad or any Bank App to Pay') }}</span>
+                    </div>
+
+                    <!-- Customer Screen Sync Indicator -->
+                    <div class="alert alert-info py-1 px-2 mb-0 d-flex align-items-center justify-content-center" style="font-size: 11.5px; border-radius: 6px;">
+                        <span class="mr-2" style="display: inline-block; width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></span>
+                        <span>{{ __('Live Mirrored to Customer Secondary Screen') }}</span>
+                    </div>
+                </div>
+                <div class="modal-footer p-2 d-flex justify-content-between" style="background: #f1f5f9;">
+                    <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold" data-dismiss="modal">
+                        {{ __('Cancel (Esc)') }}
+                    </button>
+                    <div class="d-flex" style="gap: 6px;">
+                        <button type="button" class="btn btn-sm btn-outline-info font-weight-bold" onclick="window.PosSoundbox ? window.PosSoundbox.testSoundbox('bkash', parseFloat($('#payable_amount').val()) || 100) : null" title="{{ __('Test Soundbox Voice Alert') }}">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-success font-weight-bold px-3" onclick="confirmQrPaymentAndSubmit()">
+                            <i class="fa fa-check-circle mr-1"></i> {{ __('Paid & Print Bill (F12)') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Offline Sales Modal -->
     <div class="modal fade" id="offlineSalesModal" tabindex="-1" role="dialog" aria-hidden="true">
@@ -12597,6 +12957,11 @@
             $('#paid_amount').val(paidAmount.toFixed(2));
             $('#due_amount').val(dueAmount.toFixed(2));
             $('#balance').val(balance.toFixed(2));
+
+            // Sync with Customer-Facing Dual Screen
+            if (typeof broadcastCurrentPosCart === 'function') {
+                broadcastCurrentPosCart();
+            }
         }
 
         // Trigger update on pay_amount / pay_point change
@@ -13063,36 +13428,39 @@
                 $btn.prop('disabled', false).html('<i class="fa-solid fa-check-double mr-1"></i> {{ __("PAY NOW (F12)") }}');
             }, 5000);
 
+            // Announce Bangla Voice Soundbox & Notify CFD
+            var payMethod = $('select[name="bank_id"] option:selected').text() || 'Cash';
+            var payableAmount = parseFloat($('#payable_amount').val()) || 0;
+            var paidAmount = parseFloat($('.pay_amount').val()) || payableAmount;
+            if (window.PosSoundbox) {
+                window.PosSoundbox.announcePayment({ method: payMethod, amount: paidAmount });
+            }
+            if (window.cfdChannel) {
+                try {
+                    window.cfdChannel.postMessage({
+                        type: 'bill_completed',
+                        payment_mode: payMethod,
+                        payable: payableAmount,
+                        paid: paidAmount
+                    });
+                } catch(e) {}
+            }
+            try {
+                localStorage.setItem('pos_cfd_live_state', JSON.stringify({
+                    type: 'bill_completed',
+                    payment_mode: payMethod,
+                    payable: payableAmount,
+                    paid: paidAmount
+                }));
+            } catch(e) {}
+
             // Submit the form
             $('#payment_form').submit();
         });
 
-        // QR Pay (F10) Handler
+        // Dynamic Bangla QR & MFS Pay (F10) Handler
         $(document).on('click', '.btn-qr-checkout, #qr_checkout_btn', function() {
-            var $btn = $(this);
-            if ($('#tbody tr').length === 0) {
-                iziToast.warning({
-                    title: '{{ __("Warning") }}',
-                    message: '{{ __("Please add at least one product to the cart.") }}'
-                });
-                return;
-            }
-            if ($btn.prop('disabled')) return;
-            $btn.prop('disabled', true).html('<i class="feather icon-loader mr-1"></i> {{ __("Processing...") }}');
-            setTimeout(function() {
-                $btn.prop('disabled', false).html('<i class="fa-solid fa-qrcode mr-1"></i> {{ __("QR PAY (F10)") }}');
-            }, 5000);
-
-            // Set due to trigger online payment checkout
-            $('.full_due_btn').trigger('click');
-            iziToast.info({
-                title: '{{ __("QR Pay") }}',
-                message: '{{ __("Opening Online QR Payment Checkout...") }}',
-                position: 'topRight'
-            });
-            setTimeout(function() {
-                $('#payment_form').submit();
-            }, 250);
+            openDynamicQrModal();
         });
 
         // Keyboard Shortcuts

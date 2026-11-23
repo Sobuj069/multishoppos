@@ -228,6 +228,11 @@ Route::get('/invoice-barcode/{code}', function ($code) {
     return response($barcode)->header('Content-Type', 'image/png');
 })->name('invoice.barcode');
 
+// Customer-Facing Dual Screen Display (CFD) & Real-time State Routes
+Route::get('/pos/customer-display', [\App\Http\Controllers\Backend\InvoiceController::class, 'customerDisplay'])->name('pos.customer-display');
+Route::get('/pos/customer-display/state', [\App\Http\Controllers\Backend\InvoiceController::class, 'customerDisplayState'])->name('pos.customer-display.state');
+Route::post('/pos/customer-display/push', [\App\Http\Controllers\Backend\InvoiceController::class, 'customerDisplayPush'])->name('pos.customer-display.push');
+
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified', 'permission', 'branch.check'])->group(function () {
     // Route::controller(DashboardController::class)->group(function (){
 

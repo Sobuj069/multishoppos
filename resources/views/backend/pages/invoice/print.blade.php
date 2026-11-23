@@ -999,8 +999,44 @@
 @endsection
 
 @push('js')
+    <script src="{{ asset('backend/js/pos_soundbox.js') }}"></script>
     <script>
         localStorage.removeItem('pos-items');
+
+        // Play Bangla Soundbox Voice Alert on Invoice Print Screen
+        try {
+            var cfdChan = ('BroadcastChannel' in window) ? new BroadcastChannel('pos_cfd_channel') : null;
+            var invMethod = "{{ $invoice->bank?->bank_name ?? 'Cash' }}";
+            var invAmount = {{ (float) ($invoice->paid_amount ?: $invoice->payable_amount ?: 0) }};
+
+            if (cfdChan) {
+                cfdChan.postMessage({
+                    type: 'bill_completed',
+                    payment_mode: invMethod,
+                    payable: {{ (float) ($invoice->payable_amount ?: 0) }},
+                    paid: invAmount
+                });
+            }
+            try {
+                localStorage.setItem('pos_cfd_live_state', JSON.stringify({
+                    type: 'bill_completed',
+                    payment_mode: invMethod,
+                    payable: {{ (float) ($invoice->payable_amount ?: 0) }},
+                    paid: invAmount
+                }));
+            } catch (e) {}
+
+            if (window.PosSoundbox) {
+                setTimeout(function() {
+                    window.PosSoundbox.announcePayment({
+                        method: invMethod,
+                        amount: invAmount
+                    });
+                }, 300);
+            }
+        } catch(err) {
+            console.debug('Soundbox print hook:', err);
+        }
 
         let hasPrinted = false;
 
