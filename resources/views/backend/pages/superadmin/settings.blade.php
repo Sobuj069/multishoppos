@@ -583,6 +583,14 @@ body.dark-theme .master-save-bar {
                             'desc' => __('Automatically maximize POS terminal window to full viewport width for an immersive counter view.'),
                             'checked' => (env('APP_POS_AUTO_FULL_VIEW') == 'yes')
                         ],
+                        'APP_POS_DEFAULT_CATALOG' => [
+                            'title' => __('POS Product Catalog Default View'),
+                            'tag' => 'APP_POS_DEFAULT_CATALOG',
+                            'icon' => 'feather icon-grid',
+                            'icon_bg' => 'bg-amber-50 dark:bg-amber-950/50 text-amber-600',
+                            'desc' => __('Show product catalog grid by default when POS loads. When OFF, POS opens in full-width cart mode and catalog only displays when toggled on via the catalog button.'),
+                            'checked' => (function_exists('is_pos_default_catalog_enabled') ? is_pos_default_catalog_enabled() : (env('APP_POS_DEFAULT_CATALOG') == 'yes'))
+                        ],
                         'HIDE_ADMIN_BRANCH' => [
                             'title' => __('Hide Admin Branch Selection'),
                             'tag' => 'HIDE_ADMIN_BRANCH',

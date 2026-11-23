@@ -7325,6 +7325,7 @@
             $current_branch_name = auth()->user()->branch->name;
         }
         $current_branch_name = $current_branch_name ?? (get_setting('com_name') ?? __('Main Branch'));
+        $isDefaultCatalogOpen = function_exists('is_pos_default_catalog_enabled') ? is_pos_default_catalog_enabled() : false;
     @endphp
 
     @if ($userBranchId == 1)
@@ -7341,7 +7342,7 @@
                     </button>
                 </div>
 
-                <div class="pos-layout-row" id="pos-row-container">
+                <div class="pos-layout-row {{ !$isDefaultCatalogOpen ? 'sidebar-hidden' : '' }}" id="pos-row-container">
                     <!-- Start col: SHWAPNO POS WORKSPACE (Main) -->
                     <div class="main-pos-col" id="main-pos-area">
                         <form action="{{ route('invoice.store') }}" id="payment_form" method="POST">
@@ -7429,7 +7430,7 @@
                                     <!-- Status & Quick Action Buttons -->
                                     <div class="shwapno-fast-tools">
                                         <!-- Catalog Grid Toggle Icon Button -->
-                                        <button type="button" class="btn-shwapno-tool category-toggle-btn" onclick="toggleCategorySidebar()" title="{{ __('Toggle Product Grid (Catalog)') }}" style="width: 36px; min-width: 36px; padding: 0;">
+                                        <button type="button" class="btn-shwapno-tool category-toggle-btn {{ $isDefaultCatalogOpen ? 'catalog-active' : '' }}" onclick="toggleCategorySidebar()" title="{{ __('Toggle Product Grid (Catalog)') }}" style="width: 36px; min-width: 36px; padding: 0;">
                                             <i class="fa fa-th-large"></i>
                                         </button>
 
@@ -7768,7 +7769,7 @@
                         </form>
                     </div>
                     <!-- PRODUCTS (left) order:1 — Docked Visual Product Catalog -->
-                    <div class="sidebar-pos-col" id="category-sidebar">
+                    <div class="sidebar-pos-col {{ !$isDefaultCatalogOpen ? 'sidebar-pos-hidden' : '' }}" id="category-sidebar">
                         <div class="card card_top border-0 shadow-sm pos-catalog-panel-card">
                             <div class="pos-catalog-modal-header">
                                 <div class="d-flex align-items-center" style="gap: 8px;">
@@ -7873,7 +7874,7 @@
                     </button>
                 </div>
 
-                <div class="pos-layout-row" id="pos-row-container-alt">
+                <div class="pos-layout-row {{ !$isDefaultCatalogOpen ? 'sidebar-hidden' : '' }}" id="pos-row-container-alt">
                     <!-- Start col: SHWAPNO POS WORKSPACE (Main) -->
                     <div class="main-pos-col" id="main-pos-area-alt">
                         <form action="{{ route('invoice.store') }}" id="payment_form" method="POST">
@@ -7961,7 +7962,7 @@
                                     <!-- Status & Quick Action Buttons -->
                                     <div class="shwapno-fast-tools">
                                         <!-- Catalog Grid Toggle Icon Button -->
-                                        <button type="button" class="btn-shwapno-tool category-toggle-btn" onclick="toggleCategorySidebar()" title="{{ __('Toggle Product Grid (Catalog)') }}" style="width: 36px; min-width: 36px; padding: 0;">
+                                        <button type="button" class="btn-shwapno-tool category-toggle-btn {{ $isDefaultCatalogOpen ? 'catalog-active' : '' }}" onclick="toggleCategorySidebar()" title="{{ __('Toggle Product Grid (Catalog)') }}" style="width: 36px; min-width: 36px; padding: 0;">
                                             <i class="fa fa-th-large"></i>
                                         </button>
 
@@ -8300,7 +8301,7 @@
                         </form>
                     </div>
                     <!-- PRODUCTS (left) order:1 — Docked Visual Product Catalog -->
-                    <div class="sidebar-pos-col" id="category-sidebar-alt">
+                    <div class="sidebar-pos-col {{ !$isDefaultCatalogOpen ? 'sidebar-pos-hidden' : '' }}" id="category-sidebar-alt">
                         <div class="card card_top border-0 shadow-sm pos-catalog-panel-card">
                             <div class="pos-catalog-modal-header">
                                 <div class="d-flex align-items-center" style="gap: 8px;">
@@ -11526,12 +11527,20 @@
                 }
             });
 
-            // Initialize POS layout: Desktop shows Left Image Product Catalog docked open by default
+            // Initialize POS layout based on SuperAdmin setting:
+            var defaultCatalogEnabled = {{ $isDefaultCatalogOpen ? 'true' : 'false' }};
             if ($(window).width() > 991) {
-                $('#category-sidebar, #category-sidebar-alt').removeClass('sidebar-pos-hidden catalog-modal-open');
-                $('#pos-row-container, #pos-row-container-alt').removeClass('sidebar-hidden');
-                $('.category-toggle-btn').addClass('catalog-active');
-                $('#sidebar_toggle').prop('checked', true);
+                if (defaultCatalogEnabled) {
+                    $('#category-sidebar, #category-sidebar-alt').removeClass('sidebar-pos-hidden catalog-modal-open');
+                    $('#pos-row-container, #pos-row-container-alt').removeClass('sidebar-hidden');
+                    $('.category-toggle-btn').addClass('catalog-active');
+                    $('#sidebar_toggle').prop('checked', true);
+                } else {
+                    $('#category-sidebar, #category-sidebar-alt').addClass('sidebar-pos-hidden').removeClass('catalog-modal-open');
+                    $('#pos-row-container, #pos-row-container-alt').addClass('sidebar-hidden');
+                    $('.category-toggle-btn').removeClass('catalog-active');
+                    $('#sidebar_toggle').prop('checked', false);
+                }
             } else {
                 $('#category-sidebar, #category-sidebar-alt').addClass('sidebar-pos-hidden').removeClass('catalog-modal-open');
                 $('#pos-row-container, #pos-row-container-alt').addClass('sidebar-hidden');

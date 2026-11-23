@@ -3746,3 +3746,21 @@ if (!function_exists('can_download_mobile_app')) {
         return check_permission('mobile-app.download');
     }
 }
+
+if (!function_exists('is_pos_default_catalog_enabled')) {
+    /**
+     * Check if product visual catalog should be displayed by default on POS page load.
+     * When true ('yes'), catalog displays by default on load.
+     * When false ('no'), POS loads in full-width cart view, and catalog only shows when toggled on via button.
+     *
+     * @return bool
+     */
+    function is_pos_default_catalog_enabled(): bool
+    {
+        $db = function_exists('get_setting') ? get_setting('app_pos_default_catalog') : null;
+        if ($db !== null && $db !== '') {
+            return strtolower(trim((string)$db)) === 'yes';
+        }
+        return strtolower(trim((string)env('APP_POS_DEFAULT_CATALOG', 'no'))) === 'yes';
+    }
+}
