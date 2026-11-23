@@ -1136,8 +1136,8 @@
                 document.getElementById('ty_payment_mode').innerText = data.payment_mode || 'Cash';
                 setView('thankyou');
 
-                // Play soundbox voice alert on customer display
-                if (window.PosSoundbox) {
+                // Play soundbox voice alert on customer display only if standalone remote tablet (prevents duplicate audio when open on same PC)
+                if (window.PosSoundbox && !hasActiveLocalChannel) {
                     window.PosSoundbox.announcePayment({
                         amount: parseFloat(data.paid || data.payable || 0),
                         method: data.payment_mode || 'cash'

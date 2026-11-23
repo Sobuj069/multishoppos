@@ -8880,7 +8880,10 @@
                     message: 'Voice Notifications: ENABLED',
                     position: 'topRight'
                 });
-                window.PosSoundbox.announcePayment({ method: 'bkash', amount: 1500 });
+                // Play short subtle chime tone only - NEVER announce fake payment
+                if (typeof window.PosSoundbox.playChime === 'function') {
+                    window.PosSoundbox.playChime();
+                }
             } else {
                 $btn.css('color', '#9ca3af').html('<i class="fa-solid fa-volume-xmark"></i>');
                 iziToast.info({
@@ -9092,7 +9095,7 @@
             } catch (e) {}
         }
 
-        // 5. Confirm QR Payment and Submit Form
+        // 5. Confirm QR Payment and Submit Form (Only runs when Cashier confirms money received in account)
         function confirmQrPaymentAndSubmit() {
             var payable = parseFloat($('#payable_amount').val()) || 0;
             window.isFullDueManual = false;
@@ -9106,11 +9109,19 @@
                 $('select[name="bank_id"]').val(matched.id).trigger('change');
             }
 
+            // Capture optional TrxID into note
+            var trxId = $('#modal_qr_trx_id').val();
+            if (trxId && trxId.trim() !== '') {
+                var currentNote = $('input[name="note"], textarea[name="note"]').val() || '';
+                var qrNote = channel.toUpperCase() + ' TrxID: ' + trxId.trim();
+                $('input[name="note"], textarea[name="note"]').val(currentNote ? (currentNote + ' | ' + qrNote) : qrNote);
+            }
+
             if (typeof updateInlineAmounts === 'function') {
                 updateInlineAmounts();
             }
 
-            // Play voice alert
+            // Play voice alert ONLY when payment is confirmed and money received in account
             if (window.PosSoundbox) {
                 window.PosSoundbox.announcePayment({
                     method: channel,
@@ -9138,6 +9149,14 @@
                 $('#payment_form').submit();
             }, 500);
         }
+
+        // When QR modal is closed/canceled without payment, return CFD to cart mode immediately
+        $('#dynamicQrPaymentModal').on('hidden.bs.modal', function () {
+            $('#modal_qr_trx_id').val('');
+            if (typeof broadcastCurrentPosCart === 'function') {
+                broadcastCurrentPosCart();
+            }
+        });
     </script>
     <script>
         // ===== SHWAPNO LIVE CLOCK & QUICK CASH ACTIONS =====
@@ -9655,6 +9674,27 @@
                         <i class="fa fa-info-circle text-primary mr-1"></i> <span id="modal_qr_subtext">{{ __('Scan with bKash, Nagad or any Bank App to Pay') }}</span>
                     </div>
 
+                    <!-- Payment Verification Box (Customer Scan + Pay + Arrive in Account) -->
+                    <div class="card p-2 mb-2 text-left" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class="font-weight-bold text-dark" style="font-size: 11.5px;">
+                                <i class="fa-solid fa-shield-halved text-success mr-1"></i> {{ __('পেমেন্ট ভেরিফিকেশন (Payment Verification)') }}
+                            </span>
+                            <span class="badge badge-warning text-dark font-weight-bold" style="font-size: 10px;">
+                                {{ __('টাকা আসলে তবেই কনফার্ম করুন') }}
+                            </span>
+                        </div>
+                        <div class="input-group input-group-sm mb-1">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text font-weight-bold" style="font-size: 11px;">TrxID</span>
+                            </div>
+                            <input type="text" id="modal_qr_trx_id" class="form-control" placeholder="{{ __('গ্রাহকের পেমেন্ট TrxID / লাস্ট ৪ ডিজিট (ঐচ্ছিক)') }}" style="font-size: 11.5px;">
+                        </div>
+                        <small class="text-muted" style="font-size: 10.5px; line-height: 1.35; display: block;">
+                            <i class="fa-solid fa-circle-info text-info mr-1"></i> গ্রাহক QR স্ক্যান করে ফোনে পেমেন্ট সম্পন্ন করার পর আপনার MFS অ্যাকাউন্টে টাকা ঢুকলে তবেই নিচের বাটনে চাপবেন। তখনই সাউন্ডবক্স ভয়েস অ্যালার্ট বলবে।
+                        </small>
+                    </div>
+
                     <!-- Customer Screen Sync Indicator -->
                     <div class="alert alert-info py-1 px-2 mb-0 d-flex align-items-center justify-content-center" style="font-size: 11.5px; border-radius: 6px;">
                         <span class="mr-2" style="display: inline-block; width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></span>
@@ -9663,16 +9703,11 @@
                 </div>
                 <div class="modal-footer p-2 d-flex justify-content-between" style="background: #f1f5f9;">
                     <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold" data-dismiss="modal">
-                        {{ __('Cancel (Esc)') }}
+                        {{ __('বাতিল (Esc)') }}
                     </button>
-                    <div class="d-flex" style="gap: 6px;">
-                        <button type="button" class="btn btn-sm btn-outline-info font-weight-bold" onclick="window.PosSoundbox ? window.PosSoundbox.testSoundbox('bkash', parseFloat($('#payable_amount').val()) || 100) : null" title="{{ __('Test Soundbox Voice Alert') }}">
-                            <i class="fa-solid fa-volume-high"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-success font-weight-bold px-3" onclick="confirmQrPaymentAndSubmit()">
-                            <i class="fa fa-check-circle mr-1"></i> {{ __('Paid & Print Bill (F12)') }}
-                        </button>
-                    </div>
+                    <button type="button" class="btn btn-sm btn-success font-weight-bold px-3" onclick="confirmQrPaymentAndSubmit()">
+                        <i class="fa fa-check-circle mr-1"></i> {{ __('টাকা এসেছে - বিল সম্পন্ন করুন (F12)') }}
+                    </button>
                 </div>
             </div>
         </div>
