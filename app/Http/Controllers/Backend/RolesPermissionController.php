@@ -53,7 +53,6 @@ class RolesPermissionController extends Controller
             }
         }
         $userRole = new Role();
-        $userRole->tenant_id = $tenantId;
         $userRole->name = $request->name;
         $userRole->slug = slugify($request->name);
         $userRole->permission = json_encode($routeList);
@@ -66,14 +65,9 @@ class RolesPermissionController extends Controller
     public function edit($id)
     {
         $authUser = auth()->user();
-        $tenantId = $authUser?->tenant_id ?? session('saas_active_tenant_id');
         $role = Role::findOrFail($id);
 
-        if ($tenantId) {
-            if (empty($role->tenant_id) || (int)$role->tenant_id !== (int)$tenantId) {
-                abort(403, __('System default roles cannot be edited by tenant accounts. Please create a custom role.'));
-            }
-        } elseif ((int)$id === 2 && !$authUser->isSuperAdmin()) {
+        if ((int)$id === 2 && !$authUser->isSuperAdmin()) {
             abort(403, __('Unauthorized access.'));
         }
 
@@ -96,14 +90,9 @@ class RolesPermissionController extends Controller
     public function update(Request $request, $id)
     {
         $authUser = auth()->user();
-        $tenantId = $authUser?->tenant_id ?? session('saas_active_tenant_id');
         $userRole = Role::findOrFail($id);
 
-        if ($tenantId) {
-            if (empty($userRole->tenant_id) || (int)$userRole->tenant_id !== (int)$tenantId) {
-                abort(403, __('System default roles cannot be edited by tenant accounts.'));
-            }
-        } elseif ((int)$id === 2 && !$authUser->isSuperAdmin()) {
+        if ((int)$id === 2 && !$authUser->isSuperAdmin()) {
             abort(403, __('Unauthorized access.'));
         }
 

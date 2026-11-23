@@ -29,10 +29,7 @@ class UserController extends Controller
 
     public function create()
     {
-        $authUser = auth()->user();
-        $roles = Role::where(function ($q) use ($authUser) {
-            $q->where('tenant_id', $authUser->tenant_id)->orWhereNull('tenant_id');
-        })->where('id', '!=', 2)->get();
+        $roles = Role::where('id', '!=', 2)->get();
         $branchs = Branch::forCurrentTenant()->get();
         return view('backend.pages.user.create', compact('roles', 'branchs'));
     }
@@ -106,9 +103,7 @@ class UserController extends Controller
         if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
             abort(403);
         }
-        $roles = Role::where(function ($q) use ($authUser) {
-            $q->where('tenant_id', $authUser->tenant_id)->orWhereNull('tenant_id');
-        })->where('id', '!=', 2)->get();
+        $roles = Role::where('id', '!=', 2)->get();
         $branchs = Branch::forCurrentTenant()->get();
         return view('backend.pages.user.edit', compact('user', 'roles', 'branchs'));
     }
