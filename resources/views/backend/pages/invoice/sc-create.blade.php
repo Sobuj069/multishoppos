@@ -8896,23 +8896,45 @@
             var items = [];
             $('#tbody tr').each(function() {
                 var $row = $(this);
-                var rawName = $row.find('.product-name, td:first').text().trim();
-                var lines = rawName.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
-                var cleanName = lines[0] || 'Product';
-                var variation = lines.length > 1 ? lines.slice(1).join(' ') : '';
+                // Extract clean product name ONLY (strictly no stock or warehouse info)
+                var $titleEl = $row.find('.pos-cart-item-title, .product-name');
+                var cleanName = '';
+                if ($titleEl.length) {
+                    cleanName = $titleEl.first().text().trim();
+                }
+                if (!cleanName) {
+                    var $cloneCol = $row.find('td:first').clone();
+                    $cloneCol.find('.stock-info-label, .pos-cart-item-subline, small, .badge, i, span').remove();
+                    cleanName = $cloneCol.text().trim() || 'Product';
+                }
+
+                // Extract customer-facing variation (Color, Size, Model) - NEVER stock / cost / purchase
+                var $varEl = $row.find('.product-desc-text, .variation_name');
+                var variation = $varEl.length ? $varEl.first().text().trim() : '';
+                if (variation) {
+                    variation = variation
+                        .replace(/Stk:\s*[\d\.]+\s*(pcs|kg|gm|ltr|box)?/gi, '')
+                        .replace(/Stock:\s*[\d\.]+/gi, '')
+                        .replace(/Cost:\s*[\d\.]+/gi, '')
+                        .replace(/Purchase:\s*[\d\.]+/gi, '')
+                        .trim();
+                }
+
                 var rate = parseFloat($row.find('.rate').val()) || 0;
                 var qty = parseFloat($row.find('.quantity, .main_qty').val()) || 1;
                 var total = parseFloat($row.find('.total, .row-total').val()) || (rate * qty);
                 var img = $row.find('img').attr('src') || '';
 
-                items.push({
-                    name: cleanName,
-                    variation: variation,
-                    rate: rate,
-                    qty: qty,
-                    total: total,
-                    image: img
-                });
+                if (cleanName && cleanName !== 'Product' || rate > 0) {
+                    items.push({
+                        name: cleanName,
+                        variation: variation,
+                        rate: rate,
+                        qty: qty,
+                        total: total,
+                        image: img
+                    });
+                }
             });
 
             var subtotal = parseFloat($('.sub_total').first().text()) || 0;
@@ -8927,7 +8949,7 @@
             var payload = {
                 type: items.length > 0 ? 'cart' : 'idle',
                 terminal: 'POS-01',
-                branch_id: "{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}",
+                branch_id: "{{ $activeBranchId ?? ($filterBranchId ?: (auth()->check() ? auth()->user()->branch_id : 1)) }}",
                 items: items,
                 subtotal: subtotal,
                 discount: discount,
@@ -8940,7 +8962,7 @@
                 timestamp: Date.now()
             };
 
-            // Level 1: BroadcastChannel
+            // Level 1: BroadcastChannel (Instant dual-screen sync)
             if (window.cfdChannel) {
                 try { window.cfdChannel.postMessage(payload); } catch (e) {}
             }
@@ -8950,7 +8972,7 @@
                 localStorage.setItem('pos_cfd_live_state', JSON.stringify(payload));
             } catch (e) {}
 
-            // Level 2: Debounced Server Push for Wi-Fi tablets
+            // Level 2: Fast Debounced Server Push for Wi-Fi tablets (150ms)
             if (window._cfdDebounceTimer) clearTimeout(window._cfdDebounceTimer);
             window._cfdDebounceTimer = setTimeout(function() {
                 $.ajax({
@@ -8959,7 +8981,7 @@
                     data: Object.assign({}, payload, { _token: "{{ csrf_token() }}" }),
                     dataType: "json"
                 }).fail(function() {});
-            }, 600);
+            }, 150);
         }
 
         // 4. Dynamic Bangla QR & MFS Generation
@@ -10814,6 +10836,9 @@
             window.isFullDueManual = false;
             $("#tbody").html('');
             estimatedAmount();
+            if (typeof broadcastCurrentPosCart === 'function') {
+                broadcastCurrentPosCart();
+            }
         }
 
         $("#clearList").on('click', function() {

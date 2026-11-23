@@ -2373,7 +2373,9 @@ class InvoiceController extends Controller
         $branchId = $request->input('branch_id', auth()->check() ? auth()->user()->branch_id : 1);
         $cacheKey = 'pos_cfd_' . $branchId . '_' . $terminal;
         
-        \Illuminate\Support\Facades\Cache::put($cacheKey, $request->all(), 300); // 5 minutes TTL
+        $data = $request->except(['_token']);
+        $data['server_time'] = microtime(true);
+        \Illuminate\Support\Facades\Cache::put($cacheKey, $data, 300); // 5 minutes TTL
         
         return response()->json(['success' => true]);
     }
