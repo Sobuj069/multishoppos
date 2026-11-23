@@ -6316,6 +6316,846 @@
                 font-size: 13px;
             }
         }
+
+        /* ==========================================================================
+           MODERN 3-COLUMN SPLIT POS DESIGN (LEFT IMAGE CATALOG + CENTER 10+ CART + RIGHT FULL BILLING)
+           ========================================================================== */
+        @media (min-width: 992px) {
+            .invoice-contentbar {
+                padding: 6px 8px !important;
+            }
+
+            .pos-layout-row {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                align-items: stretch !important;
+                gap: 8px !important;
+                width: 100% !important;
+                height: calc(100vh - 66px) !important;
+                min-height: 530px !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+            }
+
+            body.kiosk-mode .pos-layout-row {
+                height: calc(100vh - 14px) !important;
+            }
+
+            /* LEFT PANEL: DOCKED PRODUCT CATALOG WITH IMAGES */
+            .pos-layout-row #category-sidebar,
+            .pos-layout-row #category-sidebar-alt {
+                order: 1 !important;
+                position: relative !important;
+                inset: auto !important;
+                flex: 0 0 32% !important;
+                width: 32% !important;
+                min-width: 288px !important;
+                max-width: 450px !important;
+                height: 100% !important;
+                max-height: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: transparent !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                z-index: 2 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+            }
+
+            .pos-layout-row.sidebar-hidden #category-sidebar,
+            .pos-layout-row.sidebar-hidden #category-sidebar-alt,
+            .pos-layout-row #category-sidebar.sidebar-pos-hidden,
+            .pos-layout-row #category-sidebar-alt.sidebar-pos-hidden {
+                display: none !important;
+            }
+
+            /* RIGHT/MAIN POS WORKSPACE (CENTER CART + RIGHT BILLING) */
+            .pos-layout-row .main-pos-col {
+                order: 2 !important;
+                flex: 1 1 auto !important;
+                width: auto !important;
+                max-width: none !important;
+                min-width: 0 !important;
+                height: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: hidden !important;
+            }
+
+            .pos-layout-row .main-pos-col > form {
+                height: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
+                min-height: 0 !important;
+            }
+
+            .pos-layout-row .shwapno-pos-wrapper {
+                height: 100% !important;
+                min-height: 0 !important;
+                gap: 6px !important;
+                background: transparent !important;
+            }
+        }
+
+        /* DOCKED CATALOG CARD STYLING */
+        .pos-catalog-panel-card {
+            height: 100% !important;
+            max-height: 100% !important;
+            min-height: 0 !important;
+            border-radius: 10px !important;
+            border: 1px solid #e7e5e4 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            background: #ffffff !important;
+        }
+
+        .pos-catalog-panel-card > .card-body {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            height: auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            padding: 8px !important;
+        }
+
+        .pos-catalog-panel-card .pos-catalog-modal-header {
+            padding: 7px 11px !important;
+            border-radius: 9px 9px 0 0 !important;
+        }
+
+        .pos-catalog-panel-card .pos-catalog-modal-title {
+            font-size: 13px !important;
+        }
+
+        .pos-catalog-panel-card .pos-catalog-close-btn {
+            width: 26px !important;
+            height: 26px !important;
+            font-size: 17px !important;
+            border-radius: 6px !important;
+        }
+
+        .pos-cat-search-icon {
+            height: 32px !important;
+            padding: 0 8px !important;
+            border-radius: 7px 0 0 7px !important;
+            border-color: #d6d3d1 !important;
+        }
+
+        .pos-catalog-panel-card .live-product-search-input {
+            height: 32px !important;
+            font-size: 12px !important;
+            border-radius: 0 7px 7px 0 !important;
+            border-color: #d6d3d1 !important;
+            padding: 4px 8px !important;
+        }
+
+        .pos-cat-select-wrap {
+            width: 112px;
+            flex-shrink: 0;
+        }
+
+        .pos-cat-select-wrap .select2-container .select2-selection--single {
+            height: 32px !important;
+            border-radius: 7px !important;
+            border-color: #d6d3d1 !important;
+            display: flex !important;
+            align-items: center !important;
+            font-size: 11.5px !important;
+        }
+
+        .pos-catalog-panel-card .pos-category-pills {
+            display: flex !important;
+            align-items: center;
+            gap: 5px;
+            overflow-x: auto;
+            padding: 3px 0 2px 0;
+            scrollbar-width: thin;
+        }
+
+        .pos-catalog-panel-card .pos-cat-pill {
+            padding: 3px 9px !important;
+            font-size: 11px !important;
+            border-radius: 9999px !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+
+        .pos-products-scroll {
+            flex: 1 1 auto !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            min-height: 0 !important;
+            padding-right: 2px;
+        }
+
+        /* RESPONSIVE VISUAL IMAGE PRODUCT GRID */
+        .pos-catalog-grid {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important;
+            gap: 7px !important;
+            width: 100% !important;
+            padding: 2px 1px !important;
+        }
+
+        @media (min-width: 1480px) {
+            .pos-catalog-grid {
+                grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important;
+            }
+        }
+
+        .pos-catalog-card-wrap {
+            min-width: 0;
+            display: flex;
+        }
+
+        .pos-pro-card.product-bar.productcss {
+            width: 100% !important;
+            min-height: 0 !important;
+            height: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border-radius: 10px !important;
+            border: 1px solid #e7e5e4 !important;
+            background: #ffffff !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            overflow: hidden !important;
+            cursor: pointer !important;
+            position: relative !important;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+            transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+        }
+
+        .pos-pro-card.product-bar.productcss:hover {
+            transform: translateY(-2px) !important;
+            border-color: #872c00 !important;
+            box-shadow: 0 6px 14px rgba(135, 44, 0, 0.14) !important;
+        }
+
+        .pos-pro-card.product-bar.productcss:active {
+            transform: scale(0.97) !important;
+        }
+
+        .pos-pro-card.pos-card-added {
+            border-color: #059669 !important;
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.28) !important;
+        }
+
+        .pos-pro-img-wrap.product-head {
+            position: relative !important;
+            width: 100% !important;
+            height: 74px !important;
+            min-height: 74px !important;
+            max-height: 74px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: hidden !important;
+            background: #f5f5f4 !important;
+            border-radius: 9px 9px 0 0 !important;
+        }
+
+        .pos-pro-img-wrap.product-head img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            object-position: center !important;
+            display: block !important;
+            transition: transform 0.2s ease !important;
+        }
+
+        .pos-pro-card:hover .pos-pro-img-wrap img {
+            transform: scale(1.06);
+        }
+
+        .pos-pro-price-pill {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: rgba(28, 25, 23, 0.88);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 5px;
+            line-height: 1.35;
+            letter-spacing: 0.1px;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+        }
+
+        .pos-pro-add-fab {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #872c00;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 6px rgba(135, 44, 0, 0.4);
+        }
+
+        .pos-pro-card:hover .pos-pro-add-fab {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .pos-pro-body.product-body {
+            padding: 5px 6px 6px 6px !important;
+            text-align: left !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 3px !important;
+            flex: 1 1 auto !important;
+            justify-content: space-between !important;
+        }
+
+        .pos-pro-name.product-name {
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            line-height: 1.22 !important;
+            height: 27px !important;
+            color: #1c1917 !important;
+            overflow: hidden !important;
+            display: -webkit-box !important;
+            -webkit-line-clamp: 2 !important;
+            -webkit-box-orient: vertical !important;
+            margin: 0 !important;
+            text-align: left !important;
+        }
+
+        .pos-pro-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            font-size: 9.5px;
+            line-height: 1.1;
+        }
+
+        .pos-pro-code {
+            color: #78716c;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 52%;
+        }
+
+        .pos-pro-stock {
+            white-space: nowrap;
+            font-size: 9.5px !important;
+        }
+
+        /* ACTIVE STATE FOR TOPBAR CATALOG BUTTON */
+        .btn-shwapno-head.category-toggle-btn.catalog-active {
+            background: #872c00 !important;
+            border-color: #fdba74 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 8px rgba(135, 44, 0, 0.4);
+        }
+
+        /* TIGHTENED HEADER & OPERATION BAR TO MAXIMIZE CART & BILLING VERTICAL SPACE */
+        .shwapno-header-bar {
+            padding: 5px 10px !important;
+            gap: 6px !important;
+        }
+
+        .shwapno-operation-bar {
+            padding: 5px 8px !important;
+            gap: 6px !important;
+            flex-wrap: nowrap !important;
+        }
+
+        .shwapno-scan-box {
+            flex: 1 1 210px !important;
+            min-width: 165px !important;
+        }
+
+        .shwapno-scan-input,
+        body:not(.dark-theme) .shwapno-pos-wrapper .shwapno-scan-input {
+            height: 32px !important;
+            font-size: 12.5px !important;
+            padding: 4px 8px !important;
+        }
+
+        .shwapno-barcode-icon {
+            height: 32px !important;
+            padding: 0 8px !important;
+            font-size: 13px !important;
+        }
+
+        .shwapno-customer-box {
+            flex: 1 1 230px !important;
+            min-width: 185px !important;
+            gap: 4px !important;
+        }
+
+        .shwapno-date-wrap {
+            width: 112px !important;
+        }
+
+        .shwapno-date-input {
+            height: 32px !important;
+            font-size: 11px !important;
+            padding: 2px 4px !important;
+        }
+
+        .shwapno-customer-select-wrap {
+            min-width: 115px !important;
+        }
+
+        .shwapno-customer-select-wrap .select2-container .select2-selection--single {
+            height: 32px !important;
+            font-size: 12px !important;
+        }
+
+        .shwapno-icon-btn {
+            height: 32px !important;
+            width: 32px !important;
+        }
+
+        .shwapno-fast-tools {
+            gap: 4px !important;
+        }
+
+        .shwapno-items-counter {
+            height: 32px !important;
+            padding: 2px 6px !important;
+            gap: 4px !important;
+        }
+
+        .shwapno-items-counter .counter-label {
+            font-size: 9.5px !important;
+        }
+
+        .shwapno-items-counter .counter-badge {
+            font-size: 12px !important;
+            padding: 0 6px !important;
+        }
+
+        .btn-shwapno-tool {
+            height: 32px !important;
+            padding: 0 7px !important;
+            font-size: 11px !important;
+        }
+
+        @media (max-width: 1280px) {
+            .shwapno-operation-bar {
+                flex-wrap: wrap !important;
+            }
+            .shwapno-items-counter .counter-label {
+                display: none !important;
+            }
+        }
+
+        /* CENTER CART PANEL: HIGH-DENSITY 10+ ITEM DESIGN */
+        .shwapno-main-workspace {
+            gap: 8px !important;
+        }
+
+        .shwapno-cart-section {
+            flex: 1 1 auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+        }
+
+        .shwapno-cart-table thead tr.shwapno-thead-row th,
+        body:not(.dark-theme) .shwapno-cart-table thead tr.shwapno-thead-row th {
+            padding: 6px 4px !important;
+            font-size: 10.5px !important;
+            white-space: nowrap !important;
+        }
+
+        .shwapno-cart-table tbody td {
+            padding: 3px 4px !important;
+            font-size: 11.5px !important;
+            line-height: 1.2 !important;
+        }
+
+        .pos-cart-item-cell {
+            min-width: 115px;
+            max-width: 210px;
+        }
+
+        .pos-cart-item-title {
+            font-size: 11.5px;
+            line-height: 1.2;
+            color: #1c1917;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .pos-cart-item-subline {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 1px;
+            line-height: 1.1;
+            flex-wrap: wrap;
+        }
+
+        .pos-cart-item-subline .stock-info-label {
+            font-size: 9.5px !important;
+            font-weight: 600;
+            color: #059669 !important;
+        }
+
+        .pos-cart-rate-cell {
+            min-width: 58px;
+        }
+
+        .pos-cart-disc-cell {
+            min-width: 48px;
+        }
+
+        .pos-cart-total-cell {
+            min-width: 64px;
+        }
+
+        .pos-cart-act-cell {
+            width: 28px;
+            min-width: 28px;
+        }
+
+        .shwapno-cart-table tbody td input.form-control {
+            height: 26px !important;
+            font-size: 11.5px !important;
+            padding: 1px 3px !important;
+        }
+
+        .pos-compact-qty-group {
+            width: 100%;
+            min-width: 96px;
+            max-width: 122px;
+            margin: 0 auto;
+        }
+
+        .pos-compact-qty-group .qty-minus-btn,
+        .pos-compact-qty-group .qty-plus-btn {
+            height: 26px !important;
+            padding: 0 5px !important;
+            font-size: 9px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-color: #d6d3d1 !important;
+        }
+
+        .pos-compact-qty-group .qty-minus-btn {
+            border-radius: 4px 0 0 4px !important;
+        }
+
+        .pos-compact-qty-group .qty-plus-btn {
+            border-radius: 0 !important;
+        }
+
+        .pos-compact-qty-group input.quantity-input,
+        .pos-compact-qty-group input.sub_qty {
+            height: 26px !important;
+            min-width: 30px !important;
+            font-size: 12px !important;
+            font-weight: 800 !important;
+            padding: 1px 2px !important;
+            text-align: center !important;
+        }
+
+        .pos-compact-qty-group .pos-unit-tag {
+            height: 26px !important;
+            padding: 0 4px !important;
+            font-size: 9.5px !important;
+            font-weight: 700 !important;
+            text-transform: uppercase;
+            background: #f5f5f4 !important;
+            color: #57534e !important;
+            border-radius: 0 4px 4px 0 !important;
+            display: flex !important;
+            align-items: center !important;
+        }
+
+        .shwapno-cart-bottom-strip {
+            padding: 4px 8px !important;
+            font-size: 10.5px !important;
+        }
+
+        .shwapno-hotkey-legend {
+            gap: 4px !important;
+        }
+
+        .hotkey-pill {
+            padding: 1px 5px !important;
+            font-size: 10px !important;
+        }
+
+        /* RIGHT BILLING REGISTER: ZERO CUT-OFF, COMPLETE INFO, PINNED ACTION BUTTONS */
+        .shwapno-register-section {
+            flex: 0 0 278px !important;
+            width: 278px !important;
+            min-width: 266px !important;
+            max-width: 320px !important;
+        }
+
+        @media (min-width: 1440px) {
+            .shwapno-register-section {
+                flex: 0 0 306px !important;
+                width: 306px !important;
+            }
+        }
+
+        .shwapno-register-card {
+            padding: 8px !important;
+            gap: 6px !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        .shwapno-register-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 1px;
+        }
+
+        .shwapno-ledger-box {
+            padding: 6px 8px !important;
+            gap: 5px !important;
+        }
+
+        .shwapno-ledger-subtotal {
+            padding: 1px 0 4px 0 !important;
+            border-bottom: 1px dashed #d6d3d1 !important;
+        }
+
+        .shwapno-ledger-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .shwapno-ledger-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .ledger-cell-label {
+            font-size: 10px;
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.1;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .shwapno-inline-input {
+            height: 26px !important;
+            font-size: 11.5px !important;
+            padding: 2px 6px !important;
+        }
+
+        .shwapno-pos-wrapper .pos-promo-wrap {
+            padding: 3px !important;
+            margin: 0 !important;
+            border-radius: 6px !important;
+        }
+
+        .shwapno-pos-wrapper .pos-promo-wrap .pos_coupon_input {
+            height: 26px !important;
+            font-size: 11px !important;
+            padding: 2px 6px !important;
+            border-radius: 4px 0 0 4px !important;
+        }
+
+        .shwapno-pos-wrapper .pos-promo-wrap .apply-pos-coupon-btn {
+            height: 26px !important;
+            padding: 0 8px !important;
+            font-size: 10.5px !important;
+            border-radius: 0 4px 4px 0 !important;
+            line-height: 1 !important;
+        }
+
+        .shwapno-grand-total-led {
+            padding: 7px 10px !important;
+            border-radius: 8px !important;
+        }
+
+        .shwapno-led-label {
+            font-size: 9.5px !important;
+            margin-bottom: 1px !important;
+            letter-spacing: 0.8px !important;
+        }
+
+        .shwapno-led-display .shwapno-currency {
+            font-size: 15px !important;
+        }
+
+        .shwapno-led-display .shwapno-led-val {
+            font-size: 24px !important;
+            line-height: 1.05 !important;
+        }
+
+        .shwapno-tender-box {
+            gap: 5px !important;
+        }
+
+        .shwapno-account-select-row .select2-container .select2-selection--single {
+            height: 30px !important;
+            font-size: 12px !important;
+        }
+
+        .shwapno-status-box {
+            padding: 4px 7px !important;
+            gap: 1px !important;
+        }
+
+        .shwapno-status-box .box-label {
+            font-size: 9.5px !important;
+        }
+
+        .shwapno-box-input {
+            height: 20px !important;
+            font-size: 13px !important;
+        }
+
+        .shwapno-aux-tools-row {
+            padding-top: 4px !important;
+            gap: 4px !important;
+        }
+
+        .aux-pill, .aux-btn {
+            font-size: 10px !important;
+            padding: 2px 5px !important;
+            height: 23px !important;
+        }
+
+        .shwapno-action-footer {
+            flex-shrink: 0 !important;
+            margin-top: 0 !important;
+            padding-top: 5px !important;
+            border-top: 1px solid #e7e5e4;
+            gap: 5px !important;
+        }
+
+        .shwapno-action-footer .btn-shwapno-sub {
+            height: 31px !important;
+            font-size: 11px !important;
+            padding: 0 6px !important;
+            border-radius: 7px !important;
+        }
+
+        .shwapno-action-footer .btn-shwapno-main {
+            height: 38px !important;
+            font-size: 13px !important;
+            border-radius: 7px !important;
+        }
+
+        /* DARK THEME COMPATIBILITY FOR 3-COLUMN SPLIT POS */
+        .dark-theme .pos-catalog-panel-card,
+        body.dark-theme .pos-catalog-panel-card {
+            background: #141211 !important;
+            border-color: #292524 !important;
+        }
+
+        .dark-theme .pos-pro-card.product-bar.productcss,
+        body.dark-theme .pos-pro-card.product-bar.productcss {
+            background: #1c1917 !important;
+            border-color: #292524 !important;
+        }
+
+        .dark-theme .pos-pro-card.product-bar.productcss:hover,
+        body.dark-theme .pos-pro-card.product-bar.productcss:hover {
+            border-color: #ea580c !important;
+        }
+
+        .dark-theme .pos-pro-name.product-name,
+        body.dark-theme .pos-pro-name.product-name,
+        .dark-theme .pos-cart-item-title,
+        body.dark-theme .pos-cart-item-title {
+            color: #f5f5f4 !important;
+        }
+
+        .dark-theme .pos-pro-img-wrap.product-head,
+        body.dark-theme .pos-pro-img-wrap.product-head {
+            background: #292524 !important;
+        }
+
+        .dark-theme .pos-cat-search-icon,
+        body.dark-theme .pos-cat-search-icon {
+            background: #1c1917 !important;
+            border-color: #44403c !important;
+        }
+
+        .dark-theme .pos-catalog-panel-card .live-product-search-input,
+        body.dark-theme .pos-catalog-panel-card .live-product-search-input {
+            background: #1c1917 !important;
+            border-color: #44403c !important;
+            color: #f5f5f4 !important;
+        }
+
+        .dark-theme .pos-compact-qty-group .pos-unit-tag,
+        body.dark-theme .pos-compact-qty-group .pos-unit-tag {
+            background: #292524 !important;
+            color: #d6d3d1 !important;
+            border-color: #44403c !important;
+        }
+
+        .dark-theme .shwapno-action-footer,
+        body.dark-theme .shwapno-action-footer {
+            border-top-color: #292524 !important;
+        }
+
+        /* MOBILE / TABLET (< 992px): CLEAN 2-STEP SWITCHABLE WORKFLOW */
+        @media (max-width: 991.98px) {
+            .pos-layout-row {
+                display: block !important;
+                height: auto !important;
+            }
+            .pos-layout-row #category-sidebar,
+            .pos-layout-row #category-sidebar-alt {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+            .pos-catalog-grid {
+                grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)) !important;
+            }
+            .shwapno-register-section {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+            }
+            .shwapno-register-card {
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .shwapno-register-body {
+                overflow: visible !important;
+            }
+        }
     </style>
 @endpush
 
@@ -6355,7 +7195,7 @@
                     </button>
                 </div>
 
-                <div class="pos-layout-row sidebar-hidden" id="pos-row-container">
+                <div class="pos-layout-row" id="pos-row-container">
                     <!-- Start col: SHWAPNO POS WORKSPACE (Main) -->
                     <div class="main-pos-col" id="main-pos-area">
                         <form action="{{ route('invoice.store') }}" id="payment_form" method="POST">
@@ -6507,18 +7347,18 @@
                                                 <table class="table shwapno-cart-table table-striped text-center">
                                                     <thead>
                                                         <tr class="shwapno-thead-row">
-                                                            <th width="28%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
-                                                            <th width="11%">{{ __('Rate') }}</th>
+                                                            <th width="34%" class="text-left pl-2">{{ __('Item / Variation') }}</th>
+                                                            <th width="13%">{{ __('Rate') }}</th>
                                                             @if ($show_imei)
                                                                 <th width="11%">{{ __('IMEI') }}</th>
                                                             @endif
                                                             @if ($show_warranty)
                                                                 <th width="10%">{{ __('Warranty') }}</th>
                                                             @endif
-                                                            <th width="26%" style="min-width: 220px;">{{ __('Quantity') }}</th>
-                                                            <th width="9%">{{ __('Discount') }}</th>
-                                                            <th width="12%">{{ __('Total') }}</th>
-                                                            <th width="4%">{{ __('Act') }}</th>
+                                                            <th width="21%" style="min-width: 112px;">{{ __('Qty') }}</th>
+                                                            <th width="11%">{{ __('Disc') }}</th>
+                                                            <th width="15%">{{ __('Total') }}</th>
+                                                            <th width="6%">{{ __('Act') }}</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody id="tbody">
@@ -6545,194 +7385,190 @@
                                         </div>
                                     </div>
 
-                                    <!-- RIGHT PANEL: SHWAPNO SETTLEMENT & REGISTER (32%) -->
+                                    <!-- RIGHT PANEL: COMPLETE COMPACT BILLING REGISTER -->
                                     <div class="shwapno-register-section">
                                         <div class="shwapno-register-card">
 
-                                            <!-- 1. Financial Ledger Breakdown -->
-                                            <div class="shwapno-ledger-box">
-                                                <div class="shwapno-ledger-row">
-                                                    <span class="ledger-label"><i class="fa fa-calculator mr-1 text-slate-400"></i> {{ __('MRP Subtotal') }}</span>
-                                                    <span class="ledger-value font-weight-bold">৳ <span class="sub_total">0.00</span></span>
-                                                </div>
-
-                                                <div class="shwapno-ledger-row">
-                                                    <span class="ledger-label text-danger"><i class="fa fa-percent mr-1"></i> {{ __('(-) Discount') }}</span>
-                                                    <div class="ledger-input-wrap">
-                                                        <input type="text" class="form-control form-control-sm shwapno-inline-input discount_amount text-right font-weight-bold"
-                                                            name="discount_amount" placeholder="0 or 0%" autocomplete="off">
-                                                        <input type="hidden" class="discount" name="discount" value="0">
+                                            <div class="shwapno-register-body">
+                                                <!-- 1. Financial Ledger Breakdown (Ultra-Compact Complete Info) -->
+                                                <div class="shwapno-ledger-box">
+                                                    <div class="shwapno-ledger-row shwapno-ledger-subtotal">
+                                                        <span class="ledger-label"><i class="fa fa-calculator mr-1 text-muted"></i> {{ __('Subtotal') }}</span>
+                                                        <span class="ledger-value font-weight-bold">৳ <span class="sub_total">0.00</span></span>
                                                     </div>
-                                                </div>
 
-                                                <!-- Promo Code / Voucher Row -->
-                                                <div class="pos-promo-wrap my-1 px-2 py-1" style="background: #f8fafc; border-radius: 6px; border: 1.5px dashed #cbd5e1;">
-                                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                                        <span class="text-primary font-weight-bold" style="font-size: 11px;">
-                                                            <i class="fa fa-ticket-alt mr-1"></i> {{ __('Promo Code / Voucher') }}
-                                                        </span>
-                                                    </div>
-                                                    <div class="input-group input-group-sm">
-                                                        <input type="text" class="form-control text-uppercase font-weight-bold pos_coupon_input" 
-                                                            placeholder="{{ __('Enter Promo Code...') }}" style="height: 32px; font-size: 12px; letter-spacing: 0.5px; border-radius: 4px 0 0 4px; padding: 4px 8px;">
-                                                        <div class="input-group-append">
-                                                            <button type="button" class="btn btn-primary apply-pos-coupon-btn px-3 font-weight-bold" style="height: 32px; line-height: 1; font-size: 11px; border-radius: 0 4px 4px 0;">
-                                                                <i class="fa fa-check mr-1"></i> {{ __('Apply') }}
-                                                            </button>
+                                                    <!-- Compact 2-Column Row: Discount & Delivery -->
+                                                    <div class="shwapno-ledger-grid-2">
+                                                        <div class="shwapno-ledger-cell">
+                                                            <label class="ledger-cell-label text-danger"><i class="fa fa-percent"></i> {{ __('Discount') }}</label>
+                                                            <input type="text" class="form-control form-control-sm shwapno-inline-input discount_amount text-right font-weight-bold"
+                                                                name="discount_amount" placeholder="0 or %" autocomplete="off">
+                                                            <input type="hidden" class="discount" name="discount" value="0">
+                                                        </div>
+                                                        <div class="shwapno-ledger-cell">
+                                                            <label class="ledger-cell-label text-secondary"><i class="fa fa-truck"></i> {{ __('Delivery') }}</label>
+                                                            <input type="text" class="form-control form-control-sm shwapno-inline-input delivery_charge text-right font-weight-bold"
+                                                                name="delivery_charge" placeholder="0" value="0" autocomplete="off">
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div class="applied-coupon-badge-wrap px-2 mb-1" style="display: none;">
-                                                    <div class="badge badge-success p-1 d-flex align-items-center justify-content-between" style="font-size: 11px; background: #10b981;">
-                                                        <span><i class="fa fa-check-circle mr-1"></i> <span class="applied-coupon-text"></span></span>
-                                                        <button type="button" class="btn btn-xs text-white p-0 remove-pos-coupon-btn ml-2" style="background:none; border:none; line-height: 1; font-weight: bold; font-size: 13px;" title="{{ __('Remove Coupon') }}">&times;</button>
-                                                    </div>
-                                                </div>
-                                                <input type="hidden" name="coupon_id" id="applied_coupon_id" value="">
-                                                <input type="hidden" name="coupon_code" id="applied_coupon_code" value="">
 
-                                                @if (is_vat_enabled())
-                                                <div class="shwapno-ledger-row">
-                                                    <span class="ledger-label text-info"><i class="fa fa-receipt mr-1"></i> {{ __('(+) VAT') }}</span>
-                                                    <div class="ledger-input-wrap">
-                                                        <input type="text" class="form-control form-control-sm shwapno-inline-input vat text-right font-weight-bold"
-                                                            name="vat" placeholder="0 or 0%" value="0" autocomplete="off">
-                                                        <input type="hidden" class="vat_amount" name="vat_amount" value="0">
-                                                    </div>
-                                                </div>
-                                                @endif
+                                                    @if (is_vat_enabled() || env('APP_LOYALTY') == 'yes')
+                                                    <div class="shwapno-ledger-grid-2">
+                                                        @if (is_vat_enabled())
+                                                        <div class="shwapno-ledger-cell">
+                                                            <label class="ledger-cell-label text-info"><i class="fa fa-receipt"></i> {{ __('VAT') }}</label>
+                                                            <input type="text" class="form-control form-control-sm shwapno-inline-input vat text-right font-weight-bold"
+                                                                name="vat" placeholder="0 or %" value="0" autocomplete="off">
+                                                            <input type="hidden" class="vat_amount" name="vat_amount" value="0">
+                                                        </div>
+                                                        @endif
 
-                                                <div class="shwapno-ledger-row">
-                                                    <span class="ledger-label text-secondary"><i class="fa fa-truck mr-1"></i> {{ __('(+) Delivery') }}</span>
-                                                    <div class="ledger-input-wrap">
-                                                        <input type="text" class="form-control form-control-sm shwapno-inline-input delivery_charge text-right font-weight-bold"
-                                                            name="delivery_charge" placeholder="0" value="0" autocomplete="off">
-                                                    </div>
-                                                </div>
-
-                                                @if(env('APP_LOYALTY') == 'yes')
-                                                <div class="shwapno-ledger-row" id="pay_point_col" style="display:none;">
-                                                    <span class="ledger-label text-warning"><i class="fa fa-star mr-1"></i> {{ __('(-) Points') }}</span>
-                                                    <div class="ledger-input-wrap d-flex" style="gap: 4px;">
-                                                        <input type="number" step="1" min="0" class="form-control form-control-sm shwapno-inline-input pay_point text-right font-weight-bold"
-                                                            name="pay_point" value="0" placeholder="0 pts">
-                                                        <button type="button" class="btn btn-sm btn-warning font-weight-bold text-white btn-use-max-points px-2 py-0" style="font-size: 10px;">
-                                                            MAX
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                @else
-                                                <input type="hidden" class="pay_point" name="pay_point" value="0">
-                                                @endif
-                                            </div>
-
-                                            <!-- 2. GRAND TOTAL LED HERO -->
-                                            <div class="shwapno-grand-total-led">
-                                                <div class="shwapno-led-label">{{ __('NET PAYABLE / GRAND TOTAL') }}</div>
-                                                <div class="shwapno-led-display">
-                                                    <span class="shwapno-currency">৳</span>
-                                                    <span class="payable_amount shwapno-led-val">0.00</span>
-                                                </div>
-                                            </div>
-
-                                            <!-- 3. PAYMENT ACCOUNT & TENDER INPUT -->
-                                            <div class="shwapno-tender-box">
-                                                <div class="shwapno-account-select-row">
-                                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                                        <label class="shwapno-tender-label mb-0 font-weight-bold">
-                                                            <i class="fa fa-wallet mr-1 text-primary"></i> {{ __('Payment Mode') }}
-                                                        </label>
-                                                        <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px; font-size: 11px; font-weight: 600; color: #475569;">
-                                                            <input type="radio" id="inlineOneAccountCompact" name="payment_type" value="pos" checked style="display:none;">
-                                                            <input type="radio" id="inlineMultiAccountCompact" name="payment_type" value="checking" style="width: 13px; height: 13px;">
-                                                            <span>{{ __('Multi-Account') }}</span>
-                                                        </label>
-                                                    </div>
-
-                                                    <div id="inline-pos-section">
-                                                        <select class="form-control select2" name="bank_id" required>
-                                                            @foreach ($bank_accounts as $bank_account)
-                                                                @if(str_contains(strtolower($bank_account->bank_name), 'sslcommerz') && !is_ssl_enabled_for_branch($userBranchId ?? auth()->user()->branch_id))
-                                                                    @continue
-                                                                @endif
-                                                                <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Multi Account Sub-Grid -->
-                                                <div id="inline-checking-section" class="inline-checking-section" style="display:none; margin-bottom: 4px; padding: 6px; border-radius: 6px; background: #f8fafc; border: 1px dashed #cbd5e1;">
-                                                    <label class="checkout-col label inline-checking-title" style="font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">{{ __('Bank Accounts') }}</label>
-                                                    <div class="row no-gutters">
-                                                        @foreach ($bank_accounts as $bank_account)
-                                                            <div class="col-6 p-1">
-                                                                <div class="d-flex align-items-center justify-content-between">
-                                                                    <span class="bank-name-label text-truncate" style="font-size: 10.5px; font-weight: 600;">{{ $bank_account->bank_name }}</span>
-                                                                    <input type="number" name="amounts[{{ $bank_account->id }}]"
-                                                                        class="form-control bank-amount-input ml-1" placeholder="0" min="0" value="0" style="max-width: 75px; height: 24px; border-radius: 4px; padding: 2px 4px; font-size: 11px; text-align: center;">
-                                                                </div>
+                                                        @if(env('APP_LOYALTY') == 'yes')
+                                                        <div class="shwapno-ledger-cell" id="pay_point_col" style="display:none;">
+                                                            <label class="ledger-cell-label text-warning"><i class="fa fa-star"></i> {{ __('Points') }}</label>
+                                                            <div class="d-flex" style="gap: 3px;">
+                                                                <input type="number" step="1" min="0" class="form-control form-control-sm shwapno-inline-input pay_point text-right font-weight-bold"
+                                                                    name="pay_point" value="0" placeholder="0">
+                                                                <button type="button" class="btn btn-xs btn-warning font-weight-bold text-white btn-use-max-points px-1 py-0" style="font-size: 9px; height: 26px;">MAX</button>
                                                             </div>
-                                                        @endforeach
+                                                        </div>
+                                                        @endif
+                                                    </div>
+                                                    @endif
+                                                    @if(env('APP_LOYALTY') != 'yes')
+                                                        <input type="hidden" class="pay_point" name="pay_point" value="0">
+                                                    @endif
+
+                                                    <!-- Single-Line Compact Promo Code Row -->
+                                                    <div class="pos-promo-wrap">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="text" class="form-control text-uppercase font-weight-bold pos_coupon_input" 
+                                                                placeholder="{{ __('Promo Code...') }}">
+                                                            <div class="input-group-append">
+                                                                <button type="button" class="btn btn-primary apply-pos-coupon-btn font-weight-bold">
+                                                                    <i class="fa fa-check mr-1"></i>{{ __('Apply') }}
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="applied-coupon-badge-wrap" style="display: none;">
+                                                        <div class="badge badge-success p-1 d-flex align-items-center justify-content-between" style="font-size: 10.5px; background: #10b981;">
+                                                            <span><i class="fa fa-check-circle mr-1"></i> <span class="applied-coupon-text"></span></span>
+                                                            <button type="button" class="btn btn-xs text-white p-0 remove-pos-coupon-btn ml-2" style="background:none; border:none; line-height: 1; font-weight: bold; font-size: 13px;" title="{{ __('Remove Coupon') }}">&times;</button>
+                                                        </div>
+                                                    </div>
+                                                    <input type="hidden" name="coupon_id" id="applied_coupon_id" value="">
+                                                    <input type="hidden" name="coupon_code" id="applied_coupon_code" value="">
+                                                </div>
+
+                                                <!-- 2. GRAND TOTAL LED HERO -->
+                                                <div class="shwapno-grand-total-led">
+                                                    <div class="shwapno-led-label">{{ __('NET PAYABLE / GRAND TOTAL') }}</div>
+                                                    <div class="shwapno-led-display">
+                                                        <span class="shwapno-currency">৳</span>
+                                                        <span class="payable_amount shwapno-led-val">0.00</span>
                                                     </div>
                                                 </div>
 
-                                                <!-- Hidden pay_amount input for direct settlement -->
-                                                <input type="hidden" class="pay_amount" name="pay_amount" value="0.00">
+                                                <!-- 3. PAYMENT ACCOUNT & TENDER INPUT -->
+                                                <div class="shwapno-tender-box">
+                                                    <div class="shwapno-account-select-row">
+                                                        <div class="d-flex align-items-center justify-content-between mb-1">
+                                                            <label class="shwapno-tender-label mb-0 font-weight-bold">
+                                                                <i class="fa fa-wallet mr-1 text-primary"></i> {{ __('Payment Mode') }}
+                                                            </label>
+                                                            <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px; font-size: 10.5px; font-weight: 600; color: #475569;">
+                                                                <input type="radio" id="inlineOneAccountCompact" name="payment_type" value="pos" checked style="display:none;">
+                                                                <input type="radio" id="inlineMultiAccountCompact" name="payment_type" value="checking" style="width: 12px; height: 12px;">
+                                                                <span>{{ __('Multi-Account') }}</span>
+                                                            </label>
+                                                        </div>
 
-                                                <!-- Twin Change Return & Due Amount Output Boxes -->
-                                                <div class="shwapno-twin-status-row">
-                                                    <!-- CHANGE RETURN (Green) -->
-                                                    <div class="shwapno-status-box change-box">
-                                                        <span class="box-label"><i class="fa fa-hand-holding-dollar mr-1"></i> {{ __('Change') }}</span>
-                                                        <div class="box-val-wrap">
-                                                            <span class="box-currency">৳</span>
-                                                            <input type="text" class="form-control shwapno-box-input inline_change_amount font-weight-bold text-success" readonly value="0.00">
+                                                        <div id="inline-pos-section">
+                                                            <select class="form-control select2" name="bank_id" required>
+                                                                @foreach ($bank_accounts as $bank_account)
+                                                                    @if(str_contains(strtolower($bank_account->bank_name), 'sslcommerz') && !is_ssl_enabled_for_branch($userBranchId ?? auth()->user()->branch_id))
+                                                                        @continue
+                                                                    @endif
+                                                                    <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
+                                                                @endforeach
+                                                            </select>
                                                         </div>
                                                     </div>
 
-                                                    <!-- DUE AMOUNT (Red) -->
-                                                    <div class="shwapno-status-box due-box">
-                                                        <span class="box-label"><i class="fa fa-clock mr-1"></i> {{ __('Due') }}</span>
-                                                        <div class="box-val-wrap">
-                                                            <span class="box-currency">৳</span>
-                                                            <input type="text" class="form-control shwapno-box-input inline_due_amount font-weight-bold text-danger" readonly value="0.00">
+                                                    <!-- Multi Account Sub-Grid -->
+                                                    <div id="inline-checking-section" class="inline-checking-section" style="display:none; margin-bottom: 4px; padding: 6px; border-radius: 6px; background: #f8fafc; border: 1px dashed #cbd5e1;">
+                                                        <label class="checkout-col label inline-checking-title" style="font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">{{ __('Bank Accounts') }}</label>
+                                                        <div class="row no-gutters">
+                                                            @foreach ($bank_accounts as $bank_account)
+                                                                <div class="col-6 p-1">
+                                                                    <div class="d-flex align-items-center justify-content-between">
+                                                                        <span class="bank-name-label text-truncate" style="font-size: 10.5px; font-weight: 600;">{{ $bank_account->bank_name }}</span>
+                                                                        <input type="number" name="amounts[{{ $bank_account->id }}]"
+                                                                            class="form-control bank-amount-input ml-1" placeholder="0" min="0" value="0" style="max-width: 70px; height: 24px; border-radius: 4px; padding: 2px 4px; font-size: 11px; text-align: center;">
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
                                                         </div>
                                                     </div>
-                                                </div>
 
-                                                <!-- Extra Features Row (Installment, Online, Note, Ref Inv) -->
-                                                <div class="shwapno-aux-tools-row">
-                                                    @if(env('APP_INSTALLMENT') == 'yes')
-                                                    <label class="mb-0 cursor-pointer d-flex align-items-center aux-pill" title="{{ __('Installment Plan') }}">
-                                                        <input type="checkbox" id="is_installment" class="is_installment_toggle mr-1" name="is_installment" value="1">
-                                                        <span class="font-weight-bold text-orange"><i class="fa-solid fa-calculator"></i> {{ __('EMI') }}</span>
-                                                        <span class="badge installment-details-badge ml-1" style="display: none; font-size: 9px; padding: 2px 5px; background: #ea580c; color: #fff;"></span>
-                                                    </label>
-                                                    @endif
+                                                    <!-- Hidden pay_amount input for direct settlement -->
+                                                    <input type="hidden" class="pay_amount" name="pay_amount" value="0.00">
 
-                                                    @if(env('APP_ONLINE') == 'yes')
-                                                    <label class="mb-0 cursor-pointer d-flex align-items-center aux-pill" title="{{ __('Online Order') }}">
-                                                        <input type="checkbox" class="online-sale-toggle-chk mr-1">
-                                                        <span class="font-weight-bold text-primary"><i class="fa fa-globe"></i> {{ __('Online') }}</span>
-                                                        <span class="badge badge-primary online-details-badge ml-1" style="display: none; font-size: 9px;"></span>
-                                                    </label>
-                                                    @endif
+                                                    <!-- Twin Change Return & Due Amount Output Boxes -->
+                                                    <div class="shwapno-twin-status-row">
+                                                        <!-- CHANGE RETURN (Green) -->
+                                                        <div class="shwapno-status-box change-box">
+                                                            <span class="box-label"><i class="fa fa-hand-holding-dollar mr-1"></i> {{ __('Change') }}</span>
+                                                            <div class="box-val-wrap">
+                                                                <span class="box-currency">৳</span>
+                                                                <input type="text" class="form-control shwapno-box-input inline_change_amount font-weight-bold text-success" readonly value="0.00">
+                                                            </div>
+                                                        </div>
 
-                                                    @if(env('APP_INVOICE_NOTE') == 'yes')
-                                                    <button type="button" class="btn btn-sm btn-pos-note-trigger aux-btn" title="{{ __('Invoice Note') }}">
-                                                        <i class="fa-solid fa-note-sticky text-primary mr-1"></i> {{ __('Note') }}
-                                                        <span class="badge badge-primary pos-note-badge ml-1" style="display: {{ (!empty($preOrder->note) || !empty($quotation->note)) ? 'inline-block' : 'none' }};">✓</span>
-                                                    </button>
-                                                    @endif
+                                                        <!-- DUE AMOUNT (Red) -->
+                                                        <div class="shwapno-status-box due-box">
+                                                            <span class="box-label"><i class="fa fa-clock mr-1"></i> {{ __('Due') }}</span>
+                                                            <div class="box-val-wrap">
+                                                                <span class="box-currency">৳</span>
+                                                                <input type="text" class="form-control shwapno-box-input inline_due_amount font-weight-bold text-danger" readonly value="0.00">
+                                                            </div>
+                                                        </div>
+                                                    </div>
 
-                                                    @if(env('APP_REF_INV') == 'yes')
-                                                    <input type="text" class="form-control form-control-sm aux-input" name="ref_no" id="ref_no" placeholder="{{ __('Ref Inv') }}" value="{{ $preOrder->ref_no ?? $quotation->ref_no ?? '' }}">
-                                                    @endif
+                                                    <!-- Extra Features Row (Installment, Online, Note, Ref Inv) -->
+                                                    <div class="shwapno-aux-tools-row">
+                                                        @if(env('APP_INSTALLMENT') == 'yes')
+                                                        <label class="mb-0 cursor-pointer d-flex align-items-center aux-pill" title="{{ __('Installment Plan') }}">
+                                                            <input type="checkbox" id="is_installment" class="is_installment_toggle mr-1" name="is_installment" value="1">
+                                                            <span class="font-weight-bold text-orange"><i class="fa-solid fa-calculator"></i> {{ __('EMI') }}</span>
+                                                            <span class="badge installment-details-badge ml-1" style="display: none; font-size: 9px; padding: 2px 5px; background: #ea580c; color: #fff;"></span>
+                                                        </label>
+                                                        @endif
+
+                                                        @if(env('APP_ONLINE') == 'yes')
+                                                        <label class="mb-0 cursor-pointer d-flex align-items-center aux-pill" title="{{ __('Online Order') }}">
+                                                            <input type="checkbox" class="online-sale-toggle-chk mr-1">
+                                                            <span class="font-weight-bold text-primary"><i class="fa fa-globe"></i> {{ __('Online') }}</span>
+                                                            <span class="badge badge-primary online-details-badge ml-1" style="display: none; font-size: 9px;"></span>
+                                                        </label>
+                                                        @endif
+
+                                                        @if(env('APP_INVOICE_NOTE') == 'yes')
+                                                        <button type="button" class="btn btn-sm btn-pos-note-trigger aux-btn" title="{{ __('Invoice Note') }}">
+                                                            <i class="fa-solid fa-note-sticky text-primary mr-1"></i> {{ __('Note') }}
+                                                            <span class="badge badge-primary pos-note-badge ml-1" style="display: {{ (!empty($preOrder->note) || !empty($quotation->note)) ? 'inline-block' : 'none' }};">✓</span>
+                                                        </button>
+                                                        @endif
+
+                                                        @if(env('APP_REF_INV') == 'yes')
+                                                        <input type="text" class="form-control form-control-sm aux-input" name="ref_no" id="ref_no" placeholder="{{ __('Ref Inv') }}" value="{{ $preOrder->ref_no ?? $quotation->ref_no ?? '' }}">
+                                                        @endif
+                                                    </div>
                                                 </div>
                                             </div>
 
-                                            <!-- 4. BIG ACTION SETTLEMENT BUTTONS -->
+                                            <!-- 4. PINNED ACTION SETTLEMENT BUTTONS (ALWAYS VISIBLE) -->
                                             <div class="shwapno-action-footer">
                                                 @if(isset($preOrder) && !request('convert_mode'))
                                                 <button type="button" class="btn-shwapno-main btn-pre-order-submit" title="{{ __('Update Pre-Order') }}">
@@ -6740,7 +7576,7 @@
                                                 </button>
                                                 @else
                                                 @if(env('APP_ONLINE') == 'yes' && !request('convert_mode'))
-                                                <button type="button" class="btn-shwapno-sub btn-pre-order-submit mb-1" title="{{ __('Place Pre-Order without stock deduction') }}">
+                                                <button type="button" class="btn-shwapno-sub btn-pre-order-submit" style="height: 28px; font-size: 11px;" title="{{ __('Place Pre-Order without stock deduction') }}">
                                                     <i class="fa-solid fa-clock mr-1"></i> {{ __('PRE-ORDER') }}
                                                 </button>
                                                 @endif
@@ -6754,7 +7590,7 @@
                                                     </button>
                                                 </div>
                                                 <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
-                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL (F12)') }}
+                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL & PRINT (F12)') }}
                                                 </button>
                                                 @endif
                                             </div>
@@ -6819,37 +7655,37 @@
 
                         </form>
                     </div>
-                    <!-- PRODUCTS (left) order:1 -->
-                    <div class="sidebar-pos-col sidebar-pos-hidden" id="category-sidebar">
-                        <div class="card card_top border-0 shadow-sm" style="border-radius: 14px;">
+                    <!-- PRODUCTS (left) order:1 — Docked Visual Product Catalog -->
+                    <div class="sidebar-pos-col" id="category-sidebar">
+                        <div class="card card_top border-0 shadow-sm pos-catalog-panel-card">
                             <div class="pos-catalog-modal-header">
-                                <div class="d-flex align-items-center" style="gap: 10px;">
+                                <div class="d-flex align-items-center" style="gap: 8px;">
                                     <span class="pos-catalog-modal-title">
-                                        <i class="fa fa-th-large mr-2" style="color: #fdba74;"></i>{{ __('Product Catalog') }}
+                                        <i class="fa fa-th-large mr-1" style="color: #fdba74;"></i>{{ __('Products') }}
                                     </span>
                                     <span class="pos-catalog-cart-pill">
-                                        <i class="fa fa-shopping-basket mr-1"></i>{{ __('Cart') }}: <span class="total_item">0</span>
+                                        <i class="fa fa-shopping-basket mr-1"></i><span class="total_item">0</span>
                                     </span>
                                 </div>
-                                <button type="button" class="pos-catalog-close-btn" onclick="closeCategoryCatalogModal()" title="{{ __('Close Catalog (Esc)') }}" aria-label="Close">
+                                <button type="button" class="pos-catalog-close-btn" onclick="toggleCategorySidebar()" title="{{ __('Hide Catalog') }}" aria-label="Hide Catalog">
                                     &times;
                                 </button>
                             </div>
-                            <div class="card-body p-3">
+                            <div class="card-body p-2">
                                 <!-- Catalog Topbar: Live Search & Category Selector -->
                                 <div class="pos-catalog-header mb-2">
-                                    <div class="d-flex align-items-center mb-2" style="gap: 8px;">
+                                    <div class="d-flex align-items-center mb-1" style="gap: 6px;">
                                         <div class="input-group flex-grow-1">
                                             <div class="input-group-prepend">
-                                                <span class="input-group-text bg-white border-right-0 text-muted" style="border-radius: 10px 0 0 10px;">
-                                                    <i class="fa fa-search" style="color: #ea580c;"></i>
+                                                <span class="input-group-text bg-white border-right-0 text-muted pos-cat-search-icon">
+                                                    <i class="fa fa-search" style="color: #872c00; font-size: 12px;"></i>
                                                 </span>
                                             </div>
-                                            <input type="text" class="form-control border-left-0 pl-0 live-product-search-input" placeholder="{{ __('Search products by name / code...') }}" style="border-radius: 0 10px 10px 0; height: 38px; font-size: 13px;">
+                                            <input type="text" class="form-control border-left-0 pl-1 live-product-search-input" placeholder="{{ __('Search products...') }}">
                                         </div>
-                                        <div style="min-width: 170px;">
+                                        <div class="pos-cat-select-wrap">
                                             <select class="select2 form-control" name="category_id" id="getProductsByCat">
-                                                <option selected value="">{{ __('All Categories') }}</option>
+                                                <option selected value="">{{ __('All Cat') }}</option>
                                                 @foreach ($categories as $category)
                                                     <option value="{{ $category->id }}">{{ $category->name }}</option>
                                                 @endforeach
@@ -6860,7 +7696,7 @@
                                     <!-- Interactive Horizontal Category Pills -->
                                     <div class="pos-category-pills">
                                         <button type="button" class="pos-cat-pill active" data-cat-id="">
-                                            <i class="fa fa-th-large text-xs"></i> {{ __('All') }}
+                                            <i class="fa fa-th-large"></i> {{ __('All') }}
                                         </button>
                                         @foreach ($categories as $category)
                                             <button type="button" class="pos-cat-pill" data-cat-id="{{ $category->id }}">
@@ -6870,98 +7706,32 @@
                                     </div>
                                 </div>
 
-                                <div id="products" style="flex:1 1 auto;overflow-y:auto;min-height:0;">
-                                    <div class="row">
-                                        @forelse($products as $product)
-                                            @if(env('APP_IMEI') == 'no' && $product->imei == 1)
-                                                @continue
-                                            @endif
-
-                                            @if ($product->is_service == 0)
-                                                @php
-                                                    $stock_qty = product_stock_check($product);
-                                                    $pure_stock = (float) product_fake_stock_val($product);
-                                                    $is_out_of_stock = ($product->is_service == 0 && $pure_stock <= 0);
-                                                    $rtn = App\Models\ReturnItem::where('product_id', $product->id)->sum(
-                                                        'main_qty',
-                                                    );
-                                                @endphp
-                                                @if ($is_out_of_stock)
-                                                    @continue
-                                                @endif
-                                                <!-- Start col -->
-                                                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 mb-2" style="padding: 4px !important;">
-                                                    <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}"
-                                                        data-value="{{ $product->id }}" style="position: relative; cursor: pointer; padding: 0 !important; overflow: hidden !important; border-radius: 12px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; background: #ffffff !important; border: 1.2px solid #e2e8f0 !important;">
-                                                        @if ($is_out_of_stock)
-                                                            <div class="product-out-of-stock-circle" title="{{ __('Out of Stock') }}">
-                                                                <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
+                                <div id="products" class="pos-products-scroll">
+                                    @include('backend.pages.invoice.scat-products')
+                                    @if (env('APP_SERVICE') == 'yes' && isset($services) && count($services) > 0)
+                                        <div class="mt-2 pt-2 border-top">
+                                            <p class="font-weight-bold mb-1" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b;">{{ __('Services') }}</p>
+                                            <div class="pos-catalog-grid">
+                                                @foreach($services as $product)
+                                                    <div class="pos-catalog-card-wrap">
+                                                        <div class="product-bar productcss product pos-pro-card" data-value="{{ $product->id }}">
+                                                            <div class="product-head pos-pro-img-wrap">
+                                                                <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}" class="img-fluid" loading="lazy" alt="{{ $product->name }}">
+                                                                <span class="pos-pro-price-pill">{{ number_format((float)$product->selling_price, 0) }} {{ empty(get_setting('com_currency')) ? '৳' : get_setting('com_currency') }}</span>
                                                             </div>
-                                                        @endif
-                                                        <div class="product-head text-center" style="width: 100% !important; height: 95px !important; min-height: 95px !important; max-height: 95px !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; border-top-left-radius: 11px !important; border-top-right-radius: 11px !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; display: block !important; background: #f1f5f9 !important;">
-                                                            <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
-                                                                class="img-fluid" alt="{{ $product->name }}"
-                                                                style="width: 100% !important; height: 100% !important; min-width: 100% !important; min-height: 100% !important; max-width: 100% !important; max-height: 100% !important; object-fit: cover !important; object-position: center center !important; display: block !important; margin: 0 !important; padding: 0 !important; border: none !important; border-top-left-radius: 11px !important; border-top-right-radius: 11px !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important;">
-                                                        </div>
-                                                        <div class="product-body text-center" style="padding: 6px 6px 8px 6px !important; width: 100% !important; box-sizing: border-box !important;">
-                                                            <div class="product-name font-weight-bold" style="font-size: 11px; line-height: 1.25; height: 28px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">{{ $product->name }}</div>
-                                                            <div class="product-price-badge my-1">
-                                                                {{ $product->selling_price }} {{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}
-                                                            </div>
-                                                            <div class="stock-status text-muted" style="font-size: 10px;">
-                                                                @if($product->is_service == 1)
-                                                                    <span class="badge badge-info" style="font-size: 9px; padding: 2px 5px;">{{ __('Service') }}</span>
-                                                                @else
-                                                                    <span class="{{ $pure_stock > 0 ? 'text-success' : 'text-danger' }} font-weight-bold">● {{ $stock_qty }}</span>
-                                                                @endif
+                                                            <div class="product-body pos-pro-body">
+                                                                <div class="product-name pos-pro-name">{{ $product->name }}</div>
+                                                                <div class="pos-pro-meta">
+                                                                    <span class="product-code pos-pro-code">{{ $product->barcode }}</span>
+                                                                    <span class="badge badge-info" style="font-size: 9px; padding: 1px 4px;">{{ __('Svc') }}</span>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <!-- End col -->
-                                            @endif
-                                        @empty
-                                            <div class="col-12 text-center py-4 my-2 pos-empty-product-state">
-                                                <div style="width: 54px; height: 54px; margin: 0 auto 10px auto; border-radius: 50%; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08);">
-                                                    <i class="fas fa-boxes-stacked"></i>
-                                                </div>
-                                                <div class="font-weight-bold" style="font-size: 13.5px; color: #1e293b;">{{ __('Empty Product') }}</div>
-                                                <div class="text-muted mt-1" style="font-size: 11.5px;">{{ __('No products available in this category or branch') }}</div>
+                                                @endforeach
                                             </div>
-                                        @endforelse
-                                    </div>
-                                    @if (env('APP_SERVICE') == 'yes')
-                                        <p class="text-dark">{{ __('Services') }}</p>
-                                        <div class="row">
-                                            @forelse($services ?? [] as $product)
-                                                <!-- Start col -->
-                                                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                                                    <div class="product-bar productcss product"
-                                                        data-value="{{ $product->id }}">
-                                                        <div class="product-head">
-                                                            <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
-                                                                class="img-fluid" alt="product">
-                                                        </div>
-                                                        <div class="product-body">
-                                                            <div class="product-name">{{ $product->name }}</div>
-                                                            <div class="product-code">({{ $product->barcode }})</div>
-                                                            <div class="stock-status">
-                                                                <span class="badge badge-info" style="font-size: 10px; padding: 2px 6px;">{{ __('Service Item') }}</span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <!-- End col -->
-                                            @empty
-                                                <div class="col-md-12" style="padding-bottom: 30px;">
-                                                    <div class="alert alert-info text-center" role="alert"> {{ __('No services available!') }}</div>
-                                                </div>
-                                            @endforelse
                                         </div>
                                     @endif
-                                    <div class="pagination justify-content-center">
-                                        {{ $products->onEachSide(0)->links() }}
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -6991,7 +7761,7 @@
                     </button>
                 </div>
 
-                <div class="pos-layout-row sidebar-hidden" id="pos-row-container-alt">
+                <div class="pos-layout-row" id="pos-row-container-alt">
                     <!-- Start col: SHWAPNO POS WORKSPACE (Main) -->
                     <div class="main-pos-col" id="main-pos-area-alt">
                         <form action="{{ route('invoice.store') }}" id="payment_form" method="POST">
@@ -7143,18 +7913,18 @@
                                                 <table class="table shwapno-cart-table table-striped text-center">
                                                     <thead>
                                                         <tr class="shwapno-thead-row">
-                                                            <th width="28%" class="text-left pl-3">{{ __('Item Description / Variation') }}</th>
-                                                            <th width="11%">{{ __('Rate') }}</th>
+                                                            <th width="34%" class="text-left pl-2">{{ __('Item / Variation') }}</th>
+                                                            <th width="13%">{{ __('Rate') }}</th>
                                                             @if ($show_imei)
                                                                 <th width="11%">{{ __('IMEI') }}</th>
                                                             @endif
                                                             @if ($show_warranty)
                                                                 <th width="10%">{{ __('Warranty') }}</th>
                                                             @endif
-                                                            <th width="26%" style="min-width: 220px;">{{ __('Quantity') }}</th>
-                                                            <th width="9%">{{ __('Discount') }}</th>
-                                                            <th width="12%">{{ __('Total') }}</th>
-                                                            <th width="4%">{{ __('Act') }}</th>
+                                                            <th width="21%" style="min-width: 112px;">{{ __('Qty') }}</th>
+                                                            <th width="11%">{{ __('Disc') }}</th>
+                                                            <th width="15%">{{ __('Total') }}</th>
+                                                            <th width="6%">{{ __('Act') }}</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody id="tbody">
@@ -7181,194 +7951,190 @@
                                         </div>
                                     </div>
 
-                                    <!-- RIGHT PANEL: SHWAPNO SETTLEMENT & REGISTER (32%) -->
+                                    <!-- RIGHT PANEL: COMPLETE COMPACT BILLING REGISTER -->
                                     <div class="shwapno-register-section">
                                         <div class="shwapno-register-card">
 
-                                            <!-- 1. Financial Ledger Breakdown -->
-                                            <div class="shwapno-ledger-box">
-                                                <div class="shwapno-ledger-row">
-                                                    <span class="ledger-label"><i class="fa fa-calculator mr-1 text-slate-400"></i> {{ __('MRP Subtotal') }}</span>
-                                                    <span class="ledger-value font-weight-bold">৳ <span class="sub_total">0.00</span></span>
-                                                </div>
-
-                                                <div class="shwapno-ledger-row">
-                                                    <span class="ledger-label text-danger"><i class="fa fa-percent mr-1"></i> {{ __('(-) Discount') }}</span>
-                                                    <div class="ledger-input-wrap">
-                                                        <input type="text" class="form-control form-control-sm shwapno-inline-input discount_amount text-right font-weight-bold"
-                                                            name="discount_amount" placeholder="0 or 0%" autocomplete="off">
-                                                        <input type="hidden" class="discount" name="discount" value="0">
+                                            <div class="shwapno-register-body">
+                                                <!-- 1. Financial Ledger Breakdown (Ultra-Compact Complete Info) -->
+                                                <div class="shwapno-ledger-box">
+                                                    <div class="shwapno-ledger-row shwapno-ledger-subtotal">
+                                                        <span class="ledger-label"><i class="fa fa-calculator mr-1 text-muted"></i> {{ __('Subtotal') }}</span>
+                                                        <span class="ledger-value font-weight-bold">৳ <span class="sub_total">0.00</span></span>
                                                     </div>
-                                                </div>
 
-                                                <!-- Promo Code / Voucher Row -->
-                                                <div class="pos-promo-wrap my-1 px-2 py-1" style="background: #f8fafc; border-radius: 6px; border: 1.5px dashed #cbd5e1;">
-                                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                                        <span class="text-primary font-weight-bold" style="font-size: 11px;">
-                                                            <i class="fa fa-ticket-alt mr-1"></i> {{ __('Promo Code / Voucher') }}
-                                                        </span>
-                                                    </div>
-                                                    <div class="input-group input-group-sm">
-                                                        <input type="text" class="form-control text-uppercase font-weight-bold pos_coupon_input" 
-                                                            placeholder="{{ __('Enter Promo Code...') }}" style="height: 32px; font-size: 12px; letter-spacing: 0.5px; border-radius: 4px 0 0 4px; padding: 4px 8px;">
-                                                        <div class="input-group-append">
-                                                            <button type="button" class="btn btn-primary apply-pos-coupon-btn px-3 font-weight-bold" style="height: 32px; line-height: 1; font-size: 11px; border-radius: 0 4px 4px 0;">
-                                                                <i class="fa fa-check mr-1"></i> {{ __('Apply') }}
-                                                            </button>
+                                                    <!-- Compact 2-Column Row: Discount & Delivery -->
+                                                    <div class="shwapno-ledger-grid-2">
+                                                        <div class="shwapno-ledger-cell">
+                                                            <label class="ledger-cell-label text-danger"><i class="fa fa-percent"></i> {{ __('Discount') }}</label>
+                                                            <input type="text" class="form-control form-control-sm shwapno-inline-input discount_amount text-right font-weight-bold"
+                                                                name="discount_amount" placeholder="0 or %" autocomplete="off">
+                                                            <input type="hidden" class="discount" name="discount" value="0">
+                                                        </div>
+                                                        <div class="shwapno-ledger-cell">
+                                                            <label class="ledger-cell-label text-secondary"><i class="fa fa-truck"></i> {{ __('Delivery') }}</label>
+                                                            <input type="text" class="form-control form-control-sm shwapno-inline-input delivery_charge text-right font-weight-bold"
+                                                                name="delivery_charge" placeholder="0" value="0" autocomplete="off">
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div class="applied-coupon-badge-wrap px-2 mb-1" style="display: none;">
-                                                    <div class="badge badge-success p-1 d-flex align-items-center justify-content-between" style="font-size: 11px; background: #10b981;">
-                                                        <span><i class="fa fa-check-circle mr-1"></i> <span class="applied-coupon-text"></span></span>
-                                                        <button type="button" class="btn btn-xs text-white p-0 remove-pos-coupon-btn ml-2" style="background:none; border:none; line-height: 1; font-weight: bold; font-size: 13px;" title="{{ __('Remove Coupon') }}">&times;</button>
-                                                    </div>
-                                                </div>
-                                                <input type="hidden" name="coupon_id" id="applied_coupon_id" value="">
-                                                <input type="hidden" name="coupon_code" id="applied_coupon_code" value="">
 
-                                                @if (is_vat_enabled())
-                                                <div class="shwapno-ledger-row">
-                                                    <span class="ledger-label text-info"><i class="fa fa-receipt mr-1"></i> {{ __('(+) VAT') }}</span>
-                                                    <div class="ledger-input-wrap">
-                                                        <input type="text" class="form-control form-control-sm shwapno-inline-input vat text-right font-weight-bold"
-                                                            name="vat" placeholder="0 or 0%" value="0" autocomplete="off">
-                                                        <input type="hidden" class="vat_amount" name="vat_amount" value="0">
-                                                    </div>
-                                                </div>
-                                                @endif
+                                                    @if (is_vat_enabled() || env('APP_LOYALTY') == 'yes')
+                                                    <div class="shwapno-ledger-grid-2">
+                                                        @if (is_vat_enabled())
+                                                        <div class="shwapno-ledger-cell">
+                                                            <label class="ledger-cell-label text-info"><i class="fa fa-receipt"></i> {{ __('VAT') }}</label>
+                                                            <input type="text" class="form-control form-control-sm shwapno-inline-input vat text-right font-weight-bold"
+                                                                name="vat" placeholder="0 or %" value="0" autocomplete="off">
+                                                            <input type="hidden" class="vat_amount" name="vat_amount" value="0">
+                                                        </div>
+                                                        @endif
 
-                                                <div class="shwapno-ledger-row">
-                                                    <span class="ledger-label text-secondary"><i class="fa fa-truck mr-1"></i> {{ __('(+) Delivery') }}</span>
-                                                    <div class="ledger-input-wrap">
-                                                        <input type="text" class="form-control form-control-sm shwapno-inline-input delivery_charge text-right font-weight-bold"
-                                                            name="delivery_charge" placeholder="0" value="0" autocomplete="off">
-                                                    </div>
-                                                </div>
-
-                                                @if(env('APP_LOYALTY') == 'yes')
-                                                <div class="shwapno-ledger-row" id="pay_point_col" style="display:none;">
-                                                    <span class="ledger-label text-warning"><i class="fa fa-star mr-1"></i> {{ __('(-) Points') }}</span>
-                                                    <div class="ledger-input-wrap d-flex" style="gap: 4px;">
-                                                        <input type="number" step="1" min="0" class="form-control form-control-sm shwapno-inline-input pay_point text-right font-weight-bold"
-                                                            name="pay_point" value="0" placeholder="0 pts">
-                                                        <button type="button" class="btn btn-sm btn-warning font-weight-bold text-white btn-use-max-points px-2 py-0" style="font-size: 10px;">
-                                                            MAX
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                                @else
-                                                <input type="hidden" class="pay_point" name="pay_point" value="0">
-                                                @endif
-                                            </div>
-
-                                            <!-- 2. GRAND TOTAL LED HERO -->
-                                            <div class="shwapno-grand-total-led">
-                                                <div class="shwapno-led-label">{{ __('NET PAYABLE / GRAND TOTAL') }}</div>
-                                                <div class="shwapno-led-display">
-                                                    <span class="shwapno-currency">৳</span>
-                                                    <span class="payable_amount shwapno-led-val">0.00</span>
-                                                </div>
-                                            </div>
-
-                                            <!-- 3. PAYMENT ACCOUNT & TENDER INPUT -->
-                                            <div class="shwapno-tender-box">
-                                                <div class="shwapno-account-select-row">
-                                                    <div class="d-flex align-items-center justify-content-between mb-1">
-                                                        <label class="shwapno-tender-label mb-0 font-weight-bold">
-                                                            <i class="fa fa-wallet mr-1 text-primary"></i> {{ __('Payment Mode') }}
-                                                        </label>
-                                                        <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px; font-size: 11px; font-weight: 600; color: #475569;">
-                                                            <input type="radio" id="inlineOneAccountCompact" name="payment_type" value="pos" checked style="display:none;">
-                                                            <input type="radio" id="inlineMultiAccountCompact" name="payment_type" value="checking" style="width: 13px; height: 13px;">
-                                                            <span>{{ __('Multi-Account') }}</span>
-                                                        </label>
-                                                    </div>
-
-                                                    <div id="inline-pos-section">
-                                                        <select class="form-control select2" name="bank_id" required>
-                                                            @foreach ($bank_accounts as $bank_account)
-                                                                @if(str_contains(strtolower($bank_account->bank_name), 'sslcommerz') && !is_ssl_enabled_for_branch($userBranchId ?? auth()->user()->branch_id))
-                                                                    @continue
-                                                                @endif
-                                                                <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Multi Account Sub-Grid -->
-                                                <div id="inline-checking-section" class="inline-checking-section" style="display:none; margin-bottom: 4px; padding: 6px; border-radius: 6px; background: #f8fafc; border: 1px dashed #cbd5e1;">
-                                                    <label class="checkout-col label inline-checking-title" style="font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">{{ __('Bank Accounts') }}</label>
-                                                    <div class="row no-gutters">
-                                                        @foreach ($bank_accounts as $bank_account)
-                                                            <div class="col-6 p-1">
-                                                                <div class="d-flex align-items-center justify-content-between">
-                                                                    <span class="bank-name-label text-truncate" style="font-size: 10.5px; font-weight: 600;">{{ $bank_account->bank_name }}</span>
-                                                                    <input type="number" name="amounts[{{ $bank_account->id }}]"
-                                                                        class="form-control bank-amount-input ml-1" placeholder="0" min="0" value="0" style="max-width: 75px; height: 24px; border-radius: 4px; padding: 2px 4px; font-size: 11px; text-align: center;">
-                                                                </div>
+                                                        @if(env('APP_LOYALTY') == 'yes')
+                                                        <div class="shwapno-ledger-cell" id="pay_point_col" style="display:none;">
+                                                            <label class="ledger-cell-label text-warning"><i class="fa fa-star"></i> {{ __('Points') }}</label>
+                                                            <div class="d-flex" style="gap: 3px;">
+                                                                <input type="number" step="1" min="0" class="form-control form-control-sm shwapno-inline-input pay_point text-right font-weight-bold"
+                                                                    name="pay_point" value="0" placeholder="0">
+                                                                <button type="button" class="btn btn-xs btn-warning font-weight-bold text-white btn-use-max-points px-1 py-0" style="font-size: 9px; height: 26px;">MAX</button>
                                                             </div>
-                                                        @endforeach
+                                                        </div>
+                                                        @endif
+                                                    </div>
+                                                    @endif
+                                                    @if(env('APP_LOYALTY') != 'yes')
+                                                        <input type="hidden" class="pay_point" name="pay_point" value="0">
+                                                    @endif
+
+                                                    <!-- Single-Line Compact Promo Code Row -->
+                                                    <div class="pos-promo-wrap">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="text" class="form-control text-uppercase font-weight-bold pos_coupon_input" 
+                                                                placeholder="{{ __('Promo Code...') }}">
+                                                            <div class="input-group-append">
+                                                                <button type="button" class="btn btn-primary apply-pos-coupon-btn font-weight-bold">
+                                                                    <i class="fa fa-check mr-1"></i>{{ __('Apply') }}
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="applied-coupon-badge-wrap" style="display: none;">
+                                                        <div class="badge badge-success p-1 d-flex align-items-center justify-content-between" style="font-size: 10.5px; background: #10b981;">
+                                                            <span><i class="fa fa-check-circle mr-1"></i> <span class="applied-coupon-text"></span></span>
+                                                            <button type="button" class="btn btn-xs text-white p-0 remove-pos-coupon-btn ml-2" style="background:none; border:none; line-height: 1; font-weight: bold; font-size: 13px;" title="{{ __('Remove Coupon') }}">&times;</button>
+                                                        </div>
+                                                    </div>
+                                                    <input type="hidden" name="coupon_id" id="applied_coupon_id" value="">
+                                                    <input type="hidden" name="coupon_code" id="applied_coupon_code" value="">
+                                                </div>
+
+                                                <!-- 2. GRAND TOTAL LED HERO -->
+                                                <div class="shwapno-grand-total-led">
+                                                    <div class="shwapno-led-label">{{ __('NET PAYABLE / GRAND TOTAL') }}</div>
+                                                    <div class="shwapno-led-display">
+                                                        <span class="shwapno-currency">৳</span>
+                                                        <span class="payable_amount shwapno-led-val">0.00</span>
                                                     </div>
                                                 </div>
 
-                                                <!-- Hidden pay_amount input for direct settlement -->
-                                                <input type="hidden" class="pay_amount" name="pay_amount" value="0.00">
+                                                <!-- 3. PAYMENT ACCOUNT & TENDER INPUT -->
+                                                <div class="shwapno-tender-box">
+                                                    <div class="shwapno-account-select-row">
+                                                        <div class="d-flex align-items-center justify-content-between mb-1">
+                                                            <label class="shwapno-tender-label mb-0 font-weight-bold">
+                                                                <i class="fa fa-wallet mr-1 text-primary"></i> {{ __('Payment Mode') }}
+                                                            </label>
+                                                            <label class="mb-0 cursor-pointer d-flex align-items-center" style="gap: 4px; font-size: 10.5px; font-weight: 600; color: #475569;">
+                                                                <input type="radio" id="inlineOneAccountCompact" name="payment_type" value="pos" checked style="display:none;">
+                                                                <input type="radio" id="inlineMultiAccountCompact" name="payment_type" value="checking" style="width: 12px; height: 12px;">
+                                                                <span>{{ __('Multi-Account') }}</span>
+                                                            </label>
+                                                        </div>
 
-                                                <!-- Twin Change Return & Due Amount Output Boxes -->
-                                                <div class="shwapno-twin-status-row">
-                                                    <!-- CHANGE RETURN (Green) -->
-                                                    <div class="shwapno-status-box change-box">
-                                                        <span class="box-label"><i class="fa fa-hand-holding-dollar mr-1"></i> {{ __('Change') }}</span>
-                                                        <div class="box-val-wrap">
-                                                            <span class="box-currency">৳</span>
-                                                            <input type="text" class="form-control shwapno-box-input inline_change_amount font-weight-bold text-success" readonly value="0.00">
+                                                        <div id="inline-pos-section">
+                                                            <select class="form-control select2" name="bank_id" required>
+                                                                @foreach ($bank_accounts as $bank_account)
+                                                                    @if(str_contains(strtolower($bank_account->bank_name), 'sslcommerz') && !is_ssl_enabled_for_branch($userBranchId ?? auth()->user()->branch_id))
+                                                                        @continue
+                                                                    @endif
+                                                                    <option value="{{ $bank_account->id }}">{{ $bank_account->bank_name }}</option>
+                                                                @endforeach
+                                                            </select>
                                                         </div>
                                                     </div>
 
-                                                    <!-- DUE AMOUNT (Red) -->
-                                                    <div class="shwapno-status-box due-box">
-                                                        <span class="box-label"><i class="fa fa-clock mr-1"></i> {{ __('Due') }}</span>
-                                                        <div class="box-val-wrap">
-                                                            <span class="box-currency">৳</span>
-                                                            <input type="text" class="form-control shwapno-box-input inline_due_amount font-weight-bold text-danger" readonly value="0.00">
+                                                    <!-- Multi Account Sub-Grid -->
+                                                    <div id="inline-checking-section" class="inline-checking-section" style="display:none; margin-bottom: 4px; padding: 6px; border-radius: 6px; background: #f8fafc; border: 1px dashed #cbd5e1;">
+                                                        <label class="checkout-col label inline-checking-title" style="font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 4px;">{{ __('Bank Accounts') }}</label>
+                                                        <div class="row no-gutters">
+                                                            @foreach ($bank_accounts as $bank_account)
+                                                                <div class="col-6 p-1">
+                                                                    <div class="d-flex align-items-center justify-content-between">
+                                                                        <span class="bank-name-label text-truncate" style="font-size: 10.5px; font-weight: 600;">{{ $bank_account->bank_name }}</span>
+                                                                        <input type="number" name="amounts[{{ $bank_account->id }}]"
+                                                                            class="form-control bank-amount-input ml-1" placeholder="0" min="0" value="0" style="max-width: 70px; height: 24px; border-radius: 4px; padding: 2px 4px; font-size: 11px; text-align: center;">
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
                                                         </div>
                                                     </div>
-                                                </div>
 
-                                                <!-- Extra Features Row (Installment, Online, Note, Ref Inv) -->
-                                                <div class="shwapno-aux-tools-row">
-                                                    @if(env('APP_INSTALLMENT') == 'yes')
-                                                    <label class="mb-0 cursor-pointer d-flex align-items-center aux-pill" title="{{ __('Installment Plan') }}">
-                                                        <input type="checkbox" id="is_installment" class="is_installment_toggle mr-1" name="is_installment" value="1">
-                                                        <span class="font-weight-bold text-orange"><i class="fa-solid fa-calculator"></i> {{ __('EMI') }}</span>
-                                                        <span class="badge installment-details-badge ml-1" style="display: none; font-size: 9px; padding: 2px 5px; background: #ea580c; color: #fff;"></span>
-                                                    </label>
-                                                    @endif
+                                                    <!-- Hidden pay_amount input for direct settlement -->
+                                                    <input type="hidden" class="pay_amount" name="pay_amount" value="0.00">
 
-                                                    @if(env('APP_ONLINE') == 'yes')
-                                                    <label class="mb-0 cursor-pointer d-flex align-items-center aux-pill" title="{{ __('Online Order') }}">
-                                                        <input type="checkbox" class="online-sale-toggle-chk mr-1">
-                                                        <span class="font-weight-bold text-primary"><i class="fa fa-globe"></i> {{ __('Online') }}</span>
-                                                        <span class="badge badge-primary online-details-badge ml-1" style="display: none; font-size: 9px;"></span>
-                                                    </label>
-                                                    @endif
+                                                    <!-- Twin Change Return & Due Amount Output Boxes -->
+                                                    <div class="shwapno-twin-status-row">
+                                                        <!-- CHANGE RETURN (Green) -->
+                                                        <div class="shwapno-status-box change-box">
+                                                            <span class="box-label"><i class="fa fa-hand-holding-dollar mr-1"></i> {{ __('Change') }}</span>
+                                                            <div class="box-val-wrap">
+                                                                <span class="box-currency">৳</span>
+                                                                <input type="text" class="form-control shwapno-box-input inline_change_amount font-weight-bold text-success" readonly value="0.00">
+                                                            </div>
+                                                        </div>
 
-                                                    @if(env('APP_INVOICE_NOTE') == 'yes')
-                                                    <button type="button" class="btn btn-sm btn-pos-note-trigger aux-btn" title="{{ __('Invoice Note') }}">
-                                                        <i class="fa-solid fa-note-sticky text-primary mr-1"></i> {{ __('Note') }}
-                                                        <span class="badge badge-primary pos-note-badge ml-1" style="display: {{ (!empty($preOrder->note) || !empty($quotation->note)) ? 'inline-block' : 'none' }};">✓</span>
-                                                    </button>
-                                                    @endif
+                                                        <!-- DUE AMOUNT (Red) -->
+                                                        <div class="shwapno-status-box due-box">
+                                                            <span class="box-label"><i class="fa fa-clock mr-1"></i> {{ __('Due') }}</span>
+                                                            <div class="box-val-wrap">
+                                                                <span class="box-currency">৳</span>
+                                                                <input type="text" class="form-control shwapno-box-input inline_due_amount font-weight-bold text-danger" readonly value="0.00">
+                                                            </div>
+                                                        </div>
+                                                    </div>
 
-                                                    @if(env('APP_REF_INV') == 'yes')
-                                                    <input type="text" class="form-control form-control-sm aux-input" name="ref_no" id="ref_no" placeholder="{{ __('Ref Inv') }}" value="{{ $preOrder->ref_no ?? $quotation->ref_no ?? '' }}">
-                                                    @endif
+                                                    <!-- Extra Features Row (Installment, Online, Note, Ref Inv) -->
+                                                    <div class="shwapno-aux-tools-row">
+                                                        @if(env('APP_INSTALLMENT') == 'yes')
+                                                        <label class="mb-0 cursor-pointer d-flex align-items-center aux-pill" title="{{ __('Installment Plan') }}">
+                                                            <input type="checkbox" id="is_installment" class="is_installment_toggle mr-1" name="is_installment" value="1">
+                                                            <span class="font-weight-bold text-orange"><i class="fa-solid fa-calculator"></i> {{ __('EMI') }}</span>
+                                                            <span class="badge installment-details-badge ml-1" style="display: none; font-size: 9px; padding: 2px 5px; background: #ea580c; color: #fff;"></span>
+                                                        </label>
+                                                        @endif
+
+                                                        @if(env('APP_ONLINE') == 'yes')
+                                                        <label class="mb-0 cursor-pointer d-flex align-items-center aux-pill" title="{{ __('Online Order') }}">
+                                                            <input type="checkbox" class="online-sale-toggle-chk mr-1">
+                                                            <span class="font-weight-bold text-primary"><i class="fa fa-globe"></i> {{ __('Online') }}</span>
+                                                            <span class="badge badge-primary online-details-badge ml-1" style="display: none; font-size: 9px;"></span>
+                                                        </label>
+                                                        @endif
+
+                                                        @if(env('APP_INVOICE_NOTE') == 'yes')
+                                                        <button type="button" class="btn btn-sm btn-pos-note-trigger aux-btn" title="{{ __('Invoice Note') }}">
+                                                            <i class="fa-solid fa-note-sticky text-primary mr-1"></i> {{ __('Note') }}
+                                                            <span class="badge badge-primary pos-note-badge ml-1" style="display: {{ (!empty($preOrder->note) || !empty($quotation->note)) ? 'inline-block' : 'none' }};">✓</span>
+                                                        </button>
+                                                        @endif
+
+                                                        @if(env('APP_REF_INV') == 'yes')
+                                                        <input type="text" class="form-control form-control-sm aux-input" name="ref_no" id="ref_no" placeholder="{{ __('Ref Inv') }}" value="{{ $preOrder->ref_no ?? $quotation->ref_no ?? '' }}">
+                                                        @endif
+                                                    </div>
                                                 </div>
                                             </div>
 
-                                            <!-- 4. BIG ACTION SETTLEMENT BUTTONS -->
+                                            <!-- 4. PINNED ACTION SETTLEMENT BUTTONS (ALWAYS VISIBLE) -->
                                             <div class="shwapno-action-footer">
                                                 @if(isset($preOrder) && !request('convert_mode'))
                                                 <button type="button" class="btn-shwapno-main btn-pre-order-submit" title="{{ __('Update Pre-Order') }}">
@@ -7376,7 +8142,7 @@
                                                 </button>
                                                 @else
                                                 @if(env('APP_ONLINE') == 'yes' && !request('convert_mode'))
-                                                <button type="button" class="btn-shwapno-sub btn-pre-order-submit mb-1" title="{{ __('Place Pre-Order without stock deduction') }}">
+                                                <button type="button" class="btn-shwapno-sub btn-pre-order-submit" style="height: 28px; font-size: 11px;" title="{{ __('Place Pre-Order without stock deduction') }}">
                                                     <i class="fa-solid fa-clock mr-1"></i> {{ __('PRE-ORDER') }}
                                                 </button>
                                                 @endif
@@ -7390,7 +8156,7 @@
                                                     </button>
                                                 </div>
                                                 <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
-                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL (F12)') }}
+                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL & PRINT (F12)') }}
                                                 </button>
                                                 @endif
                                             </div>
@@ -7455,152 +8221,87 @@
 
                         </form>
                     </div>
-                    <!-- PRODUCTS (left) order:1 -->
-                    <div class="sidebar-pos-col sidebar-pos-hidden" id="category-sidebar-alt">
-                        <div class="card card_top border-0 shadow-sm" style="border-radius: 14px;">
+                    <!-- PRODUCTS (left) order:1 — Docked Visual Product Catalog -->
+                    <div class="sidebar-pos-col" id="category-sidebar-alt">
+                        <div class="card card_top border-0 shadow-sm pos-catalog-panel-card">
                             <div class="pos-catalog-modal-header">
-                                <div class="d-flex align-items-center" style="gap: 10px;">
+                                <div class="d-flex align-items-center" style="gap: 8px;">
                                     <span class="pos-catalog-modal-title">
-                                        <i class="fa fa-th-large mr-2" style="color: #fdba74;"></i>{{ __('Product Catalog') }}
+                                        <i class="fa fa-th-large mr-1" style="color: #fdba74;"></i>{{ __('Products') }}
                                     </span>
                                     <span class="pos-catalog-cart-pill">
-                                        <i class="fa fa-shopping-basket mr-1"></i>{{ __('Cart') }}: <span class="total_item">0</span>
+                                        <i class="fa fa-shopping-basket mr-1"></i><span class="total_item">0</span>
                                     </span>
                                 </div>
-                                <button type="button" class="pos-catalog-close-btn" onclick="closeCategoryCatalogModal()" title="{{ __('Close Catalog (Esc)') }}" aria-label="Close">
+                                <button type="button" class="pos-catalog-close-btn" onclick="toggleCategorySidebar()" title="{{ __('Hide Catalog') }}" aria-label="Hide Catalog">
                                     &times;
                                 </button>
                             </div>
-                            <div class="card-body p-3">
-                            <!-- Catalog Topbar: Live Search & Category Selector -->
-                            <div class="pos-catalog-header mb-2">
-                                <div class="d-flex align-items-center mb-2" style="gap: 8px;">
-                                    <div class="input-group flex-grow-1">
-                                        <div class="input-group-prepend">
-                                            <span class="input-group-text bg-white border-right-0 text-muted" style="border-radius: 10px 0 0 10px;">
-                                                <i class="fa fa-search" style="color: #ea580c;"></i>
-                                            </span>
+                            <div class="card-body p-2">
+                                <!-- Catalog Topbar: Live Search & Category Selector -->
+                                <div class="pos-catalog-header mb-2">
+                                    <div class="d-flex align-items-center mb-1" style="gap: 6px;">
+                                        <div class="input-group flex-grow-1">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text bg-white border-right-0 text-muted pos-cat-search-icon">
+                                                    <i class="fa fa-search" style="color: #872c00; font-size: 12px;"></i>
+                                                </span>
+                                            </div>
+                                            <input type="text" class="form-control border-left-0 pl-1 live-product-search-input" placeholder="{{ __('Search products...') }}">
                                         </div>
-                                        <input type="text" class="form-control border-left-0 pl-0 live-product-search-input" placeholder="{{ __('Search products by name / code...') }}" style="border-radius: 0 10px 10px 0; height: 38px; font-size: 13px;">
+                                        <div class="pos-cat-select-wrap">
+                                            <select class="select2 form-control" name="category_id" id="getProductsByCat">
+                                                <option selected value="">{{ __('All Cat') }}</option>
+                                                @foreach ($categories as $category)
+                                                    <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                     </div>
-                                    <div style="min-width: 170px;">
-                                        <select class="select2 form-control" name="category_id" id="getProductsByCat">
-                                            <option selected value="">{{ __('All Categories') }}</option>
-                                            @foreach ($categories as $category)
-                                                <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
 
-                                <!-- Interactive Horizontal Category Pills -->
-                                <div class="pos-category-pills">
-                                    <button type="button" class="pos-cat-pill active" data-cat-id="">
-                                        <i class="fa fa-th-large text-xs"></i> {{ __('All') }}
-                                    </button>
-                                    @foreach ($categories as $category)
-                                        <button type="button" class="pos-cat-pill" data-cat-id="{{ $category->id }}">
-                                            {{ $category->name }}
+                                    <!-- Interactive Horizontal Category Pills -->
+                                    <div class="pos-category-pills">
+                                        <button type="button" class="pos-cat-pill active" data-cat-id="">
+                                            <i class="fa fa-th-large"></i> {{ __('All') }}
                                         </button>
-                                    @endforeach
-                                </div>
-                            </div>
-
-                            <div id="products" style="flex:1 1 auto;overflow-y:auto;min-height:0;">
-                                <div class="row">
-                                    @forelse($products as $product)
-                                        @if(env('APP_IMEI') == 'no' && $product->imei == 1)
-                                            @continue
-                                        @endif
-                                        @if ($product->is_service == 0)
-                                            @php
-                                                $stock_qty = product_stock_check($product);
-                                                $pure_stock = (float) product_fake_stock_val($product);
-                                                $is_out_of_stock = ($product->is_service == 0 && $pure_stock <= 0);
-                                                $rtn = App\Models\ReturnItem::where('product_id', $product->id)->sum(
-                                                    'main_qty',
-                                                );
-                                            @endphp
-                                            @if ($is_out_of_stock)
-                                                @continue
-                                            @endif
-                                            <!-- Start col -->
-                                            <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3 mb-2" style="padding: 4px !important;">
-                                                <div class="product-bar productcss product {{ $is_out_of_stock ? 'out-of-stock' : '' }}"
-                                                    data-value="{{ $product->id }}" style="position: relative; cursor: pointer; padding: 0 !important; overflow: hidden !important; border-radius: 12px !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; background: #ffffff !important; border: 1.2px solid #e2e8f0 !important;">
-                                                    @if ($is_out_of_stock)
-                                                        <div class="product-out-of-stock-circle" title="{{ __('Out of Stock') }}">
-                                                            <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
-                                                        </div>
-                                                    @endif
-                                                    <div class="product-head text-center" style="width: 100% !important; height: 95px !important; min-height: 95px !important; max-height: 95px !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; border-top-left-radius: 11px !important; border-top-right-radius: 11px !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; display: block !important; background: #f1f5f9 !important;">
-                                                        <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
-                                                            class="img-fluid" alt="{{ $product->name }}"
-                                                            style="width: 100% !important; height: 100% !important; min-width: 100% !important; min-height: 100% !important; max-width: 100% !important; max-height: 100% !important; object-fit: cover !important; object-position: center center !important; display: block !important; margin: 0 !important; padding: 0 !important; border: none !important; border-top-left-radius: 11px !important; border-top-right-radius: 11px !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important;">
-                                                    </div>
-                                                    <div class="product-body text-center" style="padding: 6px 6px 8px 6px !important; width: 100% !important; box-sizing: border-box !important;">
-                                                        <div class="product-name font-weight-bold" style="font-size: 11px; line-height: 1.25; height: 28px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">{{ $product->name }}</div>
-                                                        <div class="product-price-badge my-1">
-                                                            {{ $product->selling_price }} {{ empty(get_setting('com_currency')) ? 'Tk' : get_setting('com_currency') }}
-                                                        </div>
-                                                        <div class="stock-status text-muted" style="font-size: 10px;">
-                                                            @if($product->is_service == 1)
-                                                                <span class="badge badge-info" style="font-size: 9px; padding: 2px 5px;">{{ __('Service') }}</span>
-                                                            @else
-                                                                <span class="{{ $pure_stock > 0 ? 'text-success' : 'text-danger' }} font-weight-bold">● {{ $stock_qty }}</span>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- End col -->
-                                        @endif
-                                    @empty
-                                        <div class="col-12 text-center py-4 my-2 pos-empty-product-state">
-                                            <div style="width: 54px; height: 54px; margin: 0 auto 10px auto; border-radius: 50%; background: #fff7ed; color: #872c00; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(135, 44, 0, 0.08);">
-                                                <i class="fas fa-boxes-stacked"></i>
-                                            </div>
-                                            <div class="font-weight-bold" style="font-size: 13.5px; color: #1e293b;">{{ __('Empty Product') }}</div>
-                                            <div class="text-muted mt-1" style="font-size: 11.5px;">{{ __('No products available in this category or branch') }}</div>
-                                        </div>
-                                    @endforelse
-                                </div>
-                                @if (env('APP_SERVICE') == 'yes')
-                                    <p class="text-dark">{{ __('Services') }}</p>
-                                    <div class="row">
-                                        @forelse($services ?? [] as $product)
-                                            <!-- Start col -->
-                                            <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                                                <div class="product-bar productcss product"
-                                                    data-value="{{ $product->id }}">
-                                                    <div class="product-head">
-                                                        <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
-                                                            class="img-fluid" alt="product">
-                                                    </div>
-                                                    <div class="product-body">
-                                                        <div class="product-name">{{ $product->name }}</div>
-                                                        <div class="product-code">({{ $product->barcode }})</div>
-                                                        <div class="stock-status">
-                                                            <span class="badge badge-info" style="font-size: 10px; padding: 2px 6px;">{{ __('Service Item') }}</span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- End col -->
-                                        @empty
-                                            <div class="col-md-12" style="padding-bottom: 30px;">
-                                                <div class="alert alert-info text-center" role="alert"> {{ __('No services available!') }}</div>
-                                            </div>
-                                        @endforelse
+                                        @foreach ($categories as $category)
+                                            <button type="button" class="pos-cat-pill" data-cat-id="{{ $category->id }}">
+                                                {{ $category->name }}
+                                            </button>
+                                        @endforeach
                                     </div>
-                                @endif
-                                <div class="pagination justify-content-center">
-                                    {{ $products->onEachSide(0)->links() }}
+                                </div>
+
+                                <div id="products" class="pos-products-scroll">
+                                    @include('backend.pages.invoice.scat-products')
+                                    @if (env('APP_SERVICE') == 'yes' && isset($services) && count($services) > 0)
+                                        <div class="mt-2 pt-2 border-top">
+                                            <p class="font-weight-bold mb-1" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b;">{{ __('Services') }}</p>
+                                            <div class="pos-catalog-grid">
+                                                @foreach($services as $product)
+                                                    <div class="pos-catalog-card-wrap">
+                                                        <div class="product-bar productcss product pos-pro-card" data-value="{{ $product->id }}">
+                                                            <div class="product-head pos-pro-img-wrap">
+                                                                <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}" class="img-fluid" loading="lazy" alt="{{ $product->name }}">
+                                                                <span class="pos-pro-price-pill">{{ number_format((float)$product->selling_price, 0) }} {{ empty(get_setting('com_currency')) ? '৳' : get_setting('com_currency') }}</span>
+                                                            </div>
+                                                            <div class="product-body pos-pro-body">
+                                                                <div class="product-name pos-pro-name">{{ $product->name }}</div>
+                                                                <div class="pos-pro-meta">
+                                                                    <span class="product-code pos-pro-code">{{ $product->barcode }}</span>
+                                                                    <span class="badge badge-info" style="font-size: 9px; padding: 1px 4px;">{{ __('Svc') }}</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
             </div>
         </div>
         <!-- End col -->
@@ -9528,7 +10229,10 @@
 
         // Manage Cart items
         $(document).on('click', '.product', function() {
-            let productId = $(this).attr('data-value');
+            let $card = $(this);
+            $card.addClass('pos-card-added');
+            setTimeout(function() { $card.removeClass('pos-card-added'); }, 320);
+            let productId = $card.attr('data-value');
             let branchId = $('#branch_id').val();
             let url = "{{ route('sc-pos-product-id', 'my_id') }}".replace('my_id', productId);
             $.get(url, { branch_id: branchId }, data => {
@@ -9688,27 +10392,26 @@
                     let relVal = (data.product.unit && data.product.unit.related_value) ? data.product.unit.related_value : 1;
                     quantity_data = `
                         <input type="hidden" class="has_sub_unit" value="false">
-                        <div class="input-group input-group-sm flex-nowrap" style="width: 100%; min-width: 130px; margin: 0 auto;">
+                        <div class="input-group input-group-sm flex-nowrap pos-compact-qty-group">
                             <div class="input-group-prepend">
-                                <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                    <i class="fa fa-minus" style="font-size: 9px;"></i>
+                                <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn" ${data.product.imei == 1 ? 'disabled' : ''}>
+                                    <i class="fa fa-minus"></i>
                                 </button>
                             </div>
-                            <input type="number" step="any" style="width: 100%; height: 36px; text-align: center; font-weight: 800; font-size: 14px;"
-                                class="form-control pos_main_qty main_qty quantity-input px-2" 
+                            <input type="number" step="any"
+                                class="form-control pos_main_qty main_qty quantity-input" 
                                 name="main_qty[]"
                                 data-related="${relVal}" 
                                 data-stock="${displayStock}" ${quantity_readonly}
                                 value="${main_qty_val}" min="1" placeholder="Qty" />
                             <div class="input-group-append">
-                                <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                    <i class="fa fa-plus" style="font-size: 9px;"></i>
+                                <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn" ${data.product.imei == 1 ? 'disabled' : ''}>
+                                    <i class="fa fa-plus"></i>
                                 </button>
-                                <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; background: #f1f5f9; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 36px;">${uName}</span>
+                                <span class="input-group-text pos-unit-tag" title="${uName}">${uName}</span>
                             </div>
                         </div>
                         <input type="hidden" class="sub_qty pos_sub_qty" name="sub_qty[]" value="0">
-                        <small class="stock-info-label text-muted d-block mt-1" style="font-size:11px;">📦 Stock: ${displayStock || '0'}</small>
                     `;
                 } else {
                     let mainUnitName = data.product.unit ? (data.product.unit.name || 'kg') : 'kg';
@@ -9718,61 +10421,60 @@
                     quantity_data = `
                         <input type="hidden" class="has_sub_unit" value="true">
                         <input type="hidden" class="conversion" value="${relVal}">
-                        <div class="d-flex align-items-center" style="gap: 5px; min-width: 220px;">
-                            <!-- KG (Main Unit) -->
-                            <div class="input-group input-group-sm flex-nowrap" style="flex: 1.15; min-width: 115px;">
+                        <div class="d-flex align-items-center" style="gap: 3px; min-width: 155px;">
+                            <!-- Main Unit -->
+                            <div class="input-group input-group-sm flex-nowrap pos-compact-qty-group" style="flex: 1.15;">
                                 <div class="input-group-prepend">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                        <i class="fa fa-minus" style="font-size: 9px;"></i>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn" ${data.product.imei == 1 ? 'disabled' : ''}>
+                                        <i class="fa fa-minus"></i>
                                     </button>
                                 </div>
-                                <input type="number" step="any" style="width: 100%; height: 36px; text-align: center; font-weight: 800; font-size: 14px;"
-                                    class="form-control pos_main_qty main_qty quantity-input px-1" 
+                                <input type="number" step="any"
+                                    class="form-control pos_main_qty main_qty quantity-input" 
                                     name="main_qty[]"
                                     data-related="${relVal}" 
                                     data-stock="${displayStock}" ${quantity_readonly}
                                     value="${main_qty_val}" min="0" placeholder="${mainUnitName}" />
                                 <div class="input-group-append">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                        <i class="fa fa-plus" style="font-size: 9px;"></i>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn" ${data.product.imei == 1 ? 'disabled' : ''}>
+                                        <i class="fa fa-plus"></i>
                                     </button>
-                                    <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; background: #f1f5f9; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 36px;">${mainUnitName}</span>
+                                    <span class="input-group-text pos-unit-tag">${mainUnitName}</span>
                                 </div>
                             </div>
-                            <!-- GM (Sub Unit) -->
-                            <div class="input-group input-group-sm flex-nowrap" style="flex: 0.85; min-width: 95px;">
-                                <input type="number" step="any" style="width: 100%; height: 36px; text-align: center; font-weight: 800; font-size: 14px; border-radius: 4px 0 0 4px;"
-                                    class="form-control pos_sub_qty sub_qty px-2" 
+                            <!-- Sub Unit -->
+                            <div class="input-group input-group-sm flex-nowrap pos-compact-qty-group" style="flex: 0.85;">
+                                <input type="number" step="any"
+                                    class="form-control pos_sub_qty sub_qty" 
                                     name="sub_qty[]"
                                     data-related="${relVal}" 
                                     value="${sub_qty_val}" min="0" max="${relVal - 1}" placeholder="${subUnitName}" />
                                 <div class="input-group-append">
-                                    <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; background: #f1f5f9; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 36px;">${subUnitName}</span>
+                                    <span class="input-group-text pos-unit-tag">${subUnitName}</span>
                                 </div>
                             </div>
                         </div>
-                        <small class="stock-info-label text-muted d-block mt-1" style="font-size:11px;">📦 Stock: ${displayStock || '0'}</small>
                     `;
                 }
             } else {
                 quantity_data = `
                     <input type="hidden" class="has_sub_unit" value="false">
-                    <div class="input-group input-group-sm flex-nowrap" style="width: 100%; min-width: 120px; margin: 0 auto;">
+                    <div class="input-group input-group-sm flex-nowrap pos-compact-qty-group">
                         <div class="input-group-prepend">
-                            <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 4px 0 0 4px; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                <i class="fa fa-minus" style="font-size: 9px;"></i>
+                            <button type="button" class="btn btn-sm btn-outline-secondary qty-minus-btn" ${data.product.imei == 1 ? 'disabled' : ''}>
+                                <i class="fa fa-minus"></i>
                             </button>
                         </div>
-                        <input type="number" step="any" style="width: 100%; height: 36px; text-align: center; font-weight: 800; font-size: 14px;"
-                            class="form-control pos_main_qty main_qty quantity-input px-2" 
+                        <input type="number" step="any"
+                            class="form-control pos_main_qty main_qty quantity-input" 
                             name="main_qty[]"
                             data-related="1" 
                             value="${main_qty_val}" min="1" placeholder="Qty" />
                         <div class="input-group-append">
-                            <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn px-2" ${data.product.imei == 1 ? 'disabled' : ''} style="border-radius: 0; height: 36px; display: flex; align-items: center; justify-content: center; z-index: 3;">
-                                <i class="fa fa-plus" style="font-size: 9px;"></i>
+                            <button type="button" class="btn btn-sm btn-outline-secondary qty-plus-btn" ${data.product.imei == 1 ? 'disabled' : ''}>
+                                <i class="fa fa-plus"></i>
                             </button>
-                            <span class="input-group-text px-2 font-weight-bold text-uppercase" style="font-size: 11px; background: #f1f5f9; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; height: 36px;">svc</span>
+                            <span class="input-group-text pos-unit-tag">svc</span>
                         </div>
                     </div>
                     <input type="hidden" class="sub_qty pos_sub_qty" name="sub_qty[]" value="0">
@@ -9781,59 +10483,63 @@
 
             let dom = `
                     <tr id="tbody_tr" class="item-row" data-is-service="${data.product.is_service || 0}" data-product-id="${data.product.id}">
-                        <td class="table_data_style_left text-left" style="width: 30%; min-width: 130px;">
-                            <span class="font-weight-bold">${data.product.name}</span>
-                            <span class="offer-tag-container">
-                                ${(item_note && item_note.trim() !== '') ? `<span class="badge badge-warning text-dark font-weight-bold ml-1" style="font-size: 10px; background: #fef3c7; border: 1px solid #fcd34d;">🎁 ${item_note}</span>` : ''}
-                            </span>
-                            ${data.product.is_service == 1 ? `<div class="text-info small mt-1 fw-bold">Cost: ${data.product.purchase_price || '0.00'} | Sale: ${data.product.selling_price || '0.00'}</div>` : ''}
-                            <div class="mt-1">${variation_data}</div>
-                            <div class="product-description-container mt-1 d-flex align-items-center">
-                                <span class="product-desc-text text-muted small" style="max-width: 180px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${data.product.description || ''}</span>
-                                <a href="javascript:void(0)" class="edit-description-btn ml-2" data-id="${data.product.id}" data-name="${data.product.name.replace(/"/g, '&quot;')}" style="cursor: pointer;">
-                                    <i class="fa fa-edit text-primary" style="font-size: 13px;"></i>
+                        <td class="table_data_style_left text-left pos-cart-item-cell">
+                            <div class="d-flex align-items-center justify-content-between" style="gap: 4px;">
+                                <span class="font-weight-bold pos-cart-item-title" title="${data.product.name.replace(/"/g, '&quot;')}">${data.product.name}</span>
+                                <a href="javascript:void(0)" class="edit-description-btn flex-shrink-0" data-id="${data.product.id}" data-name="${data.product.name.replace(/"/g, '&quot;')}" title="{{ __('Edit Note/Desc') }}" style="cursor: pointer;">
+                                    <i class="fa fa-edit text-primary" style="font-size: 11px;"></i>
                                 </a>
                             </div>
+                            <div class="pos-cart-item-subline">
+                                ${data.product.is_service == 0 ? `<small class="stock-info-label text-muted">Stk: ${displayStock || '0'}</small>` : `<small class="text-info font-weight-bold">Svc</small>`}
+                                <span class="offer-tag-container">
+                                    ${(item_note && item_note.trim() !== '') ? `<span class="badge badge-warning text-dark font-weight-bold ml-1" style="font-size: 9px; background: #fef3c7; border: 1px solid #fcd34d;">🎁 ${item_note}</span>` : ''}
+                                </span>
+                                <span class="product-description-container">
+                                    <span class="product-desc-text text-muted" style="font-size: 10px; max-width: 110px; display: inline-block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle;">${data.product.description || ''}</span>
+                                </span>
+                            </div>
+                            ${variation_data ? `<div class="mt-1">${variation_data}</div>` : ''}
                             <input type="hidden" class="name" 
                                 value="${name.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '')}" name="name[]" />
                             <input type="hidden" value="${data.product.id}" name="product_id[]" />
                             <input type="hidden" class="offer-details-input" name="new_details[]" value="${item_note || ''}" />
                         </td>
-                        <td style="width: 12%; min-width: 80px;">
+                        <td class="pos-cart-rate-cell">
                             <input type="text" style="width: 100%;" 
                                 class="form-control rate" 
                                 name="rate[]" value="${data.product.selling_price || 0}" placeholder="Rate" />
                             @if (env('SHOW_COST_RATE_IN_POS') == 'yes')
-                                <div class="text-danger small mt-1 font-weight-bold text-center cost-rate-label" style="font-size: 11px;">
-                                    Cost: ${parseFloat(data.product.purchase_price || 0).toFixed(2)}
+                                <div class="text-danger font-weight-bold text-center cost-rate-label" style="font-size: 9.5px; line-height: 1.1; margin-top: 2px;">
+                                    C: ${parseFloat(data.product.purchase_price || 0).toFixed(0)}
                                 </div>
                             @endif
                         </td>
                         @if (env('APP_IMEI') == 'yes')
-                            <td style="min-width: 150px;">
+                            <td style="min-width: 120px;">
                                 ${imei_data}
                             </td>
                         @endif
                         @if (env('APP_WARRANTY') == 'yes')
-                            <td style="min-width: 130px;">
+                            <td style="min-width: 110px;">
                                 ${warranty_data}
                             </td>
                         @endif
-                        <td style="width: 22%; min-width: 175px;">
+                        <td class="pos-cart-qty-cell">
                             ${quantity_data}
                         </td>
-                        <td style="width: 10%; min-width: 75px;">
+                        <td class="pos-cart-disc-cell">
                             <input type="text" style="width: 100%;" 
                                 class="form-control product_discount" 
-                                name="product_discount[]" value="0" placeholder="Discount" />
+                                name="product_discount[]" value="0" placeholder="0" />
                         </td>
-                        <td style="width: 12%; min-width: 85px;">
+                        <td class="pos-cart-total-cell">
                             <input type="text" style="width: 100%;" readonly 
                                 name="sub_total[]" class="form-control sub_total" 
                                 value="${initialSubtotal}"/>
                         </td>
-                        <td class="table_data_style_right" style="width: 3%; min-width: 40px;">
-                            <a href="#" class="remove-btn item-index text-danger" data-value="${index}">
+                        <td class="table_data_style_right pos-cart-act-cell">
+                            <a href="#" class="remove-btn item-index text-danger" data-value="${index}" title="{{ __('Remove') }}">
                                 <i class="fa fa-trash"></i>
                             </a>
                         </td>
@@ -10565,7 +11271,7 @@
             $("#payment_form").submit();
         });
 
-        // Product Catalog Popup Modal Controls
+        // Product Catalog Docked Split (Desktop) & Modal/Tab (Mobile) Controls
         function getActiveCatalogSidebar() {
             return $('#category-sidebar').length ? $('#category-sidebar') : $('#category-sidebar-alt');
         }
@@ -10573,20 +11279,33 @@
         function openCategoryCatalogModal() {
             const sidebar = getActiveCatalogSidebar();
             if (!sidebar.length) return;
-            $('#pos-row-container, #pos-row-container-alt').addClass('sidebar-hidden');
-            sidebar.removeClass('sidebar-pos-hidden').addClass('catalog-modal-open');
-            $('body').addClass('catalog-body-locked');
-            $('#sidebar_toggle').prop('checked', true);
-            setTimeout(function() {
-                sidebar.find('.live-product-search-input').first().trigger('focus');
-            }, 120);
+            if ($(window).width() > 991) {
+                // Desktop: Docked Left Side Panel (3-column Split POS)
+                $('#pos-row-container, #pos-row-container-alt').removeClass('sidebar-hidden');
+                sidebar.removeClass('sidebar-pos-hidden catalog-modal-open');
+                $('body').removeClass('catalog-body-locked');
+                $('.category-toggle-btn').addClass('catalog-active');
+                $('#sidebar_toggle').prop('checked', true);
+            } else {
+                // Mobile / Tablet: Modal Overlay
+                $('#pos-row-container, #pos-row-container-alt').addClass('sidebar-hidden');
+                sidebar.removeClass('sidebar-pos-hidden').addClass('catalog-modal-open');
+                $('body').addClass('catalog-body-locked');
+                $('.category-toggle-btn').addClass('catalog-active');
+                $('#sidebar_toggle').prop('checked', true);
+                setTimeout(function() {
+                    sidebar.find('.live-product-search-input').first().trigger('focus');
+                }, 120);
+            }
         }
 
         function closeCategoryCatalogModal() {
             $('#category-sidebar, #category-sidebar-alt')
                 .removeClass('catalog-modal-open')
                 .addClass('sidebar-pos-hidden');
+            $('#pos-row-container, #pos-row-container-alt').addClass('sidebar-hidden');
             $('body').removeClass('catalog-body-locked');
+            $('.category-toggle-btn').removeClass('catalog-active');
             $('#sidebar_toggle').prop('checked', false);
             if ($(window).width() <= 991) {
                 $('.btn-mob-tab-products').removeClass('active');
@@ -10597,10 +11316,18 @@
         function toggleCategorySidebar() {
             const sidebar = getActiveCatalogSidebar();
             if (!sidebar.length) return;
-            if (sidebar.hasClass('catalog-modal-open')) {
-                closeCategoryCatalogModal();
+            if ($(window).width() > 991) {
+                if (sidebar.hasClass('sidebar-pos-hidden') || $('#pos-row-container, #pos-row-container-alt').hasClass('sidebar-hidden')) {
+                    openCategoryCatalogModal();
+                } else {
+                    closeCategoryCatalogModal();
+                }
             } else {
-                openCategoryCatalogModal();
+                if (sidebar.hasClass('catalog-modal-open')) {
+                    closeCategoryCatalogModal();
+                } else {
+                    openCategoryCatalogModal();
+                }
             }
         }
 
@@ -10719,10 +11446,18 @@
                 }
             });
 
-            // Initialize POS layout with Catalog Popup closed & main POS full-width
-            $('#category-sidebar, #category-sidebar-alt').addClass('sidebar-pos-hidden').removeClass('catalog-modal-open');
-            $('#pos-row-container, #pos-row-container-alt').addClass('sidebar-hidden');
-            $('#sidebar_toggle').prop('checked', false);
+            // Initialize POS layout: Desktop shows Left Image Product Catalog docked open by default
+            if ($(window).width() > 991) {
+                $('#category-sidebar, #category-sidebar-alt').removeClass('sidebar-pos-hidden catalog-modal-open');
+                $('#pos-row-container, #pos-row-container-alt').removeClass('sidebar-hidden');
+                $('.category-toggle-btn').addClass('catalog-active');
+                $('#sidebar_toggle').prop('checked', true);
+            } else {
+                $('#category-sidebar, #category-sidebar-alt').addClass('sidebar-pos-hidden').removeClass('catalog-modal-open');
+                $('#pos-row-container, #pos-row-container-alt').addClass('sidebar-hidden');
+                $('.category-toggle-btn').removeClass('catalog-active');
+                $('#sidebar_toggle').prop('checked', false);
+            }
         });
 
         // AJAX Pagination for Products
@@ -10883,16 +11618,16 @@
         $(document).on('input', '.live-product-search-input', function() {
             let query = $(this).val().toLowerCase().trim();
             if (query === '') {
-                $('#products .product-bar.productcss').closest('[class*="col-"]').show();
+                $('#products .product-bar.productcss').closest('.pos-catalog-card-wrap, [class*="col-"]').show();
                 return;
             }
             $('#products .product-bar.productcss').each(function() {
                 let name = $(this).find('.product-name, h6').text().toLowerCase();
                 let code = $(this).find('.product-code, small').text().toLowerCase();
                 if (name.includes(query) || code.includes(query)) {
-                    $(this).closest('[class*="col-"]').show();
+                    $(this).closest('.pos-catalog-card-wrap, [class*="col-"]').show();
                 } else {
-                    $(this).closest('[class*="col-"]').hide();
+                    $(this).closest('.pos-catalog-card-wrap, [class*="col-"]').hide();
                 }
             });
         });
@@ -13075,6 +13810,8 @@
             $(window).on('resize', function() {
                 if ($(window).width() > 991) {
                     $('#pos-row-container, #pos-row-container-alt').removeClass('show-mobile-cart');
+                    $('#category-sidebar, #category-sidebar-alt').removeClass('catalog-modal-open');
+                    $('body').removeClass('catalog-body-locked');
                     $('#mobile-floating-cart-bar').hide();
                 } else {
                     if ($('.sidebar-pos-col.catalog-modal-open').length) {

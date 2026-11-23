@@ -398,7 +398,7 @@ class InvoiceController extends Controller
             })->orderBy('name', 'ASC')->get();
         }
 
-        $data['products'] = $productsQuery->orderBy('name', 'ASC')->paginate(16);
+        $data['products'] = $productsQuery->orderBy('name', 'ASC')->paginate(24);
         $data['services'] = $servicesQuery->orderBy('name', 'ASC')->get();
 
         $query->where(function ($q) use ($activeBranchId) {

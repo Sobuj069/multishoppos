@@ -814,7 +814,7 @@ class OthersController extends Controller
             $query->where('category_id', $request->cat_id);
         }
 
-        $data['products'] = $query->orderBy('name', 'ASC')->paginate(16);
+        $data['products'] = $query->orderBy('name', 'ASC')->paginate(24);
 
         return view('backend.pages.invoice.scat-products', $data);
     }
