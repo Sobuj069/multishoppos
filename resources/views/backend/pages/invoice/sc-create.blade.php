@@ -5144,6 +5144,45 @@
             color: #1c1917;
         }
 
+        .btn-shwapno-tool.category-toggle-btn {
+            border-color: #fdba74;
+            background: #fff7ed;
+            color: #872c00;
+            width: 36px;
+            min-width: 36px;
+            padding: 0;
+            font-size: 14px;
+        }
+
+        .btn-shwapno-tool.category-toggle-btn:hover {
+            background: #872c00;
+            color: #ffffff;
+            border-color: #872c00;
+        }
+
+        .btn-shwapno-tool.category-toggle-btn.catalog-active {
+            background: #872c00 !important;
+            color: #ffffff !important;
+            border-color: #872c00 !important;
+            box-shadow: 0 1px 4px rgba(135, 44, 0, 0.35);
+        }
+
+        .btn-shwapno-tool.kiosk-toggle-btn {
+            border-color: #d6d3d1;
+            background: #fafaf9;
+            color: #44403c;
+            width: 36px;
+            min-width: 36px;
+            padding: 0;
+            font-size: 13.5px;
+        }
+
+        .btn-shwapno-tool.kiosk-toggle-btn:hover {
+            background: #e7e5e4;
+            color: #1c1917;
+            border-color: #a8a29e;
+        }
+
         /* 3. MAIN WORKSPACE 2-COLUMN SPLIT (68% CART + 32% REGISTER) */
         .shwapno-main-workspace {
             display: flex;
@@ -5803,6 +5842,35 @@
             background: #292524 !important;
             border-color: #57534e !important;
             color: #f5f5f4 !important;
+        }
+
+        .dark-theme .btn-shwapno-tool.category-toggle-btn,
+        body.dark-theme .btn-shwapno-tool.category-toggle-btn {
+            background: rgba(135, 44, 0, 0.28) !important;
+            color: #fdba74 !important;
+            border-color: rgba(251, 146, 60, 0.45) !important;
+        }
+
+        .dark-theme .btn-shwapno-tool.category-toggle-btn:hover,
+        body.dark-theme .btn-shwapno-tool.category-toggle-btn:hover,
+        .dark-theme .btn-shwapno-tool.category-toggle-btn.catalog-active,
+        body.dark-theme .btn-shwapno-tool.category-toggle-btn.catalog-active {
+            background: #872c00 !important;
+            color: #ffffff !important;
+            border-color: #fdba74 !important;
+        }
+
+        .dark-theme .btn-shwapno-tool.kiosk-toggle-btn,
+        body.dark-theme .btn-shwapno-tool.kiosk-toggle-btn {
+            background: #292524 !important;
+            color: #f5f5f4 !important;
+            border-color: #44403c !important;
+        }
+
+        .dark-theme .btn-shwapno-tool.kiosk-toggle-btn:hover,
+        body.dark-theme .btn-shwapno-tool.kiosk-toggle-btn:hover {
+            background: #44403c !important;
+            color: #ffffff !important;
         }
 
         /* Cart Matrix Left Table */
@@ -6665,7 +6733,8 @@
         }
 
         /* ACTIVE STATE FOR TOPBAR CATALOG BUTTON */
-        .btn-shwapno-head.category-toggle-btn.catalog-active {
+        .btn-shwapno-head.category-toggle-btn.catalog-active,
+        .btn-shwapno-tool.category-toggle-btn.catalog-active {
             background: #872c00 !important;
             border-color: #fdba74 !important;
             color: #ffffff !important;
@@ -7210,39 +7279,7 @@
                             <input type="hidden" name="branch_id" id="branch_id" value="{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}">
 
                             <div class="shwapno-pos-wrapper">
-                                <!-- 1. SHWAPNO TOP STATUS BAR -->
-                                <div class="shwapno-header-bar">
-                                    <div class="shwapno-header-left">
-                                        <div class="shwapno-header-meta">
-                                            <span class="meta-item"><i class="fa-solid fa-store text-danger mr-1"></i> <strong>Outlet:</strong> {{ $current_branch_name }}</span>
-                                            <span class="meta-divider">|</span>
-                                            <span class="meta-item"><i class="fa-solid fa-user text-primary mr-1"></i> <strong>User:</strong> {{ auth()->user()->name }}</span>
-                                            <span class="meta-divider">|</span>
-                                            <span class="meta-item"><i class="fa-solid fa-desktop text-success mr-1"></i> <strong>Terminal:</strong> POS-01</span>
-                                            @if(isset($lastInvoice) || isset($last_invoice_no))
-                                                <span class="meta-divider">|</span>
-                                                <span class="meta-item"><i class="fa-solid fa-receipt text-warning mr-1"></i> <strong>Last Inv:</strong> #{{ $lastInvoice->invoice_no ?? ($last_invoice_no ?? '---') }}</span>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <div class="shwapno-header-right">
-                                        <div class="shwapno-clock-badge">
-                                            <i class="fa-regular fa-clock mr-1"></i>
-                                            <span id="shwapno-live-date">{{ date('d M Y') }}</span>
-                                            <span id="shwapno-live-time" class="font-weight-bold ml-1"></span>
-                                        </div>
-
-                                        <button type="button" class="btn-shwapno-head category-toggle-btn" onclick="toggleCategorySidebar()" title="{{ __('Toggle Product Grid') }}">
-                                            <i class="fa fa-th-large mr-1"></i> {{ __('Catalog') }}
-                                        </button>
-                                        <button type="button" onclick="toggleKioskMode()" class="btn-shwapno-head kiosk-toggle-btn" title="{{ __('Full View / Kiosk Mode') }}">
-                                            <i id="kiosk-btn-icon" class="fa-solid fa-expand"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <!-- 2. FAST OPERATIONAL SCANNER & CUSTOMER STRIP -->
+                                <!-- 1. FAST OPERATIONAL SCANNER & CUSTOMER STRIP -->
                                 <div class="shwapno-operation-bar">
                                     <!-- Barcode & Item Search (Autofocus, F2) -->
                                     <div class="shwapno-scan-box">
@@ -7316,6 +7353,16 @@
 
                                     <!-- Status & Quick Action Buttons -->
                                     <div class="shwapno-fast-tools">
+                                        <!-- Catalog Grid Toggle Icon Button -->
+                                        <button type="button" class="btn-shwapno-tool category-toggle-btn" onclick="toggleCategorySidebar()" title="{{ __('Toggle Product Grid (Catalog)') }}" style="width: 36px; min-width: 36px; padding: 0;">
+                                            <i class="fa fa-th-large"></i>
+                                        </button>
+
+                                        <!-- Fullscreen / Kiosk Toggle Icon Button -->
+                                        <button type="button" onclick="toggleKioskMode()" class="btn-shwapno-tool kiosk-toggle-btn" title="{{ __('Full View / Kiosk Mode') }}" style="width: 36px; min-width: 36px; padding: 0;">
+                                            <i id="kiosk-btn-icon" class="fa-solid fa-expand"></i>
+                                        </button>
+
                                         <div class="shwapno-items-counter">
                                             <span class="counter-label">{{ __('No. of Items') }}</span>
                                             <span class="counter-badge total_item">0</span>
@@ -7760,39 +7807,7 @@
                             <input type="hidden" name="branch_id" id="branch_id" value="{{ $activeBranchId ?? ($filterBranchId ?: auth()->user()->branch_id) }}">
 
                             <div class="shwapno-pos-wrapper">
-                                <!-- 1. SHWAPNO TOP STATUS BAR -->
-                                <div class="shwapno-header-bar">
-                                    <div class="shwapno-header-left">
-                                        <div class="shwapno-header-meta">
-                                            <span class="meta-item"><i class="fa-solid fa-store text-danger mr-1"></i> <strong>Outlet:</strong> {{ $current_branch_name }}</span>
-                                            <span class="meta-divider">|</span>
-                                            <span class="meta-item"><i class="fa-solid fa-user text-primary mr-1"></i> <strong>User:</strong> {{ auth()->user()->name }}</span>
-                                            <span class="meta-divider">|</span>
-                                            <span class="meta-item"><i class="fa-solid fa-desktop text-success mr-1"></i> <strong>Terminal:</strong> POS-01</span>
-                                            @if(isset($lastInvoice) || isset($last_invoice_no))
-                                                <span class="meta-divider">|</span>
-                                                <span class="meta-item"><i class="fa-solid fa-receipt text-warning mr-1"></i> <strong>Last Inv:</strong> #{{ $lastInvoice->invoice_no ?? ($last_invoice_no ?? '---') }}</span>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <div class="shwapno-header-right">
-                                        <div class="shwapno-clock-badge">
-                                            <i class="fa-regular fa-clock mr-1"></i>
-                                            <span id="shwapno-live-date">{{ date('d M Y') }}</span>
-                                            <span id="shwapno-live-time" class="font-weight-bold ml-1"></span>
-                                        </div>
-
-                                        <button type="button" class="btn-shwapno-head category-toggle-btn" onclick="toggleCategorySidebar()" title="{{ __('Toggle Product Grid') }}">
-                                            <i class="fa fa-th-large mr-1"></i> {{ __('Catalog') }}
-                                        </button>
-                                        <button type="button" onclick="toggleKioskMode()" class="btn-shwapno-head kiosk-toggle-btn" title="{{ __('Full View / Kiosk Mode') }}">
-                                            <i id="kiosk-btn-icon" class="fa-solid fa-expand"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <!-- 2. FAST OPERATIONAL SCANNER & CUSTOMER STRIP -->
+                                <!-- 1. FAST OPERATIONAL SCANNER & CUSTOMER STRIP -->
                                 <div class="shwapno-operation-bar">
                                     <!-- Barcode & Item Search (Autofocus, F2) -->
                                     <div class="shwapno-scan-box">
@@ -7866,6 +7881,16 @@
 
                                     <!-- Status & Quick Action Buttons -->
                                     <div class="shwapno-fast-tools">
+                                        <!-- Catalog Grid Toggle Icon Button -->
+                                        <button type="button" class="btn-shwapno-tool category-toggle-btn" onclick="toggleCategorySidebar()" title="{{ __('Toggle Product Grid (Catalog)') }}" style="width: 36px; min-width: 36px; padding: 0;">
+                                            <i class="fa fa-th-large"></i>
+                                        </button>
+
+                                        <!-- Fullscreen / Kiosk Toggle Icon Button -->
+                                        <button type="button" onclick="toggleKioskMode()" class="btn-shwapno-tool kiosk-toggle-btn" title="{{ __('Full View / Kiosk Mode') }}" style="width: 36px; min-width: 36px; padding: 0;">
+                                            <i id="kiosk-btn-icon" class="fa-solid fa-expand"></i>
+                                        </button>
+
                                         <div class="shwapno-items-counter">
                                             <span class="counter-label">{{ __('No. of Items') }}</span>
                                             <span class="counter-badge total_item">0</span>
