@@ -7042,8 +7042,8 @@
         }
 
         .shwapno-register-card {
-            padding: 6px !important;
-            gap: 4px !important;
+            padding: 8px !important;
+            gap: 6px !important;
             overflow: hidden !important;
             display: flex !important;
             flex-direction: column !important;
@@ -7059,17 +7059,17 @@
             overflow-x: hidden;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 6px;
             padding-right: 1px;
         }
 
         .shwapno-ledger-box {
-            padding: 4px 6px !important;
-            gap: 3px !important;
+            padding: 6px 8px !important;
+            gap: 4px !important;
         }
 
         .shwapno-ledger-subtotal {
-            padding: 0 0 2px 0 !important;
+            padding: 0 0 3px 0 !important;
             border-bottom: 1px dashed #d6d3d1 !important;
         }
 
@@ -7096,8 +7096,8 @@
         }
 
         .shwapno-inline-input {
-            height: 24px !important;
-            font-size: 11px !important;
+            height: 25px !important;
+            font-size: 11.5px !important;
             padding: 1px 5px !important;
         }
 
@@ -7108,94 +7108,127 @@
         }
 
         .shwapno-pos-wrapper .pos-promo-wrap .pos_coupon_input {
-            height: 24px !important;
-            font-size: 10.5px !important;
+            height: 25px !important;
+            font-size: 11px !important;
             padding: 1px 5px !important;
             border-radius: 4px 0 0 4px !important;
         }
 
         .shwapno-pos-wrapper .pos-promo-wrap .apply-pos-coupon-btn {
-            height: 24px !important;
+            height: 25px !important;
             padding: 0 6px !important;
-            font-size: 10px !important;
+            font-size: 10.5px !important;
             border-radius: 0 4px 4px 0 !important;
             line-height: 1 !important;
         }
 
         .shwapno-grand-total-led {
-            padding: 5px 8px !important;
+            padding: 7px 10px !important;
             border-radius: 6px !important;
         }
 
         .shwapno-led-label {
-            font-size: 9px !important;
-            margin-bottom: 0px !important;
-            letter-spacing: 0.6px !important;
+            font-size: 9.5px !important;
+            margin-bottom: 1px !important;
+            letter-spacing: 0.7px !important;
         }
 
         .shwapno-led-display .shwapno-currency {
-            font-size: 13px !important;
+            font-size: 14px !important;
         }
 
         .shwapno-led-display .shwapno-led-val {
-            font-size: 21px !important;
-            line-height: 1.05 !important;
+            font-size: 22px !important;
+            line-height: 1.1 !important;
         }
 
         .shwapno-tender-box {
-            gap: 3px !important;
+            gap: 5px !important;
+            display: flex !important;
+            flex-direction: column !important;
         }
 
         .shwapno-tender-label {
-            font-size: 10px !important;
-            margin-bottom: 0 !important;
+            font-size: 10.5px !important;
+            margin-bottom: 1px !important;
         }
 
         .shwapno-account-select-row .select2-container .select2-selection--single {
-            height: 26px !important;
+            height: 27px !important;
             font-size: 11.5px !important;
         }
 
         .shwapno-account-select-row .select2-container--default .select2-selection--single .select2-selection__rendered {
-            line-height: 24px !important;
+            line-height: 25px !important;
             font-size: 11.5px !important;
         }
 
+        .shwapno-tender-input-wrap {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 1px !important;
+        }
+
+        .shwapno-quick-cash-row {
+            display: flex !important;
+            align-items: center !important;
+            gap: 3px !important;
+            width: 100% !important;
+            margin-top: 2px !important;
+            margin-bottom: 2px !important;
+        }
+
+        .shwapno-quick-cash-row .btn-quick-cash {
+            flex: 1 1 0% !important;
+            height: 25px !important;
+            min-width: 0 !important;
+            border-radius: 4px !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
         .shwapno-twin-status-row {
-            gap: 4px !important;
+            gap: 5px !important;
         }
 
         .shwapno-status-box {
-            padding: 3px 6px !important;
-            gap: 0px !important;
+            padding: 4px 6px !important;
+            gap: 1px !important;
         }
 
         .shwapno-status-box .box-label {
-            font-size: 9px !important;
+            font-size: 9.5px !important;
         }
 
         .shwapno-box-input {
-            height: 18px !important;
-            font-size: 12px !important;
+            height: 20px !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
         }
 
         .shwapno-aux-tools-row {
-            padding-top: 2px !important;
-            gap: 3px !important;
+            padding-top: 3px !important;
+            gap: 4px !important;
         }
 
         .aux-pill, .aux-btn {
-            font-size: 9.5px !important;
-            padding: 1px 4px !important;
-            height: 21px !important;
+            font-size: 10px !important;
+            padding: 1px 5px !important;
+            height: 22px !important;
         }
 
         .shwapno-action-footer {
             flex-shrink: 0 !important;
             margin-top: auto !important;
-            padding-top: 4px !important;
+            padding-top: 6px !important;
             border-top: 1px solid #e7e5e4 !important;
-            gap: 4px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 5px !important;
         }
 
         .shwapno-action-footer .shwapno-action-subrow {
@@ -7206,15 +7239,16 @@
         }
 
         .shwapno-action-footer .btn-shwapno-sub {
-            height: 28px !important;
-            font-size: 10.5px !important;
+            height: 29px !important;
+            font-size: 11px !important;
             padding: 0 4px !important;
             border-radius: 6px !important;
         }
 
         .shwapno-action-footer .btn-shwapno-main {
-            height: 35px !important;
-            font-size: 12.5px !important;
+            height: 38px !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
             border-radius: 6px !important;
         }
 
@@ -7621,8 +7655,30 @@
                                                         </div>
                                                     </div>
 
-                                                    <!-- Hidden pay_amount input for direct settlement -->
-                                                    <input type="hidden" class="pay_amount" name="pay_amount" value="0.00">
+                                                    <!-- Paid Amount (Tender Input) -->
+                                                    <div class="shwapno-tender-input-wrap">
+                                                        <div class="d-flex align-items-center justify-content-between mb-1">
+                                                            <label class="shwapno-tender-label mb-0 font-weight-bold">
+                                                                <i class="fa fa-hand-holding-dollar mr-1 text-success"></i> {{ __('Paid Amount') }}
+                                                            </label>
+                                                            <a href="javascript:void(0);" class="text-primary small font-weight-bold" onclick="setExactCash()">{{ __('Exact Paid') }}</a>
+                                                        </div>
+                                                        <div class="input-group input-group-sm">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text font-weight-bold" style="background: #f0fdf4; color: #15803d; border-color: #86efac;">৳</span>
+                                                            </div>
+                                                            <input type="number" step="any" class="form-control pay_amount font-weight-bold" name="pay_amount" value="0.00" placeholder="0.00" style="font-size: 13.5px; text-align: right; border-color: #86efac; color: #166534;" autocomplete="off">
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Quick Cash Buttons Row -->
+                                                    <div class="shwapno-quick-cash-row">
+                                                        <button type="button" class="btn-quick-cash" onclick="addQuickCash(50)">+50</button>
+                                                        <button type="button" class="btn-quick-cash" onclick="addQuickCash(100)">+100</button>
+                                                        <button type="button" class="btn-quick-cash" onclick="addQuickCash(500)">+500</button>
+                                                        <button type="button" class="btn-quick-cash" onclick="addQuickCash(1000)">+1000</button>
+                                                        <button type="button" class="btn-quick-cash btn-quick-cash-clear" onclick="clearTenderCash()" title="{{ __('Clear tender input') }}"><i class="fa fa-eraser mr-1"></i>{{ __('Clear') }}</button>
+                                                    </div>
 
                                                     <!-- Twin Change Return & Due Amount Output Boxes -->
                                                     <div class="shwapno-twin-status-row">
@@ -8153,8 +8209,30 @@
                                                         </div>
                                                     </div>
 
-                                                    <!-- Hidden pay_amount input for direct settlement -->
-                                                    <input type="hidden" class="pay_amount" name="pay_amount" value="0.00">
+                                                    <!-- Paid Amount (Tender Input) -->
+                                                    <div class="shwapno-tender-input-wrap">
+                                                        <div class="d-flex align-items-center justify-content-between mb-1">
+                                                            <label class="shwapno-tender-label mb-0 font-weight-bold">
+                                                                <i class="fa fa-hand-holding-dollar mr-1 text-success"></i> {{ __('Paid Amount') }}
+                                                            </label>
+                                                            <a href="javascript:void(0);" class="text-primary small font-weight-bold" onclick="setExactCash()">{{ __('Exact Paid') }}</a>
+                                                        </div>
+                                                        <div class="input-group input-group-sm">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text font-weight-bold" style="background: #f0fdf4; color: #15803d; border-color: #86efac;">৳</span>
+                                                            </div>
+                                                            <input type="number" step="any" class="form-control pay_amount font-weight-bold" name="pay_amount" value="0.00" placeholder="0.00" style="font-size: 13.5px; text-align: right; border-color: #86efac; color: #166534;" autocomplete="off">
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Quick Cash Buttons Row -->
+                                                    <div class="shwapno-quick-cash-row">
+                                                        <button type="button" class="btn-quick-cash" onclick="addQuickCash(50)">+50</button>
+                                                        <button type="button" class="btn-quick-cash" onclick="addQuickCash(100)">+100</button>
+                                                        <button type="button" class="btn-quick-cash" onclick="addQuickCash(500)">+500</button>
+                                                        <button type="button" class="btn-quick-cash" onclick="addQuickCash(1000)">+1000</button>
+                                                        <button type="button" class="btn-quick-cash btn-quick-cash-clear" onclick="clearTenderCash()" title="{{ __('Clear tender input') }}"><i class="fa fa-eraser mr-1"></i>{{ __('Clear') }}</button>
+                                                    </div>
 
                                                     <!-- Twin Change Return & Due Amount Output Boxes -->
                                                     <div class="shwapno-twin-status-row">
@@ -8775,6 +8853,20 @@
 
         function clearTenderCash() {
             $('.pay_amount').val('0.00');
+            if (typeof updateInlineAmounts === 'function') {
+                updateInlineAmounts();
+            }
+        }
+
+        function setExactCash() {
+            window.isFullDueManual = false;
+            var payable = parseFloat($('#payable_amount').val()) || 0;
+            var payPoint = parseFloat($('.pay_point').val()) || 0;
+            var pointRate = window.loyaltyPointRate || 0.75;
+            var pointTkValue = Math.min(payable, payPoint * pointRate);
+            var needed = payable - pointTkValue;
+            var finalNeeded = needed > 0 ? needed : 0;
+            $('.pay_amount').val(finalNeeded.toFixed(2));
             if (typeof updateInlineAmounts === 'function') {
                 updateInlineAmounts();
             }
