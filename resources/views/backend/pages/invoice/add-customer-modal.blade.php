@@ -289,7 +289,7 @@
                         </div>
 
                         {{-- Multi-Branch Selector --}}
-                        @if (auth()->user()->branch_id == 1 && isset($allBranch))
+                        @if (auth()->user()?->branch_id == 1 && isset($allBranch))
                         <div class="mb-3">
                             <label class="pos-form-label">{{ __('Branch') }} <span class="text-danger">*</span></label>
                             <div class="pos-input-group">
@@ -298,7 +298,7 @@
                                 </div>
                                 <select class="pos-control" name="branch_id" required>
                                     @foreach ($allBranch as $branch_opt)
-                                        <option value="{{ $branch_opt->id }}" {{ (auth()->user()->branch_id == $branch_opt->id) ? 'selected' : '' }}>{{ $branch_opt->name }}</option>
+                                        <option value="{{ $branch_opt->id }}" {{ (auth()->user()?->branch_id == $branch_opt->id) ? 'selected' : '' }}>{{ $branch_opt->name }}</option>
                                     @endforeach
                                 </select>
                             </div>

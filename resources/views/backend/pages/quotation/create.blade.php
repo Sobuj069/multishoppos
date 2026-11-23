@@ -4428,57 +4428,8 @@
             </div>
         </div>
     @endif
-    {{-- Add Modal --}}
-    <form id="customerForm" action="{{ route('customer.store') }}" method="POST">
-        @csrf
-        <x-add-modal title="{{ __('Add Customer') }}" sizeClass="modal-xl">
-            <div class="row">
-                @if (auth()->user()->branch_id == 1)
-                    <x-select label="{{ __('Branch *') }}" name="branch_id" md="6">
-                        @foreach ($allBranch as $data)
-                            <option value="{{ $data->id }}">{{ $data->name }}</option>
-                        @endforeach
-                    </x-select>
-                @endif
-                @php $phoneOnlyAllowed = (env('APP_CUSTOMER_PHONE_ONLY') == 'yes' && env('APP_ONLINE') != 'yes'); @endphp
-                @if ($phoneOnlyAllowed)
-                    <x-input label="{{ __('Customer Name') }}" type="text" name="name" placeholder="{{ __('Enter Customer Name') }}" md="6" />
-                @else
-                    <x-input label="{{ __('Customer Name *') }}" type="text" name="name" placeholder="{{ __('Enter Customer Name') }}" required md="6" />
-                @endif
-                <x-input label="{{ __('Phone *') }}" type="text" name="phone" placeholder="{{ __('Enter Phone') }}" required md="6" />
-                <x-input label="{{ __('Email') }}" type="email" name="email" placeholder="{{ __('Enter Email') }}" md="6" />
-                <x-input label="{{ __('Address') }}" type="text" name="address" placeholder="{{ __('Enter Address') }}" md="6" />
-                <x-input label="{{ __('Due Amount') }}" type="text" name="due_amount" value="0" md="6" />
-
-                @if(env('APP_AUTOMOBILE') == 'yes')
-                <div class="col-md-12 text-left">
-                    <h6 class="font-weight-bold text-primary mt-3">{{ __('Vehicle Details') }}</h6>
-                </div>
-                <div class="col-md-12">
-                    <div class="vehicle-container">
-                        <div class="row col-md-12 vehicle-block position-relative border p-2 mb-3 rounded" style="border-style: dashed !important; border-width: 1.5px !important; border-color: #cbd5e1 !important; margin-left: 0; margin-right: 0;">
-                            <button type="button" class="btn btn-sm btn-danger remove-vehicle-btn position-absolute" style="top: -10px; right: -10px; z-index: 10; border-radius: 50%; width: 24px; height: 24px; padding: 0; display: none;"><i class="fa-solid fa-xmark"></i></button>
-                            <x-input label="{{ __('Vehicle Name') }}" type="text" name="vehicle_name[]" placeholder="{{ __('Vehicle Name') }}" md="3" />
-                            <x-input label="{{ __('Reg No') }}" type="text" name="reg_no[]" placeholder="{{ __('Reg No') }}" md="3" />
-                            <x-input label="{{ __('Model') }}" type="text" name="model[]" placeholder="{{ __('Model') }}" md="3" />
-                            <x-input label="{{ __('Made In') }}" type="text" name="made_in[]" placeholder="{{ __('Made In') }}" md="3" />
-                            <x-input label="{{ __('Engine No') }}" type="text" name="engine_no[]" placeholder="{{ __('Engine No') }}" md="3" />
-                            <x-input label="{{ __('Chassis No') }}" type="text" name="chassis_no[]" placeholder="{{ __('Chassis No') }}" md="3" />
-                            <x-input label="{{ __('Milage') }}" type="text" name="milage[]" placeholder="{{ __('Milage') }}" md="3" />
-                            <x-input label="{{ __('Driver Name') }}" type="text" name="driver_name[]" placeholder="{{ __('Driver Name') }}" md="3" />
-                            <x-input label="{{ __('Driver Phone') }}" type="text" name="driver_phone[]" placeholder="{{ __('Driver Phone') }}" md="3" />
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="col-md-12 mt-2 text-left">
-                    <button type="button" class="btn btn-info btn-sm add-vehicle-btn" style="border-radius: 6px;"><i class="fa fa-plus mr-1"></i>{{ __('Add Another Vehicle') }}</button>
-                </div>
-                @endif
-            </div>
-        </x-add-modal>
-    </form>
+    {{-- Add Customer Modal (Modern iOS / Tailwind Redesign) --}}
+    @include('backend.pages.invoice.add-customer-modal')
 
     <!-- Multiple Account Payments Modal -->
     <div class="modal fade" id="multipleAccountModal" tabindex="-1" role="dialog" aria-hidden="true" data-backdrop="static">
@@ -4628,71 +4579,6 @@
                 } else {
                     $("#editAreaDropdown").html('<option value="">Select Area</option>');
                 }
-            });
-        });
-    </script>
-    <script>
-        $(document).ready(function() {
-            $("#customerForm").submit(function(e) {
-                e.preventDefault(); // Stopped page reload
-
-                if (!navigator.onLine) {
-                    let name = $(this).find('input[name="name"]').val();
-                    let phone = $(this).find('input[name="phone"]').val();
-                    let id = 'OFF-CUST-' + Date.now();
-                    
-                    let newCust = { id: id, name: name, phone: phone };
-                    let offlineCusts = JSON.parse(localStorage.getItem('pos-offline-customers-new') || '[]');
-                    offlineCusts.push(newCust);
-                    localStorage.setItem('pos-offline-customers-new', JSON.stringify(offlineCusts));
-                    
-                    // Add to dropdown
-                    let option = `<option value="${id}" selected>${name} - ${phone}</option>`;
-                    $("#customer_id").append(option).val(id).trigger("change");
-                    
-                    $("#addModal").modal("hide");
-                    $("#customerForm")[0].reset();
-                    iziToast.success({ title: "{{ __('Customer saved offline!') }}", position: "topRight" });
-                    return;
-                }
-
-                let formData = $(this).serialize();
-
-                $.ajax({
-                    url: $(this).attr("action"),
-                    type: "POST",
-                    data: $(this).serialize(),
-                    success: function(res) {
-                        if (res.success) {
-                            // Closing the Modal
-                            $("#addModal").modal("hide");
-                            $("#customerForm")[0].reset();
-
-                            // Adding to Customer dropdown
-                            let newCustomer =
-                                `<option value="${res.customer.id}" selected>${res.customer.name} - ${res.customer.phone}</option>`;
-                            $("#customer_id").append(newCustomer).val(res.customer.id).trigger(
-                                "change");
-
-                            iziToast.success({
-                                title: "{{ __('Customer Added Successfully!') }}",
-                                position: "topRight",
-                            });
-                        } else {
-                            iziToast.error({
-                                title: "{{ __('Something went wrong!') }}",
-                                position: "topRight",
-                            });
-                        }
-                    },
-                    error: function(xhr) {
-
-                        iziToast.error({
-                            title: "{{ __('Failed to add customer!') }}",
-                            position: "topRight",
-                        });
-                    }
-                });
             });
         });
     </script>

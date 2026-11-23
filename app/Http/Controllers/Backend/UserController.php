@@ -29,7 +29,10 @@ class UserController extends Controller
 
     public function create()
     {
-        $roles = Role::where('id', '!=', 2)->get();
+        $authUser = auth()->user();
+        $roles = Role::where(function ($q) use ($authUser) {
+            $q->where('tenant_id', $authUser->tenant_id)->orWhereNull('tenant_id');
+        })->where('id', '!=', 2)->get();
         $branchs = Branch::forCurrentTenant()->get();
         return view('backend.pages.user.create', compact('roles', 'branchs'));
     }
@@ -42,6 +45,11 @@ class UserController extends Controller
         }
 
         $authUser = auth()->user();
+        if ($authUser->tenant_id && (int)$request->role_id === 2) {
+            session()->flash('error', __('SuperAdmin role cannot be assigned.'));
+            return back();
+        }
+
         $branchId = $request->branch_id;
 
         // Ensure branch belongs to tenant
@@ -98,7 +106,9 @@ class UserController extends Controller
         if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
             abort(403);
         }
-        $roles = Role::where('id', '!=', 2)->get();
+        $roles = Role::where(function ($q) use ($authUser) {
+            $q->where('tenant_id', $authUser->tenant_id)->orWhereNull('tenant_id');
+        })->where('id', '!=', 2)->get();
         $branchs = Branch::forCurrentTenant()->get();
         return view('backend.pages.user.edit', compact('user', 'roles', 'branchs'));
     }
@@ -109,6 +119,11 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         if ($authUser->tenant_id && (int)$user->tenant_id !== (int)$authUser->tenant_id) {
             abort(403);
+        }
+
+        if ($authUser->tenant_id && (int)$request->role_id === 2) {
+            session()->flash('error', __('SuperAdmin role cannot be assigned.'));
+            return back();
         }
 
         $branchId = $request->branch_id;

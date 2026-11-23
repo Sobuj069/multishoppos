@@ -79,8 +79,9 @@ class User extends Authenticatable
             return true;
         }
 
-        if (empty($this->tenant_id) && in_array((int)$this->role_id, [1, 2])) {
-            return true;
+        // A SaaS tenant user must NEVER escalate to global SuperAdmin
+        if (!empty($this->tenant_id)) {
+            return false;
         }
 
         return (int)$this->role_id === 2 || ($this->role && in_array(strtolower(trim($this->role->slug)), ['superadmin', 'super-admin', 'super_admin']));
@@ -163,7 +164,20 @@ class User extends Authenticatable
                 ->toArray();
 
             if (empty($tenantBranches)) {
-                $tenantBranches = [(int)($this->getRawOriginal('branch_id') ?: 1)];
+                $userBranch = (int)($this->branch_id ?? $this->getRawOriginal('branch_id'));
+                if ($userBranch > 0) {
+                    $belongsToTenant = Branch::withoutGlobalScopes()
+                        ->where('id', $userBranch)
+                        ->where('tenant_id', $tenantId)
+                        ->exists();
+                    if ($belongsToTenant) {
+                        $tenantBranches = [$userBranch];
+                    }
+                }
+            }
+
+            if (empty($tenantBranches)) {
+                return [0]; // Fail closed: tenant has no branches, cannot view other tenants' data
             }
 
             if ($filterBranchId && in_array((int)$filterBranchId, $tenantBranches, true)) {
@@ -182,7 +196,7 @@ class User extends Authenticatable
         }
 
         // 3. Regular branch employee
-        $branchId = (int)($this->getRawOriginal('branch_id') ?: 1);
+        $branchId = (int)($this->branch_id ?? $this->getRawOriginal('branch_id') ?: 1);
         return [$branchId];
     }
 

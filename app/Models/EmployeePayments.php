@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+
+use App\Traits\BelongsToBranch;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class EmployeePayments extends Model
 {
+    use BelongsToBranch;
     use HasFactory;
     protected $fillable = ['employee_id', 'date','branch_id','created_by','note','bank_id', 'month', 'salary','salary_pay', 'payment', 'advance_payment','payment_type','payment_date'];
 

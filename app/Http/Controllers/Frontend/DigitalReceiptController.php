@@ -19,9 +19,10 @@ class DigitalReceiptController extends Controller
             'invoiceItems.product_variation.color',
             'installment.schedules'
         ])
-        ->where('invoice_no', $invoice_no)
-        ->orWhere('unique_id', $invoice_no)
-        ->orWhere('id', $invoice_no)
+        ->where(function ($q) use ($invoice_no) {
+            $q->where('invoice_no', $invoice_no)
+              ->orWhere('unique_id', $invoice_no);
+        })
         ->firstOrFail();
 
         return view('frontend.digital_receipt', compact('invoice'));

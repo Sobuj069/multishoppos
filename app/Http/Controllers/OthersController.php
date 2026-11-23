@@ -34,29 +34,80 @@ class OthersController extends Controller
     
     public function statusUpdate(Request $request)
     {
-        // validation
-        // dd($request->all());
         $validated = $request->validate([
             'id' => 'required',
             'status' => 'required',
             'model' => 'required',
         ]);
 
-        if ($validated) {
-            $model = "\App\Models\\" . $request->model;
-            $data = $model::find($request->id);
-            $data->status = $request->status;
-            $data->save();
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Status updated successfully',
-            ]);
-        } else {
+        $allowedModels = [
+            'Product',
+            'Customer',
+            'Supplier',
+            'Category',
+            'SubCategory',
+            'Brand',
+            'Unit',
+            'ProductColor',
+            'ProductSize',
+            'Variation',
+            'Department',
+            'Designation',
+            'DiscountGroup',
+            'ExpenseCategory',
+            'FraudRule',
+            'LandingPage',
+            'Platform',
+            'ServiceCenter',
+            'SmsAutomationRule',
+            'Warranty',
+            'Rack',
+            'Asset',
+            'RetailCoupon',
+            'RetailPromotion',
+        ];
+
+        $cleanModelName = class_basename($request->model);
+        if (!in_array($cleanModelName, $allowedModels, true)) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Something went wrong',
-            ]);
+                'message' => 'Unauthorized model specified for status update.',
+            ], 403);
         }
+
+        $modelClass = "\\App\\Models\\" . $cleanModelName;
+        if (!class_exists($modelClass)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Model does not exist.',
+            ], 404);
+        }
+
+        $data = $modelClass::find($request->id);
+        if (!$data) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Record not found or access denied.',
+            ], 404);
+        }
+
+        $authUser = auth()->user();
+        if ($authUser && $authUser->tenant_id) {
+            if (isset($data->tenant_id) && (int)$data->tenant_id !== (int)$authUser->tenant_id) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Unauthorized access to record.',
+                ], 403);
+            }
+        }
+
+        $data->status = $request->status;
+        $data->save();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Status updated successfully',
+        ]);
     }
 
     public function getProductBySupplier($supplier_id)
@@ -80,6 +131,11 @@ class OthersController extends Controller
             $activeBranchId = (int)session('branch_filter_id');
         } else {
             $activeBranchId = (int)($userBranchId ?: 1);
+        }
+
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? get_scoped_branch_ids() : [];
+        if (!empty($scopedBranchIds) && !in_array($activeBranchId, array_map('intval', $scopedBranchIds), true)) {
+            $activeBranchId = (int)$scopedBranchIds[0];
         }
 
         $query = trim((string)request('req'));
@@ -212,6 +268,11 @@ class OthersController extends Controller
             $activeBranchId = (int)session('branch_filter_id');
         } else {
             $activeBranchId = (int)($userBranchId ?: 1);
+        }
+
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? get_scoped_branch_ids() : [];
+        if (!empty($scopedBranchIds) && !in_array($activeBranchId, array_map('intval', $scopedBranchIds), true)) {
+            $activeBranchId = (int)$scopedBranchIds[0];
         }
 
         $query = trim((string)request('req'));
@@ -571,6 +632,11 @@ class OthersController extends Controller
             $activeBranchId = (int)($userBranchId ?: 1);
         }
 
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? get_scoped_branch_ids() : [];
+        if (!empty($scopedBranchIds) && !in_array($activeBranchId, array_map('intval', $scopedBranchIds), true)) {
+            $activeBranchId = (int)$scopedBranchIds[0];
+        }
+
         $validProductIds = get_valid_branch_product_ids($activeBranchId);
 
         $data['product'] = Product::where('id', $my_id)
@@ -621,6 +687,11 @@ class OthersController extends Controller
             $activeBranchId = (int)session('branch_filter_id');
         } else {
             $activeBranchId = (int)($userBranchId ?: 1);
+        }
+
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? get_scoped_branch_ids() : [];
+        if (!empty($scopedBranchIds) && !in_array($activeBranchId, array_map('intval', $scopedBranchIds), true)) {
+            $activeBranchId = (int)$scopedBranchIds[0];
         }
 
         $validProductIds = get_valid_branch_product_ids($activeBranchId);
@@ -896,6 +967,11 @@ class OthersController extends Controller
 
     public function downloadBackup(Request $request)
     {
+        $authUser = auth()->user();
+        if (!$authUser || !$authUser->isSuperAdmin() || !empty($authUser->tenant_id)) {
+            abort(403, 'Unauthorized. Database backups can only be downloaded by the platform SuperAdmin.');
+        }
+
         if (env('APP_MODE') == 'demo') {
             session()->flash('error', 'This Feature is not available in Demo');
             return back();

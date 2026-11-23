@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 
 class ContentPage extends Model
 {
+    use BelongsToTenant;
+
+    public static $allowSharedTenantNull = true;
     protected $table = 'content_pages';
 
     protected $fillable = [

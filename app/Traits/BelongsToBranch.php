@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Traits;
+
+use App\Models\Branch;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+trait BelongsToBranch
+{
+    /**
+     * Boot the BelongsToBranch trait.
+     */
+    public static function bootBelongsToBranch(): void
+    {
+        // 1. Global Scope for Branch Isolation
+        static::addGlobalScope('branchScope', function (Builder $builder) {
+            if (!Auth::check()) {
+                return;
+            }
+
+            $user = Auth::user();
+            $table = $builder->getModel()->getTable();
+
+            // Resolve Tenant ID for the user
+            $tenantId = $user->tenant_id;
+            if (empty($tenantId)) {
+                $rawBranchId = $user->getRawOriginal('branch_id');
+                if ($rawBranchId) {
+                    $tenantId = DB::table('branches')->where('id', $rawBranchId)->value('tenant_id');
+                }
+            }
+
+            // Global Platform SuperAdmin (tenant-less) can view all branches,
+            // or filter by selected branch in session
+            if (empty($tenantId) && ($user->isSuperAdmin() || (int)$user->id === 1)) {
+                $filterBranchId = session('branch_filter_id', null);
+                if ($filterBranchId) {
+                    $builder->where($table . '.branch_id', (int)$filterBranchId);
+                }
+                return;
+            }
+
+            // For SaaS Tenants and regular users, limit strictly to authorized branches
+            $scopedBranchIds = function_exists('get_scoped_branch_ids')
+                ? get_scoped_branch_ids()
+                : [(int)($user->branch_id ?: 1)];
+
+            if (empty($scopedBranchIds)) {
+                $scopedBranchIds = [(int)($user->branch_id ?: 1)];
+            }
+
+            $allowNull = property_exists(static::class, 'allowSharedBranchNull') && static::$allowSharedBranchNull;
+
+            if ($allowNull) {
+                $builder->where(function ($q) use ($table, $scopedBranchIds) {
+                    $q->whereIn($table . '.branch_id', $scopedBranchIds)
+                      ->orWhereNull($table . '.branch_id');
+                });
+            } else {
+                $builder->whereIn($table . '.branch_id', $scopedBranchIds);
+            }
+        });
+
+        // 2. Automatically assign branch_id and tenant_id upon creation
+        static::creating(function ($model) {
+            if (!Auth::check()) {
+                return;
+            }
+
+            $user = Auth::user();
+            $table = $model->getTable();
+
+            // Auto-fill branch_id if missing or empty
+            if (empty($model->branch_id)) {
+                $activeBranchId = session('branch_filter_id') 
+                    ?: session('branch_id') 
+                    ?: $user->getRawOriginal('branch_id');
+
+                $scoped = function_exists('get_scoped_branch_ids') ? get_scoped_branch_ids() : [];
+                if (!empty($scoped) && !in_array((int)$activeBranchId, array_map('intval', $scoped), true)) {
+                    $activeBranchId = $scoped[0] ?? $user->branch_id;
+                }
+
+                $model->branch_id = (int)($activeBranchId ?: 1);
+            }
+
+            // Auto-fill tenant_id if table has it and it is empty
+            if (Schema::hasColumn($table, 'tenant_id') && empty($model->tenant_id)) {
+                $tenantId = $user->tenant_id;
+                if (empty($tenantId) && !empty($model->branch_id)) {
+                    $tenantId = DB::table('branches')->where('id', $model->branch_id)->value('tenant_id');
+                }
+                if (!empty($tenantId)) {
+                    $model->tenant_id = $tenantId;
+                }
+            }
+        });
+    }
+
+    /**
+     * Relationship to Branch.
+     */
+    public function branch()
+    {
+        return $this->belongsTo(Branch::class, 'branch_id');
+    }
+}

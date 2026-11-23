@@ -299,6 +299,9 @@ class GlobalSearchController extends Controller
         // 7. Search Users / Staff
         if ($filterType === 'all' || $filterType === 'users') {
             try {
+                $authUser = auth()->user();
+                $tenantId = $authUser?->tenant_id ?? session('saas_active_tenant_id');
+
                 $userQuery = User::query()
                     ->where(function ($q) use ($query) {
                         $q->where('name', 'LIKE', "%{$query}%")
@@ -306,6 +309,12 @@ class GlobalSearchController extends Controller
                           ->orWhere('phone', 'LIKE', "%{$query}%")
                           ->orWhere('id', $query);
                     });
+
+                if ($tenantId) {
+                    $userQuery->where('tenant_id', $tenantId);
+                } elseif ($authUser && !$authUser->isSuperAdmin() && $authUser->branch_id != 1) {
+                    $userQuery->where('branch_id', $authUser->branch_id);
+                }
 
                 $users = $userQuery->take(4)->get()->map(function ($u) {
                     return [

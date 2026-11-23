@@ -104,15 +104,7 @@ class TenantManager
                 }
             }
 
-            // 3. Fallback: Use demo tenant or first active tenant in development
-            if (!static::$currentTenant) {
-                // If user is superadmin or platform owner, do not attach an arbitrary tenant
-                if (auth()->check() && (auth()->user()->isSuperAdmin() || empty(auth()->user()->tenant_id))) {
-                    return null;
-                }
-                static::$currentTenant = SaasTenant::first();
-            }
-
+            // 3. Fallback: Fail closed if no tenant identified
             return static::$currentTenant;
         } catch (\Throwable $e) {
             // Database table not migrated yet or connection issue
@@ -130,13 +122,6 @@ class TenantManager
             }
             if (!static::$currentTenant && session()->has('saas_active_tenant_id')) {
                 static::$currentTenant = SaasTenant::find(session('saas_active_tenant_id'));
-            }
-            if (!static::$currentTenant) {
-                // If user is superadmin or platform owner, do not attach an arbitrary tenant
-                if (auth()->check() && (auth()->user()->isSuperAdmin() || empty(auth()->user()->tenant_id))) {
-                    return null;
-                }
-                static::$currentTenant = SaasTenant::first();
             }
             return static::$currentTenant;
         } catch (\Throwable $e) {

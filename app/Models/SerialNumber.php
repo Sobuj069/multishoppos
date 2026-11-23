@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+
+use App\Traits\BelongsToBranch;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class SerialNumber extends Model
 {
+    use BelongsToBranch;
     protected $fillable = ['serial_number', 'purchase_id', 'branch_id', 'status'];
 
     public static function syncBranchIds()

@@ -2,20 +2,18 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToBranch;
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class BankAccount extends Model
 {
+    use BelongsToBranch;
+    use BelongsToTenant;
     use HasFactory;
 
-    protected $fillable = [
-        'bank_name',
-        'account_number',
-        'opening_balance',
-        'status',
-        'created_by',
-    ];
+    protected $guarded = ['id'];
 
     public function user()
     {

@@ -3556,57 +3556,39 @@ if (!function_exists('get_valid_branch_product_ids')) {
     function get_valid_branch_product_ids($branchId = null): array
     {
         $user = auth()->user();
-        $userBranchId = $user ? (int)$user->branch_id : 1;
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? get_scoped_branch_ids() : [];
+        $isGlobalSuperAdmin = empty($scopedBranchIds) && $user && ($user->isSuperAdmin() || (int)$user->id === 1);
 
-        $targetBranchId = (int)($branchId ?: (session('branch_filter_id') ?: ($userBranchId ?: 1)));
-        if ($targetBranchId <= 0) {
-            $targetBranchId = 1;
-        }
-
-        // 1. Identify Tenant / Merchant
-        $tenantId = !empty($user?->tenant_id) ? $user->tenant_id : null;
-        if (empty($tenantId) && $user) {
-            $rawBranchId = $user->getRawOriginal('branch_id');
-            if ($rawBranchId) {
-                $tenantId = \Illuminate\Support\Facades\DB::table('branches')->where('id', $rawBranchId)->value('tenant_id');
+        if (!$isGlobalSuperAdmin && !empty($scopedBranchIds)) {
+            $targetBranchId = (int)($branchId ?: (session('branch_filter_id') ?: ($scopedBranchIds[0] ?? 1)));
+            if (!in_array($targetBranchId, array_map('intval', $scopedBranchIds), true)) {
+                $targetBranchId = (int)$scopedBranchIds[0];
             }
-        }
-        $branchObj = \App\Models\Branch::withoutGlobalScopes()->find($targetBranchId);
-        if ($branchObj && !empty($branchObj->tenant_id)) {
-            $tenantId = $branchObj->tenant_id;
-        }
-
-        // 2. Identify allowed branch IDs for this merchant
-        if (!empty($tenantId)) {
-            $allowedBranchIds = \App\Models\Branch::where('tenant_id', $tenantId)
-                ->pluck('id')
-                ->map(fn($id) => (int)$id)
-                ->toArray();
-            if (!in_array($targetBranchId, $allowedBranchIds, true)) {
-                $allowedBranchIds[] = $targetBranchId;
-            }
+            $allowedBranchIds = $scopedBranchIds;
         } else {
-            // Standalone or Platform Admin scoped to a specific branch
-            $allowedBranchIds = [$targetBranchId];
+            $userBranchId = $user ? (int)$user->branch_id : 1;
+            $targetBranchId = (int)($branchId ?: (session('branch_filter_id') ?: ($userBranchId ?: 1)));
+            $allowedBranchIds = $targetBranchId > 0 ? [$targetBranchId] : [1];
         }
 
-        // 3. Products assigned to these branches
+        // 1. Products assigned to these authorized branches
         $assignedProductIds = \App\Models\BranchProduct::whereIn('branch_id', $allowedBranchIds)
             ->pluck('product_id')
             ->toArray();
 
-        // 4. Products purchased in these branches
+        // 2. Products purchased in these authorized branches
         $purchasedProductIds = \App\Models\PurchaseItem::whereIn('branch_id', $allowedBranchIds)
             ->pluck('product_id')
             ->toArray();
 
-        // 5. Products transferred to these branches
+        // 3. Products transferred to these authorized branches
         $transferredProductIds = \App\Models\TransferItem::whereIn('to_branch_id', $allowedBranchIds)
             ->where('status', 1)
             ->pluck('product_id')
             ->toArray();
 
-        // 6. Products created by users belonging to this tenant or branch
+        // 4. Products created within tenant or authorized branches
+        $tenantId = $user?->tenant_id;
         $tenantUserIds = \App\Models\User::when(!empty($tenantId), function ($q) use ($tenantId) {
             $q->where('tenant_id', $tenantId);
         })->when(empty($tenantId), function ($q) use ($allowedBranchIds) {
@@ -3624,7 +3606,8 @@ if (!function_exists('get_valid_branch_product_ids')) {
             $createdProductIds
         ))));
 
-        return array_map('intval', $allProductIds);
+        // Enforce BelongsToTenant scope: strip out any product belonging to another tenant
+        return \App\Models\Product::whereIn('id', $allProductIds)->pluck('id')->map(fn($id) => (int)$id)->toArray();
     }
 }
 

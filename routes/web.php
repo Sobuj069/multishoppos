@@ -188,128 +188,18 @@ Route::get('/.well-known/assetlinks.json', function () {
 
 // Clear & Self-Healing Sync
 
-// Automated Database Migration Web Runner
-Route::get('/migrate', function () {
-    try {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        $output = \Illuminate\Support\Facades\Artisan::output();
-        \Illuminate\Support\Facades\Artisan::call('view:clear');
-        \Illuminate\Support\Facades\Artisan::call('route:clear');
-        \Illuminate\Support\Facades\Artisan::call('config:clear');
-        return "<h2>Database Migrations Run Successfully!</h2><pre>{$output}</pre><p><a href='/ecomdrive/courier'>Go to Courier Hub</a> | <a href='/dashboard'>Go to Dashboard</a></p>";
-    } catch (\Exception $e) {
-        return "<h2>Migration Error:</h2><p style='color:red;'>" . $e->getMessage() . "</p>";
-    }
-});
-
-Route::get('/clear', function () {
-    try { \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]); } catch (\Exception $e) {}
-    // 1. Delete any leftover legacy files
-    $legacyFiles = [
-        public_path('uploads/logo/20260728162148_142.png'),
-        public_path('uploads/logo/20260728162148_559.ico'),
-        public_path('backend/images/fastLogo.jpeg'),
-        public_path('uploads/products/202606141320fastLogo.jpeg'),
-    ];
-    foreach ($legacyFiles as $lf) {
-        if (file_exists($lf)) {
-            @unlink($lf);
-        }
-    }
-
-    // 2. Ensure business settings are SM Cloud POS branding
-    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
-        ['type' => 'system_logo'], ['value' => '20260830222054_523.png']
-    );
-    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
-        ['type' => 'system_icon'], ['value' => '20260831013203_175.png']
-    );
-    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
-        ['type' => 'com_name'], ['value' => 'SM Cloud POS']
-    );
-    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
-        ['type' => 'com_email'], ['value' => 'info@smcloudit.top']
-    );
-    \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
-        ['type' => 'com_address'], ['value' => 'Dhaka, Bangladesh']
-    );
-
-    // 3. Ensure Super Admin, Admin, and Salesman users exist and have correct credentials
-    try {
-        \Illuminate\Support\Facades\Schema::disableForeignKeyConstraints();
-
-        // Ensure roles exist
-        if (\Illuminate\Support\Facades\Schema::hasTable('roles')) {
-            if (!\Illuminate\Support\Facades\DB::table('roles')->where('id', 2)->exists()) {
-                \Illuminate\Support\Facades\DB::table('roles')->insertOrIgnore([
-                    'id' => 2, 'name' => 'Super Admin', 'slug' => 'superadmin', 'status' => 1, 'created_at' => now(), 'updated_at' => now()
-                ]);
-            }
-            if (!\Illuminate\Support\Facades\DB::table('roles')->where('id', 1)->exists()) {
-                \Illuminate\Support\Facades\DB::table('roles')->insertOrIgnore([
-                    'id' => 1, 'name' => 'Admin', 'slug' => 'admin', 'status' => 1, 'created_at' => now(), 'updated_at' => now()
-                ]);
-            }
+// SuperAdmin System Cache & Maintenance (strictly protected)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/clear', function () {
+        $authUser = auth()->user();
+        if (!$authUser || !$authUser->isSuperAdmin() || !empty($authUser->tenant_id)) {
+            abort(403, 'Unauthorized access.');
         }
 
-        // Super Admin (Role 2)
-        foreach (['johirulsobuj03@gmail.com', 'superadmin@smcloud.com'] as $saEmail) {
-            $existing = \Illuminate\Support\Facades\DB::table('users')->where('email', $saEmail)->first();
-            if ($existing) {
-                \Illuminate\Support\Facades\DB::table('users')->where('email', $saEmail)->update([
-                    'name' => 'Super Admin', 'role_id' => 2, 'branch_id' => 1, 'phone' => '01721551970',
-                    'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'updated_at' => now()
-                ]);
-            } else {
-                \Illuminate\Support\Facades\DB::table('users')->insert([
-                    'name' => 'Super Admin', 'email' => $saEmail, 'role_id' => 2, 'branch_id' => 1, 'phone' => '01721551970',
-                    'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'created_at' => now(), 'updated_at' => now()
-                ]);
-            }
-        }
-
-        // Admin (Role 1)
-        $admin = \Illuminate\Support\Facades\DB::table('users')->where('email', 'demopos@smcloud.com')->first();
-        if ($admin) {
-            \Illuminate\Support\Facades\DB::table('users')->where('email', 'demopos@smcloud.com')->update([
-                'name' => 'Admin', 'role_id' => 1, 'branch_id' => 1, 'phone' => '01721551970',
-                'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'updated_at' => now()
-            ]);
-        } else {
-            \Illuminate\Support\Facades\DB::table('users')->insert([
-                'id' => 1, 'name' => 'Admin', 'email' => 'demopos@smcloud.com', 'role_id' => 1, 'branch_id' => 1, 'phone' => '01721551970',
-                'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'created_at' => now(), 'updated_at' => now()
-            ]);
-        }
-
-        // Salesman (Role 3)
-        $salesman = \Illuminate\Support\Facades\DB::table('users')->where('email', 'johirulsobuj341@gmail.com')->first();
-        if ($salesman) {
-            \Illuminate\Support\Facades\DB::table('users')->where('email', 'johirulsobuj341@gmail.com')->update([
-                'name' => 'Salesman', 'role_id' => 3, 'branch_id' => 1, 'phone' => '01575424059',
-                'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'updated_at' => now()
-            ]);
-        } else {
-            \Illuminate\Support\Facades\DB::table('users')->insert([
-                'name' => 'Salesman', 'email' => 'johirulsobuj341@gmail.com', 'role_id' => 3, 'branch_id' => 1, 'phone' => '01575424059',
-                'password' => \Illuminate\Support\Facades\Hash::make('12345678'), 'status' => 1, 'created_at' => now(), 'updated_at' => now()
-            ]);
-        }
-    } finally {
-        \Illuminate\Support\Facades\Schema::enableForeignKeyConstraints();
-    }
-
-    try {
-        \App\Models\ContentPage::ensureTableExists();
-    } catch (\Throwable $e) {}
-
-    \Illuminate\Support\Facades\Cache::flush();
-    Artisan::call('cache:clear');
-    Artisan::call('config:clear');
-    Artisan::call('view:clear');
-    Artisan::call('route:clear');
-
-    return redirect('/')->with('success', 'System cache cleared & branding synced!');
+        \Illuminate\Support\Facades\Cache::flush();
+        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+        return redirect('/dashboard')->with('success', 'System cache cleared successfully!');
+    });
 });
 
 
@@ -950,105 +840,6 @@ Route::prefix('payment/sslcommerz')->name('payment.sslcommerz.')->group(function
 });
 
 Route::get('lang/{lang}', [App\Http\Controllers\LanguageController::class, 'switchLang'])->name('lang.switch');
-
-// Maintenance & Cache Clear Route
-
-// Automated Database Migration Web Runner
-Route::get('/migrate', function () {
-    try {
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        $output = \Illuminate\Support\Facades\Artisan::output();
-        \Illuminate\Support\Facades\Artisan::call('view:clear');
-        \Illuminate\Support\Facades\Artisan::call('route:clear');
-        \Illuminate\Support\Facades\Artisan::call('config:clear');
-        return "<h2>Database Migrations Run Successfully!</h2><pre>{$output}</pre><p><a href='/ecomdrive/courier'>Go to Courier Hub</a> | <a href='/dashboard'>Go to Dashboard</a></p>";
-    } catch (\Exception $e) {
-        return "<h2>Migration Error:</h2><p style='color:red;'>" . $e->getMessage() . "</p>";
-    }
-});
-
-Route::get('/clear', function () {
-    try { \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]); } catch (\Exception $e) {}
-    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
-    \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-
-    // Ensure branding & demo user
-    $settings = [
-        'system_logo' => '20260830222054_523.png',
-        'system_icon' => '20260831013203_175.png',
-        'com_name' => 'SM Cloud POS',
-        'com_email' => 'info@smcloudit.top',
-        'com_phone' => '01721551970, 01575424059',
-        'com_address' => 'Dhaka, Bangladesh',
-    ];
-
-    foreach ($settings as $type => $value) {
-        \Illuminate\Support\Facades\DB::table('business_settings')->updateOrInsert(
-            ['type' => $type],
-            ['value' => $value, 'updated_at' => now()]
-        );
-    }
-
-    \Illuminate\Support\Facades\DB::table('branches')->update([
-        'phone' => '01721551970, 01575424059'
-    ]);
-
-    $demoEmails = [
-        'demopos@smcloud.com',
-        'demouser@gmail.com',
-        'dreampos@smcloud.com',
-        'admin@smcloud.com',
-        'demopos@smcloudit.top',
-    ];
-
-    \Illuminate\Support\Facades\DB::table('users')->where('id', 1)->update([
-        'name' => 'Admin',
-        'email' => 'demopos@smcloud.com',
-        'role_id' => 1,
-        'phone' => '01721551970',
-        'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
-        'status' => 1,
-    ]);
-
-    foreach ($demoEmails as $email) {
-        $existing = \Illuminate\Support\Facades\DB::table('users')->where('email', $email)->first();
-        if ($existing) {
-            \Illuminate\Support\Facades\DB::table('users')->where('email', $email)->update([
-                'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
-                'role_id' => 1,
-                'status' => 1,
-                'phone' => '01721551970',
-            ]);
-        } else {
-            \Illuminate\Support\Facades\DB::table('users')->insert([
-                'name' => 'Admin',
-                'email' => $email,
-                'role_id' => 1,
-                'branch_id' => 1,
-                'phone' => '01721551970',
-                'password' => \Illuminate\Support\Facades\Hash::make('12345678'),
-                'status' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
-    }
-
-    \Illuminate\Support\Facades\DB::table('users')->where('id', '!=', 1)->whereNotNull('phone')->where('phone', '!=', '')->update([
-        'phone' => '01575424059'
-    ]);
-
-    \Illuminate\Support\Facades\DB::table('customers')->where('name', 'LIKE', '%fast%')->update([
-        'name' => 'Walk-in Customer',
-        'email' => null,
-        'address' => 'Dhaka, Bangladesh'
-    ]);
-
-    \Illuminate\Support\Facades\Cache::forget('business_settings');
-
-    return response('<h2>System Cache Cleared & Branding Synchronized Successfully!</h2><p>Admin Login: <b>demopos@smcloud.com</b> / <b>12345678</b></p><p>(Also supports: demouser@gmail.com, dreampos@smcloud.com)</p><p>Phone: 01721551970, 01575424059</p><p><a href="/login">Go to Login</a></p>');
-});
-
 
 // =========================================================================
 // ECOMDRIVE 360° E-COMMERCE OPERATING SUITE ROUTES
