@@ -5186,11 +5186,13 @@
         }
 
         .shwapno-matrix-table-wrap {
-            flex: 1 1 auto;
+            flex: 1 1 100%;
+            height: 100%;
             overflow-y: auto;
             overflow-x: auto;
             min-height: 0;
             background: #ffffff;
+            margin: 0 !important;
         }
 
         .shwapno-cart-table {
@@ -5207,7 +5209,7 @@
             color: #ffffff !important;
             font-size: 11.5px !important;
             font-weight: 700 !important;
-            padding: 8px 6px !important;
+            padding: 6px 6px !important;
             text-transform: uppercase !important;
             letter-spacing: 0.3px !important;
             border: 1px solid #44403c !important;
@@ -5220,7 +5222,7 @@
 
         .shwapno-cart-table tbody td {
             font-size: 12px !important;
-            padding: 5px 6px !important;
+            padding: 4px 6px !important;
             vertical-align: middle !important;
             border: 1px solid #e7e5e4 !important;
             color: #1c1917 !important;
@@ -5236,7 +5238,7 @@
         }
 
         .shwapno-cart-table tbody td input.form-control {
-            height: 30px !important;
+            height: 28px !important;
             font-size: 12px !important;
             padding: 2px 4px !important;
             border-radius: 4px !important;
@@ -7366,22 +7368,6 @@
                                                     </tbody>
                                                 </table>
                                             </div>
-
-                                            <!-- Cart Footer Hotkeys & Status -->
-                                            <div class="shwapno-cart-bottom-strip">
-                                                <div class="shwapno-hotkey-legend">
-                                                    <span class="hotkey-pill"><kbd>F2</kbd> Scan</span>
-                                                    <span class="hotkey-pill"><kbd>F3</kbd> Customer</span>
-                                                    <span class="hotkey-pill"><kbd>F4</kbd> Hold</span>
-                                                    <span class="hotkey-pill"><kbd>F8</kbd> Full Paid</span>
-                                                    <span class="hotkey-pill"><kbd>F9</kbd> Full Due</span>
-                                                    <span class="hotkey-pill"><kbd>F10</kbd> QR Pay</span>
-                                                    <span class="hotkey-pill"><kbd>F12/Enter</kbd> Print Bill</span>
-                                                </div>
-                                                <div class="shwapno-cart-summary-text font-weight-bold">
-                                                    {{ __('Items in Cart') }}: <span class="total_item text-primary">0</span>
-                                                </div>
-                                            </div>
                                         </div>
                                     </div>
 
@@ -7931,22 +7917,6 @@
                                                         <!-- Item rows -->
                                                     </tbody>
                                                 </table>
-                                            </div>
-
-                                            <!-- Cart Footer Hotkeys & Status -->
-                                            <div class="shwapno-cart-bottom-strip">
-                                                <div class="shwapno-hotkey-legend">
-                                                    <span class="hotkey-pill"><kbd>F2</kbd> Scan</span>
-                                                    <span class="hotkey-pill"><kbd>F3</kbd> Customer</span>
-                                                    <span class="hotkey-pill"><kbd>F4</kbd> Hold</span>
-                                                    <span class="hotkey-pill"><kbd>F8</kbd> Full Paid</span>
-                                                    <span class="hotkey-pill"><kbd>F9</kbd> Full Due</span>
-                                                    <span class="hotkey-pill"><kbd>F10</kbd> QR Pay</span>
-                                                    <span class="hotkey-pill"><kbd>F12/Enter</kbd> Print Bill</span>
-                                                </div>
-                                                <div class="shwapno-cart-summary-text font-weight-bold">
-                                                    {{ __('Items in Cart') }}: <span class="total_item text-primary">0</span>
-                                                </div>
                                             </div>
                                         </div>
                                     </div>
