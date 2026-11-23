@@ -78,7 +78,7 @@
             flex-direction: column !important;
         }
 
-        .main-pos-col .table-responsive {
+        .main-pos-col .table-responsive:not(.shwapno-matrix-table-wrap) {
             flex: 1 1 auto !important;
             overflow-y: auto !important;
             min-height: 180px !important;
@@ -6459,7 +6459,14 @@
             padding: 8px !important;
         }
 
-        .pos-catalog-panel-card .pos-catalog-modal-header {
+        /* Catalog header bar: hidden when docked to eliminate wasted space */
+        .pos-catalog-panel-card > .pos-catalog-modal-header,
+        .sidebar-pos-col:not(.catalog-modal-open) .pos-catalog-modal-header {
+            display: none !important;
+        }
+
+        .sidebar-pos-col.catalog-modal-open .pos-catalog-modal-header {
+            display: flex !important;
             padding: 7px 11px !important;
             border-radius: 9px 9px 0 0 !important;
         }
@@ -6798,15 +6805,64 @@
             }
         }
 
-        /* CENTER CART PANEL: HIGH-DENSITY 10+ ITEM DESIGN */
+        /* CENTER CART PANEL: HIGH-DENSITY 10+ ITEM DESIGN & ZERO WHITESPACE */
         .shwapno-main-workspace {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: stretch !important;
             gap: 8px !important;
+            flex: 1 1 100% !important;
+            height: 100% !important;
+            max-height: 100% !important;
+            min-height: 0 !important;
+            width: 100% !important;
+            overflow: hidden !important;
         }
 
         .shwapno-cart-section {
             flex: 1 1 auto !important;
             width: auto !important;
             min-width: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            height: 100% !important;
+            max-height: 100% !important;
+            min-height: 0 !important;
+        }
+
+        .shwapno-table-card,
+        .shwapno-cart-section .shwapno-table-card {
+            background: #ffffff !important;
+            border: 1px solid #e7e5e4 !important;
+            border-radius: 8px !important;
+            box-shadow: 0 1px 3px rgba(28, 25, 23, 0.05) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            flex: 1 1 100% !important;
+            height: 100% !important;
+            max-height: 100% !important;
+            min-height: 0 !important;
+            overflow: hidden !important;
+        }
+
+        .main-pos-col .table-responsive.shwapno-matrix-table-wrap,
+        .shwapno-cart-section .table-responsive.shwapno-matrix-table-wrap,
+        .shwapno-table-card .shwapno-matrix-table-wrap,
+        .shwapno-matrix-table-wrap {
+            display: block !important;
+            flex: 1 1 100% !important;
+            height: 100% !important;
+            max-height: 100% !important;
+            min-height: 0 !important;
+            overflow-y: auto !important;
+            overflow-x: auto !important;
+            background: #ffffff !important;
+            margin: 0 !important;
+        }
+
+        .shwapno-cart-table {
+            width: 100% !important;
+            margin-bottom: 0 !important;
         }
 
         .shwapno-cart-table thead tr.shwapno-thead-row th,
@@ -6823,8 +6879,13 @@
         }
 
         .pos-cart-item-cell {
-            min-width: 115px;
-            max-width: 210px;
+            min-width: 90px;
+            max-width: 160px;
+        }
+
+        .pos-cart-item-title-wrap {
+            display: flex;
+            align-items: center;
         }
 
         .pos-cart-item-title {
@@ -6835,6 +6896,7 @@
             -webkit-line-clamp: 1;
             -webkit-box-orient: vertical;
             overflow: hidden;
+            word-break: break-word;
         }
 
         .pos-cart-item-subline {
@@ -6853,15 +6915,51 @@
         }
 
         .pos-cart-rate-cell {
-            min-width: 58px;
+            min-width: 76px;
+        }
+
+        .pos-rate-flex-wrap {
+            min-width: 72px;
+        }
+
+        .pos-cart-rate-cell input.rate {
+            min-width: 48px !important;
+            width: 100% !important;
+            text-align: center !important;
+            font-weight: 700 !important;
         }
 
         .pos-cart-disc-cell {
-            min-width: 48px;
+            min-width: 58px;
+        }
+
+        .pos-cart-disc-cell input.product_discount {
+            min-width: 48px !important;
+            width: 100% !important;
+            text-align: center !important;
+            font-weight: 700 !important;
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 4px !important;
+            padding: 2px 4px !important;
+        }
+
+        .pos-cart-disc-cell input.product_discount:focus {
+            border-color: #872c00 !important;
+            box-shadow: 0 0 0 2px rgba(135, 44, 0, 0.15) !important;
         }
 
         .pos-cart-total-cell {
-            min-width: 64px;
+            min-width: 74px;
+        }
+
+        .pos-cart-total-cell input.sub_total {
+            min-width: 64px !important;
+            width: 100% !important;
+            text-align: right !important;
+            font-weight: 800 !important;
+            padding-right: 4px !important;
+            background: #f8fafc !important;
         }
 
         .pos-cart-act-cell {
@@ -7373,17 +7471,17 @@
                                                 <table class="table shwapno-cart-table table-striped text-center">
                                                     <thead>
                                                         <tr class="shwapno-thead-row">
-                                                            <th width="34%" class="text-left pl-2">{{ __('Item / Variation') }}</th>
-                                                            <th width="13%">{{ __('Rate') }}</th>
+                                                            <th width="26%" class="text-left pl-2">{{ __('Item / Variation') }}</th>
+                                                            <th width="16%">{{ __('Rate') }}</th>
                                                             @if ($show_imei)
                                                                 <th width="11%">{{ __('IMEI') }}</th>
                                                             @endif
                                                             @if ($show_warranty)
                                                                 <th width="10%">{{ __('Warranty') }}</th>
                                                             @endif
-                                                            <th width="21%" style="min-width: 112px;">{{ __('Qty') }}</th>
-                                                            <th width="11%">{{ __('Disc') }}</th>
-                                                            <th width="15%">{{ __('Total') }}</th>
+                                                            <th width="19%" style="min-width: 104px;">{{ __('Qty') }}</th>
+                                                            <th width="14%">{{ __('Disc') }}</th>
+                                                            <th width="19%">{{ __('Total') }}</th>
                                                             <th width="6%">{{ __('Act') }}</th>
                                                         </tr>
                                                     </thead>
@@ -7905,17 +8003,17 @@
                                                 <table class="table shwapno-cart-table table-striped text-center">
                                                     <thead>
                                                         <tr class="shwapno-thead-row">
-                                                            <th width="34%" class="text-left pl-2">{{ __('Item / Variation') }}</th>
-                                                            <th width="13%">{{ __('Rate') }}</th>
+                                                            <th width="26%" class="text-left pl-2">{{ __('Item / Variation') }}</th>
+                                                            <th width="16%">{{ __('Rate') }}</th>
                                                             @if ($show_imei)
                                                                 <th width="11%">{{ __('IMEI') }}</th>
                                                             @endif
                                                             @if ($show_warranty)
                                                                 <th width="10%">{{ __('Warranty') }}</th>
                                                             @endif
-                                                            <th width="21%" style="min-width: 112px;">{{ __('Qty') }}</th>
-                                                            <th width="11%">{{ __('Disc') }}</th>
-                                                            <th width="15%">{{ __('Total') }}</th>
+                                                            <th width="19%" style="min-width: 104px;">{{ __('Qty') }}</th>
+                                                            <th width="14%">{{ __('Disc') }}</th>
+                                                            <th width="19%">{{ __('Total') }}</th>
                                                             <th width="6%">{{ __('Act') }}</th>
                                                         </tr>
                                                     </thead>
@@ -10464,11 +10562,8 @@
             let dom = `
                     <tr id="tbody_tr" class="item-row" data-is-service="${data.product.is_service || 0}" data-product-id="${data.product.id}">
                         <td class="table_data_style_left text-left pos-cart-item-cell">
-                            <div class="d-flex align-items-center justify-content-between" style="gap: 4px;">
+                            <div class="pos-cart-item-title-wrap">
                                 <span class="font-weight-bold pos-cart-item-title" title="${data.product.name.replace(/"/g, '&quot;')}">${data.product.name}</span>
-                                <a href="javascript:void(0)" class="edit-description-btn flex-shrink-0" data-id="${data.product.id}" data-name="${data.product.name.replace(/"/g, '&quot;')}" title="{{ __('Edit Note/Desc') }}" style="cursor: pointer;">
-                                    <i class="fa fa-edit text-primary" style="font-size: 11px;"></i>
-                                </a>
                             </div>
                             <div class="pos-cart-item-subline">
                                 ${data.product.is_service == 0 ? `<small class="stock-info-label text-muted">Stk: ${displayStock || '0'}</small>` : `<small class="text-info font-weight-bold">Svc</small>`}
@@ -10486,9 +10581,14 @@
                             <input type="hidden" class="offer-details-input" name="new_details[]" value="${item_note || ''}" />
                         </td>
                         <td class="pos-cart-rate-cell">
-                            <input type="text" style="width: 100%;" 
-                                class="form-control rate" 
-                                name="rate[]" value="${data.product.selling_price || 0}" placeholder="Rate" />
+                            <div class="pos-rate-flex-wrap d-flex align-items-center" style="gap: 3px;">
+                                <input type="text" 
+                                    class="form-control rate flex-grow-1" 
+                                    name="rate[]" value="${data.product.selling_price || 0}" placeholder="Rate" />
+                                <a href="javascript:void(0)" class="edit-description-btn flex-shrink-0" data-id="${data.product.id}" data-name="${data.product.name.replace(/"/g, '&quot;')}" title="{{ __('Edit Note/Desc') }}" style="cursor: pointer; color: #0284c7; padding: 1px 2px; line-height: 1;">
+                                    <i class="fa fa-edit" style="font-size: 11px;"></i>
+                                </a>
+                            </div>
                             @if (env('SHOW_COST_RATE_IN_POS') == 'yes')
                                 <div class="text-danger font-weight-bold text-center cost-rate-label" style="font-size: 9.5px; line-height: 1.1; margin-top: 2px;">
                                     C: ${parseFloat(data.product.purchase_price || 0).toFixed(0)}
