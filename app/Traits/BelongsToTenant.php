@@ -24,6 +24,11 @@ trait BelongsToTenant
             $user = Auth::user();
             $table = $builder->getModel()->getTable();
 
+            // Safety check: Only scope if the underlying table actually has a tenant_id column
+            if (!Schema::hasColumn($table, 'tenant_id')) {
+                return;
+            }
+
             // Resolve Tenant ID for current user
             $tenantId = $user->tenant_id;
             if (empty($tenantId) && !empty($user->branch_id)) {

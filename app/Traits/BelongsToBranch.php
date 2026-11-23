@@ -24,6 +24,11 @@ trait BelongsToBranch
             $user = Auth::user();
             $table = $builder->getModel()->getTable();
 
+            // Safety check: Only scope if the underlying table actually has a branch_id column
+            if (!Schema::hasColumn($table, 'branch_id')) {
+                return;
+            }
+
             // Resolve Tenant ID for the user
             $tenantId = $user->tenant_id;
             if (empty($tenantId)) {
@@ -73,8 +78,8 @@ trait BelongsToBranch
             $user = Auth::user();
             $table = $model->getTable();
 
-            // Auto-fill branch_id if missing or empty
-            if (empty($model->branch_id)) {
+            // Auto-fill branch_id if table has it and it is empty
+            if (Schema::hasColumn($table, 'branch_id') && empty($model->branch_id)) {
                 $activeBranchId = session('branch_filter_id') 
                     ?: session('branch_id') 
                     ?: $user->getRawOriginal('branch_id');
