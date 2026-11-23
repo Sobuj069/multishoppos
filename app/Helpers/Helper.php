@@ -3375,13 +3375,22 @@ if (!function_exists('is_invoice_qr_enabled')) {
      */
     function is_invoice_qr_enabled()
     {
-        if (strtolower(trim((string)env('APP_QR_CODE', 'yes'))) === 'no') {
-            return false;
+        $setting = function_exists('get_setting') ? get_setting('app_qr_code') : null;
+        if ($setting !== null && $setting !== '') {
+            return in_array(strtolower(trim((string)$setting)), ['yes', '1', 'true', 'on']);
         }
-        if (get_setting('inv_qr_code') === 'no') {
-            return false;
+
+        $invQr = function_exists('get_setting') ? get_setting('inv_qr_code') : null;
+        if ($invQr !== null && $invQr !== '') {
+            return in_array(strtolower(trim((string)$invQr)), ['yes', '1', 'true', 'on']);
         }
-        return true;
+
+        $env = env('APP_QR_CODE');
+        if ($env !== null && $env !== '') {
+            return in_array(strtolower(trim((string)$env)), ['yes', '1', 'true', 'on']);
+        }
+
+        return false;
     }
 }
 

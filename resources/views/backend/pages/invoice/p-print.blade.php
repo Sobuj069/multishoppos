@@ -570,6 +570,7 @@
                             </div>
 
                             {{-- INVOICE QR CODE (PAYMENT WHEN DUE > 0, OR VERIFIED DIGITAL RECEIPT WHEN PAID) --}}
+                            @if(is_invoice_qr_enabled())
                             @php
                                 if ($isSsl && $dueAmount > 0) {
                                     $qrPrintUrl = $checkoutUrl;
@@ -601,6 +602,7 @@
                                 </div>
                                 <div style="font-size: 9.5px; font-weight: bold; color: #000; margin-top: 2px;">ফোনের ক্যামেরা (Camera/Lens) দিয়ে স্ক্যান করুন</div>
                             </div>
+                            @endif
 
                         </div>
                         <hr>

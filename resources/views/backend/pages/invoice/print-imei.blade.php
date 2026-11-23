@@ -937,6 +937,7 @@
                             <div class="signature-label">{{ __('Customer Signature') }}</div>
                         </div>
 
+                        @if(is_invoice_qr_enabled())
                         @php
                             $qrInvoiceData = $targetQrUrl;
                         @endphp
@@ -947,6 +948,7 @@
                                 {{ ($isSsl && $dueAmount > 0) ? __('Scan & Pay (bKash)') : __('Scan for Receipt') }}
                             </div>
                         </div>
+                        @endif
 
                         <div class="signature-block">
                             <div class="signature-line"></div>

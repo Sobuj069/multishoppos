@@ -499,7 +499,7 @@ body.dark-theme .master-save-bar {
                             'icon' => 'feather icon-grid',
                             'icon_bg' => 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600',
                             'desc' => __('Render dynamic scannable QR verification codes on all thermal receipts and A4 printed invoices.'),
-                            'checked' => (env('APP_QR_CODE', 'yes') == 'yes')
+                            'checked' => (function_exists('is_invoice_qr_enabled') ? is_invoice_qr_enabled() : (env('APP_QR_CODE', 'yes') == 'yes'))
                         ],
                         'APP_ZATCA' => [
                             'title' => __('Saudi ZATCA Phase-1 QR'),

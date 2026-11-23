@@ -100,6 +100,10 @@ class SuperAdminSettingsController extends Controller
                 ['type' => 'app_pos_default_catalog'],
                 ['value' => $request->has('APP_POS_DEFAULT_CATALOG') ? 'yes' : 'no']
             );
+            BusinessSetting::updateOrCreate(
+                ['type' => 'app_qr_code'],
+                ['value' => $request->has('APP_QR_CODE') ? 'yes' : 'no']
+            );
         } catch (\Throwable $e) {}
 
         try {

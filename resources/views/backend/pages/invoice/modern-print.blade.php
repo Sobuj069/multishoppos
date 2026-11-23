@@ -294,6 +294,7 @@
                         </div>
                     </div>
 
+                    @if(is_invoice_qr_enabled())
                     <div class="d-flex align-items-center mt-3 p-2 bg-light rounded-xl border" style="gap: 12px;">
                         <img src="https://api.qrserver.com/v1/create-qr-code/?size=95x95&data={{ urlencode($targetQrUrl) }}" 
                              alt="QR" style="width: 72px; height: 72px; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; padding: 2px;" />
@@ -306,6 +307,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                 </div>
                 <div class="col-5">
                     <div class="inv-summary-box">
