@@ -1,6 +1,6 @@
 /**
  * @fileoverview Bangla POS Soundbox & Voice Notification Engine
- * Authentic Soundbox Chime + Natural Bengali Speech Synthesis
+ * High-fidelity Electronic Soundbox Chime + Natural Bengali Speech Synthesis
  */
 (function (window) {
     'use strict';
@@ -14,9 +14,9 @@
         init: function () {
             var stored = localStorage.getItem('pos_soundbox_enabled');
             this.enabled = (stored === null || stored === '1' || stored === 'true');
-            
-            // Warm up audio context on first user interaction
+
             var self = this;
+            // Unlock Web Audio context on user interaction
             ['click', 'keydown', 'touchstart'].forEach(function (eType) {
                 window.addEventListener(eType, function unlock() {
                     self.getAudioContext();
@@ -40,56 +40,70 @@
                 }
             }
             if (this.audioCtx && this.audioCtx.state === 'suspended') {
-                this.audioCtx.resume();
+                this.audioCtx.resume().catch(function () {});
             }
             return this.audioCtx;
         },
 
-        // Play the characteristic dual-tone Soundbox chime (like bKash / Paytm soundboxes)
+        // Play authentic electronic soundbox payment chime (Loud, crisp and crystal-clear)
         playChime: function (callback) {
             if (!this.enabled) {
                 if (typeof callback === 'function') callback();
                 return;
             }
 
+            var self = this;
             var ctx = this.getAudioContext();
             if (!ctx) {
                 if (typeof callback === 'function') callback();
                 return;
             }
 
+            // Always ensure audio context is running
+            if (ctx.state === 'suspended') {
+                ctx.resume().then(function () {
+                    self._generateChimeTones(ctx, callback);
+                }).catch(function () {
+                    if (typeof callback === 'function') callback();
+                });
+            } else {
+                self._generateChimeTones(ctx, callback);
+            }
+        },
+
+        _generateChimeTones: function (ctx, callback) {
             try {
                 var now = ctx.currentTime;
+                var vol = Math.max(0.1, Math.min(1.0, this.volume || 1.0));
 
-                // Tone 1: 587.33 Hz (D5)
-                var osc1 = ctx.createOscillator();
-                var gain1 = ctx.createGain();
-                osc1.type = 'sine';
-                osc1.frequency.setValueAtTime(587.33, now);
-                gain1.gain.setValueAtTime(0, now);
-                gain1.gain.linearRampToValueAtTime(0.35 * self.volume, now + 0.02);
-                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-                osc1.connect(gain1);
-                gain1.connect(ctx.destination);
-                osc1.start(now);
-                osc1.stop(now + 0.18);
+                // Soundbox Arpeggio Chime: 587.33Hz (D5) -> 739.99Hz (F#5) -> 880Hz (A5) -> 1174.66Hz (D6)
+                var notes = [
+                    { f: 587.33, start: 0.00, dur: 0.16, gain: 0.35 * vol },
+                    { f: 739.99, start: 0.08, dur: 0.16, gain: 0.40 * vol },
+                    { f: 880.00, start: 0.16, dur: 0.22, gain: 0.45 * vol },
+                    { f: 1174.66, start: 0.24, dur: 0.40, gain: 0.50 * vol }
+                ];
 
-                // Tone 2: 880.00 Hz (A5)
-                var osc2 = ctx.createOscillator();
-                var gain2 = ctx.createGain();
-                osc2.type = 'sine';
-                osc2.frequency.setValueAtTime(880.00, now + 0.12);
-                gain2.gain.setValueAtTime(0, now + 0.12);
-                gain2.gain.linearRampToValueAtTime(0.4 * self.volume, now + 0.14);
-                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-                osc2.connect(gain2);
-                gain2.connect(ctx.destination);
-                osc2.start(now + 0.12);
-                osc2.stop(now + 0.45);
+                notes.forEach(function (n) {
+                    var osc = ctx.createOscillator();
+                    var gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(n.f, now + n.start);
+
+                    gain.gain.setValueAtTime(0.0001, now + n.start);
+                    gain.gain.linearRampToValueAtTime(n.gain, now + n.start + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + n.start + n.dur);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+
+                    osc.start(now + n.start);
+                    osc.stop(now + n.start + n.dur);
+                });
 
                 setTimeout(function () {
                     if (typeof callback === 'function') callback();
-                }, 350);
+                }, 480);
             } catch (err) {
                 console.warn('Audio chime error:', err);
                 if (typeof callback === 'function') callback();
@@ -99,15 +113,15 @@
         // Search for Bengali Voice
         getBengaliVoice: function () {
             if (!('speechSynthesis' in window)) return null;
-            var voices = window.speechSynthesis.getVoices();
-            // 1. Try exact bn-BD / bn-IN
+            var voices = window.speechSynthesis.getVoices() || [];
+            // 1. Try exact match for bn-BD / bn-IN
             for (var i = 0; i < voices.length; i++) {
                 var lang = (voices[i].lang || '').toLowerCase();
-                if (lang.indexOf('bn-bd') !== -1 || lang.indexOf('bn-in') !== -1 || lang === 'bn' || lang.indexOf('bengali') !== -1) {
+                if (lang.indexOf('bn-bd') !== -1 || lang.indexOf('bn-in') !== -1 || lang === 'bn') {
                     return voices[i];
                 }
             }
-            // 2. Fallback to any voice with Bangla in name
+            // 2. Try match for voice name
             for (var j = 0; j < voices.length; j++) {
                 var name = (voices[j].name || '').toLowerCase();
                 if (name.indexOf('bangla') !== -1 || name.indexOf('bengali') !== -1 || name.indexOf('bashkar') !== -1) {
@@ -131,7 +145,7 @@
                 'পঞ্চাশ', 'একান্ন', 'বায়ান্ন', 'তিপ্পান্ন', 'চুয়ান্ন', 'পঞ্চান্ন', 'ছাপ্পান্ন', 'সাতান্ন', 'আটান্ন', 'ঊনষাট',
                 'ষাট', 'একষট্টি', 'বাষট্টি', 'তেষট্টি', 'চৌষট্টি', 'পঁয়ষট্টি', 'ছেষট্টি', 'সাতষট্টি', 'আটষট্টি', 'ঊনসত্তর',
                 'সত্তর', 'একাত্তর', 'বাহাত্তর', 'তিয়াত্তর', 'চুয়াত্তর', 'পঁচাত্তর', 'ছিয়াত্তর', 'সাতাত্তর', 'আটাত্তর', 'ঊনআশি',
-                'আশি', 'একাশি', 'বিরাশি', 'তিরাশি', 'চুরাশি', 'পঁচাশি', 'ছিয়াশি', 'সাতাশি', 'আটাশি', 'ঊননব্বই',
+                'আশি', 'একাশি', 'বিরাশি', 'তিরাশি', 'চুরাশি', 'পঁচাশি', 'ছিয়াশি', 'সাতাসি', 'আটাশি', 'ঊননব্বই',
                 'নব্বই', 'একানব্বই', 'বিরানব্বই', 'তিরানব্বই', 'চুরানব্বই', 'পঁচানব্বই', 'ছিয়ানব্বই', 'সাতানব্বই', 'আটানব্বই', 'নিরানব্বই'
             ];
 
@@ -172,27 +186,42 @@
             return words.trim() + ' টাকা';
         },
 
-        // Speak Bangla phrase
-        speak: function (text) {
+        // Speak phrase with smart language fallback
+        speak: function (banglaText, englishFallback) {
             if (!this.enabled) return;
             if (!('speechSynthesis' in window)) return;
 
-            window.speechSynthesis.cancel(); // Stop any pending speech
-
-            var utterance = new SpeechSynthesisUtterance(text);
-            utterance.rate = 0.95; // Slightly slower for crisp clarity
-            utterance.pitch = 1.05;
-            utterance.volume = this.volume;
+            try {
+                window.speechSynthesis.cancel();
+            } catch (e) {}
 
             var voice = this.getBengaliVoice();
-            if (voice) {
-                utterance.voice = voice;
-                utterance.lang = voice.lang || 'bn-BD';
-            } else {
-                utterance.lang = 'bn-BD';
+            var textToSpeak = banglaText;
+            var langCode = 'bn-BD';
+
+            // If no Bengali voice installed in Windows/browser, speak clear English phonetic
+            if (!voice && englishFallback) {
+                textToSpeak = englishFallback;
+                langCode = 'en-US';
             }
 
-            window.speechSynthesis.speak(utterance);
+            var utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.rate = 0.95;
+            utterance.pitch = 1.05;
+            utterance.volume = Math.max(0.1, Math.min(1.0, this.volume || 1.0));
+            utterance.lang = langCode;
+
+            if (voice) {
+                utterance.voice = voice;
+            }
+
+            setTimeout(function () {
+                try {
+                    window.speechSynthesis.speak(utterance);
+                } catch (err) {
+                    console.warn('Speech synthesis error:', err);
+                }
+            }, 60);
         },
 
         /**
@@ -207,29 +236,40 @@
             var self = this;
 
             var amountWords = amount > 0 ? this.numberToBanglaWords(amount) : '';
+            var roundedAmount = Math.round(amount);
 
-            var message = '';
+            var banglaMessage = '';
+            var englishFallback = '';
+
             if (method.indexOf('bkash') !== -1 || method.indexOf('বিকাশ') !== -1) {
-                message = 'বিকাশে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                banglaMessage = 'বিকাশে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                englishFallback = 'bKash payment ' + (roundedAmount > 0 ? roundedAmount + ' Taka ' : '') + 'received. Thank you!';
             } else if (method.indexOf('nagad') !== -1 || method.indexOf('নগদ') !== -1) {
-                message = 'নগদে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                banglaMessage = 'নগদে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                englishFallback = 'Nagad payment ' + (roundedAmount > 0 ? roundedAmount + ' Taka ' : '') + 'received. Thank you!';
             } else if (method.indexOf('rocket') !== -1 || method.indexOf('রকেট') !== -1) {
-                message = 'রকেটে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                banglaMessage = 'রকেটে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                englishFallback = 'Rocket payment ' + (roundedAmount > 0 ? roundedAmount + ' Taka ' : '') + 'received. Thank you!';
             } else if (method.indexOf('card') !== -1 || method.indexOf('কার্ড') !== -1) {
-                message = 'কার্ডে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                banglaMessage = 'কার্ডে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                englishFallback = 'Card payment ' + (roundedAmount > 0 ? roundedAmount + ' Taka ' : '') + 'received. Thank you!';
             } else if (method.indexOf('due') !== -1 || method.indexOf('বাকি') !== -1) {
-                message = 'বাকিতে বিল সফলভাবে সম্পন্ন হয়েছে। ধন্যবাদ!';
+                banglaMessage = 'বাকিতে বিল সফলভাবে সম্পন্ন হয়েছে। ধন্যবাদ!';
+                englishFallback = 'Credit bill completed successfully. Thank you!';
             } else {
                 if (amount > 0) {
-                    message = 'বিল সফলভাবে সম্পন্ন হয়েছে, ' + amountWords + ' গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                    banglaMessage = 'বিল সফলভাবে সম্পন্ন হয়েছে, ' + amountWords + ' গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                    englishFallback = 'Bill completed, ' + roundedAmount + ' Taka received. Thank you!';
                 } else {
-                    message = 'বিল সফলভাবে সম্পন্ন হয়েছে। ধন্যবাদ!';
+                    banglaMessage = 'বিল সফলভাবে সম্পন্ন হয়েছে। ধন্যবাদ!';
+                    englishFallback = 'Bill completed successfully. Thank you!';
                 }
             }
 
-            // Play the electronic soundbox chime, then speak
+            // 1. Play crystal-clear Soundbox chime
             this.playChime(function () {
-                self.speak(message);
+                // 2. Speak the voice notification
+                self.speak(banglaMessage, englishFallback);
             });
         },
 

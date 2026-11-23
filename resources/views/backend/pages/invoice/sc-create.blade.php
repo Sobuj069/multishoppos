@@ -8880,7 +8880,7 @@
                     message: 'Voice Notifications: ENABLED',
                     position: 'topRight'
                 });
-                window.PosSoundbox.speak('সাউন্ডবক্স ভয়েস নোটিফিকেশন চালু করা হয়েছে।');
+                window.PosSoundbox.announcePayment({ method: 'bkash', amount: 1500 });
             } else {
                 $btn.css('color', '#9ca3af').html('<i class="fa-solid fa-volume-xmark"></i>');
                 iziToast.info({
