@@ -5298,50 +5298,34 @@
             font-weight: 700 !important;
         }
 
-        .shwapno-cart-bottom-strip {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        /* Cart Bottom Action Buttons Strip (Pinned under Cart) */
+        .shwapno-cart-action-strip {
+            padding: 8px 10px;
             background: #fafaf9;
             border-top: 1px solid #e7e5e4;
-            padding: 6px 12px;
-            font-size: 11.5px;
-            flex-shrink: 0;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .shwapno-hotkey-legend {
             display: flex;
-            align-items: center;
+            flex-direction: column;
             gap: 6px;
-            flex-wrap: wrap;
+            flex-shrink: 0;
+            box-sizing: border-box;
         }
 
-        .hotkey-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: #f5f5f4;
-            color: #44403c;
-            border: 1px solid #e7e5e4;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 600;
+        .shwapno-cart-action-strip .shwapno-action-subrow {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            width: 100%;
         }
 
-        .hotkey-pill kbd {
-            background: #292524;
-            color: #ffffff;
-            font-size: 10px;
-            padding: 1px 4px;
-            border-radius: 3px;
-            font-weight: 700;
+        .shwapno-cart-action-strip .btn-shwapno-sub {
+            height: 38px;
+            font-size: 13px;
         }
 
-        .shwapno-cart-summary-text .total_item {
-            color: #872c00 !important;
+        .shwapno-cart-action-strip .btn-shwapno-main {
+            height: 44px;
+            font-size: 14.5px;
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
         }
 
         /* RIGHT PANEL: SETTLEMENT REGISTER CARD */
@@ -5934,36 +5918,11 @@
             border-color: #44403c !important;
         }
 
-        /* Cart Bottom Shortcut Strip */
-        .dark-theme .shwapno-cart-bottom-strip,
-        body.dark-theme .shwapno-cart-bottom-strip {
+        /* Cart Bottom Action Buttons Strip (Dark Theme) */
+        .dark-theme .shwapno-cart-action-strip,
+        body.dark-theme .shwapno-cart-action-strip {
             background: #141210 !important;
             border-top: 1px solid #44403c !important;
-            color: #f5f5f4 !important;
-        }
-
-        .dark-theme .hotkey-pill,
-        body.dark-theme .hotkey-pill {
-            background: #292524 !important;
-            color: #d6d3d1 !important;
-            border: 1px solid #44403c !important;
-        }
-
-        .dark-theme .hotkey-pill kbd,
-        body.dark-theme .hotkey-pill kbd {
-            background: #0c0a09 !important;
-            color: #fdba74 !important;
-            border: 1px solid #57534e !important;
-        }
-
-        .dark-theme .shwapno-cart-summary-text,
-        body.dark-theme .shwapno-cart-summary-text {
-            color: #d6d3d1 !important;
-        }
-
-        .dark-theme .shwapno-cart-summary-text .total_item,
-        body.dark-theme .shwapno-cart-summary-text .total_item {
-            color: #fdba74 !important;
         }
 
         /* Right Panel Register & Ledger */
@@ -6961,18 +6920,8 @@
             align-items: center !important;
         }
 
-        .shwapno-cart-bottom-strip {
-            padding: 4px 8px !important;
-            font-size: 10.5px !important;
-        }
-
-        .shwapno-hotkey-legend {
-            gap: 4px !important;
-        }
-
-        .hotkey-pill {
-            padding: 1px 5px !important;
-            font-size: 10px !important;
+        .shwapno-cart-action-strip {
+            padding: 6px 8px !important;
         }
 
         /* RIGHT BILLING REGISTER: ZERO CUT-OFF, COMPLETE INFO, PINNED ACTION BUTTONS */
@@ -7415,6 +7364,37 @@
                                                     </tbody>
                                                 </table>
                                             </div>
+
+                                            <!-- Pinned Action Settlement Buttons (Under Cart) -->
+                                            <div class="shwapno-cart-action-strip">
+                                                @if(isset($quotation))
+                                                <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
+                                                    <i class="fa-solid fa-receipt mr-1"></i> {{ __('UPDATE QUOTATION') }}
+                                                </button>
+                                                @elseif(isset($preOrder) && !request('convert_mode'))
+                                                <button type="button" class="btn-shwapno-main btn-pre-order-submit" title="{{ __('Update Pre-Order') }}">
+                                                    <i class="fa-solid fa-save mr-2"></i> {{ __('UPDATE PRE-ORDER') }}
+                                                </button>
+                                                @else
+                                                @if(env('APP_ONLINE') == 'yes' && !request('convert_mode'))
+                                                <button type="button" class="btn-shwapno-sub btn-pre-order-submit mb-1" style="height: 28px; font-size: 11px;" title="{{ __('Place Pre-Order without stock deduction') }}">
+                                                    <i class="fa-solid fa-clock mr-1"></i> {{ __('PRE-ORDER') }}
+                                                </button>
+                                                @endif
+
+                                                <div class="shwapno-action-subrow">
+                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
+                                                        <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('DUE (F9)') }}
+                                                    </button>
+                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10">
+                                                        <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
+                                                    </button>
+                                                </div>
+                                                <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
+                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL & PRINT (F12)') }}
+                                                </button>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
 
@@ -7599,33 +7579,6 @@
                                                         @endif
                                                     </div>
                                                 </div>
-                                            </div>
-
-                                            <!-- 4. PINNED ACTION SETTLEMENT BUTTONS (ALWAYS VISIBLE) -->
-                                            <div class="shwapno-action-footer">
-                                                @if(isset($preOrder) && !request('convert_mode'))
-                                                <button type="button" class="btn-shwapno-main btn-pre-order-submit" title="{{ __('Update Pre-Order') }}">
-                                                    <i class="fa-solid fa-save mr-2"></i> {{ __('UPDATE PRE-ORDER') }}
-                                                </button>
-                                                @else
-                                                @if(env('APP_ONLINE') == 'yes' && !request('convert_mode'))
-                                                <button type="button" class="btn-shwapno-sub btn-pre-order-submit" style="height: 28px; font-size: 11px;" title="{{ __('Place Pre-Order without stock deduction') }}">
-                                                    <i class="fa-solid fa-clock mr-1"></i> {{ __('PRE-ORDER') }}
-                                                </button>
-                                                @endif
-
-                                                <div class="shwapno-action-subrow">
-                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
-                                                        <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('DUE (F9)') }}
-                                                    </button>
-                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10">
-                                                        <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
-                                                    </button>
-                                                </div>
-                                                <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
-                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL & PRINT (F12)') }}
-                                                </button>
-                                                @endif
                                             </div>
 
                                             <!-- Hidden inputs for JS compatibility -->
@@ -7943,6 +7896,37 @@
                                                     </tbody>
                                                 </table>
                                             </div>
+
+                                            <!-- Pinned Action Settlement Buttons (Under Cart) -->
+                                            <div class="shwapno-cart-action-strip">
+                                                @if(isset($quotation))
+                                                <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
+                                                    <i class="fa-solid fa-receipt mr-1"></i> {{ __('UPDATE QUOTATION') }}
+                                                </button>
+                                                @elseif(isset($preOrder) && !request('convert_mode'))
+                                                <button type="button" class="btn-shwapno-main btn-pre-order-submit" title="{{ __('Update Pre-Order') }}">
+                                                    <i class="fa-solid fa-save mr-2"></i> {{ __('UPDATE PRE-ORDER') }}
+                                                </button>
+                                                @else
+                                                @if(env('APP_ONLINE') == 'yes' && !request('convert_mode'))
+                                                <button type="button" class="btn-shwapno-sub btn-pre-order-submit mb-1" style="height: 28px; font-size: 11px;" title="{{ __('Place Pre-Order without stock deduction') }}">
+                                                    <i class="fa-solid fa-clock mr-1"></i> {{ __('PRE-ORDER') }}
+                                                </button>
+                                                @endif
+
+                                                <div class="shwapno-action-subrow">
+                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
+                                                        <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('DUE (F9)') }}
+                                                    </button>
+                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10">
+                                                        <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
+                                                    </button>
+                                                </div>
+                                                <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
+                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL & PRINT (F12)') }}
+                                                </button>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
 
@@ -8127,33 +8111,6 @@
                                                         @endif
                                                     </div>
                                                 </div>
-                                            </div>
-
-                                            <!-- 4. PINNED ACTION SETTLEMENT BUTTONS (ALWAYS VISIBLE) -->
-                                            <div class="shwapno-action-footer">
-                                                @if(isset($preOrder) && !request('convert_mode'))
-                                                <button type="button" class="btn-shwapno-main btn-pre-order-submit" title="{{ __('Update Pre-Order') }}">
-                                                    <i class="fa-solid fa-save mr-2"></i> {{ __('UPDATE PRE-ORDER') }}
-                                                </button>
-                                                @else
-                                                @if(env('APP_ONLINE') == 'yes' && !request('convert_mode'))
-                                                <button type="button" class="btn-shwapno-sub btn-pre-order-submit" style="height: 28px; font-size: 11px;" title="{{ __('Place Pre-Order without stock deduction') }}">
-                                                    <i class="fa-solid fa-clock mr-1"></i> {{ __('PRE-ORDER') }}
-                                                </button>
-                                                @endif
-
-                                                <div class="shwapno-action-subrow">
-                                                    <button type="button" class="btn-shwapno-sub btn-full-due full_due_btn" title="Shortcut: F9">
-                                                        <i class="fa-solid fa-circle-minus mr-1"></i> {{ __('DUE (F9)') }}
-                                                    </button>
-                                                    <button type="button" class="btn-shwapno-sub btn-qr-checkout" id="qr_checkout_btn" title="Shortcut: F10">
-                                                        <i class="fa-solid fa-qrcode mr-1"></i> {{ __('QR PAY (F10)') }}
-                                                    </button>
-                                                </div>
-                                                <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
-                                                    <i class="fa-solid fa-print mr-1"></i> {{ __('BILL & PRINT (F12)') }}
-                                                </button>
-                                                @endif
                                             </div>
 
                                             <!-- Hidden inputs for JS compatibility -->
@@ -11190,7 +11147,7 @@
 
 
         //id="checkout"
-        $("#checkout").on("click", function() {
+        $(document).on("click", "#checkout, .btn-checkout", function() {
             if (!navigator.onLine) {
                 saveOfflineInvoice();
                 return false;
