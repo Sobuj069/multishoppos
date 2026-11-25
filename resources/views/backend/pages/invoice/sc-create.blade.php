@@ -9142,12 +9142,26 @@
 
         // 5. Confirm QR Payment and Submit Form (Only runs when Cashier confirms money received in account)
         function confirmQrPaymentAndSubmit() {
-            var payable = parseFloat($('#payable_amount').val()) || 0;
+            var payable = parseFloat($('#payable_amount').val()) 
+                || parseFloat($('.payable_amount').first().text()) 
+                || parseFloat($('.pay_amount').val()) 
+                || parseFloat($('.sub_total').first().text()) 
+                || 0;
+
+            if (payable <= 0) {
+                $('#tbody tr').each(function() {
+                    var r = parseFloat($(this).find('.rate').val()) || 0;
+                    var q = parseFloat($(this).find('.quantity, .main_qty').val()) || 1;
+                    payable += (r * q);
+                });
+            }
+
+            var channel = window.activeQrChannel || 'bkash';
+
             window.isFullDueManual = false;
             $('.pay_amount').val(payable.toFixed(2));
 
             // Select matching bank account if present
-            var channel = window.activeQrChannel || 'bkash';
             var accounts = window.posBankAccounts || [];
             var matched = accounts.find(a => (a.bank_name || '').toLowerCase().includes(channel));
             if (matched) {
@@ -9165,6 +9179,15 @@
             if (typeof updateInlineAmounts === 'function') {
                 updateInlineAmounts();
             }
+
+            // Save pending voice announcement for print view guarantee
+            try {
+                sessionStorage.setItem('pos_soundbox_pending_bill', JSON.stringify({
+                    method: channel,
+                    amount: payable,
+                    time: Date.now()
+                }));
+            } catch (e) {}
 
             // Play voice alert ONLY when payment is confirmed and money received in account
             if (window.PosSoundbox) {
@@ -9192,7 +9215,34 @@
 
             setTimeout(function() {
                 $('#payment_form').submit();
-            }, 500);
+            }, 800);
+        }
+
+        // Test Soundbox Voice on QR Modal without submitting
+        function testQrVoiceNow() {
+            var payable = parseFloat($('#payable_amount').val()) 
+                || parseFloat($('.payable_amount').first().text()) 
+                || parseFloat($('.pay_amount').val()) 
+                || parseFloat($('.sub_total').first().text()) 
+                || 0;
+            if (payable <= 0) {
+                payable = 20990;
+            }
+            var channel = window.activeQrChannel || 'bkash';
+            if (window.PosSoundbox) {
+                window.PosSoundbox.announcePayment({
+                    method: channel,
+                    amount: payable
+                });
+            }
+            if (typeof iziToast !== 'undefined') {
+                iziToast.info({
+                    title: 'Soundbox Test',
+                    message: channel.toUpperCase() + ': ৳' + payable.toFixed(2) + ' ডেমো ভয়েস অ্যালার্ট বাজানো হচ্ছে',
+                    position: 'topRight',
+                    timeout: 2500
+                });
+            }
         }
 
         // When QR modal is closed/canceled without payment, return CFD to cart mode immediately
@@ -9746,13 +9796,18 @@
                         <span>{{ __('Live Mirrored to Customer Secondary Screen') }}</span>
                     </div>
                 </div>
-                <div class="modal-footer p-2 d-flex justify-content-between" style="background: #f1f5f9;">
+                <div class="modal-footer p-2 d-flex justify-content-between align-items-center" style="background: #f1f5f9;">
                     <button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold" data-dismiss="modal">
                         {{ __('বাতিল (Esc)') }}
                     </button>
-                    <button type="button" class="btn btn-sm btn-success font-weight-bold px-3" onclick="confirmQrPaymentAndSubmit()">
-                        <i class="fa fa-check-circle mr-1"></i> {{ __('টাকা এসেছে - বিল সম্পন্ন করুন (F12)') }}
-                    </button>
+                    <div class="d-flex align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-info font-weight-bold mr-2" onclick="testQrVoiceNow()" title="{{ __('সাউন্ডবক্স ডেমো ভয়েস শুনুন') }}">
+                            <i class="fa-solid fa-volume-high mr-1"></i> {{ __('ডেমো ভয়েস') }}
+                        </button>
+                        <button type="button" class="btn btn-sm btn-success font-weight-bold px-3" onclick="confirmQrPaymentAndSubmit()">
+                            <i class="fa fa-check-circle mr-1"></i> {{ __('টাকা এসেছে - বিল সম্পন্ন করুন (F12)') }}
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -13535,8 +13590,22 @@
 
             // Announce Bangla Voice Soundbox & Notify CFD
             var payMethod = $('select[name="bank_id"] option:selected').text() || 'Cash';
-            var payableAmount = parseFloat($('#payable_amount').val()) || 0;
-            var paidAmount = parseFloat($('.pay_amount').val()) || payableAmount;
+            var payableAmount = parseFloat($('#payable_amount').val()) 
+                || parseFloat($('.payable_amount').first().text()) 
+                || parseFloat($('.sub_total').first().text()) 
+                || 0;
+            var paidInput = parseFloat($('.pay_amount').val());
+            var paidAmount = (!isNaN(paidInput) && paidInput > 0) ? paidInput : payableAmount;
+
+            // Save pending voice announcement in sessionStorage so print screen can speak it reliably
+            try {
+                sessionStorage.setItem('pos_soundbox_pending_bill', JSON.stringify({
+                    method: payMethod,
+                    amount: paidAmount,
+                    time: Date.now()
+                }));
+            } catch (e) {}
+
             if (window.PosSoundbox) {
                 window.PosSoundbox.announcePayment({ method: payMethod, amount: paidAmount });
             }

@@ -620,9 +620,60 @@
 @endsection
 
 @push('js')
+    <script src="{{ asset('backend/js/pos_soundbox.js') }}"></script>
     <script>
         // clear localstore
         localStorage.removeItem('pos-items');
+
+        // Automatic Soundbox Voice Announcement & Customer Screen Sync
+        try {
+            var invId = {{ $invoice->id }};
+            var invAmount = {{ (float) ($invoice->total_paid ?: $invoice->paid_amount ?: $invoice->total_amount ?: 0) }};
+            var invMethod = "{{ $modesStr ?? ($invoice->bank?->bank_name ?? 'Cash') }}";
+
+            // 1. Sync completed bill with Customer Display (CFD)
+            var cfdPayload = {
+                type: 'bill_completed',
+                payment_mode: invMethod,
+                payable: {{ (float) ($invoice->total_amount ?: 0) }},
+                paid: invAmount
+            };
+            if ('BroadcastChannel' in window) {
+                try {
+                    var cfdChan = new BroadcastChannel('pos_cfd_channel');
+                    cfdChan.postMessage(cfdPayload);
+                } catch(e) {}
+            }
+            try {
+                localStorage.setItem('pos_cfd_live_state', JSON.stringify(cfdPayload));
+            } catch(e) {}
+
+            // 2. Play Bangla Soundbox announcement on print view (Once per invoice)
+            var announcedKey = 'pos_soundbox_announced_' + invId;
+            var pendingData = null;
+            try {
+                var rawPending = sessionStorage.getItem('pos_soundbox_pending_bill');
+                if (rawPending) {
+                    pendingData = JSON.parse(rawPending);
+                    sessionStorage.removeItem('pos_soundbox_pending_bill');
+                }
+            } catch(e) {}
+
+            var shouldAnnounce = !sessionStorage.getItem(announcedKey);
+            if (shouldAnnounce && window.PosSoundbox) {
+                sessionStorage.setItem(announcedKey, '1');
+                var finalMethod = (pendingData && pendingData.method) ? pendingData.method : invMethod;
+                var finalAmount = (pendingData && pendingData.amount > 0) ? pendingData.amount : invAmount;
+                setTimeout(function() {
+                    window.PosSoundbox.announcePayment({
+                        method: finalMethod,
+                        amount: finalAmount
+                    });
+                }, 300);
+            }
+        } catch(err) {
+            console.debug('Soundbox print hook:', err);
+        }
 
         let hasPrinted = false;
 

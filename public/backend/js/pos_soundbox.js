@@ -61,10 +61,26 @@
 
             // Always ensure audio context is running
             if (ctx.state === 'suspended') {
+                var resumed = false;
+                var fallbackTimer = setTimeout(function() {
+                    if (!resumed) {
+                        resumed = true;
+                        self._generateChimeTones(ctx, callback);
+                    }
+                }, 350);
+
                 ctx.resume().then(function () {
-                    self._generateChimeTones(ctx, callback);
+                    if (!resumed) {
+                        resumed = true;
+                        clearTimeout(fallbackTimer);
+                        self._generateChimeTones(ctx, callback);
+                    }
                 }).catch(function () {
-                    if (typeof callback === 'function') callback();
+                    if (!resumed) {
+                        resumed = true;
+                        clearTimeout(fallbackTimer);
+                        if (typeof callback === 'function') callback();
+                    }
                 });
             } else {
                 self._generateChimeTones(ctx, callback);
@@ -231,7 +247,7 @@
         announcePayment: function (opts) {
             if (!this.enabled) return;
             opts = opts || {};
-            var amount = parseFloat(opts.amount) || 0;
+            var amount = parseFloat(opts.amount || opts.paid || opts.total_paid || 0);
             var method = (opts.method || '').toLowerCase();
             var self = this;
 
@@ -250,16 +266,22 @@
             } else if (method.indexOf('rocket') !== -1 || method.indexOf('রকেট') !== -1) {
                 banglaMessage = 'রকেটে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
                 englishFallback = 'Rocket payment ' + (roundedAmount > 0 ? roundedAmount + ' Taka ' : '') + 'received. Thank you!';
-            } else if (method.indexOf('card') !== -1 || method.indexOf('কার্ড') !== -1) {
+            } else if (method.indexOf('card') !== -1 || method.indexOf('কার্ড') !== -1 || method.indexOf('visa') !== -1 || method.indexOf('master') !== -1) {
                 banglaMessage = 'কার্ডে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
                 englishFallback = 'Card payment ' + (roundedAmount > 0 ? roundedAmount + ' Taka ' : '') + 'received. Thank you!';
+            } else if (method.indexOf('bangla') !== -1 || method.indexOf('qr') !== -1) {
+                banglaMessage = 'বাংলা কিউআরে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                englishFallback = 'Bangla QR payment ' + (roundedAmount > 0 ? roundedAmount + ' Taka ' : '') + 'received. Thank you!';
+            } else if (method.indexOf('cash') !== -1 || method.indexOf('ক্যাশ') !== -1) {
+                banglaMessage = 'ক্যাশে ' + (amountWords ? amountWords + ' ' : '') + 'গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                englishFallback = 'Cash payment ' + (roundedAmount > 0 ? roundedAmount + ' Taka ' : '') + 'received. Thank you!';
             } else if (method.indexOf('due') !== -1 || method.indexOf('বাকি') !== -1) {
                 banglaMessage = 'বাকিতে বিল সফলভাবে সম্পন্ন হয়েছে। ধন্যবাদ!';
                 englishFallback = 'Credit bill completed successfully. Thank you!';
             } else {
                 if (amount > 0) {
-                    banglaMessage = 'বিল সফলভাবে সম্পন্ন হয়েছে, ' + amountWords + ' গ্রহণ করা হয়েছে। ধন্যবাদ!';
-                    englishFallback = 'Bill completed, ' + roundedAmount + ' Taka received. Thank you!';
+                    banglaMessage = amountWords + ' গ্রহণ করা হয়েছে। ধন্যবাদ!';
+                    englishFallback = roundedAmount + ' Taka received. Thank you!';
                 } else {
                     banglaMessage = 'বিল সফলভাবে সম্পন্ন হয়েছে। ধন্যবাদ!';
                     englishFallback = 'Bill completed successfully. Thank you!';
