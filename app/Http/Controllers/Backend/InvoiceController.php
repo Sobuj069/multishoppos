@@ -421,7 +421,7 @@ class InvoiceController extends Controller
                 $q->where('branch_id', $activeBranchId)
                   ->orWhereNull('branch_id');
             })
-            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR id = 1 THEN 0 ELSE 1 END")
+            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR LOWER(name) LIKE '%unknown%' OR id = 1 THEN 0 ELSE 1 END")
             ->orderBy('id', 'desc')
             ->with('vehicles', 'discountGroup')
             ->get();
@@ -2265,7 +2265,7 @@ class InvoiceController extends Controller
         $hold->branch_id = $branchId;
         $hold->user_id = auth()->id();
         $hold->customer_id = $request->customer_id ?? 1;
-        $hold->customer_name = $request->customer_name ?? 'Walking Customer';
+        $hold->customer_name = $request->customer_name ?? 'Unknown Customer';
         $hold->total_amount = $request->total_amount ?? 0;
         $hold->total_items = $request->total_items ?? 0;
         $hold->items_data = [

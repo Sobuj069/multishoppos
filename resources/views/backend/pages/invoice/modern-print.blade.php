@@ -221,7 +221,7 @@
             <div class="row mb-4">
                 <div class="col-6">
                     <div class="text-muted font-weight-bold small uppercase mb-1">{{ __('Billed To:') }}</div>
-                    <h5 class="font-weight-bold mb-1 text-dark">{{ $invoice->customer?->name ?? __('Walking Customer') }}</h5>
+                    <h5 class="font-weight-bold mb-1 text-dark">{{ $invoice->customer?->name ?? __('Unknown Customer') }}</h5>
                     <div class="text-muted small">📞 {{ $invoice->customer?->phone ?? 'N/A' }}</div>
                     <div class="text-muted small">📍 {{ $invoice->customer?->address ?? __('Counter Checkout') }}</div>
                 </div>

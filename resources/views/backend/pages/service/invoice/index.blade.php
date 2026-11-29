@@ -68,7 +68,7 @@
                                         <td class="table_data_style_left">{{ ($invoices->currentPage() - 1) * $invoices->perPage() + $loop->iteration }}</td>
                                         <td>{{ $data->invoice_no }}</td>
                                         <td>{{ $data->date }}</td>
-                                        <td>{{ $data->customer ? $data->customer->name : __('Walking Customer') }}</td>
+                                        <td>{{ $data->customer ? $data->customer->name : __('Unknown Customer') }}</td>
                                         <td>{{ number_format($data->net_amount, 2) }}</td>
                                         <td>{{ number_format($data->paid_amount, 2) }}</td>
                                         <td>{{ number_format($data->due_amount, 2) }}</td>

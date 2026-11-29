@@ -11841,7 +11841,7 @@
             var date = $("#date").val();
             var variation = $("#variation_id").val();
             if (date == '') {
-                //Walking Customer Can't to Create a Due
+                //Unknown Customer Can't to Create a Due
                 iziToast.warning({
                     title: "Please select a date.",
                     position: "topRight",
@@ -11849,7 +11849,7 @@
                 return false;
             }
             if (variation == '') {
-                //Walking Customer Can't to Create a Due
+                //Unknown Customer Can't to Create a Due
                 iziToast.warning({
                     title: "Please select a product variation.",
                     position: "topRight",
@@ -11859,7 +11859,7 @@
             //customer_id
             var customer_id = $("#customer_id").val();
             if (customer_id == '') {
-                //Walking Customer Can't to Create a Due
+                //Unknown Customer Can't to Create a Due
                 iziToast.warning({
                     title: "Please select a customer.",
                     position: "topRight",
@@ -11921,7 +11921,7 @@
             }
             if (customer_id == 1 && due_amount != 0.00) {
                 iziToast.warning({
-                    title: "Walking Customer Can't to Create a Due",
+                    title: "Unknown Customer Can't to Create a Due",
                     position: "topRight",
                 });
                 return false;
@@ -12407,7 +12407,7 @@
             });
 
             let custId = $("#customer_id").val() || $("select[name='customer_id']").val() || 1;
-            let custName = $("#customer_id option:selected").text() || $("select[name='customer_id'] option:selected").text() || 'Walking Customer';
+            let custName = $("#customer_id option:selected").text() || $("select[name='customer_id'] option:selected").text() || 'Unknown Customer';
             let totalAmt = parseFloat($(".estimated_amount").val()) || 0;
 
             let payload = {
@@ -12716,7 +12716,7 @@
             if (navigator.onLine) return;
             let customers = JSON.parse(localStorage.getItem(getBranchCustomerCacheKey()) || '[]');
             let offlineCusts = JSON.parse(localStorage.getItem('pos-offline-customers-new-b' + getPosBranchId()) || '[]');
-            let all = [{id: 1, name: 'Walking Customer', phone: '00000000000'}].concat(customers, offlineCusts);
+            let all = [{id: 1, name: 'Unknown Customer', phone: '00000000000'}].concat(customers, offlineCusts);
             let html = '';
             let seen = {};
             all.forEach(c => {
@@ -12756,7 +12756,7 @@
             }
 
             let custId = $("#customer_id").val() || $("select[name='customer_id']").val() || 1;
-            let custName = $("#customer_id option:selected").text() || $("select[name='customer_id'] option:selected").text() || 'Walking Customer';
+            let custName = $("#customer_id option:selected").text() || $("select[name='customer_id'] option:selected").text() || 'Unknown Customer';
             let totalAmount = parseFloat($("#payable_amount").val() || $(".estimated_amount").val()) || 0;
             let paidAmount = parseFloat($(".pay_amount").val()) || totalAmount;
             let dueAmount = parseFloat($("#due_amount").val()) || 0;

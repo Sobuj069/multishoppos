@@ -59,7 +59,7 @@
                                         <td>{{ $data->claim_no }}</td>
                                         <td>{{ $data->serial_no }}</td>
                                         <td>{{ $data->product_name }}</td>
-                                        <td>{{ $data->customer ? $data->customer->name : __('Walking Customer') }}</td>
+                                        <td>{{ $data->customer ? $data->customer->name : __('Unknown Customer') }}</td>
                                         <td>
                                             @php
                                                 $badgeClass = 'badge-warning';

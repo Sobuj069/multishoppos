@@ -55,17 +55,18 @@ class Customer extends Model
     {
         return $this->id == 1 
             || stripos($this->name, 'walking') !== false 
-            || stripos($this->name, 'walk-in') !== false;
+            || stripos($this->name, 'walk-in') !== false
+            || stripos($this->name, 'unknown') !== false;
     }
 
     /**
-     * Prevent deletion of Walking Customers across the entire system
+     * Prevent deletion of Unknown Customers across the entire system
      */
     protected static function booted()
     {
         static::deleting(function ($customer) {
             if ($customer->isWalkingCustomer()) {
-                throw new \Exception(__('Walking Customer is a required core system entity and cannot be deleted.'));
+                throw new \Exception(__('Unknown Customer is a required core system entity and cannot be deleted.'));
             }
         });
     }

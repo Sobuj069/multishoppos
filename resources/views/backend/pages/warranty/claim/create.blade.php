@@ -59,7 +59,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>{{ __('Customer Name') }}</label>
-                                    <input type="text" id="customer_name_display" class="form-control" value="{{ __('Walking Customer') }}" readonly>
+                                    <input type="text" id="customer_name_display" class="form-control" value="{{ __('Unknown Customer') }}" readonly>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -212,7 +212,7 @@
                     } else {
                         // Reset fields
                         $('#serial_no_display').val('');
-                        $('#customer_name_display').val('Walking Customer');
+                        $('#customer_name_display').val('Unknown Customer');
                         $('#invoice_no_display').val('');
                         $('#product_name_select').val('').trigger('change');
                         $('#warranty_alert_div').hide();

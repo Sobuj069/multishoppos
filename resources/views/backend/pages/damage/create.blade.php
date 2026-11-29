@@ -596,7 +596,7 @@
             //date
             var date = $("#date").val();
             if (date == '') {
-                //Walking Customer Can't to Create a Due
+                //Unknown Customer Can't to Create a Due
                 iziToast.warning({
                     title: "{{ __('Please select a date.') }}",
                     position: "topRight",
@@ -606,7 +606,7 @@
             //customer_id
             var customer_id = $("#customer_id").val();
             if (customer_id == '') {
-                //Walking Customer Can't to Create a Due
+                //Unknown Customer Can't to Create a Due
                 iziToast.warning({
                     title: "{{ __('Please select a customer.') }}",
                     position: "topRight",

@@ -19,7 +19,7 @@
                             <div class="col-md-6">
                                 <h5 class="text-primary mb-3">{{ __('Claim Information') }}</h5>
                                 <p><strong>{{ __('Claim No:') }}</strong> <span class="badge badge-info px-2 py-1">{{ $claim->claim_no }}</span></p>
-                                <p><strong>{{ __('Customer:') }}</strong> {{ $claim->customer ? $claim->customer->name : __('Walking Customer') }}</p>
+                                <p><strong>{{ __('Customer:') }}</strong> {{ $claim->customer ? $claim->customer->name : __('Unknown Customer') }}</p>
                                 <p><strong>{{ __('Received Product:') }}</strong> {{ $claim->product_name }}</p>
                             </div>
                             <div class="col-md-6">
@@ -48,7 +48,7 @@
                                             <option value="">{{ __('Select Claim') }}</option>
                                             @foreach($pendingClaims as $pc)
                                                 <option value="{{ $pc->id }}">
-                                                    {{ $pc->claim_no }} - {{ $pc->product_name }} ({{ $pc->customer ? $pc->customer->name : 'Walking Customer' }})
+                                                    {{ $pc->claim_no }} - {{ $pc->product_name }} ({{ $pc->customer ? $pc->customer->name : 'Unknown Customer' }})
                                                 </option>
                                             @endforeach
                                         </select>

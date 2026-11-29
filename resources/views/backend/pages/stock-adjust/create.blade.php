@@ -497,7 +497,7 @@
                 let to_branch_id = $('#to_branch_id').val();
                 // let product_id = ui.item.id;
                 if (to_branch_id == '') {
-                    //Walking Customer Can't to Create a Due
+                    //Unknown Customer Can't to Create a Due
                     iziToast.warning({
                         title: "{{ __('Please select To Branch.') }}",
                         position: "topRight",
@@ -824,7 +824,7 @@
             //date
             var date = $("#date").val();
             if (date == '') {
-                //Walking Customer Can't to Create a Due
+                //Unknown Customer Can't to Create a Due
                 iziToast.warning({
                     title: "{{ __('Please select a date.') }}",
                     position: "topRight",
@@ -990,7 +990,7 @@
             }
             if (customer_id == 1 && due_amount != 0.00) {
                 iziToast.warning({
-                    title: "Walking Customer Can't to Create a Due",
+                    title: "Unknown Customer Can't to Create a Due",
                     position: "topRight",
                 });
                 return false;

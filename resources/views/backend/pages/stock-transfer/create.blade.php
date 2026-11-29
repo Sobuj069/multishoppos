@@ -1367,7 +1367,7 @@
             var date = $("#date").val();
             var variation = $("#variation_id").val();
             // if (date == '') {
-            //     //Walking Customer Can't to Create a Due
+            //     //Unknown Customer Can't to Create a Due
             //     iziToast.warning({
             //         title: "Please select a date.",
             //         position: "topRight",
@@ -1375,7 +1375,7 @@
             //     return false;
             // }
             if (variation == '') {
-                //Walking Customer Can't to Create a Due
+                //Unknown Customer Can't to Create a Due
                 iziToast.warning({
                     title: "Please select a product variation.",
                     position: "topRight",
@@ -1385,7 +1385,7 @@
             //customer_id
             // var customer_id = $("#customer_id").val();
             // if (customer_id == '') {
-            //     //Walking Customer Can't to Create a Due
+            //     //Unknown Customer Can't to Create a Due
             //     iziToast.warning({
             //         title: "Please select a customer.",
             //         position: "topRight",
@@ -1478,7 +1478,7 @@
             // }
             // if (customer_id == 1 && due_amount != 0.00) {
             //     iziToast.warning({
-            //         title: "Walking Customer Can't to Create a Due",
+            //         title: "Unknown Customer Can't to Create a Due",
             //         position: "topRight",
             //     });
             //     return false;

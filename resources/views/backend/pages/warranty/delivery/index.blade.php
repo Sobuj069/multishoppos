@@ -32,7 +32,7 @@
                                     <tr>
                                         <td class="table_data_style_left">{{ ($deliveries->currentPage() - 1) * $deliveries->perPage() + $loop->iteration }}</td>
                                         <td>{{ $data->claim ? $data->claim->claim_no : '' }}</td>
-                                        <td>{{ ($data->claim && $data->claim->customer) ? $data->claim->customer->name : __('Walking Customer') }}</td>
+                                        <td>{{ ($data->claim && $data->claim->customer) ? $data->claim->customer->name : __('Unknown Customer') }}</td>
                                         <td>{{ $data->product ? $data->product->name : '' }}</td>
                                         <td>{{ $data->delivered_serial }}</td>
                                         <td>{{ $data->delivered_date }}</td>

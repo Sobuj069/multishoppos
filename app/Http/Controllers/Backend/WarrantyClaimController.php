@@ -90,7 +90,7 @@ class WarrantyClaimController extends Controller
                     'product_id' => $invoice_item->product_id,
                     'product_name' => $invoice_item->product->name,
                     'customer_id' => $invoice_item->invoice->customer_id,
-                    'customer_name' => $invoice_item->invoice->customer ? $invoice_item->invoice->customer->name : 'Walking Customer',
+                    'customer_name' => $invoice_item->invoice->customer ? $invoice_item->invoice->customer->name : 'Unknown Customer',
                     'invoice_id' => $invoice_item->invoice_id,
                     'invoice_no' => $invoice_item->invoice->invoice_no,
                     'serial_no' => $invoice_item->imei,

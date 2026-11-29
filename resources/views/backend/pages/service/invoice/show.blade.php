@@ -22,7 +22,7 @@
                         <div class="col-6">
                             <h5>{{ __('Invoice To:') }}</h5>
                             <p>
-                                <strong>{{ $invoice->customer ? $invoice->customer->name : __('Walking Customer') }}</strong><br>
+                                <strong>{{ $invoice->customer ? $invoice->customer->name : __('Unknown Customer') }}</strong><br>
                                 {{ $invoice->customer ? $invoice->customer->phone : '' }}<br>
                                 {{ $invoice->customer ? $invoice->customer->address : '' }}
                             </p>

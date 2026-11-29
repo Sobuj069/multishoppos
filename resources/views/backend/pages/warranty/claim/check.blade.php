@@ -21,7 +21,7 @@
                             <p><strong>{{ __('Product:') }}</strong> {{ $claim->product_name }}</p>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>{{ __('Customer:') }}</strong> {{ $claim->customer ? $claim->customer->name : __('Walking Customer') }}</p>
+                            <p><strong>{{ __('Customer:') }}</strong> {{ $claim->customer ? $claim->customer->name : __('Unknown Customer') }}</p>
                             <p><strong>{{ __('Received Condition:') }}</strong> {{ $claim->received_condition }}</p>
                             <p><strong>{{ __('Received Date:') }}</strong> {{ $claim->received_date }}</p>
                         </div>

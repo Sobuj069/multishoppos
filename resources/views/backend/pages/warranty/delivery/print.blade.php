@@ -89,7 +89,7 @@
                 <table class="info-table w-100">
                     <tr>
                         <td width="35%"><strong>{{ __('Customer Name:') }}</strong></td>
-                        <td>{{ $delivery->claim->customer ? $delivery->claim->customer->name : __('Walking Customer') }}</td>
+                        <td>{{ $delivery->claim->customer ? $delivery->claim->customer->name : __('Unknown Customer') }}</td>
                     </tr>
                     <tr>
                         <td><strong>{{ __('Customer Phone:') }}</strong></td>

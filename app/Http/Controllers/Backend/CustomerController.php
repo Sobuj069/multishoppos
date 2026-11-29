@@ -57,7 +57,7 @@ class CustomerController extends Controller
         $scopedBranchIds = get_scoped_branch_ids();
         $isGlobalSuperAdmin = empty($scopedBranchIds);
 
-        $query = Customer::with('discountGroup')->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR id = 1 THEN 0 ELSE 1 END")->orderBy('id', 'asc');
+        $query = Customer::with('discountGroup')->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR LOWER(name) LIKE '%unknown%' OR id = 1 THEN 0 ELSE 1 END")->orderBy('id', 'asc');
 
         if (!$isGlobalSuperAdmin) {
             $query->whereIn('branch_id', $scopedBranchIds);
@@ -357,7 +357,7 @@ class CustomerController extends Controller
         }
         $customers = Customer::where('branch_id', $request->branch_id)
             ->where('status', 1)
-            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR id = 1 THEN 0 ELSE 1 END")
+            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR LOWER(name) LIKE '%unknown%' OR id = 1 THEN 0 ELSE 1 END")
             ->orderBy('id', 'asc')
             ->get();
         return response()->json($customers);
@@ -436,7 +436,7 @@ class CustomerController extends Controller
         }
 
         if ($customer->isWalkingCustomer()) {
-            session()->flash('error', __('Walking Customer cannot be deleted as it is a required system default.'));
+            session()->flash('error', __('Unknown Customer cannot be deleted as it is a required system default.'));
             return back();
         }
 
