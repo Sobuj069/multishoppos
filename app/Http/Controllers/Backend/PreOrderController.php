@@ -84,7 +84,7 @@ class PreOrderController extends Controller
         if ($request->customer_id == 1) {
             return response()->json([
                 'status'  => 'error',
-                'message' => __('Walk-in Customer cannot create a Pre-Order. Please select a registered customer.')
+                'message' => __('Unknown Customer cannot create a Pre-Order. Please select a registered customer.')
             ], 422);
         }
 

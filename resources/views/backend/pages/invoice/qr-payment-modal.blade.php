@@ -3,7 +3,7 @@
     $checkoutUrl = route('payment.sslcommerz.checkout', $data->id);
     $digitalReceiptUrl = route('receipt.digital', $data->invoice_no ?: $data->id);
     $targetUrl = $isSsl ? $checkoutUrl : $digitalReceiptUrl;
-    $custName = $data->customer?->name ?: __('Walk-in Customer');
+    $custName = $data->customer?->name ?: __('Unknown Customer');
     $custPhone = $data->customer?->phone ?: '';
     $payable = (float)($data->total_due > 0 ? $data->total_due : $data->total_amount);
 @endphp

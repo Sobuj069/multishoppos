@@ -235,10 +235,10 @@ class RegisterController extends Controller
                 ]);
                 $branchId = $branch->id;
 
-                // Walk-in Customer
+                // Unknown Customer
                 if (class_exists(Customer::class)) {
                     Customer::firstOrCreate(
-                        ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+                        ['name' => 'Unknown Customer', 'branch_id' => $branch->id],
                         ['phone' => $phone, 'address' => 'Dhaka, Bangladesh', 'status' => 1]
                     );
                 }

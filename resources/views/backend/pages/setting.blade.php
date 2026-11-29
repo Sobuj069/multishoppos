@@ -1147,7 +1147,7 @@ body.dark-theme .gen-save-bar {
                                     <strong>INV-10045</strong> | {{ date('d/m/Y') }}
                                 </div>
                                 <div style="font-size:7px; text-align:left; margin-bottom:2px;">
-                                    Cust: <strong>Walk-in Customer</strong>
+                                    Cust: <strong>Unknown Customer</strong>
                                 </div>
                                 <table class="table-micro mb-1">
                                     <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>

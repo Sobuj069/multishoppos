@@ -647,7 +647,7 @@
                             @forelse($invoices as $key => $data)
                                 @php
                                     $return_tbl = App\Models\ReturnTbl::where('invoice_id', $data->id)->first();
-                                    $customerName = $data->customer?->name ?: __('Walk-in Customer');
+                                    $customerName = $data->customer?->name ?: __('Unknown Customer');
                                     $customerPhone = $data->customer?->phone ?: '';
                                 @endphp
                                 <tr>

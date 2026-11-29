@@ -25,7 +25,7 @@ class CustomerFraudCheckController extends Controller
                 'success' => true,
                 'is_walkin' => true,
                 'risk_level' => 'new_customer',
-                'risk_label' => 'Walk-in Customer',
+                'risk_label' => 'Unknown Customer',
                 'badge_class' => 'badge-secondary',
                 'badge_bg' => '#64748b',
                 'overall_success_rate' => 100,

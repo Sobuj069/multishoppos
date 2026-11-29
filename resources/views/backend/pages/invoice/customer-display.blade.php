@@ -924,7 +924,7 @@
                         <i class="fa-solid fa-user-check"></i>
                         <div>
                             <div class="cust-title">{{ __('Customer') }}</div>
-                            <div class="cust-name" id="cust_display_name">{{ __('Walk-in Customer') }}</div>
+                            <div class="cust-name" id="cust_display_name">{{ __('Unknown Customer') }}</div>
                         </div>
                     </div>
 
@@ -1234,7 +1234,7 @@
 
             // Counters & Ledger
             document.getElementById('cart_total_items').innerText = (data.items.length) + ' Items';
-            document.getElementById('cust_display_name').innerText = data.customer_name || 'Walk-in Customer';
+            document.getElementById('cust_display_name').innerText = data.customer_name || 'Unknown Customer';
             document.getElementById('summary_subtotal').innerText = parseFloat(data.subtotal || 0).toFixed(2);
             document.getElementById('summary_payable').innerText = parseFloat(data.payable || 0).toFixed(2);
 

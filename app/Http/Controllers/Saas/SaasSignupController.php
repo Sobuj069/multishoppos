@@ -103,9 +103,9 @@ class SaasSignupController extends Controller
             'status' => 1,
         ]);
 
-        // Create default Walk-in Customer for this new branch
+        // Create default Unknown Customer for this new branch
         \App\Models\Customer::firstOrCreate(
-            ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+            ['name' => 'Unknown Customer', 'branch_id' => $branch->id],
             [
                 'phone' => $request->phone ?: '0000000000',
                 'address' => 'Dhaka, Bangladesh',

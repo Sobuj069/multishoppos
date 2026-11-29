@@ -135,9 +135,9 @@ class SaasTenantController extends Controller
             'status' => 1,
         ]);
 
-        // Default Walk-in Customer for POS operations
+        // Default Unknown Customer for POS operations
         Customer::firstOrCreate(
-            ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+            ['name' => 'Unknown Customer', 'branch_id' => $branch->id],
             [
                 'phone' => $request->phone ?: '0000000000',
                 'address' => 'Dhaka, Bangladesh',
@@ -252,7 +252,7 @@ class SaasTenantController extends Controller
                 'status' => 1,
             ]);
             Customer::firstOrCreate(
-                ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+                ['name' => 'Unknown Customer', 'branch_id' => $branch->id],
                 ['phone' => $tenant->phone ?: '0000000000', 'address' => 'Dhaka, Bangladesh', 'status' => 1]
             );
         }
@@ -309,7 +309,7 @@ class SaasTenantController extends Controller
                 'status' => 1,
             ]);
             Customer::firstOrCreate(
-                ['name' => 'Walk-in Customer', 'branch_id' => $branch->id],
+                ['name' => 'Unknown Customer', 'branch_id' => $branch->id],
                 ['phone' => $tenant->phone ?: '0000000000', 'address' => 'Dhaka, Bangladesh', 'status' => 1]
             );
         }

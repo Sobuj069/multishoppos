@@ -548,9 +548,9 @@ class InvoiceController extends Controller
         $isCourierOrder = ($request->sale_type == 'Online' || !empty($request->courier_type));
 
         if ($isCourierOrder) {
-            // Prevent courier orders for Walk-in Customer (ID == 1)
-            if ($request->customer_id == 1 || ($customer_info && $customer_info->id == 1) || strtolower(trim($customer_info?->name ?? '')) == 'walk-in customer') {
-                session()->flash('error', __('Courier orders cannot be placed for Walk-in Customer. Please select or create a registered customer with a valid name, phone, and delivery address.'));
+            // Prevent courier orders for Unknown Customer (ID == 1)
+            if ($request->customer_id == 1 || ($customer_info && $customer_info->id == 1) || strtolower(trim($customer_info?->name ?? '')) == 'unknown customer' || strtolower(trim($customer_info?->name ?? '')) == 'walk-in customer') {
+                session()->flash('error', __('Courier orders cannot be placed for Unknown Customer. Please select or create a registered customer with a valid name, phone, and delivery address.'));
                 return redirect()->back()->withInput();
             }
 
@@ -1899,7 +1899,7 @@ class InvoiceController extends Controller
                 (object)[
                     'courier_name' => $invoice->courier_name ?? 'In-Store POS',
                     'tracking_id' => $invoice->invoice_no,
-                    'recipient_name' => $invoice->customer?->name ?? 'Walk-in Customer',
+                    'recipient_name' => $invoice->customer?->name ?? 'Unknown Customer',
                     'recipient_phone' => $invoice->customer?->phone ?? '',
                     'recipient_address' => $invoice->customer?->address ?? '',
                     'cod_amount' => $invoice->total_due > 0 ? $invoice->total_due : $invoice->total_amount,
@@ -2399,7 +2399,7 @@ class InvoiceController extends Controller
             'paid' => '0.00',
             'change' => '0.00',
             'due' => '0.00',
-            'customer_name' => __('Walk-in Customer')
+            'customer_name' => __('Unknown Customer')
         ]);
         
         return response()->json(['success' => true, 'data' => $state]);

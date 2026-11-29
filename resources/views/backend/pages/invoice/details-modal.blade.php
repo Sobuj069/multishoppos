@@ -753,7 +753,7 @@ body.dark-theme .inv-modern-modal .inv-btn-close,
                                         {{ strtoupper(substr($data->customer?->name ?? 'C', 0, 1)) }}
                                     </div>
                                     <div class="ml-3">
-                                        <div class="inv-customer-name">{{ $data->customer?->name ?? __('Walk-in Customer') }}</div>
+                                        <div class="inv-customer-name">{{ $data->customer?->name ?? __('Unknown Customer') }}</div>
                                         <div class="inv-customer-phone">
                                             @if(!empty($data->customer?->phone))
                                                 <a href="tel:{{ $data->customer->phone }}">

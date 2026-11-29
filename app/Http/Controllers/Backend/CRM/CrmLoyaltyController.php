@@ -100,7 +100,7 @@ class CrmLoyaltyController extends Controller
 
         $customer = Customer::findOrFail($id);
         if ($customer->id == 1) {
-            return redirect()->back()->with('error', __('Points cannot be adjusted for Walk-in Customer.'));
+            return redirect()->back()->with('error', __('Points cannot be adjusted for Unknown Customer.'));
         }
 
         $current = (float)$customer->total_point;

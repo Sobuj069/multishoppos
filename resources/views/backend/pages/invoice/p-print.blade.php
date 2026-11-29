@@ -248,11 +248,11 @@
 
                             {{-- RECEIPT METADATA --}}
                             @php
-                                $custName = 'WALK-IN CUSTOMER';
+                                $custName = 'UNKNOWN CUSTOMER';
                                 $custPhone = '0000000000';
                                 if ($invoice->customer) {
                                     $rawName = trim($invoice->customer->name);
-                                    if ($rawName && stripos($rawName, 'walking') === false && stripos($rawName, 'walk-in') === false && $invoice->customer_id != 1) {
+                                    if ($rawName && stripos($rawName, 'walking') === false && stripos($rawName, 'walk-in') === false && stripos($rawName, 'unknown') === false && $invoice->customer_id != 1) {
                                         $custName = strtoupper($rawName);
                                     }
                                     if (!empty($invoice->customer->phone)) {

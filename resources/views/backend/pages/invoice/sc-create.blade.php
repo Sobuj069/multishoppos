@@ -8947,7 +8947,7 @@
             var paid = parseFloat($('.pay_amount').val()) || 0;
             var change = parseFloat($('.inline_change_amount').val()) || 0;
             var due = parseFloat($('.inline_due_amount').val()) || 0;
-            var custName = $('#customer_id option:selected').text().trim() || 'Walk-in Customer';
+            var custName = $('#customer_id option:selected').text().trim() || 'Unknown Customer';
 
             var payload = {
                 type: items.length > 0 ? 'cart' : 'idle',
@@ -14171,7 +14171,7 @@
 
             var custId = $('#customer_id').val();
             if (!custId || custId == 1) {
-                alert("Walk-in Customer cannot place a Pre-Order. Please select a registered customer.");
+                alert("Unknown Customer cannot place a Pre-Order. Please select a registered customer.");
                 return false;
             }
 
@@ -14241,7 +14241,7 @@
             if (isChecked) {
                 var custId = $('#customer_id').val();
                 if (!custId || custId == 1) {
-                    alert("Walk-in Customer cannot place a Pre-Order. Please select a registered customer.");
+                    alert("Unknown Customer cannot place a Pre-Order. Please select a registered customer.");
                     $('.is-pre-order-chk').prop('checked', false);
                     $('.sale-type-hidden-val, #sale_type').val('Outlet');
                     return false;
@@ -14270,7 +14270,7 @@
 
                 var customerId = $('#customer_id').val();
                 if (!customerId || customerId == 1) {
-                    alert("Walk-in Customer cannot place a Pre-Order. Please select a registered customer.");
+                    alert("Unknown Customer cannot place a Pre-Order. Please select a registered customer.");
                     return false;
                 }
 

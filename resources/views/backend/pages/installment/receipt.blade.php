@@ -287,7 +287,7 @@
                     </tr>
                     <tr>
                         <td class="meta-label">{{ __('Customer') }}:</td>
-                        <td class="meta-val font-weight-bold">{{ $customer->name ?? 'Walk-in Customer' }}</td>
+                        <td class="meta-val font-weight-bold">{{ $customer->name ?? 'Unknown Customer' }}</td>
                         <td class="meta-label">{{ __('Received By') }}:</td>
                         <td class="meta-val">{{ $schedule->receiver->name ?? (auth()->user()->name ?? 'Admin') }}</td>
                     </tr>

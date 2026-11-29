@@ -49,7 +49,7 @@ class GlobalSearchController extends Controller
                         return [
                             'id' => $inv->id,
                             'title' => ($inv->invoice_no ?: ('#INV-' . $inv->id)),
-                            'subtitle' => ($inv->customer->name ?? __('Walk-in Customer')) . ' (' . ($inv->customer->phone ?? 'N/A') . ')',
+                            'subtitle' => ($inv->customer->name ?? __('Unknown Customer')) . ' (' . ($inv->customer->phone ?? 'N/A') . ')',
                             'meta' => number_format((float)$inv->total_amount, 2) . ' Tk • ' . ($inv->date ?? $inv->created_at?->format('d M Y')),
                             'badge' => $inv->total_due > 0 ? __('Due: ') . number_format((float)$inv->total_due, 2) : __('Paid'),
                             'badge_class' => $inv->total_due > 0 ? 'badge-danger' : 'badge-success',
@@ -150,7 +150,7 @@ class GlobalSearchController extends Controller
                     });
 
                 $invoices = $invoiceQuery->latest('id')->take(8)->get()->map(function ($inv) {
-                    $custName = $inv->customer->name ?? __('Walk-in Customer');
+                    $custName = $inv->customer->name ?? __('Unknown Customer');
                     $custPhone = $inv->customer->phone ?? '';
                     $invNo = $inv->invoice_no ?: ('#INV-' . $inv->id);
 

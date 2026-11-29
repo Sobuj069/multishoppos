@@ -401,7 +401,7 @@
                             </div>
                             <div class="return-meta-badge">
                                 <i class="feather icon-user"></i>
-                                <span>{{ __('Customer') }}: <strong>{{ $invoice->customer?->name ?? __('Walk-in Customer') }}</strong></span>
+                                <span>{{ __('Customer') }}: <strong>{{ $invoice->customer?->name ?? __('Unknown Customer') }}</strong></span>
                             </div>
                             @if($invoice->customer?->phone)
                                 <div class="return-meta-badge">

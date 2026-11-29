@@ -965,7 +965,7 @@
 @php
     $branch = $invoice->branch;
     $branchName = $branch?->name ?: config('app.name', 'SM Cloud POS');
-    $customerName = $invoice->customer?->name ?: 'Walk-in Customer';
+    $customerName = $invoice->customer?->name ?: 'Unknown Customer';
     $customerPhone = $invoice->customer?->phone ?: 'N/A';
     $totalAmount = (float)$invoice->total_amount;
     $totalPaid = (float)$invoice->total_paid;

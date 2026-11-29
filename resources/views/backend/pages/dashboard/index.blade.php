@@ -2648,7 +2648,7 @@
                                         <div class="font-weight-bold text-truncate" style="font-size: 0.8rem;">
                                             <a href="{{ route('invoice.show', $inv->id) }}" style="color: inherit;">{{ $inv->invoice_no }}</a>
                                         </div>
-                                        <span class="text-muted" style="font-size: 0.68rem;">{{ $inv->customer?->name ?? __('Walk-in Customer') }}</span>
+                                        <span class="text-muted" style="font-size: 0.68rem;">{{ $inv->customer?->name ?? __('Unknown Customer') }}</span>
                                     </div>
                                 </div>
                                 <div class="text-right flex-shrink-0">

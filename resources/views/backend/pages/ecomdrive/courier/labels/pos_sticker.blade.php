@@ -25,7 +25,7 @@
     @php
         $inv = $b->invoice ?? null;
         $storeName = get_setting('com_name') ?: 'SM Cloud POS';
-        $custName = $b->recipient_name ?: ($inv?->customer?->name ?: 'Walk-in Customer');
+        $custName = $b->recipient_name ?: ($inv?->customer?->name ?: 'Unknown Customer');
         $invNo = $inv?->invoice_no ?: ($b->tracking_id ?: 'INV-10045');
         $seller = $inv?->user?->name ?: (auth()->user()?->name ?: 'Staff');
         $total = $b->cod_amount ?: ($inv?->total_amount ?: 2580);

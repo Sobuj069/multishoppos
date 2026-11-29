@@ -8,20 +8,20 @@ use Illuminate\Support\Facades\DB;
 class CustomersTableSeeder extends Seeder
 {
     /**
-     * Seed only the essential Walk-in Customer.
+     * Seed only the essential Unknown Customer.
      * Demo customers from JSON have been removed.
      *
      * @return void
      */
     public function run()
     {
-        // Insert only the system Walk-in Customer
+        // Insert only the system Unknown Customer
         DB::table('customers')->insertOrIgnore([
             [
                 'branch_id'   => 1,
                 'date'        => now()->toDateString(),
                 'member_id'   => null,
-                'name'        => 'Walk-in Customer',
+                'name'        => 'Unknown Customer',
                 'email'       => null,
                 'phone'       => '0000000000',
                 'address'     => null,

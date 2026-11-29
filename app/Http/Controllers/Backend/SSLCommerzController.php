@@ -105,7 +105,7 @@ class SSLCommerzController extends Controller
         $apiUrl = config("sslcommerz.endpoints.{$mode}.make_payment", 'https://sandbox.sslcommerz.com/gwprocess/v4/api.php');
 
         // Prepare customer data with robust fallbacks
-        $customerName  = trim($invoice->customer?->name ?: 'Walk-in Customer');
+        $customerName  = trim($invoice->customer?->name ?: 'Unknown Customer');
         $customerPhone = trim($invoice->customer?->phone ?: '01700000000');
         $customerEmail = trim($invoice->customer?->email ?: 'customer@cloudpos.local');
         $customerAddress = trim($invoice->customer?->address ?: 'Dhaka, Bangladesh');

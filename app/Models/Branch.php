@@ -137,13 +137,21 @@ class Branch extends Model
                 ]);
             }
 
-            // 2. Ensure Unknown Customer for this branch
-            $hasWalkingCustomer = \App\Models\Customer::where('branch_id', $branchId)
-                ->where(function ($q) {
+            // 2. Ensure Unknown Customer for this branch (and rename any legacy Walk-in / Walking records)
+            \App\Models\Customer::where(function ($q) {
                     $q->where('name', 'LIKE', '%walking%')
                       ->orWhere('name', 'LIKE', '%walk-in%')
-                      ->orWhere('name', 'LIKE', '%walk in%')
-                      ->orWhere('name', 'LIKE', '%unknown%');
+                      ->orWhere('name', 'LIKE', '%walk in%');
+                })
+                ->where(function ($q) use ($branchId) {
+                    $q->where('branch_id', $branchId)
+                      ->orWhere('id', 1);
+                })
+                ->update(['name' => 'Unknown Customer']);
+
+            $hasWalkingCustomer = \App\Models\Customer::where('branch_id', $branchId)
+                ->where(function ($q) {
+                    $q->where('name', 'LIKE', '%unknown%');
                 })
                 ->exists();
 

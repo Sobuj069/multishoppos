@@ -425,7 +425,7 @@
                                         {{ __('Customer') }}
                                     </div>
                                     <div class="value d-flex align-items-center justify-content-between">
-                                        <span>{{ $invoice->customer?->name ?? __('Walk-in Customer') }}</span>
+                                        <span>{{ $invoice->customer?->name ?? __('Unknown Customer') }}</span>
                                         @if($invoice->customer?->phone)
                                             <small class="text-muted">({{ $invoice->customer->phone }})</small>
                                         @endif
@@ -788,7 +788,7 @@
                     var due_amount = total_amount - paid_amount;
                     if (customer_id == 1 && due_amount > 0.01) {
                         iziToast.warning({
-                            title: "{{ __('Walk-in customer cannot have a due amount!') }}",
+                            title: "{{ __('Unknown customer cannot have a due amount!') }}",
                             message: "{{ __('Please pay the full amount.') }}",
                             position: "topRight",
                         });

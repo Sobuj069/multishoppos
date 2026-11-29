@@ -572,7 +572,7 @@
         </div>
         <div class="meta-row">
             <span class="meta-lbl">{{ __('Customer') }}:</span>
-            <span class="meta-val">{{ ($invoice->customer && stripos($invoice->customer->name, 'walk') === false) ? strtoupper($invoice->customer->name) : 'WALK-IN CUSTOMER' }}</span>
+            <span class="meta-val">{{ ($invoice->customer && stripos($invoice->customer->name, 'walk') === false && stripos($invoice->customer->name, 'unknown') === false) ? strtoupper($invoice->customer->name) : 'UNKNOWN CUSTOMER' }}</span>
         </div>
         @if($invoice->customer?->phone)
         <div class="meta-row">

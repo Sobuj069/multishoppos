@@ -568,7 +568,7 @@
         $('#oneAccountPayment').prop('checked', true);
     });
 
-    // Prevent Courier orders for Walk-in Customer
+    // Prevent Courier orders for Unknown Customer
     $(document).on('submit', '#payment_form', function(e) {
         var customerId = $('#customer_id').val();
         var saleType = $('#sale_type').val();
@@ -576,7 +576,7 @@
 
         if ((customerId == '1' || customerId == 1) && (saleType === 'Online' || (courierType && courierType.trim() !== ''))) {
             e.preventDefault();
-            alert("{{ __('Courier orders cannot be placed for Walk-in Customer. Please select or add a registered customer with valid phone and address.') }}");
+            alert("{{ __('Courier orders cannot be placed for Unknown Customer. Please select or add a registered customer with valid phone and address.') }}");
             return false;
         }
     });

@@ -45,7 +45,7 @@
                                 </tr>
                                 <tr>
                                     <td class="font-weight-bold text-muted">{{ __('Customer Name') }}:</td>
-                                    <td>{{ $invoice->customer ? $invoice->customer->name : __('Walk-in Customer') }}</td>
+                                    <td>{{ $invoice->customer ? $invoice->customer->name : __('Unknown Customer') }}</td>
                                 </tr>
                                 <tr>
                                     <td class="font-weight-bold text-muted">{{ __('Phone') }}:</td>

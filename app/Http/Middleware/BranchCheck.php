@@ -85,7 +85,7 @@ class BranchCheck
                             'status' => 1,
                         ]);
                         \App\Models\Customer::firstOrCreate(
-                            ['name' => 'Walk-in Customer', 'branch_id' => $tenantBranch->id],
+                            ['name' => 'Unknown Customer', 'branch_id' => $tenantBranch->id],
                             [
                                 'phone' => $user->phone ?: '0000000000',
                                 'address' => 'Dhaka, Bangladesh',
