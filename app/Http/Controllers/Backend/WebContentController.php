@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\WebContent;
 use App\Models\WebEnquiry;
+use App\Models\WebSeoSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -45,9 +46,11 @@ class WebContentController extends Controller
     {
         WebContent::ensureTableExists();
         WebEnquiry::ensureTableExists();
+        WebSeoSetting::ensureTableExists();
 
         $tenantId = $this->resolveTenantId();
         $content = WebContent::getActive($tenantId);
+        $seo     = WebSeoSetting::getActive($tenantId, $content);
 
         $brand      = $content->getSection('brand_settings');
         $hero       = $content->getSection('hero_section');
@@ -77,6 +80,7 @@ class WebContentController extends Controller
 
         return view('backend.pages.web_content.index', compact(
             'content',
+            'seo',
             'brand',
             'hero',
             'partners',
@@ -531,6 +535,88 @@ class WebContentController extends Controller
 
                 return redirect()->route('webcontent.index', ['tab' => 'footer'])
                     ->with('success', 'Footer ও Social Links সফলভাবে আপডেট হয়েছে!');
+
+            case 'seo':
+                $seo = WebSeoSetting::getActive($tenantId, $content);
+
+                $ogImage = trim((string) $request->input('og_image', $seo->og_image ?? ''));
+                if ($request->hasFile('og_image_file')) {
+                    $uploaded = $this->uploadImage($request->file('og_image_file'), 'og');
+                    if ($uploaded) {
+                        $ogImage = $uploaded;
+                    }
+                }
+
+                $twitterImage = trim((string) $request->input('twitter_image', $seo->twitter_image ?? ''));
+                if ($request->hasFile('twitter_image_file')) {
+                    $uploaded = $this->uploadImage($request->file('twitter_image_file'), 'tw');
+                    if ($uploaded) {
+                        $twitterImage = $uploaded;
+                    }
+                }
+
+                $robotsTxt = (string) $request->input('robots_txt', '');
+                $sitemapEnabled = $request->has('sitemap_enabled');
+
+                $seo->fill([
+                    'meta_title'                   => trim((string) $request->input('meta_title', '')),
+                    'meta_description'             => trim((string) $request->input('meta_description', '')),
+                    'meta_keywords'                => trim((string) $request->input('meta_keywords', '')),
+                    'canonical_url'                => trim((string) $request->input('canonical_url', '')),
+                    'robots_meta'                  => trim((string) $request->input('robots_meta', 'index, follow')),
+                    'author'                       => trim((string) $request->input('author', '')),
+                    'theme_color'                  => trim((string) $request->input('theme_color', '#020617')),
+                    'og_title'                     => trim((string) $request->input('og_title', '')),
+                    'og_description'               => trim((string) $request->input('og_description', '')),
+                    'og_image'                     => $ogImage,
+                    'og_type'                      => trim((string) $request->input('og_type', 'website')),
+                    'og_locale'                    => trim((string) $request->input('og_locale', 'en_US')),
+                    'twitter_card'                 => trim((string) $request->input('twitter_card', 'summary_large_image')),
+                    'twitter_title'                => trim((string) $request->input('twitter_title', '')),
+                    'twitter_description'          => trim((string) $request->input('twitter_description', '')),
+                    'twitter_image'                => $twitterImage,
+                    'twitter_site'                 => trim((string) $request->input('twitter_site', '')),
+                    'google_site_verification'     => trim((string) $request->input('google_site_verification', '')),
+                    'bing_site_verification'       => trim((string) $request->input('bing_site_verification', '')),
+                    'facebook_domain_verification' => trim((string) $request->input('facebook_domain_verification', '')),
+                    'google_analytics_id'          => trim((string) $request->input('google_analytics_id', '')),
+                    'google_tag_manager_id'        => trim((string) $request->input('google_tag_manager_id', '')),
+                    'meta_pixel_id'                => trim((string) $request->input('meta_pixel_id', '')),
+                    'schema_enabled'               => $request->has('schema_enabled'),
+                    'schema_type'                  => trim((string) $request->input('schema_type', 'Organization')),
+                    'schema_price_range'           => trim((string) $request->input('schema_price_range', '$$$')),
+                    'schema_custom_json'           => trim((string) $request->input('schema_custom_json', '')),
+                    'sitemap_enabled'              => $sitemapEnabled,
+                    'robots_txt'                   => $robotsTxt,
+                    'custom_head_scripts'          => trim((string) $request->input('custom_head_scripts', '')),
+                    'custom_body_scripts'          => trim((string) $request->input('custom_body_scripts', '')),
+                ]);
+                $seo->save();
+
+                // Sync core meta_title and meta_description back into brand_settings so both stay unified
+                $brandSettings = $content->getSection('brand_settings');
+                if ($seo->meta_title !== '') {
+                    $brandSettings['meta_title'] = $seo->meta_title;
+                }
+                if ($seo->meta_description !== '') {
+                    $brandSettings['meta_description'] = $seo->meta_description;
+                }
+                $content->brand_settings = $brandSettings;
+                $content->save();
+
+                // Sync public/robots.txt for global single-tenant root deployments
+                if ($tenantId === null && trim($robotsTxt) !== '') {
+                    try {
+                        $robotsContent = rtrim($robotsTxt) . "\n";
+                        if ($sitemapEnabled && !str_contains($robotsContent, 'Sitemap:')) {
+                            $robotsContent .= 'Sitemap: ' . url('/sitemap.xml') . "\n";
+                        }
+                        file_put_contents(public_path('robots.txt'), $robotsContent);
+                    } catch (\Throwable $e) {}
+                }
+
+                return redirect()->route('webcontent.index', ['tab' => 'seo'])
+                    ->with('success', 'SEO Management সেটিংস সফলভাবে আপডেট ও সিঙ্ক হয়েছে!');
         }
 
         return back()->with('error', 'অবৈধ সেকশন নির্বাচন করা হয়েছে।');
@@ -542,8 +628,11 @@ class WebContentController extends Controller
         $content = WebContent::getActive($tenantId);
         $content->update(WebContent::getDefaults());
 
+        $seo = WebSeoSetting::getActive($tenantId, $content);
+        $seo->update(WebSeoSetting::getDefaults($content));
+
         return redirect()->route('webcontent.index')
-            ->with('success', 'সমস্ত Website Content ডিফল্ট অবস্থায় রিসেট করা হয়েছে!');
+            ->with('success', 'সমস্ত Website Content ও SEO Settings ডিফল্ট অবস্থায় রিসেট করা হয়েছে!');
     }
 
     public function updateEnquiryStatus(Request $request, $id)

@@ -28,6 +28,11 @@ class WebContent extends Model
         'footer_section'     => 'array',
     ];
 
+    public function seoSetting()
+    {
+        return $this->hasOne(WebSeoSetting::class, 'web_content_id');
+    }
+
     /**
      * Self-healing table creation so the module works out-of-the-box even before manual migrate.
      */

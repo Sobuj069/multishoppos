@@ -507,6 +507,9 @@
                 <a href="{{ route('webcontent.index', ['tab' => 'footer']) }}" class="{{ $isWebContentActive && request('tab') === 'footer' ? 'active-sub' : '' }}">
                     <i class="feather icon-layout"></i> <span>{{ __('Footer & Socials') }}</span>
                 </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'seo']) }}" class="{{ $isWebContentActive && request('tab') === 'seo' ? 'active-sub' : '' }}">
+                    <i class="feather icon-search text-amber-300"></i> <span>{{ __('SEO Management') }}</span>
+                </a>
                 <a href="{{ route('webcontent.index', ['tab' => 'enquiries']) }}" class="{{ $isWebContentActive && request('tab') === 'enquiries' ? 'active-sub' : '' }}">
                     <i class="feather icon-inbox text-emerald-400"></i> <span>{{ __('Received Quotes') }}</span>
                 </a>

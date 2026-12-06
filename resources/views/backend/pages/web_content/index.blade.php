@@ -141,6 +141,7 @@
                 'leadership' => ['icon' => 'icon-users',      'label' => 'Leadership & Stats'],
                 'contact'    => ['icon' => 'icon-phone-call', 'label' => 'Contact & Quote Form'],
                 'footer'     => ['icon' => 'icon-layout',     'label' => 'Footer & Socials'],
+                'seo'        => ['icon' => 'icon-search',     'label' => 'SEO Management'],
                 'enquiries'  => ['icon' => 'icon-inbox',      'label' => 'Received Quotes (' . $newEnquiriesCount . ' New)'],
             ];
         @endphp
@@ -936,6 +937,254 @@
     @endif
 
     {{-- ===================================================================== --}}
+    {{-- TAB 9: SEO MANAGEMENT (WebSeoSetting MODEL)                           --}}
+    {{-- ===================================================================== --}}
+    @if($activeTab === 'seo')
+    <form action="{{ route('webcontent.update') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        <input type="hidden" name="section" value="seo">
+
+        {{-- Live Google SERP Preview --}}
+        <div class="wc-card">
+            <div class="wc-card-title">
+                <span><i class="feather icon-search mr-1 text-primary"></i> Live Google Search &amp; Social Preview</span>
+                <div class="d-flex align-items-center" style="gap: 8px;">
+                    <a href="{{ route('website.sitemap') }}" target="_blank" class="btn btn-xs btn-outline-success font-weight-bold">
+                        <i class="feather icon-map mr-1"></i> View sitemap.xml ↗
+                    </a>
+                    <a href="{{ route('website.robots') }}" target="_blank" class="btn btn-xs btn-outline-secondary font-weight-bold">
+                        <i class="feather icon-file-text mr-1"></i> View robots.txt ↗
+                    </a>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-7 mb-2">
+                    <div class="p-3 border rounded" style="background: #ffffff; border-radius: 12px !important;">
+                        <div class="small text-muted mb-1" id="serpUrlPreview">{{ $seo->canonical_url ?: url('/') }}</div>
+                        <div id="serpTitlePreview" style="color: #1a0dab; font-size: 18px; font-weight: 500; line-height: 1.3;">
+                            {{ $seo->meta_title ?: ($brand['meta_title'] ?? '') }}
+                        </div>
+                        <div id="serpDescPreview" class="mt-1" style="color: #4d5156; font-size: 13px; line-height: 1.45;">
+                            {{ $seo->meta_description ?: ($brand['meta_description'] ?? '') }}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5 mb-2">
+                    <div class="p-3 border rounded bg-light" style="border-radius: 12px !important;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small font-weight-bold text-dark">SEO Health Indicators</span>
+                            <span class="badge badge-success">{{ $seo->robots_meta ?: 'index, follow' }}</span>
+                        </div>
+                        <div class="small mb-1">
+                            Title Length: <strong id="seoTitleLen">{{ mb_strlen((string)$seo->meta_title) }}</strong> chars
+                            <span class="text-muted">(Optimal: 50–60)</span>
+                        </div>
+                        <div class="small mb-1">
+                            Description Length: <strong id="seoDescLen">{{ mb_strlen((string)$seo->meta_description) }}</strong> chars
+                            <span class="text-muted">(Optimal: 140–160)</span>
+                        </div>
+                        <div class="small">
+                            Schema.org JSON-LD: <strong>{{ $seo->schema_enabled ? 'Enabled (' . ($seo->schema_type ?: 'Organization') . ')' : 'Disabled' }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Core Meta & Indexing --}}
+        <div class="wc-card">
+            <div class="wc-card-title">
+                <span><i class="feather icon-tag mr-1 text-primary"></i> Core Meta Tags, Canonical &amp; Search Indexing</span>
+            </div>
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label class="wc-form-label">Meta Title (Browser Tab &amp; Google Headline)</label>
+                    <input type="text" name="meta_title" id="seoMetaTitleInput" class="form-control" value="{{ $seo->meta_title }}" oninput="updateSerpPreview()">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Robots Indexing Directive</label>
+                    <select name="robots_meta" class="form-control">
+                        @foreach(['index, follow' => 'index, follow (Recommended)', 'noindex, follow' => 'noindex, follow', 'index, nofollow' => 'index, nofollow', 'noindex, nofollow' => 'noindex, nofollow (Hide from Google)'] as $rk => $rl)
+                            <option value="{{ $rk }}" {{ ($seo->robots_meta ?? 'index, follow') === $rk ? 'selected' : '' }}>{{ $rl }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="wc-form-label">Meta Description</label>
+                    <textarea name="meta_description" id="seoMetaDescInput" rows="2" class="form-control" oninput="updateSerpPreview()">{{ $seo->meta_description }}</textarea>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="wc-form-label">Meta Keywords (Comma-separated)</label>
+                    <input type="text" name="meta_keywords" class="form-control" value="{{ $seo->meta_keywords }}" placeholder="Solar EPC Bangladesh, LONGi Solar, Haier BESS...">
+                </div>
+                <div class="col-md-5 mb-3">
+                    <label class="wc-form-label">Canonical URL (Leave blank to auto-use current URL)</label>
+                    <input type="text" name="canonical_url" id="seoCanonicalInput" class="form-control" value="{{ $seo->canonical_url }}" placeholder="{{ url('/') }}" oninput="updateSerpPreview()">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Author / Publisher</label>
+                    <input type="text" name="author" class="form-control" value="{{ $seo->author }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="wc-form-label">Browser Theme Color</label>
+                    <input type="color" name="theme_color" class="form-control" style="height: 38px;" value="{{ $seo->theme_color ?: '#020617' }}">
+                </div>
+            </div>
+        </div>
+
+        {{-- Open Graph & Twitter Card --}}
+        <div class="wc-card">
+            <div class="wc-card-title">
+                <span><i class="feather icon-share-2 mr-1 text-primary"></i> Social Share (Open Graph / Facebook / LinkedIn / WhatsApp &amp; X Card)</span>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="wc-form-label">OG Title (Facebook / WhatsApp Share Title)</label>
+                    <input type="text" name="og_title" class="form-control" value="{{ $seo->og_title }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="wc-form-label">OG Type</label>
+                    <select name="og_type" class="form-control">
+                        @foreach(['website', 'business.business', 'product', 'article'] as $ot)
+                            <option value="{{ $ot }}" {{ ($seo->og_type ?? 'website') === $ot ? 'selected' : '' }}>{{ $ot }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="wc-form-label">OG Locale</label>
+                    <input type="text" name="og_locale" class="form-control" value="{{ $seo->og_locale ?: 'en_US' }}">
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="wc-form-label">OG Description</label>
+                    <textarea name="og_description" rows="2" class="form-control">{{ $seo->og_description }}</textarea>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="wc-form-label">OG Share Image Path / URL (1200×630 recommended)</label>
+                    <input type="text" name="og_image" class="form-control" value="{{ $seo->og_image }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="wc-form-label">Or Upload OG Share Image</label>
+                    <input type="file" name="og_image_file" class="form-control-file border rounded p-1">
+                </div>
+
+                <div class="col-md-12"><hr class="my-2"></div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Twitter / X Card Type</label>
+                    <select name="twitter_card" class="form-control">
+                        <option value="summary_large_image" {{ ($seo->twitter_card ?? 'summary_large_image') === 'summary_large_image' ? 'selected' : '' }}>summary_large_image</option>
+                        <option value="summary" {{ ($seo->twitter_card ?? '') === 'summary' ? 'selected' : '' }}>summary</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Twitter / X Title</label>
+                    <input type="text" name="twitter_title" class="form-control" value="{{ $seo->twitter_title }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Twitter @Handle (Optional)</label>
+                    <input type="text" name="twitter_site" class="form-control" value="{{ $seo->twitter_site }}" placeholder="@triedgeventures">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="wc-form-label">Twitter Description</label>
+                    <input type="text" name="twitter_description" class="form-control" value="{{ $seo->twitter_description }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="wc-form-label">Twitter Image Path / URL</label>
+                    <input type="text" name="twitter_image" class="form-control" value="{{ $seo->twitter_image }}">
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="wc-form-label">Or Upload Twitter Image</label>
+                    <input type="file" name="twitter_image_file" class="form-control-file border rounded p-1">
+                </div>
+            </div>
+        </div>
+
+        {{-- Analytics, Pixel & Site Verifications --}}
+        <div class="wc-card">
+            <div class="wc-card-title">
+                <span><i class="feather icon-activity mr-1 text-primary"></i> Google Analytics, Tag Manager, Meta Pixel &amp; Search Console Verification</span>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Google Analytics 4 (Measurement ID)</label>
+                    <input type="text" name="google_analytics_id" class="form-control" value="{{ $seo->google_analytics_id }}" placeholder="G-XXXXXXXXXX">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Google Tag Manager (Container ID)</label>
+                    <input type="text" name="google_tag_manager_id" class="form-control" value="{{ $seo->google_tag_manager_id }}" placeholder="GTM-XXXXXXX">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Meta / Facebook Pixel ID</label>
+                    <input type="text" name="meta_pixel_id" class="form-control" value="{{ $seo->meta_pixel_id }}" placeholder="123456789012345">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Google Search Console Verification Code</label>
+                    <input type="text" name="google_site_verification" class="form-control" value="{{ $seo->google_site_verification }}" placeholder="google-site-verification content">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Bing Webmaster Verification Code</label>
+                    <input type="text" name="bing_site_verification" class="form-control" value="{{ $seo->bing_site_verification }}" placeholder="msvalidate.01 content">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Facebook Domain Verification Code</label>
+                    <input type="text" name="facebook_domain_verification" class="form-control" value="{{ $seo->facebook_domain_verification }}" placeholder="facebook-domain-verification">
+                </div>
+            </div>
+        </div>
+
+        {{-- Schema.org JSON-LD, Sitemap, Robots.txt & Custom Scripts --}}
+        <div class="wc-card">
+            <div class="wc-card-title">
+                <span><i class="feather icon-code mr-1 text-primary"></i> Structured Data (Schema.org JSON-LD), Sitemap, Robots.txt &amp; Custom Scripts</span>
+                <div class="d-flex align-items-center" style="gap: 16px;">
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="schema_enabled" name="schema_enabled" value="1" {{ $seo->schema_enabled ? 'checked' : '' }}>
+                        <label class="custom-control-label font-weight-bold" for="schema_enabled">Auto JSON-LD Schema</label>
+                    </div>
+                    <div class="custom-control custom-switch">
+                        <input type="checkbox" class="custom-control-input" id="sitemap_enabled" name="sitemap_enabled" value="1" {{ $seo->sitemap_enabled ? 'checked' : '' }}>
+                        <label class="custom-control-label font-weight-bold" for="sitemap_enabled">Enable /sitemap.xml</label>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="wc-form-label">Primary Schema.org Entity Type</label>
+                    <select name="schema_type" class="form-control">
+                        @foreach(['Organization', 'LocalBusiness', 'Corporation', 'Store', 'ProfessionalService'] as $st)
+                            <option value="{{ $st }}" {{ ($seo->schema_type ?? 'Organization') === $st ? 'selected' : '' }}>{{ $st }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label class="wc-form-label">Price Range</label>
+                    <input type="text" name="schema_price_range" class="form-control" value="{{ $seo->schema_price_range ?: '$$$' }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="wc-form-label">Robots.txt Rules (Auto-syncs with /robots.txt)</label>
+                    <textarea name="robots_txt" rows="3" class="form-control font-monospace" style="font-size: 12px;">{{ $seo->robots_txt }}</textarea>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="wc-form-label">Additional Custom JSON-LD Schema (Optional valid JSON)</label>
+                    <textarea name="schema_custom_json" rows="3" class="form-control font-monospace" style="font-size: 12px;" placeholder='{"@context": "https://schema.org", "@type": "FAQPage", ...}'>{{ $seo->schema_custom_json }}</textarea>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="wc-form-label">Custom &lt;head&gt; Scripts / Verification Tags (HTML)</label>
+                    <textarea name="custom_head_scripts" rows="4" class="form-control font-monospace" style="font-size: 12px;" placeholder="<!-- Custom meta or tracking script inside <head> -->">{{ $seo->custom_head_scripts }}</textarea>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="wc-form-label">Custom &lt;body&gt; Scripts (Chat widgets, custom analytics, etc.)</label>
+                    <textarea name="custom_body_scripts" rows="4" class="form-control font-monospace" style="font-size: 12px;" placeholder="<!-- Script injected before </body> -->">{{ $seo->custom_body_scripts }}</textarea>
+                </div>
+            </div>
+            <div class="text-right mt-2">
+                <button type="submit" class="btn btn-primary font-weight-bold px-4"><i class="feather icon-save mr-1"></i> Save SEO Settings</button>
+            </div>
+        </div>
+    </form>
+    @endif
+
+    {{-- ===================================================================== --}}
     {{-- TAB 9: RECEIVED QUOTES & PROJECT ENQUIRIES                            --}}
     {{-- ===================================================================== --}}
     @if($activeTab === 'enquiries')
@@ -1127,6 +1376,22 @@ function addFooterColLink(col) {
             <div class="col-2"><button type="button" class="btn btn-xs btn-outline-danger btn-block" onclick="$(this).closest('.${col}-link-row').remove()">×</button></div>
         </div>
     `);
+}
+function updateSerpPreview() {
+    var titleEl = document.getElementById('seoMetaTitleInput');
+    var descEl = document.getElementById('seoMetaDescInput');
+    var canEl = document.getElementById('seoCanonicalInput');
+    if (titleEl) {
+        document.getElementById('serpTitlePreview').innerText = titleEl.value || 'Website Title';
+        document.getElementById('seoTitleLen').innerText = titleEl.value.length;
+    }
+    if (descEl) {
+        document.getElementById('serpDescPreview').innerText = descEl.value || 'Website description preview...';
+        document.getElementById('seoDescLen').innerText = descEl.value.length;
+    }
+    if (canEl) {
+        document.getElementById('serpUrlPreview').innerText = canEl.value || '{{ url("/") }}';
+    }
 }
 </script>
 @endpush

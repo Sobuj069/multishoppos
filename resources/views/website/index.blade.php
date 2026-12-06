@@ -1,24 +1,136 @@
+@php
+    $logoUrl = !empty($brand['logo_url']) ? $brand['logo_url'] : asset('images/webcontent/logo.png');
+    $heroImgUrl = !empty($hero['hero_image_url']) ? $hero['hero_image_url'] : asset('images/webcontent/solar/hero-solar-plant.jpg');
+    $solutionChipsList = !empty($contact['solution_chips']) ? $contact['solution_chips'] : ['Solar EPC', 'LONGi PV', 'Haier & BESS', 'HiTHIUM BESS', 'Partnerships', 'Oil & Gas'];
+    $interestChipsPayload = collect($solutionChipsList)->map(fn($c) => ['label' => $c, 'value' => $c])->values()->all();
+    $capacityTiersList = !empty($contact['capacity_tiers']) ? $contact['capacity_tiers'] : ['< 100 kW', '100–500 kW', '500 kW – 2 MW', '2 MW+ Utility'];
+    $typingPhrasesList = !empty($hero['typewriter_phrases']) ? $hero['typewriter_phrases'] : ['Built to Scale.', 'Built to Perform.', 'Built for Industry.', 'Powered by Solar.'];
+    $phonesRaw = (string) ($contact['phones'] ?? '+880 1755 521596 • +880 1891-748859');
+    $phoneParts = array_values(array_filter(array_map('trim', explode('•', $phonesRaw))));
+    $primaryPhone = $phoneParts[0] ?? '+880 1755 521596';
+    $salesPhone = $phoneParts[1] ?? '';
+
+    $seoTitle = ($seo->meta_title ?? '') !== '' ? $seo->meta_title : ($brand['meta_title'] ?? (($brand['company_name'] ?? 'TriEdge Ventures Ltd.') . ' | Solar EPC, BESS & Industrial Energy'));
+    $seoDesc = ($seo->meta_description ?? '') !== '' ? $seo->meta_description : ($brand['meta_description'] ?? ($brand['tagline'] ?? ''));
+    $seoCanonical = ($seo->canonical_url ?? '') !== '' ? $seo->canonical_url : url('/');
+    $seoOgImg = $ogImageUrl ?? $heroImgUrl;
+    $seoTwImg = $twitterImageUrl ?? $seoOgImg;
+@endphp
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $brand['meta_title'] ?? (($brand['company_name'] ?? 'TriEdge Ventures Ltd.') . ' | Solar EPC, BESS & Industrial Energy') }}</title>
-    <meta name="description" content="{{ $brand['meta_description'] ?? ($brand['tagline'] ?? '') }}">
-    @php
-        $logoUrl = !empty($brand['logo_url']) ? $brand['logo_url'] : asset('images/webcontent/logo.png');
-        $heroImgUrl = !empty($hero['hero_image_url']) ? $hero['hero_image_url'] : asset('images/webcontent/solar/hero-solar-plant.jpg');
-        $solutionChipsList = !empty($contact['solution_chips']) ? $contact['solution_chips'] : ['Solar EPC', 'LONGi PV', 'Haier & BESS', 'HiTHIUM BESS', 'Partnerships', 'Oil & Gas'];
-        $interestChipsPayload = collect($solutionChipsList)->map(fn($c) => ['label' => $c, 'value' => $c])->values()->all();
-        $capacityTiersList = !empty($contact['capacity_tiers']) ? $contact['capacity_tiers'] : ['< 100 kW', '100–500 kW', '500 kW – 2 MW', '2 MW+ Utility'];
-        $typingPhrasesList = !empty($hero['typewriter_phrases']) ? $hero['typewriter_phrases'] : ['Built to Scale.', 'Built to Perform.', 'Built for Industry.', 'Powered by Solar.'];
-        $phonesRaw = (string) ($contact['phones'] ?? '+880 1755 521596 • +880 1891-748859');
-        $phoneParts = array_values(array_filter(array_map('trim', explode('•', $phonesRaw))));
-        $primaryPhone = $phoneParts[0] ?? '+880 1755 521596';
-        $salesPhone = $phoneParts[1] ?? '';
-    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
+    @if(!empty($seo->meta_keywords))
+        <meta name="keywords" content="{{ $seo->meta_keywords }}">
+    @endif
+    <meta name="robots" content="{{ $seo->robots_meta ?? 'index, follow' }}">
+    @if(!empty($seo->author))
+        <meta name="author" content="{{ $seo->author }}">
+    @endif
+    <meta name="theme-color" content="{{ $seo->theme_color ?? '#020617' }}">
+    <link rel="canonical" href="{{ $seoCanonical }}">
     <link rel="icon" type="image/png" href="{{ $logoUrl }}">
+
+    {{-- Open Graph / Facebook / LinkedIn / WhatsApp --}}
+    <meta property="og:type" content="{{ $seo->og_type ?? 'website' }}">
+    <meta property="og:locale" content="{{ $seo->og_locale ?? 'en_US' }}">
+    <meta property="og:site_name" content="{{ $brand['company_name'] ?? 'TriEdge Ventures Ltd.' }}">
+    <meta property="og:title" content="{{ $seo->og_title ?: $seoTitle }}">
+    <meta property="og:description" content="{{ $seo->og_description ?: $seoDesc }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:image" content="{{ $seoOgImg }}">
+
+    {{-- Twitter / X Card --}}
+    <meta name="twitter:card" content="{{ $seo->twitter_card ?? 'summary_large_image' }}">
+    <meta name="twitter:title" content="{{ $seo->twitter_title ?: ($seo->og_title ?: $seoTitle) }}">
+    <meta name="twitter:description" content="{{ $seo->twitter_description ?: ($seo->og_description ?: $seoDesc) }}">
+    <meta name="twitter:image" content="{{ $seoTwImg }}">
+    @if(!empty($seo->twitter_site))
+        <meta name="twitter:site" content="{{ $seo->twitter_site }}">
+    @endif
+
+    {{-- Search Engine Site Verification Tags --}}
+    @if(!empty($seo->google_site_verification))
+        <meta name="google-site-verification" content="{{ $seo->google_site_verification }}">
+    @endif
+    @if(!empty($seo->bing_site_verification))
+        <meta name="msvalidate.01" content="{{ $seo->bing_site_verification }}">
+    @endif
+    @if(!empty($seo->facebook_domain_verification))
+        <meta name="facebook-domain-verification" content="{{ $seo->facebook_domain_verification }}">
+    @endif
+
+    {{-- Schema.org JSON-LD Structured Data --}}
+    @if(!empty($seo->schema_enabled))
+        @php
+            $schemaSameAs = array_values(array_filter([
+                $footer['social_links']['facebook'] ?? null,
+                $footer['social_links']['linkedin'] ?? null,
+            ]));
+            $schemaPayload = [
+                '@context'    => 'https://schema.org',
+                '@type'       => $seo->schema_type ?: 'Organization',
+                'name'        => $brand['company_name'] ?? 'TriEdge Ventures Ltd.',
+                'description' => $seoDesc,
+                'url'         => $seoCanonical,
+                'logo'        => $logoUrl,
+                'image'       => $seoOgImg,
+                'telephone'   => $primaryPhone,
+                'email'       => $contact['email'] ?? '',
+                'priceRange'  => $seo->schema_price_range ?: '$$$',
+                'address'     => [
+                    '@type'           => 'PostalAddress',
+                    'streetAddress'   => $contact['address_full'] ?? '',
+                    'addressLocality' => 'Dhaka',
+                    'postalCode'      => '1230',
+                    'addressCountry'  => 'BD',
+                ],
+                'sameAs'      => $schemaSameAs,
+            ];
+        @endphp
+        <script type="application/ld+json">{!! json_encode($schemaPayload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endif
+    @if(!empty($seo->schema_custom_json))
+        <script type="application/ld+json">{!! $seo->schema_custom_json !!}</script>
+    @endif
+
+    {{-- Google Analytics 4 / Tag Manager / Meta Pixel --}}
+    @if(!empty($seo->google_analytics_id))
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ urlencode($seo->google_analytics_id) }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', @json($seo->google_analytics_id));
+        </script>
+    @endif
+    @if(!empty($seo->google_tag_manager_id))
+        <script>
+            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+            var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+            j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+            })(window,document,'script','dataLayer',@json($seo->google_tag_manager_id));
+        </script>
+    @endif
+    @if(!empty($seo->meta_pixel_id))
+        <script>
+            !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+            n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', @json($seo->meta_pixel_id)); fbq('track', 'PageView');
+        </script>
+    @endif
+
+    {{-- Custom Head Scripts --}}
+    @if(!empty($seo->custom_head_scripts))
+        {!! $seo->custom_head_scripts !!}
+    @endif
 
     {{-- Exact Self-Hosted Solersystem Fonts, Compiled Tailwind v4 CSS & Interactive 3D Solar Plant JS --}}
     <link rel="stylesheet" href="{{ asset('webcontent-assets/fonts-D9ArgEsO.css') }}">
@@ -779,5 +891,9 @@
             </div>
         </div>
     </footer>
+
+    @if(!empty($seo->custom_body_scripts))
+        {!! $seo->custom_body_scripts !!}
+    @endif
 </body>
 </html>

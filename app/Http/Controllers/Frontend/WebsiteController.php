@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\WebContent;
 use App\Models\WebEnquiry;
+use App\Models\WebSeoSetting;
 use Illuminate\Http\Request;
 
 class WebsiteController extends Controller
@@ -65,6 +66,7 @@ class WebsiteController extends Controller
 
     private function renderWebsite(WebContent $content)
     {
+        $seo        = WebSeoSetting::getActive($content->tenant_id, $content);
         $brand      = $content->getSection('brand_settings');
         $hero       = $content->getSection('hero_section');
         $partners   = $content->getSection('partners_section');
@@ -207,8 +209,14 @@ class WebsiteController extends Controller
             unset($l);
         }
 
+        $ogImageUrl = $this->resolveAssetUrl($seo->og_image ?? '') ?: ($hero['hero_image_url'] ?: asset('images/webcontent/solar/hero-solar-plant.jpg'));
+        $twitterImageUrl = $this->resolveAssetUrl($seo->twitter_image ?? '') ?: $ogImageUrl;
+
         return view('website.index', compact(
             'content',
+            'seo',
+            'ogImageUrl',
+            'twitterImageUrl',
             'brand',
             'hero',
             'partners',
@@ -221,6 +229,72 @@ class WebsiteController extends Controller
             'contact',
             'footer'
         ));
+    }
+
+    /**
+     * Dynamic XML Sitemap (/sitemap.xml) driven by WebSeoSetting & WebContent.
+     */
+    public function sitemapXml()
+    {
+        WebContent::ensureTableExists();
+        $tenantId = $this->resolvePublicTenantId();
+        $content = WebContent::getActive($tenantId);
+        $seo = WebSeoSetting::getActive($tenantId, $content);
+
+        if (!$seo->sitemap_enabled) {
+            abort(404);
+        }
+
+        $baseUrl = rtrim($seo->canonical_url ?: url('/'), '/');
+        $lastmod = ($content->updated_at ?? now())->toAtomString();
+        $hero = $content->getSection('hero_section');
+        $heroImg = $this->resolveAssetUrl($hero['hero_image'] ?? '') ?: asset('images/webcontent/solar/hero-solar-plant.jpg');
+
+        $urls = [
+            ['loc' => $baseUrl . '/',           'priority' => '1.0', 'changefreq' => 'daily'],
+            ['loc' => $baseUrl . '/#products',  'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => $baseUrl . '/#solutions', 'priority' => '0.8', 'changefreq' => 'weekly'],
+            ['loc' => $baseUrl . '/#solar-twin','priority' => '0.8', 'changefreq' => 'monthly'],
+            ['loc' => $baseUrl . '/#leadership','priority' => '0.7', 'changefreq' => 'monthly'],
+            ['loc' => $baseUrl . '/#contact',   'priority' => '0.9', 'changefreq' => 'monthly'],
+        ];
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+        foreach ($urls as $u) {
+            $xml .= "  <url>\n";
+            $xml .= '    <loc>' . e($u['loc']) . "</loc>\n";
+            $xml .= '    <lastmod>' . $lastmod . "</lastmod>\n";
+            $xml .= '    <changefreq>' . $u['changefreq'] . "</changefreq>\n";
+            $xml .= '    <priority>' . $u['priority'] . "</priority>\n";
+            if ($u['priority'] === '1.0') {
+                $xml .= "    <image:image>\n";
+                $xml .= '      <image:loc>' . e($heroImg) . "</image:loc>\n";
+                $xml .= "    </image:image>\n";
+            }
+            $xml .= "  </url>\n";
+        }
+        $xml .= '</urlset>';
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
+    }
+
+    /**
+     * Dynamic robots.txt endpoint (/website/robots.txt and /robots.txt fallback).
+     */
+    public function robotsTxt()
+    {
+        WebContent::ensureTableExists();
+        $tenantId = $this->resolvePublicTenantId();
+        $content = WebContent::getActive($tenantId);
+        $seo = WebSeoSetting::getActive($tenantId, $content);
+
+        $txt = trim((string) ($seo->robots_txt ?: "User-agent: *\nAllow: /"));
+        if ($seo->sitemap_enabled && !str_contains($txt, 'Sitemap:')) {
+            $txt .= "\nSitemap: " . url('/sitemap.xml');
+        }
+
+        return response($txt . "\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
     }
 
     private function resolveAssetUrl(?string $path): string

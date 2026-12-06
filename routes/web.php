@@ -96,6 +96,8 @@ Route::get('/', [\App\Http\Controllers\Frontend\WebsiteController::class, 'home'
 Route::get('/website', [\App\Http\Controllers\Frontend\WebsiteController::class, 'preview'])->name('website.live');
 Route::post('/website/enquiry', [\App\Http\Controllers\Frontend\WebsiteController::class, 'submitEnquiry'])->name('website.enquiry');
 Route::post('/api/enquiries', [\App\Http\Controllers\Frontend\WebsiteController::class, 'submitEnquiry'])->name('api.website.enquiry');
+Route::get('/sitemap.xml', [\App\Http\Controllers\Frontend\WebsiteController::class, 'sitemapXml'])->name('website.sitemap');
+Route::get('/website/robots.txt', [\App\Http\Controllers\Frontend\WebsiteController::class, 'robotsTxt'])->name('website.robots');
 
 // Google Play Store Submission Kit & Documentation
 Route::get('/playstore-kit', function () {
