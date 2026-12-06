@@ -282,14 +282,15 @@ class WebContentController extends Controller
                 }
 
                 $content->products_section = [
-                    'enabled'          => $request->has('products_enabled'),
-                    'eyebrow'          => trim((string) $request->input('products_eyebrow', 'Products')),
-                    'title'            => trim((string) $request->input('products_title', 'Solar Hardware')),
-                    'source_mode'      => in_array($request->input('source_mode'), ['custom', 'inventory', 'both']) ? $request->input('source_mode') : 'both',
-                    'show_price'       => $request->has('show_price'),
-                    'show_stock_badge' => $request->has('show_stock_badge'),
-                    'categories'       => $categories,
-                    'items'            => $items,
+                    'enabled'            => $request->has('products_enabled'),
+                    'eyebrow'            => trim((string) $request->input('products_eyebrow', 'Products')),
+                    'title'              => trim((string) $request->input('products_title', 'Solar Hardware')),
+                    'source_mode'        => in_array($request->input('source_mode'), ['custom', 'inventory', 'both']) ? $request->input('source_mode') : 'custom',
+                    'source_mode_locked' => true,
+                    'show_price'         => $request->has('show_price'),
+                    'show_stock_badge'   => $request->has('show_stock_badge'),
+                    'categories'         => $categories,
+                    'items'              => $items,
                 ];
                 $content->save();
 

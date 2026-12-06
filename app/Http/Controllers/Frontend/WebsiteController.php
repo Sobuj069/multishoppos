@@ -95,6 +95,7 @@ class WebsiteController extends Controller
 
                 $catalogProducts[] = [
                     'id'               => 'custom_' . ($item['id'] ?? ($idx + 1)),
+                    'slug'             => \Illuminate\Support\Str::slug(($item['name'] ?? 'product') . '-' . ($idx + 1)),
                     'name'             => $item['name'] ?? 'Product',
                     'model_code'       => $item['model_code'] ?? '',
                     'brand'            => $item['brand'] ?: ($brand['company_name'] ?? 'Official'),
@@ -102,7 +103,7 @@ class WebsiteController extends Controller
                     'category'         => $cat ?: 'General',
                     'power_rating'     => $item['power_rating'] ?? '',
                     'summary'          => $item['summary'] ?? '',
-                    'image'            => $imgUrl,
+                    'image'            => $imgUrl ?: asset('images/webcontent/solar/hero-solar-plant.jpg'),
                     'quote_solution'   => $item['quote_solution'] ?? ($contact['solution_chips'][0] ?? 'Solar EPC'),
                     'specs'            => is_array($item['specs'] ?? null) ? $item['specs'] : [],
                     'source'           => 'custom',
@@ -152,6 +153,7 @@ class WebsiteController extends Controller
 
                     $catalogProducts[] = [
                         'id'               => 'inv_' . $p->id,
+                        'slug'             => \Illuminate\Support\Str::slug($p->name . '-' . $p->id),
                         'name'             => $p->name,
                         'model_code'       => $p->code ?: ('SKU-' . $p->id),
                         'brand'            => $brandName,
@@ -159,7 +161,7 @@ class WebsiteController extends Controller
                         'category'         => $catName,
                         'power_rating'     => $ratingLine,
                         'summary'          => trim(strip_tags((string) ($p->description ?? ''))) ?: ($p->name . ' — available directly from our inventory warehouse with full support and supply guarantee.'),
-                        'image'            => $imgUrl,
+                        'image'            => $imgUrl ?: asset('images/webcontent/solar/product-panel.jpg'),
                         'quote_solution'   => $contact['solution_chips'][0] ?? 'Solar EPC',
                         'specs'            => $specs,
                         'source'           => 'inventory',
@@ -198,7 +200,9 @@ class WebsiteController extends Controller
         }
         if (!empty($leadership['leaders']) && is_array($leadership['leaders'])) {
             foreach ($leadership['leaders'] as &$l) {
+                $l['slug'] = \Illuminate\Support\Str::slug($l['name'] ?? 'leader');
                 $l['photo_url'] = $this->resolveAssetUrl($l['photo'] ?? '');
+                $l['photo'] = $l['photo_url'] ?: asset('images/webcontent/logo.png');
             }
             unset($l);
         }

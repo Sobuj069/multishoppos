@@ -95,6 +95,7 @@ use App\Http\Controllers\Backend\FinancialStatementController;
 Route::get('/', [\App\Http\Controllers\Frontend\WebsiteController::class, 'home'])->name('home');
 Route::get('/website', [\App\Http\Controllers\Frontend\WebsiteController::class, 'preview'])->name('website.live');
 Route::post('/website/enquiry', [\App\Http\Controllers\Frontend\WebsiteController::class, 'submitEnquiry'])->name('website.enquiry');
+Route::post('/api/enquiries', [\App\Http\Controllers\Frontend\WebsiteController::class, 'submitEnquiry'])->name('api.website.enquiry');
 
 // Google Play Store Submission Kit & Documentation
 Route::get('/playstore-kit', function () {

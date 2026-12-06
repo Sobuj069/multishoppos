@@ -462,11 +462,16 @@ class WebContent extends Model
             $dirty = true;
         }
 
-        // 3. Product Images
+        // 3. Product Images & Legacy Source Mode Reset (removes blank POS inventory rows unless user explicitly enabled them)
         $products = is_array($this->products_section) ? $this->products_section : $defaults['products_section'];
         $defaultProducts = $defaults['products_section']['items'];
+        $changedProd = false;
+        if (empty($products['source_mode_locked']) && ($products['source_mode'] ?? 'both') !== 'custom') {
+            $products['source_mode'] = 'custom';
+            $products['source_mode_locked'] = true;
+            $changedProd = true;
+        }
         if (!empty($products['items']) && is_array($products['items'])) {
-            $changedProd = false;
             foreach ($products['items'] as $idx => &$item) {
                 $pImg = (string) ($item['image'] ?? '');
                 if ($pImg === '' || str_contains($pImg, 'unsplash.com')) {
@@ -476,10 +481,13 @@ class WebContent extends Model
                 }
             }
             unset($item);
-            if ($changedProd) {
-                $this->products_section = $products;
-                $dirty = true;
-            }
+        } else {
+            $products['items'] = $defaultProducts;
+            $changedProd = true;
+        }
+        if ($changedProd) {
+            $this->products_section = $products;
+            $dirty = true;
         }
 
         // 4. Solutions Banners & Pillars Banner
