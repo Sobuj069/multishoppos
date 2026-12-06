@@ -480,7 +480,7 @@
                 </svg>
             </a>
             <div class="sidebar-submenu">
-                <a href="{{ route('website.live') }}" target="_blank" class="text-amber-300 font-bold">
+                <a href="{{ url('/website?preview=1') }}" target="_blank" class="text-amber-300 font-bold">
                     <i class="feather icon-external-link text-warning"></i> <span>{{ __('Visit Live Website ↗') }}</span>
                 </a>
                 <a href="{{ route('webcontent.index', ['tab' => 'brand']) }}" class="{{ $isWebContentActive && request('tab', 'brand') === 'brand' ? 'active-sub' : '' }}">

@@ -168,6 +168,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::post('/set-branch',  [App\Http\Controllers\Backend\BranchSelectionController::class, 'select'])->name('branch.set');
 
     // Website Content Module (WebContent CMS — A to Z Dynamic Website Builder)
+    Route::match(['get', 'post'], '/super-admin/toggle-website', [\App\Http\Controllers\Backend\SuperAdminSettingsController::class, 'toggleWebsiteMode'])->name('super-admin.toggle-website');
     Route::prefix('website-content')->name('webcontent.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Backend\WebContentController::class, 'index'])->name('index');
         Route::post('/update', [\App\Http\Controllers\Backend\WebContentController::class, 'update'])->name('update');

@@ -27,7 +27,7 @@ class WebsiteController extends Controller
     }
 
     /**
-     * Root entry point (/): serves live website if enabled in WebContent, else redirects to Dashboard/Login.
+     * Root entry point (/): serves live website if enabled in WebContent, else redirects directly to Login (or Dashboard if logged in).
      */
     public function home(Request $request)
     {
@@ -35,7 +35,10 @@ class WebsiteController extends Controller
         $tenantId = $this->resolvePublicTenantId();
         $content = WebContent::getActive($tenantId);
 
-        if (!$content->is_website_enabled && !$request->has('preview')) {
+        if (!$content->is_website_enabled) {
+            if ($request->has('preview') && function_exists('can_manage_frontend_mode') && can_manage_frontend_mode()) {
+                return $this->renderWebsite($content);
+            }
             return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
         }
 
@@ -43,13 +46,19 @@ class WebsiteController extends Controller
     }
 
     /**
-     * Always-accessible website preview & direct route (/website).
+     * Website direct route (/website): respects SuperAdmin ON/OFF switch (only Admin/SuperAdmin can preview with ?preview=1 when OFF).
      */
     public function preview(Request $request)
     {
         WebContent::ensureTableExists();
         $tenantId = $this->resolvePublicTenantId();
         $content = WebContent::getActive($tenantId);
+
+        if (!$content->is_website_enabled) {
+            if (!($request->has('preview') && function_exists('can_manage_frontend_mode') && can_manage_frontend_mode())) {
+                return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
+            }
+        }
 
         return $this->renderWebsite($content);
     }

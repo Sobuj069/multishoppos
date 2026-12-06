@@ -100,9 +100,13 @@ class WebContentController extends Controller
         $content->is_website_enabled = !$content->is_website_enabled;
         $content->save();
 
+        if ($tenantId === null) {
+            WebContent::whereNull('tenant_id')->update(['is_website_enabled' => $content->is_website_enabled]);
+        }
+
         $msg = $content->is_website_enabled
             ? 'লাইভ ওয়েবসাইট চালু করা হয়েছে! এখন হোম URL (/) ভিজিট করলে আপনার ওয়েবসাইট দেখাবে।'
-            : 'লাইভ ওয়েবসাইট হোম URL (/) থেকে বন্ধ করা হয়েছে (Login Only মোড)। তবে /website থেকে প্রিভিউ দেখা যাবে।';
+            : 'ওয়েবসাইট বন্ধ করা হয়েছে (Login Only মোড)! এখন ভিজিটররা সরাসরি Login পেজ দেখতে পাবে।';
 
         return back()->with('success', $msg);
     }

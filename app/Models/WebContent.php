@@ -58,7 +58,7 @@ class WebContent extends Model
     }
 
     /**
-     * Default A-to-Z TriEdge Ventures Ltd. configuration.
+     * Default A-to-Z TriEdge Ventures Ltd. configuration using the exact original local images & content.
      */
     public static function getDefaults(): array
     {
@@ -69,7 +69,7 @@ class WebContent extends Model
                 'tagline'            => 'Built to Perform. Built to Scale.',
                 'meta_title'         => 'TriEdge Ventures Ltd. | Solar EPC, BESS & Industrial Energy',
                 'meta_description'   => 'Integrated Energy, Solar EPC, BESS & Industrial Development Platform connecting global OEM technology with Bangladesh\'s clean energy transition.',
-                'logo_path'          => '',
+                'logo_path'          => 'images/webcontent/logo.png',
                 'primary_color'      => '#020617',
                 'accent_color'       => '#d97706',
                 'secondary_accent'   => '#059669',
@@ -94,7 +94,7 @@ class WebContent extends Model
                     'Built to Scale.',
                 ],
                 'subtitle'             => 'C&I Solar EPC, LONGi PV & Haier Energy BESS.',
-                'hero_image'           => 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1920&q=85',
+                'hero_image'           => 'images/webcontent/solar/hero-solar-plant.jpg',
                 'primary_cta_label'    => 'Explore Products',
                 'primary_cta_anchor'   => '#products',
                 'secondary_cta_label'  => 'View 3D Model',
@@ -103,19 +103,19 @@ class WebContent extends Model
             'partners_section' => [
                 'enabled' => true,
                 'items'   => [
-                    ['name' => 'LONGi',        'sub_tag' => '',       'icon_type' => 'sun',    'accent_color' => '#dc2626'],
-                    ['name' => 'Haier',        'sub_tag' => 'ENERGY', 'icon_type' => 'pill',   'accent_color' => '#005aaa'],
-                    ['name' => 'HiTHIUM',      'sub_tag' => '',       'icon_type' => 'bolt',   'accent_color' => '#059669'],
-                    ['name' => 'VESTWOODS',    'sub_tag' => '',       'icon_type' => 'dot',    'accent_color' => '#10b981'],
-                    ['name' => 'SREDA',        'sub_tag' => '',       'icon_type' => 'pin',    'accent_color' => '#059669'],
-                    ['name' => 'BREB',         'sub_tag' => '',       'icon_type' => 'shield', 'accent_color' => '#d97706'],
+                    ['name' => 'LONGi',     'sub_tag' => '',       'icon_type' => 'sun',    'accent_color' => '#dc2626'],
+                    ['name' => 'Haier',     'sub_tag' => 'ENERGY', 'icon_type' => 'pill',   'accent_color' => '#005aaa'],
+                    ['name' => 'HiTHIUM',   'sub_tag' => '',       'icon_type' => 'bolt',   'accent_color' => '#059669'],
+                    ['name' => 'VESTWOODS', 'sub_tag' => '',       'icon_type' => 'dot',    'accent_color' => '#10b981'],
+                    ['name' => 'SREDA',     'sub_tag' => '',       'icon_type' => 'pin',    'accent_color' => '#059669'],
+                    ['name' => 'BREB',      'sub_tag' => '',       'icon_type' => 'shield', 'accent_color' => '#d97706'],
                 ],
             ],
             'products_section' => [
                 'enabled'          => true,
                 'eyebrow'          => 'Products',
                 'title'            => 'Solar Hardware',
-                'source_mode'      => 'both', // 'custom', 'inventory', 'both'
+                'source_mode'      => 'custom', // 'custom', 'inventory', 'both'
                 'show_price'       => true,
                 'show_stock_badge' => true,
                 'categories'       => [
@@ -134,7 +134,7 @@ class WebContent extends Model
                         'category'         => 'Solar PV Modules',
                         'power_rating'     => '620W Peak Output',
                         'summary'          => 'Next-generation HPDC bifacial monocrystalline module engineered for utility-scale, commercial, and industrial solar plants with superior low-irradiance and high-temperature yield.',
-                        'image'            => 'https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&w=900&q=80',
+                        'image'            => 'images/webcontent/solar/product-panel.jpg',
                         'quote_solution'   => 'LONGi PV',
                         'specs'            => [
                             ['label' => 'Max Power',        'value' => '620 W'],
@@ -151,8 +151,8 @@ class WebContent extends Model
                         'partnership_tier' => 'Strategic Partner',
                         'category'         => 'Solar PV Modules',
                         'power_rating'     => '615W • 22.8% Efficiency',
-                        'summary'          => 'High-efficiency Tier-1 solar PV panel tailored for commercial rooftops, garment factories, and industrial energy generation across Bangladesh.',
-                        'image'            => 'https://images.unsplash.com/photo-1559302504-64aae6ca6b6d?auto=format&fit=crop&w=900&q=80',
+                        'summary'          => 'High-density Tier-1 solar PV module delivering 22.8% module conversion efficiency, optimized for maximum kWp capacity on constrained commercial and residential rooftops.',
+                        'image'            => 'images/webcontent/solar/banner-solar-cells.jpg',
                         'quote_solution'   => 'LONGi PV',
                         'specs'            => [
                             ['label' => 'Rated Output',      'value' => '615 W'],
@@ -166,11 +166,11 @@ class WebContent extends Model
                         'name'             => 'Haier Energy HS3P Three-Phase Inverter',
                         'model_code'       => 'HS3P-15KA / 20KA / 25KA',
                         'brand'            => 'Haier Energy',
-                        'partnership_tier' => 'Authorized Partner',
+                        'partnership_tier' => 'Exclusive Distributor',
                         'category'         => 'Inverters',
                         'power_rating'     => '15kW • 20kW • 25kW',
-                        'summary'          => 'Industrial-grade three-phase string inverter delivering up to 98.8% peak conversion efficiency, IP66 weatherproof enclosure, AFCI arc protection, and intelligent cloud telemetry.',
-                        'image'            => 'https://images.unsplash.com/photo-1620714223084-8fcacc6dfd8d?auto=format&fit=crop&w=900&q=80',
+                        'summary'          => 'Three-phase on-grid string inverter delivering up to 98.8% efficiency, 1100V max DC input, IP66 weatherproofing, AFCI arc protection, and intelligent I-V curve string diagnostics.',
+                        'image'            => 'images/webcontent/solar/product-hs3p-inverter.jpg',
                         'quote_solution'   => 'Haier & BESS',
                         'specs'            => [
                             ['label' => 'Models',         'value' => '15 / 20 / 25 kW'],
@@ -184,11 +184,11 @@ class WebContent extends Model
                         'name'             => 'Haier Real Inverter Smart Energy Series',
                         'model_code'       => 'Real Inverter Series',
                         'brand'            => 'Haier Energy',
-                        'partnership_tier' => 'Authorized Partner',
+                        'partnership_tier' => 'Exclusive Distributor',
                         'category'         => 'Inverters',
                         'power_rating'     => 'Smart Commercial & Farm',
-                        'summary'          => 'Adaptive smart inverter engineered for commercial roofs, cold storage, and agricultural solar pumping with automated grid-voltage synchronization.',
-                        'image'            => 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80',
+                        'summary'          => 'Intelligent inverter platform engineered for commercial buildings, manufacturing plants, solar farms, and residential installations with cloud telemetry and comprehensive grid protection.',
+                        'image'            => 'images/webcontent/solar/product-inverter.jpg',
                         'quote_solution'   => 'Haier & BESS',
                         'specs'            => [
                             ['label' => 'Monitoring', 'value' => 'Smart Cloud IoT'],
@@ -202,11 +202,11 @@ class WebContent extends Model
                         'name'             => 'Haier Energy Vestwoods L Series Battery',
                         'model_code'       => 'VE51100L / VE51200L / VE51314L',
                         'brand'            => 'Haier Energy',
-                        'partnership_tier' => 'Authorized Partner',
+                        'partnership_tier' => 'Exclusive Distributor',
                         'category'         => 'Lithium BESS',
                         'power_rating'     => '5.12 / 10.24 / 16.07 kWh',
-                        'summary'          => 'Modular LiFePO4 battery energy storage built for 6,000+ deep cycles, supporting up to 15 parallel units for continuous backup and peak-shaving power.',
-                        'image'            => 'https://images.unsplash.com/photo-1613665813446-82a78c468a1d?auto=format&fit=crop&w=900&q=80',
+                        'summary'          => 'Modular 51.2V LiFePO4 (LFP) lithium battery energy storage featuring 6,000 cycles @ 80% DOD, 15+ year design life, self-developed BMS, CAN/RS485 comms, and up to 15 parallel units.',
+                        'image'            => 'images/webcontent/solar/product-bess.jpg',
                         'quote_solution'   => 'Haier & BESS',
                         'specs'            => [
                             ['label' => 'Capacities',     'value' => '100 / 200 / 314 Ah'],
@@ -220,11 +220,11 @@ class WebContent extends Model
                         'name'             => 'HiTHIUM Utility & C&I BESS Storage',
                         'model_code'       => 'C&I Grid Constraint BESS',
                         'brand'            => 'HiTHIUM',
-                        'partnership_tier' => 'BESS Partner',
+                        'partnership_tier' => 'Strategic Partner',
                         'category'         => 'Lithium BESS',
                         'power_rating'     => 'Commercial & Utility Scale',
-                        'summary'          => 'Containerized utility-grade LFP energy storage engineered for factory peak shaving, diesel generator offset, and 5-stage Smart EMS dispatch.',
-                        'image'            => 'https://images.unsplash.com/photo-1592833159155-c62df1b65634?auto=format&fit=crop&w=900&q=80',
+                        'summary'          => 'High-capacity Battery Energy Storage System for industrial grid constraint management — executing automated morning PV charging, midday reserve building, and peak demand support.',
+                        'image'            => 'images/webcontent/solar/banner-bess-park.jpg',
                         'quote_solution'   => 'HiTHIUM BESS',
                         'specs'            => [
                             ['label' => 'Architecture', 'value' => '5-Stage Smart EMS'],
@@ -238,11 +238,11 @@ class WebContent extends Model
                         'name'             => 'VFD Drives, DC Cables & IoT Monitoring',
                         'model_code'       => 'Complete BOS Suite',
                         'brand'            => 'TriEdge EPC',
-                        'partnership_tier' => 'Turnkey EPC',
+                        'partnership_tier' => 'Turnkey Supply',
                         'category'         => 'Balance of System',
                         'power_rating'     => 'Industrial BOS Package',
-                        'summary'          => 'Complete Balance of System package including TÜV-certified solar DC/AC cabling, solar pumping VFD motor drives, hybrid controllers, and IoT SCADA telemetry.',
-                        'image'            => 'https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?auto=format&fit=crop&w=900&q=80',
+                        'summary'          => 'Complete solar balance-of-system components including Variable Frequency Drives (VFD) for industrial motors, UV-resistant solar DC & electrical cables, hybrid controllers, and IoT telemetry.',
+                        'image'            => 'images/webcontent/solar/product-bos.jpg',
                         'quote_solution'   => 'Solar EPC',
                         'specs'            => [
                             ['label' => 'Cabling',      'value' => 'TÜV Solar DC & AC'],
@@ -262,7 +262,7 @@ class WebContent extends Model
                         'title'       => 'Rooftop Solar EPC',
                         'cta_label'   => 'Book Site Audit',
                         'cta_anchor'  => '#contact',
-                        'image'       => 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1600&q=80',
+                        'image'       => 'images/webcontent/solar/showcase-rooftop.jpg',
                         'alignment'   => 'left',
                     ],
                     [
@@ -271,22 +271,22 @@ class WebContent extends Model
                         'title'       => 'C&I Energy Storage',
                         'cta_label'   => 'View BESS Models',
                         'cta_anchor'  => '#products',
-                        'image'       => 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1600&q=80',
+                        'image'       => 'images/webcontent/solar/banner-bess-park.jpg',
                         'alignment'   => 'right',
                     ],
                 ],
                 'pillars_banner' => [
                     'eyebrow' => 'Integrated Platform',
                     'title'   => 'Six Industrial Pillars',
-                    'image'   => 'https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1600&q=80',
+                    'image'   => 'images/webcontent/solar/banner-solar-farm.jpg',
                 ],
                 'pillars' => [
-                    ['number' => '01', 'title' => 'Energy & Oil & Gas',                  'subtitle' => 'Crude, refined petroleum & LNG/LPG',      'anchor' => '#contact'],
-                    ['number' => '02', 'title' => 'Renewable Energy & BESS',             'subtitle' => 'Utility solar, C&I rooftops & BESS',      'anchor' => '#contact'],
-                    ['number' => '03', 'title' => 'Infrastructure & Industry',           'subtitle' => 'Industrial zones & logistics hubs',       'anchor' => '#contact'],
-                    ['number' => '04', 'title' => 'Solar EPC Solutions',                 'subtitle' => 'Turnkey engineering, grid tie & O&M',     'anchor' => '#contact'],
-                    ['number' => '05', 'title' => 'International Trade & Procurement',   'subtitle' => 'Global OEM sourcing & freight',           'anchor' => '#contact'],
-                    ['number' => '06', 'title' => 'Strategic Partnerships & Investment', 'subtitle' => 'Joint ventures & strategic alliances',    'anchor' => '#contact'],
+                    ['number' => '01', 'title' => 'Energy & Oil & Gas',                  'subtitle' => 'Crude, refined petroleum & LNG/LPG',   'anchor' => '#contact'],
+                    ['number' => '02', 'title' => 'Renewable Energy & BESS',             'subtitle' => 'Utility solar, C&I rooftops & BESS',   'anchor' => '#contact'],
+                    ['number' => '03', 'title' => 'Infrastructure & Industry',           'subtitle' => 'Industrial zones & logistics hubs',    'anchor' => '#contact'],
+                    ['number' => '04', 'title' => 'Solar EPC Solutions',                 'subtitle' => 'Turnkey engineering, grid tie & O&M',  'anchor' => '#contact'],
+                    ['number' => '05', 'title' => 'International Trade & Procurement',   'subtitle' => 'Global OEM sourcing & freight',        'anchor' => '#contact'],
+                    ['number' => '06', 'title' => 'Strategic Partnerships & Investment', 'subtitle' => 'Joint ventures & strategic alliances', 'anchor' => '#contact'],
                 ],
             ],
             'three_d_section' => [
@@ -310,45 +310,49 @@ class WebContent extends Model
                         'id'           => 1,
                         'name'         => 'Shaikh Md. Ruhul Amin',
                         'role'         => 'Chairman',
-                        'photo'        => '',
+                        'photo'        => 'images/webcontent/chairman.jpg',
                         'email'        => 'ruhul.amin@triedge-ventures.com',
                         'linkedin_url' => '',
-                        'education'    => 'Executive Leadership & Strategic Governance',
-                        'bio'          => 'Provides overarching strategic governance, institutional relationships, and long-term industrial vision across energy, infrastructure, and global trade initiatives.',
+                        'education'    => 'B.A. & M.A. in History',
+                        'bio'          => 'Mr. Shaikh Md. Ruhul Amin serves as Chairman of TriEdge Ventures Ltd., combining academic depth, institutional governance, and diversified business leadership. Beyond TriEdge, he is Chairman of Sandton Ltd., Proprietor of RSB International (customs clearance & freight forwarding), and Director of Swift Freight International — an international multimodal logistics company operating across Asia, Europe, and North America since 1999. He also serves as President of Dhaka Women’s College and is a member of Uttara Club Limited.',
                         'highlights'   => [
-                            'Guides board-level strategy & corporate governance',
-                            'Leads sovereign, regulatory & institutional alliances',
-                            'Champions sustainable industrial energy transition',
+                            'Chairman, TriEdge Ventures Ltd. & Sandton Ltd.',
+                            'Director, Swift Freight International (Global Multimodal Logistics since 1999)',
+                            'President, Dhaka Women’s College & Member, Uttara Club Limited',
+                            'Cross-border cargo & customs governance across Asia, Europe & North America',
                         ],
                     ],
                     [
                         'id'           => 2,
                         'name'         => 'Provas Chandra Das',
                         'role'         => 'Managing Director',
-                        'photo'        => '',
+                        'photo'        => 'images/webcontent/md.jpg',
                         'email'        => 'provas.das@triedge-ventures.com',
-                        'linkedin_url' => 'https://www.linkedin.com',
-                        'education'    => 'Industrial Engineering & Energy Systems Management',
-                        'bio'          => 'Directs operations, global OEM partnerships with LONGi, Haier Energy, and HiTHIUM, and turnkey C&I Solar EPC & BESS project execution nationwide.',
+                        'linkedin_url' => 'https://www.linkedin.com/in/provas-das/',
+                        'education'    => 'B.Sc. in Electrical & Electronics Engineering • MBA (Finance)',
+                        'bio'          => 'Mr. Provas Chandra Das is the Managing Director of TriEdge Ventures Ltd., bringing over 22 years of progressive leadership experience in multinational industrial and manufacturing environments, notably holding senior leadership and Manufacturing Director roles with British multinational Coats, leading multi-site operations of over 1,800 employees. He specializes in end-to-end manufacturing management, Lean Six Sigma productivity, Industry 4.0 digital transformation, and ESG integration — including an international strategic engineering advisory assignment in Thailand.',
                         'highlights'   => [
-                            'Spearheads C&I Solar EPC & BESS project delivery',
-                            'Directs global OEM procurement & technical partnerships',
-                            'Oversees engineering standards, SREDA & BREB compliance',
+                            '22+ years senior multinational leadership (Former Manufacturing Director, Coats)',
+                            'Managed large-scale multi-site operations with 1,800+ workforce',
+                            'B.Sc. in Electrical & Electronics Engineering & MBA in Finance',
+                            'Certified in Lean Six Sigma & NEBOSH International Health & Safety',
+                            'International engineering restructuring advisory experience in Thailand',
                         ],
                     ],
                     [
                         'id'           => 3,
                         'name'         => 'Vojon Kumar Saha',
                         'role'         => 'Director',
-                        'photo'        => '',
+                        'photo'        => 'images/webcontent/director.jpg',
                         'email'        => 'saha@triedge-ventures.com',
                         'linkedin_url' => '',
-                        'education'    => 'Commercial Operations & Financial Structuring',
-                        'bio'          => 'Oversees commercial structuring, supply-chain logistics, international procurement, and financial execution for large-scale industrial and energy deployments.',
+                        'education'    => 'B.S.S. & M.S.S. in Economics',
+                        'bio'          => 'Mr. Vojon Kumar Saha serves as Director of TriEdge Ventures Ltd., bringing a strong entrepreneurial foundation in apparel accessories, packaging manufacturing, and end-to-end supply chain operations. He is the Founder and Managing Director of R.B. Packaging & Printers Ltd., holds BSS and MSS degrees in Economics, and is an active member of BGAPMEA as well as Army Golf Club (Dhaka Cantonment), Uttara Club Limited, and Dhaka Boat Club Limited.',
                         'highlights'   => [
-                            'Manages commercial execution & industrial financing',
-                            'Leads international trade & OEM logistics operations',
-                            'Builds long-term enterprise & manufacturing partnerships',
+                            'Founder & MD, R.B. Packaging & Printers Ltd.',
+                            'BSS & MSS in Economics — strategic & financial governance',
+                            'Active Member of BGAPMEA export manufacturing ecosystem',
+                            'Member: Army Golf Club, Uttara Club Ltd. & Dhaka Boat Club Ltd.',
                         ],
                     ],
                 ],
@@ -366,8 +370,8 @@ class WebContent extends Model
                 'address_short'       => 'House # 5, Road # 20, Sector # 03, Uttara',
                 'address_full'        => 'House # 5 (6th & 7th Floor), Road # 20, Sector # 03, Uttara, Dhaka-1230, Bangladesh',
                 'office_hours'        => 'Sun – Thu • 9:30 AM – 6:00 PM (BST)',
-                'map_embed_url'       => 'https://www.google.com/maps?q=Sector+3+Uttara+Dhaka+1230+Bangladesh&output=embed',
-                'map_directions_url'  => 'https://www.google.com/maps/search/?api=1&query=House+5+Road+20+Sector+3+Uttara+Dhaka+1230',
+                'map_embed_url'       => 'https://www.google.com/maps?q=House+5+Road+20+Sector+3+Uttara+Dhaka+1230+Bangladesh&output=embed',
+                'map_directions_url'  => 'https://www.google.com/maps/search/?api=1&query=TriEdge+Ventures+House+5+Road+No+20+Uttara+Dhaka+1230',
                 'solution_chips'      => ['Solar EPC', 'LONGi PV', 'Haier & BESS', 'HiTHIUM BESS', 'Partnerships', 'Oil & Gas'],
                 'capacity_tiers'      => ['< 100 kW', '100–500 kW', '500 kW – 2 MW', '2 MW+ Utility'],
                 'submit_button_label' => 'Send Project Brief →',
@@ -380,8 +384,8 @@ class WebContent extends Model
                     ['text' => '5.0★ Uttara HQ', 'theme' => 'amber'],
                 ],
                 'social_links' => [
-                    'facebook' => 'https://facebook.com',
-                    'linkedin' => 'https://linkedin.com',
+                    'facebook' => 'https://www.facebook.com/triedgeventuresltd',
+                    'linkedin' => 'https://www.linkedin.com/in/provas-das/',
                     'whatsapp' => 'https://wa.me/8801755521596',
                     'email'    => 'mailto:info@triedge-ventures.com',
                 ],
@@ -410,26 +414,129 @@ class WebContent extends Model
 
     /**
      * Resolve or auto-create the WebContent record for the active tenant (or global default).
+     * Automatically upgrades any old Unsplash placeholder links or empty default photos to exact local Solersystem images.
      */
     public static function getActive($tenantId = null): self
     {
         self::ensureTableExists();
 
-        $query = self::query();
+        $record = null;
         if ($tenantId) {
-            $record = (clone $query)->where('tenant_id', $tenantId)->first();
-            if ($record) {
-                return $record;
+            $record = self::where('tenant_id', $tenantId)->first();
+        }
+        if (!$record) {
+            $record = self::whereNull('tenant_id')->first() ?: self::first();
+        }
+        if (!$record) {
+            $defaults = self::getDefaults();
+            return self::create(array_merge(['tenant_id' => $tenantId ?: null], $defaults));
+        }
+
+        $record->upgradeLegacyPlaceholderAssets();
+
+        return $record;
+    }
+
+    /**
+     * Seamlessly replace any earlier Unsplash placeholder URLs or missing default photos with the exact local original images.
+     */
+    public function upgradeLegacyPlaceholderAssets(): void
+    {
+        $defaults = self::getDefaults();
+        $dirty = false;
+
+        // 1. Logo
+        $brand = is_array($this->brand_settings) ? $this->brand_settings : $defaults['brand_settings'];
+        if (empty($brand['logo_path'])) {
+            $brand['logo_path'] = $defaults['brand_settings']['logo_path'];
+            $this->brand_settings = $brand;
+            $dirty = true;
+        }
+
+        // 2. Hero Image
+        $hero = is_array($this->hero_section) ? $this->hero_section : $defaults['hero_section'];
+        $heroImg = (string) ($hero['hero_image'] ?? '');
+        if ($heroImg === '' || str_contains($heroImg, 'unsplash.com')) {
+            $hero['hero_image'] = $defaults['hero_section']['hero_image'];
+            $this->hero_section = $hero;
+            $dirty = true;
+        }
+
+        // 3. Product Images
+        $products = is_array($this->products_section) ? $this->products_section : $defaults['products_section'];
+        $defaultProducts = $defaults['products_section']['items'];
+        if (!empty($products['items']) && is_array($products['items'])) {
+            $changedProd = false;
+            foreach ($products['items'] as $idx => &$item) {
+                $pImg = (string) ($item['image'] ?? '');
+                if ($pImg === '' || str_contains($pImg, 'unsplash.com')) {
+                    $fallback = $defaultProducts[$idx]['image'] ?? 'images/webcontent/solar/hero-solar-plant.jpg';
+                    $item['image'] = $fallback;
+                    $changedProd = true;
+                }
+            }
+            unset($item);
+            if ($changedProd) {
+                $this->products_section = $products;
+                $dirty = true;
             }
         }
 
-        $record = self::whereNull('tenant_id')->first() ?: self::first();
-        if (!$record) {
-            $defaults = self::getDefaults();
-            $record = self::create(array_merge(['tenant_id' => $tenantId ?: null], $defaults));
+        // 4. Solutions Banners & Pillars Banner
+        $solutions = is_array($this->solutions_section) ? $this->solutions_section : $defaults['solutions_section'];
+        $changedSol = false;
+        if (!empty($solutions['banners']) && is_array($solutions['banners'])) {
+            foreach ($solutions['banners'] as $idx => &$b) {
+                $bImg = (string) ($b['image'] ?? '');
+                if ($bImg === '' || str_contains($bImg, 'unsplash.com')) {
+                    $b['image'] = $defaults['solutions_section']['banners'][$idx]['image'] ?? 'images/webcontent/solar/showcase-rooftop.jpg';
+                    $changedSol = true;
+                }
+            }
+            unset($b);
+        }
+        $pbImg = (string) ($solutions['pillars_banner']['image'] ?? '');
+        if ($pbImg === '' || str_contains($pbImg, 'unsplash.com')) {
+            $solutions['pillars_banner']['image'] = $defaults['solutions_section']['pillars_banner']['image'];
+            $changedSol = true;
+        }
+        if ($changedSol) {
+            $this->solutions_section = $solutions;
+            $dirty = true;
         }
 
-        return $record;
+        // 5. Leadership Photos & Full Original Bios
+        $leadership = is_array($this->leadership_section) ? $this->leadership_section : $defaults['leadership_section'];
+        $defaultLeaders = $defaults['leadership_section']['leaders'];
+        if (!empty($leadership['leaders']) && is_array($leadership['leaders'])) {
+            $changedLead = false;
+            foreach ($leadership['leaders'] as $idx => &$ld) {
+                $lPhoto = (string) ($ld['photo'] ?? '');
+                if ($lPhoto === '' && isset($defaultLeaders[$idx])) {
+                    $ld['photo'] = $defaultLeaders[$idx]['photo'];
+                    $ld['education'] = $defaultLeaders[$idx]['education'];
+                    $ld['bio'] = $defaultLeaders[$idx]['bio'];
+                    $ld['highlights'] = $defaultLeaders[$idx]['highlights'];
+                    if (!empty($defaultLeaders[$idx]['linkedin_url']) && (empty($ld['linkedin_url']) || $ld['linkedin_url'] === 'https://www.linkedin.com')) {
+                        $ld['linkedin_url'] = $defaultLeaders[$idx]['linkedin_url'];
+                    }
+                    $changedLead = true;
+                }
+            }
+            unset($ld);
+            if ($changedLead) {
+                $this->leadership_section = $leadership;
+                $dirty = true;
+            }
+        }
+
+        if ($dirty) {
+            try {
+                $this->save();
+            } catch (\Throwable $e) {
+                // Keep in-memory upgraded values even if DB is read-only
+            }
+        }
     }
 
     /**

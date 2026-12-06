@@ -273,6 +273,57 @@ body.dark-theme .master-save-bar {
         </div>
     </div>
 
+    <!-- 1.5 MASTER LIVE WEBSITE vs DIRECT LOGIN ONLY CONTROL CARD (SUPER ADMIN ONLY) -->
+    @php
+        $websiteOn = isset($isWebsiteEnabled) ? (bool)$isWebsiteEnabled : (bool)\App\Models\WebContent::getActive()->is_website_enabled;
+    @endphp
+    <div class="card border-0 mb-4 shadow-sm" style="border-radius: 18px; overflow: hidden; border: 2px solid {{ $websiteOn ? '#bbf7d0' : '#fecaca' }} !important; background: {{ $websiteOn ? 'linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%)' : 'linear-gradient(135deg, #fff5f5 0%, #ffffff 100%)' }};">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap" style="gap: 16px;">
+                <div class="d-flex align-items-start" style="gap: 16px;">
+                    <div style="width: 52px; height: 52px; border-radius: 14px; background: {{ $websiteOn ? '#dcfce7' : '#fee2e2' }}; color: {{ $websiteOn ? '#16a34a' : '#dc2626' }}; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; box-shadow: 0 4px 12px {{ $websiteOn ? 'rgba(22, 163, 74, 0.2)' : 'rgba(220, 38, 38, 0.2)' }};">
+                        <i class="fas {{ $websiteOn ? 'fa-globe' : 'fa-lock' }}"></i>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center flex-wrap" style="gap: 10px; margin-bottom: 4px;">
+                            <h5 class="font-weight-bold mb-0" style="color: #0f172a; font-size: 1.15rem;">
+                                {{ __('Live Website vs Direct Login Only Mode') }}
+                            </h5>
+                            <span class="badge" style="font-size: 0.75rem; font-weight: 800; padding: 4px 12px; border-radius: 20px; {{ $websiteOn ? 'background: #16a34a; color: #fff;' : 'background: #dc2626; color: #fff;' }}">
+                                {{ $websiteOn ? __('🌐 Live Website: ON') : __('🔒 Website OFF — Login Only Active') }}
+                            </span>
+                        </div>
+                        <p class="text-muted mb-0" style="font-size: 0.88rem; max-width: 700px; line-height: 1.5;">
+                            @if($websiteOn)
+                                <strong>{{ __('বর্তমানে লাইভ ওয়েবসাইট চালু আছে।') }}</strong> {{ __('যেকোনো ভিজিটর হোম URL (/) ভিজিট করলে আপনার সম্পূর্ণ ডায়নামিক ওয়েবসাইট দেখতে পাবে। আপনি চাইলে এক ক্লিকে বন্ধ করে শুধু Login পেজ চালু করতে পারবেন।') }}
+                            @else
+                                <strong>{{ __('বর্তমানে ওয়েবসাইট বন্ধ আছে (Login Only Mode)।') }}</strong> {{ __('ভিজিটররা হোম URL (/) বা /website-এ গেলে সরাসরি Login পেজ দেখতে পাবে—কোনো ওয়েবসাইট দেখা যাবে না।') }}
+                            @endif
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                    <a href="{{ $websiteOn ? url('/') : url('/website?preview=1') }}" target="_blank" class="btn btn-outline-secondary font-weight-bold d-inline-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 11px 18px; text-decoration: none;">
+                        <i class="fas fa-external-link-alt text-primary"></i>
+                        <span>{{ $websiteOn ? __('Visit Website') : __('Preview Website') }}</span>
+                    </a>
+                    <a href="{{ route('webcontent.index') }}" class="btn btn-outline-primary font-weight-bold d-inline-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 11px 18px; text-decoration: none;">
+                        <i class="feather icon-sliders"></i>
+                        <span>{{ __('Edit Content') }}</span>
+                    </a>
+                    <form action="{{ route('super-admin.toggle-website') }}" method="POST" class="d-inline mb-0">
+                        @csrf
+                        <button type="submit" class="btn font-weight-bold d-inline-flex align-items-center" style="gap: 8px; border-radius: 12px; padding: 11px 22px; box-shadow: 0 4px 14px {{ $websiteOn ? 'rgba(220, 38, 38, 0.28)' : 'rgba(22, 163, 74, 0.28)' }}; {{ $websiteOn ? 'background: #dc2626; color: #fff; border: none;' : 'background: #16a34a; color: #fff; border: none;' }}">
+                            <i class="fas {{ $websiteOn ? 'fa-power-off' : 'fa-globe' }}"></i>
+                            <span>{{ $websiteOn ? __('Website OFF করুন (Login Only)') : __('Website ON করুন (Live)') }}</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 2. Modern Tab Strip -->
     <div class="master-tabs-wrap">
         <button type="button" onclick="switchMasterTab('env')" id="tabBtn-env" class="master-tab-btn is-active">

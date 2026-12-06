@@ -29,8 +29,42 @@ class SuperAdminSettingsController extends Controller
         $apkSize = $hasApk ? round(filesize($apkPath) / (1024 * 1024), 2) : 0;
         $apkModified = $hasApk ? date('d M Y, h:i A', filemtime($apkPath)) : null;
         $apkVersion = get_setting('apk_version') ?: '1.0.0';
+        $webContent = \App\Models\WebContent::getActive(auth()->user()?->tenant_id ?: null);
+        $isWebsiteEnabled = (bool) $webContent->is_website_enabled;
 
-        return view('backend.pages.superadmin.settings', compact('hiddenModules', 'hasApk', 'apkSize', 'apkModified', 'apkVersion'));
+        return view('backend.pages.superadmin.settings', compact('hiddenModules', 'hasApk', 'apkSize', 'apkModified', 'apkVersion', 'isWebsiteEnabled'));
+    }
+
+    /**
+     * 1-Click Master Switch for Live Website ON/OFF (When OFF, root / and /website show Login Only).
+     */
+    public function toggleWebsiteMode(Request $request)
+    {
+        if (!can_manage_frontend_mode()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $tenantId = auth()->check() && !empty(auth()->user()->tenant_id) ? (int) auth()->user()->tenant_id : null;
+        $webContent = \App\Models\WebContent::getActive($tenantId);
+        $webContent->is_website_enabled = !$webContent->is_website_enabled;
+        $webContent->save();
+
+        // Also sync global default row if SuperAdmin has no tenant_id
+        if ($tenantId === null) {
+            \App\Models\WebContent::whereNull('tenant_id')->update(['is_website_enabled' => $webContent->is_website_enabled]);
+        }
+
+        try {
+            Cache::forget('business_settings');
+            Artisan::call('cache:clear');
+        } catch (\Throwable $e) {}
+
+        $msg = $webContent->is_website_enabled
+            ? 'লাইভ ওয়েবসাইট চালু করা হয়েছে! এখন ভিজিটররা হোমপেজে (/) ওয়েবসাইট দেখতে পারবে।'
+            : 'ওয়েবসাইট বন্ধ করা হয়েছে (Login Only মোড চালু)! এখন ভিজিটররা সরাসরি Login পেজ দেখতে পাবে।';
+
+        session()->flash('success', $msg);
+        return back();
     }
 
     public function uploadMobileApk(Request $request)
