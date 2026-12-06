@@ -87,32 +87,32 @@
         margin-bottom: 4px;
         display: block;
     }
-    /* Dark Executive Analytics Cards & Chart Panels */
+    /* Dark Executive KPI Cards on Clean White Dashboard */
     .wc-kpi-dark {
         position: relative;
         overflow: hidden;
         border-radius: 16px;
         padding: 18px 18px 14px;
         color: #f8fafc;
-        border: 1px solid rgba(148, 163, 184, 0.18);
-        box-shadow: 0 12px 28px -12px rgba(2, 6, 23, 0.55);
+        border: 1px solid rgba(15, 23, 42, 0.14);
+        box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.35);
         transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     .wc-kpi-dark:hover {
         transform: translateY(-2px);
-        box-shadow: 0 16px 32px -12px rgba(2, 6, 23, 0.72);
+        box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.48);
     }
-    .wc-kpi-slate   { background: linear-gradient(145deg, #090d16 0%, #162032 100%); border-color: rgba(56, 189, 248, 0.25); }
-    .wc-kpi-indigo  { background: linear-gradient(145deg, #13112e 0%, #241b54 100%); border-color: rgba(167, 139, 250, 0.28); }
-    .wc-kpi-amber   { background: linear-gradient(145deg, #1c1003 0%, #3b1d06 100%); border-color: rgba(251, 191, 36, 0.32); }
-    .wc-kpi-emerald { background: linear-gradient(145deg, #031d17 0%, #063b2f 100%); border-color: rgba(52, 211, 153, 0.30); }
-    .wc-kpi-blue    { background: linear-gradient(145deg, #091326 0%, #13254a 100%); border-color: rgba(96, 165, 250, 0.28); }
+    .wc-kpi-slate   { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+    .wc-kpi-indigo  { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); }
+    .wc-kpi-amber   { background: linear-gradient(135deg, #451a03 0%, #78350f 100%); }
+    .wc-kpi-emerald { background: linear-gradient(135deg, #064e3b 0%, #047857 100%); }
+    .wc-kpi-blue    { background: linear-gradient(135deg, #172554 0%, #1e3a8a 100%); }
     .wc-kpi-label {
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: rgba(226, 232, 240, 0.78);
+        color: rgba(241, 245, 249, 0.82);
     }
     .wc-kpi-val {
         font-size: 28px;
@@ -124,38 +124,37 @@
     .wc-kpi-sub {
         font-size: 11.5px;
         font-weight: 600;
-        color: rgba(203, 213, 225, 0.85);
+        color: rgba(226, 232, 240, 0.88);
     }
     .wc-kpi-spark {
         display: block;
         width: 100%;
         height: 28px;
         margin-top: 10px;
-        opacity: 0.92;
+        opacity: 0.95;
     }
-    .wc-dark-panel {
-        background: linear-gradient(180deg, #0b1120 0%, #111827 100%);
-        border: 1px solid #1e293b;
+    .wc-chart-panel {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
         border-radius: 16px;
         padding: 18px 20px;
-        color: #f8fafc;
-        box-shadow: 0 12px 30px -14px rgba(2, 6, 23, 0.6);
+        color: #0f172a;
+        box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.08);
     }
     .wc-filter-bar {
-        background: #0f172a;
-        border: 1px solid #1e293b;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
         border-radius: 14px;
         padding: 10px 14px;
-        color: #e2e8f0;
+        color: #334155;
     }
     .wc-filter-bar input[type="date"] {
-        background: #1e293b;
-        border: 1px solid #334155;
-        color: #f8fafc;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #0f172a;
         border-radius: 8px;
         font-size: 12px;
         padding: 4px 8px;
-        color-scheme: dark;
     }
 </style>
 @endpush
@@ -1255,14 +1254,11 @@
     </form>
 
     {{-- Live SEO Traffic & Analytics Snapshot directly below SEO Model --}}
-    <div class="wc-dark-panel mt-3" style="border-left: 4px solid #38bdf8;">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
+    <div class="wc-card mt-3" style="border-left: 4px solid #0ea5e9;">
+        <div class="wc-card-title flex-wrap" style="gap: 10px;">
             <div>
-                <h6 class="font-weight-bold text-white mb-0">
-                    <i class="feather icon-bar-chart-2 mr-1 text-info"></i> Live SEO Traffic &amp; Visitor Analytics Overview
-                    <span class="badge badge-dark border border-secondary ml-2 px-2 py-1" style="font-size: 11px;">{{ $analytics['range_label'] }}</span>
-                </h6>
-                <small class="text-muted">ওয়েবসাইটের রিয়েল-টাইম ভিজিটর, অর্গানিক SEO সার্চ ট্রাফিক ও কনভার্সন সামারি</small>
+                <span><i class="feather icon-bar-chart-2 mr-1 text-info"></i> Live SEO Traffic &amp; Visitor Analytics Overview</span>
+                <span class="badge badge-dark ml-2 px-2 py-1" style="font-size: 11px;">{{ $analytics['range_label'] }}</span>
             </div>
             <a href="{{ route('webcontent.index', ['tab' => 'analytics']) }}" class="btn btn-sm btn-info font-weight-bold px-3">
                 Open Full Analytics Dashboard →
@@ -1337,14 +1333,14 @@
         };
     @endphp
 
-    <div class="wc-card" style="background: #070b14; border-color: #1e293b; color: #f8fafc;">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-3 border-bottom" style="border-color: #1e293b !important; gap: 12px;">
+    <div class="wc-card">
+        <div class="wc-card-title flex-wrap" style="gap: 12px;">
             <div>
-                <h5 class="mb-1 font-weight-bold text-white">
-                    <i class="feather icon-bar-chart-2 mr-1 text-info"></i> Website Visitor &amp; SEO Traffic Analytics Dashboard
+                <h5 class="mb-0 font-weight-bold text-dark">
+                    <i class="feather icon-bar-chart-2 mr-1 text-primary"></i> Website Visitor &amp; SEO Traffic Analytics Dashboard
                 </h5>
-                <div class="small" style="color: #94a3b8;">
-                    Active Filter: <strong class="text-warning">{{ $analytics['range_label'] }}</strong>
+                <div class="small text-muted mt-1">
+                    Active Filter: <strong class="text-dark">{{ $analytics['range_label'] }}</strong>
                     ({{ \Carbon\Carbon::parse($analytics['range_start'])->format('d M Y') }} → {{ \Carbon\Carbon::parse($analytics['range_end'])->format('d M Y') }})
                 </div>
             </div>
@@ -1359,11 +1355,11 @@
         {{-- Custom Date Range & Quick Presets Filter Bar --}}
         <div class="wc-filter-bar d-flex flex-wrap justify-content-between align-items-center mb-4" style="gap: 12px;">
             <div class="d-flex flex-wrap align-items-center" style="gap: 6px;">
-                <span class="small font-weight-bold mr-1" style="color: #94a3b8;"><i class="feather icon-clock mr-1"></i>Quick Range:</span>
+                <span class="small font-weight-bold mr-1 text-muted"><i class="feather icon-clock mr-1"></i>Quick Range:</span>
                 @foreach([1 => 'Today', 7 => '7 Days', 30 => '30 Days', 90 => '90 Days'] as $dVal => $dLbl)
                     @php $isPresetActive = !$analytics['is_custom_range'] && $analyticsDays === $dVal; @endphp
                     <a href="{{ route('webcontent.index', ['tab' => 'analytics', 'days' => $dVal]) }}"
-                       class="btn btn-sm {{ $isPresetActive ? 'btn-warning text-dark font-weight-bold' : 'btn-outline-secondary text-light' }}"
+                       class="btn btn-sm {{ $isPresetActive ? 'btn-dark font-weight-bold' : 'btn-outline-secondary' }}"
                        style="border-radius: 8px;">
                         {{ $dLbl }}
                     </a>
@@ -1373,25 +1369,25 @@
             <form action="{{ route('webcontent.index') }}" method="GET" class="d-flex flex-wrap align-items-center" style="gap: 8px;">
                 <input type="hidden" name="tab" value="analytics">
                 <div class="d-flex align-items-center" style="gap: 6px;">
-                    <label class="small mb-0 font-weight-bold" style="color: #94a3b8;">From:</label>
+                    <label class="small mb-0 font-weight-bold text-dark">From:</label>
                     <input type="date" name="start_date" value="{{ $filterStartDate }}" max="{{ date('Y-m-d') }}" required>
                 </div>
                 <div class="d-flex align-items-center" style="gap: 6px;">
-                    <label class="small mb-0 font-weight-bold" style="color: #94a3b8;">To:</label>
+                    <label class="small mb-0 font-weight-bold text-dark">To:</label>
                     <input type="date" name="end_date" value="{{ $filterEndDate }}" max="{{ date('Y-m-d') }}" required>
                 </div>
-                <button type="submit" class="btn btn-sm btn-info font-weight-bold px-3" style="border-radius: 8px;">
+                <button type="submit" class="btn btn-sm btn-primary font-weight-bold px-3" style="border-radius: 8px;">
                     <i class="feather icon-filter mr-1"></i> Apply Date
                 </button>
                 @if($analytics['is_custom_range'])
-                    <a href="{{ route('webcontent.index', ['tab' => 'analytics', 'days' => 30]) }}" class="btn btn-sm btn-outline-light" style="border-radius: 8px;">
+                    <a href="{{ route('webcontent.index', ['tab' => 'analytics', 'days' => 30]) }}" class="btn btn-sm btn-outline-secondary" style="border-radius: 8px;">
                         Reset
                     </a>
                 @endif
             </form>
         </div>
 
-        {{-- 5 Dark Executive KPI Cards with Dynamic Sparklines --}}
+        {{-- 5 Dark Executive KPI Cards on Clean White Canvas --}}
         <div class="row mb-4">
             <div class="col-xl col-md-4 col-6 mb-2">
                 <div class="wc-kpi-dark wc-kpi-slate h-100">
@@ -1457,21 +1453,21 @@
             </div>
         </div>
 
-        {{-- Primary Multi-Series Area Trend Chart + Channel & Device Graphs --}}
+        {{-- Primary Multi-Series Area Trend Chart + Channel Doughnut (Clean White Graph Cards) --}}
         <div class="row mb-4">
             <div class="col-lg-8 mb-3">
-                <div class="wc-dark-panel h-100">
+                <div class="wc-chart-panel h-100">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 8px;">
                         <div>
-                            <h6 class="font-weight-bold text-white mb-0">
-                                <i class="feather icon-trending-up mr-1 text-info"></i> Traffic Trend Graph ({{ $analytics['range_label'] }})
+                            <h6 class="font-weight-bold text-dark mb-0">
+                                <i class="feather icon-trending-up mr-1 text-primary"></i> Traffic Trend Graph ({{ $analytics['range_label'] }})
                             </h6>
-                            <small style="color: #94a3b8;">Total Visits, Unique Visitors &amp; Organic SEO Growth Curve</small>
+                            <small class="text-muted">Total Visits, Unique Visitors &amp; Organic SEO Growth Curve</small>
                         </div>
-                        <div class="d-flex flex-wrap align-items-center small" style="gap: 12px; color: #cbd5e1;">
-                            <span><span style="display:inline-block;width:10px;height:10px;background:#38bdf8;border-radius:3px;"></span> Total Visits</span>
-                            <span><span style="display:inline-block;width:10px;height:10px;background:#a78bfa;border-radius:3px;"></span> Unique</span>
-                            <span><span style="display:inline-block;width:10px;height:10px;background:#fbbf24;border-radius:3px;"></span> Organic SEO</span>
+                        <div class="d-flex flex-wrap align-items-center small text-dark font-weight-bold" style="gap: 12px;">
+                            <span><span style="display:inline-block;width:10px;height:10px;background:#0284c7;border-radius:3px;"></span> Total Visits</span>
+                            <span><span style="display:inline-block;width:10px;height:10px;background:#7c3aed;border-radius:3px;"></span> Unique</span>
+                            <span><span style="display:inline-block;width:10px;height:10px;background:#d97706;border-radius:3px;"></span> Organic SEO</span>
                         </div>
                     </div>
                     <div style="position: relative; height: 270px;">
@@ -1481,20 +1477,20 @@
             </div>
 
             <div class="col-lg-4 mb-3">
-                <div class="wc-dark-panel h-100 d-flex flex-column justify-content-between">
+                <div class="wc-chart-panel h-100 d-flex flex-column justify-content-between">
                     <div>
-                        <h6 class="font-weight-bold text-white mb-1">
+                        <h6 class="font-weight-bold text-dark mb-1">
                             <i class="feather icon-pie-chart mr-1 text-warning"></i> Traffic Channels Mix
                         </h6>
-                        <small style="color: #94a3b8;">Organic SEO vs Direct, Social &amp; Referral</small>
+                        <small class="text-muted">Organic SEO vs Direct, Social &amp; Referral</small>
                     </div>
                     <div style="position: relative; height: 210px; margin: 10px 0;">
                         <canvas id="analyticsChannelChart"></canvas>
                     </div>
-                    <div class="d-flex flex-wrap justify-content-center small" style="gap: 8px;">
+                    <div class="d-flex flex-wrap justify-content-center small" style="gap: 6px;">
                         @forelse($analytics['channel_rows'] as $ch)
                             @php $pct = $analytics['total_visits_period'] > 0 ? round(($ch->total / $analytics['total_visits_period']) * 100, 1) : 0; @endphp
-                            <span class="badge badge-dark border border-secondary px-2 py-1">{{ $ch->source_channel }}: {{ $ch->total }} ({{ $pct }}%)</span>
+                            <span class="badge badge-light border px-2 py-1 text-dark">{{ $ch->source_channel }}: {{ $ch->total }} ({{ $pct }}%)</span>
                         @empty
                             <span class="text-muted small">এই তারিখে এখনো কোনো ভিজিট রেকর্ড হয়নি</span>
                         @endforelse
@@ -1506,16 +1502,16 @@
         {{-- Device Chart + Top Sources + Locations --}}
         <div class="row mb-4">
             <div class="col-md-4 mb-3">
-                <div class="wc-dark-panel h-100">
-                    <h6 class="font-weight-bold text-white mb-2"><i class="feather icon-smartphone mr-1 text-success"></i> Devices &amp; Browsers Graph</h6>
+                <div class="wc-chart-panel h-100">
+                    <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-smartphone mr-1 text-success"></i> Devices &amp; Browsers Graph</h6>
                     <div style="position: relative; height: 155px;" class="mb-3">
                         <canvas id="analyticsDeviceChart"></canvas>
                     </div>
                     <div class="d-flex flex-wrap" style="gap: 6px;">
                         @forelse($analytics['browser_stats'] as $br)
-                            <span class="badge badge-dark border border-secondary px-2 py-1">{{ $br->browser }}: {{ $br->total }}</span>
+                            <span class="badge badge-light border px-2 py-1 text-dark">{{ $br->browser }}: {{ $br->total }}</span>
                         @empty
-                            <span class="small" style="color: #64748b;">Waiting for browser metrics...</span>
+                            <span class="small text-muted">Waiting for browser metrics...</span>
                         @endforelse
                     </div>
                 </div>
@@ -1523,65 +1519,65 @@
 
             {{-- Top Sources (Google, Facebook, Direct, Bing...) --}}
             <div class="col-md-4 mb-3">
-                <div class="wc-dark-panel h-100">
-                    <h6 class="font-weight-bold text-white mb-3"><i class="feather icon-globe mr-1 text-info"></i> Top Sources &amp; Search Engines</h6>
+                <div class="wc-chart-panel h-100">
+                    <h6 class="font-weight-bold text-dark mb-3"><i class="feather icon-globe mr-1 text-primary"></i> Top Sources &amp; Search Engines</h6>
                     @forelse($analytics['top_sources'] as $src)
-                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color: #1e293b !important; font-size: 12.5px;">
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="font-size: 12.5px;">
                             <div>
-                                <span class="font-weight-bold text-white">{{ $src->source_name }}</span>
-                                <span class="badge badge-dark border border-secondary ml-1" style="font-size: 10px;">{{ $src->source_channel }}</span>
+                                <span class="font-weight-bold text-dark">{{ $src->source_name }}</span>
+                                <span class="badge badge-light border ml-1" style="font-size: 10px;">{{ $src->source_channel }}</span>
                             </div>
-                            <span class="font-weight-bold" style="color: #38bdf8;">{{ number_format($src->total) }}</span>
+                            <span class="font-weight-bold text-primary">{{ number_format($src->total) }}</span>
                         </div>
                     @empty
-                        <p class="small mb-0" style="color: #94a3b8;">Waiting for website visitors in selected date range...</p>
+                        <p class="small text-muted mb-0">Waiting for website visitors in selected date range...</p>
                     @endforelse
                 </div>
             </div>
 
             {{-- Channel Progress Bars & Visitor Locations --}}
             <div class="col-md-4 mb-3">
-                <div class="wc-dark-panel h-100">
-                    <h6 class="font-weight-bold text-white mb-3"><i class="feather icon-compass mr-1 text-warning"></i> Channels &amp; Visitor Locations</h6>
+                <div class="wc-chart-panel h-100">
+                    <h6 class="font-weight-bold text-dark mb-3"><i class="feather icon-compass mr-1 text-warning"></i> Channels &amp; Visitor Locations</h6>
                     @foreach($analytics['channel_rows'] as $ch)
                         @php
                             $pct = $analytics['total_visits_period'] > 0 ? round(($ch->total / $analytics['total_visits_period']) * 100, 1) : 0;
                             $barColor = match($ch->source_channel) {
-                                'Organic SEO' => '#fbbf24',
-                                'Social'      => '#38bdf8',
-                                'Paid / UTM'  => '#34d399',
-                                'Referral'    => '#a78bfa',
-                                default       => '#94a3b8',
+                                'Organic SEO' => '#d97706',
+                                'Social'      => '#0284c7',
+                                'Paid / UTM'  => '#059669',
+                                'Referral'    => '#7c3aed',
+                                default       => '#475569',
                             };
                         @endphp
                         <div class="mb-2">
-                            <div class="d-flex justify-content-between small font-weight-bold text-light">
+                            <div class="d-flex justify-content-between small font-weight-bold text-dark">
                                 <span>{{ $ch->source_channel }}</span>
                                 <span>{{ $ch->total }} ({{ $pct }}%)</span>
                             </div>
-                            <div class="progress mt-1" style="height: 6px; border-radius: 99px; background: #1e293b;">
+                            <div class="progress mt-1" style="height: 6px; border-radius: 99px; background: #e2e8f0;">
                                 <div class="progress-bar" style="width: {{ $pct }}%; background: {{ $barColor }};"></div>
                             </div>
                         </div>
                     @endforeach
 
-                    <h6 class="font-weight-bold text-white mt-3 mb-2"><i class="feather icon-map-pin mr-1 text-danger"></i> Top Locations</h6>
+                    <h6 class="font-weight-bold text-dark mt-3 mb-2"><i class="feather icon-map-pin mr-1 text-danger"></i> Top Locations</h6>
                     <div class="d-flex flex-wrap" style="gap: 6px;">
                         @forelse($analytics['country_stats'] as $ct)
-                            <span class="badge badge-dark border border-secondary px-2 py-1">{{ $ct->country ?: 'Unknown' }} ({{ $ct->total }})</span>
+                            <span class="badge badge-light border px-2 py-1 text-dark">{{ $ct->country ?: 'Unknown' }} ({{ $ct->total }})</span>
                         @empty
-                            <span class="small" style="color: #94a3b8;">No location data yet</span>
+                            <span class="small text-muted">No location data yet</span>
                         @endforelse
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Live Recent Visitors Log Table --}}
-        <h6 class="font-weight-bold text-white mb-2"><i class="feather icon-users mr-1 text-info"></i> Recent Website Visitors (কারা ভিজিট করেছে ও কোথা থেকে এসেছে)</h6>
-        <div class="table-responsive mb-4" style="border-radius: 12px; overflow: hidden; border: 1px solid #1e293b;">
-            <table class="table table-sm table-dark table-hover mb-0" style="font-size: 12.5px; background: #0f172a;">
-                <thead style="background: #1e293b;">
+        {{-- Live Recent Visitors Log Table (Clean Light Table) --}}
+        <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-users mr-1 text-primary"></i> Recent Website Visitors (কারা ভিজিট করেছে ও কোথা থেকে এসেছে)</h6>
+        <div class="table-responsive mb-4">
+            <table class="table table-sm table-hover table-bordered mb-0" style="font-size: 12.5px;">
+                <thead class="thead-light">
                     <tr>
                         <th>Time</th>
                         <th>IP &amp; Country</th>
@@ -1600,11 +1596,11 @@
                         </td>
                         <td>
                             <div class="font-weight-bold font-monospace">{{ $vis->ip_address }}</div>
-                            <small style="color: #94a3b8;">{{ $vis->country }}</small>
+                            <small class="text-muted">{{ $vis->country }}</small>
                         </td>
                         <td>
-                            <span class="font-weight-bold text-white">{{ $vis->device_type }}</span>
-                            <div class="small" style="color: #94a3b8;">{{ $vis->browser }} • {{ $vis->os }}</div>
+                            <span class="font-weight-bold text-dark">{{ $vis->device_type }}</span>
+                            <div class="small text-muted">{{ $vis->browser }} • {{ $vis->os }}</div>
                         </td>
                         <td>
                             @php
@@ -1619,7 +1615,7 @@
                             <span class="badge {{ $chBadge }} px-2 py-1">{{ $vis->source_channel }}</span>
                         </td>
                         <td style="max-width: 260px;">
-                            <div class="font-weight-bold text-white">{{ $vis->source_name }}</div>
+                            <div class="font-weight-bold text-dark">{{ $vis->source_name }}</div>
                             @if($vis->search_keyword)
                                 <div class="small text-success">Keyword: "{{ $vis->search_keyword }}"</div>
                             @endif
@@ -1627,14 +1623,14 @@
                                 <div class="small text-info">Campaign: {{ $vis->utm_campaign }}</div>
                             @endif
                             @if($vis->referrer_url)
-                                <div class="small text-truncate" style="color: #94a3b8;" title="{{ $vis->referrer_url }}">{{ $vis->referrer_url }}</div>
+                                <div class="small text-muted text-truncate" title="{{ $vis->referrer_url }}">{{ $vis->referrer_url }}</div>
                             @endif
                         </td>
                         <td class="font-monospace small">{{ $vis->landing_path }}</td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-4" style="color: #94a3b8;">নির্বাচিত তারিখে কোনো ভিজিটর রেকর্ড পাওয়া যায়নি। লাইভ ওয়েবসাইট (<a href="{{ url('/') }}" target="_blank" class="text-warning">/</a> বা <a href="{{ route('website.live') }}" target="_blank" class="text-warning">/website</a>) ভিজিট করলেই এখানে রিয়েল-টাইম ডেটা দেখা যাবে।</td>
+                        <td colspan="6" class="text-center py-4 text-muted">নির্বাচিত তারিখে কোনো ভিজিটর রেকর্ড পাওয়া যায়নি। লাইভ ওয়েবসাইট (<a href="{{ url('/') }}" target="_blank">/</a> বা <a href="{{ route('website.live') }}" target="_blank">/website</a>) ভিজিট করলেই এখানে রিয়েল-টাইম ডেটা দেখা যাবে।</td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -1643,10 +1639,10 @@
 
         {{-- Search Engine Crawler Log --}}
         @if($analytics['recent_bots']->count() > 0)
-        <h6 class="font-weight-bold text-white mb-2"><i class="feather icon-cpu mr-1 text-warning"></i> Search Engine Crawler Hits (Googlebot / Bingbot / Social Crawlers)</h6>
-        <div class="table-responsive" style="border-radius: 12px; overflow: hidden; border: 1px solid #1e293b;">
-            <table class="table table-sm table-dark mb-0" style="font-size: 12px; background: #0f172a;">
-                <thead style="background: #1e293b;">
+        <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-cpu mr-1 text-warning"></i> Search Engine Crawler Hits (Googlebot / Bingbot / Social Crawlers)</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0" style="font-size: 12px;">
+                <thead class="thead-light">
                     <tr>
                         <th>Time</th>
                         <th>Bot / Crawler Name</th>
@@ -1658,7 +1654,7 @@
                     @foreach($analytics['recent_bots'] as $bot)
                     <tr>
                         <td>{{ $bot->created_at?->format('d M Y, h:i A') }}</td>
-                        <td><span class="badge badge-warning text-dark">{{ $bot->bot_name ?: $bot->source_name }}</span></td>
+                        <td><span class="badge badge-dark">{{ $bot->bot_name ?: $bot->source_name }}</span></td>
                         <td class="font-monospace">{{ $bot->ip_address }}</td>
                         <td class="font-monospace">{{ $bot->landing_path }}</td>
                     </tr>
@@ -1899,12 +1895,12 @@ function updateSerpPreview() {
     if (trendCtx) {
         var ctx2d = trendCtx.getContext('2d');
         var gradTotal = ctx2d.createLinearGradient(0, 0, 0, 260);
-        gradTotal.addColorStop(0, 'rgba(56, 189, 248, 0.38)');
-        gradTotal.addColorStop(1, 'rgba(56, 189, 248, 0.01)');
+        gradTotal.addColorStop(0, 'rgba(2, 132, 199, 0.28)');
+        gradTotal.addColorStop(1, 'rgba(2, 132, 199, 0.01)');
 
         var gradSeo = ctx2d.createLinearGradient(0, 0, 0, 260);
-        gradSeo.addColorStop(0, 'rgba(251, 191, 36, 0.35)');
-        gradSeo.addColorStop(1, 'rgba(251, 191, 36, 0.01)');
+        gradSeo.addColorStop(0, 'rgba(217, 119, 6, 0.26)');
+        gradSeo.addColorStop(1, 'rgba(217, 119, 6, 0.01)');
 
         new Chart(ctx2d, {
             type: 'line',
@@ -1914,36 +1910,36 @@ function updateSerpPreview() {
                     {
                         label: 'Total Visits',
                         data: trendData.map(function (d) { return d.total; }),
-                        borderColor: '#38bdf8',
+                        borderColor: '#0284c7',
                         backgroundColor: gradTotal,
                         borderWidth: 2.5,
                         fill: true,
                         tension: 0.38,
                         pointRadius: 3,
-                        pointBackgroundColor: '#38bdf8'
+                        pointBackgroundColor: '#0284c7'
                     },
                     {
                         label: 'Unique Visitors',
                         data: trendData.map(function (d) { return d.unique; }),
-                        borderColor: '#a78bfa',
+                        borderColor: '#7c3aed',
                         backgroundColor: 'transparent',
                         borderWidth: 2,
                         borderDash: [4, 4],
                         fill: false,
                         tension: 0.38,
                         pointRadius: 2.5,
-                        pointBackgroundColor: '#a78bfa'
+                        pointBackgroundColor: '#7c3aed'
                     },
                     {
                         label: 'Organic SEO',
                         data: trendData.map(function (d) { return d.seo; }),
-                        borderColor: '#fbbf24',
+                        borderColor: '#d97706',
                         backgroundColor: gradSeo,
                         borderWidth: 2.5,
                         fill: true,
                         tension: 0.38,
                         pointRadius: 3,
-                        pointBackgroundColor: '#fbbf24'
+                        pointBackgroundColor: '#d97706'
                     }
                 ]
             },
@@ -1954,24 +1950,24 @@ function updateSerpPreview() {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#020617',
+                        backgroundColor: '#0f172a',
                         borderColor: '#334155',
                         borderWidth: 1,
                         titleColor: '#f8fafc',
-                        bodyColor: '#cbd5e1',
+                        bodyColor: '#e2e8f0',
                         padding: 10
                     }
                 },
                 scales: {
                     x: {
-                        grid: { color: 'rgba(148, 163, 184, 0.08)' },
-                        ticks: { color: '#94a3b8', font: { size: 11 }, maxTicksLimit: 12 }
+                        grid: { color: 'rgba(15, 23, 42, 0.05)' },
+                        ticks: { color: '#64748b', font: { size: 11 }, maxTicksLimit: 12 }
                     },
                     y: {
                         beginAtZero: true,
                         suggestedMax: 5,
-                        grid: { color: 'rgba(148, 163, 184, 0.12)' },
-                        ticks: { color: '#94a3b8', precision: 0, font: { size: 11 } }
+                        grid: { color: 'rgba(15, 23, 42, 0.08)' },
+                        ticks: { color: '#64748b', precision: 0, font: { size: 11 } }
                     }
                 }
             }
@@ -1987,14 +1983,14 @@ function updateSerpPreview() {
         var chColors = hasChannels
             ? channelRows.map(function (c) {
                 switch (c.source_channel) {
-                    case 'Organic SEO': return '#fbbf24';
-                    case 'Social':      return '#38bdf8';
-                    case 'Paid / UTM':  return '#34d399';
-                    case 'Referral':    return '#a78bfa';
-                    default:            return '#64748b';
+                    case 'Organic SEO': return '#d97706';
+                    case 'Social':      return '#0284c7';
+                    case 'Paid / UTM':  return '#059669';
+                    case 'Referral':    return '#7c3aed';
+                    default:            return '#475569';
                 }
             })
-            : ['#1e293b'];
+            : ['#e2e8f0'];
 
         new Chart(chCtx.getContext('2d'), {
             type: 'doughnut',
@@ -2003,7 +1999,7 @@ function updateSerpPreview() {
                 datasets: [{
                     data: chData,
                     backgroundColor: chColors,
-                    borderColor: '#0b1120',
+                    borderColor: '#ffffff',
                     borderWidth: 3,
                     hoverOffset: 4
                 }]
@@ -2015,11 +2011,11 @@ function updateSerpPreview() {
                 plugins: {
                     legend: {
                         position: 'bottom',
-                        labels: { color: '#cbd5e1', boxWidth: 10, padding: 10, font: { size: 11 } }
+                        labels: { color: '#334155', boxWidth: 10, padding: 10, font: { size: 11 } }
                     },
                     tooltip: {
                         enabled: hasChannels,
-                        backgroundColor: '#020617',
+                        backgroundColor: '#0f172a',
                         borderColor: '#334155',
                         borderWidth: 1
                     }
@@ -2042,7 +2038,7 @@ function updateSerpPreview() {
                 datasets: [{
                     label: 'Visits',
                     data: dvData,
-                    backgroundColor: ['#38bdf8', '#34d399', '#a78bfa', '#fbbf24'],
+                    backgroundColor: ['#0284c7', '#059669', '#7c3aed', '#d97706'],
                     borderRadius: 6,
                     barThickness: 16
                 }]
@@ -2056,12 +2052,12 @@ function updateSerpPreview() {
                     x: {
                         beginAtZero: true,
                         suggestedMax: 5,
-                        grid: { color: 'rgba(148, 163, 184, 0.1)' },
-                        ticks: { color: '#94a3b8', precision: 0, font: { size: 10 } }
+                        grid: { color: 'rgba(15, 23, 42, 0.06)' },
+                        ticks: { color: '#64748b', precision: 0, font: { size: 10 } }
                     },
                     y: {
                         grid: { display: false },
-                        ticks: { color: '#e2e8f0', font: { size: 11, weight: 'bold' } }
+                        ticks: { color: '#0f172a', font: { size: 11, weight: 'bold' } }
                     }
                 }
             }
