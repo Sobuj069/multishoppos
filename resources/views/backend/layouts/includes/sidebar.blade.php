@@ -39,7 +39,6 @@
     $isReportActive = str_starts_with($currentUrl, 'report');
     $isSaasActive = str_starts_with($currentUrl, 'saas-admin');
     $isSubscriptionActive = str_starts_with($currentUrl, 'my-subscription');
-    $isContentActive = str_starts_with($currentUrl, 'content-module');
 @endphp
 
 <style>
@@ -461,79 +460,6 @@
             </div>
             <i class="fas fa-chevron-right text-[10px] text-slate-500 group-hover:text-[#dfb76c] group-hover:translate-x-0.5 transition-transform sidebar-label flex-shrink-0"></i>
         </a>
-
-        {{-- CONTENT MODULE (DYNAMIC STOREFRONT & WEBSITE BUILDER) --}}
-        @if(!in_array('content_module', $hiddenModules))
-        <div class="has-submenu {{ $isContentActive ? 'open' : '' }} mb-1">
-            <a href="javascript:void(0);" onclick="toggleSubmenu(this)" class="cursor-pointer" style="border-left: 3px solid #818cf8;">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <span class="sidebar-line-icon text-indigo-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-.778.099-1.533.284-2.253" />
-                        </svg>
-                    </span>
-                    <span class="sidebar-label truncate font-bold text-white">{{ __('Content Module') }}</span>
-                </div>
-                <span class="sidebar-label bg-indigo-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-xs flex-shrink-0 mr-1.5">WEBSITE</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-            </a>
-            <div class="sidebar-submenu">
-                @if(!function_exists('is_storefront_online_enabled') || is_storefront_online_enabled())
-                <a href="{{ url('/store/' . get_active_shop_slug()) }}" target="_blank" class="text-amber-300 font-bold">
-                    <i class="feather icon-external-link text-warning"></i> <span>{{ __('আমার লাইভ স্টোর ভিজিট ↗') }}</span>
-                </a>
-                @endif
-                <a href="{{ route('content.index') }}" class="{{ Route::is('content.index') ? 'active-sub' : '' }}">
-                    <i class="feather icon-grid text-indigo-400"></i> <span>{{ __('সকল পেজ ওভারভিউ') }}</span>
-                </a>
-                @if(can_manage_frontend_mode())
-                    @php $isFrontendDisabled = is_frontend_landing_disabled(); @endphp
-                    <a href="{{ route('super-admin.toggle-frontend') }}" class="{{ $isFrontendDisabled ? 'text-rose-400' : 'text-emerald-400' }} font-bold" title="{{ $isFrontendDisabled ? 'Login Only মোড চালু আছে। ক্লিক করলে Frontend চালু হবে।' : 'Frontend চালু আছে। ক্লিক করলে Login Only মোড চালু হবে।' }}">
-                        <i class="fas {{ $isFrontendDisabled ? 'fa-lock text-rose-400' : 'fa-globe text-emerald-400' }}"></i>
-                        <span>{{ $isFrontendDisabled ? __('Login Only (অন করুন)') : __('Frontend: ON') }}</span>
-                    </a>
-                @endif
-                <a href="{{ route('content.edit', 'landing') }}" class="{{ request()->route('pageKey') === 'landing' ? 'active-sub' : '' }}">
-                    <i class="feather icon-home"></i> <span>{{ __('হোম / ল্যান্ডিং পেজ') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'category') }}" class="{{ request()->route('pageKey') === 'category' ? 'active-sub' : '' }}">
-                    <i class="feather icon-package"></i> <span>{{ __('ক্যাটাগরি পেজ') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'subcategory') }}" class="{{ request()->route('pageKey') === 'subcategory' ? 'active-sub' : '' }}">
-                    <i class="feather icon-filter"></i> <span>{{ __('সাব-ক্যাটাগরি পেজ') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'product_detail') }}" class="{{ request()->route('pageKey') === 'product_detail' ? 'active-sub' : '' }}">
-                    <i class="feather icon-box"></i> <span>{{ __('প্রোডাক্ট বিস্তারিত পেজ') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'cart') }}" class="{{ request()->route('pageKey') === 'cart' ? 'active-sub' : '' }}">
-                    <i class="feather icon-shopping-cart"></i> <span>{{ __('শপিং কার্ট পেজ') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'checkout') }}" class="{{ request()->route('pageKey') === 'checkout' ? 'active-sub' : '' }}">
-                    <i class="feather icon-credit-card"></i> <span>{{ __('চেকআউট পেজ') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'order_confirmation') }}" class="{{ request()->route('pageKey') === 'order_confirmation' ? 'active-sub' : '' }}">
-                    <i class="feather icon-check-circle text-emerald-400"></i> <span>{{ __('অর্ডার কনফার্মেশন') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'contact') }}" class="{{ request()->route('pageKey') === 'contact' ? 'active-sub' : '' }}">
-                    <i class="feather icon-phone-call"></i> <span>{{ __('যোগাযোগ পেজ (Contact)') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'privacy_policy') }}" class="{{ request()->route('pageKey') === 'privacy_policy' ? 'active-sub' : '' }}">
-                    <i class="feather icon-shield"></i> <span>{{ __('প্রাইভেসি পলিসি') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'terms') }}" class="{{ request()->route('pageKey') === 'terms' ? 'active-sub' : '' }}">
-                    <i class="feather icon-file-text"></i> <span>{{ __('শর্তাবলি ও রিটার্ন পলিসি') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'sitemap') }}" class="{{ request()->route('pageKey') === 'sitemap' ? 'active-sub' : '' }}">
-                    <i class="feather icon-map"></i> <span>{{ __('সাইটম্যাপ ও এসইও') }}</span>
-                </a>
-                <a href="{{ route('content.edit', 'about') }}" class="{{ request()->route('pageKey') === 'about' ? 'active-sub' : '' }}">
-                    <i class="feather icon-info"></i> <span>{{ __('আমাদের সম্পর্কে (About Us)') }}</span>
-                </a>
-            </div>
-        </div>
-        @endif
 
         {{-- 2. PURCHASE --}}
         @if(!in_array('purchase', $hiddenModules) && (main_menu_permission('purchase') || main_menu_permission('rtnPurchase')))
@@ -1394,12 +1320,6 @@
                 </a>
                 <a href="{{ route('saas.billing.index') }}" class="{{ Route::is('saas.billing.*') ? 'active-sub' : '' }}">
                     <i class="feather icon-credit-card"></i> <span>{{ __('Billing Ledger') }}</span>
-                </a>
-                <a href="{{ route('saas.landing-products.index') }}" class="{{ Route::is('saas.landing-products.*') ? 'active-sub' : '' }}">
-                    <i class="feather icon-shopping-bag text-emerald-400"></i> <span>{{ __('Hardware & Landing Prices') }}</span>
-                </a>
-                <a href="{{ route('saas.pricing') }}" target="_blank">
-                    <i class="feather icon-external-link"></i> <span>{{ __('Public Pricing Page') }}</span>
                 </a>
             </div>
         </div>

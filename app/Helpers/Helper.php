@@ -129,12 +129,6 @@ if (!function_exists('get_dashboard_sections_list')) {
                 'icon' => 'feather icon-zap',
                 'group' => 'Launchers & Tools',
             ],
-            'storefront_banner' => [
-                'name' => 'Online Store & Website Builder Banner',
-                'label' => 'অনলাইন শপ ও ওয়েবসাইট বিল্ডার ব্যানার (স্টোর লিংক ও কাস্টমাইজেশন)',
-                'icon' => 'feather icon-globe',
-                'group' => 'Storefront & Online',
-            ],
             'tab_overview' => [
                 'name' => 'Tab: Overview (Financial Valuation)',
                 'label' => 'ট্যাব: ওভারভিউ (স্টক পারচেজ ভ্যালু, এক্সপেক্টেড সেল ভ্যালু, সাপ্লায়ার ডিউ)',
@@ -345,11 +339,6 @@ function check_permission($routeName)
         if (!is_branch_switch_enabled()) {
             return false;
         }
-    }
-
-    // Bypass for frontend toggle mode
-    if ($routeName === 'super-admin.toggle-frontend') {
-        return can_manage_frontend_mode();
     }
 
     // 1. Only Super Admin and Primary Owner have unconditional bypass across all modules/models
@@ -623,199 +612,6 @@ if (!function_exists('get_setting')) {
         return $val;
     }
 }
-
-if (!function_exists('default_landing_hardware_products')) {
-    function default_landing_hardware_products(): array
-    {
-        return [
-            [
-                'id' => 1,
-                'slug' => 'thermal-printer-80mm',
-                'name_bn' => '৮০মিমি থার্মাল পিওএস প্রিন্টার (অটো-কাটার)',
-                'name_en' => '80mm Thermal POS Receipt Printer (Auto-Cutter)',
-                'category_bn' => 'থার্মাল পিওএস প্রিন্টার',
-                'specs_bn' => 'USB + LAN ডুয়াল পোর্ট • ২০০ মিমি/সেকেন্ড আল্ট্রা ফাস্ট প্রিন্ট',
-                'price' => 6950,
-                'regular_price' => 8500,
-                'badge_left' => 'বেস্ট সেলার',
-                'badge_right' => 'ইন স্টক',
-                'image' => 'backend/images/hardware/pos_thermal_printer.jpg',
-                'is_active' => true,
-                'sort_order' => 1,
-            ],
-            [
-                'id' => 2,
-                'slug' => 'handheld-barcode-scanner',
-                'name_bn' => 'হ্যান্ডহেল্ড ১ডি/২ডি বারকোড স্ক্যানার (স্ট্যান্ড সহ)',
-                'name_en' => 'Handheld 1D/2D Barcode & QR Scanner with Stand',
-                'category_bn' => 'বারকোড ও কিউআর স্ক্যানার',
-                'specs_bn' => 'অটো-সেন্স ডিটেকশন • প্লাগ অ্যান্ড প্লে USB • রাবারাইজড বডি',
-                'price' => 2850,
-                'regular_price' => 3800,
-                'badge_left' => 'হট ডিল -২৫%',
-                'badge_right' => 'ইন স্টক',
-                'image' => 'backend/images/hardware/pos_handheld_scanner.jpg',
-                'is_active' => true,
-                'sort_order' => 2,
-            ],
-            [
-                'id' => 3,
-                'slug' => 'cash-drawer-metal',
-                'name_bn' => 'হেভি-ডিউটি মেটাল ক্যাশ ড্রয়ার (৫ নোট + ৮ কয়েন)',
-                'name_en' => 'Heavy Duty Metal POS Cash Drawer (5 Bills / 8 Coins)',
-                'category_bn' => 'ক্যাশ ড্রয়ার',
-                'specs_bn' => 'আরজে১১ অটো পপ-আপ পোর্ট • ৩-পজিশন লক • অ্যালয় স্টিল বডি',
-                'price' => 4250,
-                'regular_price' => 5200,
-                'badge_left' => 'হেভি ডিউটি',
-                'badge_right' => 'ইন স্টক',
-                'image' => 'backend/images/hardware/pos_cash_drawer.jpg',
-                'is_active' => true,
-                'sort_order' => 3,
-            ],
-            [
-                'id' => 4,
-                'slug' => 'omni-desktop-scanner',
-                'name_bn' => 'অমনি-ডিরেকশনাল হ্যান্ডস-ফ্রি টেবিল স্ক্যানার',
-                'name_en' => 'Omnidirectional Hands-free Desktop 2D Barcode Scanner',
-                'category_bn' => 'সুপারশপ টেবিল স্ক্যানার',
-                'specs_bn' => '২০-লাইন লেজার ম্যাট্রিক্স • হাই স্পিড রিডিং • মোবাইল স্ক্রিন স্ক্যান',
-                'price' => 5950,
-                'regular_price' => 7500,
-                'badge_left' => 'সুপারশপ চয়েস',
-                'badge_right' => 'ইন স্টক',
-                'image' => 'backend/images/hardware/pos_omni_scanner.jpg',
-                'is_active' => true,
-                'sort_order' => 4,
-            ],
-            [
-                'id' => 5,
-                'slug' => 'touch-pos-terminal',
-                'name_bn' => 'ডুয়াল ডিসপ্লে অল-ইন-ওয়ান টাচ পিওএস টার্মিনাল',
-                'name_en' => 'Dual Display All-in-One Touch POS Cashier Terminal',
-                'category_bn' => 'টাচ টার্মিনাল মেশিন',
-                'specs_bn' => '১৫.৬" ক্যাপাসিটিভ টাচ + কাস্টমার ডিসপ্লে • ইন্টেল কোর i5 / 8GB / 128GB',
-                'price' => 38500,
-                'regular_price' => 45000,
-                'badge_left' => 'ফ্ল্যাগশিপ সেট',
-                'badge_right' => 'প্রি-অর্ডার',
-                'image' => 'backend/images/hardware/pos_touch_terminal.jpg',
-                'is_active' => true,
-                'sort_order' => 5,
-            ],
-            [
-                'id' => 6,
-                'slug' => 'digital-weighing-scale',
-                'name_bn' => 'ডিজিটাল ওয়েইং স্কেল (পিওএস সিরিয়াল কেবল সিঙ্ক)',
-                'name_en' => 'Commercial Digital POS Weighing Scale with Serial Sync',
-                'category_bn' => 'ওয়েট স্কেল মেশিন',
-                'specs_bn' => '৩০ কেজি ক্যাপাসিটি • ৫ গ্রাম অ্যাকুরেসি • সরাসরি পিওএস বিলিং সিঙ্ক',
-                'price' => 7450,
-                'regular_price' => 8900,
-                'badge_left' => 'গ্রোসারি স্পেশাল',
-                'badge_right' => 'ইন স্টক',
-                'image' => 'backend/images/hardware/pos_weight_scale.jpg',
-                'is_active' => true,
-                'sort_order' => 6,
-            ],
-            [
-                'id' => 7,
-                'slug' => 'barcode-label-printer',
-                'name_bn' => 'হাই-স্পিড বারকোড লেবেল স্টিকার প্রিন্টার',
-                'name_en' => 'High Speed Thermal Barcode Label Sticker Printer',
-                'category_bn' => 'লেবেল স্টিকার প্রিন্টার',
-                'specs_bn' => 'সরাসরি থার্মাল লেবেল প্রিন্ট • সাইজ ২০-১০৮ মিমি • রিবন ছাড়া ফ্রি প্রিন্ট',
-                'price' => 8950,
-                'regular_price' => 10500,
-                'badge_left' => 'গার্মেন্টস / জুয়েলারি',
-                'badge_right' => 'ইন স্টক',
-                'image' => 'backend/images/hardware/pos_label_printer.jpg',
-                'is_active' => true,
-                'sort_order' => 7,
-            ],
-            [
-                'id' => 8,
-                'slug' => 'thermal-paper-rolls',
-                'name_bn' => 'থার্মাল পেপার রোল প্যাক (৫০ পিস বক্স)',
-                'name_en' => 'Thermal Receipt Paper Rolls Pack (50 Rolls Box)',
-                'category_bn' => 'রোল পেপার বান্ডেল',
-                'specs_bn' => '৭৯মিমি × ৭০মিমি হাই-গ্রেড পেপার • ডার্ক ও লং-লাস্টিং প্রিন্ট রেজাল্ট',
-                'price' => 3750,
-                'regular_price' => 4500,
-                'badge_left' => '৫০ পিস বক্স',
-                'badge_right' => 'ইন স্টক',
-                'image' => 'backend/images/hardware/pos_thermal_paper.jpg',
-                'is_active' => true,
-                'sort_order' => 8,
-            ],
-        ];
-    }
-}
-
-if (!function_exists('get_landing_hardware_products')) {
-    function get_landing_hardware_products(): array
-    {
-        try {
-            $raw = get_setting('landing_hardware_products');
-            if (!empty($raw)) {
-                $decoded = is_string($raw) ? json_decode($raw, true) : (array)$raw;
-                if (!empty($decoded) && is_array($decoded)) {
-                    usort($decoded, fn($a, $b) => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
-                    return $decoded;
-                }
-            }
-        } catch (\Throwable $e) {
-            // fallback
-        }
-        return default_landing_hardware_products();
-    }
-}
-
-if (!function_exists('get_single_landing_hardware_product')) {
-    function get_single_landing_hardware_product($slugOrId): ?array
-    {
-        $products = get_landing_hardware_products();
-        $slugOrIdStr = (string)$slugOrId;
-
-        // 1. Exact match on slug
-        foreach ($products as $p) {
-            if (isset($p['slug']) && (string)$p['slug'] === $slugOrIdStr) {
-                return $p;
-            }
-        }
-
-        // 2. Exact match on id
-        foreach ($products as $p) {
-            if (isset($p['id']) && (string)$p['id'] === $slugOrIdStr) {
-                return $p;
-            }
-        }
-
-        // 3. Match slug ending with ID (e.g. hp-monitor-12) or slugified name
-        $slugParam = \Illuminate\Support\Str::slug($slugOrIdStr);
-        foreach ($products as $p) {
-            if (isset($p['slug']) && \Illuminate\Support\Str::slug($p['slug']) === $slugParam) {
-                return $p;
-            }
-            if (isset($p['name_en']) && \Illuminate\Support\Str::slug($p['name_en']) === $slugParam) {
-                return $p;
-            }
-            if (isset($p['id']) && str_ends_with($slugOrIdStr, '-' . $p['id'])) {
-                return $p;
-            }
-        }
-
-        // 4. Loose substring match
-        foreach ($products as $p) {
-            if (isset($p['slug']) && (str_contains($p['slug'], $slugOrIdStr) || str_contains($slugOrIdStr, $p['slug']))) {
-                return $p;
-            }
-        }
-
-        return !empty($products) ? $products[0] : null;
-    }
-}
-
 
 //invoiced_qty
 if (!function_exists('invoiced_qty')) {
@@ -3204,64 +3000,6 @@ if (!function_exists('is_branch_switch_enabled')) {
     }
 }
 
-if (!function_exists('get_active_shop_slug')) {
-    /**
-     * Get active shop slug for the current logged in merchant / tenant
-     */
-    function get_active_shop_slug(): string
-    {
-        if (auth()->check()) {
-            $user = auth()->user();
-            if ($user->tenant && !empty($user->tenant->domain_slug)) {
-                return (string)$user->tenant->domain_slug;
-            }
-            if (!empty($user->tenant_id)) {
-                $slug = \Illuminate\Support\Facades\DB::table('saas_tenants')->where('id', $user->tenant_id)->value('domain_slug');
-                if (!empty($slug)) {
-                    return (string)$slug;
-                }
-            }
-            if ($user->branch && !empty($user->branch->name)) {
-                return \Illuminate\Support\Str::slug($user->branch->name);
-            }
-            if (!empty($user->name)) {
-                return \Illuminate\Support\Str::slug($user->name);
-            }
-        }
-
-        return 'demo-store';
-    }
-}
-
-if (!function_exists('get_content_page')) {
-    /**
-     * Get dynamic ContentPage model for the active tenant/storefront
-     *
-     * @param string $pageKey
-     * @param int|null $tenantId
-     * @return \App\Models\ContentPage|null
-     */
-    function get_content_page(string $pageKey, $tenantId = null)
-    {
-        try {
-            if ($tenantId === null) {
-                if (auth()->check() && !empty(auth()->user()->tenant_id)) {
-                    $tenantId = auth()->user()->tenant_id;
-                } elseif (class_exists(\App\Services\TenantManager::class)) {
-                    $t = \App\Services\TenantManager::getTenant();
-                    if ($t && $t->id != 1) {
-                        $tenantId = $t->id;
-                    }
-                }
-            }
-
-            return \App\Models\ContentPage::getPage($pageKey, $tenantId);
-        } catch (\Throwable $e) {
-            return null;
-        }
-    }
-}
-
 if (!function_exists('can_manage_frontend_mode')) {
     /**
      * Check if current user has permission to manage frontend landing mode (SuperAdmin, Admin, or User ID 1)
@@ -3293,48 +3031,6 @@ if (!function_exists('can_manage_frontend_mode')) {
         // 3. Role slug check
         if ($user->role && in_array(strtolower(trim((string)$user->role->slug)), ['superadmin', 'super-admin', 'super_admin', 'admin', 'administrator'])) {
             return true;
-        }
-
-        return false;
-    }
-}
-
-if (!function_exists('is_frontend_landing_disabled')) {
-    /**
-     * Check if Public Frontend / SaaS Landing Page is disabled (Direct Login Only Mode for Subdomains/Clients)
-     *
-     * @return bool
-     */
-    function is_frontend_landing_disabled(): bool
-    {
-        // 1. Check session override if present (instant feedback)
-        if (session()->has('frontend_landing_disabled_override')) {
-            $val = session('frontend_landing_disabled_override');
-            if ($val !== null && $val !== '') {
-                return in_array(strtolower(trim((string)$val)), ['yes', '1', 'true', 'on', 'disabled']);
-            }
-        }
-
-        try {
-            $setting = \Illuminate\Support\Facades\DB::table('business_settings')
-                ->where('type', 'disable_frontend_landing')
-                ->value('value');
-
-            if ($setting !== null && $setting !== '') {
-                return in_array(strtolower(trim((string)$setting)), ['yes', '1', 'true', 'on', 'disabled']);
-            }
-        } catch (\Throwable $e) {}
-
-        try {
-            $setting = function_exists('get_setting') ? get_setting('disable_frontend_landing') : null;
-            if ($setting !== null && $setting !== '') {
-                return in_array(strtolower(trim((string)$setting)), ['yes', '1', 'true', 'on', 'disabled']);
-            }
-        } catch (\Throwable $e) {}
-
-        $env = env('DISABLE_FRONTEND_LANDING', null);
-        if ($env !== null && $env !== '') {
-            return in_array(strtolower(trim((string)$env)), ['yes', '1', 'true', 'on', 'disabled']);
         }
 
         return false;
@@ -3627,31 +3323,6 @@ if (!function_exists('is_weight_scale_enabled')) {
     function is_weight_scale_enabled(): bool
     {
         return env('APP_WEIGHT_SCALE') == 'yes' || get_setting('app_weight_scale') == 'yes';
-    }
-}
-
-if (!function_exists('is_storefront_online_enabled')) {
-    /**
-     * Determine if online storefront / website channel is active and enabled.
-     * Returns false if online is disabled, frontend is in login-only mode,
-     * or content module is hidden in SuperAdmin settings.
-     */
-    function is_storefront_online_enabled(): bool
-    {
-        if (function_exists('is_online_enabled') && !is_online_enabled()) {
-            return false;
-        }
-
-        if (function_exists('is_frontend_landing_disabled') && is_frontend_landing_disabled()) {
-            return false;
-        }
-
-        $hiddenModules = json_decode(function_exists('get_setting') ? get_setting('hidden_sidebar_modules') : '[]', true) ?: [];
-        if (in_array('content_module', $hiddenModules)) {
-            return false;
-        }
-
-        return true;
     }
 }
 

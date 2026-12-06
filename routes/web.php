@@ -90,53 +90,11 @@ use App\Http\Controllers\Backend\FinancialStatementController;
 
 
 // =========================================================================
-// PUBLIC MULTI-PAGE LANDING & MARKETING ROUTES
+// ROOT REDIRECT (DIRECT LOGIN / DASHBOARD)
 // =========================================================================
-Route::get('/', [\App\Http\Controllers\Frontend\LandingController::class, 'index'])->name('landing');
-Route::get('/solutions', [\App\Http\Controllers\Frontend\LandingController::class, 'solutions'])->name('landing.solutions');
-Route::get('/features', [\App\Http\Controllers\Frontend\LandingController::class, 'features'])->name('landing.features');
-Route::get('/projects', [\App\Http\Controllers\Frontend\LandingController::class, 'projects'])->name('landing.projects');
-Route::get('/hardware', [\App\Http\Controllers\Frontend\LandingController::class, 'hardware'])->name('landing.hardware');
-Route::get('/hardware/{slug}', [\App\Http\Controllers\Frontend\LandingController::class, 'hardwareDetail'])->name('landing.hardware.detail');
-Route::get('/pricing', [\App\Http\Controllers\Frontend\LandingController::class, 'pricing'])->name('landing.pricing');
-Route::get('/contact', [\App\Http\Controllers\Frontend\LandingController::class, 'contact'])->name('landing.contact');
-Route::post('/contact-submit', [\App\Http\Controllers\Frontend\LandingController::class, 'submitContact'])->name('landing.contact.submit');
-
-// Dynamic Storefront & E-commerce Content Routes (SaaS Platform Default)
-Route::get('/categories', [\App\Http\Controllers\Frontend\LandingController::class, 'categories'])->name('landing.categories');
-Route::get('/categories/{category}/{subcategory?}', [\App\Http\Controllers\Frontend\LandingController::class, 'subcategory'])->name('landing.subcategory');
-Route::get('/cart', [\App\Http\Controllers\Frontend\LandingController::class, 'cart'])->name('landing.cart');
-Route::get('/checkout', [\App\Http\Controllers\Frontend\LandingController::class, 'checkout'])->name('landing.checkout');
-Route::post('/checkout', [\App\Http\Controllers\Frontend\LandingController::class, 'processCheckout'])->name('landing.checkout.process');
-Route::get('/order-confirmation/{order_id?}', [\App\Http\Controllers\Frontend\LandingController::class, 'orderConfirmation'])->name('landing.order.confirmation');
-Route::get('/privacy-policy', [\App\Http\Controllers\Frontend\LandingController::class, 'privacyPolicy'])->name('landing.privacy');
-Route::get('/terms-conditions', [\App\Http\Controllers\Frontend\LandingController::class, 'termsConditions'])->name('landing.terms');
-Route::get('/about-us', [\App\Http\Controllers\Frontend\LandingController::class, 'aboutUs'])->name('landing.about');
-Route::get('/sitemap', [\App\Http\Controllers\Frontend\LandingController::class, 'sitemap'])->name('landing.sitemap');
-Route::get('/sitemap.xml', [\App\Http\Controllers\Frontend\LandingController::class, 'sitemapXml'])->name('landing.sitemap.xml');
-
-// =========================================================================
-// DEDICATED MERCHANT / CLIENT STOREFRONT ROUTES (Scoped per Merchant / Shop)
-// e.g. /store/{shop_slug}, /store/{shop_slug}/categories, /store/{shop_slug}/checkout, etc.
-// =========================================================================
-Route::prefix('store/{shop_slug}')->name('store.')->group(function () {
-    Route::get('/', [\App\Http\Controllers\Frontend\StorefrontController::class, 'home'])->name('home');
-    Route::get('/categories', [\App\Http\Controllers\Frontend\StorefrontController::class, 'categories'])->name('categories');
-    Route::get('/category/{category_slug}', [\App\Http\Controllers\Frontend\StorefrontController::class, 'categoryProducts'])->name('category.products');
-    Route::get('/product/{id}', [\App\Http\Controllers\Frontend\StorefrontController::class, 'productDetail'])->name('product.detail');
-    Route::get('/cart', [\App\Http\Controllers\Frontend\StorefrontController::class, 'cart'])->name('cart');
-    Route::get('/checkout', [\App\Http\Controllers\Frontend\StorefrontController::class, 'checkout'])->name('checkout');
-    Route::post('/checkout', [\App\Http\Controllers\Frontend\StorefrontController::class, 'processCheckout'])->name('checkout.process');
-    Route::get('/order-confirmation/{order_id}', [\App\Http\Controllers\Frontend\StorefrontController::class, 'orderConfirmation'])->name('order.confirmation');
-    Route::get('/contact', [\App\Http\Controllers\Frontend\StorefrontController::class, 'contact'])->name('contact');
-    Route::post('/contact', [\App\Http\Controllers\Frontend\StorefrontController::class, 'submitContact'])->name('contact.submit');
-    Route::get('/privacy-policy', [\App\Http\Controllers\Frontend\StorefrontController::class, 'privacyPolicy'])->name('privacy');
-    Route::get('/terms-conditions', [\App\Http\Controllers\Frontend\StorefrontController::class, 'termsConditions'])->name('terms');
-    Route::get('/about-us', [\App\Http\Controllers\Frontend\StorefrontController::class, 'aboutUs'])->name('about');
-    Route::get('/sitemap', [\App\Http\Controllers\Frontend\StorefrontController::class, 'sitemap'])->name('sitemap');
-});
-
-Route::get('/system-preview/{page}', [\App\Http\Controllers\Backend\SystemPreviewController::class, 'preview'])->name('system.preview');
+Route::get('/', function () {
+    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
+})->name('home');
 
 // Google Play Store Submission Kit & Documentation
 Route::get('/playstore-kit', function () {
@@ -208,17 +166,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // Branch Selection Routes
     Route::get('/select-branch', [App\Http\Controllers\Backend\BranchSelectionController::class, 'index'])->name('branch.select');
     Route::post('/set-branch',  [App\Http\Controllers\Backend\BranchSelectionController::class, 'select'])->name('branch.set');
-
-    // Frontend SaaS / Subdomain Login Mode Toggle (Admin / Super Admin 1-Click Action)
-    Route::match(['get', 'post'], '/super-admin/toggle-frontend', [\App\Http\Controllers\Backend\SuperAdminSettingsController::class, 'toggleFrontendMode'])->name('super-admin.toggle-frontend');
-
-    // Content Module (Dynamic Storefront Page Builder)
-    Route::prefix('content-module')->name('content.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Backend\ContentPageController::class, 'index'])->name('index');
-        Route::get('/edit/{pageKey}', [\App\Http\Controllers\Backend\ContentPageController::class, 'edit'])->name('edit');
-        Route::post('/update/{pageKey}', [\App\Http\Controllers\Backend\ContentPageController::class, 'update'])->name('update');
-        Route::post('/reset/{pageKey}', [\App\Http\Controllers\Backend\ContentPageController::class, 'resetDefault'])->name('reset');
-    });
 });
 
 // ইনভয়েস বারকোড জেনারেট করার জন্য আলাদা রাউট
@@ -942,18 +889,6 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::get('product-importer/mapping', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'mapping'])->name('product-importer.mapping');
         Route::post('product-importer/process', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'process'])->name('product-importer.process');
         Route::post('product-importer/import-api', [\App\Http\Controllers\Saas\SaasProductImportController::class, 'importViaApi'])->name('product-importer.import-api');
-
-        // Landing Page Hardware & Dynamic Price Manager (Strictly SuperAdmin Only)
-        Route::get('landing-products', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'index'])->name('landing-products.index');
-        Route::post('landing-products/ai-extract', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'aiExtract'])->name('landing-products.ai-extract');
-        Route::post('landing-products/store-batch', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'storeBatch'])->name('landing-products.store-batch');
-        Route::post('landing-products/auto-fix-all-images', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'autoFixAllImages'])->name('landing-products.auto-fix-all-images');
-        Route::post('landing-products/auto-fetch-photo', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'autoFetchSinglePhoto'])->name('landing-products.auto-fetch-photo');
-        Route::post('landing-products', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'store'])->name('landing-products.store');
-        Route::post('landing-products/quick-price', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'quickPriceUpdate'])->name('landing-products.quick-price');
-        Route::post('landing-products/{id}', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'update'])->name('landing-products.update');
-        Route::delete('landing-products/{id}', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'destroy'])->name('landing-products.destroy');
-        Route::post('landing-products-reset', [\App\Http\Controllers\Saas\SaasLandingProductController::class, 'resetDefaults'])->name('landing-products.reset');
     });
 });
 
@@ -968,11 +903,6 @@ Route::get('/api/marcel-catalog', function () {
         'Access-Control-Allow-Origin' => '*',
     ]);
 })->name('api.marcel-catalog');
-
-// Public SaaS Onboarding & Pricing Routes (Unauthenticated)
-Route::get('/plans', [\App\Http\Controllers\Frontend\LandingController::class, 'pricing'])->name('saas.pricing');
-Route::get('/register-shop', [\App\Http\Controllers\Saas\SaasSignupController::class, 'showSignup'])->name('saas.signup');
-Route::post('/register-shop', [\App\Http\Controllers\Saas\SaasSignupController::class, 'processSignup'])->name('saas.signup.process');
 
 // Gmail OTP Verification & Auto Credentials Registration Routes
 Route::get('/register', [\App\Http\Controllers\Auth\RegisterController::class, 'showRegisterForm'])->name('register');
