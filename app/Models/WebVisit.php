@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
@@ -317,14 +318,42 @@ class WebVisit extends Model
     /**
      * Build complete analytics summary + SEO attribution data for Admin Dashboard.
      */
-    public static function getDashboardMetrics(?int $tenantId = null, int $days = 30): array
-    {
+    public static function getDashboardMetrics(
+        ?int $tenantId = null,
+        int $days = 30,
+        ?string $startDate = null,
+        ?string $endDate = null
+    ): array {
         self::ensureTableExists();
         WebEnquiry::ensureTableExists();
 
         $today = Carbon::today()->toDateString();
-        $sinceDate = Carbon::today()->subDays($days - 1)->toDateString();
-        $trendStart = Carbon::today()->subDays(13)->toDateString();
+        $isCustomRange = false;
+
+        if (!empty($startDate) && !empty($endDate)) {
+            try {
+                $rangeStart = Carbon::parse($startDate)->startOfDay();
+                $rangeEnd   = Carbon::parse($endDate)->startOfDay();
+                if ($rangeStart->gt($rangeEnd)) {
+                    [$rangeStart, $rangeEnd] = [$rangeEnd, $rangeStart];
+                }
+                $isCustomRange = true;
+            } catch (\Throwable $e) {
+                $rangeEnd   = Carbon::today();
+                $rangeStart = Carbon::today()->subDays(max(0, $days - 1));
+            }
+        } else {
+            $days = max(1, $days);
+            $rangeEnd   = Carbon::today();
+            $rangeStart = Carbon::today()->subDays($days - 1);
+        }
+
+        $sinceDate = $rangeStart->toDateString();
+        $untilDate = $rangeEnd->toDateString();
+        $diffDays  = $rangeStart->diffInDays($rangeEnd) + 1;
+        $rangeLabel = $isCustomRange
+            ? ($rangeStart->format('d M Y') . ' – ' . $rangeEnd->format('d M Y'))
+            : ($days === 1 ? 'Today (' . $rangeEnd->format('d M') . ')' : "Last {$days} Days");
 
         $baseHuman = self::where('is_bot', false);
         if ($tenantId) {
@@ -333,12 +362,16 @@ class WebVisit extends Model
             });
         }
 
+        $periodHuman = (clone $baseHuman)->whereBetween('visited_date', [$sinceDate, $untilDate]);
+
         $totalVisitsAll     = (clone $baseHuman)->count();
         $totalUniqueAll     = (clone $baseHuman)->where('is_unique_today', true)->count();
         $todayVisits        = (clone $baseHuman)->where('visited_date', $today)->count();
         $todayUnique        = (clone $baseHuman)->where('visited_date', $today)->where('is_unique_today', true)->count();
-        $seoVisitsPeriod    = (clone $baseHuman)->where('visited_date', '>=', $sinceDate)->where('source_channel', 'Organic SEO')->count();
-        $totalVisitsPeriod  = (clone $baseHuman)->where('visited_date', '>=', $sinceDate)->count();
+
+        $totalVisitsPeriod  = (clone $periodHuman)->count();
+        $uniqueVisitsPeriod = (clone $periodHuman)->where('is_unique_today', true)->count();
+        $seoVisitsPeriod    = (clone $periodHuman)->where('source_channel', 'Organic SEO')->count();
         $seoSharePercent    = $totalVisitsPeriod > 0 ? round(($seoVisitsPeriod / $totalVisitsPeriod) * 100, 1) : 0;
 
         $botBase = self::where('is_bot', true);
@@ -347,20 +380,18 @@ class WebVisit extends Model
                 $q->where('tenant_id', $tenantId)->orWhereNull('tenant_id');
             });
         }
-        $botCrawlsTotal = (clone $botBase)->count();
-        $botCrawls30d   = (clone $botBase)->where('visited_date', '>=', $sinceDate)->count();
+        $botCrawlsTotal  = (clone $botBase)->count();
+        $botCrawlsPeriod = (clone $botBase)->whereBetween('visited_date', [$sinceDate, $untilDate])->count();
 
-        // Channel Breakdown (30d)
-        $channelRows = (clone $baseHuman)
-            ->where('visited_date', '>=', $sinceDate)
+        // Channel Breakdown (selected range)
+        $channelRows = (clone $periodHuman)
             ->select('source_channel', DB::raw('COUNT(*) as total'))
             ->groupBy('source_channel')
             ->orderByDesc('total')
             ->get();
 
         // Top Sources (Google, Facebook, Bing, Direct, etc.)
-        $topSources = (clone $baseHuman)
-            ->where('visited_date', '>=', $sinceDate)
+        $topSources = (clone $periodHuman)
             ->select('source_name', 'source_channel', DB::raw('COUNT(*) as total'))
             ->groupBy('source_name', 'source_channel')
             ->orderByDesc('total')
@@ -368,99 +399,148 @@ class WebVisit extends Model
             ->get();
 
         // Device Breakdown
-        $deviceStats = (clone $baseHuman)
-            ->where('visited_date', '>=', $sinceDate)
+        $deviceStats = (clone $periodHuman)
             ->select('device_type', DB::raw('COUNT(*) as total'))
             ->groupBy('device_type')
             ->orderByDesc('total')
             ->get();
 
         // Browser Breakdown
-        $browserStats = (clone $baseHuman)
-            ->where('visited_date', '>=', $sinceDate)
+        $browserStats = (clone $periodHuman)
             ->select('browser', DB::raw('COUNT(*) as total'))
             ->groupBy('browser')
             ->orderByDesc('total')
             ->get();
 
         // Country Breakdown
-        $countryStats = (clone $baseHuman)
-            ->where('visited_date', '>=', $sinceDate)
+        $countryStats = (clone $periodHuman)
             ->select('country', DB::raw('COUNT(*) as total'))
             ->groupBy('country')
             ->orderByDesc('total')
             ->take(8)
             ->get();
 
-        // 14-Day Daily Trend (Total vs Organic SEO)
-        $rawTrend = (clone $baseHuman)
-            ->where('visited_date', '>=', $trendStart)
-            ->select(
-                'visited_date',
-                DB::raw('COUNT(*) as total_visits'),
-                DB::raw("SUM(CASE WHEN source_channel = 'Organic SEO' THEN 1 ELSE 0 END) as seo_visits"),
-                DB::raw("SUM(CASE WHEN is_unique_today = 1 THEN 1 ELSE 0 END) as unique_visits")
-            )
-            ->groupBy('visited_date')
-            ->get()
-            ->keyBy(fn($r) => $r->visited_date instanceof Carbon ? $r->visited_date->toDateString() : (string) $r->visited_date);
-
+        // Trend Builder: hourly when single day is chosen, daily across selected range (up to 90 points)
         $dailyTrend = [];
         $maxDaily = 1;
-        for ($i = 13; $i >= 0; $i--) {
-            $d = Carbon::today()->subDays($i);
-            $dKey = $d->toDateString();
-            $row = $rawTrend->get($dKey);
-            $tot = $row ? (int) $row->total_visits : 0;
-            $seoV = $row ? (int) $row->seo_visits : 0;
-            $uniq = $row ? (int) $row->unique_visits : 0;
-            if ($tot > $maxDaily) {
-                $maxDaily = $tot;
+
+        if ($diffDays === 1) {
+            $singleRows = (clone $periodHuman)->select('created_at', 'source_channel', 'is_unique_today')->get();
+            $hourBuckets = [];
+            foreach ($singleRows as $r) {
+                $h = $r->created_at ? $r->created_at->format('H') : '00';
+                if (!isset($hourBuckets[$h])) {
+                    $hourBuckets[$h] = ['total' => 0, 'seo' => 0, 'unique' => 0];
+                }
+                $hourBuckets[$h]['total']++;
+                if ($r->source_channel === 'Organic SEO') {
+                    $hourBuckets[$h]['seo']++;
+                }
+                if ($r->is_unique_today) {
+                    $hourBuckets[$h]['unique']++;
+                }
             }
-            $dailyTrend[] = [
-                'date'   => $d->format('d M'),
-                'total'  => $tot,
-                'seo'    => $seoV,
-                'unique' => $uniq,
-            ];
+            for ($h = 0; $h < 24; $h += 2) {
+                $h1 = str_pad((string) $h, 2, '0', STR_PAD_LEFT);
+                $h2 = str_pad((string) ($h + 1), 2, '0', STR_PAD_LEFT);
+                $tot  = ($hourBuckets[$h1]['total'] ?? 0) + ($hourBuckets[$h2]['total'] ?? 0);
+                $seoV = ($hourBuckets[$h1]['seo'] ?? 0) + ($hourBuckets[$h2]['seo'] ?? 0);
+                $uniq = ($hourBuckets[$h1]['unique'] ?? 0) + ($hourBuckets[$h2]['unique'] ?? 0);
+                if ($tot > $maxDaily) {
+                    $maxDaily = $tot;
+                }
+                $dailyTrend[] = [
+                    'date'   => $h1 . ':00',
+                    'total'  => $tot,
+                    'seo'    => $seoV,
+                    'unique' => $uniq,
+                ];
+            }
+        } else {
+            // For presets >= 7d or custom range, show selected period (cap display start if > 90d so charts remain readable)
+            $chartStart = $diffDays > 90 ? $rangeEnd->copy()->subDays(89) : $rangeStart->copy();
+            $rawTrend = (clone $baseHuman)
+                ->whereBetween('visited_date', [$chartStart->toDateString(), $untilDate])
+                ->select(
+                    'visited_date',
+                    DB::raw('COUNT(*) as total_visits'),
+                    DB::raw("SUM(CASE WHEN source_channel = 'Organic SEO' THEN 1 ELSE 0 END) as seo_visits"),
+                    DB::raw("SUM(CASE WHEN is_unique_today = 1 THEN 1 ELSE 0 END) as unique_visits")
+                )
+                ->groupBy('visited_date')
+                ->get()
+                ->keyBy(fn($r) => $r->visited_date instanceof Carbon ? $r->visited_date->toDateString() : (string) $r->visited_date);
+
+            $period = CarbonPeriod::create($chartStart, $rangeEnd);
+            foreach ($period as $d) {
+                $dKey = $d->toDateString();
+                $row  = $rawTrend->get($dKey);
+                $tot  = $row ? (int) $row->total_visits : 0;
+                $seoV = $row ? (int) $row->seo_visits : 0;
+                $uniq = $row ? (int) $row->unique_visits : 0;
+                if ($tot > $maxDaily) {
+                    $maxDaily = $tot;
+                }
+                $dailyTrend[] = [
+                    'date'   => $d->format('d M'),
+                    'total'  => $tot,
+                    'seo'    => $seoV,
+                    'unique' => $uniq,
+                ];
+            }
         }
 
-        // Enquiry / Lead SEO Attribution
+        // Enquiry / Lead SEO Attribution (All-time + Selected Range)
         $enqQuery = WebEnquiry::query();
         if ($tenantId) {
             $enqQuery->where(function ($q) use ($tenantId) {
                 $q->where('tenant_id', $tenantId)->orWhereNull('tenant_id');
             });
         }
-        $totalLeads = (clone $enqQuery)->count();
-        $seoLeads = Schema::hasColumn('web_enquiries', 'source_channel')
-            ? (clone $enqQuery)->where('source_channel', 'Organic SEO')->count()
-            : 0;
+        $enqPeriodQuery = (clone $enqQuery)
+            ->whereDate('created_at', '>=', $sinceDate)
+            ->whereDate('created_at', '<=', $untilDate);
 
-        // Recent Live Visitors
-        $recentVisitors = (clone $baseHuman)
+        $totalLeads       = (clone $enqQuery)->count();
+        $totalLeadsPeriod = (clone $enqPeriodQuery)->count();
+        $hasChannelCol    = Schema::hasColumn('web_enquiries', 'source_channel');
+        $seoLeads         = $hasChannelCol ? (clone $enqQuery)->where('source_channel', 'Organic SEO')->count() : 0;
+        $seoLeadsPeriod   = $hasChannelCol ? (clone $enqPeriodQuery)->where('source_channel', 'Organic SEO')->count() : 0;
+
+        // Recent Live Visitors within selected range
+        $recentVisitors = (clone $periodHuman)
             ->orderByDesc('id')
             ->take(40)
             ->get();
 
-        // Recent Search Engine Crawlers
+        // Recent Search Engine Crawlers within selected range
         $recentBots = (clone $botBase)
+            ->whereBetween('visited_date', [$sinceDate, $untilDate])
             ->orderByDesc('id')
             ->take(15)
             ->get();
 
         return [
+            'range_start'         => $sinceDate,
+            'range_end'           => $untilDate,
+            'range_label'         => $rangeLabel,
+            'is_custom_range'     => $isCustomRange,
+            'diff_days'           => $diffDays,
             'total_visits_all'    => $totalVisitsAll,
             'total_unique_all'    => $totalUniqueAll,
             'today_visits'        => $todayVisits,
             'today_unique'        => $todayUnique,
             'total_visits_period' => $totalVisitsPeriod,
+            'unique_visits_period'=> $uniqueVisitsPeriod,
             'seo_visits_period'   => $seoVisitsPeriod,
             'seo_share_percent'   => $seoSharePercent,
             'bot_crawls_total'    => $botCrawlsTotal,
-            'bot_crawls_30d'      => $botCrawls30d,
+            'bot_crawls_30d'      => $botCrawlsPeriod,
+            'bot_crawls_period'   => $botCrawlsPeriod,
             'total_leads'         => $totalLeads,
             'seo_leads'           => $seoLeads,
+            'total_leads_period'  => $totalLeadsPeriod,
+            'seo_leads_period'    => $seoLeadsPeriod,
             'channel_rows'        => $channelRows,
             'top_sources'         => $topSources,
             'device_stats'        => $deviceStats,

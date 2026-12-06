@@ -78,14 +78,23 @@ class WebContentController extends Controller
         } catch (\Throwable $e) {}
 
         $activeTab = $request->get('tab', 'brand');
-        $analyticsDays = in_array((int) $request->get('days', 30), [7, 30, 90]) ? (int) $request->get('days', 30) : 30;
-        $analytics = WebVisit::getDashboardMetrics($tenantId, $analyticsDays);
+        $startDate = $request->get('start_date');
+        $endDate   = $request->get('end_date');
+        $rawDays   = (int) $request->get('days', 30);
+        $analyticsDays = in_array($rawDays, [1, 7, 30, 90], true) ? $rawDays : 30;
+        $analytics = WebVisit::getDashboardMetrics($tenantId, $analyticsDays, $startDate, $endDate);
+        $filterStartDate = $analytics['range_start'];
+        $filterEndDate   = $analytics['range_end'];
 
         return view('backend.pages.web_content.index', compact(
             'content',
             'seo',
             'analytics',
             'analyticsDays',
+            'startDate',
+            'endDate',
+            'filterStartDate',
+            'filterEndDate',
             'brand',
             'hero',
             'partners',
