@@ -87,39 +87,77 @@
         margin-bottom: 4px;
         display: block;
     }
+    @keyframes wcFadeUp {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .wc-animate { animation: wcFadeUp 0.28s ease-out; }
     /* Dark Executive KPI Cards on Clean White Dashboard */
     .wc-kpi-dark {
         position: relative;
         overflow: hidden;
-        border-radius: 16px;
-        padding: 18px 18px 14px;
+        border-radius: 18px;
+        padding: 18px 18px 12px;
         color: #f8fafc;
-        border: 1px solid rgba(15, 23, 42, 0.14);
-        box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.35);
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.42);
+        transition: transform 0.2s cubic-bezier(.22,1,.36,1), box-shadow 0.2s ease;
+    }
+    .wc-kpi-dark::before {
+        content: "";
+        position: absolute;
+        top: -36px;
+        right: -36px;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 70%);
+        pointer-events: none;
     }
     .wc-kpi-dark:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.48);
+        transform: translateY(-3px);
+        box-shadow: 0 18px 34px -12px rgba(15, 23, 42, 0.52);
     }
-    .wc-kpi-slate   { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
-    .wc-kpi-indigo  { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); }
-    .wc-kpi-amber   { background: linear-gradient(135deg, #451a03 0%, #78350f 100%); }
-    .wc-kpi-emerald { background: linear-gradient(135deg, #064e3b 0%, #047857 100%); }
-    .wc-kpi-blue    { background: linear-gradient(135deg, #172554 0%, #1e3a8a 100%); }
+    .wc-kpi-slate   { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-top: 3px solid #38bdf8; }
+    .wc-kpi-indigo  { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border-top: 3px solid #a78bfa; }
+    .wc-kpi-amber   { background: linear-gradient(135deg, #451a03 0%, #78350f 100%); border-top: 3px solid #fbbf24; }
+    .wc-kpi-emerald { background: linear-gradient(135deg, #022c22 0%, #065f46 100%); border-top: 3px solid #34d399; }
+    .wc-kpi-blue    { background: linear-gradient(135deg, #0c1938 0%, #1e3a8a 100%); border-top: 3px solid #60a5fa; }
+    .wc-kpi-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.11);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        font-size: 15px;
+    }
+    .wc-kpi-pill {
+        font-size: 10.5px;
+        font-weight: 700;
+        padding: 3px 9px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #f8fafc;
+        white-space: nowrap;
+    }
     .wc-kpi-label {
         font-size: 11px;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: rgba(241, 245, 249, 0.82);
+        color: rgba(241, 245, 249, 0.84);
     }
     .wc-kpi-val {
-        font-size: 28px;
+        font-size: 30px;
         font-weight: 800;
-        line-height: 1.15;
-        margin: 6px 0 4px;
+        line-height: 1.1;
+        margin: 8px 0 4px;
         color: #ffffff;
+        letter-spacing: -0.02em;
     }
     .wc-kpi-sub {
         font-size: 11.5px;
@@ -129,32 +167,134 @@
     .wc-kpi-spark {
         display: block;
         width: 100%;
-        height: 28px;
+        height: 32px;
         margin-top: 10px;
-        opacity: 0.95;
     }
     .wc-chart-panel {
         background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 18px 20px;
+        border-radius: 18px;
+        padding: 20px 22px;
         color: #0f172a;
-        box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+        box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .wc-chart-panel:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.12);
+    }
+    .wc-panel-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        margin-right: 10px;
+        flex-shrink: 0;
     }
     .wc-filter-bar {
-        background: #f8fafc;
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
         border: 1px solid #e2e8f0;
         border-radius: 14px;
-        padding: 10px 14px;
+        padding: 12px 16px;
         color: #334155;
     }
     .wc-filter-bar input[type="date"] {
         background: #ffffff;
         border: 1px solid #cbd5e1;
         color: #0f172a;
-        border-radius: 8px;
+        border-radius: 9px;
         font-size: 12px;
-        padding: 4px 8px;
+        font-weight: 600;
+        padding: 5px 10px;
+        outline: none;
+    }
+    .wc-filter-bar input[type="date"]:focus {
+        border-color: #0284c7;
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+    .wc-legend-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #1e293b;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.15s ease;
+    }
+    .wc-legend-chip:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .wc-legend-chip.is-hidden { opacity: 0.42; text-decoration: line-through; }
+    .wc-chart-type-btn {
+        border: 1px solid #cbd5e1;
+        background: #fff;
+        color: #475569;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .wc-chart-type-btn.active {
+        background: #0f172a;
+        color: #fff;
+        border-color: #0f172a;
+    }
+    .wc-empty-box {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 18px 14px;
+        text-align: center;
+        color: #64748b;
+    }
+    .wc-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+    .wc-table thead th {
+        background: #f1f5f9 !important;
+        color: #334155 !important;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-top: 0 !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        padding: 11px 12px;
+    }
+    .wc-table tbody td {
+        vertical-align: middle;
+        padding: 10px 12px;
+        border-color: #f1f5f9;
+        color: #1e293b;
+    }
+    .wc-channel-pill {
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 11.5px;
+        font-weight: 700;
+        padding: 4px 11px;
+        border-radius: 99px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .wc-channel-pill.active, .wc-channel-pill:hover {
+        background: #0f172a;
+        color: #fff;
+        border-color: #0f172a;
     }
 </style>
 @endpush
@@ -1314,16 +1454,16 @@
     {{-- ===================================================================== --}}
     @if($activeTab === 'analytics')
     @php
-        $sparkPoints = collect($analytics['daily_trend'])->slice(-10)->values();
+        $sparkPoints = collect($analytics['daily_trend'])->slice(-12)->values();
         $sparkMax = max(1, (int) $sparkPoints->max('total'));
         $buildSpark = function ($field) use ($sparkPoints, $sparkMax) {
-            if ($sparkPoints->isEmpty()) return '0,22 120,22';
+            if ($sparkPoints->isEmpty()) return '0,24 120,24';
             $count = max(1, $sparkPoints->count() - 1);
             $pts = [];
             foreach ($sparkPoints as $idx => $p) {
                 $x = round(($idx / $count) * 120, 1);
                 $val = (int) ($p[$field] ?? 0);
-                $y = $val > 0 ? round(22 - (($val / $sparkMax) * 18), 1) : 22;
+                $y = $val > 0 ? round(24 - (($val / $sparkMax) * 19), 1) : 24;
                 $pts[] = "{$x},{$y}";
             }
             if (count($pts) === 1) {
@@ -1331,36 +1471,58 @@
             }
             return implode(' ', $pts);
         };
+        $sparkLineTotal  = $buildSpark('total');
+        $sparkLineUnique = $buildSpark('unique');
+        $sparkLineSeo    = $buildSpark('seo');
+        $uniqueRatio = $analytics['total_visits_period'] > 0
+            ? min(100, round(($analytics['unique_visits_period'] / $analytics['total_visits_period']) * 100, 1))
+            : 0;
+        $convRate = $analytics['total_visits_period'] > 0
+            ? round(($analytics['total_leads_period'] / $analytics['total_visits_period']) * 100, 1)
+            : 0;
     @endphp
 
-    <div class="wc-card">
+    <div class="wc-card wc-animate">
         <div class="wc-card-title flex-wrap" style="gap: 12px;">
-            <div>
-                <h5 class="mb-0 font-weight-bold text-dark">
-                    <i class="feather icon-bar-chart-2 mr-1 text-primary"></i> Website Visitor &amp; SEO Traffic Analytics Dashboard
-                </h5>
-                <div class="small text-muted mt-1">
-                    Active Filter: <strong class="text-dark">{{ $analytics['range_label'] }}</strong>
-                    ({{ \Carbon\Carbon::parse($analytics['range_start'])->format('d M Y') }} → {{ \Carbon\Carbon::parse($analytics['range_end'])->format('d M Y') }})
+            <div class="d-flex align-items-center">
+                <span class="wc-panel-icon" style="background: rgba(2,132,199,0.1); color: #0284c7;">
+                    <i class="feather icon-activity"></i>
+                </span>
+                <div>
+                    <h5 class="mb-0 font-weight-bold text-dark">
+                        Website Visitor &amp; SEO Traffic Analytics Dashboard
+                    </h5>
+                    <div class="small text-muted">
+                        Showing: <span class="badge badge-primary px-2 py-0" style="font-size: 11px;">{{ $analytics['range_label'] }}</span>
+                        <span class="ml-1">{{ \Carbon\Carbon::parse($analytics['range_start'])->format('d M Y') }} – {{ \Carbon\Carbon::parse($analytics['range_end'])->format('d M Y') }}</span>
+                    </div>
                 </div>
             </div>
-            <form action="{{ route('webcontent.analytics.clear') }}" method="POST" class="d-inline" onsubmit="return confirm('সব ভিজিটর ও অ্যানালিটিক্স লগ মুছে ফেলতে চান?');">
-                @csrf
-                <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold">
-                    <i class="feather icon-trash-2 mr-1"></i> Clear Logs
-                </button>
-            </form>
+            <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                <a href="{{ url('/') }}" target="_blank" class="btn btn-sm btn-outline-primary font-weight-bold" style="border-radius: 9px;">
+                    <i class="feather icon-external-link mr-1"></i> Visit Live Site
+                </a>
+                <a href="{{ request()->fullUrl() }}" class="btn btn-sm btn-outline-dark font-weight-bold" style="border-radius: 9px;">
+                    <i class="feather icon-refresh-cw mr-1"></i> Refresh
+                </a>
+                <form action="{{ route('webcontent.analytics.clear') }}" method="POST" class="d-inline" onsubmit="return confirm('সব ভিজিটর ও অ্যানালিটিক্স লগ মুছে ফেলতে চান?');">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold" style="border-radius: 9px;">
+                        <i class="feather icon-trash-2 mr-1"></i> Clear Logs
+                    </button>
+                </form>
+            </div>
         </div>
 
         {{-- Custom Date Range & Quick Presets Filter Bar --}}
         <div class="wc-filter-bar d-flex flex-wrap justify-content-between align-items-center mb-4" style="gap: 12px;">
             <div class="d-flex flex-wrap align-items-center" style="gap: 6px;">
-                <span class="small font-weight-bold mr-1 text-muted"><i class="feather icon-clock mr-1"></i>Quick Range:</span>
+                <span class="small font-weight-bold mr-1 text-dark"><i class="feather icon-calendar mr-1 text-primary"></i>Timeframe:</span>
                 @foreach([1 => 'Today', 7 => '7 Days', 30 => '30 Days', 90 => '90 Days'] as $dVal => $dLbl)
                     @php $isPresetActive = !$analytics['is_custom_range'] && $analyticsDays === $dVal; @endphp
                     <a href="{{ route('webcontent.index', ['tab' => 'analytics', 'days' => $dVal]) }}"
-                       class="btn btn-sm {{ $isPresetActive ? 'btn-dark font-weight-bold' : 'btn-outline-secondary' }}"
-                       style="border-radius: 8px;">
+                       class="btn btn-sm {{ $isPresetActive ? 'btn-dark font-weight-bold shadow-sm' : 'btn-white border bg-white text-dark' }}"
+                       style="border-radius: 9px;">
                         {{ $dLbl }}
                     </a>
                 @endforeach
@@ -1369,108 +1531,197 @@
             <form action="{{ route('webcontent.index') }}" method="GET" class="d-flex flex-wrap align-items-center" style="gap: 8px;">
                 <input type="hidden" name="tab" value="analytics">
                 <div class="d-flex align-items-center" style="gap: 6px;">
-                    <label class="small mb-0 font-weight-bold text-dark">From:</label>
+                    <label class="small mb-0 font-weight-bold text-muted">From</label>
                     <input type="date" name="start_date" value="{{ $filterStartDate }}" max="{{ date('Y-m-d') }}" required>
                 </div>
                 <div class="d-flex align-items-center" style="gap: 6px;">
-                    <label class="small mb-0 font-weight-bold text-dark">To:</label>
+                    <label class="small mb-0 font-weight-bold text-muted">To</label>
                     <input type="date" name="end_date" value="{{ $filterEndDate }}" max="{{ date('Y-m-d') }}" required>
                 </div>
-                <button type="submit" class="btn btn-sm btn-primary font-weight-bold px-3" style="border-radius: 8px;">
-                    <i class="feather icon-filter mr-1"></i> Apply Date
+                <button type="submit" class="btn btn-sm btn-primary font-weight-bold px-3 shadow-sm" style="border-radius: 9px;">
+                    <i class="feather icon-filter mr-1"></i> Filter Dates
                 </button>
                 @if($analytics['is_custom_range'])
-                    <a href="{{ route('webcontent.index', ['tab' => 'analytics', 'days' => 30]) }}" class="btn btn-sm btn-outline-secondary" style="border-radius: 8px;">
+                    <a href="{{ route('webcontent.index', ['tab' => 'analytics', 'days' => 30]) }}" class="btn btn-sm btn-outline-secondary bg-white" style="border-radius: 9px;">
                         Reset
                     </a>
                 @endif
             </form>
         </div>
 
-        {{-- 5 Dark Executive KPI Cards on Clean White Canvas --}}
+        {{-- 5 Dark Executive KPI Cards with Icon Badges, Count-Up Numbers & Gradient Area Sparklines --}}
         <div class="row mb-4">
             <div class="col-xl col-md-4 col-6 mb-2">
                 <div class="wc-kpi-dark wc-kpi-slate h-100">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div class="wc-kpi-label">Total Page Visits</div>
-                        <span class="badge badge-dark border border-secondary" style="font-size: 10px;">Period: {{ number_format($analytics['total_visits_period']) }}</span>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center" style="gap: 8px;">
+                            <span class="wc-kpi-icon" style="color: #38bdf8;"><i class="feather icon-eye"></i></span>
+                            <div class="wc-kpi-label">Total Visits</div>
+                        </div>
+                        <span class="wc-kpi-pill">Period: {{ number_format($analytics['total_visits_period']) }}</span>
                     </div>
-                    <div class="wc-kpi-val" style="color: #38bdf8;">{{ number_format($analytics['total_visits_all']) }}</div>
-                    <div class="wc-kpi-sub" style="color: #4ade80;">Today: +{{ number_format($analytics['today_visits']) }} visits</div>
-                    <svg class="wc-kpi-spark" viewBox="0 0 120 26" preserveAspectRatio="none">
-                        <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="{{ $buildSpark('total') }}"/>
+                    <div class="wc-kpi-val" style="color: #38bdf8;" data-countup="{{ (int) $analytics['total_visits_all'] }}">{{ number_format($analytics['total_visits_all']) }}</div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="wc-kpi-sub" style="color: #4ade80;"><i class="feather icon-arrow-up-right"></i> Today: +{{ number_format($analytics['today_visits']) }}</span>
+                        <span class="small" style="color: rgba(203,213,225,0.65); font-size: 10.5px;">All-Time</span>
+                    </div>
+                    <svg class="wc-kpi-spark" viewBox="0 0 120 28" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="sgSlate" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon fill="url(#sgSlate)" points="0,28 {{ $sparkLineTotal }} 120,28"/>
+                        <polyline fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="{{ $sparkLineTotal }}"/>
                     </svg>
                 </div>
             </div>
+
             <div class="col-xl col-md-4 col-6 mb-2">
                 <div class="wc-kpi-dark wc-kpi-indigo h-100">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div class="wc-kpi-label" style="color: #ddd6fe;">Unique Visitors</div>
-                        <span class="badge badge-dark border border-secondary" style="font-size: 10px;">Period: {{ number_format($analytics['unique_visits_period']) }}</span>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center" style="gap: 8px;">
+                            <span class="wc-kpi-icon" style="color: #c4b5fd;"><i class="feather icon-users"></i></span>
+                            <div class="wc-kpi-label" style="color: #ddd6fe;">Unique Visitors</div>
+                        </div>
+                        <span class="wc-kpi-pill">Period: {{ number_format($analytics['unique_visits_period']) }}</span>
                     </div>
-                    <div class="wc-kpi-val" style="color: #c4b5fd;">{{ number_format($analytics['total_unique_all']) }}</div>
-                    <div class="wc-kpi-sub" style="color: #e9d5ff;">Today Unique: {{ number_format($analytics['today_unique']) }}</div>
-                    <svg class="wc-kpi-spark" viewBox="0 0 120 26" preserveAspectRatio="none">
-                        <polyline fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="{{ $buildSpark('unique') }}"/>
+                    <div class="wc-kpi-val" style="color: #c4b5fd;" data-countup="{{ (int) $analytics['total_unique_all'] }}">{{ number_format($analytics['total_unique_all']) }}</div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="wc-kpi-sub" style="color: #e9d5ff;">Today: {{ number_format($analytics['today_unique']) }}</span>
+                        <span class="small" style="color: rgba(221,214,254,0.75); font-size: 10.5px;">{{ $uniqueRatio }}% unique</span>
+                    </div>
+                    <svg class="wc-kpi-spark" viewBox="0 0 120 28" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="sgIndigo" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon fill="url(#sgIndigo)" points="0,28 {{ $sparkLineUnique }} 120,28"/>
+                        <polyline fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="{{ $sparkLineUnique }}"/>
                     </svg>
                 </div>
             </div>
+
             <div class="col-xl col-md-4 col-6 mb-2">
                 <div class="wc-kpi-dark wc-kpi-amber h-100">
-                    <div class="wc-kpi-label" style="color: #fde68a;">Organic SEO Traffic</div>
-                    <div class="wc-kpi-val" style="color: #fbbf24;">{{ number_format($analytics['seo_visits_period']) }}</div>
-                    <div class="wc-kpi-sub" style="color: #fcd34d;">{{ $analytics['seo_share_percent'] }}% Share of Human Visits</div>
-                    <svg class="wc-kpi-spark" viewBox="0 0 120 26" preserveAspectRatio="none">
-                        <polyline fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="{{ $buildSpark('seo') }}"/>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center" style="gap: 8px;">
+                            <span class="wc-kpi-icon" style="color: #fbbf24;"><i class="feather icon-search"></i></span>
+                            <div class="wc-kpi-label" style="color: #fde68a;">Organic SEO</div>
+                        </div>
+                        <span class="wc-kpi-pill">{{ $analytics['seo_share_percent'] }}% Share</span>
+                    </div>
+                    <div class="wc-kpi-val" style="color: #fbbf24;" data-countup="{{ (int) $analytics['seo_visits_period'] }}">{{ number_format($analytics['seo_visits_period']) }}</div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="wc-kpi-sub" style="color: #fcd34d;">Search Engine Visits</span>
+                        <span class="small" style="color: rgba(253,230,138,0.75); font-size: 10.5px;">Google / Bing</span>
+                    </div>
+                    <svg class="wc-kpi-spark" viewBox="0 0 120 28" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="sgAmber" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon fill="url(#sgAmber)" points="0,28 {{ $sparkLineSeo }} 120,28"/>
+                        <polyline fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="{{ $sparkLineSeo }}"/>
                     </svg>
                 </div>
             </div>
+
             <div class="col-xl col-md-6 col-6 mb-2">
                 <div class="wc-kpi-dark wc-kpi-emerald h-100">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div class="wc-kpi-label" style="color: #a7f3d0;">Leads / Quote Conversions</div>
-                        <span class="badge badge-dark border border-secondary" style="font-size: 10px;">Period: {{ number_format($analytics['total_leads_period']) }}</span>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center" style="gap: 8px;">
+                            <span class="wc-kpi-icon" style="color: #34d399;"><i class="feather icon-zap"></i></span>
+                            <div class="wc-kpi-label" style="color: #a7f3d0;">Leads &amp; Quotes</div>
+                        </div>
+                        <span class="wc-kpi-pill">{{ $convRate }}% Conv.</span>
                     </div>
-                    <div class="wc-kpi-val" style="color: #34d399;">{{ number_format($analytics['total_leads']) }}</div>
-                    <div class="wc-kpi-sub" style="color: #6ee7b7;">From SEO Search: <strong>{{ number_format($analytics['seo_leads']) }}</strong> (Period: {{ number_format($analytics['seo_leads_period']) }})</div>
-                    <svg class="wc-kpi-spark" viewBox="0 0 120 26" preserveAspectRatio="none">
-                        <polyline fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="0,22 30,22 60,18 90,15 120,10"/>
+                    <div class="wc-kpi-val" style="color: #34d399;" data-countup="{{ (int) $analytics['total_leads'] }}">{{ number_format($analytics['total_leads']) }}</div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="wc-kpi-sub" style="color: #6ee7b7;">From SEO: <strong>{{ number_format($analytics['seo_leads']) }}</strong></span>
+                        <span class="small" style="color: rgba(167,243,208,0.78); font-size: 10.5px;">Period: {{ number_format($analytics['total_leads_period']) }}</span>
+                    </div>
+                    <svg class="wc-kpi-spark" viewBox="0 0 120 28" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="sgEmerald" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#34d399" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon fill="url(#sgEmerald)" points="0,28 0,23 30,22 60,18 90,15 120,10 120,28"/>
+                        <polyline fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="0,23 30,22 60,18 90,15 120,10"/>
                     </svg>
                 </div>
             </div>
+
             <div class="col-xl col-md-6 col-12 mb-2">
                 <div class="wc-kpi-dark wc-kpi-blue h-100">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div class="wc-kpi-label" style="color: #bfdbfe;">Search Engine Crawler Hits</div>
-                        <span class="badge badge-dark border border-secondary" style="font-size: 10px;">Total: {{ number_format($analytics['bot_crawls_total']) }}</span>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center" style="gap: 8px;">
+                            <span class="wc-kpi-icon" style="color: #60a5fa;"><i class="feather icon-cpu"></i></span>
+                            <div class="wc-kpi-label" style="color: #bfdbfe;">Bot Crawls</div>
+                        </div>
+                        <span class="wc-kpi-pill">Total: {{ number_format($analytics['bot_crawls_total']) }}</span>
                     </div>
-                    <div class="wc-kpi-val" style="color: #60a5fa;">{{ number_format($analytics['bot_crawls_period']) }}</div>
-                    <div class="wc-kpi-sub" style="color: #93c5fd;">Googlebot / Bingbot / Social Bots</div>
-                    <svg class="wc-kpi-spark" viewBox="0 0 120 26" preserveAspectRatio="none">
-                        <polyline fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="0,20 25,18 50,21 75,14 100,16 120,9"/>
+                    <div class="wc-kpi-val" style="color: #60a5fa;" data-countup="{{ (int) $analytics['bot_crawls_period'] }}">{{ number_format($analytics['bot_crawls_period']) }}</div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="wc-kpi-sub" style="color: #93c5fd;">Google / Bing / Social</span>
+                        <span class="small" style="color: rgba(191,219,254,0.75); font-size: 10.5px;">Indexing</span>
+                    </div>
+                    <svg class="wc-kpi-spark" viewBox="0 0 120 28" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="sgBlue" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.45"/>
+                                <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon fill="url(#sgBlue)" points="0,28 0,21 25,19 50,21 75,15 100,16 120,9 120,28"/>
+                        <polyline fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="0,21 25,19 50,21 75,15 100,16 120,9"/>
                     </svg>
                 </div>
             </div>
         </div>
 
-        {{-- Primary Multi-Series Area Trend Chart + Channel Doughnut (Clean White Graph Cards) --}}
+        {{-- Interactive Trend Chart (Line <-> Bar Switch + Clickable Dataset Chips) & Channels Doughnut --}}
         <div class="row mb-4">
             <div class="col-lg-8 mb-3">
                 <div class="wc-chart-panel h-100">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 8px;">
-                        <div>
-                            <h6 class="font-weight-bold text-dark mb-0">
-                                <i class="feather icon-trending-up mr-1 text-primary"></i> Traffic Trend Graph ({{ $analytics['range_label'] }})
-                            </h6>
-                            <small class="text-muted">Total Visits, Unique Visitors &amp; Organic SEO Growth Curve</small>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
+                        <div class="d-flex align-items-center">
+                            <span class="wc-panel-icon" style="background: rgba(2,132,199,0.1); color: #0284c7;">
+                                <i class="feather icon-trending-up"></i>
+                            </span>
+                            <div>
+                                <h6 class="font-weight-bold text-dark mb-0">Traffic &amp; SEO Growth Trend ({{ $analytics['range_label'] }})</h6>
+                                <small class="text-muted">নিচের ব্যাজে ক্লিক করে যেকোনো ডেটা অন/অফ অথবা Area ↔ Bar গ্রাফে সুইচ করুন</small>
+                            </div>
                         </div>
-                        <div class="d-flex flex-wrap align-items-center small text-dark font-weight-bold" style="gap: 12px;">
-                            <span><span style="display:inline-block;width:10px;height:10px;background:#0284c7;border-radius:3px;"></span> Total Visits</span>
-                            <span><span style="display:inline-block;width:10px;height:10px;background:#7c3aed;border-radius:3px;"></span> Unique</span>
-                            <span><span style="display:inline-block;width:10px;height:10px;background:#d97706;border-radius:3px;"></span> Organic SEO</span>
+
+                        <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 5px;">
+                                <span class="wc-legend-chip" data-series-idx="0" onclick="toggleAnalyticsSeries(0, this)">
+                                    <span style="width:9px;height:9px;background:#0284c7;border-radius:3px;"></span> Total Visits
+                                </span>
+                                <span class="wc-legend-chip" data-series-idx="1" onclick="toggleAnalyticsSeries(1, this)">
+                                    <span style="width:9px;height:9px;background:#7c3aed;border-radius:3px;"></span> Unique
+                                </span>
+                                <span class="wc-legend-chip" data-series-idx="2" onclick="toggleAnalyticsSeries(2, this)">
+                                    <span style="width:9px;height:9px;background:#d97706;border-radius:3px;"></span> Organic SEO
+                                </span>
+                            </div>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="wc-chart-type-btn active" id="btnTrendLine" onclick="switchTrendChartType('line', this)">Area</button>
+                                <button type="button" class="wc-chart-type-btn" id="btnTrendBar" onclick="switchTrendChartType('bar', this)">Bar</button>
+                            </div>
                         </div>
                     </div>
-                    <div style="position: relative; height: 270px;">
+
+                    <div style="position: relative; height: 275px;">
                         <canvas id="analyticsTrendChart"></canvas>
                     </div>
                 </div>
@@ -1478,40 +1729,60 @@
 
             <div class="col-lg-4 mb-3">
                 <div class="wc-chart-panel h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <h6 class="font-weight-bold text-dark mb-1">
-                            <i class="feather icon-pie-chart mr-1 text-warning"></i> Traffic Channels Mix
-                        </h6>
-                        <small class="text-muted">Organic SEO vs Direct, Social &amp; Referral</small>
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="d-flex align-items-center">
+                            <span class="wc-panel-icon" style="background: rgba(217,119,6,0.12); color: #d97706;">
+                                <i class="feather icon-pie-chart"></i>
+                            </span>
+                            <div>
+                                <h6 class="font-weight-bold text-dark mb-0">Traffic Channels Mix</h6>
+                                <small class="text-muted">SEO vs Direct, Social &amp; Referral</small>
+                            </div>
+                        </div>
+                        <span class="badge badge-light border text-dark">{{ number_format($analytics['total_visits_period']) }} Total</span>
                     </div>
-                    <div style="position: relative; height: 210px; margin: 10px 0;">
+
+                    <div style="position: relative; height: 215px; margin: 4px 0;">
                         <canvas id="analyticsChannelChart"></canvas>
+                        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; margin-bottom: 24px;">
+                            <div class="h4 font-weight-bold text-dark mb-0">{{ number_format($analytics['total_visits_period']) }}</div>
+                            <small class="text-muted font-weight-bold" style="font-size: 10px;">PERIOD VISITS</small>
+                        </div>
                     </div>
+
                     <div class="d-flex flex-wrap justify-content-center small" style="gap: 6px;">
                         @forelse($analytics['channel_rows'] as $ch)
                             @php $pct = $analytics['total_visits_period'] > 0 ? round(($ch->total / $analytics['total_visits_period']) * 100, 1) : 0; @endphp
                             <span class="badge badge-light border px-2 py-1 text-dark">{{ $ch->source_channel }}: {{ $ch->total }} ({{ $pct }}%)</span>
                         @empty
-                            <span class="text-muted small">এই তারিখে এখনো কোনো ভিজিট রেকর্ড হয়নি</span>
+                            <span class="text-muted small"><i class="feather icon-info mr-1"></i>লাইভ সাইটে ভিজিট হলেই চ্যানেল রেশিও দেখাবে</span>
                         @endforelse
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Device Chart + Top Sources + Locations --}}
+        {{-- Device Chart + Top Sources + Engagement/Locations --}}
         <div class="row mb-4">
             <div class="col-md-4 mb-3">
                 <div class="wc-chart-panel h-100">
-                    <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-smartphone mr-1 text-success"></i> Devices &amp; Browsers Graph</h6>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="wc-panel-icon" style="background: rgba(5,150,105,0.1); color: #059669;">
+                            <i class="feather icon-smartphone"></i>
+                        </span>
+                        <div>
+                            <h6 class="font-weight-bold text-dark mb-0">Devices &amp; Browsers</h6>
+                            <small class="text-muted">Mobile vs Desktop Share</small>
+                        </div>
+                    </div>
                     <div style="position: relative; height: 155px;" class="mb-3">
                         <canvas id="analyticsDeviceChart"></canvas>
                     </div>
                     <div class="d-flex flex-wrap" style="gap: 6px;">
                         @forelse($analytics['browser_stats'] as $br)
-                            <span class="badge badge-light border px-2 py-1 text-dark">{{ $br->browser }}: {{ $br->total }}</span>
+                            <span class="badge badge-light border px-2 py-1 text-dark"><i class="feather icon-compass mr-1 text-primary"></i>{{ $br->browser }}: {{ $br->total }}</span>
                         @empty
-                            <span class="small text-muted">Waiting for browser metrics...</span>
+                            <span class="small text-muted">Chrome, Safari, Edge ও মোবাইল ব্রাউজার এখানে দেখা যাবে।</span>
                         @endforelse
                     </div>
                 </div>
@@ -1520,25 +1791,67 @@
             {{-- Top Sources (Google, Facebook, Direct, Bing...) --}}
             <div class="col-md-4 mb-3">
                 <div class="wc-chart-panel h-100">
-                    <h6 class="font-weight-bold text-dark mb-3"><i class="feather icon-globe mr-1 text-primary"></i> Top Sources &amp; Search Engines</h6>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="wc-panel-icon" style="background: rgba(37,99,235,0.1); color: #2563eb;">
+                            <i class="feather icon-globe"></i>
+                        </span>
+                        <div>
+                            <h6 class="font-weight-bold text-dark mb-0">Top Sources &amp; Search Engines</h6>
+                            <small class="text-muted">Where visitors come from</small>
+                        </div>
+                    </div>
+
                     @forelse($analytics['top_sources'] as $src)
                         <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="font-size: 12.5px;">
                             <div>
                                 <span class="font-weight-bold text-dark">{{ $src->source_name }}</span>
                                 <span class="badge badge-light border ml-1" style="font-size: 10px;">{{ $src->source_channel }}</span>
                             </div>
-                            <span class="font-weight-bold text-primary">{{ number_format($src->total) }}</span>
+                            <span class="badge badge-primary px-2 py-1">{{ number_format($src->total) }}</span>
                         </div>
                     @empty
-                        <p class="small text-muted mb-0">Waiting for website visitors in selected date range...</p>
+                        <div class="wc-empty-box">
+                            <i class="feather icon-radio mb-2 d-block" style="font-size: 22px; color: #0284c7;"></i>
+                            <div class="font-weight-bold text-dark small mb-1">Awaiting Visitor Attribution</div>
+                            <div class="small mb-2">Google, Bing, Facebook বা Direct ভিজিট এলেই সোর্স র‍্যাংকিং দেখাবে।</div>
+                            <a href="{{ url('/') }}" target="_blank" class="btn btn-xs btn-outline-primary font-weight-bold">Test Live Visit ↗</a>
+                        </div>
                     @endforelse
                 </div>
             </div>
 
-            {{-- Channel Progress Bars & Visitor Locations --}}
+            {{-- SEO Health & Locations --}}
             <div class="col-md-4 mb-3">
                 <div class="wc-chart-panel h-100">
-                    <h6 class="font-weight-bold text-dark mb-3"><i class="feather icon-compass mr-1 text-warning"></i> Channels &amp; Visitor Locations</h6>
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="wc-panel-icon" style="background: rgba(124,58,237,0.1); color: #7c3aed;">
+                            <i class="feather icon-award"></i>
+                        </span>
+                        <div>
+                            <h6 class="font-weight-bold text-dark mb-0">Engagement &amp; Top Locations</h6>
+                            <small class="text-muted">SEO Efficiency &amp; Visitor Geo</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small font-weight-bold text-dark">
+                            <span>Unique Visitor Ratio</span>
+                            <span>{{ $uniqueRatio }}%</span>
+                        </div>
+                        <div class="progress mt-1" style="height: 6px; border-radius: 99px; background: #e2e8f0;">
+                            <div class="progress-bar" style="width: {{ $uniqueRatio }}%; background: #7c3aed;"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small font-weight-bold text-dark">
+                            <span>Organic SEO Traffic Share</span>
+                            <span>{{ $analytics['seo_share_percent'] }}%</span>
+                        </div>
+                        <div class="progress mt-1" style="height: 6px; border-radius: 99px; background: #e2e8f0;">
+                            <div class="progress-bar" style="width: {{ $analytics['seo_share_percent'] }}%; background: #d97706;"></div>
+                        </div>
+                    </div>
+
                     @foreach($analytics['channel_rows'] as $ch)
                         @php
                             $pct = $analytics['total_visits_period'] > 0 ? round(($ch->total / $analytics['total_visits_period']) * 100, 1) : 0;
@@ -1555,29 +1868,52 @@
                                 <span>{{ $ch->source_channel }}</span>
                                 <span>{{ $ch->total }} ({{ $pct }}%)</span>
                             </div>
-                            <div class="progress mt-1" style="height: 6px; border-radius: 99px; background: #e2e8f0;">
+                            <div class="progress mt-1" style="height: 5px; border-radius: 99px; background: #e2e8f0;">
                                 <div class="progress-bar" style="width: {{ $pct }}%; background: {{ $barColor }};"></div>
                             </div>
                         </div>
                     @endforeach
 
-                    <h6 class="font-weight-bold text-dark mt-3 mb-2"><i class="feather icon-map-pin mr-1 text-danger"></i> Top Locations</h6>
+                    <h6 class="font-weight-bold text-dark mt-3 mb-2" style="font-size: 12.5px;"><i class="feather icon-map-pin mr-1 text-danger"></i> Visitor Countries</h6>
                     <div class="d-flex flex-wrap" style="gap: 6px;">
                         @forelse($analytics['country_stats'] as $ct)
                             <span class="badge badge-light border px-2 py-1 text-dark">{{ $ct->country ?: 'Unknown' }} ({{ $ct->total }})</span>
                         @empty
-                            <span class="small text-muted">No location data yet</span>
+                            <span class="small text-muted">No country locations recorded yet</span>
                         @endforelse
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- Live Recent Visitors Log Table (Clean Light Table) --}}
-        <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-users mr-1 text-primary"></i> Recent Website Visitors (কারা ভিজিট করেছে ও কোথা থেকে এসেছে)</h6>
+        {{-- Interactive Visitor Log Toolbar + Clean Light Table --}}
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 10px;">
+            <div class="d-flex align-items-center">
+                <span class="wc-panel-icon" style="background: rgba(15,23,42,0.08); color: #0f172a;">
+                    <i class="feather icon-users"></i>
+                </span>
+                <div>
+                    <h6 class="font-weight-bold text-dark mb-0">Recent Website Visitors</h6>
+                    <small class="text-muted">কারা ভিজিট করেছে, কী ডিভাইস ও কোন SEO কীওয়ার্ড/সোর্স থেকে এসেছে</small>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                <div class="d-flex flex-wrap align-items-center" style="gap: 4px;" id="visitorChannelFilters">
+                    @foreach(['All', 'Organic SEO', 'Direct', 'Social', 'Paid / UTM'] as $cf)
+                        <button type="button" class="wc-channel-pill {{ $cf === 'All' ? 'active' : '' }}" onclick="filterVisitorsTable('{{ $cf }}', this)">{{ $cf }}</button>
+                    @endforeach
+                </div>
+                <input type="text" id="visitorSearchInput" class="form-control form-control-sm" style="width: 195px; border-radius: 9px;" placeholder="Search IP, source, keyword..." oninput="applyVisitorFilters()">
+                <button type="button" class="btn btn-sm btn-outline-success font-weight-bold" style="border-radius: 9px;" onclick="exportVisitorsCsv()">
+                    <i class="feather icon-download mr-1"></i> Export CSV
+                </button>
+            </div>
+        </div>
+
         <div class="table-responsive mb-4">
-            <table class="table table-sm table-hover table-bordered mb-0" style="font-size: 12.5px;">
-                <thead class="thead-light">
+            <table class="table table-sm table-hover wc-table mb-0" id="recentVisitorsTable" style="font-size: 12.5px;">
+                <thead>
                     <tr>
                         <th>Time</th>
                         <th>IP &amp; Country</th>
@@ -1589,9 +1925,9 @@
                 </thead>
                 <tbody>
                     @forelse($analytics['recent_visitors'] as $vis)
-                    <tr>
+                    <tr class="visitor-log-row" data-channel="{{ $vis->source_channel }}">
                         <td class="text-nowrap">
-                            <div>{{ $vis->created_at?->format('d M, h:i A') }}</div>
+                            <div class="font-weight-bold">{{ $vis->created_at?->format('d M, h:i A') }}</div>
                             @if($vis->is_unique_today)<span class="badge badge-success" style="font-size: 9px;">Unique</span>@endif
                         </td>
                         <td>
@@ -1630,7 +1966,9 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="text-center py-4 text-muted">নির্বাচিত তারিখে কোনো ভিজিটর রেকর্ড পাওয়া যায়নি। লাইভ ওয়েবসাইট (<a href="{{ url('/') }}" target="_blank">/</a> বা <a href="{{ route('website.live') }}" target="_blank">/website</a>) ভিজিট করলেই এখানে রিয়েল-টাইম ডেটা দেখা যাবে।</td>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            নির্বাচিত তারিখে কোনো ভিজিটর রেকর্ড পাওয়া যায়নি। লাইভ ওয়েবসাইট (<a href="{{ url('/') }}" target="_blank" class="font-weight-bold">/</a> বা <a href="{{ route('website.live') }}" target="_blank" class="font-weight-bold">/website</a>) ভিজিট করলেই এখানে রিয়েল-টাইম ডেটা দেখা যাবে।
+                        </td>
                     </tr>
                     @endforelse
                 </tbody>
@@ -1641,8 +1979,8 @@
         @if($analytics['recent_bots']->count() > 0)
         <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-cpu mr-1 text-warning"></i> Search Engine Crawler Hits (Googlebot / Bingbot / Social Crawlers)</h6>
         <div class="table-responsive">
-            <table class="table table-sm table-bordered mb-0" style="font-size: 12px;">
-                <thead class="thead-light">
+            <table class="table table-sm wc-table mb-0" style="font-size: 12px;">
+                <thead>
                     <tr>
                         <th>Time</th>
                         <th>Bot / Crawler Name</th>
@@ -1890,7 +2228,7 @@ function updateSerpPreview() {
     var channelRows = {{ \Illuminate\Support\Js::from($analytics['channel_rows']) }};
     var deviceRows = {{ \Illuminate\Support\Js::from($analytics['device_stats']) }};
 
-    // 1. Multi-Series Gradient Area Chart (Traffic Trend)
+    var trendChartInstance = null;
     var trendCtx = document.getElementById('analyticsTrendChart');
     if (trendCtx) {
         var ctx2d = trendCtx.getContext('2d');
@@ -1902,77 +2240,160 @@ function updateSerpPreview() {
         gradSeo.addColorStop(0, 'rgba(217, 119, 6, 0.26)');
         gradSeo.addColorStop(1, 'rgba(217, 119, 6, 0.01)');
 
-        new Chart(ctx2d, {
-            type: 'line',
-            data: {
-                labels: trendData.map(function (d) { return d.date; }),
-                datasets: [
-                    {
-                        label: 'Total Visits',
-                        data: trendData.map(function (d) { return d.total; }),
-                        borderColor: '#0284c7',
-                        backgroundColor: gradTotal,
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.38,
-                        pointRadius: 3,
-                        pointBackgroundColor: '#0284c7'
-                    },
-                    {
-                        label: 'Unique Visitors',
-                        data: trendData.map(function (d) { return d.unique; }),
-                        borderColor: '#7c3aed',
-                        backgroundColor: 'transparent',
-                        borderWidth: 2,
-                        borderDash: [4, 4],
-                        fill: false,
-                        tension: 0.38,
-                        pointRadius: 2.5,
-                        pointBackgroundColor: '#7c3aed'
-                    },
-                    {
-                        label: 'Organic SEO',
-                        data: trendData.map(function (d) { return d.seo; }),
-                        borderColor: '#d97706',
-                        backgroundColor: gradSeo,
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.38,
-                        pointRadius: 3,
-                        pointBackgroundColor: '#d97706'
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                interaction: { mode: 'index', intersect: false },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#0f172a',
-                        borderColor: '#334155',
-                        borderWidth: 1,
-                        titleColor: '#f8fafc',
-                        bodyColor: '#e2e8f0',
-                        padding: 10
-                    }
+        var renderTrendChart = function (chartType) {
+            if (trendChartInstance) {
+                trendChartInstance.destroy();
+            }
+            var isBar = chartType === 'bar';
+            trendChartInstance = new Chart(ctx2d, {
+                type: chartType,
+                data: {
+                    labels: trendData.map(function (d) { return d.date; }),
+                    datasets: [
+                        {
+                            label: 'Total Visits',
+                            data: trendData.map(function (d) { return d.total; }),
+                            borderColor: '#0284c7',
+                            backgroundColor: isBar ? 'rgba(2, 132, 199, 0.85)' : gradTotal,
+                            borderWidth: isBar ? 0 : 2.5,
+                            borderRadius: isBar ? 6 : 0,
+                            fill: !isBar,
+                            tension: 0.38,
+                            pointRadius: isBar ? 0 : 3.5,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#0284c7'
+                        },
+                        {
+                            label: 'Unique Visitors',
+                            data: trendData.map(function (d) { return d.unique; }),
+                            borderColor: '#7c3aed',
+                            backgroundColor: isBar ? 'rgba(124, 58, 237, 0.8)' : 'transparent',
+                            borderWidth: isBar ? 0 : 2,
+                            borderDash: isBar ? [] : [5, 4],
+                            borderRadius: isBar ? 6 : 0,
+                            fill: false,
+                            tension: 0.38,
+                            pointRadius: isBar ? 0 : 3,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: '#7c3aed'
+                        },
+                        {
+                            label: 'Organic SEO',
+                            data: trendData.map(function (d) { return d.seo; }),
+                            borderColor: '#d97706',
+                            backgroundColor: isBar ? 'rgba(217, 119, 6, 0.85)' : gradSeo,
+                            borderWidth: isBar ? 0 : 2.5,
+                            borderRadius: isBar ? 6 : 0,
+                            fill: !isBar,
+                            tension: 0.38,
+                            pointRadius: isBar ? 0 : 3.5,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#d97706'
+                        }
+                    ]
                 },
-                scales: {
-                    x: {
-                        grid: { color: 'rgba(15, 23, 42, 0.05)' },
-                        ticks: { color: '#64748b', font: { size: 11 }, maxTicksLimit: 12 }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            titleColor: '#f8fafc',
+                            bodyColor: '#e2e8f0',
+                            padding: 10
+                        }
                     },
-                    y: {
-                        beginAtZero: true,
-                        suggestedMax: 5,
-                        grid: { color: 'rgba(15, 23, 42, 0.08)' },
-                        ticks: { color: '#64748b', precision: 0, font: { size: 11 } }
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(15, 23, 42, 0.05)' },
+                            ticks: { color: '#64748b', font: { size: 11 }, maxTicksLimit: 12 }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: 5,
+                            grid: { color: 'rgba(15, 23, 42, 0.08)' },
+                            ticks: { color: '#64748b', precision: 0, font: { size: 11 } }
+                        }
                     }
                 }
-            }
-        });
+            });
+        };
+        renderTrendChart('line');
+
+        window.switchTrendChartType = function (type, btnEl) {
+            document.querySelectorAll('.wc-chart-type-btn').forEach(function (b) { b.classList.remove('active'); });
+            if (btnEl) btnEl.classList.add('active');
+            document.querySelectorAll('.wc-legend-chip').forEach(function (c) { c.classList.remove('is-hidden'); });
+            renderTrendChart(type);
+        };
+
+        window.toggleAnalyticsSeries = function (idx, chipEl) {
+            if (!trendChartInstance) return;
+            var isHidden = !trendChartInstance.isDatasetVisible(idx);
+            trendChartInstance.setDatasetVisibility(idx, isHidden);
+            trendChartInstance.update();
+            if (chipEl) chipEl.classList.toggle('is-hidden', !isHidden);
+        };
     }
+
+    // Animated KPI Count-Up
+    document.querySelectorAll('[data-countup]').forEach(function (el) {
+        var target = parseInt(el.getAttribute('data-countup'), 10) || 0;
+        if (target <= 0) return;
+        var start = 0;
+        var duration = 550;
+        var startTime = null;
+        var step = function (ts) {
+            if (!startTime) startTime = ts;
+            var progress = Math.min((ts - startTime) / duration, 1);
+            var val = Math.floor(progress * (target - start) + start);
+            el.innerText = val.toLocaleString();
+            if (progress < 1) requestAnimationFrame(step);
+            else el.innerText = target.toLocaleString();
+        };
+        requestAnimationFrame(step);
+    });
+
+    // Visitor Table Filter & Search & CSV Export
+    var activeChannelFilter = 'All';
+    window.filterVisitorsTable = function (channel, btnEl) {
+        activeChannelFilter = channel;
+        document.querySelectorAll('#visitorChannelFilters .wc-channel-pill').forEach(function (b) { b.classList.remove('active'); });
+        if (btnEl) btnEl.classList.add('active');
+        window.applyVisitorFilters();
+    };
+    window.applyVisitorFilters = function () {
+        var q = (document.getElementById('visitorSearchInput')?.value || '').toLowerCase().trim();
+        document.querySelectorAll('#recentVisitorsTable tbody .visitor-log-row').forEach(function (row) {
+            var ch = row.getAttribute('data-channel') || '';
+            var text = row.innerText.toLowerCase();
+            var matchCh = activeChannelFilter === 'All' || ch === activeChannelFilter;
+            var matchQ  = !q || text.indexOf(q) !== -1;
+            row.style.display = (matchCh && matchQ) ? '' : 'none';
+        });
+    };
+    window.exportVisitorsCsv = function () {
+        var rows = [['Time', 'IP & Country', 'Device & Browser', 'Channel', 'Source & Keyword', 'Landing Page']];
+        document.querySelectorAll('#recentVisitorsTable tbody .visitor-log-row').forEach(function (tr) {
+            if (tr.style.display === 'none') return;
+            var cols = Array.from(tr.querySelectorAll('td')).map(function (td) {
+                return '"' + td.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""') + '"';
+            });
+            rows.push(cols);
+        });
+        var csv = rows.map(function (r) { return r.join(','); }).join('\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'website-analytics-visitors.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    };
 
     // 2. Traffic Channels Doughnut Chart
     var chCtx = document.getElementById('analyticsChannelChart');
