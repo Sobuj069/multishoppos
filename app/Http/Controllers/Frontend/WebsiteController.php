@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\WebContent;
 use App\Models\WebEnquiry;
 use App\Models\WebSeoSetting;
+use App\Models\WebVisit;
 use Illuminate\Http\Request;
 
 class WebsiteController extends Controller
@@ -43,6 +44,7 @@ class WebsiteController extends Controller
             return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
         }
 
+        WebVisit::recordVisit($request, $tenantId, '/');
         return $this->renderWebsite($content);
     }
 
@@ -61,6 +63,9 @@ class WebsiteController extends Controller
             }
         }
 
+        if (!$request->has('preview')) {
+            WebVisit::recordVisit($request, $tenantId, '/website');
+        }
         return $this->renderWebsite($content);
     }
 
@@ -234,7 +239,7 @@ class WebsiteController extends Controller
     /**
      * Dynamic XML Sitemap (/sitemap.xml) driven by WebSeoSetting & WebContent.
      */
-    public function sitemapXml()
+    public function sitemapXml(Request $request)
     {
         WebContent::ensureTableExists();
         $tenantId = $this->resolvePublicTenantId();
@@ -244,6 +249,8 @@ class WebsiteController extends Controller
         if (!$seo->sitemap_enabled) {
             abort(404);
         }
+
+        WebVisit::recordVisit($request, $tenantId, '/sitemap.xml');
 
         $baseUrl = rtrim($seo->canonical_url ?: url('/'), '/');
         $lastmod = ($content->updated_at ?? now())->toAtomString();
@@ -326,6 +333,8 @@ class WebsiteController extends Controller
             'message'            => 'required|string|max:3000',
         ]);
 
+        $attribution = $request->hasSession() ? ($request->session()->get('web_visit_attribution') ?: []) : [];
+
         $enquiry = WebEnquiry::create([
             'tenant_id'          => $this->resolvePublicTenantId(),
             'interest'           => $validated['interest'] ?? 'General Inquiry',
@@ -336,6 +345,10 @@ class WebsiteController extends Controller
             'phone'              => $validated['phone'] ?? null,
             'message'            => $validated['message'],
             'status'             => 'new',
+            'source_channel'     => $attribution['source_channel'] ?? 'Direct',
+            'source_name'        => $attribution['source_name'] ?? 'Direct',
+            'referrer_domain'    => $attribution['referrer_domain'] ?? null,
+            'utm_source'         => $attribution['utm_source'] ?? null,
         ]);
 
         return response()->json([

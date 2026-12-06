@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\WebContent;
 use App\Models\WebEnquiry;
 use App\Models\WebSeoSetting;
+use App\Models\WebVisit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -77,10 +78,14 @@ class WebContentController extends Controller
         } catch (\Throwable $e) {}
 
         $activeTab = $request->get('tab', 'brand');
+        $analyticsDays = in_array((int) $request->get('days', 30), [7, 30, 90]) ? (int) $request->get('days', 30) : 30;
+        $analytics = WebVisit::getDashboardMetrics($tenantId, $analyticsDays);
 
         return view('backend.pages.web_content.index', compact(
             'content',
             'seo',
+            'analytics',
+            'analyticsDays',
             'brand',
             'hero',
             'partners',
@@ -656,5 +661,19 @@ class WebContentController extends Controller
 
         return redirect()->route('webcontent.index', ['tab' => 'enquiries'])
             ->with('success', 'Enquiry টি ডিলিট করা হয়েছে।');
+    }
+
+    public function clearAnalytics()
+    {
+        WebVisit::ensureTableExists();
+        $tenantId = $this->resolveTenantId();
+        $q = WebVisit::query();
+        if ($tenantId) {
+            $q->where('tenant_id', $tenantId);
+        }
+        $q->delete();
+
+        return redirect()->route('webcontent.index', ['tab' => 'analytics'])
+            ->with('success', 'Website Analytics ভিজিটর লগ পরিষ্কার করা হয়েছে!');
     }
 }

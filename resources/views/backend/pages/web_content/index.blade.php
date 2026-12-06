@@ -142,6 +142,7 @@
                 'contact'    => ['icon' => 'icon-phone-call', 'label' => 'Contact & Quote Form'],
                 'footer'     => ['icon' => 'icon-layout',     'label' => 'Footer & Socials'],
                 'seo'        => ['icon' => 'icon-search',     'label' => 'SEO Management'],
+                'analytics'  => ['icon' => 'icon-bar-chart-2','label' => 'Website Analytics (' . ($analytics['today_visits'] ?? 0) . ' Today)'],
                 'enquiries'  => ['icon' => 'icon-inbox',      'label' => 'Received Quotes (' . $newEnquiriesCount . ' New)'],
             ];
         @endphp
@@ -1182,10 +1183,317 @@
             </div>
         </div>
     </form>
+
+    {{-- Live SEO Traffic & Analytics Snapshot directly below SEO Model --}}
+    <div class="wc-card mt-3" style="border-left: 4px solid #0ea5e9;">
+        <div class="wc-card-title">
+            <span><i class="feather icon-bar-chart-2 mr-1 text-info"></i> Live SEO Traffic &amp; Visitor Analytics Overview (Last {{ $analyticsDays }} Days)</span>
+            <a href="{{ route('webcontent.index', ['tab' => 'analytics']) }}" class="btn btn-sm btn-info font-weight-bold">
+                Open Full Analytics Dashboard →
+            </a>
+        </div>
+        <div class="row">
+            <div class="col-md-3 col-6 mb-2">
+                <div class="p-3 rounded border bg-light">
+                    <div class="small text-muted font-weight-bold">Total Website Visits</div>
+                    <div class="h4 font-weight-bold text-dark mb-0">{{ number_format($analytics['total_visits_all']) }}</div>
+                    <small class="text-success font-weight-bold">Today: {{ $analytics['today_visits'] }}</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-2">
+                <div class="p-3 rounded border" style="background: #fffbeb; border-color: #fde68a !important;">
+                    <div class="small font-weight-bold" style="color: #92400e;">Organic SEO Traffic</div>
+                    <div class="h4 font-weight-bold mb-0" style="color: #b45309;">{{ number_format($analytics['seo_visits_period']) }}</div>
+                    <small style="color: #92400e;">{{ $analytics['seo_share_percent'] }}% of {{ $analyticsDays }}d traffic</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-2">
+                <div class="p-3 rounded border" style="background: #ecfdf5; border-color: #a7f3d0 !important;">
+                    <div class="small text-success font-weight-bold">SEO Leads &amp; Quotes</div>
+                    <div class="h4 font-weight-bold text-success mb-0">{{ number_format($analytics['seo_leads']) }} / {{ number_format($analytics['total_leads']) }}</div>
+                    <small class="text-muted">Quotes from SEO / Total</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-2">
+                <div class="p-3 rounded border bg-light">
+                    <div class="small text-muted font-weight-bold">Google/Bing Bot Crawls</div>
+                    <div class="h4 font-weight-bold text-primary mb-0">{{ number_format($analytics['bot_crawls_30d']) }}</div>
+                    <small class="text-muted">All-time crawls: {{ number_format($analytics['bot_crawls_total']) }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
     @endif
 
     {{-- ===================================================================== --}}
-    {{-- TAB 9: RECEIVED QUOTES & PROJECT ENQUIRIES                            --}}
+    {{-- TAB 10: WEBSITE ANALYTICS & SEO TRAFFIC DASHBOARD                     --}}
+    {{-- ===================================================================== --}}
+    @if($activeTab === 'analytics')
+    <div class="wc-card">
+        <div class="wc-card-title flex-wrap" style="gap: 10px;">
+            <span><i class="feather icon-bar-chart-2 mr-1 text-primary"></i> Website Visitor &amp; SEO Traffic Analytics Dashboard</span>
+            <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                <div class="btn-group btn-group-sm" role="group">
+                    @foreach([7 => '7 Days', 30 => '30 Days', 90 => '90 Days'] as $dVal => $dLbl)
+                        <a href="{{ route('webcontent.index', ['tab' => 'analytics', 'days' => $dVal]) }}"
+                           class="btn {{ $analyticsDays === $dVal ? 'btn-dark font-weight-bold' : 'btn-outline-secondary' }}">
+                            {{ $dLbl }}
+                        </a>
+                    @endforeach
+                </div>
+                <form action="{{ route('webcontent.analytics.clear') }}" method="POST" class="d-inline" onsubmit="return confirm('সব ভিজিটর ও অ্যানালিটিক্স লগ মুছে ফেলতে চান?');">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-danger font-weight-bold">
+                        <i class="feather icon-trash-2 mr-1"></i> Clear Logs
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {{-- 5 Executive KPI Cards --}}
+        <div class="row mb-4">
+            <div class="col-xl col-md-4 col-6 mb-2">
+                <div class="p-3 rounded border bg-light h-100">
+                    <div class="text-muted font-weight-bold text-uppercase" style="font-size: 11px;">Total Page Visits</div>
+                    <div class="h3 font-weight-bold text-dark mt-1 mb-0">{{ number_format($analytics['total_visits_all']) }}</div>
+                    <div class="small text-success font-weight-bold mt-1">Today: +{{ number_format($analytics['today_visits']) }} visits</div>
+                </div>
+            </div>
+            <div class="col-xl col-md-4 col-6 mb-2">
+                <div class="p-3 rounded border bg-light h-100">
+                    <div class="text-muted font-weight-bold text-uppercase" style="font-size: 11px;">Unique Visitors</div>
+                    <div class="h3 font-weight-bold text-indigo mt-1 mb-0" style="color: #4338ca;">{{ number_format($analytics['total_unique_all']) }}</div>
+                    <div class="small text-muted mt-1">Today Unique: {{ number_format($analytics['today_unique']) }}</div>
+                </div>
+            </div>
+            <div class="col-xl col-md-4 col-6 mb-2">
+                <div class="p-3 rounded border h-100" style="background: #fffbeb; border-color: #fde68a !important;">
+                    <div class="font-weight-bold text-uppercase" style="font-size: 11px; color: #92400e;">Organic SEO Traffic ({{ $analyticsDays }}d)</div>
+                    <div class="h3 font-weight-bold mt-1 mb-0" style="color: #b45309;">{{ number_format($analytics['seo_visits_period']) }}</div>
+                    <div class="small font-weight-bold mt-1" style="color: #92400e;">{{ $analytics['seo_share_percent'] }}% Share of Human Visits</div>
+                </div>
+            </div>
+            <div class="col-xl col-md-6 col-6 mb-2">
+                <div class="p-3 rounded border h-100" style="background: #ecfdf5; border-color: #a7f3d0 !important;">
+                    <div class="text-success font-weight-bold text-uppercase" style="font-size: 11px;">Leads / Quote Conversions</div>
+                    <div class="h3 font-weight-bold text-success mt-1 mb-0">{{ number_format($analytics['total_leads']) }}</div>
+                    <div class="small text-dark mt-1">From SEO Search: <strong>{{ number_format($analytics['seo_leads']) }}</strong></div>
+                </div>
+            </div>
+            <div class="col-xl col-md-6 col-12 mb-2">
+                <div class="p-3 rounded border bg-light h-100">
+                    <div class="text-muted font-weight-bold text-uppercase" style="font-size: 11px;">Search Engine Crawler Hits</div>
+                    <div class="h3 font-weight-bold text-primary mt-1 mb-0">{{ number_format($analytics['bot_crawls_30d']) }}</div>
+                    <div class="small text-muted mt-1">Googlebot / Bingbot / Social Bots</div>
+                </div>
+            </div>
+        </div>
+
+        {{-- 14-Day Daily Trend Chart (Total Visits vs Organic SEO Visits) --}}
+        <div class="p-3 border rounded mb-4" style="background: #f8fafc; border-radius: 14px !important;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                <h6 class="font-weight-bold text-dark mb-0">
+                    <i class="feather icon-trending-up mr-1 text-primary"></i> Last 14 Days Traffic Trend (Total Visits vs Organic SEO)
+                </h6>
+                <div class="d-flex align-items-center small" style="gap: 14px;">
+                    <span><span style="display:inline-block;width:10px;height:10px;background:#0f172a;border-radius:2px;"></span> Total Visits</span>
+                    <span><span style="display:inline-block;width:10px;height:10px;background:#d97706;border-radius:2px;"></span> Organic SEO</span>
+                </div>
+            </div>
+            <div class="d-flex align-items-end justify-content-between" style="height: 155px; gap: 6px; padding-top: 12px; border-bottom: 1px solid #cbd5e1;">
+                @foreach($analytics['daily_trend'] as $day)
+                    @php
+                        $totPct = $analytics['max_daily'] > 0 ? round(($day['total'] / $analytics['max_daily']) * 100) : 0;
+                        $seoPct = $analytics['max_daily'] > 0 ? round(($day['seo'] / $analytics['max_daily']) * 100) : 0;
+                    @endphp
+                    <div class="flex-fill text-center d-flex flex-column justify-content-end align-items-center h-100"
+                         title="{{ $day['date'] }}: {{ $day['total'] }} Total Visits ({{ $day['unique'] }} Unique, {{ $day['seo'] }} Organic SEO)">
+                        <div class="small font-weight-bold text-muted mb-1" style="font-size: 10px;">{{ $day['total'] > 0 ? $day['total'] : '' }}</div>
+                        <div class="d-flex align-items-end justify-content-center w-100" style="height: 105px; gap: 2px;">
+                            <div style="width: 42%; max-width: 16px; height: {{ max($totPct, $day['total'] > 0 ? 6 : 2) }}%; background: #0f172a; border-radius: 4px 4px 0 0;"></div>
+                            <div style="width: 42%; max-width: 16px; height: {{ max($seoPct, $day['seo'] > 0 ? 6 : 0) }}%; background: #d97706; border-radius: 4px 4px 0 0;"></div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            <div class="d-flex justify-content-between mt-1">
+                @foreach($analytics['daily_trend'] as $day)
+                    <div class="flex-fill text-center text-muted" style="font-size: 10px;">{{ $day['date'] }}</div>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Attribution, Top Sources, Devices, Browsers & Countries --}}
+        <div class="row mb-4">
+            {{-- Traffic Channels (SEO vs Social vs Direct vs Referral) --}}
+            <div class="col-md-4 mb-3">
+                <div class="p-3 border rounded h-100 bg-white">
+                    <h6 class="font-weight-bold text-dark mb-3"><i class="feather icon-compass mr-1 text-warning"></i> Traffic Channels ({{ $analyticsDays }}d)</h6>
+                    @forelse($analytics['channel_rows'] as $ch)
+                        @php
+                            $pct = $analytics['total_visits_period'] > 0 ? round(($ch->total / $analytics['total_visits_period']) * 100, 1) : 0;
+                            $barColor = match($ch->source_channel) {
+                                'Organic SEO' => '#d97706',
+                                'Social'      => '#2563eb',
+                                'Paid / UTM'  => '#059669',
+                                'Referral'    => '#7c3aed',
+                                default       => '#0f172a',
+                            };
+                        @endphp
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between small font-weight-bold">
+                                <span>{{ $ch->source_channel }}</span>
+                                <span>{{ $ch->total }} ({{ $pct }}%)</span>
+                            </div>
+                            <div class="progress mt-1" style="height: 6px; border-radius: 99px;">
+                                <div class="progress-bar" style="width: {{ $pct }}%; background: {{ $barColor }};"></div>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="text-muted small mb-0">No traffic recorded yet in this period.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Top Sources (Google, Facebook, Direct, Bing...) --}}
+            <div class="col-md-4 mb-3">
+                <div class="p-3 border rounded h-100 bg-white">
+                    <h6 class="font-weight-bold text-dark mb-3"><i class="feather icon-globe mr-1 text-primary"></i> Top Sources &amp; Search Engines</h6>
+                    @forelse($analytics['top_sources'] as $src)
+                        <div class="d-flex justify-content-between align-items-center py-1 border-bottom" style="font-size: 12.5px;">
+                            <div>
+                                <span class="font-weight-bold text-dark">{{ $src->source_name }}</span>
+                                <span class="badge badge-light border ml-1" style="font-size: 10px;">{{ $src->source_channel }}</span>
+                            </div>
+                            <span class="font-weight-bold text-primary">{{ number_format($src->total) }}</span>
+                        </div>
+                    @empty
+                        <p class="text-muted small mb-0">Waiting for website visitors...</p>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Devices, Browsers & Countries --}}
+            <div class="col-md-4 mb-3">
+                <div class="p-3 border rounded h-100 bg-white">
+                    <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-smartphone mr-1 text-success"></i> Devices &amp; Browsers</h6>
+                    <div class="d-flex flex-wrap mb-3" style="gap: 6px;">
+                        @forelse($analytics['device_stats'] as $dv)
+                            <span class="badge badge-dark px-2 py-1">{{ $dv->device_type }}: {{ $dv->total }}</span>
+                        @empty
+                            <span class="text-muted small">No device data</span>
+                        @endforelse
+                        @foreach($analytics['browser_stats'] as $br)
+                            <span class="badge badge-light border px-2 py-1">{{ $br->browser }}: {{ $br->total }}</span>
+                        @endforeach
+                    </div>
+                    <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-map-pin mr-1 text-danger"></i> Visitor Locations</h6>
+                    <div class="d-flex flex-wrap" style="gap: 6px;">
+                        @forelse($analytics['country_stats'] as $ct)
+                            <span class="badge badge-light border px-2 py-1">{{ $ct->country ?: 'Unknown' }} ({{ $ct->total }})</span>
+                        @empty
+                            <span class="text-muted small">No location data yet</span>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Live Recent Visitors Log Table --}}
+        <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-users mr-1 text-primary"></i> Recent Website Visitors (কারা ভিজিট করেছে ও কোথা থেকে এসেছে)</h6>
+        <div class="table-responsive mb-4">
+            <table class="table table-sm table-hover table-bordered mb-0" style="font-size: 12.5px;">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Time</th>
+                        <th>IP &amp; Country</th>
+                        <th>Device / Browser / OS</th>
+                        <th>Traffic Channel</th>
+                        <th>Source / Keyword / Referrer</th>
+                        <th>Landing Page</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($analytics['recent_visitors'] as $vis)
+                    <tr>
+                        <td class="text-nowrap">
+                            <div>{{ $vis->created_at?->format('d M, h:i A') }}</div>
+                            @if($vis->is_unique_today)<span class="badge badge-success" style="font-size: 9px;">Unique</span>@endif
+                        </td>
+                        <td>
+                            <div class="font-weight-bold font-monospace">{{ $vis->ip_address }}</div>
+                            <small class="text-muted">{{ $vis->country }}</small>
+                        </td>
+                        <td>
+                            <span class="font-weight-bold text-dark">{{ $vis->device_type }}</span>
+                            <div class="small text-muted">{{ $vis->browser }} • {{ $vis->os }}</div>
+                        </td>
+                        <td>
+                            @php
+                                $chBadge = match($vis->source_channel) {
+                                    'Organic SEO' => 'badge-warning text-dark',
+                                    'Social'      => 'badge-primary',
+                                    'Paid / UTM'  => 'badge-success',
+                                    'Referral'    => 'badge-info',
+                                    default       => 'badge-secondary',
+                                };
+                            @endphp
+                            <span class="badge {{ $chBadge }} px-2 py-1">{{ $vis->source_channel }}</span>
+                        </td>
+                        <td style="max-width: 260px;">
+                            <div class="font-weight-bold text-dark">{{ $vis->source_name }}</div>
+                            @if($vis->search_keyword)
+                                <div class="small text-success">Keyword: "{{ $vis->search_keyword }}"</div>
+                            @endif
+                            @if($vis->utm_campaign)
+                                <div class="small text-info">Campaign: {{ $vis->utm_campaign }}</div>
+                            @endif
+                            @if($vis->referrer_url)
+                                <div class="small text-muted text-truncate" title="{{ $vis->referrer_url }}">{{ $vis->referrer_url }}</div>
+                            @endif
+                        </td>
+                        <td class="font-monospace small">{{ $vis->landing_path }}</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">এখনো কোনো ভিজিটর রেকর্ড হয়নি। লাইভ ওয়েবসাইট (<a href="{{ url('/') }}" target="_blank">/</a> বা <a href="{{ route('website.live') }}" target="_blank">/website</a>) ভিজিট করলেই এখানে রিয়েল-টাইম ডেটা দেখা যাবে।</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        {{-- Search Engine Crawler Log --}}
+        @if($analytics['recent_bots']->count() > 0)
+        <h6 class="font-weight-bold text-dark mb-2"><i class="feather icon-cpu mr-1 text-warning"></i> Search Engine Crawler Hits (Googlebot / Bingbot / Social Crawlers)</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0" style="font-size: 12px;">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Time</th>
+                        <th>Bot / Crawler Name</th>
+                        <th>IP Address</th>
+                        <th>Crawled URL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($analytics['recent_bots'] as $bot)
+                    <tr>
+                        <td>{{ $bot->created_at?->format('d M Y, h:i A') }}</td>
+                        <td><span class="badge badge-dark">{{ $bot->bot_name ?: $bot->source_name }}</span></td>
+                        <td class="font-monospace">{{ $bot->ip_address }}</td>
+                        <td class="font-monospace">{{ $bot->landing_path }}</td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @endif
+    </div>
+    @endif
+
+    {{-- ===================================================================== --}}
+    {{-- TAB 11: RECEIVED QUOTES & PROJECT ENQUIRIES                           --}}
     {{-- ===================================================================== --}}
     @if($activeTab === 'enquiries')
     <div class="wc-card">
@@ -1218,6 +1526,9 @@
                             <span class="badge badge-dark px-2 py-1">{{ $eq->interest ?: 'General' }}</span>
                             @if($eq->estimated_capacity)
                                 <div class="mt-1"><span class="badge badge-warning text-dark">{{ $eq->estimated_capacity }}</span></div>
+                            @endif
+                            @if(!empty($eq->source_channel))
+                                <div class="mt-1"><span class="badge badge-info" style="font-size: 10px;">Source: {{ $eq->source_channel }}{{ $eq->source_name && $eq->source_name !== $eq->source_channel ? ' (' . $eq->source_name . ')' : '' }}</span></div>
                             @endif
                         </td>
                         <td style="max-width: 340px; white-space: pre-wrap;">{{ $eq->message }}</td>

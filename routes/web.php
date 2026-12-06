@@ -179,6 +179,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::post('/reset', [\App\Http\Controllers\Backend\WebContentController::class, 'resetDefaults'])->name('reset');
         Route::post('/enquiries/{id}/status', [\App\Http\Controllers\Backend\WebContentController::class, 'updateEnquiryStatus'])->name('enquiries.status');
         Route::delete('/enquiries/{id}', [\App\Http\Controllers\Backend\WebContentController::class, 'destroyEnquiry'])->name('enquiries.destroy');
+        Route::post('/analytics/clear', [\App\Http\Controllers\Backend\WebContentController::class, 'clearAnalytics'])->name('analytics.clear');
     });
 });
 

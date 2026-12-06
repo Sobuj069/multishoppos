@@ -510,6 +510,9 @@
                 <a href="{{ route('webcontent.index', ['tab' => 'seo']) }}" class="{{ $isWebContentActive && request('tab') === 'seo' ? 'active-sub' : '' }}">
                     <i class="feather icon-search text-amber-300"></i> <span>{{ __('SEO Management') }}</span>
                 </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'analytics']) }}" class="{{ $isWebContentActive && request('tab') === 'analytics' ? 'active-sub' : '' }}">
+                    <i class="feather icon-bar-chart-2 text-cyan-300"></i> <span>{{ __('Website Analytics') }}</span>
+                </a>
                 <a href="{{ route('webcontent.index', ['tab' => 'enquiries']) }}" class="{{ $isWebContentActive && request('tab') === 'enquiries' ? 'active-sub' : '' }}">
                     <i class="feather icon-inbox text-emerald-400"></i> <span>{{ __('Received Quotes') }}</span>
                 </a>

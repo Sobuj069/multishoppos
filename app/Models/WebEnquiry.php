@@ -30,7 +30,26 @@ class WebEnquiry extends Model
                     $table->string('phone')->nullable();
                     $table->text('message');
                     $table->string('status')->default('new');
+                    $table->string('source_channel', 40)->nullable();
+                    $table->string('source_name', 80)->nullable();
+                    $table->string('referrer_domain', 150)->nullable();
+                    $table->string('utm_source', 100)->nullable();
                     $table->timestamps();
+                });
+            } else {
+                Schema::table('web_enquiries', function (Blueprint $table) {
+                    if (!Schema::hasColumn('web_enquiries', 'source_channel')) {
+                        $table->string('source_channel', 40)->nullable()->after('status');
+                    }
+                    if (!Schema::hasColumn('web_enquiries', 'source_name')) {
+                        $table->string('source_name', 80)->nullable()->after('source_channel');
+                    }
+                    if (!Schema::hasColumn('web_enquiries', 'referrer_domain')) {
+                        $table->string('referrer_domain', 150)->nullable()->after('source_name');
+                    }
+                    if (!Schema::hasColumn('web_enquiries', 'utm_source')) {
+                        $table->string('utm_source', 100)->nullable()->after('referrer_domain');
+                    }
                 });
             }
         } catch (\Throwable $e) {
