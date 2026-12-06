@@ -90,11 +90,11 @@ use App\Http\Controllers\Backend\FinancialStatementController;
 
 
 // =========================================================================
-// ROOT REDIRECT (DIRECT LOGIN / DASHBOARD)
+// LIVE DYNAMIC WEBSITE ROUTES (POWERED BY WebContent MODEL)
 // =========================================================================
-Route::get('/', function () {
-    return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
-})->name('home');
+Route::get('/', [\App\Http\Controllers\Frontend\WebsiteController::class, 'home'])->name('home');
+Route::get('/website', [\App\Http\Controllers\Frontend\WebsiteController::class, 'preview'])->name('website.live');
+Route::post('/website/enquiry', [\App\Http\Controllers\Frontend\WebsiteController::class, 'submitEnquiry'])->name('website.enquiry');
 
 // Google Play Store Submission Kit & Documentation
 Route::get('/playstore-kit', function () {
@@ -166,6 +166,16 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     // Branch Selection Routes
     Route::get('/select-branch', [App\Http\Controllers\Backend\BranchSelectionController::class, 'index'])->name('branch.select');
     Route::post('/set-branch',  [App\Http\Controllers\Backend\BranchSelectionController::class, 'select'])->name('branch.set');
+
+    // Website Content Module (WebContent CMS — A to Z Dynamic Website Builder)
+    Route::prefix('website-content')->name('webcontent.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Backend\WebContentController::class, 'index'])->name('index');
+        Route::post('/update', [\App\Http\Controllers\Backend\WebContentController::class, 'update'])->name('update');
+        Route::post('/toggle-status', [\App\Http\Controllers\Backend\WebContentController::class, 'toggleStatus'])->name('toggle-status');
+        Route::post('/reset', [\App\Http\Controllers\Backend\WebContentController::class, 'resetDefaults'])->name('reset');
+        Route::post('/enquiries/{id}/status', [\App\Http\Controllers\Backend\WebContentController::class, 'updateEnquiryStatus'])->name('enquiries.status');
+        Route::delete('/enquiries/{id}', [\App\Http\Controllers\Backend\WebContentController::class, 'destroyEnquiry'])->name('enquiries.destroy');
+    });
 });
 
 // ইনভয়েস বারকোড জেনারেট করার জন্য আলাদা রাউট

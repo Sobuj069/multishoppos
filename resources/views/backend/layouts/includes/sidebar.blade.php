@@ -39,6 +39,7 @@
     $isReportActive = str_starts_with($currentUrl, 'report');
     $isSaasActive = str_starts_with($currentUrl, 'saas-admin');
     $isSubscriptionActive = str_starts_with($currentUrl, 'my-subscription');
+    $isWebContentActive = str_starts_with($currentUrl, 'website-content');
 @endphp
 
 <style>
@@ -460,6 +461,58 @@
             </div>
             <i class="fas fa-chevron-right text-[10px] text-slate-500 group-hover:text-[#dfb76c] group-hover:translate-x-0.5 transition-transform sidebar-label flex-shrink-0"></i>
         </a>
+
+        {{-- WEBSITE CONTENT MODULE (DYNAMIC LIVE WEBSITE CMS) --}}
+        @if(!in_array('web_content', $hiddenModules))
+        <div class="has-submenu {{ $isWebContentActive ? 'open' : '' }} mb-1">
+            <a href="javascript:void(0);" onclick="toggleSubmenu(this)" class="cursor-pointer" style="border-left: 3px solid #d97706;">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <span class="sidebar-line-icon text-amber-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-.778.099-1.533.284-2.253" />
+                        </svg>
+                    </span>
+                    <span class="sidebar-label truncate font-bold text-white">{{ __('Website Content') }}</span>
+                </div>
+                <span class="sidebar-label bg-amber-500 text-slate-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-xs flex-shrink-0 mr-1.5">LIVE</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </a>
+            <div class="sidebar-submenu">
+                <a href="{{ route('website.live') }}" target="_blank" class="text-amber-300 font-bold">
+                    <i class="feather icon-external-link text-warning"></i> <span>{{ __('Visit Live Website ↗') }}</span>
+                </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'brand']) }}" class="{{ $isWebContentActive && request('tab', 'brand') === 'brand' ? 'active-sub' : '' }}">
+                    <i class="feather icon-sliders"></i> <span>{{ __('Brand & Header') }}</span>
+                </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'hero']) }}" class="{{ $isWebContentActive && request('tab') === 'hero' ? 'active-sub' : '' }}">
+                    <i class="feather icon-image"></i> <span>{{ __('Hero & Partners') }}</span>
+                </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'products']) }}" class="{{ $isWebContentActive && request('tab') === 'products' ? 'active-sub' : '' }}">
+                    <i class="feather icon-box"></i> <span>{{ __('Products Showcase') }}</span>
+                </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'solutions']) }}" class="{{ $isWebContentActive && request('tab') === 'solutions' ? 'active-sub' : '' }}">
+                    <i class="feather icon-layers"></i> <span>{{ __('Solutions & Pillars') }}</span>
+                </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'three_d']) }}" class="{{ $isWebContentActive && request('tab') === 'three_d' ? 'active-sub' : '' }}">
+                    <i class="feather icon-codepen"></i> <span>{{ __('3D Interactive Model') }}</span>
+                </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'leadership']) }}" class="{{ $isWebContentActive && request('tab') === 'leadership' ? 'active-sub' : '' }}">
+                    <i class="feather icon-users"></i> <span>{{ __('Leadership & Stats') }}</span>
+                </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'contact']) }}" class="{{ $isWebContentActive && request('tab') === 'contact' ? 'active-sub' : '' }}">
+                    <i class="feather icon-phone-call"></i> <span>{{ __('Contact & Quote Form') }}</span>
+                </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'footer']) }}" class="{{ $isWebContentActive && request('tab') === 'footer' ? 'active-sub' : '' }}">
+                    <i class="feather icon-layout"></i> <span>{{ __('Footer & Socials') }}</span>
+                </a>
+                <a href="{{ route('webcontent.index', ['tab' => 'enquiries']) }}" class="{{ $isWebContentActive && request('tab') === 'enquiries' ? 'active-sub' : '' }}">
+                    <i class="feather icon-inbox text-emerald-400"></i> <span>{{ __('Received Quotes') }}</span>
+                </a>
+            </div>
+        </div>
+        @endif
 
         {{-- 2. PURCHASE --}}
         @if(!in_array('purchase', $hiddenModules) && (main_menu_permission('purchase') || main_menu_permission('rtnPurchase')))
