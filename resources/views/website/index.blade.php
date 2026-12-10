@@ -136,6 +136,302 @@
     <link rel="stylesheet" href="{{ asset('webcontent-assets/fonts-D9ArgEsO.css') }}">
     <link rel="stylesheet" href="{{ asset('webcontent-assets/app-CIPSZNEA.css') }}">
     <script type="module" src="{{ asset('webcontent-assets/app-Bvh0R5cu.js') }}"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <style>
+        /* DialedCoffee-Inspired Scroll-Driven 3D Solar Hardware Showcase */
+        .s3d-track {
+            position: relative;
+            height: 245vh;
+            width: 100%;
+            background: #030814;
+        }
+        .s3d-stage {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            min-height: 620px;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at 50% 42%, #133566 0%, #091832 52%, #030814 100%);
+            transition: background 0.7s ease;
+            color: #f8fafc;
+        }
+        .s3d-grid-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.14;
+            background-image:
+                linear-gradient(to right, rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 78%);
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, black 25%, transparent 78%);
+            pointer-events: none;
+        }
+        .s3d-watermark {
+            position: absolute;
+            z-index: 1;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-weight: 900;
+            font-size: clamp(3.4rem, 11.5vw, 11.5rem);
+            line-height: 0.92;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.085);
+            white-space: nowrap;
+            user-select: none;
+            pointer-events: none;
+            will-change: transform;
+        }
+        .s3d-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            cursor: grab;
+            touch-action: pan-y;
+        }
+        .s3d-overlay {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            max-width: 1280px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 86px 24px 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+        .s3d-top-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .s3d-story-panel {
+            max-width: 390px;
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 22px;
+            padding: 20px 22px;
+            box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.65);
+            pointer-events: auto;
+        }
+        .s3d-phase-tag {
+            display: inline-block;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
+        .s3d-phase-title {
+            margin-top: 10px;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+        .s3d-phase-desc {
+            margin-top: 8px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: rgba(226, 232, 240, 0.85);
+        }
+        .s3d-specs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .s3d-spec-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 9px 11px;
+        }
+        .s3d-spec-label {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(148, 163, 184, 0.9);
+        }
+        .s3d-spec-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-top: 2px;
+        }
+        .s3d-progress-wrap {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .s3d-progress-rail {
+            flex: 1;
+            height: 4px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+        }
+        .s3d-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #fbbf24);
+            border-radius: 99px;
+        }
+        .s3d-top-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            pointer-events: auto;
+        }
+        .s3d-hint-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: rgba(241, 245, 249, 0.92);
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            padding: 7px 14px;
+        }
+        .s3d-spin-btn {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            padding: 7px 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .s3d-spin-btn:hover, .s3d-spin-btn.s3d-btn-active {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: #0f172a;
+        }
+        .s3d-bottom-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .s3d-switcher {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            padding: 8px;
+            pointer-events: auto;
+        }
+        .s3d-sku-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 13px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: rgba(226, 232, 240, 0.8);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .s3d-sku-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+        .s3d-sku-btn.s3d-sku-active {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(251, 191, 36, 0.55);
+            color: #fff;
+            box-shadow: 0 8px 22px -10px rgba(0, 0, 0, 0.6);
+        }
+        .s3d-sku-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 9px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex-shrink: 0;
+        }
+        .s3d-hud-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 18px;
+            padding: 10px 14px;
+            box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.7);
+            pointer-events: auto;
+        }
+        .s3d-hud-thumb {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .s3d-hud-btn {
+            background: #f59e0b;
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 0;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+        .s3d-hud-btn:hover {
+            background: #fbbf24;
+            transform: translateY(-1px);
+        }
+        @media (max-width: 900px) {
+            .s3d-track { height: 200vh; }
+            .s3d-overlay { padding: 72px 14px 16px; }
+            .s3d-story-panel { max-width: 100%; padding: 14px 16px; }
+            .s3d-phase-title { font-size: 17px; }
+            .s3d-phase-desc { display: none; }
+            .s3d-top-controls { display: none; }
+            .s3d-switcher { width: 100%; overflow-x: auto; }
+            .s3d-hud-card { display: none; }
+        }
+    </style>
 </head>
 <body
     class="bg-white text-slate-900 antialiased selection:bg-slate-900 selection:text-white"
@@ -341,6 +637,96 @@
         </div>
     </section>
     @endif
+
+    {{-- DialedCoffee-Inspired Scroll-Driven 360° 3D Solar Hardware Experience --}}
+    <section id="solar-3d-showcase" aria-label="Interactive 3D Solar Hardware Showcase">
+        <div id="solar3dTrack" class="s3d-track">
+            <div id="solar3dStage" class="s3d-stage">
+                <div class="s3d-grid-bg" aria-hidden="true"></div>
+                <div id="s3dWatermark" class="s3d-watermark font-display" aria-hidden="true">HI-MO 7 BIFACIAL</div>
+                <canvas id="solar3dCanvas" class="s3d-canvas"></canvas>
+
+                <div class="s3d-overlay">
+                    {{-- Top Story Panel + Interactive Hints --}}
+                    <div class="s3d-top-row">
+                        <div class="s3d-story-panel">
+                            <span id="s3dPhaseTag" class="s3d-phase-tag">01 / FRONT ARCHITECTURE</span>
+                            <h2 id="s3dPhaseTitle" class="s3d-phase-title font-display">N-Type HPDC Dual-Glass Array</h2>
+                            <p id="s3dPhaseDesc" class="s3d-phase-desc">
+                                144 half-cut monocrystalline cells with anti-reflective tempered solar glass engineered for Bangladesh high-irradiance rooftops.
+                            </p>
+
+                            <div class="s3d-specs-grid">
+                                <div class="s3d-spec-box">
+                                    <div id="s3dSpecALabel" class="s3d-spec-label">Module Efficiency</div>
+                                    <div id="s3dSpecAVal" class="s3d-spec-val">22.8% Peak</div>
+                                </div>
+                                <div class="s3d-spec-box">
+                                    <div id="s3dSpecBLabel" class="s3d-spec-label">Bifacial Gain</div>
+                                    <div id="s3dSpecBVal" class="s3d-spec-val">+25% Rear Yield</div>
+                                </div>
+                            </div>
+
+                            <div class="s3d-progress-wrap">
+                                <span style="font-size: 10px; font-weight: 700; color: rgba(203,213,225,0.8); text-transform: uppercase; letter-spacing: 0.08em;">Scroll 360°</span>
+                                <div class="s3d-progress-rail">
+                                    <div id="s3dProgressBar" class="s3d-progress-fill"></div>
+                                </div>
+                                <span id="s3dProgressPct" style="font-size: 11px; font-weight: 800; color: #fbbf24; min-width: 30px; text-align: right;">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="s3d-top-controls">
+                            <div class="s3d-hint-pill">
+                                <span style="width: 8px; height: 8px; border-radius: 50%; background: #34d399; display: inline-block;"></span>
+                                Scroll to Rotate 360° • Drag Model to Inspect
+                            </div>
+                            <button type="button" id="s3dAutoSpinBtn" class="s3d-spin-btn">↻ Auto-Spin 360°</button>
+                        </div>
+                    </div>
+
+                    {{-- Bottom Product Switcher Dock + Floating Frosted-Glass Quote HUD --}}
+                    <div class="s3d-bottom-row">
+                        <div class="s3d-switcher" role="tablist" aria-label="Switch 3D Solar Product">
+                            <button type="button" class="s3d-sku-btn s3d-sku-active" data-s3d-sku="0" data-thumb="{{ asset('images/webcontent/solar/product-longi-620w.jpg') }}" aria-pressed="true">
+                                <img src="{{ asset('images/webcontent/solar/product-longi-620w.jpg') }}" alt="LONGi 620W" class="s3d-sku-thumb">
+                                <div>
+                                    <div style="font-size: 10px; font-weight: 700; color: #fbbf24; text-transform: uppercase;">01 • Solar Panel</div>
+                                    <div style="font-size: 12.5px; font-weight: 800; white-space: nowrap;">LONGi Hi-MO 7</div>
+                                </div>
+                            </button>
+
+                            <button type="button" class="s3d-sku-btn" data-s3d-sku="1" data-thumb="{{ asset('images/webcontent/solar/product-haier-inverter.jpg') }}" aria-pressed="false">
+                                <img src="{{ asset('images/webcontent/solar/product-haier-inverter.jpg') }}" alt="Haier Inverter" class="s3d-sku-thumb">
+                                <div>
+                                    <div style="font-size: 10px; font-weight: 700; color: #34d399; text-transform: uppercase;">02 • Inverter</div>
+                                    <div style="font-size: 12.5px; font-weight: 800; white-space: nowrap;">Haier HS3P Hybrid</div>
+                                </div>
+                            </button>
+
+                            <button type="button" class="s3d-sku-btn" data-s3d-sku="2" data-thumb="{{ asset('images/webcontent/solar/product-hithium-bess.jpg') }}" aria-pressed="false">
+                                <img src="{{ asset('images/webcontent/solar/product-hithium-bess.jpg') }}" alt="HiTHIUM BESS" class="s3d-sku-thumb">
+                                <div>
+                                    <div style="font-size: 10px; font-weight: 700; color: #fbbf24; text-transform: uppercase;">03 • Energy Storage</div>
+                                    <div style="font-size: 12.5px; font-weight: 800; white-space: nowrap;">HiTHIUM LFP BESS</div>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="s3d-hud-card">
+                            <img id="s3dHudThumb" src="{{ asset('images/webcontent/solar/product-longi-620w.jpg') }}" alt="Active 3D Hardware" class="s3d-hud-thumb">
+                            <div>
+                                <div id="s3dHudBrand" style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: #f59e0b;">LONGi Solar</div>
+                                <div id="s3dHudName" style="font-size: 13.5px; font-weight: 800; color: #ffffff;">Hi-MO 7 Bifacial 620W</div>
+                                <div id="s3dHudPower" style="font-size: 11px; color: rgba(203,213,225,0.85);">620W • 22.8% Efficiency</div>
+                            </div>
+                            <button type="button" id="s3dHudQuoteBtn" class="s3d-hud-btn" data-interest="LONGi PV">Get Quote →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 
     {{-- Visual-First 3D Studio Products Gallery --}}
     @if(!empty($productsCfg['enabled']))
@@ -892,6 +1278,7 @@
         </div>
     </footer>
 
+    <script type="module" src="{{ asset('webcontent-assets/solar-3d-showcase.js') }}"></script>
     @if(!empty($seo->custom_body_scripts))
         {!! $seo->custom_body_scripts !!}
     @endif
