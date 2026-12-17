@@ -111,6 +111,7 @@
 @section('invoice')
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
     <div class="invoice-contentbar">
+        @include('backend.pages.invoice.partials.print-format-switcher', ['activeDesign' => 'pos'])
         <div class="row">
             <div class="col-md-12">
                 <div class="row justify-content-center">

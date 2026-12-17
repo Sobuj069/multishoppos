@@ -147,6 +147,7 @@
 @endphp
 
 <div class="container-fluid py-4">
+    @include('backend.pages.invoice.partials.print-format-switcher', ['activeDesign' => 'modern'])
     @if($isSsl && $dueAmount > 0)
     <!-- SCREEN ONLY: Counter Scan & Pay Display -->
     <div class="card shadow border-0 mb-3 no-print" style="max-width: 850px; margin: 0 auto 15px auto; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; border-radius: 12px; overflow: hidden;">
@@ -260,7 +261,12 @@
                 <tbody>
                     @php $subTotal = 0; @endphp
                     @foreach($invoice->invoiceItems as $key => $item)
-                        @php $subTotal += ($item->price * $item->main_qty); @endphp
+                        @php
+                            $itemQty = (float) ($item->actual_main ?? $item->main_qty ?? 0);
+                            $itemRate = (float) ($item->rate ?? $item->price ?? 0);
+                            $itemLineTotal = (float) ($item->subtotal ?? ($itemRate * $itemQty - ($item->discount ?? 0)));
+                            $subTotal += ($itemRate * $itemQty);
+                        @endphp
                         <tr>
                             <td class="text-muted font-weight-bold">{{ $key + 1 }}</td>
                             <td>
@@ -277,12 +283,12 @@
                                     <div class="text-muted font-mono" style="font-size: 11px;">IMEI/SN: {{ $item->imei }}</div>
                                 @endif
                             </td>
-                            <td class="text-center">{{ number_format($item->price, 2) }}</td>
-                            <td class="text-center font-weight-bold">{{ $item->main_qty }}</td>
+                            <td class="text-center">{{ number_format($itemRate, 2) }}</td>
+                            <td class="text-center font-weight-bold">{{ $itemQty }}</td>
                             @if($invoice->invoiceItems->where('discount', '>', 0)->count() > 0)
                                 <td class="text-center text-danger">{{ $item->discount > 0 ? number_format($item->discount, 2) : '-' }}</td>
                             @endif
-                            <td class="text-right font-weight-bold text-dark">{{ number_format($item->price * $item->main_qty - ($item->discount ?? 0), 2) }}</td>
+                            <td class="text-right font-weight-bold text-dark">{{ number_format($itemLineTotal, 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>

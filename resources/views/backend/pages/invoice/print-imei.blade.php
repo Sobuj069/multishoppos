@@ -649,6 +649,7 @@
     @endphp
 
     <div class="invoice-contentbar">
+        @include('backend.pages.invoice.partials.print-format-switcher', ['activeDesign' => 'a4'])
         <div class="row justify-content-center">
             <div class="col-12">
                 @php

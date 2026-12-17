@@ -50,6 +50,7 @@
 
 @section('invoice')
 <div class="container-fluid py-3">
+    @include('backend.pages.invoice.partials.print-format-switcher', ['activeDesign' => 'packing'])
     <div class="d-flex justify-content-end mb-3 no-print gap-2" style="max-width: 800px; margin: 0 auto 15px auto;">
         <button onclick="window.print()" class="btn btn-dark btn-sm rounded-lg font-weight-bold px-3 py-2">
             <i class="feather icon-printer mr-1"></i> {{ __('Print Packing Slip') }}
@@ -82,7 +83,7 @@
             <div style="width: 48%; border: 1px dashed #000; padding: 12px;">
                 <strong>DISPATCH DETAILS:</strong>
                 <div>Payment Method: <strong>{{ $invoice->payment_type ?? 'COD' }}</strong></div>
-                <div>Collect COD Amount: <strong style="font-size: 16px;">{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }} {{ number_format($invoice->total_due > 0 ? $invoice->total_due : $invoice->grand_total, 2) }}</strong></div>
+                <div>Collect COD Amount: <strong style="font-size: 16px;">{{ get_setting('com_currency') ?: '৳' }} {{ number_format(($invoice->total_due > 0 ? $invoice->total_due : ($invoice->total_amount ?? $invoice->grand_total ?? 0)), 2) }}</strong></div>
                 <div>Fulfillment By: {{ $invoice->user?->name ?? 'Fulfillment Team' }}</div>
             </div>
         </div>
@@ -111,8 +112,8 @@
                                 <br><small>SN/IMEI: {{ $item->imei }}</small>
                             @endif
                         </td>
-                        <td style="text-align:center; font-weight:bold;">{{ $item->main_qty }}</td>
-                        <td style="text-align:right;">{{ number_format($item->price * $item->main_qty, 2) }}</td>
+                        <td style="text-align:center; font-weight:bold;">{{ $item->actual_main ?? $item->main_qty }}</td>
+                        <td style="text-align:right;">{{ number_format((float)($item->subtotal ?? (($item->rate ?? $item->price ?? 0) * ($item->actual_main ?? $item->main_qty ?? 1))), 2) }}</td>
                     </tr>
                 @endforeach
             </tbody>
