@@ -40,14 +40,15 @@
             display: inline-block;
         }
         @media print {
-            .no-print { display: none !important; }
+            .no-print, .leftbar, .topbar, .topbar-mobile, .footerbar, .sidebar-overlay { display: none !important; }
+            .rightbar { margin-left: 0 !important; width: 100% !important; }
             .packing-wrapper { border: 2px solid #000 !important; margin: 0 !important; max-width: 100% !important; }
             @page { size: A4; margin: 10mm; }
         }
     </style>
 @endpush
 
-@section('content')
+@section('invoice')
 <div class="container-fluid py-3">
     <div class="d-flex justify-content-end mb-3 no-print gap-2" style="max-width: 800px; margin: 0 auto 15px auto;">
         <button onclick="window.print()" class="btn btn-dark btn-sm rounded-lg font-weight-bold px-3 py-2">

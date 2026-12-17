@@ -121,8 +121,12 @@
                 max-width: 100% !important;
                 margin: 0 !important;
             }
-            .no-print {
+            .no-print, .leftbar, .topbar, .topbar-mobile, .footerbar, .sidebar-overlay {
                 display: none !important;
+            }
+            .rightbar {
+                margin-left: 0 !important;
+                width: 100% !important;
             }
             @page {
                 size: A4;
@@ -132,7 +136,7 @@
     </style>
 @endpush
 
-@section('content')
+@section('invoice')
 @php
     $isSsl = is_ssl_enabled_for_branch($invoice->branch_id);
     $checkoutUrl = route('payment.sslcommerz.checkout', $invoice->id);
@@ -313,15 +317,15 @@
                     <div class="inv-summary-box">
                         <div class="inv-summary-row">
                             <span class="text-muted">{{ __('Subtotal:') }}</span>
-                            <strong>{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }} {{ number_format($invoice->sub_total ?? $subTotal, 2) }}</strong>
+                            <strong>{{ get_setting('com_currency') ?: '৳' }} {{ number_format($invoice->sub_total ?? $subTotal, 2) }}</strong>
                         </div>
-                        @if($invoice->discount_amount > 0)
+                        @if(($invoice->discount_amount ?? $invoice->discount ?? 0) > 0)
                             <div class="inv-summary-row text-danger">
                                 <span>{{ __('Invoice Discount:') }}</span>
-                                <strong>-{{ number_format($invoice->discount_amount, 2) }}</strong>
+                                <strong>-{{ number_format($invoice->discount_amount ?? $invoice->discount ?? 0, 2) }}</strong>
                             </div>
                         @endif
-                        @if($invoice->tax_amount > 0)
+                        @if(($invoice->tax_amount ?? 0) > 0)
                             <div class="inv-summary-row">
                                 <span class="text-muted">{{ __('VAT / Tax:') }}</span>
                                 <strong>+{{ number_format($invoice->tax_amount, 2) }}</strong>
@@ -329,16 +333,16 @@
                         @endif
                         <div class="inv-summary-row inv-summary-total">
                             <span>{{ __('Grand Total:') }}</span>
-                            <span>{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }} {{ number_format($invoice->grand_total, 2) }}</span>
+                            <span>{{ get_setting('com_currency') ?: '৳' }} {{ number_format($invoice->grand_total ?? $invoice->total_amount ?? $subTotal, 2) }}</span>
                         </div>
                         <div class="inv-summary-row pt-2 text-success font-weight-bold">
                             <span>{{ __('Paid Amount:') }}</span>
-                            <span>{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }} {{ number_format($invoice->total_paid, 2) }}</span>
+                            <span>{{ get_setting('com_currency') ?: '৳' }} {{ number_format($invoice->total_paid ?? 0, 2) }}</span>
                         </div>
-                        @if($invoice->total_due > 0)
+                        @if(($invoice->total_due ?? 0) > 0)
                             <div class="inv-summary-row text-danger font-weight-bold">
                                 <span>{{ __('Due Balance:') }}</span>
-                                <span>{{ empty(get_setting('com_currency')) ?: get_setting('com_currency') }} {{ number_format($invoice->total_due, 2) }}</span>
+                                <span>{{ get_setting('com_currency') ?: '৳' }} {{ number_format($invoice->total_due, 2) }}</span>
                             </div>
                         @endif
                     </div>
