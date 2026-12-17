@@ -398,7 +398,12 @@ class InvoiceController extends Controller
             })->orderBy('name', 'ASC')->get();
         }
 
-        $data['products'] = $productsQuery->orderBy('name', 'ASC')->paginate(24);
+        $effectiveBranchId = ($userBranchId == 1 && !$filterBranchId) ? null : $activeBranchId;
+        $posBatch = \App\Http\Controllers\OthersController::fetchPosProductBatch($productsQuery, $effectiveBranchId, 1, 10);
+        $data['products']       = $posBatch['products'];
+        $data['posCurrentPage'] = $posBatch['posCurrentPage'];
+        $data['posHasMore']     = $posBatch['posHasMore'];
+        $data['posNextPage']    = $posBatch['posNextPage'];
         $data['services'] = $servicesQuery->orderBy('name', 'ASC')->get();
 
         $query->where(function ($q) use ($activeBranchId) {

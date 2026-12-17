@@ -12161,34 +12161,118 @@
             }
         });
 
-        // AJAX Pagination for Products
-        $(document).on('click', '#products .pagination a', function(e) {
-            e.preventDefault();
-            var url = $(this).attr('href');
-            var cat_id = $('#getProductsByCat').val();
-            var branch_id = $('#branch_id').val();
-            
-            // If we have a category filter, append it to pagination URL
-            if (cat_id) {
-                url += (url.includes('?') ? '&' : '?') + 'cat_id=' + cat_id;
-            }
-            if (branch_id) {
-                url += (url.includes('?') ? '&' : '?') + 'branch_id=' + branch_id;
+        // Infinite Scroll Loader for POS Products (10 products initially, +10 on scroll down)
+        var posProductsLoading = false;
+        var posProductsXhr = null;
+        var posSearchDebounce = null;
+
+        function fetchPosProducts(options) {
+            var opts = options || {};
+            var append = !!opts.append;
+            var $container = $('#products');
+            if (!$container.length) return;
+
+            var $footer = $container.find('.pos-infinite-footer').first();
+            var page = opts.page || 1;
+
+            if (append) {
+                if (posProductsLoading) return;
+                if (!$footer.length || String($footer.attr('data-has-more')) !== '1') return;
+                page = parseInt($footer.attr('data-next-page'), 10) || 2;
+            } else if (posProductsXhr && posProductsXhr.readyState !== 4) {
+                posProductsXhr.abort();
             }
 
-            $.ajax({
-                url: url,
+            var cat_id = $('#getProductsByCat').val() || '';
+            var branch_id = $('#branch_id').val() || '';
+            var search = ($('.live-product-search-input').first().val() || '').trim();
+
+            posProductsLoading = true;
+            if (append && $footer.length) {
+                $footer.find('.pos-load-more-hint').hide();
+                $footer.find('.pos-infinite-spinner').show();
+            }
+
+            posProductsXhr = $.ajax({
+                url: "{{ route('posProducts') }}",
                 type: "GET",
-                success: function(data) {
-                    // Check if the response contains the full page or just the partial
-                    // If it's a full page, we extract the #products content
-                    var html = $(data).find('#products').length > 0 ? $(data).find('#products').html() : data;
-                    $("#products").html(html);
+                data: {
+                    cat_id: cat_id,
+                    branch_id: branch_id,
+                    search: search,
+                    page: page
                 },
-                error: function() {
-                    console.log('Pagination error');
+                success: function(data) {
+                    var $parsed = $('<div>').html(data);
+                    if (append) {
+                        var $grid = $container.find('.pos-catalog-grid').first();
+                        var $newCards = $parsed.find('.pos-catalog-card-wrap');
+                        if ($grid.length && $newCards.length) {
+                            $newCards.each(function() {
+                                var pid = $(this).find('.product-bar').attr('data-value');
+                                if (!pid || $grid.find('.product-bar[data-value="' + pid + '"]').length === 0) {
+                                    $grid.append(this);
+                                }
+                            });
+                        }
+                        var $newFooter = $parsed.find('.pos-infinite-footer').first();
+                        var hasMore = $newFooter.length ? String($newFooter.attr('data-has-more')) : '0';
+                        var nextPage = $newFooter.length ? ($newFooter.attr('data-next-page') || '') : '';
+                        if ($footer.length) {
+                            $footer.attr('data-has-more', hasMore);
+                            $footer.attr('data-next-page', nextPage);
+                            $footer.find('.pos-infinite-spinner').hide();
+                            if (hasMore === '1') {
+                                $footer.show().find('.pos-load-more-hint').show();
+                            } else {
+                                $footer.hide();
+                            }
+                        }
+                    } else {
+                        $container.html(data);
+                        $container.scrollTop(0);
+                    }
+                },
+                error: function(xhr, status) {
+                    if (status !== 'abort') {
+                        console.log('Error loading POS products');
+                        if ($footer.length) {
+                            $footer.find('.pos-infinite-spinner').hide();
+                            $footer.find('.pos-load-more-hint').show();
+                        }
+                    }
+                },
+                complete: function() {
+                    posProductsLoading = false;
                 }
             });
+        }
+
+        function bindPosInfiniteScroll() {
+            var $scrollBox = $('#products');
+            if (!$scrollBox.length) return;
+
+            $scrollBox.off('scroll.posInfinite wheel.posInfinite').on('scroll.posInfinite', function() {
+                var el = this;
+                if (el.scrollTop + el.clientHeight >= el.scrollHeight - 100) {
+                    fetchPosProducts({ append: true });
+                }
+            }).on('wheel.posInfinite', function(e) {
+                var el = this;
+                var deltaY = e.originalEvent ? e.originalEvent.deltaY : 0;
+                if (deltaY > 0 && (el.scrollTop + el.clientHeight >= el.scrollHeight - 8)) {
+                    fetchPosProducts({ append: true });
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            bindPosInfiniteScroll();
+        });
+
+        $(document).on('click', '.pos-load-more-hint', function(e) {
+            e.preventDefault();
+            fetchPosProducts({ append: true });
         });
 
         // IMEI Modal Logic
@@ -12315,44 +12399,22 @@
             $('#getProductsByCat').val(cat_id).trigger('change');
         });
 
-        // Instant Live Product Search on POS Catalog (Zero-Latency)
+        // Live Product Search on POS Catalog (Instant Filter + Server-Side Batch Fetch)
         $(document).on('input', '.live-product-search-input', function() {
-            let query = $(this).val().toLowerCase().trim();
-            if (query === '') {
-                $('#products .product-bar.productcss').closest('.pos-catalog-card-wrap, [class*="col-"]').show();
-                return;
-            }
-            $('#products .product-bar.productcss').each(function() {
-                let name = $(this).find('.product-name, h6').text().toLowerCase();
-                let code = $(this).find('.product-code, small').text().toLowerCase();
-                if (name.includes(query) || code.includes(query)) {
-                    $(this).closest('.pos-catalog-card-wrap, [class*="col-"]').show();
-                } else {
-                    $(this).closest('.pos-catalog-card-wrap, [class*="col-"]').hide();
-                }
-            });
+            var val = $(this).val();
+            $('.live-product-search-input').not(this).val(val);
+            clearTimeout(posSearchDebounce);
+            posSearchDebounce = setTimeout(function() {
+                fetchPosProducts({ page: 1, append: false });
+            }, 260);
         });
 
         // Product Search by Category Dropdown
         $(document).on("change", "#getProductsByCat", function() {
             var cat_id = $(this).val() || '';
-            var branch_id = $('#branch_id').val();
             $('.pos-cat-pill').removeClass('active');
             $(`.pos-cat-pill[data-cat-id="${cat_id}"]`).addClass('active');
-            $.ajax({
-                url: "{{ route('posProducts') }}",
-                type: "GET",
-                data: {
-                    cat_id: cat_id,
-                    branch_id: branch_id
-                },
-                success: function(data) {
-                    $("#products").html(data);
-                },
-                error: function() {
-                    console.log('Error loading products for category');
-                }
-            });
+            fetchPosProducts({ page: 1, append: false });
         });
         // Sidebar Toggle Logic
         $(document).on('change', '#sidebar_toggle', function() {

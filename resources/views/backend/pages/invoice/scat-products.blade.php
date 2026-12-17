@@ -1,26 +1,23 @@
 <div class="pos-catalog-grid">
     @php
         $currencySymbol = empty(get_setting('com_currency')) ? '৳' : get_setting('com_currency');
+        $hasMoreFlag = isset($posHasMore) ? (bool) $posHasMore : false;
+        $nextPageNum = $posNextPage ?? ($hasMoreFlag ? 2 : '');
     @endphp
     @forelse($products as $product)
         @if(env('APP_IMEI') == 'no' && $product->imei == 1)
             @continue
         @endif
         @php
-            $stock_qty = product_stock_check($product);
-            $pure_stock = (float) product_fake_stock_val($product);
+            $pure_stock = isset($product->pos_pure_stock) ? (float) $product->pos_pure_stock : (float) product_fake_stock_val($product);
+            $stock_qty = isset($product->pos_stock_qty) ? $product->pos_stock_qty : product_stock_check($product);
             $is_out_of_stock = ($product->is_service == 0 && $pure_stock <= 0);
         @endphp
         @if ($is_out_of_stock)
             @continue
         @endif
         <div class="pos-catalog-card-wrap">
-            <div class="product-bar productcss product pos-pro-card {{ $is_out_of_stock ? 'out-of-stock' : '' }}" data-value="{{ $product->id }}" title="{{ $product->name }} ({{ $product->barcode }})">
-                @if ($is_out_of_stock)
-                    <div class="product-out-of-stock-circle" title="{{ __('Out of Stock') }}">
-                        <span>{{ __('OUT OF') }}<br>{{ __('STOCK') }}</span>
-                    </div>
-                @endif
+            <div class="product-bar productcss product pos-pro-card" data-value="{{ $product->id }}" title="{{ $product->name }} ({{ $product->barcode }})">
                 <div class="product-head pos-pro-img-wrap">
                     <img src="{{ !empty($product->images) ? url('uploads/products/' . $product->images) : url('backend/images/no_images.png') }}"
                         class="img-fluid"
@@ -55,6 +52,14 @@
     @endforelse
 </div>
 
-<div class="pagination justify-content-center mt-2 mb-1">
-    {{ $products->onEachSide(0)->links() }}
+<div class="pos-infinite-footer text-center py-2"
+     data-has-more="{{ $hasMoreFlag ? '1' : '0' }}"
+     data-next-page="{{ $nextPageNum }}"
+     style="display: {{ $hasMoreFlag ? 'block' : 'none' }};">
+    <div class="pos-infinite-spinner" style="display: none; font-size: 11px; color: #872c00; font-weight: 600;">
+        <i class="fa fa-spinner fa-spin mr-1"></i> {{ __('Loading more products...') }}
+    </div>
+    <button type="button" class="pos-load-more-hint btn btn-link btn-sm p-0" style="font-size: 11px; color: #64748b; text-decoration: none; font-weight: 600;">
+        <i class="fa fa-chevron-down mr-1"></i> {{ __('Scroll down for more') }}
+    </button>
 </div>

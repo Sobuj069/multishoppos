@@ -791,16 +791,79 @@ class OthersController extends Controller
         }
     }
 
+    /**
+     * Collect an exact batch of in-stock POS products (default 10 per scroll load)
+     * without loading the entire catalog into memory.
+     */
+    public static function fetchPosProductBatch($query, ?int $effectiveBranchId = null, int $page = 1, int $perPage = 10): array
+    {
+        $page    = max(1, $page);
+        $perPage = max(1, min(50, $perPage));
+        $offset  = ($page - 1) * $perPage;
+        $needed  = $offset + $perPage + 1;
+
+        $baseQuery = (clone $query);
+        if (env('APP_IMEI') == 'no') {
+            $baseQuery->where(function ($q) {
+                $q->whereNull('imei')->orWhere('imei', '!=', 1);
+            });
+        }
+        $baseQuery->orderBy('name', 'ASC')->orderBy('id', 'ASC');
+
+        $matched   = [];
+        $chunkSize = 40;
+        $dbOffset  = 0;
+
+        while (count($matched) < $needed) {
+            $chunk = (clone $baseQuery)->skip($dbOffset)->take($chunkSize)->get();
+            if ($chunk->isEmpty()) {
+                break;
+            }
+            $dbOffset += $chunk->count();
+
+            foreach ($chunk as $product) {
+                $pureStock = (float) product_fake_stock_val($product, $effectiveBranchId);
+                if ($product->is_service == 0 && $pureStock <= 0) {
+                    continue;
+                }
+                $product->pos_pure_stock = $pureStock;
+                $product->pos_stock_qty  = product_stock($product, $effectiveBranchId);
+                $matched[] = $product;
+
+                if (count($matched) >= $needed) {
+                    break;
+                }
+            }
+
+            if ($chunk->count() < $chunkSize) {
+                break;
+            }
+        }
+
+        $items   = array_slice($matched, $offset, $perPage);
+        $hasMore = count($matched) > ($offset + $perPage);
+
+        return [
+            'products'       => collect($items),
+            'posCurrentPage' => $page,
+            'posHasMore'     => $hasMore,
+            'posNextPage'    => $hasMore ? ($page + 1) : null,
+        ];
+    }
+
     public function posProducts(Request $request)
     {
         $userBranchId   = auth()->user()->branch_id;
-        $filterBranchId = $request->branch_id ?? session('branch_filter_id', auth()->user()->branch_id);
-        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : $userBranchId;
+        $filterBranchId = $request->filled('branch_id')
+            ? (int) $request->branch_id
+            : session('branch_filter_id', null);
+        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? (int) $filterBranchId : (int) $userBranchId;
+        $isGlobalAdmin  = ($userBranchId == 1 && !$filterBranchId);
+        $effectiveBranchId = $isGlobalAdmin ? null : $activeBranchId;
 
-        $assignedProductIds = \App\Models\BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
+        $assignedProductIds  = \App\Models\BranchProduct::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
         $purchasedProductIds = \App\Models\PurchaseItem::where('branch_id', $activeBranchId)->pluck('product_id')->toArray();
         $productIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
-        $isGlobalAdmin = ($userBranchId == 1 && !session('branch_filter_id') && !$request->branch_id);
 
         $query = Product::where('status', 1)
             ->where('is_service', 0)
@@ -810,11 +873,20 @@ class OthersController extends Controller
             $query->whereIn('id', $productIds);
         }
 
-        if (!empty($request->cat_id)) {
+        if ($request->filled('cat_id')) {
             $query->where('category_id', $request->cat_id);
         }
 
-        $data['products'] = $query->orderBy('name', 'ASC')->paginate(24);
+        if ($request->filled('search')) {
+            $term = trim((string) $request->search);
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'LIKE', '%' . $term . '%')
+                  ->orWhere('barcode', 'LIKE', '%' . $term . '%');
+            });
+        }
+
+        $page = max(1, (int) $request->get('page', 1));
+        $data = self::fetchPosProductBatch($query, $effectiveBranchId, $page, 10);
 
         return view('backend.pages.invoice.scat-products', $data);
     }
