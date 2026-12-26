@@ -99,64 +99,65 @@ class QuotationController extends Controller
     {
         $userBranchId   = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-        $showImei       = trim(strtolower(env('APP_IMEI'))) === 'yes';
+        $activeBranchId = ($userBranchId == 1 && $filterBranchId) ? (int) $filterBranchId : (int) $userBranchId;
+        $effectiveBranchId = ($userBranchId == 1 && !session('branch_filter_id')) ? null : $activeBranchId;
 
-        // --- Products & Categories ---
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $assignedProductIds = BranchProduct::where('branch_id', $filterBranchId)->pluck('product_id')->toArray();
-                $purchasedProductIds = PurchaseItem::where('branch_id', $filterBranchId)->pluck('product_id')->toArray();
-                $productIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
-                $categoryIds = BranchCategory::where('branch_id', $filterBranchId)->pluck('category_id');
+        $validProductIds = get_valid_branch_product_ids($activeBranchId);
 
-                $productsQuery = Product::whereIn('id', $productIds)
-                    ->with('unit:id,name,related_unit_id,related_value', 'unit.related_unit:id,name');
+        $productsQuery = Product::where('status', 1)
+            ->where('is_service', 0)
+            ->whereIn('id', $validProductIds)
+            ->with('unit.related_unit');
 
-                $data['products']   = $productsQuery->orderBy('name', 'ASC')->paginate(12);
-                $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('name', 'ASC')
-                    ->select('id', 'name')->get();
+        $servicesQuery = Product::where('status', 1)
+            ->where('is_service', 1)
+            ->whereIn('id', $validProductIds)
+            ->with('unit.related_unit');
 
-                $customerQuery = Customer::orderByRaw("CASE WHEN id = 1 THEN 0 ELSE 1 END")
-                    ->orderBy('id', 'desc')
-                    ->where(function ($q) use ($filterBranchId) {
-                        $q->where('branch_id', $filterBranchId)->orWhereNull('branch_id');
-                    });
-            } else {
-                $productsQuery = Product::with('unit:id,name,related_unit_id,related_value', 'unit.related_unit:id,name');
-
-                $data['products']   = $productsQuery->orderBy('name', 'ASC')->paginate(12);
-                $data['categories'] = Category::orderBy('name', 'ASC')->select('id', 'name')->get();
-
-                $customerQuery = Customer::orderByRaw("CASE WHEN id = 1 THEN 0 ELSE 1 END")
-                    ->orderBy('id', 'desc');
-            }
+        $categoryIds = BranchCategory::where('branch_id', $activeBranchId)->pluck('category_id');
+        if ($categoryIds->isNotEmpty()) {
+            $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('name', 'ASC')->get();
         } else {
-            $assignedProductIds = BranchProduct::where('branch_id', $userBranchId)->pluck('product_id')->toArray();
-            $purchasedProductIds = PurchaseItem::where('branch_id', $userBranchId)->pluck('product_id')->toArray();
-            $productIds = array_values(array_unique(array_merge($assignedProductIds, $purchasedProductIds)));
-            $categoryIds = BranchCategory::where('branch_id', $userBranchId)->pluck('category_id');
-
-            $productsQuery = Product::whereIn('id', $productIds)
-                ->with('unit:id,name,related_unit_id,related_value', 'unit.related_unit:id,name');
-
-            $data['products']   = $productsQuery->orderBy('name', 'ASC')->paginate(12);
-            $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('name', 'ASC')
-                ->select('id', 'name')->get();
-
-            $customerQuery = Customer::orderByRaw("CASE WHEN id = 1 THEN 0 ELSE 1 END")
-                ->orderBy('id', 'desc')
-                ->where(function ($q) use ($userBranchId) {
-                    $q->where('branch_id', $userBranchId)->orWhereNull('branch_id');
-                });
+            $data['categories'] = Category::whereIn('id', function ($q) use ($validProductIds) {
+                $q->select('category_id')->from('products')->whereIn('id', $validProductIds);
+            })->orderBy('name', 'ASC')->get();
         }
 
-        $data['customers']     = $customerQuery->select('id', 'name', 'phone', 'branch_id')->get();
-        $data['allBranch']     = Branch::select('id', 'name')->get();
-        $data['bank_accounts'] = BankAccount::where('status', 1)->select('id', 'bank_name')->get();
-        $data['platforms']     = \App\Models\Platform::where('status', 1)->orderBy('name', 'ASC')
-            ->select('id', 'name')->get();
+        // Same 10-per-batch infinite scroll loader as POS
+        $posBatch = \App\Http\Controllers\OthersController::fetchPosProductBatch($productsQuery, $effectiveBranchId, 1, 10);
+        $data['products']       = $posBatch['products'];
+        $data['posCurrentPage'] = $posBatch['posCurrentPage'];
+        $data['posHasMore']     = $posBatch['posHasMore'];
+        $data['posNextPage']    = $posBatch['posNextPage'];
+        $data['services']       = $servicesQuery->orderBy('name', 'ASC')->get();
 
-        return view('backend.pages.quotation.create', $data, compact('filterBranchId', 'userBranchId'));
+        Branch::ensureDefaultsForBranch($activeBranchId);
+        $data['customers'] = Customer::where(function ($q) use ($activeBranchId) {
+                $q->where('branch_id', $activeBranchId)
+                  ->orWhereNull('branch_id');
+            })
+            ->orderByRaw("CASE WHEN LOWER(name) LIKE '%walking%' OR LOWER(name) LIKE '%walk-in%' OR LOWER(name) LIKE '%unknown%' OR id = 1 THEN 0 ELSE 1 END")
+            ->orderBy('id', 'desc')
+            ->with('vehicles', 'discountGroup')
+            ->get();
+
+        $data['discountGroups'] = \App\Models\DiscountGroup::where('status', 1)->orderBy('name', 'asc')->get();
+        $data['allBranch']      = Branch::get();
+        $data['bank_accounts']  = BankAccount::where('status', 1)->get();
+        $data['platforms']      = \App\Models\Platform::where('status', 1)->orderBy('name', 'asc')->get();
+        $data['hold_count']     = \App\Models\HoldInvoice::where('branch_id', $activeBranchId)->count();
+        $data['preOrder']       = null;
+
+        $quotation = null;
+        $isQuotationCreate = true;
+
+        return view('backend.pages.invoice.sc-create', $data, compact(
+            'filterBranchId',
+            'userBranchId',
+            'quotation',
+            'activeBranchId',
+            'isQuotationCreate'
+        ));
     }
 
     public function store(Request $request)

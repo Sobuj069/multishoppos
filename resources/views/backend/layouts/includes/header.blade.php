@@ -2,7 +2,7 @@
     $dueInvoicesCount = \App\Models\Invoice::where('total_due', '>', 0)->count();
     $todaySalesCount = \App\Models\Invoice::where('date', date('Y-m-d'))->count();
     $totalNotifCount = min(99, $dueInvoicesCount > 0 ? $dueInvoicesCount : 6);
-    $isPosRoute = request()->routeIs('invoice.create') || request()->routeIs('invoice.exchange') || request()->routeIs('inv.edit') || request()->is('*invoice/create*') || request()->is('*invoice/exchange*');
+    $isPosRoute = request()->routeIs('invoice.create') || request()->routeIs('quotation.create') || request()->routeIs('invoice.exchange') || request()->routeIs('inv.edit') || request()->is('*invoice/create*') || request()->is('*quotation/create*') || request()->is('*invoice/exchange*');
 
     $authUser = Auth::user();
     $authUserName = $authUser?->name ?? __('Admin');

@@ -1,5 +1,5 @@
 @extends('backend.layouts.master')
-@section('page-title', __('POS'))
+@section('page-title', !empty($isQuotationCreate) ? __('Create Quotation') : __('POS'))
 @push('css')
     <style>
         /* ==========================================================================
@@ -7379,7 +7379,7 @@
                 <div class="pos-layout-row {{ !$isDefaultCatalogOpen ? 'sidebar-hidden' : '' }}" id="pos-row-container">
                     <!-- Start col: SHWAPNO POS WORKSPACE (Main) -->
                     <div class="main-pos-col" id="main-pos-area">
-                        <form action="{{ route('invoice.store') }}" id="payment_form" method="POST">
+                        <form action="{{ !empty($isQuotationCreate) ? route('quotation.store') : route('invoice.store') }}" id="payment_form" method="POST">
                             @csrf
 
                             @if(isset($quotation))
@@ -7744,7 +7744,11 @@
 
                                                 <!-- 4. PINNED ACTION SETTLEMENT BUTTONS -->
                                                 <div class="shwapno-action-footer">
-                                                    @if(isset($quotation))
+                                                    @if(!empty($isQuotationCreate))
+                                                    <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
+                                                        <i class="fa-solid fa-file-invoice mr-1"></i> {{ __('CREATE QUOTATION & PRINT (F12)') }}
+                                                    </button>
+                                                    @elseif(isset($quotation))
                                                     <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
                                                         <i class="fa-solid fa-receipt mr-1"></i> {{ __('UPDATE QUOTATION') }}
                                                     </button>
@@ -7943,7 +7947,7 @@
                 <div class="pos-layout-row {{ !$isDefaultCatalogOpen ? 'sidebar-hidden' : '' }}" id="pos-row-container-alt">
                     <!-- Start col: SHWAPNO POS WORKSPACE (Main) -->
                     <div class="main-pos-col" id="main-pos-area-alt">
-                        <form action="{{ route('invoice.store') }}" id="payment_form" method="POST">
+                        <form action="{{ !empty($isQuotationCreate) ? route('quotation.store') : route('invoice.store') }}" id="payment_form" method="POST">
                             @csrf
 
                             @if(isset($quotation))
@@ -8308,7 +8312,11 @@
 
                                                 <!-- 4. PINNED ACTION SETTLEMENT BUTTONS -->
                                                 <div class="shwapno-action-footer">
-                                                    @if(isset($quotation))
+                                                    @if(!empty($isQuotationCreate))
+                                                    <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
+                                                        <i class="fa-solid fa-file-invoice mr-1"></i> {{ __('CREATE QUOTATION & PRINT (F12)') }}
+                                                    </button>
+                                                    @elseif(isset($quotation))
                                                     <button type="button" class="btn-shwapno-main btn-checkout" id="checkout" title="Shortcut: F12 or Enter">
                                                         <i class="fa-solid fa-receipt mr-1"></i> {{ __('UPDATE QUOTATION') }}
                                                     </button>
@@ -9988,7 +9996,9 @@
         // $('body').addClass('toggle-menu');
         $('.product_search').blur();
 
-        var localData = localStorage.getItem('pos-items') ? JSON.parse(localStorage.getItem('pos-items')) : [];
+        var isQuotationCreateMode = {{ !empty($isQuotationCreate) ? 'true' : 'false' }};
+        var posCartStorageKey = isQuotationCreateMode ? 'quotation-items' : 'pos-items';
+        var localData = localStorage.getItem(posCartStorageKey) ? JSON.parse(localStorage.getItem(posCartStorageKey)) : [];
         var env_warranty = "{{ env('APP_WARRANTY') }}";
 
         function showList() {
@@ -10345,7 +10355,7 @@
                     variation_code: variation_code // store variation_code
                 });
 
-                localStorage.setItem('pos-items', JSON.stringify(localData));
+                localStorage.setItem(posCartStorageKey, JSON.stringify(localData));
 
                 // Adding a new row to DOM
                 domPrepend(data, index, variation_code, skipStockCheck, item_note);
@@ -10406,7 +10416,7 @@
                 item_note: note,
                 discount: itemDiscount
             });
-            localStorage.setItem('pos-items', JSON.stringify(localData));
+            localStorage.setItem(posCartStorageKey, JSON.stringify(localData));
 
             domPrepend(data, index, null, true, note);
 
@@ -10428,20 +10438,20 @@
 
         // Manage Addition and Removal from LocalStorage
         function pExist(pid) {
-            let ldata = localStorage.getItem('pos-items') ? JSON.parse(localStorage.getItem('pos-items')) : [];
+            let ldata = localStorage.getItem(posCartStorageKey) ? JSON.parse(localStorage.getItem(posCartStorageKey)) : [];
             return ldata.some(function(el) {
                 return el.product.id === pid
             });
         }
 
         function storedata(data) {
-            if (localStorage.getItem('pos-items') != null) {
-                cartList = JSON.parse(localStorage.getItem('pos-items'))
+            if (localStorage.getItem(posCartStorageKey) != null) {
+                cartList = JSON.parse(localStorage.getItem(posCartStorageKey))
                 cartList.push(data);
             } else {
                 cartList.push(data);
             }
-            localStorage.setItem('pos-items', JSON.stringify(cartList));
+            localStorage.setItem(posCartStorageKey, JSON.stringify(cartList));
         }
 
         var weight = null;
@@ -10798,8 +10808,8 @@
         $(document).on('click', '.remove-btn', function() {
             let itemIndex = $(this).attr('data-value');
             localData.splice(itemIndex, 1);
-            localStorage.removeItem('pos-items');
-            localStorage.setItem('pos-items', JSON.stringify(localData))
+            localStorage.removeItem(posCartStorageKey);
+            localStorage.setItem(posCartStorageKey, JSON.stringify(localData))
             $(this).parents('tr').remove();
             estimatedAmount();
         });
@@ -10966,7 +10976,7 @@
         });
 
         function clearCart() {
-            localStorage.removeItem('pos-items');
+            localStorage.removeItem(posCartStorageKey);
             localData = [];
             window.isFullDueManual = false;
             $("#tbody").html('');
@@ -11889,6 +11899,20 @@
 
         //id="checkout"
         $(document).on("click", "#checkout, .btn-checkout", function() {
+            if (isQuotationCreateMode) {
+                if ($("#tbody tr").length === 0) {
+                    iziToast.warning({
+                        title: "{{ __('Please add at least one product to create a quotation.') }}",
+                        position: "topRight",
+                    });
+                    return false;
+                }
+                localStorage.removeItem(posCartStorageKey);
+                if (typeof localData !== 'undefined') {
+                    localData = [];
+                }
+                return true;
+            }
             if (!navigator.onLine) {
                 saveOfflineInvoice();
                 return false;
@@ -11956,7 +11980,7 @@
             }
             
             // Clear cart items from localStorage on successful checkout
-            localStorage.removeItem('pos-items');
+            localStorage.removeItem(posCartStorageKey);
             if (typeof localData !== 'undefined') {
                 localData = [];
             }
@@ -12640,7 +12664,7 @@
 
                     // Populate Cart
                     localData = JSON.parse(JSON.stringify(savedLocalData));
-                    localStorage.setItem('pos-items', JSON.stringify(localData));
+                    localStorage.setItem(posCartStorageKey, JSON.stringify(localData));
 
                     $("#tbody").html('');
                     localData.forEach((item, idx) => {
@@ -12703,7 +12727,7 @@
             }
             
             localData = JSON.parse(JSON.stringify(hold.localData || []));
-            localStorage.setItem('pos-items', JSON.stringify(localData));
+            localStorage.setItem(posCartStorageKey, JSON.stringify(localData));
             
             $("#tbody").html('');
             localData.forEach((item, idx) => {
@@ -13644,51 +13668,53 @@
                 return;
             }
 
-            $btn.prop('disabled', true).html('<i class="feather icon-loader mr-2"></i> {{ __("Processing...") }}');
+            $btn.prop('disabled', true).html('<i class="feather icon-loader mr-2"></i> ' + (isQuotationCreateMode ? '{{ __("Creating Quotation...") }}' : '{{ __("Processing...") }}'));
 
             setTimeout(function() {
-                $btn.prop('disabled', false).html('<i class="fa-solid fa-check-double mr-1"></i> {{ __("PAY NOW (F12)") }}');
+                $btn.prop('disabled', false).html(isQuotationCreateMode ? '<i class="fa-solid fa-file-invoice mr-1"></i> {{ __("CREATE QUOTATION & PRINT (F12)") }}' : '<i class="fa-solid fa-check-double mr-1"></i> {{ __("PAY NOW (F12)") }}');
             }, 5000);
 
-            // Announce Bangla Voice Soundbox & Notify CFD
-            var payMethod = $('select[name="bank_id"] option:selected').text() || 'Cash';
-            var payableAmount = parseFloat($('#payable_amount').val()) 
-                || parseFloat($('.payable_amount').first().text()) 
-                || parseFloat($('.sub_total').first().text()) 
-                || 0;
-            var paidInput = parseFloat($('.pay_amount').val());
-            var paidAmount = (!isNaN(paidInput) && paidInput > 0) ? paidInput : payableAmount;
+            if (!isQuotationCreateMode) {
+                // Announce Bangla Voice Soundbox & Notify CFD
+                var payMethod = $('select[name="bank_id"] option:selected').text() || 'Cash';
+                var payableAmount = parseFloat($('#payable_amount').val()) 
+                    || parseFloat($('.payable_amount').first().text()) 
+                    || parseFloat($('.sub_total').first().text()) 
+                    || 0;
+                var paidInput = parseFloat($('.pay_amount').val());
+                var paidAmount = (!isNaN(paidInput) && paidInput > 0) ? paidInput : payableAmount;
 
-            // Save pending voice announcement in sessionStorage so print screen can speak it reliably
-            try {
-                sessionStorage.setItem('pos_soundbox_pending_bill', JSON.stringify({
-                    method: payMethod,
-                    amount: paidAmount,
-                    time: Date.now()
-                }));
-            } catch (e) {}
-
-            if (window.PosSoundbox) {
-                window.PosSoundbox.announcePayment({ method: payMethod, amount: paidAmount });
-            }
-            if (window.cfdChannel) {
+                // Save pending voice announcement in sessionStorage so print screen can speak it reliably
                 try {
-                    window.cfdChannel.postMessage({
+                    sessionStorage.setItem('pos_soundbox_pending_bill', JSON.stringify({
+                        method: payMethod,
+                        amount: paidAmount,
+                        time: Date.now()
+                    }));
+                } catch (e) {}
+
+                if (window.PosSoundbox) {
+                    window.PosSoundbox.announcePayment({ method: payMethod, amount: paidAmount });
+                }
+                if (window.cfdChannel) {
+                    try {
+                        window.cfdChannel.postMessage({
+                            type: 'bill_completed',
+                            payment_mode: payMethod,
+                            payable: payableAmount,
+                            paid: paidAmount
+                        });
+                    } catch(e) {}
+                }
+                try {
+                    localStorage.setItem('pos_cfd_live_state', JSON.stringify({
                         type: 'bill_completed',
                         payment_mode: payMethod,
                         payable: payableAmount,
                         paid: paidAmount
-                    });
+                    }));
                 } catch(e) {}
             }
-            try {
-                localStorage.setItem('pos_cfd_live_state', JSON.stringify({
-                    type: 'bill_completed',
-                    payment_mode: payMethod,
-                    payable: payableAmount,
-                    paid: paidAmount
-                }));
-            } catch(e) {}
 
             // Submit the form
             $('#payment_form').submit();
@@ -13849,7 +13875,7 @@
                     hasError = true;
                 }
 
-                if (stock < total_quantity) {
+                if (!isQuotationCreateMode && stock < total_quantity) {
                     let availDisplay = (has_sub_unit === 'true') ? (stock / related_by).toFixed(3) : stock;
                     
                     if (typeof window.toastMagic !== 'undefined') {
@@ -14037,13 +14063,13 @@
                         });
 
                         // Update localStorage pos-items
-                        let posItems = localStorage.getItem('pos-items') ? JSON.parse(localStorage.getItem('pos-items')) : [];
+                        let posItems = localStorage.getItem(posCartStorageKey) ? JSON.parse(localStorage.getItem(posCartStorageKey)) : [];
                         posItems.forEach(function(item) {
                             if (item.product && item.product.id == productId) {
                                 item.product.description = newDesc;
                             }
                         });
-                        localStorage.setItem('pos-items', JSON.stringify(posItems));
+                        localStorage.setItem(posCartStorageKey, JSON.stringify(posItems));
                         
                         // Update localData array in memory
                         if (typeof localData !== 'undefined') {
