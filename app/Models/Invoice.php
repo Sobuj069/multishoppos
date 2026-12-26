@@ -63,6 +63,26 @@ class Invoice extends Model
         return $this->hasMany(InvoiceEditLog::class, 'invoice_id')->orderBy('created_at', 'desc');
     }
 
+    public function adjustments()
+    {
+        return $this->hasMany(InvoiceAdjustment::class, 'invoice_id')->orderBy('adjustment_date', 'desc')->orderBy('id', 'desc');
+    }
+
+    public function lockedTotalAmount(): float
+    {
+        return $this->original_total_amount !== null ? (float) $this->original_total_amount : (float) $this->total_amount;
+    }
+
+    public function lockedEstimatedAmount(): float
+    {
+        return $this->original_estimated_amount !== null ? (float) $this->original_estimated_amount : (float) $this->estimated_amount;
+    }
+
+    public function lockedDiscountAmount(): float
+    {
+        return $this->original_discount_amount !== null ? (float) $this->original_discount_amount : (float) $this->discount_amount;
+    }
+
     public function sslcommerzPayments()
     {
         return $this->hasMany(SslcommerzPayment::class, 'invoice_id');

@@ -52,13 +52,20 @@ class StockTransferController extends Controller
         $data['barcode'] = $barcode;
         if (!empty($barcode)) {
             $barcodeVal = trim($barcode);
-            $query->where(function($q) use ($barcodeVal) {
-                $q->where('invoice_no', 'like', "%{$barcodeVal}%")
+            $query->where(function ($q) use ($barcodeVal) {
+                $q->where('transfer_no', 'like', "%{$barcodeVal}%")
                   ->orWhereHas('transferItems.product', function ($subQ) use ($barcodeVal) {
                       $subQ->where('barcode', $barcodeVal)
                            ->orWhere('barcode', 'like', "%{$barcodeVal}%")
                            ->orWhere('name', 'like', "%{$barcodeVal}%");
                   });
+            });
+        }
+
+        if ($request->filled('product_id')) {
+            $productId = $request->product_id;
+            $query->whereHas('transferItems', function ($subQ) use ($productId) {
+                $subQ->where('product_id', $productId);
             });
         }
 
@@ -79,9 +86,6 @@ class StockTransferController extends Controller
         $data['allBranch'] = Branch::where('id', '!=', $currentFromBranchId)->get();
         $data['bank_accounts'] = BankAccount::where('status', 1)->get();
 
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-
         return view('backend.pages.stock-transfer.create', $data, compact('userBranchId', 'filterBranchId'));
     }
 
@@ -92,14 +96,24 @@ class StockTransferController extends Controller
     {
         $request->validate([
             'to_branch_id' => 'required',
-            'product_id'   => 'required|array',
-            'main_qty'     => 'required|array',
+            'product_id'   => 'required|array|min:1',
+            'main_qty'     => 'required|array|min:1',
         ]);
 
         $allowedBranches = Branch::pluck('id')->toArray();
-        if (!in_array((int)$request->to_branch_id, $allowedBranches, true)) {
-            return back()->with('error', __('Invalid destination branch selected. You can only transfer stock between branches in your organization.'));
+        if (!in_array((int) $request->to_branch_id, $allowedBranches, true)) {
+            return back()->withInput()->with('error', __('Invalid destination branch selected. You can only transfer stock between branches in your organization.'));
         }
+
+        $userBranchId = auth()->user()->branch_id;
+        $fromBranchId = ($userBranchId == 1 && $request->filled('from_branch_id'))
+            ? (int) $request->from_branch_id
+            : (int) $userBranchId;
+
+        if ($fromBranchId === (int) $request->to_branch_id) {
+            return back()->withInput()->with('error', __('Source branch and destination branch cannot be the same.'));
+        }
+
         $last_transfer_id = Transfer::orderBy('id', 'DESC')->select('transfer_no')->first();
         if ($last_transfer_id == null) {
             $transfer_no = "TNO-0000001";
@@ -108,100 +122,106 @@ class StockTransferController extends Controller
             $transfer_no++;
         }
 
-        $userBranchId = auth()->user()->branch_id;
-        $fromBranchId = $userBranchId == 1 ? $request->from_branch_id : $userBranchId;
-        
         $transfer = new Transfer();
-        $transfer->date = $request->date;
+        $transfer->date = $request->date ?: date('Y-m-d');
         $transfer->transfer_no = $transfer_no;
         $transfer->from_branch_id = $fromBranchId;
-        $transfer->to_branch_id = $request->to_branch_id;
+        $transfer->to_branch_id = (int) $request->to_branch_id;
         $transfer->transfer_by = auth()->user()->id;
-        $transfer->total_amount = $request->estimated_amount;
+        $transfer->total_amount = $request->estimated_amount ?? 0;
         $transfer->note = $request->note;
 
-        DB::transaction(function () use ($request, $transfer, $fromBranchId) {
+        try {
+            DB::transaction(function () use ($request, $transfer, $fromBranchId) {
 
-            if ($transfer->save()) {
+                if ($transfer->save()) {
 
-                foreach ($request->product_id as $key => $product_id) {
+                    foreach ($request->product_id as $key => $product_id) {
 
-                    // Ensure product exists in to-branch
-                    $productBranchExists = BranchProduct::where('product_id', $product_id)
-                        ->where('branch_id', $request->to_branch_id)
-                        ->exists();
+                        // Ensure product exists in to-branch
+                        $productBranchExists = BranchProduct::where('product_id', $product_id)
+                            ->where('branch_id', $request->to_branch_id)
+                            ->exists();
 
-                    if (!$productBranchExists) {
-                        $productBranch = new BranchProduct();
-                        $productBranch->product_id = $product_id;
-                        $productBranch->branch_id = $request->to_branch_id;
-                        $productBranch->save();
-                    }
+                        if (!$productBranchExists) {
+                            $productBranch = new BranchProduct();
+                            $productBranch->product_id = $product_id;
+                            $productBranch->branch_id = $request->to_branch_id;
+                            $productBranch->save();
+                        }
 
-                    $find_unit = Product::find($product_id);
+                        $find_unit = Product::with('unit.related_unit')->find($product_id);
 
-                    $mainQty = $request->main_qty[$key];
-                    $subQty = $request->sub_qty[$key] ?? 0;
+                        $mainQty = (float) ($request->main_qty[$key] ?? 0);
+                        $subQty = (float) ($request->sub_qty[$key] ?? 0);
 
-                    // Total quantity in main unit
-                    if ($find_unit->is_service == 0 && $find_unit->unit->related_unit != null) {
-                        $totalQty = ($mainQty * $find_unit->unit->related_value) + $subQty;
-                    } else {
-                        $totalQty = $mainQty;
-                    }
+                        // Total quantity in base/sub unit
+                        if ($find_unit && $find_unit->is_service == 0 && $find_unit->unit && $find_unit->unit->related_unit != null) {
+                            $totalQty = ($mainQty * (float) $find_unit->unit->related_value) + $subQty;
+                        } else {
+                            $totalQty = $mainQty;
+                        }
 
-                    $variation_id = $request->variation_id[$key] ?? null;
+                        if ($totalQty <= 0) {
+                            throw new \Exception('Transfer quantity must be greater than zero for ' . ($find_unit?->name ?? "Product #{$product_id}"));
+                        }
 
-                    // Reduce stock in from-branch using FIFO
-                    $cost = reduceStockFIFO($product_id, $totalQty, $variation_id, $fromBranchId);
+                        $variation_id = $request->variation_id[$key] ?? null;
 
-                    // Create transfer item
-                    $transferItem = new TransferItem();
-                    $transferItem->transfer_id = $transfer->id;
-                    $transferItem->from_branch_id = $fromBranchId;
-                    $transferItem->to_branch_id = $request->to_branch_id;
-                    $transferItem->product_id = $product_id;
-                    $transferItem->product_variation_id = $variation_id;
-                    $transferItem->main_qty = $mainQty;
-                    $transferItem->sub_qty = $subQty;
-                    $transferItem->total_qty = $totalQty;
-                    $transferItem->rate = $request->rate[$key];
+                        // Reduce stock in from-branch using FIFO
+                        $cost = reduceStockFIFO($product_id, $totalQty, $variation_id, $fromBranchId);
 
-                    $imeis = $request->imei[$key] ?? [];
-                    $transferItem->imei = is_array($imeis) ? implode(',', $imeis) : $imeis;
+                        // Create transfer item
+                        $transferItem = new TransferItem();
+                        $transferItem->transfer_id = $transfer->id;
+                        $transferItem->from_branch_id = $fromBranchId;
+                        $transferItem->to_branch_id = $request->to_branch_id;
+                        $transferItem->product_id = $product_id;
+                        $transferItem->product_variation_id = $variation_id;
+                        $transferItem->main_qty = $mainQty;
+                        $transferItem->sub_qty = $subQty;
+                        $transferItem->total_qty = $totalQty;
+                        $transferItem->rate = $request->rate[$key] ?? 0;
 
-                    $transferItem->sub_total = $request->sub_total[$key];
-                    $transferItem->date = $request->date;
-                    $transferItem->save();
+                        $imeis = $request->imei[$key] ?? [];
+                        $transferItem->imei = is_array($imeis) ? implode(',', $imeis) : $imeis;
 
-                    if (!empty($imeis)) {
-                        $imeiList = is_array($imeis) ? $imeis : array_filter(array_map('trim', explode(',', $imeis)));
-                        if (!empty($imeiList)) {
-                            \App\Models\SerialNumber::where('product_id', $product_id)
-                                ->whereIn('serial', $imeiList)
-                                ->update(['status' => 3]);
+                        $transferItem->sub_total = $request->sub_total[$key] ?? 0;
+                        $transferItem->date = $transfer->date;
+                        $transferItem->save();
+
+                        if (!empty($imeis)) {
+                            $imeiList = is_array($imeis) ? $imeis : array_filter(array_map('trim', explode(',', $imeis)));
+                            if (!empty($imeiList)) {
+                                \App\Models\SerialNumber::where('product_id', $product_id)
+                                    ->whereIn('serial', $imeiList)
+                                    ->update(['status' => 3]);
+                            }
                         }
                     }
-
-
                 }
-
-
-            }
-        });
+            });
+        } catch (\Throwable $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        }
 
         $transfer->load('fromBranch', 'toBranch', 'transferItems.product');
         session()->flash('success', 'Transfer Created Successfully');
-        logActivity('Create Transfer', "Transfer #{$transfer->transfer_no} created from branch {$transfer->from_branch?->name} to {$transfer->to_branch?->name}", $transfer);
+        logActivity('Create Transfer', "Transfer #{$transfer->transfer_no} created from branch {$transfer->fromBranch?->name} to {$transfer->toBranch?->name}", $transfer);
         return redirect()->route('transfer.index');
     }
 
     public function transferReceive(Request $request, $id)
     {
-        DB::transaction(function () use ($id) {
-            $transfer = Transfer::where('id', $id)->first();
-            if ($transfer->status == 1) return; // Prevent double receive
-            
+        $received = false;
+
+        DB::transaction(function () use ($id, &$received) {
+            $transfer = Transfer::where('id', $id)->lockForUpdate()->first();
+            // Only pending (status == 0) transfers can be received (prevents double-receive and receiving cancelled transfers)
+            if (!$transfer || (int) $transfer->status !== 0) {
+                return;
+            }
+
             $transfer->update([
                 'transfer_receive_by' => auth()->user()->id,
                 'status' => 1,
@@ -245,8 +265,8 @@ class StockTransferController extends Controller
                     }
                 }
 
-                // Add to Purchase Item
-                $find_unit = Product::find($item->product_id);
+                // Add to Purchase Item (with actual_main & actual_sub populated for FIFO restore capacity)
+                $find_unit = Product::with('unit.related_unit')->find($item->product_id);
                 $purchase_item = new PurchaseItem();
                 $purchase_item->purchase_id = $purchase->id;
                 $purchase_item->product_id = $item->product_id;
@@ -254,12 +274,14 @@ class StockTransferController extends Controller
                 $purchase_item->product_variation_id = $item->product_variation_id;
                 $purchase_item->rate = $item->rate;
                 $purchase_item->main_qty = $item->main_qty;
-                $purchase_item->sub_qty = $item->sub_qty;
-                
-                if ($find_unit->unit->related_unit == null) {
-                    $purchase_item->stock_qty = $item->main_qty;
+                $purchase_item->sub_qty = $item->sub_qty ?? 0;
+                $purchase_item->actual_main = $item->main_qty;
+                $purchase_item->actual_sub = $item->sub_qty ?? 0;
+
+                if ($find_unit && $find_unit->unit && $find_unit->unit->related_unit != null) {
+                    $purchase_item->stock_qty = ($item->main_qty * (float) $find_unit->unit->related_value) + ($item->sub_qty ?? 0);
                 } else {
-                    $purchase_item->stock_qty = ($item->main_qty * $find_unit->unit->related_value) + $item->sub_qty;
+                    $purchase_item->stock_qty = $item->main_qty;
                 }
 
                 $purchase_item->imei = $item->imei;
@@ -279,9 +301,14 @@ class StockTransferController extends Controller
             $transaction->credit = $transfer->total_amount;
             $transaction->created_by = auth()->user()->id;
             $transaction->save();
+
+            $received = true;
         });
 
-        $transfer = Transfer::where('id', $id)->first();
+        $transfer = Transfer::with('fromBranch', 'toBranch')->where('id', $id)->first();
+        if (!$received || !$transfer) {
+            return back()->with('error', __('This transfer is already received, cancelled, or not found.'));
+        }
 
         session()->flash('success', 'Transfer Product Receive Successfully');
         logActivity('Receive Transfer', "Transfer #{$transfer->transfer_no} received", $transfer);
@@ -290,9 +317,36 @@ class StockTransferController extends Controller
 
     public function transferCancel(Request $request, $id)
     {
+        $transfer = Transfer::with('fromBranch', 'toBranch')->where('id', $id)->first();
+        if (!$transfer) {
+            return back()->with('error', __('Transfer record not found.'));
+        }
+        if ((int) $transfer->status === 2) {
+            return back()->with('error', __('This transfer is already cancelled.'));
+        }
+
+        // Guard: If already received, verify no received stock has been consumed/sold at destination branch
+        if ((int) $transfer->status === 1) {
+            $receivedPurchase = Purchase::where('transfer_id', $id)->first();
+            if ($receivedPurchase) {
+                $receivedItems = PurchaseItem::with('product.unit.related_unit')->where('purchase_id', $receivedPurchase->id)->get();
+                foreach ($receivedItems as $pItem) {
+                    $factor = ($pItem->product && $pItem->product->unit && $pItem->product->unit->related_unit && $pItem->product->unit->related_value > 0)
+                        ? (float) $pItem->product->unit->related_value
+                        : 1;
+                    $expectedQty = ((float) ($pItem->actual_main ?? $pItem->main_qty) * $factor) + (float) ($pItem->actual_sub ?? $pItem->sub_qty ?? 0);
+                    if ((float) $pItem->stock_qty + 0.0001 < $expectedQty) {
+                        return back()->with('error', __('Cannot cancel this transfer because part of the received stock has already been sold or transferred out from the destination branch.'));
+                    }
+                }
+            }
+        }
+
         DB::transaction(function () use ($id) {
-            $transfer = Transfer::where('id', $id)->first();
-            if (!$transfer || $transfer->status == 2) return;
+            $transfer = Transfer::where('id', $id)->lockForUpdate()->first();
+            if (!$transfer || (int) $transfer->status === 2) {
+                return;
+            }
 
             $transfer_items = TransferItem::where('transfer_id', $id)->get();
             foreach ($transfer_items as $item) {
@@ -339,14 +393,9 @@ class StockTransferController extends Controller
 
     public function transferPrint(Request $request, $id)
     {
-        //get invoice with supplier and user by id
         $transfer = Transfer::with('transferItems')
             ->where('id', $id)->first();
-        // if (get_setting('inv_design') == 'a5') {
-        //     return view('backend.pages.invoice.afive-print', compact('transfer'));
-        // } else {
         return view('backend.pages.stock-transfer.print', compact('transfer'));
-        // }
     }
 
     /**
@@ -380,20 +429,39 @@ class StockTransferController extends Controller
     {
         // Capture info BEFORE delete
         $transfer = Transfer::find($id);
-        if ($transfer) {
-            $transfer->load('fromBranch', 'toBranch', 'transferItems.product');
-            logActivity('Delete Transfer', "Transfer #{$transfer->transfer_no} from {$transfer->from_branch?->name} to {$transfer->to_branch?->name} deleted", $transfer);
+        if (!$transfer) {
+            return back()->with('error', __('Transfer record not found.'));
         }
 
+        // Guard: If received, prevent deleting when destination stock was already sold/used
+        if ((int) $transfer->status === 1) {
+            $receivedPurchase = Purchase::where('transfer_id', $id)->first();
+            if ($receivedPurchase) {
+                $receivedItems = PurchaseItem::with('product.unit.related_unit')->where('purchase_id', $receivedPurchase->id)->get();
+                foreach ($receivedItems as $pItem) {
+                    $factor = ($pItem->product && $pItem->product->unit && $pItem->product->unit->related_unit && $pItem->product->unit->related_value > 0)
+                        ? (float) $pItem->product->unit->related_value
+                        : 1;
+                    $expectedQty = ((float) ($pItem->actual_main ?? $pItem->main_qty) * $factor) + (float) ($pItem->actual_sub ?? $pItem->sub_qty ?? 0);
+                    if ((float) $pItem->stock_qty + 0.0001 < $expectedQty) {
+                        return back()->with('error', __('Cannot delete this transfer because part of the received stock has already been sold or transferred out from the destination branch.'));
+                    }
+                }
+            }
+        }
+
+        $transfer->load('fromBranch', 'toBranch', 'transferItems.product');
+        logActivity('Delete Transfer', "Transfer #{$transfer->transfer_no} from {$transfer->fromBranch?->name} to {$transfer->toBranch?->name} deleted", $transfer);
+
         DB::transaction(function () use ($id) {
-            $transfer = Transfer::where('id', $id)->first();
+            $transfer = Transfer::where('id', $id)->lockForUpdate()->first();
             if (!$transfer) return;
 
             $transfer_items = TransferItem::where('transfer_id', $id)->get();
 
             foreach ($transfer_items as $item) {
                 // Restore regular stock to From Branch (only if not already cancelled)
-                if ($transfer->status != 2) {
+                if ((int) $transfer->status !== 2) {
                     restoreToFIFO($item->product_id, $item->total_qty, $item->product_variation_id, $item->from_branch_id);
 
                     // Move IMEIs back to From Branch and status back to 1

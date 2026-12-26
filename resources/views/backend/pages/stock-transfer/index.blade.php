@@ -70,7 +70,7 @@
                             <div class="col-md-12">
                                 
                                 <a href="{{ route('transfer.index') }}" class="btn add_list_btn_reset">{{ __('Reset') }}</a>
-                                <a href="" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>
+                                <a href="javascript:void(0)" class="btn add_list_btn float-right" onclick="window.print()">{{ __('Print') }}</a>
                             </div>
                         </div>
                     </form>
@@ -101,16 +101,18 @@
                                         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
                                         $receive = false;
                                         $cancel = false;
-                                        if ($userBranchId == 1) {
+                                        if ($userBranchId == 1 || auth()->user()->isSuperAdmin()) {
                                             if ($filterBranchId) {
-                                                if (
-                                                    $filterBranchId == $data->to_branch_id ||
-                                                    $filterBranchId == $data->from_branch_id
-                                                ) {
+                                                if ($filterBranchId == $data->to_branch_id) {
                                                     $receive = true;
+                                                    $cancel = true;
+                                                } elseif ($filterBranchId == $data->from_branch_id) {
                                                     $cancel = true;
                                                 }
                                             } else {
+                                                // Global Admin viewing all branches can receive or cancel any pending transfer
+                                                $receive = true;
+                                                $cancel = true;
                                             }
                                         } else {
                                             if ($userBranchId == $data->to_branch_id) {
@@ -132,27 +134,21 @@
                                         <td>
                                             @foreach ($transfer_items as $item)
                                                 @php
-                                                    $product = App\Models\Product::where(
-                                                        'id',
-                                                        $item->product_id,
-                                                    )->first();
-                                                    if ($product->unit->related_unit == null) {
-                                                        $qty = $item->main_qty;
-                                                    } else {
-                                                        $qty = 0;
-                                                    }
-                                                    
+                                                    $itemProduct = $item->product;
+                                                    $itemUnit = $itemProduct?->unit;
+                                                    $relatedUnit = $itemUnit?->related_unit;
+                                                    $variation = $item->product_variation;
                                                 @endphp
                                                 <ul>
                                                     <li>
-                                                        {{ $item->product?->name }}
-                                                        @if($item->product_variation_id != null)
-                                                            ({{ $item->product_variation->color?->color }}-{{ $item->product_variation->size?->size }})
+                                                        {{ $itemProduct?->name ?? __('Deleted Product') }}
+                                                        @if($item->product_variation_id != null && $variation)
+                                                            ({{ $variation->color?->color }}-{{ $variation->size?->size }})
                                                         @endif
-                                                        (@if ($item->product->unit?->related_unit == null)
-                                                            {{ $item->main_qty . ' ' . $item->product->unit?->name }}
+                                                        (@if ($relatedUnit == null)
+                                                            {{ $item->main_qty . ' ' . ($itemUnit?->name ?? 'pcs') }}
                                                         @else
-                                                            {{ $item->main_qty . ' ' . $item->product->unit->name . ' ' . $item->sub_qty . ' ' . $item->product->unit->related_unit->name }}
+                                                            {{ $item->main_qty . ' ' . ($itemUnit?->name ?? '') . ' ' . ($item->sub_qty ?? 0) . ' ' . ($relatedUnit?->name ?? '') }}
                                                         @endif)
                                                     </li>
                                                 </ul>

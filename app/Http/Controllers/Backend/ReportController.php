@@ -518,6 +518,19 @@ class ReportController extends Controller
 
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', null);
+        $activeBranchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
+        $branchScope = $activeBranchId ? [(int) $activeBranchId] : null;
+
+        // Option A Unified Date-Wise Metrics (aligned with Dashboard & Sale Report)
+        $dailyMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($sdate, $sdate, $branchScope);
+        $cumMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($ssdate, $sdate, $branchScope);
+        $data['daily_metrics'] = $dailyMetrics;
+        $data['daily_adjustments'] = $dailyMetrics['adjustments'];
+
+        $today_total_sale = $dailyMetrics['net_sale'];
+        $previous_total_sale = $cumMetrics['net_sale'];
+        $privious_sale = ($previous_total_sale - $today_total_sale);
+        $today_sale_amount = $today_total_sale;
 
         if ($userBranchId == 1) {
             if ($filterBranchId) {
@@ -528,10 +541,6 @@ class ReportController extends Controller
                 })->get());
                 $data['bankTrans'] = BankTransaction::filterByFakeSale(BankTransaction::where('date', $sdate)->where('branch_id', $filterBranchId)->where('pay_type', 'duepay'));
                 $data['bankTransdue'] = BankTransaction::getFakeSum(BankTransaction::where('date', $sdate)->where('branch_id', $filterBranchId)->where('pay_type', 'duepay'), 'amount');
-                $previous_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $filterBranchId), 'inv_subtotal') - ReturnItem::where('branch_id', $filterBranchId)->whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
-                $today_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::where('date', $sdate)->where('branch_id', $filterBranchId), 'inv_subtotal') - ReturnItem::where('branch_id', $filterBranchId)->where('date', $sdate)->sum('subtotal'));
-                $privious_sale = ($previous_total_sale - $today_total_sale);
-                $today_sale_amount = $today_total_sale;
                 $total_expense = Expense::where('date', $sdate)->where('branch_id', $filterBranchId)->get();
             } else {
                 $data['invoices'] = Invoice::filterByFakeSale(Invoice::with('invoiceItems')->where(function($q) use ($sdate) {
@@ -541,10 +550,6 @@ class ReportController extends Controller
                 })->get());
                 $data['bankTrans'] = BankTransaction::filterByFakeSale(BankTransaction::where('date', $sdate)->where('pay_type', 'duepay'));
                 $data['bankTransdue'] = BankTransaction::getFakeSum(BankTransaction::where('date', $sdate)->where('pay_type', 'duepay'), 'amount');
-                $previous_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::whereBetween('date', [$ssdate, $sdate]), 'inv_subtotal') - ReturnItem::whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
-                $today_total_sale = max(0, InvoiceItem::getFakeSum(InvoiceItem::where('date', $sdate), 'inv_subtotal') - ReturnItem::where('date', $sdate)->sum('subtotal'));
-                $privious_sale = ($previous_total_sale - $today_total_sale);
-                $today_sale_amount = $today_total_sale;
                 $total_expense = Expense::where('date', $sdate)->get();
             }
         } else {
@@ -569,22 +574,6 @@ class ReportController extends Controller
                 $bankTransDueQuery->where('branch_id', auth()->user()->branch_id);
             }
             $data['bankTransdue'] = BankTransaction::getFakeSum($bankTransDueQuery, 'amount');
-
-            $prevSaleQuery = InvoiceItem::whereBetween('date', [$ssdate, $sdate])->where('branch_id', $userBranchId);
-            if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                $prevSaleQuery->where('branch_id', auth()->user()->branch_id);
-            }
-            $previous_total_sale = max(0, InvoiceItem::getFakeSum($prevSaleQuery, 'inv_subtotal') - ReturnItem::where('branch_id', $userBranchId)->whereBetween('date', [$ssdate, $sdate])->sum('subtotal'));
-
-            $todayTotalSaleQuery = InvoiceItem::where('date', $sdate)->where('branch_id', $userBranchId);
-            if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-                $todayTotalSaleQuery->where('branch_id', auth()->user()->branch_id);
-            }
-            $today_total_sale = max(0, InvoiceItem::getFakeSum($todayTotalSaleQuery, 'inv_subtotal') - ReturnItem::where('branch_id', $userBranchId)->where('date', $sdate)->sum('subtotal'));
-
-            $privious_sale = ($previous_total_sale - $today_total_sale);
-
-            $today_sale_amount = $today_total_sale;
 
             $total_expense = Expense::where('date', $sdate)->where('branch_id', $userBranchId)->get();
         }
@@ -874,6 +863,17 @@ class ReportController extends Controller
 
         $data['invoiceItem'] = Invoice::filterByFakeSale($invoiceQuery);
         $data['total_return_amount'] = ReturnItem::whereBetween('date', [$sdate, $edate])->when($branchId, fn($q) => $q->where('branch_id', $branchId))->sum('subtotal');
+
+        // Option A: Date-wise Edit/Exchange Adjustments & Unified Metrics
+        $effectiveBranchId = (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin())
+            ? auth()->user()->branch_id
+            : $branchId;
+        $branchScope = $effectiveBranchId ? [(int) $effectiveBranchId] : null;
+        $data['hasItemFilter'] = $request->filled('product_id') || $request->filled('category_id') || $request->filled('sub_category_id');
+        $data['saleMetrics'] = \App\Models\InvoiceAdjustment::getDateRangeMetrics($sdate, $edate, $branchScope);
+        $data['invoiceAdjustments'] = $data['hasItemFilter']
+            ? collect()
+            : $data['saleMetrics']['adjustments'];
 
         return view('backend.pages.report.sale', $data);
     }

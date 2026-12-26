@@ -285,6 +285,9 @@
             $kpi_total_discount = 0;
             $kpi_total_profit = 0;
             $kpi_total_qty = 0;
+            $hasFilter = $hasItemFilter ?? false;
+            $adjs = $invoiceAdjustments ?? collect();
+            $sm = $saleMetrics ?? null;
 
             if (isset($invoiceItem)) {
                 foreach ($invoiceItem as $inv) {
@@ -293,40 +296,70 @@
                         $iQuery->whereBetween('date', [$sdateStr, $edateStr]);
                     }
                     $items = $iQuery->get();
-                    $sAmt = 0;
-                    $gCost = 0;
                     foreach ($items as $it) {
-                        $netSale = $it->inv_subtotal - $it->rtn_total;
-                        $sAmt += $netSale;
-                        $uCost = $it->main_qty > 0 ? $it->pur_subtotal / $it->main_qty : 0;
-                        $retCost = $uCost * $it->rtn_main;
-                        $gCost += ($it->pur_subtotal - $retCost);
-                        $kpi_total_qty += $it->main_qty;
+                        $kpi_total_qty += ($it->main_qty - $it->rtn_main);
                     }
-                    $kpi_total_sale += $sAmt;
-                    $kpi_total_goods += $gCost;
-                    $kpi_total_discount += $inv->discount_amount;
-                    $kpi_total_profit += ($sAmt - $gCost - $inv->discount_amount + $inv->delivery_charge);
+
+                    if (!$hasFilter && $inv->original_total_amount !== null) {
+                        // Option A: Locked original invoice amount on its original sale date
+                        $lockedNet = (float) $inv->original_total_amount;
+                        $lockedCost = $inv->original_pur_cost !== null ? (float) $inv->original_pur_cost : (float) $items->sum('pur_subtotal');
+                        $lockedDisc = $inv->original_discount_amount !== null ? (float) $inv->original_discount_amount : (float) $inv->discount_amount;
+                        $kpi_total_sale += $lockedNet;
+                        $kpi_total_goods += $lockedCost;
+                        $kpi_total_discount += $lockedDisc;
+                        $kpi_total_profit += ($lockedNet - $lockedCost);
+                    } else {
+                        $sAmt = 0;
+                        $gCost = 0;
+                        foreach ($items as $it) {
+                            $netSale = $it->inv_subtotal - $it->rtn_total;
+                            $sAmt += $netSale;
+                            $uCost = $it->main_qty > 0 ? $it->pur_subtotal / $it->main_qty : 0;
+                            $retCost = $uCost * $it->rtn_main;
+                            $gCost += ($it->pur_subtotal - $retCost);
+                        }
+                        $invDisc = $hasFilter ? 0 : (float) $inv->discount_amount;
+                        $invDeliv = $hasFilter ? 0 : (float) ($inv->delivery_charge ?? 0);
+                        $kpi_total_sale += ($sAmt - $invDisc + $invDeliv);
+                        $kpi_total_goods += $gCost;
+                        $kpi_total_discount += $invDisc;
+                        $kpi_total_profit += ($sAmt - $gCost - $invDisc + $invDeliv);
+                    }
                 }
             }
+
+            // Use unified Option A metrics when viewing full range (no item/category sub-filter)
+            if (!$hasFilter && $sm) {
+                $kpi_total_sale = $sm['net_sale'];
+                $kpi_total_profit = $sm['net_profit'];
+                $kpi_total_discount = $sm['net_discount'];
+            }
+            $adjSaleTotal = (!$hasFilter && $sm) ? $sm['adj_sale_diff'] : 0;
         @endphp
 
         {{-- ══ KPI 4-CARD HERO BENTO ══ --}}
         <div class="kpi-grid">
             <div class="kpi-card kpi-blue">
                 <div>
-                    <div class="kpi-title"><i class="fa fa-shopping-cart mr-1"></i> {{ __('Total Gross Sales') }}</div>
+                    <div class="kpi-title"><i class="fa fa-shopping-cart mr-1"></i> {{ __('Total Net Sales') }}</div>
                     <div class="kpi-val">{{ number_format($kpi_total_sale, 2) }}</div>
                 </div>
-                <div class="kpi-sub">{{ __('Total invoiced volume') }}</div>
+                <div class="kpi-sub">
+                    @if(abs($adjSaleTotal) > 0.001)
+                        <span class="text-primary font-weight-bold">{{ __('Incl. Edit/Exchange') }}: {{ $adjSaleTotal >= 0 ? '+' : '' }}{{ number_format($adjSaleTotal, 2) }}</span>
+                    @else
+                        {{ __('Aligned with Dashboard & Daily Report') }}
+                    @endif
+                </div>
             </div>
 
             <div class="kpi-card kpi-green">
                 <div>
-                    <div class="kpi-title"><i class="fa fa-line-chart mr-1"></i> {{ __('Gross Profit Earned') }}</div>
-                    <div class="kpi-val">+{{ number_format($kpi_total_profit, 2) }}</div>
+                    <div class="kpi-title"><i class="fa fa-line-chart mr-1"></i> {{ __('Net Profit Earned') }}</div>
+                    <div class="kpi-val">{{ $kpi_total_profit >= 0 ? '+' : '' }}{{ number_format($kpi_total_profit, 2) }}</div>
                 </div>
-                <div class="kpi-sub text-success">{{ __('Sales − Purchase COGS') }}</div>
+                <div class="kpi-sub text-success">{{ __('Net Sales − Purchase COGS') }}</div>
             </div>
 
             <div class="kpi-card kpi-amber">
@@ -357,6 +390,9 @@
                 </h5>
                 <div class="text-muted text-xs font-weight-bold">
                     {{ __('Showing') }} {{ isset($invoiceItem) ? $invoiceItem->count() : 0 }} {{ __('Invoices') }}
+                    @if($adjs->count() > 0)
+                        + {{ $adjs->count() }} {{ __('Edit/Exchange Adjustments') }}
+                    @endif
                 </div>
             </div>
 
@@ -376,63 +412,141 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @if(isset($invoiceItem) && $invoiceItem->count() > 0)
-                            @foreach($invoiceItem as $key => $data)
+                        @php
+                            $rowNum = 0;
+                            $tblDiscountTotal = 0;
+                            $tblSaleTotal = 0;
+                            $tblProfitTotal = 0;
+                        @endphp
+                        @if((isset($invoiceItem) && $invoiceItem->count() > 0) || $adjs->count() > 0)
+                            @if(isset($invoiceItem))
+                                @foreach($invoiceItem as $key => $data)
+                                    @php
+                                        $rowNum++;
+                                        $itemsQuery = App\Models\InvoiceItem::where('invoice_id', $data->id);
+                                        if ($sdateStr && $edateStr) {
+                                            $itemsQuery->whereBetween('date', [$sdateStr, $edateStr]);
+                                        }
+                                        $items = $itemsQuery->get();
+                                        $isLockedOrig = (!$hasFilter && $data->original_total_amount !== null);
+                                        if ($isLockedOrig) {
+                                            $rowDiscount = $data->original_discount_amount !== null ? (float) $data->original_discount_amount : (float) $data->discount_amount;
+                                            $rowTotal = (float) $data->original_total_amount;
+                                            $rowCost = $data->original_pur_cost !== null ? (float) $data->original_pur_cost : (float) $items->sum('pur_subtotal');
+                                            $rowProfit = $rowTotal - $rowCost;
+                                        } else {
+                                            $rowSale = 0;
+                                            $rowCost = 0;
+                                            foreach ($items as $item) {
+                                                $netSale = $item->inv_subtotal - $item->rtn_total;
+                                                $rowSale += $netSale;
+                                                $unitCost = $item->main_qty > 0 ? $item->pur_subtotal / $item->main_qty : 0;
+                                                $rowCost += ($item->pur_subtotal - ($unitCost * $item->rtn_main));
+                                            }
+                                            $rowDiscount = $hasFilter ? 0 : (float) $data->discount_amount;
+                                            $rowTotal = $hasFilter ? $rowSale : (float) $data->total_amount;
+                                            $rowProfit = $rowSale - $rowCost - $rowDiscount + ($hasFilter ? 0 : (float) ($data->delivery_charge ?? 0));
+                                        }
+                                        $tblDiscountTotal += $rowDiscount;
+                                        $tblSaleTotal += $rowTotal;
+                                        $tblProfitTotal += $rowProfit;
+                                    @endphp
+                                    <tr>
+                                        <td style="text-align: center; color: #64748b; font-weight: 600;">{{ $rowNum }}</td>
+                                        <td style="white-space: nowrap;">{{ date('d M, Y', strtotime($data->date)) }}</td>
+                                        <td>
+                                            <a href="{{ route('invoice.show', $data->id) }}" class="font-weight-bold text-primary">
+                                                #{{ $data->invoice_no }}
+                                            </a>
+                                            @if($isLockedOrig)
+                                                <br><span class="badge badge-light border text-info" style="font-size: 10px;">
+                                                    <i class="fa fa-lock mr-1"></i>{{ __('Original Locked') }} ({{ __('Now') }}: {{ number_format($data->total_amount, 2) }})
+                                                </span>
+                                            @endif
+                                            @if($data->customer)
+                                                <br><small class="text-muted">{{ $data->customer->name }}</small>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @foreach ($items as $item)
+                                                <div class="py-1">
+                                                    <strong>{{ $item->product?->name }}</strong>
+                                                    @if(env('APP_IMEI') == 'yes' && !empty($item->imei))
+                                                        <br><span class="badge badge-light border text-xs">IMEI: {{ $item->imei }}</span>
+                                                    @endif
+                                                </div>
+                                            @endforeach
+                                        </td>
+                                        <td style="text-align: center; font-weight: 700;">
+                                            @foreach ($items as $item)
+                                                <div>{{ number_format($item->main_qty - $item->rtn_main, 2) }} {{ $item->product?->unit?->name }}</div>
+                                            @endforeach
+                                        </td>
+                                        <td style="text-align: right; font-family: monospace;">
+                                            @foreach ($items as $item)
+                                                <div>{{ number_format($item->rate, 2) }}</div>
+                                            @endforeach
+                                        </td>
+                                        <td style="text-align: right; font-family: monospace; color: #dc2626;">
+                                            {{ number_format($rowDiscount, 2) }}
+                                        </td>
+                                        <td style="text-align: right; font-weight: 700; font-family: monospace; color: #0f172a;">
+                                            {{ number_format($rowTotal, 2) }}
+                                        </td>
+                                        <td style="text-align: right; font-weight: 700; font-family: monospace; color: {{ $rowProfit >= 0 ? '#16a34a' : '#dc2626' }};">
+                                            {{ $rowProfit >= 0 ? '+' : '' }}{{ number_format($rowProfit, 2) }}
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @endif
+
+                            {{-- Option A: Edit / Exchange Date-Wise Adjustment Rows --}}
+                            @foreach($adjs as $adj)
                                 @php
-                                    $itemsQuery = App\Models\InvoiceItem::where('invoice_id', $data->id);
-                                    if ($sdateStr && $edateStr) {
-                                        $itemsQuery->whereBetween('date', [$sdateStr, $edateStr]);
-                                    }
-                                    $items = $itemsQuery->get();
-                                    $rowSale = 0;
-                                    $rowCost = 0;
-                                    foreach ($items as $item) {
-                                        $netSale = $item->inv_subtotal - $item->rtn_total;
-                                        $rowSale += $netSale;
-                                        $unitCost = $item->main_qty > 0 ? $item->pur_subtotal / $item->main_qty : 0;
-                                        $rowCost += ($item->pur_subtotal - ($unitCost * $item->rtn_main));
-                                    }
-                                    $rowProfit = $rowSale - $rowCost - $data->discount_amount + $data->delivery_charge;
+                                    $rowNum++;
+                                    $tblDiscountTotal += (float) $adj->discount_diff;
+                                    $tblSaleTotal += (float) $adj->sale_diff;
+                                    $tblProfitTotal += (float) $adj->profit_diff;
+                                    $isPositiveAdj = (float) $adj->sale_diff >= 0;
                                 @endphp
-                                <tr>
-                                    <td style="text-align: center; color: #64748b; font-weight: 600;">{{ $key + 1 }}</td>
-                                    <td style="white-space: nowrap;">{{ date('d M, Y', strtotime($data->date)) }}</td>
+                                <tr style="background: {{ $isPositiveAdj ? '#eff6ff' : '#fef2f2' }};">
+                                    <td style="text-align: center; color: #64748b; font-weight: 600;">{{ $rowNum }}</td>
+                                    <td style="white-space: nowrap; font-weight: 600;">{{ date('d M, Y', strtotime($adj->adjustment_date)) }}</td>
                                     <td>
-                                        <a href="{{ route('invoice.show', $data->id) }}" class="font-weight-bold text-primary">
-                                            #{{ $data->invoice_no }}
-                                        </a>
-                                        @if($data->customer)
-                                            <br><small class="text-muted">{{ $data->customer->name }}</small>
+                                        @if($adj->invoice)
+                                            <a href="{{ route('invoice.show', $adj->invoice_id) }}" class="font-weight-bold text-primary">
+                                                #{{ $adj->invoice->invoice_no }}
+                                            </a>
+                                        @else
+                                            <span class="font-weight-bold">#{{ $adj->invoice_id }}</span>
+                                        @endif
+                                        <br>
+                                        <span class="badge {{ $adj->type === 'exchange' ? 'badge-warning text-dark' : 'badge-info text-white' }}" style="font-size: 10px;">
+                                            {{ $adj->type === 'exchange' ? __('Exchange Adjustment') : __('Edit Adjustment') }}
+                                        </span>
+                                        @if($adj->customer)
+                                            <br><small class="text-muted">{{ $adj->customer->name }}</small>
                                         @endif
                                     </td>
                                     <td>
-                                        @foreach ($items as $item)
-                                            <div class="py-1">
-                                                <strong>{{ $item->product?->name }}</strong>
-                                                @if(env('APP_IMEI') == 'yes' && !empty($item->imei))
-                                                    <br><span class="badge badge-light border text-xs">IMEI: {{ $item->imei }}</span>
-                                                @endif
-                                            </div>
-                                        @endforeach
+                                        <div class="font-weight-bold {{ $isPositiveAdj ? 'text-primary' : 'text-danger' }}">
+                                            {{ $isPositiveAdj ? __('Extra Sale on Edit/Exchange') : __('Reduction / Refund on Edit/Exchange') }}
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ __('Orig Date') }}: {{ $adj->original_invoice_date ? date('d M, Y', strtotime($adj->original_invoice_date)) : '-' }}
+                                            | {{ number_format($adj->old_total_amount, 2) }} → {{ number_format($adj->new_total_amount, 2) }}
+                                        </small>
                                     </td>
-                                    <td style="text-align: center; font-weight: 700;">
-                                        @foreach ($items as $item)
-                                            <div>{{ number_format($item->main_qty - $item->rtn_main, 2) }} {{ $item->product?->unit?->name }}</div>
-                                        @endforeach
-                                    </td>
-                                    <td style="text-align: right; font-family: monospace;">
-                                        @foreach ($items as $item)
-                                            <div>{{ number_format($item->rate, 2) }}</div>
-                                        @endforeach
-                                    </td>
+                                    <td style="text-align: center; color: #64748b;">—</td>
+                                    <td style="text-align: right; font-family: monospace; color: #64748b;">—</td>
                                     <td style="text-align: right; font-family: monospace; color: #dc2626;">
-                                        {{ number_format($data->discount_amount, 2) }}
+                                        {{ $adj->discount_diff >= 0 ? '' : '-' }}{{ number_format(abs($adj->discount_diff), 2) }}
                                     </td>
-                                    <td style="text-align: right; font-weight: 700; font-family: monospace; color: #0f172a;">
-                                        {{ number_format($data->total_amount, 2) }}
+                                    <td style="text-align: right; font-weight: 700; font-family: monospace; color: {{ $isPositiveAdj ? '#1d4ed8' : '#dc2626' }};">
+                                        {{ $adj->sale_diff >= 0 ? '+' : '' }}{{ number_format($adj->sale_diff, 2) }}
                                     </td>
-                                    <td style="text-align: right; font-weight: 700; font-family: monospace; color: {{ $rowProfit >= 0 ? '#16a34a' : '#dc2626' }};">
-                                        {{ $rowProfit >= 0 ? '+' : '' }}{{ number_format($rowProfit, 2) }}
+                                    <td style="text-align: right; font-weight: 700; font-family: monospace; color: {{ $adj->profit_diff >= 0 ? '#16a34a' : '#dc2626' }};">
+                                        {{ $adj->profit_diff >= 0 ? '+' : '' }}{{ number_format($adj->profit_diff, 2) }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -447,6 +561,18 @@
                             </tr>
                         @endif
                     </tbody>
+                    @if($rowNum > 0)
+                    <tfoot>
+                        <tr style="background: #f8fafc; font-weight: 800; border-top: 2px solid #cbd5e1;">
+                            <td colspan="6" class="text-right text-uppercase" style="letter-spacing: 0.4px;">{{ __('Total (Selected Range)') }}</td>
+                            <td style="text-align: right; font-family: monospace; color: #dc2626;">{{ number_format($tblDiscountTotal, 2) }}</td>
+                            <td style="text-align: right; font-family: monospace; color: #0f172a;">{{ number_format($tblSaleTotal, 2) }}</td>
+                            <td style="text-align: right; font-family: monospace; color: {{ $tblProfitTotal >= 0 ? '#16a34a' : '#dc2626' }};">
+                                {{ $tblProfitTotal >= 0 ? '+' : '' }}{{ number_format($tblProfitTotal, 2) }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                    @endif
                 </table>
             </div>
         </div>

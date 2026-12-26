@@ -408,17 +408,29 @@
                     </div>
                     <div class="p-3">
                         <div class="row">
-                            <div class="col-md-4 mb-2 mb-md-0">
+                            <div class="col-md-3 col-6 mb-2 mb-md-0">
                                 <div class="meta-stat-card">
                                     <div class="label">
-                                        <i class="feather icon-calendar"></i>
-                                        {{ __('Invoice Date') }}
+                                        <i class="feather icon-lock"></i>
+                                        {{ __('Original Invoice Date') }}
                                     </div>
-                                    <input type="date" class="form-control font-weight-bold" id="date" value="{{ date('Y-m-d') }}" name="date" max="{{ date('Y-m-d') }}" required style="border-radius: 8px; border: 1.5px solid #94a3b8;">
+                                    <input type="date" class="form-control font-weight-bold bg-light" id="date" value="{{ $invoice->date }}" name="date" readonly style="border-radius: 8px; border: 1.5px solid #cbd5e1; cursor: not-allowed;">
+                                    <small class="text-muted d-block mt-1" style="font-size: 10.5px;">{{ __('Locked on original sale date') }}</small>
                                 </div>
                             </div>
 
-                            <div class="col-md-4 mb-2 mb-md-0">
+                            <div class="col-md-3 col-6 mb-2 mb-md-0">
+                                <div class="meta-stat-card" style="border-color: #3b82f6; background: #eff6ff;">
+                                    <div class="label text-primary">
+                                        <i class="feather icon-calendar text-primary"></i>
+                                        {{ __('Edit / Adjustment Date') }}
+                                    </div>
+                                    <input type="date" class="form-control font-weight-bold" id="edit_date" value="{{ date('Y-m-d') }}" name="edit_date" required style="border-radius: 8px; border: 1.5px solid #3b82f6;">
+                                    <small class="text-primary d-block mt-1" style="font-size: 10.5px;">{{ __('Extra/Refund applies to this date') }}</small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 col-6 mb-2 mb-md-0">
                                 <div class="meta-stat-card">
                                     <div class="label">
                                         <i class="feather icon-user"></i>
@@ -433,7 +445,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-md-3 col-6">
                                 <div class="meta-stat-card due-alert-card">
                                     <div class="label text-danger">
                                         <i class="feather icon-alert-circle text-danger"></i>

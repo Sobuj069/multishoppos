@@ -1290,8 +1290,14 @@ if (!function_exists('product_fake_stock_val')) {
         }
         $actualStock = (float) $query->sum('stock_qty');
 
-        // 2. Transfer In (received transfers)
-        $transInQuery = TransferItem::where('product_id', $product->id)->where('status', 1);
+        // 2. Transfer In (legacy received transfers that did NOT create a Purchase record — prevents double-counting)
+        $transInQuery = TransferItem::where('product_id', $product->id)
+            ->where('status', 1)
+            ->whereNotExists(function ($sub) {
+                $sub->select(\Illuminate\Support\Facades\DB::raw(1))
+                    ->from('purchases')
+                    ->whereColumn('purchases.transfer_id', 'transfer_items.transfer_id');
+            });
         if ($branchId) {
             $transInQuery->where('to_branch_id', $branchId);
         }

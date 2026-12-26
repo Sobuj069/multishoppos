@@ -194,42 +194,41 @@ class DashboardController extends Controller
             $q->where('status', 2)->orWhereIn('order_status', ['returned']);
         })->count();
 
-        // Last 7 Days Daily Sales Velocity Trend
+        // Last 7 Days Daily Sales Velocity Trend (Option A: Locked original + date-wise adjustments)
         $last7DaysLabels = [];
         $last7DaysSales = [];
         $last7DaysOrders = [];
+        $branchScope = $isGlobalSuperAdmin ? null : $scopedBranchIds;
         for ($i = 6; $i >= 0; $i--) {
             $cDate = Carbon::today()->subDays($i);
             $dayStr = $cDate->toDateString();
             $last7DaysLabels[] = $cDate->format('D (d M)');
 
-            $dSaleQ = InvoiceItem::query()->where('date', $dayStr);
+            $dayMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($dayStr, $dayStr, $branchScope);
             $dInvQ = Invoice::query()->where('date', $dayStr);
             if (!$isGlobalSuperAdmin) {
-                $dSaleQ->whereIn('branch_id', $scopedBranchIds);
                 $dInvQ->whereIn('branch_id', $scopedBranchIds);
             }
-            $last7DaysSales[] = (float) InvoiceItem::getFakeSum($dSaleQ, 'inv_subtotal');
+            $last7DaysSales[] = (float) $dayMetrics['net_sale'];
             $last7DaysOrders[] = (int) $dInvQ->count();
         }
         $data['last7_days_labels'] = $last7DaysLabels;
         $data['last7_days_sales'] = $last7DaysSales;
         $data['last7_days_orders'] = $last7DaysOrders;
 
-        // Monthly Statistics for Analytics Chart
+        // Monthly Statistics for Analytics Chart (Option A: Locked original + date-wise adjustments)
         $currentYear = date('Y');
         $monthlySales = [];
         $monthlyPurchases = [];
         for ($m = 1; $m <= 12; $m++) {
             $mStart = Carbon::create($currentYear, $m, 1)->startOfMonth()->toDateString();
             $mEnd = Carbon::create($currentYear, $m, 1)->endOfMonth()->toDateString();
-            $mSaleQ = InvoiceItem::query()->whereBetween('date', [$mStart, $mEnd]);
+            $mMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($mStart, $mEnd, $branchScope);
             $mPurQ = Purchase::query()->whereBetween('date', [$mStart, $mEnd]);
             if (!$isGlobalSuperAdmin) {
-                $mSaleQ->whereIn('branch_id', $scopedBranchIds);
                 $mPurQ->whereIn('branch_id', $scopedBranchIds);
             }
-            $monthlySales[] = (float) InvoiceItem::getFakeSum($mSaleQ, 'inv_subtotal');
+            $monthlySales[] = (float) $mMetrics['net_sale'];
             $monthlyPurchases[] = (float) $mPurQ->sum('total_amount');
         }
         $data['monthly_sales'] = $monthlySales;
@@ -317,36 +316,24 @@ public static function getRealSum($query, $column)
         $scopedBranchIds = get_scoped_branch_ids();
         $isGlobalSuperAdmin = empty($scopedBranchIds);
 
-        $total_sale_today = 0;
-        $totalpurchase = 0;
-        $totalExpense = 0;
+        $branchScope = $isGlobalSuperAdmin ? null : $scopedBranchIds;
 
-        $grossSaleQ = InvoiceItem::whereBetween('date', $dateRange);
-        $returnSaleQ = ReturnItem::whereBetween('date', $dateRange);
+        // Option A: Date-wise locked original invoices + exact edit/exchange adjustments - returns
+        $metrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($sdate, $edate, $branchScope);
+        $prevMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($prevSdate, $prevEdate, $branchScope);
+
         $purchaseQ = Purchase::whereBetween('date', $dateRange);
         $expenseQ = Expense::whereBetween('date', $dateRange);
-
-        $prevGrossSaleQ = InvoiceItem::whereBetween('date', $prevDateRange);
-        $prevReturnSaleQ = ReturnItem::whereBetween('date', $prevDateRange);
-
         if (!$isGlobalSuperAdmin) {
-            $grossSaleQ->whereIn('branch_id', $scopedBranchIds);
-            $returnSaleQ->whereIn('branch_id', $scopedBranchIds);
             $purchaseQ->whereIn('branch_id', $scopedBranchIds);
             $expenseQ->whereIn('branch_id', $scopedBranchIds);
-            $prevGrossSaleQ->whereIn('branch_id', $scopedBranchIds);
-            $prevReturnSaleQ->whereIn('branch_id', $scopedBranchIds);
         }
 
-        $grossSale = InvoiceItem::getFakeSum($grossSaleQ, 'inv_subtotal');
-        $returnSale = $returnSaleQ->sum('subtotal');
-        $total_sale_today = max(0, $grossSale - $returnSale);
+        $total_sale_today = $metrics['net_sale'];
         $totalpurchase = max(0, (float) $purchaseQ->sum('total_amount'));
-        $totalExpense = $expenseQ->sum('amount');
+        $totalExpense = (float) $expenseQ->sum('amount');
 
-        $prevGrossSale = InvoiceItem::getFakeSum($prevGrossSaleQ, 'inv_subtotal');
-        $prevReturnSale = $prevReturnSaleQ->sum('subtotal');
-        $prev_sale = max(0, $prevGrossSale - $prevReturnSale);
+        $prev_sale = $prevMetrics['net_sale'];
 
         $prevPurchaseQ = Purchase::whereBetween('date', $prevDateRange);
         $prevExpenseQ = Expense::whereBetween('date', $prevDateRange);
@@ -357,8 +344,8 @@ public static function getRealSum($query, $column)
         $prev_purchase = max(0, (float) $prevPurchaseQ->sum('total_amount'));
         $prev_expense = (float) $prevExpenseQ->sum('amount');
 
-        $profit = $this->calculateProfit($dateRange);
-        $prev_profit = $this->calculateProfit($prevDateRange);
+        $profit = $metrics['net_profit'];
+        $prev_profit = $prevMetrics['net_profit'];
 
         // Orders metrics
         $invQ = Invoice::whereBetween('date', $dateRange);
@@ -418,14 +405,14 @@ public static function getRealSum($query, $column)
             ->where(function($q) {
                 $q->whereNotNull('invoice_id')
                   ->orWhereNotNull('actual_pay_id')
-                  ->orWhereIn('pay_type', ['invpay', 'duepay', 'pos', 'sslcommerz', 'customer_pay']);
+                  ->orWhereIn('pay_type', ['invpay', 'invpay_edit', 'duepay', 'pos', 'sslcommerz', 'customer_pay']);
             });
 
         $bankReturnQ = BankTransaction::whereBetween('date', $dateRange)
             ->where('trans_type', 'withdraw')
             ->where(function($q) {
                 $q->whereNotNull('return_id')
-                  ->orWhere('pay_type', 'rtn_pay');
+                  ->orWhereIn('pay_type', ['rtn_pay', 'rtn_pay_edit']);
             });
 
         if (!$isGlobalSuperAdmin) {
@@ -576,6 +563,8 @@ public static function getRealSum($query, $column)
 
         return [
             'sale'                  => $total_sale_today,
+            'adjustment_sale_diff'  => $metrics['adj_sale_diff'],
+            'adjustment_profit_diff'=> $metrics['adj_profit_diff'],
             'purchase'              => $totalpurchase,
             'expense'               => $totalExpense,
             'profit'                => $profit,
@@ -620,37 +609,9 @@ public static function getRealSum($query, $column)
     private function calculateProfit($dateRange)
     {
         $scopedBranchIds = get_scoped_branch_ids();
-        $isGlobalSuperAdmin = empty($scopedBranchIds);
-
-        $saleCostQ = InvoiceItem::whereBetween('date', $dateRange);
-        $purchaseCostQ = InvoiceItem::whereBetween('date', $dateRange);
-        $returnSaleQ = ReturnItem::whereBetween('date', $dateRange);
-        $returnPurQ = ReturnItem::whereBetween('date', $dateRange);
-        $discountQ = Invoice::query()->whereBetween('date', $dateRange);
-        $returnDisQ = ReturnTbl::whereBetween('date', $dateRange);
-
-        if (!$isGlobalSuperAdmin) {
-            $saleCostQ->whereIn('branch_id', $scopedBranchIds);
-            $purchaseCostQ->whereIn('branch_id', $scopedBranchIds);
-            $returnSaleQ->whereIn('branch_id', $scopedBranchIds);
-            $returnPurQ->whereIn('branch_id', $scopedBranchIds);
-            $discountQ->whereIn('branch_id', $scopedBranchIds);
-            $returnDisQ->whereIn('branch_id', $scopedBranchIds);
-        }
-
-        $saleCost = InvoiceItem::getFakeSum($saleCostQ, 'inv_subtotal');
-        $purchaseCost = InvoiceItem::getFakeSum($purchaseCostQ, 'pur_subtotal');
-        $returnSale = $returnSaleQ->sum('subtotal');
-        $returnPur = $returnPurQ->sum('pur_subtotal');
-        $discount = Invoice::getFakeSum($discountQ, 'discount_amount');
-        $returnDis = $returnDisQ->sum('discount_amount');
-
-        $netSale = $saleCost - $returnSale;
-        $netPur = $purchaseCost - $returnPur;
-        $dis = $discount - $returnDis;
-        $totalProfit = $netSale - $netPur;
-        $profit = $totalProfit - $dis;
-        return $profit;
+        $branchScope = empty($scopedBranchIds) ? null : $scopedBranchIds;
+        $metrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($dateRange[0], $dateRange[1], $branchScope);
+        return $metrics['net_profit'];
     }
 
 

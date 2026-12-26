@@ -331,19 +331,19 @@
                                         $product = App\Models\Product::where('id', $item->product_id)
                                             ->with('unit.related_unit')
                                             ->first();
-                                        if ($product->is_service == 0) {
+                                        if ($product && $product->is_service == 0 && $product->unit) {
                                             if ($product->unit->related_unit == null) {
-                                                $qty = $item->main_qty . ' ' . $product->unit->name;
+                                                $qty = $item->main_qty . ' ' . ($product->unit->name ?? 'pcs');
                                             } else {
                                                 $sub_qty = $item->sub_qty == null ? 0 : $item->sub_qty;
                                                 $qty =
                                                     $item->main_qty .
                                                     ' ' .
-                                                    $product->unit->name .
+                                                    ($product->unit->name ?? '') .
                                                     ' ' .
                                                     $sub_qty .
                                                     ' ' .
-                                                    $product->unit->related_unit->name;
+                                                    ($product->unit->related_unit->name ?? '');
                                             }
                                         } else {
                                             $qty = $item->main_qty . ' ' . 'pcs';

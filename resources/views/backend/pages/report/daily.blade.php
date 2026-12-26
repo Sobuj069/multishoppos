@@ -292,6 +292,7 @@
     if ($userBranchId == 1) {
         if ($filterBranchId) {
             $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $filterBranchId)->whereIn('pay_type', ['invpay', 'invpay_edit'])->where('date', $selectedDateStr), 'amount');
+            $today_sale_edit = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'invpay_edit')->where('date', $selectedDateStr), 'amount');
             $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $filterBranchId)->where('date', $selectedDateStr), 'total_due');
             $today_due_coll = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'duepay')->where('date', $selectedDateStr), 'amount');
             $today_deposit = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'ownpay')->where('date', $selectedDateStr)->sum('amount');
@@ -301,9 +302,11 @@
             $today_transfer = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'transfer')->where('date', $selectedDateStr)->sum('amount');
             $today_withdraw = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'ownwith')->where('date', $selectedDateStr)->sum('amount');
             $today_total_point_pay = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $filterBranchId)->where('date', $selectedDateStr), 'pay_point');
-            $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'rtn_pay')->where('date', $selectedDateStr)->sum('amount');
+            $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $filterBranchId)->whereIn('pay_type', ['rtn_pay', 'rtn_pay_edit'])->where('date', $selectedDateStr)->sum('amount');
+            $today_rtn_edit = App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'rtn_pay_edit')->where('date', $selectedDateStr)->sum('amount');
         } else {
             $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::whereIn('pay_type', ['invpay', 'invpay_edit'])->where('date', $selectedDateStr), 'amount');
+            $today_sale_edit = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('pay_type', 'invpay_edit')->where('date', $selectedDateStr), 'amount');
             $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('date', $selectedDateStr), 'total_due');
             $today_due_coll = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('pay_type', 'duepay')->where('date', $selectedDateStr), 'amount');
             $today_deposit = App\Models\BankTransaction::where('pay_type', 'ownpay')->where('date', $selectedDateStr)->sum('amount');
@@ -313,10 +316,12 @@
             $today_transfer = App\Models\BankTransaction::where('pay_type', 'transfer')->where('date', $selectedDateStr)->sum('amount');
             $today_withdraw = App\Models\BankTransaction::where('pay_type', 'ownwith')->where('date', $selectedDateStr)->sum('amount');
             $today_total_point_pay = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('date', $selectedDateStr), 'pay_point');
-            $today_rtn_pay = App\Models\BankTransaction::where('pay_type', 'rtn_pay')->where('date', $selectedDateStr)->sum('amount');
+            $today_rtn_pay = App\Models\BankTransaction::whereIn('pay_type', ['rtn_pay', 'rtn_pay_edit'])->where('date', $selectedDateStr)->sum('amount');
+            $today_rtn_edit = App\Models\BankTransaction::where('pay_type', 'rtn_pay_edit')->where('date', $selectedDateStr)->sum('amount');
         }
     } else {
         $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $userBranchId)->whereIn('pay_type', ['invpay', 'invpay_edit'])->where('date', $selectedDateStr), 'amount');
+        $today_sale_edit = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'invpay_edit')->where('date', $selectedDateStr), 'amount');
         $today_total_due = App\Models\Invoice::getFakeSum(App\Models\Invoice::where('branch_id', $userBranchId)->where('date', $selectedDateStr), 'total_due');
         $today_due_coll = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'duepay')->where('date', $selectedDateStr), 'amount');
         $today_deposit = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'ownpay')->where('date', $selectedDateStr)->sum('amount');
@@ -326,7 +331,8 @@
         $today_transfer = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'transfer')->where('date', $selectedDateStr)->sum('amount');
         $today_withdraw = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'ownwith')->where('date', $selectedDateStr)->sum('amount');
         $today_total_point_pay = App\Models\Invoice::where('branch_id', $userBranchId)->where('date', $selectedDateStr)->sum('pay_point');
-        $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'rtn_pay')->where('date', $selectedDateStr)->sum('amount');
+        $today_rtn_pay = App\Models\BankTransaction::where('branch_id', $userBranchId)->whereIn('pay_type', ['rtn_pay', 'rtn_pay_edit'])->where('date', $selectedDateStr)->sum('amount');
+        $today_rtn_edit = App\Models\BankTransaction::where('branch_id', $userBranchId)->where('pay_type', 'rtn_pay_edit')->where('date', $selectedDateStr)->sum('amount');
     }
 
     $today_total_inc = $today_sale + $today_due_coll + $today_deposit;
@@ -441,6 +447,9 @@
                                         <span class="badge badge-light border mr-1">🏷️ {{ $cash->bank_name }}: {{ number_format($cash_amount, 2) }}</span>
                                     @endif
                                 @endforeach
+                                @if(($today_sale_edit ?? 0) > 0)
+                                    <span class="badge badge-info text-white mr-1">✏️ {{ __('Includes Edit/Exchange Extra') }}: +{{ number_format($today_sale_edit, 2) }}</span>
+                                @endif
                             </div>
                         </div>
                         <span class="account-val text-success">{{ number_format($today_sale, 2) }}</span>
@@ -551,11 +560,16 @@
                     </div>
                     @endif
 
-                    <!-- Return Refunds -->
+                    <!-- Return & Edit/Exchange Refunds -->
                     @if($today_rtn_pay > 0)
                     <div class="account-item-row">
                         <div class="account-label-box">
-                            <span class="account-item-name">{{ __('Sales Return Refunds') }}</span>
+                            <span class="account-item-name">{{ __('Sales Return & Edit Refunds') }}</span>
+                            @if(($today_rtn_edit ?? 0) > 0)
+                                <div class="account-method-tags">
+                                    <span class="badge badge-warning text-dark">✏️ {{ __('Edit/Exchange Cash Refund') }}: {{ number_format($today_rtn_edit, 2) }}</span>
+                                </div>
+                            @endif
                         </div>
                         <span class="account-val text-danger">{{ number_format($today_rtn_pay, 2) }}</span>
                     </div>
@@ -579,6 +593,100 @@
             </div>
 
         </div>
+
+        {{-- ══ DATE-WISE INVOICE SALES & EDIT/EXCHANGE RECONCILIATION (OPTION A) ══ --}}
+        @php
+            $dm = $daily_metrics ?? null;
+            $dAdjs = $daily_adjustments ?? collect();
+        @endphp
+        @if($dm)
+        <div class="bank-summary-card mb-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                <h6 class="font-weight-bold text-uppercase text-muted m-0" style="font-size: 12px; letter-spacing: 0.5px;">
+                    <i class="fa fa-balance-scale mr-1 text-primary"></i> {{ __('Date-Wise Net Sales & Profit Summary on') }} {{ $formattedDate }}
+                </h6>
+                <span class="badge badge-light border text-muted">{{ __('Aligned with Dashboard & Sale Report') }}</span>
+            </div>
+            <div class="d-flex flex-wrap">
+                <div class="bank-pill-badge">
+                    <strong class="text-dark">{{ __('Original Invoices') }}:</strong>
+                    <span class="font-weight-bold font-monospace text-dark">{{ number_format($dm['base_net_sale'], 2) }} {{ $currency }}</span>
+                </div>
+                <div class="bank-pill-badge">
+                    <strong class="text-dark">{{ __('Edit / Exchange Adjustment') }}:</strong>
+                    <span class="font-weight-bold font-monospace {{ $dm['adj_sale_diff'] >= 0 ? 'text-primary' : 'text-danger' }}">
+                        {{ $dm['adj_sale_diff'] >= 0 ? '+' : '' }}{{ number_format($dm['adj_sale_diff'], 2) }} {{ $currency }}
+                    </span>
+                </div>
+                @if($dm['return_net_sale'] > 0)
+                <div class="bank-pill-badge">
+                    <strong class="text-dark">{{ __('Returns') }}:</strong>
+                    <span class="font-weight-bold font-monospace text-danger">-{{ number_format($dm['return_net_sale'], 2) }} {{ $currency }}</span>
+                </div>
+                @endif
+                <div class="bank-pill-badge" style="border-color: #3b82f6; background: #eff6ff;">
+                    <strong class="text-primary">{{ __('Date Net Sale') }}:</strong>
+                    <span class="font-weight-bold font-monospace text-primary">{{ number_format($dm['net_sale'], 2) }} {{ $currency }}</span>
+                </div>
+                <div class="bank-pill-badge" style="border-color: #10b981; background: #ecfdf5;">
+                    <strong class="text-success">{{ __('Date Net Profit') }}:</strong>
+                    <span class="font-weight-bold font-monospace {{ $dm['net_profit'] >= 0 ? 'text-success' : 'text-danger' }}">
+                        {{ $dm['net_profit'] >= 0 ? '+' : '' }}{{ number_format($dm['net_profit'], 2) }} {{ $currency }}
+                    </span>
+                </div>
+            </div>
+
+            @if($dAdjs->count() > 0)
+                <div class="table-responsive mt-3">
+                    <table class="table table-sm table-bordered mb-0" style="font-size: 12.5px;">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>{{ __('Invoice #') }}</th>
+                                <th>{{ __('Original Date') }}</th>
+                                <th>{{ __('Type') }}</th>
+                                <th class="text-right">{{ __('Old → New Total') }}</th>
+                                <th class="text-right">{{ __('Sale Diff') }}</th>
+                                <th class="text-right">{{ __('Cash Diff') }}</th>
+                                <th class="text-right">{{ __('Profit Diff') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($dAdjs as $adj)
+                                <tr>
+                                    <td>
+                                        @if($adj->invoice)
+                                            <a href="{{ route('invoice.show', $adj->invoice_id) }}" class="font-weight-bold text-primary">#{{ $adj->invoice->invoice_no }}</a>
+                                        @else
+                                            #{{ $adj->invoice_id }}
+                                        @endif
+                                        @if($adj->customer)
+                                            <small class="text-muted ml-1">({{ $adj->customer->name }})</small>
+                                        @endif
+                                    </td>
+                                    <td>{{ $adj->original_invoice_date ? date('d M, Y', strtotime($adj->original_invoice_date)) : '-' }}</td>
+                                    <td>
+                                        <span class="badge {{ $adj->type === 'exchange' ? 'badge-warning text-dark' : 'badge-info text-white' }}">
+                                            {{ ucfirst($adj->type) }}
+                                        </span>
+                                    </td>
+                                    <td class="text-right font-monospace">{{ number_format($adj->old_total_amount, 2) }} → {{ number_format($adj->new_total_amount, 2) }}</td>
+                                    <td class="text-right font-monospace font-weight-bold {{ $adj->sale_diff >= 0 ? 'text-primary' : 'text-danger' }}">
+                                        {{ $adj->sale_diff >= 0 ? '+' : '' }}{{ number_format($adj->sale_diff, 2) }}
+                                    </td>
+                                    <td class="text-right font-monospace {{ $adj->paid_diff >= 0 ? 'text-success' : 'text-danger' }}">
+                                        {{ $adj->paid_diff >= 0 ? '+' : '' }}{{ number_format($adj->paid_diff, 2) }}
+                                    </td>
+                                    <td class="text-right font-monospace font-weight-bold {{ $adj->profit_diff >= 0 ? 'text-success' : 'text-danger' }}">
+                                        {{ $adj->profit_diff >= 0 ? '+' : '' }}{{ number_format($adj->profit_diff, 2) }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+        @endif
 
         {{-- ══ BANK & CASH ACCOUNTS CLOSING SUMMARY ══ --}}
         <div class="bank-summary-card">

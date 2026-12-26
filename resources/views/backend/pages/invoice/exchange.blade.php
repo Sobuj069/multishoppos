@@ -213,12 +213,23 @@
                         @csrf
                         <div class="cart-container">
                             <div class="cart-head">
-                                <div class="input-group text-dark">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text barcod_style" id="basic-addon1">Selling Date :</span>
+                                <div class="row mb-2">
+                                    <div class="col-md-6 mb-2 mb-md-0">
+                                        <div class="input-group text-dark">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text barcod_style" id="basic-addon1"><i class="fa fa-lock mr-1"></i> Original Sale Date :</span>
+                                            </div>
+                                            <input type="date" class="form-control bg-light" readonly value="{{ $invoice->date }}" name="date">
+                                        </div>
                                     </div>
-                                    <input type="date" class="form-control" id="" readonly value="{{ $invoice->date }}"
-                                        name="date">
+                                    <div class="col-md-6">
+                                        <div class="input-group text-dark">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text barcod_style text-primary font-weight-bold"><i class="fa fa-calendar mr-1"></i> Exchange Date :</span>
+                                            </div>
+                                            <input type="date" class="form-control font-weight-bold border-primary" value="{{ date('Y-m-d') }}" name="exchange_date" required>
+                                        </div>
+                                    </div>
                                 </div>
                                 <hr>
                                 <div class="input-group mb-3">

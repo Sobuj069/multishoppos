@@ -1120,7 +1120,12 @@ class InvoiceController extends Controller
             return redirect()->back()->withInput();
         }
 
-        $editDate = date('Y-m-d');
+        \App\Models\InvoiceAdjustment::ensureTableExists();
+
+        $editDate = $request->filled('edit_date')
+            ? Carbon::parse($request->edit_date)->toDateString()
+            : date('Y-m-d');
+        $originalInvoiceDate = $invoice->date ?: ($request->date ?? date('Y-m-d'));
         $branchId = $invoice->branch_id;
 
         if (!$request->has('product_id') || !is_array($request->product_id) || count($request->product_id) === 0) {
@@ -1250,23 +1255,47 @@ class InvoiceController extends Controller
             }
         }
 
-        // Track old total paid before update
+        // Track pre-edit values before update (Option A: Lock original invoice baseline on first edit)
         $oldTotalPaid = (float) $invoice->total_paid;
+        $prevTotalAmount = (float) $invoice->total_amount;
+        $prevEstimatedAmount = (float) $invoice->estimated_amount;
+        $prevDiscountAmount = (float) $invoice->discount_amount;
+        $prevPurCost = (float) $oldItems->sum('pur_subtotal');
 
         // Perform Update in DB Transaction
-        DB::transaction(function () use ($request, $invoice, $oldItems, $oldItemsMap, $newItemsMap, $editDate, $oldTotalPaid) {
-            
-            // Update Invoice fields
-            $totalAmount = (float)$request->total_amount;
-            $totalPaid = (float)$request->total_paid;
+        DB::transaction(function () use (
+            $request,
+            $invoice,
+            $oldItems,
+            $oldItemsMap,
+            $newItemsMap,
+            $editDate,
+            $originalInvoiceDate,
+            $oldTotalPaid,
+            $prevTotalAmount,
+            $prevEstimatedAmount,
+            $prevDiscountAmount,
+            $prevPurCost
+        ) {
+            // Lock original invoice baseline on first edit so original date always reflects original sale
+            if ($invoice->original_total_amount === null) {
+                $invoice->original_total_amount = $prevTotalAmount;
+                $invoice->original_estimated_amount = $prevEstimatedAmount;
+                $invoice->original_discount_amount = $prevDiscountAmount;
+                $invoice->original_pur_cost = $prevPurCost;
+            }
+
+            // Update Invoice fields (keep original invoice date locked!)
+            $totalAmount = (float) $request->total_amount;
+            $totalPaid = (float) $request->total_paid;
 
             $due = max(0, $totalAmount - $totalPaid);
             $change = max(0, $totalPaid - $totalAmount);
 
-            $invoice->date = $request->date ?? $invoice->date;
-            $invoice->estimated_amount = $request->estimated_amount;
+            $invoice->date = $originalInvoiceDate;
+            $invoice->estimated_amount = (float) ($request->estimated_amount ?? 0);
             $invoice->discount = ($request->discount_amount == null) ? '0.00' : $request->discount_amount;
-            $invoice->discount_amount = $request->discount;
+            $invoice->discount_amount = (float) ($request->discount ?? 0);
             $invoice->total_amount = $totalAmount;
             $invoice->total_paid = $totalPaid;
             $invoice->total_due = $due;
@@ -1310,15 +1339,13 @@ class InvoiceController extends Controller
                 $oldItem->delete();
             }
 
-            // STEP 2: Save new items and deduct stock
+            // STEP 2: Save new items and deduct stock (all items stay stamped on original invoice date;
+            // exact edit-date delta is recorded in invoice_adjustments for Option A date-wise reporting)
             $productIds = $request->input('product_id', []);
             foreach ($productIds as $key => $product_id) {
                 $find_unit_id = Product::where('id', $product_id)->first();
                 $variation_id = $request->variation_id[$key] ?? null;
-                $mapKey = $product_id . '_' . ($variation_id ?? 0);
 
-                $origDate = isset($oldItemsMap[$mapKey]) ? ($oldItemsMap[$mapKey]['date'] ?? $invoice->date) : $editDate;
-                $prevMainQty = isset($oldItemsMap[$mapKey]) ? (float)($oldItemsMap[$mapKey]['main_qty']) : 0;
                 $reqMainQty = (float)($request->main_qty[$key] ?? 0);
                 $reqSubQty = (float)($request->sub_qty[$key] ?? 0);
 
@@ -1327,16 +1354,20 @@ class InvoiceController extends Controller
                     $selectedImeis = $this->parseImeis($request->imei[$key] ?? null);
                 }
 
-                // If quantity was increased on an existing item:
-                if (isset($oldItemsMap[$mapKey]) && $reqMainQty > $prevMainQty && $prevMainQty > 0 && empty($selectedImeis)) {
-                    // Row 1: previous qty with original date
-                    $this->createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $prevMainQty, $reqSubQty, $request->rate[$key], $request->product_discount[$key] ?? 0, $origDate, null, $request->warranty_value[$key] ?? null, $request->warranty_unit[$key] ?? null);
-                    // Row 2: additional qty with today's edit date
-                    $this->createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $reqMainQty - $prevMainQty, 0, $request->rate[$key], 0, $editDate, null, $request->warranty_value[$key] ?? null, $request->warranty_unit[$key] ?? null);
-                } else {
-                    $itemDate = isset($oldItemsMap[$mapKey]) ? $origDate : $editDate;
-                    $this->createInvoiceItemRow($invoice, $find_unit_id, $product_id, $variation_id, $reqMainQty, $reqSubQty, $request->rate[$key], $request->product_discount[$key] ?? 0, $itemDate, $selectedImeis, $request->warranty_value[$key] ?? null, $request->warranty_unit[$key] ?? null);
-                }
+                $this->createInvoiceItemRow(
+                    $invoice,
+                    $find_unit_id,
+                    $product_id,
+                    $variation_id,
+                    $reqMainQty,
+                    $reqSubQty,
+                    $request->rate[$key],
+                    $request->product_discount[$key] ?? 0,
+                    $originalInvoiceDate,
+                    $selectedImeis,
+                    $request->warranty_value[$key] ?? null,
+                    $request->warranty_unit[$key] ?? null
+                );
 
                 if (!empty($selectedImeis)) {
                     SerialNumber::where('product_id', $product_id)
@@ -1345,25 +1376,27 @@ class InvoiceController extends Controller
                 }
             }
 
+            $newPurCost = (float) InvoiceItem::where('invoice_id', $invoice->id)->sum('pur_subtotal');
+
             // ===== STEP 3: DATE-WISE CASH & BANK DIFFERENTIAL TRANSACTION =====
             $existingBankTx = BankTransaction::where('invoice_id', $invoice->id)->first();
             $bankId = $existingBankTx ? $existingBankTx->bank_id : 1;
 
             // Notice: Historical payment records maintain their original collection dates.
-            // Any additional or reduced payment difference is recorded on today's edit date ($editDate).
+            // Any additional or reduced payment difference is recorded on the selected edit date ($editDate).
             $existingNetPaid = (float) BankTransaction::where('invoice_id', $invoice->id)
                 ->selectRaw("SUM(CASE WHEN trans_type = 'deposit' THEN amount WHEN trans_type = 'withdraw' THEN -amount ELSE 0 END) as total")
                 ->value('total');
 
             $txCount = BankTransaction::where('invoice_id', $invoice->id)->count();
+            $diffPaid = round($totalPaid - $existingNetPaid, 2);
 
             if ($txCount === 0 && $totalPaid > 0) {
-                // Initial payment entry if none existed before
                 BankTransaction::create([
                     'trans_type' => 'deposit',
-                    'pay_type'   => 'invpay',
+                    'pay_type'   => 'invpay_edit',
                     'branch_id'  => $invoice->branch_id,
-                    'date'       => $request->date,
+                    'date'       => $editDate,
                     'bank_id'    => $bankId,
                     'invoice_id' => $invoice->id,
                     'amount'     => $totalPaid,
@@ -1371,9 +1404,9 @@ class InvoiceController extends Controller
                 ]);
 
                 Transaction::create([
-                    'transaction_type' => 'Received from Customer',
+                    'transaction_type' => 'Received from Customer (Invoice Edit)',
                     'branch_id'        => $invoice->branch_id,
-                    'date'             => $request->date,
+                    'date'             => $editDate,
                     'invoice_id'       => $invoice->id,
                     'customer_id'      => $request->customer_id,
                     'debit'            => null,
@@ -1382,15 +1415,13 @@ class InvoiceController extends Controller
                     'created_by'       => auth()->id(),
                 ]);
             } else {
-                $diffPaid = $totalPaid - $existingNetPaid;
-
                 if ($diffPaid > 0) {
-                    // Additional payment collected on TODAY'S edit date
+                    // Additional payment collected on SELECTED edit date
                     BankTransaction::create([
                         'trans_type' => 'deposit',
                         'pay_type'   => 'invpay_edit',
                         'branch_id'  => $invoice->branch_id,
-                        'date'       => $editDate, // Hit today's cash date!
+                        'date'       => $editDate,
                         'bank_id'    => $bankId,
                         'invoice_id' => $invoice->id,
                         'amount'     => $diffPaid,
@@ -1409,7 +1440,7 @@ class InvoiceController extends Controller
                         'created_by'       => auth()->id(),
                     ]);
                 } elseif ($diffPaid < 0) {
-                    // Paid amount decreased: log cash refund on TODAY'S edit date
+                    // Paid amount decreased: log cash refund on SELECTED edit date
                     $refundVal = abs($diffPaid);
                     BankTransaction::create([
                         'trans_type' => 'withdraw',
@@ -1450,7 +1481,7 @@ class InvoiceController extends Controller
                 Transaction::create([
                     'transaction_type' => 'Invoice',
                     'branch_id'        => $invoice->branch_id,
-                    'date'             => $request->date,
+                    'date'             => $originalInvoiceDate,
                     'invoice_id'       => $invoice->id,
                     'customer_id'      => $request->customer_id,
                     'debit'            => $totalAmount,
@@ -1458,9 +1489,9 @@ class InvoiceController extends Controller
                     'created_by'       => auth()->id(),
                 ]);
             } else {
-                // Update date of initial invoice transaction if user changed invoice date
+                // Keep initial invoice transaction locked on original invoice date
                 $initialInvoiceTx->update([
-                    'date' => $request->date,
+                    'date' => $originalInvoiceDate,
                 ]);
 
                 $existingNetDebit = (float) Transaction::where('invoice_id', $invoice->id)
@@ -1471,7 +1502,7 @@ class InvoiceController extends Controller
                     ->selectRaw("SUM(CASE WHEN debit IS NOT NULL THEN debit ELSE 0 END) - SUM(CASE WHEN credit IS NOT NULL THEN credit ELSE 0 END) as total")
                     ->value('total');
 
-                $diffDebit = $totalAmount - $existingNetDebit;
+                $diffDebit = round($totalAmount - $existingNetDebit, 2);
 
                 if ($diffDebit > 0) {
                     Transaction::create([
@@ -1496,6 +1527,48 @@ class InvoiceController extends Controller
                         'created_by'       => auth()->id(),
                     ]);
                 }
+            }
+
+            // ===== STEP 4B: OPTION A DATE-WISE ADJUSTMENT LEDGER =====
+            $saleDiff = round($totalAmount - $prevTotalAmount, 2);
+            $grossDiff = round((float) $invoice->estimated_amount - $prevEstimatedAmount, 2);
+            $discountDiff = round((float) $invoice->discount_amount - $prevDiscountAmount, 2);
+            $costDiff = round($newPurCost - $prevPurCost, 2);
+            $profitDiff = round($saleDiff - $costDiff, 2);
+
+            if (
+                abs($saleDiff) > 0.001 ||
+                abs($grossDiff) > 0.001 ||
+                abs($discountDiff) > 0.001 ||
+                abs($costDiff) > 0.001 ||
+                abs($diffPaid) > 0.001
+            ) {
+                \App\Models\InvoiceAdjustment::create([
+                    'invoice_id'            => $invoice->id,
+                    'branch_id'             => $invoice->branch_id,
+                    'customer_id'           => $invoice->customer_id,
+                    'user_id'               => auth()->id(),
+                    'adjustment_date'       => $editDate,
+                    'original_invoice_date' => $originalInvoiceDate,
+                    'type'                  => 'edit',
+                    'old_total_amount'      => $prevTotalAmount,
+                    'new_total_amount'      => $totalAmount,
+                    'sale_diff'             => $saleDiff,
+                    'old_estimated_amount'  => $prevEstimatedAmount,
+                    'new_estimated_amount'  => (float) $invoice->estimated_amount,
+                    'gross_diff'            => $grossDiff,
+                    'old_discount_amount'   => $prevDiscountAmount,
+                    'new_discount_amount'   => (float) $invoice->discount_amount,
+                    'discount_diff'         => $discountDiff,
+                    'old_pur_cost'          => $prevPurCost,
+                    'new_pur_cost'          => $newPurCost,
+                    'cost_diff'             => $costDiff,
+                    'profit_diff'           => $profitDiff,
+                    'old_paid'              => $existingNetPaid,
+                    'new_paid'              => $totalPaid,
+                    'paid_diff'             => $diffPaid,
+                    'note'                  => $request->note ?? ("Invoice #{$invoice->invoice_no} edited on {$editDate}"),
+                ]);
             }
 
             // ===== STEP 4: PRODUCT EDIT LOGS AUDIT TRAIL =====
@@ -1605,31 +1678,69 @@ class InvoiceController extends Controller
 
     public function updateExchangeInvoice(Request $request)
     {
-        // dd($request->all());
-        $invoice = Invoice::findOrFail($request->id);
-        $today = date('Y-m-d');
-        $invoice->estimated_amount = $request->estimated_amount;
-        $invoice->discount = $request->discount_amount ?? 0.00;
-        $invoice->discount_amount = $request->discount ?? 0.00;
-        $invoice->total_amount = $request->payable_amount;
+        \App\Models\InvoiceAdjustment::ensureTableExists();
 
-        $due = $request->payable_amount - $request->total_paid;
-        $invoice->total_due = $due > 0 ? $due : 0.00;
-        $invoice->change_amount = $due < 0 ? abs($due) : 0.00;
-        $invoice->is_edited = 2;
-        $invoice->edit_status = 'exchange';
-        $invoice->status = ($due > 0) ? 0 : 1;
-        $invoice->updated_by = auth()->id();
+        $invoice = Invoice::findOrFail($request->id);
+        $exchangeDate = $request->filled('exchange_date')
+            ? Carbon::parse($request->exchange_date)->toDateString()
+            : date('Y-m-d');
+        $originalInvoiceDate = $invoice->date ?: date('Y-m-d');
 
         if (!$request->has('product_id') || !is_array($request->product_id) || count($request->product_id) === 0) {
             session()->flash('error', __('Please select at least one product to exchange.'));
             return redirect()->back()->withInput();
         }
 
-        DB::transaction(function () use ($request, $invoice, $today) {
+        // Capture pre-exchange baseline BEFORE modifying invoice or items (Option A)
+        $oldExchangeItems = InvoiceItem::where('invoice_id', $invoice->id)->get();
+        $prevTotalAmount = (float) $invoice->total_amount;
+        $prevEstimatedAmount = (float) $invoice->estimated_amount;
+        $prevDiscountAmount = (float) $invoice->discount_amount;
+        $prevPurCost = (float) $oldExchangeItems->sum('pur_subtotal');
+
+        $newTotalAmount = (float) ($request->payable_amount ?? 0);
+        $newEstimatedAmount = (float) ($request->estimated_amount ?? 0);
+        $newDiscountAmount = (float) ($request->discount ?? 0);
+        $newPaid = (float) ($request->total_paid ?? 0);
+
+        DB::transaction(function () use (
+            $request,
+            $invoice,
+            $oldExchangeItems,
+            $exchangeDate,
+            $originalInvoiceDate,
+            $prevTotalAmount,
+            $prevEstimatedAmount,
+            $prevDiscountAmount,
+            $prevPurCost,
+            $newTotalAmount,
+            $newEstimatedAmount,
+            $newDiscountAmount,
+            $newPaid
+        ) {
+            // Lock original invoice baseline on first edit/exchange
+            if ($invoice->original_total_amount === null) {
+                $invoice->original_total_amount = $prevTotalAmount;
+                $invoice->original_estimated_amount = $prevEstimatedAmount;
+                $invoice->original_discount_amount = $prevDiscountAmount;
+                $invoice->original_pur_cost = $prevPurCost;
+            }
+
+            $invoice->date = $originalInvoiceDate;
+            $invoice->estimated_amount = $newEstimatedAmount;
+            $invoice->discount = $request->discount_amount ?? 0.00;
+            $invoice->discount_amount = $newDiscountAmount;
+            $invoice->total_amount = $newTotalAmount;
+
+            $due = $newTotalAmount - $newPaid;
+            $invoice->total_due = $due > 0 ? $due : 0.00;
+            $invoice->change_amount = $due < 0 ? abs($due) : 0.00;
+            $invoice->is_edited = 2;
+            $invoice->edit_status = 'exchange';
+            $invoice->status = ($due > 0) ? 0 : 1;
+            $invoice->updated_by = auth()->id();
 
             // STEP 1️⃣ — Restore stock from old invoice items
-            $oldExchangeItems = InvoiceItem::where('invoice_id', $invoice->id)->get();
             foreach ($oldExchangeItems as $oldItem) {
                 if ($oldItem->imei) {
                     $oldImeis = $this->parseImeis($oldItem->imei);
@@ -1654,14 +1765,14 @@ class InvoiceController extends Controller
                 $item->delete();
             }
 
-            // STEP 2️⃣ — Create updated items and deduct new stock
+            // STEP 2️⃣ — Create updated items and deduct new stock (items remain stamped on original date)
             $productIds = $request->input('product_id', []);
             foreach ($productIds as $key => $productId) {
                 $product = Product::find($productId);
                 $variationId = $request->variation[$key] ?? null;
 
                 $invoiceItem = new InvoiceItem();
-                $invoiceItem->date = $invoice->date;
+                $invoiceItem->date = $originalInvoiceDate;
                 $invoiceItem->invoice_id = $invoice->id;
                 $invoiceItem->branch_id = $invoice->branch_id;
                 $invoiceItem->product_id = $productId;
@@ -1710,7 +1821,9 @@ class InvoiceController extends Controller
                 }
             }
 
-            // STEP 3️⃣ — Update Transactions & Payments
+            $newPurCost = (float) InvoiceItem::where('invoice_id', $invoice->id)->sum('pur_subtotal');
+
+            // STEP 3️⃣ — Update Transactions & Payments on SELECTED exchange date
             $existingBankTx = BankTransaction::where('invoice_id', $invoice->id)->first();
             $bankId = $existingBankTx ? $existingBankTx->bank_id : 1;
 
@@ -1718,15 +1831,15 @@ class InvoiceController extends Controller
                 ->selectRaw("SUM(CASE WHEN trans_type = 'deposit' THEN amount WHEN trans_type = 'withdraw' THEN -amount ELSE 0 END) as total")
                 ->value('total');
 
-            $newPaid = (float) $request->total_paid;
-            $diffPaid = $newPaid - $existingNetPaid;
+            $diffPaid = round($newPaid - $existingNetPaid, 2);
+            $customerId = $request->customer_id ?? $invoice->customer_id;
 
             if ($diffPaid > 0) {
                 BankTransaction::create([
                     'trans_type' => 'deposit',
                     'pay_type'   => 'invpay_edit',
                     'branch_id'  => $invoice->branch_id,
-                    'date'       => $today,
+                    'date'       => $exchangeDate,
                     'bank_id'    => $bankId,
                     'invoice_id' => $invoice->id,
                     'amount'     => $diffPaid,
@@ -1736,9 +1849,9 @@ class InvoiceController extends Controller
                 Transaction::create([
                     'transaction_type' => 'Received from Customer (Exchange)',
                     'branch_id'        => $invoice->branch_id,
-                    'date'             => $today,
+                    'date'             => $exchangeDate,
                     'invoice_id'       => $invoice->id,
-                    'customer_id'      => $request->customer_id,
+                    'customer_id'      => $customerId,
                     'debit'            => null,
                     'credit'           => $diffPaid,
                     'bank_id'          => $bankId,
@@ -1750,7 +1863,7 @@ class InvoiceController extends Controller
                     'trans_type' => 'withdraw',
                     'pay_type'   => 'rtn_pay_edit',
                     'branch_id'  => $invoice->branch_id,
-                    'date'       => $today,
+                    'date'       => $exchangeDate,
                     'bank_id'    => $bankId,
                     'invoice_id' => $invoice->id,
                     'amount'     => $refundVal,
@@ -1760,9 +1873,9 @@ class InvoiceController extends Controller
                 Transaction::create([
                     'transaction_type' => 'Return Money to Customer (Exchange)',
                     'branch_id'        => $invoice->branch_id,
-                    'date'             => $today,
+                    'date'             => $exchangeDate,
                     'invoice_id'       => $invoice->id,
-                    'customer_id'      => $request->customer_id,
+                    'customer_id'      => $customerId,
                     'debit'            => $refundVal,
                     'credit'           => null,
                     'bank_id'          => $bankId,
@@ -1770,12 +1883,88 @@ class InvoiceController extends Controller
                 ]);
             }
 
+            // Update customer ledger debit/credit delta on SELECTED exchange date
+            $existingNetDebit = (float) Transaction::where('invoice_id', $invoice->id)
+                ->where(function ($q) {
+                    $q->where('transaction_type', 'Invoice')
+                      ->orWhere('transaction_type', 'like', '%Invoice Product%');
+                })
+                ->selectRaw("SUM(CASE WHEN debit IS NOT NULL THEN debit ELSE 0 END) - SUM(CASE WHEN credit IS NOT NULL THEN credit ELSE 0 END) as total")
+                ->value('total');
+
+            $diffDebit = round($newTotalAmount - $existingNetDebit, 2);
+            if ($diffDebit > 0) {
+                Transaction::create([
+                    'transaction_type' => 'Invoice Product Added (Exchange)',
+                    'branch_id'        => $invoice->branch_id,
+                    'date'             => $exchangeDate,
+                    'invoice_id'       => $invoice->id,
+                    'customer_id'      => $customerId,
+                    'debit'            => $diffDebit,
+                    'credit'           => null,
+                    'created_by'       => auth()->id(),
+                ]);
+            } elseif ($diffDebit < 0) {
+                Transaction::create([
+                    'transaction_type' => 'Invoice Product Removed (Exchange)',
+                    'branch_id'        => $invoice->branch_id,
+                    'date'             => $exchangeDate,
+                    'invoice_id'       => $invoice->id,
+                    'customer_id'      => $customerId,
+                    'debit'            => null,
+                    'credit'           => abs($diffDebit),
+                    'created_by'       => auth()->id(),
+                ]);
+            }
+
             $invoice->total_paid = $newPaid;
             $invoice->save();
+
+            // STEP 4️⃣ — Option A Date-Wise Adjustment Ledger
+            $saleDiff = round($newTotalAmount - $prevTotalAmount, 2);
+            $grossDiff = round($newEstimatedAmount - $prevEstimatedAmount, 2);
+            $discountDiff = round($newDiscountAmount - $prevDiscountAmount, 2);
+            $costDiff = round($newPurCost - $prevPurCost, 2);
+            $profitDiff = round($saleDiff - $costDiff, 2);
+
+            if (
+                abs($saleDiff) > 0.001 ||
+                abs($grossDiff) > 0.001 ||
+                abs($discountDiff) > 0.001 ||
+                abs($costDiff) > 0.001 ||
+                abs($diffPaid) > 0.001
+            ) {
+                \App\Models\InvoiceAdjustment::create([
+                    'invoice_id'            => $invoice->id,
+                    'branch_id'             => $invoice->branch_id,
+                    'customer_id'           => $customerId,
+                    'user_id'               => auth()->id(),
+                    'adjustment_date'       => $exchangeDate,
+                    'original_invoice_date' => $originalInvoiceDate,
+                    'type'                  => 'exchange',
+                    'old_total_amount'      => $prevTotalAmount,
+                    'new_total_amount'      => $newTotalAmount,
+                    'sale_diff'             => $saleDiff,
+                    'old_estimated_amount'  => $prevEstimatedAmount,
+                    'new_estimated_amount'  => $newEstimatedAmount,
+                    'gross_diff'            => $grossDiff,
+                    'old_discount_amount'   => $prevDiscountAmount,
+                    'new_discount_amount'   => $newDiscountAmount,
+                    'discount_diff'         => $discountDiff,
+                    'old_pur_cost'          => $prevPurCost,
+                    'new_pur_cost'          => $newPurCost,
+                    'cost_diff'             => $costDiff,
+                    'profit_diff'           => $profitDiff,
+                    'old_paid'              => $existingNetPaid,
+                    'new_paid'              => $newPaid,
+                    'paid_diff'             => $diffPaid,
+                    'note'                  => "Invoice #{$invoice->invoice_no} exchanged on {$exchangeDate}",
+                ]);
+            }
         });
 
         session()->flash('success', __('Successfully updated exchange invoice.'));
-        logActivity('Exchange Invoice', "Invoice #{$invoice->invoice_no} exchanged", $invoice);
+        logActivity('Exchange Invoice', "Invoice #{$invoice->invoice_no} exchanged on {$exchangeDate}", $invoice);
         return redirect()->route('invoice.index');
     }
 
@@ -1846,6 +2035,11 @@ class InvoiceController extends Controller
                 }
             }
             $transaction->delete();
+        }
+
+        // Remove Option A adjustment ledger entries for deleted invoice
+        if (\App\Models\InvoiceAdjustment::ensureTableExists()) {
+            \App\Models\InvoiceAdjustment::where('invoice_id', $invoice->id)->delete();
         }
 
         // Capture info before delete

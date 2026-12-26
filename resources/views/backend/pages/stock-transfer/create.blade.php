@@ -398,7 +398,7 @@
         // $('body').addClass('toggle-menu');
         $('#product_search').blur();
 
-        var localData = localStorage.getItem('pos-items') ? JSON.parse(localStorage.getItem('pos-items')) : [];
+        var localData = localStorage.getItem('transfer-items') ? JSON.parse(localStorage.getItem('transfer-items')) : [];
 
         function showList() {
             if (localData.length <= 0) {
@@ -628,7 +628,7 @@
                     variation_code: variation_code // store variation_code
                 });
 
-                localStorage.setItem('pos-items', JSON.stringify(localData));
+                localStorage.setItem('transfer-items', JSON.stringify(localData));
 
                 // DOM এ নতুন row add
                 domPrepend(data, index, variation_code);
@@ -676,20 +676,20 @@
 
         // Manage Addition and Removal from LocalStorage
         function pExist(pid) {
-            let ldata = localStorage.getItem('pos-items') ? JSON.parse(localStorage.getItem('pos-items')) : [];
+            let ldata = localStorage.getItem('transfer-items') ? JSON.parse(localStorage.getItem('transfer-items')) : [];
             return ldata.some(function(el) {
                 return el.product.id === pid
             });
         }
 
         function storedata(data) {
-            if (localStorage.getItem('pos-items') != null) {
-                cartList = JSON.parse(localStorage.getItem('pos-items'))
+            if (localStorage.getItem('transfer-items') != null) {
+                cartList = JSON.parse(localStorage.getItem('transfer-items'))
                 cartList.push(data);
             } else {
                 cartList.push(data);
             }
-            localStorage.setItem('pos-items', JSON.stringify(cartList));
+            localStorage.setItem('transfer-items', JSON.stringify(cartList));
         }
 
         var weight = null;
@@ -835,8 +835,8 @@
         $(document).on('click', '.remove-btn', function() {
             let itemIndex = $(this).attr('data-value');
             localData.splice(itemIndex, 1);
-            localStorage.removeItem('pos-items');
-            localStorage.setItem('pos-items', JSON.stringify(localData))
+            localStorage.removeItem('transfer-items');
+            localStorage.setItem('transfer-items', JSON.stringify(localData))
             $(this).parents('tr').remove();
             estimatedAmount();
         });
@@ -871,7 +871,7 @@
         });
 
         $("#clearList").on('click', function() {
-            localStorage.removeItem('pos-items');
+            localStorage.removeItem('transfer-items');
             $("#tbody").html(empty);
             estimatedAmount();
         });
@@ -1483,7 +1483,34 @@
             //     });
             //     return false;
             // }
-            localStorage.clear();
+            var to_branch_id = $("#to_branch_id").val();
+            var from_branch_id = $("#from_branch_id").val() || $('input[name="from_branch_id"]').val();
+            var itemCount = $("#tbody tr").length;
+
+            if (!to_branch_id) {
+                iziToast.warning({
+                    title: "{{ __('Please select a destination branch.') }}",
+                    position: "topRight",
+                });
+                $("#to_branch_id").focus();
+                return false;
+            }
+            if (from_branch_id && String(from_branch_id) === String(to_branch_id)) {
+                iziToast.warning({
+                    title: "{{ __('Source and destination branch cannot be the same.') }}",
+                    position: "topRight",
+                });
+                return false;
+            }
+            if (itemCount === 0) {
+                iziToast.warning({
+                    title: "{{ __('Please add at least one product to transfer.') }}",
+                    position: "topRight",
+                });
+                return false;
+            }
+
+            localStorage.removeItem('transfer-items');
             $("#payment_form").submit();
         });
 
