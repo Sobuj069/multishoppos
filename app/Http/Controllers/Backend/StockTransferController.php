@@ -20,6 +20,24 @@ use App\Http\Controllers\Controller;
 class StockTransferController extends Controller
 {
     /**
+     * Enforce strict tenant/branch ownership on Transfer actions (receive, cancel, print, delete).
+     */
+    private function authorizeTransferAccess(Transfer $transfer): void
+    {
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (empty($scopedBranchIds)) {
+            return; // Global SuperAdmin
+        }
+
+        if (
+            !in_array((int) $transfer->from_branch_id, $scopedBranchIds, true) &&
+            !in_array((int) $transfer->to_branch_id, $scopedBranchIds, true)
+        ) {
+            abort(403, __('Unauthorized access to this stock transfer.'));
+        }
+    }
+
+    /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
@@ -29,16 +47,27 @@ class StockTransferController extends Controller
         $data['endDate'] = $request->endDate;
         $data['product_id'] = $request->product_id;
 
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
-        $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
 
         $query = Transfer::with(['fromBranch', 'toBranch', 'user']);
 
-        if ($branchId) {
-            $query->where(function ($q) use ($branchId) {
-                $q->where('from_branch_id', $branchId)
-                  ->orWhere('to_branch_id', $branchId);
+        if (!empty($scopedBranchIds)) {
+            $query->where(function ($q) use ($scopedBranchIds) {
+                $q->whereIn('from_branch_id', $scopedBranchIds)
+                  ->orWhereIn('to_branch_id', $scopedBranchIds);
+            });
+            if ($filterBranchId && in_array((int) $filterBranchId, $scopedBranchIds, true)) {
+                $query->where(function ($q) use ($filterBranchId) {
+                    $q->where('from_branch_id', (int) $filterBranchId)
+                      ->orWhere('to_branch_id', (int) $filterBranchId);
+                });
+            }
+        } elseif ($filterBranchId) {
+            $query->where(function ($q) use ($filterBranchId) {
+                $q->where('from_branch_id', (int) $filterBranchId)
+                  ->orWhere('to_branch_id', (int) $filterBranchId);
             });
         }
 
@@ -100,7 +129,11 @@ class StockTransferController extends Controller
             'main_qty'     => 'required|array|min:1',
         ]);
 
-        $allowedBranches = Branch::pluck('id')->toArray();
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        $allowedBranches = !empty($scopedBranchIds)
+            ? $scopedBranchIds
+            : Branch::pluck('id')->map(fn ($id) => (int) $id)->toArray();
+
         if (!in_array((int) $request->to_branch_id, $allowedBranches, true)) {
             return back()->withInput()->with('error', __('Invalid destination branch selected. You can only transfer stock between branches in your organization.'));
         }
@@ -109,6 +142,10 @@ class StockTransferController extends Controller
         $fromBranchId = ($userBranchId == 1 && $request->filled('from_branch_id'))
             ? (int) $request->from_branch_id
             : (int) $userBranchId;
+
+        if (!empty($scopedBranchIds) && !in_array($fromBranchId, $scopedBranchIds, true)) {
+            return back()->withInput()->with('error', __('Unauthorized source branch selected.'));
+        }
 
         if ($fromBranchId === (int) $request->to_branch_id) {
             return back()->withInput()->with('error', __('Source branch and destination branch cannot be the same.'));
@@ -213,6 +250,13 @@ class StockTransferController extends Controller
 
     public function transferReceive(Request $request, $id)
     {
+        $transferCheck = Transfer::findOrFail($id);
+        $this->authorizeTransferAccess($transferCheck);
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds) && !in_array((int) $transferCheck->to_branch_id, $scopedBranchIds, true)) {
+            abort(403, __('Only the destination branch or tenant administrator can receive this transfer.'));
+        }
+
         $received = false;
 
         DB::transaction(function () use ($id, &$received) {
@@ -321,6 +365,7 @@ class StockTransferController extends Controller
         if (!$transfer) {
             return back()->with('error', __('Transfer record not found.'));
         }
+        $this->authorizeTransferAccess($transfer);
         if ((int) $transfer->status === 2) {
             return back()->with('error', __('This transfer is already cancelled.'));
         }
@@ -394,7 +439,8 @@ class StockTransferController extends Controller
     public function transferPrint(Request $request, $id)
     {
         $transfer = Transfer::with('transferItems')
-            ->where('id', $id)->first();
+            ->where('id', $id)->firstOrFail();
+        $this->authorizeTransferAccess($transfer);
         return view('backend.pages.stock-transfer.print', compact('transfer'));
     }
 
@@ -432,6 +478,7 @@ class StockTransferController extends Controller
         if (!$transfer) {
             return back()->with('error', __('Transfer record not found.'));
         }
+        $this->authorizeTransferAccess($transfer);
 
         // Guard: If received, prevent deleting when destination stock was already sold/used
         if ((int) $transfer->status === 1) {

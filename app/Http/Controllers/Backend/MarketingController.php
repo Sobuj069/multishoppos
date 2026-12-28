@@ -9,9 +9,20 @@ use App\Models\Branch;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class MarketingController extends Controller
 {
+    private function getScopedProducts()
+    {
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (empty($scopedBranchIds)) {
+            return Product::orderBy('name', 'asc')->get();
+        }
+        $validIds = function_exists('get_valid_branch_product_ids') ? get_valid_branch_product_ids() : [];
+        return Product::whereIn('id', !empty($validIds) ? $validIds : [0])->orderBy('name', 'asc')->get();
+    }
+
     public function index()
     {
         $adCosts = AdCost::with(['platform', 'product'])->orderBy('date', 'desc')->paginate(20);
@@ -21,8 +32,8 @@ class MarketingController extends Controller
     public function create()
     {
         $platforms = Platform::all();
-        $products = Product::orderBy('name', 'asc')->get();
-        $branches = Branch::all();
+        $products = $this->getScopedProducts();
+        $branches = Branch::forCurrentTenant()->get();
         return view('backend.pages.marketing.ad-cost.create', compact('platforms', 'products', 'branches'));
     }
 
@@ -61,7 +72,13 @@ class MarketingController extends Controller
 
     public function roi(Request $request)
     {
-        $products = Product::orderBy('name', 'asc')->get();
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        $filterBranchId = session('branch_filter_id', null);
+        $activeBranchIds = !empty($scopedBranchIds)
+            ? $scopedBranchIds
+            : ($filterBranchId ? [(int) $filterBranchId] : []);
+
+        $products = $this->getScopedProducts();
         $selectedProductId = $request->get('product_id');
 
         $roiData = [];
@@ -69,78 +86,74 @@ class MarketingController extends Controller
         $selectedProduct = null;
 
         if ($selectedProductId) {
-            $selectedProduct = Product::find($selectedProductId);
-            
+            $selectedProduct = $products->firstWhere('id', (int) $selectedProductId);
+
             if ($selectedProduct) {
+                $adCostsHasBranch = Schema::hasColumn('ad_costs', 'branch_id');
                 $platforms = Platform::all();
+
                 foreach ($platforms as $platform) {
-                    // Sales of this product on this platform
-                    $totalSales = DB::table('invoice_items')
+                    // Sales of this product on this platform (strictly branch-scoped)
+                    $salesQ = DB::table('invoice_items')
                         ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
                         ->where('invoice_items.product_id', $selectedProduct->id)
-                        ->where('invoices.platform_id', $platform->id)
-                        ->sum('invoice_items.subtotal');
+                        ->where('invoices.platform_id', $platform->id);
+                    if (!empty($activeBranchIds)) {
+                        $salesQ->whereIn('invoices.branch_id', $activeBranchIds);
+                    }
+                    $totalSales = (float) $salesQ->sum('invoice_items.subtotal');
 
-                    // Ad cost of this product on this platform
-                    $totalAdCost = DB::table('ad_costs')
+                    // Ad cost of this product on this platform (strictly branch-scoped)
+                    $adQ = DB::table('ad_costs')
                         ->where('product_id', $selectedProduct->id)
-                        ->where('platform_id', $platform->id)
-                        ->sum('amount');
+                        ->where('platform_id', $platform->id);
+                    if ($adCostsHasBranch && !empty($activeBranchIds)) {
+                        $adQ->whereIn('branch_id', $activeBranchIds);
+                    }
+                    $totalAdCost = (float) $adQ->sum('amount');
 
                     $netProfit = $totalSales - $totalAdCost;
                     $roiPercentage = $totalAdCost > 0 ? ($netProfit / $totalAdCost) * 100 : 0;
 
-                    $roiData[] = (object)[
+                    $roiData[] = (object) [
                         'platform' => $platform,
                         'total_sales' => $totalSales,
                         'total_ad_cost' => $totalAdCost,
                         'net_profit' => $netProfit,
-                        'roi_percentage' => $roiPercentage
+                        'roi_percentage' => $roiPercentage,
                     ];
                 }
 
-                // Offline/No Platform sales for this product
-                $noPlatformSales = DB::table('invoice_items')
+                // Offline/No Platform sales for this product (strictly branch-scoped)
+                $noPlatSalesQ = DB::table('invoice_items')
                     ->join('invoices', 'invoice_items.invoice_id', '=', 'invoices.id')
                     ->where('invoice_items.product_id', $selectedProduct->id)
-                    ->whereNull('invoices.platform_id')
-                    ->sum('invoice_items.subtotal');
+                    ->whereNull('invoices.platform_id');
+                if (!empty($activeBranchIds)) {
+                    $noPlatSalesQ->whereIn('invoices.branch_id', $activeBranchIds);
+                }
+                $noPlatformSales = (float) $noPlatSalesQ->sum('invoice_items.subtotal');
 
-                $noPlatformAdCost = DB::table('ad_costs')
+                $noPlatAdQ = DB::table('ad_costs')
                     ->where('product_id', $selectedProduct->id)
-                    ->whereNull('platform_id')
-                    ->sum('amount');
+                    ->whereNull('platform_id');
+                if ($adCostsHasBranch && !empty($activeBranchIds)) {
+                    $noPlatAdQ->whereIn('branch_id', $activeBranchIds);
+                }
+                $noPlatformAdCost = (float) $noPlatAdQ->sum('amount');
 
                 $noPlatformNet = $noPlatformSales - $noPlatformAdCost;
                 $noPlatformRoi = $noPlatformAdCost > 0 ? ($noPlatformNet / $noPlatformAdCost) * 100 : 0;
 
-                $overallData = (object)[
+                $overallData = (object) [
                     'total_sales' => $noPlatformSales,
                     'total_ad_cost' => $noPlatformAdCost,
                     'net_profit' => $noPlatformNet,
-                    'roi_percentage' => $noPlatformRoi
+                    'roi_percentage' => $noPlatformRoi,
                 ];
             }
         }
 
         return view('backend.pages.marketing.roi.index', compact('products', 'selectedProduct', 'roiData', 'overallData'));
-    }
-
-    public function courierTracking(Request $request)
-    {
-        $consignmentId = $request->get('consignment_id');
-        $invoice = null;
-        $courierStatus = null;
-
-        if ($consignmentId) {
-            $invoice = \App\Models\Invoice::with(['customer', 'invoice_items.product'])
-                ->where('consignment_id', $consignmentId)
-                ->first();
-
-            // Fetch live status from Steadfast API using global helper
-            $courierStatus = status($consignmentId);
-        }
-
-        return view('backend.pages.marketing.courier.tracking', compact('invoice', 'courierStatus', 'consignmentId'));
     }
 }

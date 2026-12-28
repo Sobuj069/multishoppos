@@ -100,6 +100,11 @@ class BankAccountController extends Controller
         ]);
 
         $bank_account = BankAccount::findOrFail($id);
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds) && (empty($bank_account->branch_id) || !in_array((int) $bank_account->branch_id, $scopedBranchIds, true))) {
+            abort(403, __('You cannot modify a system default or another organization\'s bank account.'));
+        }
+
         $bank_account->bank_name = $request->bank_name;
         $bank_account->account_number = $request->account_number;
         $bank_account->save();
@@ -115,6 +120,11 @@ class BankAccountController extends Controller
             session()->flash('error', __('Default primary account cannot be deleted.'));
             return back();
         }
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds) && (empty($bank_account->branch_id) || !in_array((int) $bank_account->branch_id, $scopedBranchIds, true))) {
+            abort(403, __('You cannot delete a system default or another organization\'s bank account.'));
+        }
+
         $bank_account->delete();
         session()->flash('success', __('Bank Account deleted successfully'));
         return back();

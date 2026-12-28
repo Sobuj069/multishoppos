@@ -16,28 +16,49 @@ use Illuminate\Http\Request;
 class ApiController extends Controller
 {
     /**
-     * Default branch ID (Must be 2 as requested)
+     * Resolve and strictly enforce the authorized branch ID for the authenticated user.
+     * Prevents cross-tenant / cross-branch IDOR via ?branch_id= manipulation.
      */
-    protected int $defaultBranchId = 2;
-
-    protected function getBranchId(Request $request): int
+    protected function resolveAuthorizedBranchIds(Request $request): array
     {
-        return (int) $request->get('branch_id', $this->defaultBranchId);
+        $user = $request->user();
+        if (!$user) {
+            abort(401, 'Unauthenticated.');
+        }
+
+        $scopedBranchIds = method_exists($user, 'getScopedBranchIds')
+            ? array_map('intval', $user->getScopedBranchIds())
+            : [(int) ($user->branch_id ?: 1)];
+
+        $requestedBranchId = $request->filled('branch_id') ? (int) $request->get('branch_id') : null;
+
+        // Global SuperAdmin (empty scopedBranchIds) may inspect any requested branch
+        if (empty($scopedBranchIds) && $user->isSuperAdmin()) {
+            return $requestedBranchId ? [$requestedBranchId] : [];
+        }
+
+        if ($requestedBranchId !== null) {
+            if (!in_array($requestedBranchId, $scopedBranchIds, true)) {
+                abort(403, 'Unauthorized branch access.');
+            }
+            return [$requestedBranchId];
+        }
+
+        return $scopedBranchIds;
     }
 
     /**
-     * Get products for default branch (branch_id = 2)
+     * Get products strictly scoped to the authenticated user's authorized branch(es).
      */
     public function products(Request $request)
     {
-        $branchId = $this->getBranchId($request);
-
-        $productIds = BranchProduct::where('branch_id', $branchId)->pluck('product_id')->toArray();
+        $branchIds = $this->resolveAuthorizedBranchIds($request);
 
         $query = Product::with(['category', 'brand', 'unit'])->where('is_service', 0);
 
-        if (!empty($productIds)) {
-            $query->whereIn('id', $productIds);
+        if (!empty($branchIds)) {
+            $productIds = BranchProduct::whereIn('branch_id', $branchIds)->pluck('product_id')->toArray();
+            $query->whereIn('id', !empty($productIds) ? $productIds : [0]);
         }
 
         $products = $query->orderBy('id', 'desc')->get();
@@ -45,25 +66,24 @@ class ApiController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Products retrieved successfully',
-            'branch_id' => $branchId,
+            'branch_ids' => $branchIds,
             'count' => $products->count(),
             'data' => $products,
         ]);
     }
 
     /**
-     * Get categories for default branch (branch_id = 2)
+     * Get categories strictly scoped to the authenticated user's authorized branch(es).
      */
     public function categories(Request $request)
     {
-        $branchId = $this->getBranchId($request);
-
-        $categoryIds = BranchCategory::where('branch_id', $branchId)->pluck('category_id')->toArray();
+        $branchIds = $this->resolveAuthorizedBranchIds($request);
 
         $query = Category::query();
 
-        if (!empty($categoryIds)) {
-            $query->whereIn('id', $categoryIds);
+        if (!empty($branchIds)) {
+            $categoryIds = BranchCategory::whereIn('branch_id', $branchIds)->pluck('category_id')->toArray();
+            $query->whereIn('id', !empty($categoryIds) ? $categoryIds : [0]);
         }
 
         $categories = $query->orderBy('id', 'desc')->get();
@@ -71,25 +91,24 @@ class ApiController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Categories retrieved successfully',
-            'branch_id' => $branchId,
+            'branch_ids' => $branchIds,
             'count' => $categories->count(),
             'data' => $categories,
         ]);
     }
 
     /**
-     * Get brands for default branch (branch_id = 2)
+     * Get brands strictly scoped to the authenticated user's authorized branch(es).
      */
     public function brands(Request $request)
     {
-        $branchId = $this->getBranchId($request);
-
-        $brandIds = BranchBrand::where('branch_id', $branchId)->pluck('brand_id')->toArray();
+        $branchIds = $this->resolveAuthorizedBranchIds($request);
 
         $query = Brand::query();
 
-        if (!empty($brandIds)) {
-            $query->whereIn('id', $brandIds);
+        if (!empty($branchIds)) {
+            $brandIds = BranchBrand::whereIn('branch_id', $branchIds)->pluck('brand_id')->toArray();
+            $query->whereIn('id', !empty($brandIds) ? $brandIds : [0]);
         }
 
         $brands = $query->orderBy('id', 'desc')->get();
@@ -97,53 +116,53 @@ class ApiController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Brands retrieved successfully',
-            'branch_id' => $branchId,
+            'branch_ids' => $branchIds,
             'count' => $brands->count(),
             'data' => $brands,
         ]);
     }
 
     /**
-     * Get customers for default branch (branch_id = 2)
+     * Get customers strictly scoped to the authenticated user's authorized branch(es).
      */
     public function customers(Request $request)
     {
-        $branchId = $this->getBranchId($request);
+        $branchIds = $this->resolveAuthorizedBranchIds($request);
 
-        $customers = Customer::where(function ($q) use ($branchId) {
-            $q->where('branch_id', $branchId)
-              ->orWhereNull('branch_id');
-        })
-        ->orderBy('id', 'desc')
-        ->get();
+        $query = Customer::query();
+        if (!empty($branchIds)) {
+            $query->whereIn('branch_id', $branchIds);
+        }
+
+        $customers = $query->orderBy('id', 'desc')->get();
 
         return response()->json([
             'status' => true,
             'message' => 'Customers retrieved successfully',
-            'branch_id' => $branchId,
+            'branch_ids' => $branchIds,
             'count' => $customers->count(),
             'data' => $customers,
         ]);
     }
 
     /**
-     * Get suppliers for default branch (branch_id = 2)
+     * Get suppliers strictly scoped to the authenticated user's authorized branch(es).
      */
     public function suppliers(Request $request)
     {
-        $branchId = $this->getBranchId($request);
+        $branchIds = $this->resolveAuthorizedBranchIds($request);
 
-        $suppliers = Supplier::where(function ($q) use ($branchId) {
-            $q->where('branch_id', $branchId)
-              ->orWhereNull('branch_id');
-        })
-        ->orderBy('id', 'desc')
-        ->get();
+        $query = Supplier::query();
+        if (!empty($branchIds)) {
+            $query->whereIn('branch_id', $branchIds);
+        }
+
+        $suppliers = $query->orderBy('id', 'desc')->get();
 
         return response()->json([
             'status' => true,
             'message' => 'Suppliers retrieved successfully',
-            'branch_id' => $branchId,
+            'branch_ids' => $branchIds,
             'count' => $suppliers->count(),
             'data' => $suppliers,
         ]);

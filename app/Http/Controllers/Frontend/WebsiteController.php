@@ -118,11 +118,23 @@ class WebsiteController extends Controller
             }
         }
 
-        // 2. Live Inventory Products from POS database
+        // 2. Live Inventory Products from POS database (Strictly scoped to this website's tenant branches!)
         if (in_array($sourceMode, ['inventory', 'both'])) {
             try {
+                $siteTenantId = $content->tenant_id;
+                $siteBranchIds = \App\Models\Branch::withoutGlobalScopes()
+                    ->when(!empty($siteTenantId), fn ($q) => $q->where('tenant_id', $siteTenantId))
+                    ->when(empty($siteTenantId), fn ($q) => $q->where(fn ($sq) => $sq->whereNull('tenant_id')->orWhere('tenant_id', 1)))
+                    ->pluck('id')
+                    ->toArray();
+
+                $siteProductIds = !empty($siteBranchIds)
+                    ? \App\Models\BranchProduct::whereIn('branch_id', $siteBranchIds)->pluck('product_id')->unique()->toArray()
+                    : [];
+
                 $invQuery = Product::with(['category', 'brand', 'warranty'])
                     ->where('status', 1)
+                    ->whereIn('id', !empty($siteProductIds) ? $siteProductIds : [0])
                     ->orderBy('id', 'desc')
                     ->take(24);
 

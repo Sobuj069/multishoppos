@@ -11,6 +11,26 @@ use Illuminate\Support\Facades\Schema;
 trait BelongsToBranch
 {
     /**
+     * In-memory per-request cache of table column checks to eliminate repeated SHOW COLUMNS queries.
+     *
+     * @var array<string, bool>
+     */
+    protected static array $branchColumnCache = [];
+
+    protected static function cachedHasColumn(string $table, string $column): bool
+    {
+        $key = $table . '.' . $column;
+        if (!array_key_exists($key, self::$branchColumnCache)) {
+            try {
+                self::$branchColumnCache[$key] = Schema::hasColumn($table, $column);
+            } catch (\Throwable $e) {
+                self::$branchColumnCache[$key] = false;
+            }
+        }
+        return self::$branchColumnCache[$key];
+    }
+
+    /**
      * Boot the BelongsToBranch trait.
      */
     public static function bootBelongsToBranch(): void
@@ -25,7 +45,7 @@ trait BelongsToBranch
             $table = $builder->getModel()->getTable();
 
             // Safety check: Only scope if the underlying table actually has a branch_id column
-            if (!Schema::hasColumn($table, 'branch_id')) {
+            if (!self::cachedHasColumn($table, 'branch_id')) {
                 return;
             }
 
@@ -43,7 +63,15 @@ trait BelongsToBranch
             if (empty($tenantId) && ($user->isSuperAdmin() || (int)$user->id === 1)) {
                 $filterBranchId = session('branch_filter_id', null);
                 if ($filterBranchId) {
-                    $builder->where($table . '.branch_id', (int)$filterBranchId);
+                    $allowNull = property_exists(static::class, 'allowSharedBranchNull') && static::$allowSharedBranchNull;
+                    if ($allowNull) {
+                        $builder->where(function ($q) use ($table, $filterBranchId) {
+                            $q->where($table . '.branch_id', (int)$filterBranchId)
+                              ->orWhereNull($table . '.branch_id');
+                        });
+                    } else {
+                        $builder->where($table . '.branch_id', (int)$filterBranchId);
+                    }
                 }
                 return;
             }
@@ -79,9 +107,9 @@ trait BelongsToBranch
             $table = $model->getTable();
 
             // Auto-fill branch_id if table has it and it is empty
-            if (Schema::hasColumn($table, 'branch_id') && empty($model->branch_id)) {
-                $activeBranchId = session('branch_filter_id') 
-                    ?: session('branch_id') 
+            if (self::cachedHasColumn($table, 'branch_id') && empty($model->branch_id)) {
+                $activeBranchId = session('branch_filter_id')
+                    ?: session('branch_id')
                     ?: $user->getRawOriginal('branch_id');
 
                 $scoped = function_exists('get_scoped_branch_ids') ? get_scoped_branch_ids() : [];
@@ -93,7 +121,7 @@ trait BelongsToBranch
             }
 
             // Auto-fill tenant_id if table has it and it is empty
-            if (Schema::hasColumn($table, 'tenant_id') && empty($model->tenant_id)) {
+            if (self::cachedHasColumn($table, 'tenant_id') && empty($model->tenant_id)) {
                 $tenantId = $user->tenant_id;
                 if (empty($tenantId) && !empty($model->branch_id)) {
                     $tenantId = DB::table('branches')->where('id', $model->branch_id)->value('tenant_id');

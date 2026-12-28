@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToBranch;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class BankAccount extends Model
 {
+    use BelongsToBranch;
     use HasFactory;
+
+    // Preserve visibility of default shared Cash account (branch_id = NULL) while strictly isolating tenant-created bank accounts
+    public static bool $allowSharedBranchNull = true;
 
     protected $guarded = ['id'];
 

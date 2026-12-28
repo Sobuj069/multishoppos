@@ -10,16 +10,19 @@ class ActivityLogController extends Controller
 {
     public function index(Request $request)
     {
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        $filterBranchId = session('branch_filter_id', null);
 
         $query = ActivityLog::with('user')->orderBy('created_at', 'desc');
 
-        // Branch filtering
-        if ($userBranchId != 1) {
-            $query->where('branch_id', $userBranchId);
+        // Strict tenant & branch filtering
+        if (!empty($scopedBranchIds)) {
+            $query->whereIn('branch_id', $scopedBranchIds);
+            if ($filterBranchId && in_array((int) $filterBranchId, $scopedBranchIds, true)) {
+                $query->where('branch_id', (int) $filterBranchId);
+            }
         } elseif ($filterBranchId) {
-            $query->where('branch_id', $filterBranchId);
+            $query->where('branch_id', (int) $filterBranchId);
         }
 
         // Action filtering
@@ -43,6 +46,12 @@ class ActivityLogController extends Controller
     public function getDetails($id)
     {
         $log = ActivityLog::findOrFail($id);
+
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds) && !in_array((int) $log->branch_id, $scopedBranchIds, true)) {
+            abort(403, __('Unauthorized access to this activity log.'));
+        }
+
         $payload = $log->data ? json_decode($log->data, true) : null;
 
         // If payload is empty but we have model info, try to fetch current data
@@ -51,7 +60,6 @@ class ActivityLogController extends Controller
                 $modelClass = $log->model_type;
                 $instance = $modelClass::find($log->model_id);
                 if ($instance) {
-                    // Try to load items if it's an Invoice or Transfer
                     if ($modelClass == \App\Models\Invoice::class) {
                         $instance->load('customer', 'invoiceItems.product');
                     } elseif ($modelClass == \App\Models\Transfer::class) {
@@ -89,12 +97,21 @@ class ActivityLogController extends Controller
 
     public function destroyAll()
     {
-        if (auth()->user()->role_id != 1 && !auth()->user()->isSuperAdmin()) {
-            session()->flash('error', 'Only super admin can clear logs');
+        $user = auth()->user();
+        if (!$user || ($user->role_id != 1 && !$user->isSuperAdmin())) {
+            session()->flash('error', 'Only administrators can clear activity logs');
             return back();
         }
-        
-        ActivityLog::truncate();
+
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+
+        // Only global platform SuperAdmin may truncate all logs; tenants delete strictly their own branch logs
+        if (empty($scopedBranchIds) && $user->isSuperAdmin()) {
+            ActivityLog::truncate();
+        } else {
+            ActivityLog::whereIn('branch_id', !empty($scopedBranchIds) ? $scopedBranchIds : [(int) ($user->branch_id ?: 1)])->delete();
+        }
+
         session()->flash('success', 'Activity logs cleared successfully');
         return back();
     }

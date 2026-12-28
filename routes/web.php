@@ -190,10 +190,12 @@ Route::get('/invoice-barcode/{code}', function ($code) {
     return response($barcode)->header('Content-Type', 'image/png');
 })->name('invoice.barcode');
 
-// Customer-Facing Dual Screen Display (CFD) & Real-time State Routes
-Route::get('/pos/customer-display', [\App\Http\Controllers\Backend\InvoiceController::class, 'customerDisplay'])->name('pos.customer-display');
-Route::get('/pos/customer-display/state', [\App\Http\Controllers\Backend\InvoiceController::class, 'customerDisplayState'])->name('pos.customer-display.state');
-Route::post('/pos/customer-display/push', [\App\Http\Controllers\Backend\InvoiceController::class, 'customerDisplayPush'])->name('pos.customer-display.push');
+// Customer-Facing Dual Screen Display (CFD) & Real-time State Routes (Protected by Auth + Branch Isolation)
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified', 'branch.check'])->group(function () {
+    Route::get('/pos/customer-display', [\App\Http\Controllers\Backend\InvoiceController::class, 'customerDisplay'])->name('pos.customer-display');
+    Route::get('/pos/customer-display/state', [\App\Http\Controllers\Backend\InvoiceController::class, 'customerDisplayState'])->name('pos.customer-display.state');
+    Route::post('/pos/customer-display/push', [\App\Http\Controllers\Backend\InvoiceController::class, 'customerDisplayPush'])->name('pos.customer-display.push');
+});
 
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified', 'permission', 'branch.check'])->group(function () {
     // Route::controller(DashboardController::class)->group(function (){
@@ -818,8 +820,8 @@ Route::post('/offer/{slug}/order', [\App\Http\Controllers\Frontend\FunnelCheckou
 Route::get('/order-success', [\App\Http\Controllers\Frontend\FunnelCheckoutController::class, 'success'])->name('funnel.success');
 Route::post('/funnel/keystroke-capture', [\App\Http\Controllers\Frontend\FunnelCheckoutController::class, 'captureKeystroke'])->name('funnel.keystroke');
 
-// Protected Backend EcomDrive Management Routes
-Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->prefix('ecomdrive')->name('ecomdrive.')->group(function () {
+// Protected Backend EcomDrive Management Routes (Tenant & Branch Isolated)
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified', 'branch.check'])->prefix('ecomdrive')->name('ecomdrive.')->group(function () {
     // 1. Multi-Courier Logistics Hub
     Route::get('/courier', [\App\Http\Controllers\Backend\EcomDrive\CourierHubController::class, 'index'])->name('courier.index');
     Route::get('/courier/settings', [\App\Http\Controllers\Backend\EcomDrive\CourierHubController::class, 'settings'])->name('courier.settings');

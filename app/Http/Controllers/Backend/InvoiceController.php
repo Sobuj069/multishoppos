@@ -2549,10 +2549,24 @@ class InvoiceController extends Controller
     /**
      * Customer-Facing Dual Screen Display (CFD) View
      */
+    private function resolveScopedCfdBranchId(Request $request): int
+    {
+        $user = auth()->user();
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        $requested = $request->input('branch_id');
+        $fallback = (int) (session('branch_filter_id') ?: ($user?->branch_id ?: 1));
+        $branchId = (!empty($requested) && is_numeric($requested)) ? (int) $requested : $fallback;
+
+        if (!empty($scopedBranchIds) && !in_array($branchId, $scopedBranchIds, true)) {
+            $branchId = $scopedBranchIds[0];
+        }
+        return $branchId;
+    }
+
     public function customerDisplay(Request $request)
     {
-        $branchId = $request->get('branch_id', auth()->check() ? auth()->user()->branch_id : 1);
-        $terminal = $request->get('terminal', 'POS-01');
+        $branchId = $this->resolveScopedCfdBranchId($request);
+        $terminal = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $request->get('terminal', 'POS-01')) ?: 'POS-01';
         $branch = \App\Models\Branch::find($branchId);
         $business_name = get_setting('com_name') ?? config('app.name', 'Smart POS');
         $business_logo = get_setting('logo') ?? null;
@@ -2568,8 +2582,8 @@ class InvoiceController extends Controller
      */
     public function customerDisplayPush(Request $request)
     {
-        $terminal = $request->input('terminal', 'POS-01');
-        $branchId = $request->input('branch_id', auth()->check() ? auth()->user()->branch_id : 1);
+        $terminal = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $request->input('terminal', 'POS-01')) ?: 'POS-01';
+        $branchId = $this->resolveScopedCfdBranchId($request);
         $cacheKey = 'pos_cfd_' . $branchId . '_' . $terminal;
         
         $data = $request->except(['_token']);
@@ -2584,8 +2598,8 @@ class InvoiceController extends Controller
      */
     public function customerDisplayState(Request $request)
     {
-        $terminal = $request->input('terminal', 'POS-01');
-        $branchId = $request->input('branch_id', auth()->check() ? auth()->user()->branch_id : 1);
+        $terminal = preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $request->input('terminal', 'POS-01')) ?: 'POS-01';
+        $branchId = $this->resolveScopedCfdBranchId($request);
         $cacheKey = 'pos_cfd_' . $branchId . '_' . $terminal;
         
         $state = \Illuminate\Support\Facades\Cache::get($cacheKey, [

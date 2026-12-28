@@ -181,7 +181,7 @@ class ProductController extends Controller
         $colors = ProductColor::all();
         $units = Unit::all();
         $suppliers = Supplier::all();
-        $allBranch = Branch::get();
+        $allBranch = Branch::forCurrentTenant()->get();
         $warranties = $data['warranties'];
         return view('backend.pages.product.create', $data, compact('allBranch', 'sizes', 'colors', 'variations', 'units', 'suppliers', 'warranties'));
     }
@@ -415,15 +415,52 @@ class ProductController extends Controller
         return Redirect()->route('product.index');
     }
 
+    /**
+     * Enforce strict multi-tenant and branch ownership for single-product actions (edit, update, delete, racks, description).
+     */
+    private function authorizeProductAccess(Product $product): void
+    {
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (empty($scopedBranchIds)) {
+            return; // Global Platform SuperAdmin
+        }
+
+        $belongsToBranch = BranchProduct::where('product_id', $product->id)
+            ->whereIn('branch_id', $scopedBranchIds)
+            ->exists();
+
+        if (!$belongsToBranch) {
+            $validIds = function_exists('get_valid_branch_product_ids') ? get_valid_branch_product_ids() : [];
+            if (!in_array((int) $product->id, $validIds, true)) {
+                abort(403, __('Unauthorized access to this product.'));
+            }
+        }
+    }
+
     public function edit(string $id)
     {
-        $data['brands'] = Brand::all();
-        $data['categories'] = Category::all();
-        $data['subCategories'] = SubCategory::orderBy('name', 'asc')->get();
+        $product = Product::with(['brand', 'category', 'unit.related_unit', 'warranty', 'product_variations.color', 'product_variations.size'])
+            ->where('id', $id)
+            ->firstOrFail();
+        $this->authorizeProductAccess($product);
+
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds)) {
+            $brandIds = BranchBrand::whereIn('branch_id', $scopedBranchIds)->pluck('brand_id');
+            $categoryIds = BranchCategory::whereIn('branch_id', $scopedBranchIds)->pluck('category_id');
+            $data['brands'] = Brand::whereIn('id', $brandIds)->orderBy('name', 'asc')->get();
+            $data['categories'] = Category::whereIn('id', $categoryIds)->orderBy('name', 'asc')->get();
+            $data['subCategories'] = SubCategory::whereIn('category_id', $categoryIds)->orderBy('name', 'asc')->get();
+            $data['allBranch'] = Branch::whereIn('id', $scopedBranchIds)->get();
+        } else {
+            $data['brands'] = Brand::all();
+            $data['categories'] = Category::all();
+            $data['subCategories'] = SubCategory::orderBy('name', 'asc')->get();
+            $data['allBranch'] = Branch::get();
+        }
         $data['sizes'] = ProductSize::all();
         $data['colors'] = ProductColor::all();
         $data['units'] = Unit::all();
-        $data['allBranch'] = Branch::get();
         $selectedVariations = ProductVariation::where('product_id', $id)->get();
         $data['selectedColorIds'] = $selectedVariations->pluck('color_id')->unique()->toArray();
         $data['selectedSizeIds'] = $selectedVariations->pluck('size_id')->unique()->toArray();
@@ -443,7 +480,7 @@ class ProductController extends Controller
         $data['lockedSizeIds'] = array_unique($lockedSizeIds);
         $data['lockedColorIds'] = array_unique($lockedColorIds);
 
-        $data['data'] = Product::with(['brand', 'category', 'unit.related_unit', 'warranty', 'product_variations.color', 'product_variations.size'])->where('id', $id)->first();
+        $data['data'] = $product;
         $data['warranties'] = \App\Models\Warranty::where('status', 1)->orderBy('id', 'asc')->get();
         $data['colorImages'] = $data['data'] ? $data['data']->color_images : [];
         $data['galleryImages'] = $data['data'] ? ($data['data']->gallery_images ?? []) : [];
@@ -466,6 +503,7 @@ class ProductController extends Controller
         ]);
 
         $product = Product::findorfail($id);
+        $this->authorizeProductAccess($product);
 
         if ($request->has('unit_id') && $request->unit_id != $product->unit_id) {
             if ($product->hasTransactions()) {
@@ -691,10 +729,20 @@ class ProductController extends Controller
         DB::transaction(function () use ($request, $product) {
             if ($product->save()) {
                 if (auth()->user()->branch_id == 1) {
-                    $selectedBranchIds = $request->branch_id ?? [];
-                    BranchProduct::where('product_id', $product->id)
-                        ->whereNotIn('branch_id', $selectedBranchIds)
-                        ->delete();
+                    $selectedBranchIds = array_map('intval', (array) ($request->branch_id ?? []));
+                    $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+                    if (!empty($scopedBranchIds)) {
+                        $selectedBranchIds = array_values(array_intersect($selectedBranchIds, $scopedBranchIds));
+                        if (empty($selectedBranchIds)) {
+                            $selectedBranchIds = [$scopedBranchIds[0]];
+                        }
+                    }
+                    $delQ = BranchProduct::where('product_id', $product->id)
+                        ->whereNotIn('branch_id', $selectedBranchIds);
+                    if (!empty($scopedBranchIds)) {
+                        $delQ->whereIn('branch_id', $scopedBranchIds);
+                    }
+                    $delQ->delete();
                     foreach ($selectedBranchIds as $branch_id) {
                         // Ensure the category exists in the branch
                         $categoryExists = DB::table('branch_categories')
@@ -827,6 +875,7 @@ class ProductController extends Controller
     public function updateRacks(Request $request, $id)
     {
         $product = Product::with('racks')->findOrFail($id);
+        $this->authorizeProductAccess($product);
         $rackIds = $request->rack_ids ?? [];
         $product->racks()->sync($rackIds);
         $updatedRacks = $product->racks()->get(['racks.id', 'racks.name']);
@@ -842,6 +891,7 @@ class ProductController extends Controller
     public function destroy(string $id)
     {
         $product = Product::findorfail($id);
+        $this->authorizeProductAccess($product);
 
         if ($product->hasTransactions()) {
             session()->flash('error', __('Cannot delete product because it has purchase or sales transaction history.'));
@@ -884,6 +934,10 @@ class ProductController extends Controller
 
         foreach ($productIds as $index => $productId) {
             $product = Product::find($productId);
+            if (!$product) {
+                continue;
+            }
+            $this->authorizeProductAccess($product);
             $variationId = $variationIds[$index] ?? null;
             $qty = (int)($qtys[$index] ?? 1);
             $company = get_setting('com_name');
@@ -910,16 +964,26 @@ class ProductController extends Controller
     {
         $data['product_id'] = $request->product_id;
         $data['category_id'] = $request->category_id;
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        $validProductIds = !empty($scopedBranchIds)
+            ? (function_exists('get_valid_branch_product_ids') ? get_valid_branch_product_ids() : [0])
+            : null;
 
         if ($request->product_id != null) {
-            $data['products'] = Product::with(['brand', 'category', 'unit.related_unit'])
-                ->where('id', $request->product_id)
-                ->paginate(10);
+            $q = Product::with(['brand', 'category', 'unit.related_unit'])
+                ->where('id', $request->product_id);
+            if ($validProductIds !== null) {
+                $q->whereIn('id', !empty($validProductIds) ? $validProductIds : [0]);
+            }
+            $data['products'] = $q->paginate(10);
         }
         if ($request->category_id != null) {
-            $data['products'] = Product::with(['brand', 'category', 'unit.related_unit'])
-                ->where('category_id', $request->category_id)
-                ->paginate(10);
+            $q = Product::with(['brand', 'category', 'unit.related_unit'])
+                ->where('category_id', $request->category_id);
+            if ($validProductIds !== null) {
+                $q->whereIn('id', !empty($validProductIds) ? $validProductIds : [0]);
+            }
+            $data['products'] = $q->paginate(10);
         }
         return view('backend.pages.product.index', $data);
     }
@@ -931,6 +995,7 @@ class ProductController extends Controller
         ]);
 
         $product = Product::findOrFail($id);
+        $this->authorizeProductAccess($product);
         $product->description = $request->description;
         $product->save();
 

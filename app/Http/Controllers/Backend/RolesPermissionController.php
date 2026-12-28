@@ -56,6 +56,9 @@ class RolesPermissionController extends Controller
         $userRole->name = $request->name;
         $userRole->slug = slugify($request->name);
         $userRole->permission = json_encode($routeList);
+        if (!empty($tenantId) && \Illuminate\Support\Facades\Schema::hasColumn('roles', 'tenant_id')) {
+            $userRole->tenant_id = (int) $tenantId;
+        }
         $userRole->save();
 
         session()->flash('success', __('Role created successfully'));
@@ -69,6 +72,9 @@ class RolesPermissionController extends Controller
 
         if ((int)$id === 2 && !$authUser->isSuperAdmin()) {
             abort(403, __('Unauthorized access.'));
+        }
+        if (!empty($authUser->tenant_id) && !empty($role->tenant_id) && (int)$role->tenant_id !== (int)$authUser->tenant_id) {
+            abort(403, __('Unauthorized access to another organization\'s role.'));
         }
 
         $routeList = get_route_list();
@@ -94,6 +100,9 @@ class RolesPermissionController extends Controller
 
         if ((int)$id === 2 && !$authUser->isSuperAdmin()) {
             abort(403, __('Unauthorized access.'));
+        }
+        if (!empty($authUser->tenant_id) && (empty($userRole->tenant_id) || (int)$userRole->tenant_id !== (int)$authUser->tenant_id)) {
+            abort(403, __('System default roles or other organizations\' roles cannot be modified. Please create a custom role for your organization.'));
         }
 
         $routeList = get_route_list();

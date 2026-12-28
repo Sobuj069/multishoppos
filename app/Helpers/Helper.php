@@ -1718,60 +1718,106 @@ if (!function_exists('product_stock_balance')) {
 if (!function_exists('current_balance')) {
     function current_balance($bank_id)
     {
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $user = auth()->user();
+        $userBranchId = $user ? (int) $user->branch_id : 1;
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        $filterBranchId = session('branch_filter_id', null);
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $open_balance = BankAccount::where('id', $bank_id)->first()->opening_balance;
-                $deposit = BankTransaction::where('branch_id', $filterBranchId)->where('trans_type', 'deposit')->where('bank_id', $bank_id)->sum('amount');
-                $withdraw = BankTransaction::where('branch_id', $filterBranchId)->where('trans_type', 'withdraw')->where('bank_id', $bank_id)->sum('amount');
-                $from_transfer = BankTransaction::where('branch_id', $filterBranchId)->where('trans_type', 'transfer')->where('from_bank_id', $bank_id)->sum('amount');
-                $to_transfer = BankTransaction::where('branch_id', $filterBranchId)->where('trans_type', 'transfer')->where('to_bank_id', $bank_id)->sum('amount');
-            } else {
-                $open_balance = BankAccount::where('id', $bank_id)->first()->opening_balance;
-                $deposit = BankTransaction::where('trans_type', 'deposit')->where('bank_id', $bank_id)->sum('amount');
-                $withdraw = BankTransaction::where('trans_type', 'withdraw')->where('bank_id', $bank_id)->sum('amount');
-                $from_transfer = BankTransaction::where('trans_type', 'transfer')->where('from_bank_id', $bank_id)->sum('amount');
-                $to_transfer = BankTransaction::where('trans_type', 'transfer')->where('to_bank_id', $bank_id)->sum('amount');
+        $account = BankAccount::find($bank_id);
+        if (!$account) {
+            return 0.0;
+        }
+
+        $txBranchIds = [];
+        if (!empty($scopedBranchIds)) {
+            $txBranchIds = ($filterBranchId && in_array((int) $filterBranchId, $scopedBranchIds, true))
+                ? [(int) $filterBranchId]
+                : $scopedBranchIds;
+        } elseif ($filterBranchId) {
+            $txBranchIds = [(int) $filterBranchId];
+        }
+
+        // Prevent shared default account (branch_id = NULL) opening balance from leaking into other tenants' branches
+        $open_balance = 0.0;
+        if (!empty($account->branch_id)) {
+            if (empty($txBranchIds) || in_array((int) $account->branch_id, $txBranchIds, true)) {
+                $open_balance = (float) $account->opening_balance;
             }
         } else {
-            $open_balance = BankAccount::where('id', $bank_id)->first()->opening_balance;
-            $deposit = BankTransaction::where('branch_id', $userBranchId)->where('trans_type', 'deposit')->where('bank_id', $bank_id)->sum('amount');
-            $withdraw = BankTransaction::where('branch_id', $userBranchId)->where('trans_type', 'withdraw')->where('bank_id', $bank_id)->sum('amount');
-            $from_transfer = BankTransaction::where('branch_id', $userBranchId)->where('trans_type', 'transfer')->where('from_bank_id', $bank_id)->sum('amount');
-            $to_transfer = BankTransaction::where('branch_id', $userBranchId)->where('trans_type', 'transfer')->where('to_bank_id', $bank_id)->sum('amount');
+            if (empty($txBranchIds) || in_array(1, $txBranchIds, true)) {
+                $open_balance = (float) $account->opening_balance;
+            }
         }
-        $current_balance = (float)($open_balance + $to_transfer + $deposit) - (float)($withdraw + $from_transfer);
-        return $current_balance;
+
+        $depQ = BankTransaction::where('trans_type', 'deposit')->where('bank_id', $bank_id);
+        $witQ = BankTransaction::where('trans_type', 'withdraw')->where('bank_id', $bank_id);
+        $fromQ = BankTransaction::where('trans_type', 'transfer')->where('from_bank_id', $bank_id);
+        $toQ = BankTransaction::where('trans_type', 'transfer')->where('to_bank_id', $bank_id);
+
+        if (!empty($txBranchIds)) {
+            $depQ->whereIn('branch_id', $txBranchIds);
+            $witQ->whereIn('branch_id', $txBranchIds);
+            $fromQ->whereIn('branch_id', $txBranchIds);
+            $toQ->whereIn('branch_id', $txBranchIds);
+        }
+
+        $deposit = (float) $depQ->sum('amount');
+        $withdraw = (float) $witQ->sum('amount');
+        $from_transfer = (float) $fromQ->sum('amount');
+        $to_transfer = (float) $toQ->sum('amount');
+
+        return (float) ($open_balance + $to_transfer + $deposit) - (float) ($withdraw + $from_transfer);
     }
 }
 
 if (!function_exists('date_current_balance')) {
     function date_current_balance($bank_id, $date)
     {
-        $open_balance = BankAccount::where('id', $bank_id)->first()->opening_balance;
-        $userBranchId = auth()->user()->branch_id;
-        $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+        $user = auth()->user();
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        $filterBranchId = session('branch_filter_id', null);
 
-        if ($userBranchId == 1) {
-            if ($filterBranchId) {
-                $deposit = BankTransaction::where('trans_type', 'deposit')->where('branch_id', $filterBranchId)->where('bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-                $withdraw = BankTransaction::where('trans_type', 'withdraw')->where('branch_id', $filterBranchId)->where('bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-                $from_transfer = BankTransaction::where('trans_type', 'transfer')->where('branch_id', $filterBranchId)->where('from_bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-                $to_transfer = BankTransaction::where('trans_type', 'transfer')->where('branch_id', $filterBranchId)->where('to_bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-            } else {
-                $deposit = BankTransaction::where('trans_type', 'deposit')->where('bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-                $withdraw = BankTransaction::where('trans_type', 'withdraw')->where('bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-                $from_transfer = BankTransaction::where('trans_type', 'transfer')->where('from_bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-                $to_transfer = BankTransaction::where('trans_type', 'transfer')->where('to_bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
+        $account = BankAccount::find($bank_id);
+        if (!$account) {
+            return 0.0;
+        }
+
+        $txBranchIds = [];
+        if (!empty($scopedBranchIds)) {
+            $txBranchIds = ($filterBranchId && in_array((int) $filterBranchId, $scopedBranchIds, true))
+                ? [(int) $filterBranchId]
+                : $scopedBranchIds;
+        } elseif ($filterBranchId) {
+            $txBranchIds = [(int) $filterBranchId];
+        }
+
+        $open_balance = 0.0;
+        if (!empty($account->branch_id)) {
+            if (empty($txBranchIds) || in_array((int) $account->branch_id, $txBranchIds, true)) {
+                $open_balance = (float) $account->opening_balance;
             }
         } else {
-            $deposit = BankTransaction::where('trans_type', 'deposit')->where('branch_id', $userBranchId)->where('bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-            $withdraw = BankTransaction::where('trans_type', 'withdraw')->where('branch_id', $userBranchId)->where('bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-            $from_transfer = BankTransaction::where('trans_type', 'transfer')->where('branch_id', $userBranchId)->where('from_bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
-            $to_transfer = BankTransaction::where('trans_type', 'transfer')->where('branch_id', $userBranchId)->where('to_bank_id', $bank_id)->where('date', '=', $date)->sum('amount');
+            if (empty($txBranchIds) || in_array(1, $txBranchIds, true)) {
+                $open_balance = (float) $account->opening_balance;
+            }
         }
+
+        $depQ = BankTransaction::where('trans_type', 'deposit')->where('bank_id', $bank_id)->where('date', '=', $date);
+        $witQ = BankTransaction::where('trans_type', 'withdraw')->where('bank_id', $bank_id)->where('date', '=', $date);
+        $fromQ = BankTransaction::where('trans_type', 'transfer')->where('from_bank_id', $bank_id)->where('date', '=', $date);
+        $toQ = BankTransaction::where('trans_type', 'transfer')->where('to_bank_id', $bank_id)->where('date', '=', $date);
+
+        if (!empty($txBranchIds)) {
+            $depQ->whereIn('branch_id', $txBranchIds);
+            $witQ->whereIn('branch_id', $txBranchIds);
+            $fromQ->whereIn('branch_id', $txBranchIds);
+            $toQ->whereIn('branch_id', $txBranchIds);
+        }
+
+        $deposit = (float) $depQ->sum('amount');
+        $withdraw = (float) $witQ->sum('amount');
+        $from_transfer = (float) $fromQ->sum('amount');
+        $to_transfer = (float) $toQ->sum('amount');
 
 
         $date_current_balance = (float)($to_transfer + $deposit) - (float)($withdraw + $from_transfer);

@@ -94,17 +94,27 @@ class GlobalSearchController extends Controller
             }
         }
 
-        // 2. Search Products
+        // 2. Search Products (Strictly scoped to authorized tenant/branch products)
         if ($filterType === 'all' || $filterType === 'products') {
             try {
+                $scopedBranchIds = function_exists('get_scoped_branch_ids') ? get_scoped_branch_ids() : [];
+                $filterBranchId = session('branch_filter_id', null);
                 $productQuery = Product::query()
                     ->with(['category:id,name', 'brand:id,name'])
                     ->where(function ($q) use ($query) {
                         $q->where('name', 'LIKE', "%{$query}%")
+                          ->orWhere('barcode', 'LIKE', "%{$query}%")
                           ->orWhere('barcode_or_qrcode', 'LIKE', "%{$query}%")
                           ->orWhere('model_no', 'LIKE', "%{$query}%")
                           ->orWhere('id', $query);
                     });
+
+                if (!empty($scopedBranchIds) || $filterBranchId) {
+                    $validProductIds = function_exists('get_valid_branch_product_ids')
+                        ? get_valid_branch_product_ids($filterBranchId ?: null)
+                        : [];
+                    $productQuery->whereIn('id', !empty($validProductIds) ? $validProductIds : [0]);
+                }
 
                 $products = $productQuery->latest('id')->take(8)->get()->map(function ($p) {
                     $img = !empty($p->images) ? asset('public/uploads/products/' . $p->images) : asset('backend/images/no_images.png');
