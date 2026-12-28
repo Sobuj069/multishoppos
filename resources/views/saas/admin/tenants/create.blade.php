@@ -99,6 +99,8 @@
                     </div>
                 </div>
 
+                {{-- Website & Storefront CMS Permission (Temporarily Hidden) --}}
+                @if(false)
                 <div class="row mt-2">
                     <div class="col-md-12 mb-3">
                         <div class="p-3 rounded border" style="background-color: #f0fdf4; border-color: #bbf7d0 !important;">
@@ -114,6 +116,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
                 <div class="d-flex justify-content-end mt-4" style="gap: 10px;">
                     <a href="{{ route('saas.tenants.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>

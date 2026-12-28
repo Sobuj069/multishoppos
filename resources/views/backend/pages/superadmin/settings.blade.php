@@ -273,7 +273,8 @@ body.dark-theme .master-save-bar {
         </div>
     </div>
 
-    <!-- 1.5 MASTER LIVE WEBSITE vs DIRECT LOGIN ONLY CONTROL CARD (SUPER ADMIN ONLY) -->
+    <!-- 1.5 MASTER LIVE WEBSITE CONTROL CARD (Temporarily Hidden) -->
+    @if(false)
     @php
         $websiteOn = isset($isWebsiteEnabled) ? (bool)$isWebsiteEnabled : (bool)\App\Models\WebContent::getActive()->is_website_enabled;
     @endphp
@@ -323,6 +324,7 @@ body.dark-theme .master-save-bar {
             </div>
         </div>
     </div>
+    @endif
 
     <!-- 2. Modern Tab Strip -->
     <div class="master-tabs-wrap">
@@ -709,7 +711,6 @@ body.dark-theme .master-save-bar {
             @php
                 $categorizedModules = [
                     __('Main Navigation Modules (Core Suites)') => [
-                        'web_content' => ['label' => __('Website Content (Live Website CMS)'), 'icon' => 'feather icon-globe', 'desc' => __('Run & customize your full dynamic corporate & product showcase website')],
                         'purchase' => ['label' => __('Purchase'), 'icon' => 'feather icon-shopping-bag', 'desc' => __('Purchase orders, receives, requisitions, returns & payments')],
                         'sale_list' => ['label' => __('Sales'), 'icon' => 'feather icon-shopping-cart', 'desc' => __('Sales history, sale returns, quotations, pre-orders & metrics')],
                         'pos' => ['label' => __('POS'), 'icon' => 'feather icon-monitor', 'desc' => __('POS terminal checkout, cashier shifts, deals & coupons')],

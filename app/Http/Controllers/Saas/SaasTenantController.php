@@ -211,7 +211,9 @@ class SaasTenantController extends Controller
         ]);
 
         $settingsJson = is_array($tenant->settings_json) ? $tenant->settings_json : [];
-        $settingsJson['website_permission'] = $request->has('website_permission');
+        if ($request->has('website_permission_field')) {
+            $settingsJson['website_permission'] = $request->has('website_permission');
+        }
 
         $tenant->update([
             'name' => $request->name,

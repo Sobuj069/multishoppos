@@ -119,6 +119,8 @@
                     </div>
                 </div>
 
+                {{-- Website & Storefront CMS Permission (Temporarily Hidden) --}}
+                @if(false)
                 <div class="row">
                     <div class="col-md-12 mb-3">
                         <div class="p-3 rounded border" style="background-color: #f0fdf4; border-color: #bbf7d0 !important;">
@@ -145,6 +147,7 @@
                         </div>
                     </div>
                 </div>
+                @endif
 
                 <div class="row">
                     <div class="col-md-12 mb-3">

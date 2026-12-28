@@ -53,7 +53,6 @@
                         <th>{{ __('Subdomain / Domain') }}</th>
                         <th>{{ __('Subscribed Plan') }}</th>
                         <th>{{ __('Status') }}</th>
-                        <th>{{ __('Website Access') }}</th>
                         <th>{{ __('SSL Gateway') }}</th>
                         <th>{{ __('Expiration Date') }}</th>
                         <th class="text-right">{{ __('Actions') }}</th>
@@ -93,24 +92,6 @@
                                 <span class="badge badge-secondary px-2 py-1 font-weight-bold"><i class="fas fa-ban mr-1"></i> {{ __('Suspended') }}</span>
                             @else
                                 <span class="badge badge-secondary px-2 py-1">{{ ucfirst($tenant->status) }}</span>
-                            @endif
-                        </td>
-                        <td>
-                            @if($tenant->hasWebsitePermission())
-                                <span class="badge badge-success px-2 py-1" style="font-weight: 700;"><i class="fas fa-globe mr-1"></i> {{ __('Allowed') }}</span>
-                            @else
-                                <span class="badge badge-secondary px-2 py-1" style="font-weight: 600; opacity: 0.85;"><i class="fas fa-lock mr-1"></i> {{ __('Restricted') }}</span>
-                            @endif
-                            <form action="{{ route('saas.tenants.toggle-website', $tenant->id) }}" method="POST" class="d-inline ml-1">
-                                @csrf
-                                <button type="submit" class="btn btn-xs {{ $tenant->hasWebsitePermission() ? 'btn-outline-danger' : 'btn-outline-success' }}" style="padding: 2px 7px; font-size: 11px; font-weight: 700;" title="{{ $tenant->hasWebsitePermission() ? __('Revoke Website Permission') : __('Grant Website Permission') }}">
-                                    {{ $tenant->hasWebsitePermission() ? __('Revoke') : __('Allow') }}
-                                </button>
-                            </form>
-                            @if($tenant->hasWebsitePermission())
-                                <div class="mt-1">
-                                    <a href="{{ $tenant->storefront_url }}" target="_blank" class="small font-weight-bold text-success"><i class="fas fa-external-link-alt mr-1"></i>{{ __('Visit Store') }}</a>
-                                </div>
                             @endif
                         </td>
                         <td>
