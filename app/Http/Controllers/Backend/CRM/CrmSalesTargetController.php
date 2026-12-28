@@ -23,7 +23,7 @@ class CrmSalesTargetController extends Controller
         $selectedMonth = (int)($request->get('month', date('m')));
         $selectedYear = (int)($request->get('year', date('Y')));
 
-        $users = User::all();
+        $users = User::scopedStaff();
 
         $targets = CrmSalesTarget::with('user')
             ->where('month', $selectedMonth)

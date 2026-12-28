@@ -702,7 +702,7 @@
             <div style="font-size: 12.5px; font-weight: 700; color: #1e293b; margin-bottom: 4px;">
                 💳 {{ __('Pay Outstanding Due Online') }}
             </div>
-            <a href="{{ route('payment.sslcommerz.checkout', $invoice->id) }}" style="display: inline-block; width: 100%; padding: 10px 14px; background: linear-gradient(135deg, #e2136e 0%, #f7941d 100%); color: #ffffff; text-decoration: none; font-weight: 800; font-size: 13.5px; border-radius: 8px; box-shadow: 0 4px 10px rgba(226, 19, 110, 0.3);">
+            <a href="{{ route('payment.sslcommerz.checkout', $invoice->unique_id ?: $invoice->id) }}" style="display: inline-block; width: 100%; padding: 10px 14px; background: linear-gradient(135deg, #e2136e 0%, #f7941d 100%); color: #ffffff; text-decoration: none; font-weight: 800; font-size: 13.5px; border-radius: 8px; box-shadow: 0 4px 10px rgba(226, 19, 110, 0.3);">
                 {{ __('Pay ৳:due Online Now', ['due' => number_format($invoice->total_due, 2)]) }} &rarr;
             </a>
         </div>
@@ -759,12 +759,12 @@
             $hasDue = (float)$invoice->total_due > 0;
             $sslActive = is_ssl_enabled_for_branch($invoice->branch_id);
             if ($hasDue && $sslActive) {
-                $qrTargetUrl = route('payment.sslcommerz.checkout', $invoice->id);
+                $qrTargetUrl = route('payment.sslcommerz.checkout', $invoice->unique_id ?: $invoice->id);
                 $qrHeading = '⚡ SCAN TO PAY ONLINE ⚡';
                 $qrSubtext = 'bKash • Nagad • Rocket • Cards';
                 $qrBadge = 'Due: ৳' . number_format($invoice->total_due, 2);
             } else {
-                $qrTargetUrl = route('receipt.digital', $invoice->invoice_no ?: $invoice->id);
+                $qrTargetUrl = route('receipt.digital', $invoice->unique_id ?: ($invoice->invoice_no ?: $invoice->id));
                 $qrHeading = '✔ SCAN FOR DIGITAL RECEIPT';
                 $qrSubtext = 'Official Verification & Warranty';
                 $qrBadge = 'Invoice #' . ($invoice->invoice_no ?: $invoice->id);

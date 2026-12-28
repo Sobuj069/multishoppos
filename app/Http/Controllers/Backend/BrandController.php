@@ -74,31 +74,54 @@ class BrandController extends Controller
         return back();
     }
 
+    private function authorizeBrandAccess(Brand $brand): array
+    {
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds)) {
+            $owns = BranchBrand::where('brand_id', $brand->id)
+                ->whereIn('branch_id', $scopedBranchIds)
+                ->exists();
+            if (!$owns) {
+                abort(403, __('Unauthorized access to this brand.'));
+            }
+        }
+        return $scopedBranchIds;
+    }
+
     public function update(Request $request, string $id)
     {
-        $brand = Brand::find($id);
+        $brand = Brand::findOrFail($id);
+        $scopedBranchIds = $this->authorizeBrandAccess($brand);
         $brand->name = $request->name;
         //slug
         $brand->slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $request->name)));
 
-        DB::transaction(function () use ($request, $brand) {
+        DB::transaction(function () use ($request, $brand, $scopedBranchIds) {
             if ($brand->save()) {
-                if($request->branch_id != null){
-                $existingBranchIds = BranchBrand::where('brand_id', $brand->id)
-                    ->pluck('branch_id')
-                    ->toArray();
-        
-                foreach ($request->branch_id as $branch_id) {
-                    if (!in_array($branch_id, $existingBranchIds)) {
-                        BranchBrand::create([
-                            'brand_id' => $brand->id,
-                            'branch_id' => $branch_id,
-                        ]);
+                if ($request->branch_id != null) {
+                    $targetBranches = array_map('intval', (array) $request->branch_id);
+                    if (!empty($scopedBranchIds)) {
+                        $targetBranches = array_values(array_intersect($targetBranches, $scopedBranchIds));
                     }
-                }
-                BranchBrand::where('brand_id', $brand->id)
-                    ->whereNotIn('branch_id', $request->branch_id)
-                    ->delete();
+                    $existingBranchIds = BranchBrand::where('brand_id', $brand->id)
+                        ->pluck('branch_id')
+                        ->map(fn ($b) => (int) $b)
+                        ->toArray();
+
+                    foreach ($targetBranches as $branch_id) {
+                        if (!in_array($branch_id, $existingBranchIds, true)) {
+                            BranchBrand::create([
+                                'brand_id' => $brand->id,
+                                'branch_id' => $branch_id,
+                            ]);
+                        }
+                    }
+                    $delQ = BranchBrand::where('brand_id', $brand->id)
+                        ->whereNotIn('branch_id', $targetBranches);
+                    if (!empty($scopedBranchIds)) {
+                        $delQ->whereIn('branch_id', $scopedBranchIds);
+                    }
+                    $delQ->delete();
                 }
             }
         });
@@ -110,7 +133,20 @@ class BrandController extends Controller
 
     public function destroy(string $id)
     {
-        $brand = Brand::find($id);
+        $brand = Brand::findOrFail($id);
+        $scopedBranchIds = $this->authorizeBrandAccess($brand);
+        if (!empty($scopedBranchIds)) {
+            $sharedElsewhere = BranchBrand::where('brand_id', $brand->id)
+                ->whereNotIn('branch_id', $scopedBranchIds)
+                ->exists();
+            if ($sharedElsewhere) {
+                BranchBrand::where('brand_id', $brand->id)
+                    ->whereIn('branch_id', $scopedBranchIds)
+                    ->delete();
+                session()->flash('success', __('Brand removed from your branch successfully'));
+                return back();
+            }
+        }
         $brand->delete();
         session()->flash('success', __('Brand deleted successfully'));
         return back();

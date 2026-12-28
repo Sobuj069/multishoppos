@@ -74,28 +74,51 @@ class CategoryController extends Controller
         return back();
     }
 
+    private function authorizeCategoryAccess(Category $category): array
+    {
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds)) {
+            $owns = BranchCategory::where('category_id', $category->id)
+                ->whereIn('branch_id', $scopedBranchIds)
+                ->exists();
+            if (!$owns) {
+                abort(403, __('Unauthorized access to this category.'));
+            }
+        }
+        return $scopedBranchIds;
+    }
+
     public function update(Request $request, string $id)
     {
-        $category = Category::find($id);
+        $category = Category::findOrFail($id);
+        $scopedBranchIds = $this->authorizeCategoryAccess($category);
         $category->name = $request->name;
-        DB::transaction(function () use ($request, $category) {
+        DB::transaction(function () use ($request, $category, $scopedBranchIds) {
             if ($category->save()) {
-                if($request->branch_id != null){
-                $existingBranchIds = BranchCategory::where('category_id', $category->id)
-                    ->pluck('branch_id')
-                    ->toArray();
-        
-                foreach ($request->branch_id as $branch_id) {
-                    if (!in_array($branch_id, $existingBranchIds)) {
-                        BranchCategory::create([
-                            'category_id' => $category->id,
-                            'branch_id' => $branch_id,
-                        ]);
+                if ($request->branch_id != null) {
+                    $targetBranches = array_map('intval', (array) $request->branch_id);
+                    if (!empty($scopedBranchIds)) {
+                        $targetBranches = array_values(array_intersect($targetBranches, $scopedBranchIds));
                     }
-                }
-                BranchCategory::where('category_id', $category->id)
-                    ->whereNotIn('branch_id', $request->branch_id)
-                    ->delete();
+                    $existingBranchIds = BranchCategory::where('category_id', $category->id)
+                        ->pluck('branch_id')
+                        ->map(fn ($b) => (int) $b)
+                        ->toArray();
+
+                    foreach ($targetBranches as $branch_id) {
+                        if (!in_array($branch_id, $existingBranchIds, true)) {
+                            BranchCategory::create([
+                                'category_id' => $category->id,
+                                'branch_id' => $branch_id,
+                            ]);
+                        }
+                    }
+                    $delQ = BranchCategory::where('category_id', $category->id)
+                        ->whereNotIn('branch_id', $targetBranches);
+                    if (!empty($scopedBranchIds)) {
+                        $delQ->whereIn('branch_id', $scopedBranchIds);
+                    }
+                    $delQ->delete();
                 }
             }
         });
@@ -106,7 +129,20 @@ class CategoryController extends Controller
 
     public function destroy(string $id)
     {
-        $category = Category::find($id);
+        $category = Category::findOrFail($id);
+        $scopedBranchIds = $this->authorizeCategoryAccess($category);
+        if (!empty($scopedBranchIds)) {
+            $sharedElsewhere = BranchCategory::where('category_id', $category->id)
+                ->whereNotIn('branch_id', $scopedBranchIds)
+                ->exists();
+            if ($sharedElsewhere) {
+                BranchCategory::where('category_id', $category->id)
+                    ->whereIn('branch_id', $scopedBranchIds)
+                    ->delete();
+                session()->flash('success', __('Category removed from your branch successfully'));
+                return back();
+            }
+        }
         $category->delete();
         session()->flash('success', __('Category deleted successfully'));
         return back();

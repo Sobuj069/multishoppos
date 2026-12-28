@@ -1,7 +1,7 @@
 @php
     $isSsl = is_ssl_enabled_for_branch($data->branch_id);
-    $checkoutUrl = route('payment.sslcommerz.checkout', $data->id);
-    $digitalReceiptUrl = route('receipt.digital', $data->invoice_no ?: $data->id);
+    $checkoutUrl = route('payment.sslcommerz.checkout', $data->unique_id ?: $data->id);
+    $digitalReceiptUrl = route('receipt.digital', $data->unique_id ?: ($data->invoice_no ?: $data->id));
     $targetUrl = $isSsl ? $checkoutUrl : $digitalReceiptUrl;
     $custName = $data->customer?->name ?: __('Unknown Customer');
     $custPhone = $data->customer?->phone ?: '';

@@ -2463,7 +2463,11 @@ function placeOrder($invoice, $recipient_name, $recipient_phone, $recipient_addr
 // pathao courier
 function getPathaoAccessToken()
 {
-    return Cache::remember('pathao_access_token', 3600, function () {
+    $user = auth()->user();
+    $tenantKey = $user && !empty($user->tenant_id)
+        ? ('t' . (int) $user->tenant_id)
+        : ('b' . (int) (session('branch_filter_id') ?: ($user?->branch_id ?: 1)));
+    return Cache::remember('pathao_access_token_' . $tenantKey, 3600, function () {
         try {
             $secretToken = get_setting('pathao_secret_token') ?: env('PATHAO_SECRET_TOKEN');
             if ($secretToken) {

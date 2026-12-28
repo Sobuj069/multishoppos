@@ -201,6 +201,30 @@ class User extends Authenticatable
     }
 
     /**
+     * Return staff users strictly scoped to the authenticated user's tenant/branch context.
+     * Prevents cross-tenant staff disclosure in CRM/assignment dropdowns.
+     */
+    public static function scopedStaff()
+    {
+        $authUser = auth()->user();
+        $query = self::query()->where('status', 1)->where('id', '!=', 2)->orderBy('name', 'asc');
+
+        if ($authUser) {
+            $tenantId = $authUser->tenant_id ?? session('saas_active_tenant_id');
+            if (!empty($tenantId)) {
+                $query->where('tenant_id', (int) $tenantId);
+            } else {
+                $scopedBranchIds = $authUser->getScopedBranchIds();
+                if (!empty($scopedBranchIds)) {
+                    $query->whereIn('branch_id', $scopedBranchIds);
+                }
+            }
+        }
+
+        return $query->get();
+    }
+
+    /**
      * Send Password Reset Notification using resilient multi-tier mailer
      */
     public function sendPasswordResetNotification($token)

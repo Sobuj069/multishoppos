@@ -23,7 +23,15 @@ class WarrantyDeliveryController extends Controller
         if ($request->claim_id) {
             $data['claim'] = WarrantyClaim::with('customer', 'product')->find($request->claim_id);
         }
-        $data['products'] = Product::where('status', 1)->get();
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds)) {
+            $validProductIds = function_exists('get_valid_branch_product_ids') ? get_valid_branch_product_ids() : [];
+            $data['products'] = Product::where('status', 1)
+                ->whereIn('id', !empty($validProductIds) ? $validProductIds : [0])
+                ->get();
+        } else {
+            $data['products'] = Product::where('status', 1)->get();
+        }
         return view('backend.pages.warranty.delivery.create', $data);
     }
 

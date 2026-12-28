@@ -97,27 +97,31 @@ trait BelongsToBranch
             }
         });
 
-        // 2. Automatically assign branch_id and tenant_id upon creation
-        static::creating(function ($model) {
+        // 2. Automatically assign AND enforce branch_id and tenant_id upon creation/update
+        $enforceBranchOwnership = function ($model) {
             if (!Auth::check()) {
                 return;
             }
 
             $user = Auth::user();
             $table = $model->getTable();
+            $scoped = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
 
-            // Auto-fill branch_id if table has it and it is empty
-            if (self::cachedHasColumn($table, 'branch_id') && empty($model->branch_id)) {
-                $activeBranchId = session('branch_filter_id')
-                    ?: session('branch_id')
-                    ?: $user->getRawOriginal('branch_id');
+            if (self::cachedHasColumn($table, 'branch_id')) {
+                if (empty($model->branch_id)) {
+                    $activeBranchId = session('branch_filter_id')
+                        ?: session('branch_id')
+                        ?: $user->getRawOriginal('branch_id');
 
-                $scoped = function_exists('get_scoped_branch_ids') ? get_scoped_branch_ids() : [];
-                if (!empty($scoped) && !in_array((int)$activeBranchId, array_map('intval', $scoped), true)) {
-                    $activeBranchId = $scoped[0] ?? $user->branch_id;
+                    if (!empty($scoped) && !in_array((int)$activeBranchId, $scoped, true)) {
+                        $activeBranchId = $scoped[0] ?? $user->branch_id;
+                    }
+
+                    $model->branch_id = (int)($activeBranchId ?: 1);
+                } elseif (!empty($scoped) && !in_array((int)$model->branch_id, $scoped, true)) {
+                    // Hard block: never allow a scoped tenant/branch user to write into another tenant/branch
+                    $model->branch_id = (int)$scoped[0];
                 }
-
-                $model->branch_id = (int)($activeBranchId ?: 1);
             }
 
             // Auto-fill tenant_id if table has it and it is empty
@@ -130,7 +134,10 @@ trait BelongsToBranch
                     $model->tenant_id = $tenantId;
                 }
             }
-        });
+        };
+
+        static::creating($enforceBranchOwnership);
+        static::updating($enforceBranchOwnership);
     }
 
     /**

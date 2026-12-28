@@ -15,16 +15,38 @@ use Illuminate\Support\Facades\DB;
 
 class StockAuditorService
 {
+    protected function getScopedProductIds(): ?array
+    {
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (empty($scopedBranchIds)) {
+            return null; // Global SuperAdmin
+        }
+        return function_exists('get_valid_branch_product_ids') ? get_valid_branch_product_ids() : [];
+    }
+
     /**
-     * Audit a specific product for stock discrepancies.
+     * Audit a specific product for stock discrepancies (strictly tenant/branch isolated).
      */
     public function auditProduct($productId)
     {
+        $validProductIds = $this->getScopedProductIds();
+        if ($validProductIds !== null && !in_array((int) $productId, $validProductIds, true)) {
+            abort(403, __('Unauthorized access to audit this product.'));
+        }
+
         $product = Product::findOrFail($productId);
         $relatedValue = ($product->unit && $product->unit->related_value) ? $product->unit->related_value : 1;
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
 
-        $getSum = function($modelClass, $condition = []) use ($productId, $relatedValue) {
+        $getSum = function($modelClass, $condition = []) use ($productId, $relatedValue, $scopedBranchIds) {
             $query = $modelClass::where('product_id', $productId);
+            if ($modelClass === TransferItem::class && !empty($scopedBranchIds)) {
+                if (($condition['status'] ?? null) === 1) {
+                    $query->whereIn('to_branch_id', $scopedBranchIds);
+                } else {
+                    $query->whereIn('from_branch_id', $scopedBranchIds);
+                }
+            }
             foreach($condition as $col => $val) {
                 $query->where($col, $val);
             }
@@ -138,7 +160,10 @@ class StockAuditorService
      */
     public function getDiscrepancyList()
     {
-        $products = Product::all();
+        $validProductIds = $this->getScopedProductIds();
+        $products = $validProductIds !== null
+            ? Product::whereIn('id', !empty($validProductIds) ? $validProductIds : [0])->get()
+            : Product::all();
         $discrepancies = [];
 
         foreach ($products as $product) {

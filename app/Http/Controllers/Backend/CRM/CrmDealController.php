@@ -44,7 +44,7 @@ class CrmDealController extends Controller
 
         $customers = Customer::when($branchId, fn($q) => $q->where('branch_id', $branchId))->get();
         $leads = CrmLead::when($branchId, fn($q) => $q->where('branch_id', $branchId))->get();
-        $users = User::all();
+        $users = User::scopedStaff();
 
         return view('backend.pages.crm.deals.index', compact(
             'deals',

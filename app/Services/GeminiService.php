@@ -26,6 +26,20 @@ class GeminiService
         $this->apiKey = $apiKey ?: config('services.gemini.key', env('GEMINI_API_KEY', env('AI_API_KEY', '')));
     }
 
+    protected function scopedProductQuery()
+    {
+        $query = \App\Models\Product::query();
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        $filterBranchId = session('branch_filter_id', null);
+        if (!empty($scopedBranchIds) || $filterBranchId) {
+            $validIds = function_exists('get_valid_branch_product_ids')
+                ? get_valid_branch_product_ids($filterBranchId ?: null)
+                : [];
+            $query->whereIn('id', !empty($validIds) ? $validIds : [0]);
+        }
+        return $query;
+    }
+
     public function analyzeDiscrepancy($auditData)
     {
         $prompt = $this->generatePrompt($auditData);
@@ -219,7 +233,7 @@ class GeminiService
         if (str_contains($promptText, 'stock out') || str_contains($promptText, 'stok out') || str_contains($promptText, 'আউট অব স্টক') || 
             str_contains($promptText, 'স্টক শেষ') || (str_contains($promptText, 'স্টক') && str_contains($promptText, 'নেই'))) {
             try {
-                $outOfStockItems = \App\Models\Product::where('main_qty', '<=', 0)->take(15)->get(['name', 'barcode']);
+                $outOfStockItems = $this->scopedProductQuery()->where('main_qty', '<=', 0)->take(15)->get(['name', 'barcode']);
                 if ($outOfStockItems->count() > 0) {
                     $msg = "⚠️ **বর্তমানে এই প্রোডাক্টগুলোর স্টক শূন্য (0):**\n\n";
                     foreach ($outOfStockItems as $item) {
@@ -239,7 +253,7 @@ class GeminiService
         // 13. Low Stock Alert Query
         if (str_contains($promptText, 'low stock') || str_contains($promptText, 'কম স্টক') || str_contains($promptText, 'অল্প স্টক')) {
             try {
-                $lowStock = \App\Models\Product::where('main_qty', '>', 0)->where('main_qty', '<=', 5)->take(10)->get();
+                $lowStock = $this->scopedProductQuery()->where('main_qty', '>', 0)->where('main_qty', '<=', 5)->take(10)->get();
                 if ($lowStock->count() > 0) {
                     $msg = "🔔 **লো-স্টক অ্যালার্ট (৫ বা তার কম কোয়ান্টিটি):**\n\n";
                     foreach($lowStock as $p) {
@@ -310,8 +324,8 @@ class GeminiService
                 return null;
             }
 
-            // 1. Try finding product where name or barcode matches multiple terms
-            $query = \App\Models\Product::query();
+            // 1. Try finding product where name or barcode matches multiple terms (strictly tenant/branch scoped)
+            $query = $this->scopedProductQuery();
             foreach ($searchTerms as $term) {
                 $query->where(function($q) use ($term) {
                     $q->where('name', 'LIKE', '%' . $term . '%')
@@ -322,7 +336,7 @@ class GeminiService
 
             // 2. If not matched, try searching with top terms
             if (!$product && count($searchTerms) >= 1) {
-                $product = \App\Models\Product::where('name', 'LIKE', '%' . $searchTerms[0] . '%')->first();
+                $product = $this->scopedProductQuery()->where('name', 'LIKE', '%' . $searchTerms[0] . '%')->first();
             }
 
             if ($product) {
@@ -350,11 +364,11 @@ class GeminiService
     public function getInventorySummary()
     {
         try {
-            $totalProducts = \App\Models\Product::where('is_service', 0)->count();
-            $topStockItems = \App\Models\Product::where('is_service', 0)->take(5)->get();
+            $totalProducts = $this->scopedProductQuery()->where('is_service', 0)->count();
+            $topStockItems = $this->scopedProductQuery()->where('is_service', 0)->take(5)->get();
             
-            $totalPurchaseValue = \App\Models\Product::where('is_service', 0)->sum(DB::raw('purchase_price'));
-            $totalSalesValue = \App\Models\Product::where('is_service', 0)->sum(DB::raw('selling_price'));
+            $totalPurchaseValue = $this->scopedProductQuery()->where('is_service', 0)->sum(DB::raw('purchase_price'));
+            $totalSalesValue = $this->scopedProductQuery()->where('is_service', 0)->sum(DB::raw('selling_price'));
             
             $summary = "• **মোট ইউনিক প্রোডাক্ট:** {$totalProducts} টি\n";
             $summary .= "• **গড় ক্যাটালগ ক্রয়মূল্য:** " . number_format($totalPurchaseValue, 2) . " টাকা\n";
@@ -379,8 +393,8 @@ class GeminiService
         try {
             $summary = "=== SMCloudIT MULTISHOP POS REAL-TIME BUSINESS DATA SNAPSHOT ===\n";
             
-            // 1. Inventory & Products
-            $totalProducts = \App\Models\Product::where('is_service', 0)->count();
+            // 1. Inventory & Products (strictly scoped)
+            $totalProducts = $this->scopedProductQuery()->where('is_service', 0)->count();
             $summary .= "Inventory: Total {$totalProducts} unique items in catalog.\n";
             
             // 2. Sales Today & This Month

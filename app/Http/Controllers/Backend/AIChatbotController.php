@@ -25,13 +25,23 @@ class AIChatbotController extends Controller
 
         $history = Session::get('chat_history', []);
 
-        // 1. Dynamic Data Fetching for Specific Product / Customer / Supplier / Invoice
+        // 1. Dynamic Data Fetching for Specific Product / Customer / Supplier / Invoice (strictly tenant/branch scoped)
         $specificEntityInfo = "";
         if (mb_strlen($message) >= 3) {
-            // Check Product
-            $product = \App\Models\Product::where('name', 'LIKE', '%' . $message . '%')
-                ->orWhere('barcode', 'LIKE', '%' . $message . '%')
-                ->first();
+            $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+            $validProductIds = !empty($scopedBranchIds)
+                ? (function_exists('get_valid_branch_product_ids') ? get_valid_branch_product_ids() : [0])
+                : null;
+
+            // Check Product (strictly within user's authorized products)
+            $productQ = \App\Models\Product::where(function ($q) use ($message) {
+                $q->where('name', 'LIKE', '%' . $message . '%')
+                  ->orWhere('barcode', 'LIKE', '%' . $message . '%');
+            });
+            if ($validProductIds !== null) {
+                $productQ->whereIn('id', !empty($validProductIds) ? $validProductIds : [0]);
+            }
+            $product = $productQ->first();
             if ($product) {
                 $racks = $product->racks->pluck('name')->implode(', ') ?: 'None';
                 $specificEntityInfo .= "\n[MATCHED PRODUCT]: Name: '{$product->name}', Stock: {$product->main_qty}, Selling Price: {$product->selling_price} BDT, Purchase Cost: {$product->purchase_price} BDT, Barcode: {$product->barcode}, Rack: {$racks}.\n";

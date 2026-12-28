@@ -66,8 +66,16 @@ class UsedProductController extends Controller
      */
     public function create()
     {
-        $brands = Brand::all();
-        $categories = Category::all();
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds)) {
+            $brandIds = \App\Models\BranchBrand::whereIn('branch_id', $scopedBranchIds)->pluck('brand_id');
+            $categoryIds = \App\Models\BranchCategory::whereIn('branch_id', $scopedBranchIds)->pluck('category_id');
+            $brands = Brand::whereIn('id', $brandIds)->get();
+            $categories = Category::whereIn('id', $categoryIds)->get();
+        } else {
+            $brands = Brand::all();
+            $categories = Category::all();
+        }
         $units = Unit::all();
         $suppliers = Supplier::all();
         return view('backend.pages.usedProduct.product.create', compact('brands', 'categories', 'units', 'suppliers'));
@@ -133,11 +141,19 @@ class UsedProductController extends Controller
      */
     public function edit(string $id)
     {
-        $data['brands'] = Brand::all();
-        $data['categories'] = Category::all();
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds)) {
+            $brandIds = \App\Models\BranchBrand::whereIn('branch_id', $scopedBranchIds)->pluck('brand_id');
+            $categoryIds = \App\Models\BranchCategory::whereIn('branch_id', $scopedBranchIds)->pluck('category_id');
+            $data['brands'] = Brand::whereIn('id', $brandIds)->get();
+            $data['categories'] = Category::whereIn('id', $categoryIds)->get();
+        } else {
+            $data['brands'] = Brand::all();
+            $data['categories'] = Category::all();
+        }
         $data['units'] = Unit::all();
         $data['suppliers'] = Supplier::all();
-        $data['data'] = UsedProduct::with(['brand', 'category', 'unit.related_unit'])->where('id', $id)->first();
+        $data['data'] = UsedProduct::with(['brand', 'category', 'unit.related_unit'])->where('id', $id)->firstOrFail();
         return view('backend.pages.usedProduct.product.edit', $data);
     }
 

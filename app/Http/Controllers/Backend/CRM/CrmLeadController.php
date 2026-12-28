@@ -61,7 +61,7 @@ class CrmLeadController extends Controller
         ];
 
         try {
-            $users = User::all();
+            $users = User::scopedStaff();
         } catch (\Throwable $e) {
             $users = collect();
         }

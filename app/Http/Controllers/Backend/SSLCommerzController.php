@@ -18,16 +18,28 @@ use Illuminate\Support\Facades\Log;
 
 class SSLCommerzController extends Controller
 {
+    private function resolveCheckoutInvoice($id): Invoice
+    {
+        $query = Invoice::with(['customer', 'branch', 'invoiceItems.product']);
+        if (auth()->check()) {
+            $query->where(function ($q) use ($id) {
+                $q->where('unique_id', $id)
+                  ->orWhere('id', $id)
+                  ->orWhere('invoice_no', $id);
+            });
+        } else {
+            // Public checkout links must use the unguessable unique_id token (blocks sequential /checkout/1, /checkout/2 enumeration)
+            $query->where('unique_id', $id);
+        }
+        return $query->firstOrFail();
+    }
+
     /**
      * Show Checkout & Online Payment Selection Page
      */
     public function checkout($id)
     {
-        $invoice = Invoice::with(['customer', 'branch', 'invoiceItems.product'])
-            ->where('id', $id)
-            ->orWhere('unique_id', $id)
-            ->orWhere('invoice_no', $id)
-            ->firstOrFail();
+        $invoice = $this->resolveCheckoutInvoice($id);
 
         // Strict SuperAdmin Permission Check: Only permitted merchants can use SSLCommerz
         if (!is_ssl_enabled_for_branch($invoice->branch_id)) {
@@ -52,11 +64,7 @@ class SSLCommerzController extends Controller
      */
     public function initiate(Request $request, $id)
     {
-        $invoice = Invoice::with(['customer', 'branch', 'invoiceItems.product'])
-            ->where('id', $id)
-            ->orWhere('unique_id', $id)
-            ->orWhere('invoice_no', $id)
-            ->firstOrFail();
+        $invoice = $this->resolveCheckoutInvoice($id);
 
         // Strict SuperAdmin Permission Check: Only permitted merchants can use SSLCommerz
         if (!is_ssl_enabled_for_branch($invoice->branch_id)) {

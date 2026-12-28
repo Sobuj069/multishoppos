@@ -47,7 +47,7 @@ class CrmTicketController extends Controller
         $resolvedCount = (clone $query)->where('status', 'Resolved')->count();
 
         $customers = Customer::when($branchId, fn($q) => $q->where('branch_id', $branchId))->get();
-        $users = User::all();
+        $users = User::scopedStaff();
 
         return view('backend.pages.crm.tickets.index', compact(
             'tickets',

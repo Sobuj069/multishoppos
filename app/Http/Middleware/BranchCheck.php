@@ -118,6 +118,32 @@ class BranchCheck
                 }
             }
 
+            // Global Cross-Branch Request Guard: prevent any tenant/branch user from spoofing
+            // an unauthorized branch_id (scalar or array) in GET/POST/PUT/DELETE payloads.
+            $scopedBranchIds = function_exists('get_scoped_branch_ids')
+                ? array_map('intval', get_scoped_branch_ids())
+                : [];
+
+            if (!empty($scopedBranchIds) && $request->has('branch_id')) {
+                $defaultBranchId = (int) (session('branch_filter_id') ?: session('branch_id') ?: $scopedBranchIds[0]);
+                if (!in_array($defaultBranchId, $scopedBranchIds, true)) {
+                    $defaultBranchId = $scopedBranchIds[0];
+                }
+
+                $rawBranch = $request->input('branch_id');
+                if (is_array($rawBranch)) {
+                    $filtered = array_values(array_intersect(array_map('intval', $rawBranch), $scopedBranchIds));
+                    if (empty($filtered)) {
+                        $filtered = [$defaultBranchId];
+                    }
+                    $request->merge(['branch_id' => $filtered]);
+                } elseif ($rawBranch !== null && $rawBranch !== '') {
+                    if (!in_array((int) $rawBranch, $scopedBranchIds, true)) {
+                        $request->merge(['branch_id' => $defaultBranchId]);
+                    }
+                }
+            }
+
             // If user explicitly lands on branch.select, bypass directly to dashboard
             if ($request->routeIs('branch.select')) {
                 return redirect()->route('dashboard');

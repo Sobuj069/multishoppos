@@ -13,6 +13,15 @@ class Invoice extends Model
     use HasFactory;
 
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        static::creating(function ($invoice) {
+            if (empty($invoice->unique_id)) {
+                $invoice->unique_id = bin2hex(random_bytes(8));
+            }
+        });
+    }
     public function invoiceItems()
     {
         return $this->hasMany(InvoiceItem::class);

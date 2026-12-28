@@ -38,7 +38,7 @@ class CrmFeedbackController extends Controller
         $npsScore = $totalReviews > 0 ? round((($promoters - $detractors) / $totalReviews) * 100, 1) : 100;
 
         $customers = Customer::when($branchId, fn($q) => $q->where('branch_id', $branchId))->get();
-        $staffMembers = User::all();
+        $staffMembers = User::scopedStaff();
 
         return view('backend.pages.crm.feedback.index', compact(
             'feedbacks',
