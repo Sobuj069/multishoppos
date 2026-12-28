@@ -493,7 +493,8 @@
                 $canSeeWebsiteCms = false;
             }
         @endphp
-        @if($canSeeWebsiteCms && !in_array('web_content', $hiddenModules))
+        {{-- Temporarily hidden from sidebar per user request (flip to true to re-enable) --}}
+        @if(false && $canSeeWebsiteCms && !in_array('web_content', $hiddenModules))
         <div class="has-submenu {{ $isWebContentActive ? 'open' : '' }} mb-1">
             <a href="javascript:void(0);" onclick="toggleSubmenu(this)" class="cursor-pointer" style="border-left: 3px solid #72BF44;">
                 <div class="flex items-center gap-3 overflow-hidden">
