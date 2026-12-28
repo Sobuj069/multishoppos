@@ -4,7 +4,7 @@
     $hasDiscount = $product->store_discount_pct > 0;
 @endphp
 
-<article class="group bg-white rounded border border-neutral-200 hover:border-[#0E94C4] hover:shadow-md transition-all flex flex-col overflow-hidden relative">
+<article class="group bg-white rounded border border-neutral-200 hover:border-[#72BF44] hover:shadow-md transition-all flex flex-col overflow-hidden relative">
     {{-- Top-Left Stock & Discount Badges --}}
     <div class="absolute top-2 left-2 z-10 flex flex-col gap-1 pointer-events-none">
         @if($hasDiscount)
@@ -38,7 +38,7 @@
         <button
             type="button"
             @click.prevent="$store.shop.toggleCompare({{ $product->id }})"
-            :class="$store.shop.hasCompare({{ $product->id }}) ? 'bg-[#0E94C4] text-white border-[#0E94C4]' : 'bg-white/95 text-neutral-500 hover:text-[#0E94C4] border-neutral-200'"
+            :class="$store.shop.hasCompare({{ $product->id }}) ? 'bg-[#72BF44] text-white border-[#72BF44]' : 'bg-white/95 text-neutral-500 hover:text-[#72BF44] border-neutral-200'"
             title="Compare Product"
             aria-label="Compare"
             class="w-7 h-7 rounded-full border shadow-xs flex items-center justify-center transition cursor-pointer"
@@ -54,7 +54,7 @@
                 src="{{ $thumbUrl }}"
                 alt="{{ $product->name }}"
                 loading="lazy"
-                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                onerror="this.onerror=null; this.src='{{ asset('images/techstore/products/nt-ap-mba13m4.jpg') }}';"
                 class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
             >
             <div style="display:none;" class="w-full h-full flex-col items-center justify-center text-neutral-300 gap-1">
@@ -78,14 +78,14 @@
             </p>
         @endif
 
-        <a href="{{ $product->store_url }}" class="mt-1 text-[12.5px] font-bold text-neutral-900 hover:text-[#0E94C4] leading-snug line-clamp-2 min-h-[2.2rem] transition">
+        <a href="{{ $product->store_url }}" class="mt-1 text-[12.5px] font-bold text-neutral-900 hover:text-[#72BF44] leading-snug line-clamp-2 min-h-[2.2rem] transition">
             {{ $product->name }}
         </a>
 
         <div class="mt-auto pt-2.5">
             @if($product->store_price > 0)
                 <div class="flex items-baseline gap-1.5 flex-wrap">
-                    <span class="text-[15px] font-extrabold text-[#0B2F56]">
+                    <span class="text-[15px] font-extrabold text-[#0B1F13]">
                         Tk {{ number_format($product->store_price, 0) }}
                     </span>
                     @if($product->store_compare)
@@ -104,7 +104,7 @@
                     </p>
                 @endif
             @else
-                <span class="text-xs font-extrabold text-[#0E94C4]">Call for Best Price</span>
+                <span class="text-xs font-extrabold text-[#72BF44]">Call for Best Price</span>
             @endif
 
             {{-- Add to Cart Button --}}
@@ -112,7 +112,7 @@
                 type="button"
                 @click="$store.shop.addToCart({{ $product->id }}, 1)"
                 :disabled="$store.shop.busy"
-                class="mt-2.5 w-full h-8 rounded text-[11.5px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer bg-[#0B2F56] hover:bg-[#0E94C4] text-white"
+                class="mt-2.5 w-full h-8 rounded text-[11.5px] font-bold transition flex items-center justify-center gap-1.5 cursor-pointer bg-[#0B1F13] hover:bg-[#72BF44] text-white"
             >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9"/></svg>
                 <span>{{ $product->store_in_stock ? 'Add to Cart' : 'Order Now' }}</span>

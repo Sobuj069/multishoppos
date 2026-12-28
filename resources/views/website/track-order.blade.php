@@ -19,7 +19,7 @@
                     value="{{ $queryStr }}"
                     required
                     placeholder="Order Ref (SMC-...) or Phone Number"
-                    class="flex-1 h-11 px-3.5 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#0E94C4]"
+                    class="flex-1 h-11 px-3.5 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#72BF44]"
                 >
                 <button type="submit" class="h-11 px-6 rounded smc-btn-primary text-sm font-extrabold cursor-pointer">
                     Track Order
@@ -31,7 +31,7 @@
                     @forelse($orders as $ord)
                         @php
                             $statusLabels = [
-                                'new'       => ['Received & Pending Verification', 'bg-sky-100 text-[#0B2F56]'],
+                                'new'       => ['Received & Pending Verification', 'bg-emerald-100 text-[#0B1F13]'],
                                 'contacted' => ['Confirmed & Processing', 'bg-amber-100 text-amber-800'],
                                 'quoted'    => ['Dispatched / Ready for Delivery', 'bg-indigo-100 text-indigo-800'],
                                 'closed'    => ['Delivered & Completed', 'bg-emerald-100 text-emerald-800'],
@@ -41,7 +41,7 @@
                         <div class="rounded border border-neutral-200 p-4 bg-neutral-50">
                             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-neutral-200">
                                 <div>
-                                    <h3 class="text-sm font-extrabold text-[#0B2F56]">{{ $ord->interest }}</h3>
+                                    <h3 class="text-sm font-extrabold text-[#0B1F13]">{{ $ord->interest }}</h3>
                                     <p class="text-[11px] text-neutral-500">Placed on {{ $ord->created_at?->format('d M Y, h:i A') }} &bull; {{ $ord->name }}</p>
                                 </div>
                                 <span class="px-3 py-1 rounded-full text-xs font-extrabold {{ $st[1] }}">{{ $st[0] }}</span>

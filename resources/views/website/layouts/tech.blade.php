@@ -2,10 +2,10 @@
     $siteBrand       = trim((string) ($brand['company_name'] ?? 'SM Cloud IT')) ?: 'SM Cloud IT';
     $siteTagline     = trim((string) ($brand['tagline'] ?? 'Trusted Tech, Laptops, Gadgets & IT Solutions in Bangladesh'));
     $siteLogoUrl     = trim((string) ($brand['logo_url'] ?? ''));
-    $themePrimary    = trim((string) ($brand['primary_color'] ?? '#0E94C4')) ?: '#0E94C4';
-    $themePrimaryDk  = trim((string) ($brand['primary_dark'] ?? '#0A78A0')) ?: '#0A78A0';
-    $themeHeaderBg   = trim((string) ($brand['header_bg'] ?? '#0B2F56')) ?: '#0B2F56';
-    $themeFooterBg   = trim((string) ($brand['footer_bg'] ?? '#0B2F56')) ?: '#0B2F56';
+    $themePrimary    = trim((string) ($brand['primary_color'] ?? '#72BF44')) ?: '#72BF44';
+    $themePrimaryDk  = trim((string) ($brand['primary_dark'] ?? '#5EA632')) ?: '#5EA632';
+    $themeHeaderBg   = trim((string) ($brand['header_bg'] ?? '#0B1F13')) ?: '#0B1F13';
+    $themeFooterBg   = trim((string) ($brand['footer_bg'] ?? '#0B1F13')) ?: '#0B1F13';
     $themeAccent     = trim((string) ($brand['accent_color'] ?? '#FFD700')) ?: '#FFD700';
     $freeThreshold   = (float) ($brand['free_shipping_threshold'] ?? 50000);
     $showCookieBar   = !empty($brand['show_cookie_banner']);
@@ -97,7 +97,7 @@
                 '@context'    => 'https://schema.org',
                 '@type'       => $seo->schema_type ?: 'Store',
                 'name'        => $siteBrand,
-                'url'         => url('/'),
+                'url'         => ($storeHomeUrl ?? url('/')),
                 'description' => $pageDesc,
                 'telephone'   => $siteHotline,
                 'email'       => $siteEmail,
@@ -148,7 +148,7 @@
             --smc-accent: {{ $themeAccent }};
         }
         [x-cloak] { display: none !important; }
-        body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; background: #F2F5F9; color: #1E293B; }
+        body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; background: #F2F5F2; color: #1E293B; }
 
         /* Signature Ryans Section Heading Bar */
         .ryans-section-bar {
@@ -355,7 +355,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @stack('head')
 </head>
-<body class="bg-[#F2F5F9] text-neutral-900 antialiased min-h-screen flex flex-col pb-16 md:pb-0">
+<body class="bg-[#F2F5F2] text-neutral-900 antialiased min-h-screen flex flex-col pb-16 md:pb-0">
     @if(!empty($seo->google_tag_manager_id))
         <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ e($seo->google_tag_manager_id) }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     @endif
@@ -392,16 +392,16 @@
         <div class="hidden md:block border-b border-white/10">
             <div class="max-w-[1380px] mx-auto px-4 lg:px-5 py-3 flex items-center gap-5">
                 {{-- Brand Logo --}}
-                <a href="{{ route('home') }}" class="shrink-0 flex items-center gap-2.5 group">
+                <a href="{{ ($storeHomeUrl ?? route('home')) }}" class="shrink-0 flex items-center gap-2.5 group">
                     @if($siteLogoUrl !== '')
                         <img src="{{ $siteLogoUrl }}" alt="{{ $siteBrand }}" class="h-10 w-auto max-w-[190px] object-contain">
                     @else
-                        <span class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-base text-white shadow-inner" style="background: linear-gradient(135deg, var(--smc-primary), #38bdf8);">
+                        <span class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-base text-white shadow-inner" style="background: linear-gradient(135deg, #72BF44, #3E8E1E);">
                             SM
                         </span>
                         <span class="leading-tight">
-                            <span class="block font-extrabold text-lg tracking-tight text-white group-hover:text-sky-300 transition">{{ $siteBrand }}</span>
-                            <span class="block text-[9.5px] font-bold tracking-[0.18em] uppercase text-sky-300">TECH &amp; IT STORE</span>
+                            <span class="block font-extrabold text-lg tracking-tight text-white group-hover:text-[#9FE070] transition">{{ $siteBrand }}</span>
+                            <span class="block text-[9.5px] font-bold tracking-[0.18em] uppercase text-[#9FE070]">TECH &amp; IT STORE</span>
                         </span>
                     @endif
                 </a>
@@ -461,7 +461,7 @@
         </div>
 
         {{-- Desktop Tier 3: Horizontal Category Mega-Menu (Live DB Categories -> SubCategories & Brands) --}}
-        <nav class="hidden md:block bg-[#082442] border-t border-white/10" aria-label="Categories">
+        <nav class="hidden md:block bg-[#07170E] border-t border-white/10" aria-label="Categories">
             <div class="max-w-[1380px] mx-auto px-4 lg:px-5 flex items-center flex-wrap gap-0.5 text-[12.5px] font-semibold">
                 <a href="{{ route('store.shop') }}" class="px-3 py-2.5 whitespace-nowrap hover:bg-white/10 transition {{ request()->routeIs('store.shop') && !request('category') ? 'text-[#FFD700]' : 'text-slate-100' }}">
                     All Products
@@ -480,13 +480,13 @@
                         </a>
                         @if($hasDrop)
                             <div class="hidden group-hover:block absolute left-0 top-full w-64 bg-white text-neutral-900 rounded-b-md shadow-2xl border border-neutral-200 py-2.5 z-50">
-                                <a href="{{ route('store.shop', ['category' => $navCat->id]) }}" class="block px-4 py-1.5 text-xs font-extrabold border-b border-neutral-100 mb-1.5 hover:bg-sky-50" style="color: var(--smc-primary);">
+                                <a href="{{ route('store.shop', ['category' => $navCat->id]) }}" class="block px-4 py-1.5 text-xs font-extrabold border-b border-neutral-100 mb-1.5 hover:bg-emerald-50" style="color: var(--smc-primary);">
                                     View All {{ $navCat->name }} ({{ $navCat->store_count }})
                                 </a>
                                 @if($navCat->store_subs->isNotEmpty())
                                     <p class="px-4 pt-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">Subcategories</p>
                                     @foreach($navCat->store_subs->take(8) as $sub)
-                                        <a href="{{ route('store.shop', ['category' => $navCat->id, 'subcategory' => $sub->id]) }}" class="block px-4 py-1.5 text-xs font-medium text-neutral-700 hover:bg-sky-50 hover:text-[#0E94C4] transition">
+                                        <a href="{{ route('store.shop', ['category' => $navCat->id, 'subcategory' => $sub->id]) }}" class="block px-4 py-1.5 text-xs font-medium text-neutral-700 hover:bg-emerald-50 hover:text-[#72BF44] transition">
                                             {{ $sub->name }}
                                         </a>
                                     @endforeach
@@ -495,7 +495,7 @@
                                     <p class="px-4 pt-2 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">Shop by Brand</p>
                                     <div class="px-3 py-1 flex flex-wrap gap-1.5">
                                         @foreach($navCat->store_brands->take(8) as $br)
-                                            <a href="{{ route('store.shop', ['category' => $navCat->id, 'brand' => $br->id]) }}" class="px-2 py-0.5 rounded bg-neutral-100 hover:bg-[#0E94C4] hover:text-white text-[11px] font-semibold text-neutral-700 transition">
+                                            <a href="{{ route('store.shop', ['category' => $navCat->id, 'brand' => $br->id]) }}" class="px-2 py-0.5 rounded bg-neutral-100 hover:bg-[#72BF44] hover:text-white text-[11px] font-semibold text-neutral-700 transition">
                                                 {{ $br->name }}
                                             </a>
                                         @endforeach
@@ -514,7 +514,7 @@
                 <button type="button" @click="$store.shop.openMenu()" aria-label="Menu" class="p-2 text-white cursor-pointer">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
-                <a href="{{ route('home') }}" class="flex items-center gap-2 min-w-0">
+                <a href="{{ ($storeHomeUrl ?? route('home')) }}" class="flex items-center gap-2 min-w-0">
                     @if($siteLogoUrl !== '')
                         <img src="{{ $siteLogoUrl }}" alt="{{ $siteBrand }}" class="h-8 w-auto max-w-[140px] object-contain">
                     @else
@@ -553,22 +553,22 @@
             <ul class="divide-y divide-white/10 text-sm">
                 <li>
                     <a href="{{ route('store.shop') }}" class="flex items-center justify-between px-4 py-3 font-semibold hover:bg-white/5">
-                        <span>All Products</span><span class="text-xs text-sky-300">&rarr;</span>
+                        <span>All Products</span><span class="text-xs text-[#9FE070]">&rarr;</span>
                     </a>
                 </li>
                 @foreach($navCategories as $mCat)
                     <li x-data="{ open: false }">
                         <div class="flex items-center justify-between">
                             <a href="{{ route('store.shop', ['category' => $mCat->id]) }}" class="flex-1 px-4 py-3 font-semibold text-white">
-                                {{ $mCat->name }} <span class="text-[11px] text-sky-300">({{ $mCat->store_count }})</span>
+                                {{ $mCat->name }} <span class="text-[11px] text-[#9FE070]">({{ $mCat->store_count }})</span>
                             </a>
                             @if($mCat->store_subs->isNotEmpty() || $mCat->store_brands->isNotEmpty())
-                                <button type="button" @click="open = !open" class="px-4 py-3 text-sky-300 font-bold cursor-pointer" x-text="open ? '−' : '+'"></button>
+                                <button type="button" @click="open = !open" class="px-4 py-3 text-[#9FE070] font-bold cursor-pointer" x-text="open ? '−' : '+'"></button>
                             @endif
                         </div>
-                        <div x-show="open" x-cloak class="bg-[#061c36] px-5 py-2 space-y-1.5 text-xs">
+                        <div x-show="open" x-cloak class="bg-[#05110A] px-5 py-2 space-y-1.5 text-xs">
                             @foreach($mCat->store_subs as $mSub)
-                                <a href="{{ route('store.shop', ['category' => $mCat->id, 'subcategory' => $mSub->id]) }}" class="block py-1 text-sky-200">{{ $mSub->name }}</a>
+                                <a href="{{ route('store.shop', ['category' => $mCat->id, 'subcategory' => $mSub->id]) }}" class="block py-1 text-emerald-200">{{ $mSub->name }}</a>
                             @endforeach
                             @foreach($mCat->store_brands as $mBr)
                                 <a href="{{ route('store.shop', ['category' => $mCat->id, 'brand' => $mBr->id]) }}" class="block py-1 text-slate-300">{{ $mBr->name }}</a>
@@ -601,7 +601,7 @@
                 <button type="button" @click="$store.shop.closeCart()" class="p-1 text-slate-300 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
             </div>
 
-            <div x-show="$store.shop.cart.count > 0 && window.__FREE_SHIPPING_THRESHOLD__ > 0" class="bg-sky-50 border-b border-sky-100 px-4 py-2 text-[11px] text-neutral-700">
+            <div x-show="$store.shop.cart.count > 0 && window.__FREE_SHIPPING_THRESHOLD__ > 0" class="bg-emerald-50 border-b border-emerald-100 px-4 py-2 text-[11px] text-neutral-700">
                 <template x-if="$store.shop.cart.subtotal >= window.__FREE_SHIPPING_THRESHOLD__">
                     <p class="font-semibold text-emerald-700">&#10003; You unlocked FREE Express Delivery in Dhaka!</p>
                 </template>
@@ -630,7 +630,7 @@
                         </a>
                         <div class="flex-1 min-w-0">
                             <div class="flex items-start justify-between gap-2">
-                                <a :href="item.url" class="text-xs font-bold text-neutral-900 hover:text-[#0E94C4] line-clamp-2 leading-snug" x-text="item.name"></a>
+                                <a :href="item.url" class="text-xs font-bold text-neutral-900 hover:text-[#72BF44] line-clamp-2 leading-snug" x-text="item.name"></a>
                                 <button type="button" @click="$store.shop.removeItem(item.id)" :disabled="$store.shop.busy" class="text-neutral-400 hover:text-[#DC3545] font-bold text-base leading-none cursor-pointer px-1">&times;</button>
                             </div>
                             <p class="text-[11px] text-neutral-500 mt-0.5" x-text="item.sku + (item.variant ? ' • ' + item.variant : '')"></p>
@@ -662,7 +662,7 @@
     </div>
 
     {{-- Live Alpine Toast --}}
-    <div x-show="$store.shop.toast" x-cloak x-transition class="fixed top-20 right-4 z-50 max-w-xs rounded bg-[#0B2F56] border border-[#0E94C4] text-white px-4 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2">
+    <div x-show="$store.shop.toast" x-cloak x-transition class="fixed top-20 right-4 z-50 max-w-xs rounded bg-[#0B1F13] border border-[#72BF44] text-white px-4 py-2.5 text-xs font-semibold shadow-2xl flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-[#FFD700] shrink-0"></span>
         <span x-text="$store.shop.toast"></span>
     </div>
@@ -691,11 +691,11 @@
     <footer class="smc-footer text-slate-300 mt-14 border-t border-white/10">
         <div class="max-w-[1380px] mx-auto px-3 sm:px-5 py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
             <div class="lg:col-span-4 space-y-4">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5">
+                <a href="{{ ($storeHomeUrl ?? route('home')) }}" class="inline-flex items-center gap-2.5">
                     @if($siteLogoUrl !== '')
                         <img src="{{ $siteLogoUrl }}" alt="{{ $siteBrand }}" class="h-10 w-auto max-w-[180px] object-contain">
                     @else
-                        <span class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-base text-white" style="background: linear-gradient(135deg, var(--smc-primary), #38bdf8);">SM</span>
+                        <span class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-base text-white" style="background: linear-gradient(135deg, #72BF44, #3E8E1E);">{{ strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', $siteBrand) ?: 'SM', 0, 2)) }}</span>
                         <span class="font-extrabold text-xl text-white tracking-tight">{{ $siteBrand }}</span>
                     @endif
                 </a>
@@ -787,7 +787,7 @@
 
     {{-- Mobile Bottom Navigation Bar (Ryans Style) --}}
     <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 smc-header border-t border-white/15 text-white grid grid-cols-5 h-14 text-[10px] font-medium">
-        <a href="{{ route('home') }}" class="flex flex-col items-center justify-center gap-0.5 {{ request()->routeIs('home') ? 'text-[#FFD700]' : 'text-slate-200' }}">
+        <a href="{{ ($storeHomeUrl ?? route('home')) }}" class="flex flex-col items-center justify-center gap-0.5 {{ (request()->routeIs('home') || request()->routeIs('merchant.store')) ? 'text-[#FFD700]' : 'text-slate-200' }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
             <span>Home</span>
         </a>
@@ -823,9 +823,9 @@
             x-show="show" x-cloak x-transition
             class="no-print fixed bottom-16 md:bottom-4 inset-x-3 z-40 flex justify-center pointer-events-none"
         >
-            <div class="pointer-events-auto w-full max-w-2xl rounded-lg bg-[#0B2F56] border border-white/20 text-white px-4 py-3 shadow-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+            <div class="pointer-events-auto w-full max-w-2xl rounded-lg bg-[#0B1F13] border border-white/20 text-white px-4 py-3 shadow-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
                 <p class="text-slate-200">We use cookies to preserve your shopping cart, favorites, and comparison list for a fast tech shopping experience.</p>
-                <button type="button" @click="ok()" class="px-4 py-1.5 rounded bg-white text-[#0B2F56] font-bold hover:bg-sky-100 cursor-pointer shrink-0">Accept</button>
+                <button type="button" @click="ok()" class="px-4 py-1.5 rounded bg-white text-[#0B1F13] font-bold hover:bg-emerald-100 cursor-pointer shrink-0">Accept</button>
             </div>
         </div>
     @endif

@@ -172,6 +172,35 @@ class SaasTenant extends Model
     }
 
     /**
+     * SuperAdmin-controlled permission: whether this merchant is allowed to have & manage a live website.
+     * Stored in settings_json['website_permission'] (zero DB migration required).
+     */
+    public function hasWebsitePermission(): bool
+    {
+        $settings = is_array($this->settings_json) ? $this->settings_json : [];
+        return !empty($settings['website_permission']);
+    }
+
+    public function setWebsitePermission(bool $allowed): void
+    {
+        $settings = is_array($this->settings_json) ? $this->settings_json : [];
+        $settings['website_permission'] = $allowed;
+        $this->settings_json = $settings;
+    }
+
+    /**
+     * Dedicated live website URL for this merchant (custom domain if configured, otherwise /store/{slug}).
+     */
+    public function getStorefrontUrlAttribute(): string
+    {
+        if (!empty($this->custom_domain)) {
+            $scheme = request()->getScheme() ?: 'https';
+            return $scheme . '://' . $this->custom_domain;
+        }
+        return url('/store/' . $this->domain_slug);
+    }
+
+    /**
      * Intelligently sanitize domain slug from raw user inputs (URLs, store names, full domains)
      */
     public static function sanitizeSlug(?string $input, ?string $fallback = null): string

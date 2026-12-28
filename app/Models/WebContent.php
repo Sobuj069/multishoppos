@@ -28,7 +28,7 @@ class WebContent extends Model
         'footer_section'     => 'array',
     ];
 
-    public const THEME_PRESET = 'smcloud_tech_ryans_v1';
+    public const THEME_PRESET = 'smcloud_tech_ryans_green_v2';
 
     public function seoSetting()
     {
@@ -65,25 +65,43 @@ class WebContent extends Model
     }
 
     /**
-     * Default SM Cloud IT — Ryans-Style Tech Storefront configuration.
+     * Default Ryans-Style Green Tech Storefront configuration.
+     * Automatically personalizes company name, phone & email for a specific merchant tenant when provided.
      */
-    public static function getDefaults(): array
+    public static function getDefaults(?SaasTenant $tenant = null): array
     {
-        $sysPhone = '';
-        $sysEmail = '';
-        $sysAddress = '';
-        try {
-            if (function_exists('get_setting')) {
-                $sysPhone   = trim((string) get_setting('com_phone'));
-                $sysEmail   = trim((string) get_setting('com_email'));
-                $sysAddress = trim((string) get_setting('com_address'));
+        $companyName = 'SM Cloud IT';
+        $sysPhone    = '';
+        $sysEmail    = '';
+        $sysAddress  = '';
+
+        if ($tenant) {
+            $companyName = trim((string) ($tenant->company_name ?: $tenant->name)) ?: 'SM Cloud IT';
+            $sysPhone    = trim((string) ($tenant->phone ?? ''));
+            $sysEmail    = trim((string) ($tenant->email ?? ''));
+            try {
+                $firstBranch = Branch::withoutGlobalScopes()->where('tenant_id', $tenant->id)->first();
+                if ($firstBranch) {
+                    $sysPhone   = $sysPhone ?: trim((string) ($firstBranch->phone ?? ''));
+                    $sysEmail   = $sysEmail ?: trim((string) ($firstBranch->email ?? ''));
+                    $sysAddress = trim((string) ($firstBranch->address ?? ''));
+                }
+            } catch (\Throwable $e) {
             }
-        } catch (\Throwable $e) {
+        } else {
+            try {
+                if (function_exists('get_setting')) {
+                    $sysPhone   = trim((string) get_setting('com_phone'));
+                    $sysEmail   = trim((string) get_setting('com_email'));
+                    $sysAddress = trim((string) get_setting('com_address'));
+                }
+            } catch (\Throwable $e) {
+            }
         }
 
         $hotline = $sysPhone !== '' ? $sysPhone : '01721-551970';
         $email   = $sysEmail !== '' ? $sysEmail : 'support@smcloudit.com';
-        $address = $sysAddress !== '' ? $sysAddress : 'Dhaka, Bangladesh — SM Cloud IT Flagship Tech Store & Support Desk';
+        $address = $sysAddress !== '' ? $sysAddress : ($companyName . ' Flagship Store & Support Desk, Dhaka, Bangladesh');
         $waDigits = preg_replace('/[^0-9]/', '', $hotline);
         if (strlen($waDigits) === 11 && str_starts_with($waDigits, '0')) {
             $waDigits = '88' . $waDigits;
@@ -94,48 +112,49 @@ class WebContent extends Model
 
         return [
             'is_website_enabled' => true,
+            'site_slug'          => $tenant?->domain_slug,
             'brand_settings' => [
                 'theme_preset'            => self::THEME_PRESET,
-                'company_name'            => 'SM Cloud IT',
-                'tagline'                 => 'Trusted Tech, Laptops, Gadgets & IT Solutions in Bangladesh',
-                'meta_title'              => 'SM Cloud IT | Trusted Tech, Laptops, Gadgets & Computer Store in Bangladesh',
-                'meta_description'        => 'Shop genuine laptops, desktops, monitors, smartphones, accessories, and IT hardware at SM Cloud IT with official warranty, 0% EMI, and fast nationwide delivery.',
+                'company_name'            => $companyName,
+                'tagline'                 => 'Trusted Tech, Laptops, Gadgets & Smart Electronics in Bangladesh',
+                'meta_title'              => $companyName . ' | Trusted Tech, Laptops, Gadgets & Electronics Store',
+                'meta_description'        => 'Shop genuine laptops, desktops, monitors, smartphones, electronics, and IT hardware at ' . $companyName . ' with official warranty, 0% EMI, and fast nationwide delivery.',
                 'logo_path'               => '',
-                'primary_color'           => '#0E94C4',
-                'primary_dark'            => '#0A78A0',
-                'header_bg'               => '#0B2F56',
-                'footer_bg'               => '#0B2F56',
+                'primary_color'           => '#72BF44',
+                'primary_dark'            => '#5EA632',
+                'header_bg'               => '#0B1F13',
+                'footer_bg'               => '#0B1F13',
                 'accent_color'            => '#FFD700',
                 'free_shipping_threshold' => 50000,
                 'shipping_dhaka'          => 120,
                 'shipping_outside'        => 250,
                 'show_cookie_banner'      => true,
-                'quick_cta_label'         => 'All Deals',
+                'quick_cta_label'         => 'Hot Deals',
                 'quick_cta_url'           => '/shop?sort=deals',
             ],
             'hero_section' => [
                 'enabled' => true,
                 'slides' => [
                     [
-                        'badge'     => 'OFFICIAL WARRANTY • SM CLOUD IT',
-                        'title'     => 'Next-Gen Laptops, Desktops & Pro IT Gear',
-                        'subtitle'  => '100% genuine hardware direct from our live inventory with instant invoice & warranty.',
+                        'badge'     => 'OFFICIAL WARRANTY • ' . strtoupper($companyName),
+                        'title'     => 'Next-Gen Laptops, Desktops & Pro Tech Gear',
+                        'subtitle'  => '100% genuine products direct from live inventory with instant invoice & official brand warranty.',
                         'cta_label' => 'Shop Now',
                         'cta_url'   => '/shop',
                         'image'     => 'images/techstore/banners/hero-gaming.jpg',
                     ],
                     [
                         'badge'     => 'CREATOR & PRO DISPLAYS',
-                        'title'     => '4K UltraSharp & High-Refresh Gaming Monitors',
-                        'subtitle'  => 'Color-accurate displays and workstations ready for same-day Dhaka delivery.',
-                        'cta_label' => 'Explore Monitors',
+                        'title'     => '4K UltraSharp & High-Refresh Monitors & TVs',
+                        'subtitle'  => 'Color-accurate displays, smart TVs, and workstations ready for fast nationwide delivery.',
+                        'cta_label' => 'Explore Displays',
                         'cta_url'   => '/shop?sort=featured',
                         'image'     => 'images/techstore/banners/promo-monitor.jpg',
                     ],
                     [
-                        'badge'     => 'SM CLOUD IT TECH FEST',
+                        'badge'     => strtoupper($companyName) . ' TECH FEST',
                         'title'     => 'Save Extra on Cash Price & 0% EMI Deals',
-                        'subtitle'  => 'Exclusive online discount on laptops, smartphones, POS hardware & accessories.',
+                        'subtitle'  => 'Exclusive online discount on laptops, smartphones, electronics & accessories.',
                         'cta_label' => 'View Best Deals',
                         'cta_url'   => '/shop?sort=deals',
                         'image'     => 'images/techstore/banners/promo-sale.jpg',
@@ -148,7 +167,7 @@ class WebContent extends Model
                         'cta'     => 'Explore ›',
                         'url'     => '/shop?sort=featured',
                         'image'   => 'images/techstore/banners/promo-monitor.jpg',
-                        'accent'  => '#0E94C4',
+                        'accent'  => '#72BF44',
                     ],
                     [
                         'eyebrow' => 'FLASH OFFERS',
@@ -161,9 +180,9 @@ class WebContent extends Model
                 ],
             ],
             'partners_section' => [
-                'enabled'       => true,
-                'title'         => 'Top Tech Brands',
-                'use_db_brands' => true,
+                'enabled'        => true,
+                'title'          => 'Top Tech Brands',
+                'use_db_brands'  => true,
                 'fallback_items' => [
                     ['name' => 'Apple',    'logo' => 'images/techstore/brands/apple.svg'],
                     ['name' => 'ASUS',     'logo' => 'images/techstore/brands/asus.svg'],
@@ -178,7 +197,7 @@ class WebContent extends Model
                 'show_top_categories'  => true,
                 'top_categories_title' => 'Top Categories',
                 'show_featured_row'    => true,
-                'featured_title'       => 'Featured Tech Products',
+                'featured_title'       => 'Featured Products',
                 'show_new_arrivals'    => true,
                 'new_arrivals_title'   => 'New Arrivals',
                 'show_best_deals'      => true,
@@ -209,8 +228,8 @@ class WebContent extends Model
                     ],
                     [
                         'icon'        => 'headset',
-                        'title'       => 'SM Cloud IT Support Desk',
-                        'description' => 'Dedicated technical specialists ready via Hotline & WhatsApp',
+                        'title'       => $companyName . ' Support Desk',
+                        'description' => 'Dedicated specialists ready via Hotline & WhatsApp support',
                     ],
                 ],
             ],
@@ -220,23 +239,23 @@ class WebContent extends Model
             'leadership_section' => [
                 'enabled'         => true,
                 'use_db_branches' => true,
-                'seo_heading'     => 'SM Cloud IT — Leading Computer, Tech & Smart IT Store in Bangladesh',
-                'seo_body'        => 'SM Cloud IT brings you genuine laptops, gaming PCs, monitors, smartphones, networking gear, POS hardware, and original tech accessories synced directly with our live inventory. Enjoy transparent special cash pricing, easy EMI facilities, verified warranty coverage, and rapid nationwide delivery.',
+                'seo_heading'     => $companyName . ' — Your Trusted Tech & Electronics Store in Bangladesh',
+                'seo_body'        => $companyName . ' delivers genuine laptops, desktops, monitors, smartphones, smart electronics, and accessories synced directly with live inventory. Enjoy transparent special cash pricing, easy EMI facilities, verified warranty coverage, and rapid nationwide delivery.',
                 'showrooms' => [
                     [
-                        'name'    => 'SM Cloud IT — Flagship Outlet',
+                        'name'    => $companyName . ' — Flagship Outlet',
                         'address' => $address,
                         'phone'   => $hotline,
                         'hours'   => 'Sat – Thu: 10:00 AM – 8:30 PM',
                     ],
                     [
-                        'name'    => 'SM Cloud IT — Corporate & IT Desk',
-                        'address' => 'Dhaka, Bangladesh (B2B Supply & Enterprise Orders)',
+                        'name'    => $companyName . ' — Corporate & B2B Desk',
+                        'address' => 'Dhaka, Bangladesh (Wholesale & Enterprise Supply)',
                         'phone'   => $hotline,
                         'hours'   => 'Sat – Thu: 9:30 AM – 7:00 PM',
                     ],
                     [
-                        'name'    => 'SM Cloud IT — Online Express Hub',
+                        'name'    => $companyName . ' — Online Express Hub',
                         'address' => '64 Districts Home Delivery & Warranty Support',
                         'phone'   => $hotline,
                         'hours'   => '24/7 Online Order Processing',
@@ -252,7 +271,7 @@ class WebContent extends Model
                 'working_hours' => 'Sat – Thu • 10:00 AM – 8:30 PM',
             ],
             'footer_section' => [
-                'summary' => 'SM Cloud IT is your trusted destination for genuine laptops, desktops, smartphones, monitors, accessories, and business IT solutions in Bangladesh.',
+                'summary' => $companyName . ' is your trusted destination for genuine laptops, desktops, smartphones, monitors, accessories, and electronics in Bangladesh.',
                 'social_links' => [
                     'facebook'  => 'https://www.facebook.com/smcloudit',
                     'youtube'   => '',
@@ -262,11 +281,11 @@ class WebContent extends Model
                 ],
                 'col1_title' => 'Shop Categories',
                 'col1_links' => [
-                    ['label' => 'All Products',   'url' => '/shop'],
-                    ['label' => 'New Arrivals',   'url' => '/shop?sort=latest'],
-                    ['label' => 'Best Deals',     'url' => '/shop?sort=deals'],
-                    ['label' => 'Compare Items',  'url' => '/shop/compare'],
-                    ['label' => 'My Favorites',   'url' => '/shop/favorites'],
+                    ['label' => 'All Products',  'url' => '/shop'],
+                    ['label' => 'New Arrivals',  'url' => '/shop?sort=latest'],
+                    ['label' => 'Best Deals',    'url' => '/shop?sort=deals'],
+                    ['label' => 'Compare Items', 'url' => '/shop/compare'],
+                    ['label' => 'My Favorites',  'url' => '/shop/favorites'],
                 ],
                 'col2_title' => 'Customer Care',
                 'col2_links' => [
@@ -276,58 +295,84 @@ class WebContent extends Model
                     ['label' => 'Showrooms & Pickup', 'url' => '/#showrooms'],
                     ['label' => 'POS / Admin Login',  'url' => '/login'],
                 ],
-                'copyright_text' => '© ' . date('Y') . ' SM Cloud IT. All rights reserved. Genuine Tech & Official Warranty.',
+                'copyright_text' => '© ' . date('Y') . ' ' . $companyName . '. All rights reserved. Genuine Tech & Official Warranty.',
             ],
         ];
     }
 
     /**
-     * Resolve or auto-create the WebContent record for the active tenant (or global default).
-     * Automatically migrates any legacy Solar/TriEdge Venture row to the new SM Cloud IT Ryans Tech Storefront.
+     * STRICT PER-MERCHANT PARTITIONING:
+     * - When $tenantId is provided: ONLY returns or creates THAT merchant's isolated WebContent row (NEVER falls back to root or another tenant!).
+     * - When $tenantId is null: ONLY returns or creates the global platform root row (tenant_id IS NULL).
      */
     public static function getActive($tenantId = null): self
     {
         self::ensureTableExists();
 
-        $record = null;
-        if ($tenantId) {
+        $tenantId = !empty($tenantId) ? (int) $tenantId : null;
+        $tenantModel = null;
+
+        if ($tenantId !== null) {
             $record = self::where('tenant_id', $tenantId)->first();
-        }
-        if (!$record) {
-            $record = self::whereNull('tenant_id')->first() ?: self::first();
-        }
-        if (!$record) {
-            $defaults = self::getDefaults();
-            return self::create(array_merge(['tenant_id' => $tenantId ?: null], $defaults));
+            if (!$record) {
+                $tenantModel = SaasTenant::find($tenantId);
+                $defaults = self::getDefaults($tenantModel);
+                return self::create(array_merge(['tenant_id' => $tenantId], $defaults));
+            }
+        } else {
+            $record = self::whereNull('tenant_id')->first();
+            if (!$record) {
+                $defaults = self::getDefaults(null);
+                return self::create(array_merge(['tenant_id' => null], $defaults));
+            }
         }
 
-        $record->upgradeLegacySolarContent();
+        $record->upgradeLegacyThemeIfNeeded();
 
         return $record;
     }
 
     /**
-     * Automatically replaces old Solar / TriEdge Ventures CMS data with SM Cloud IT Ryans Tech Storefront defaults,
-     * preserving the existing is_website_enabled SuperAdmin switch!
+     * Upgrades legacy Solar/TriEdge rows OR v1 blue rows to the Ryans Green theme automatically.
      */
-    public function upgradeLegacySolarContent(): void
+    public function upgradeLegacyThemeIfNeeded(): void
     {
         $brand = is_array($this->brand_settings) ? $this->brand_settings : [];
         $currentPreset = (string) ($brand['theme_preset'] ?? '');
-        $companyName   = (string) ($brand['company_name'] ?? '');
 
         if ($currentPreset === self::THEME_PRESET) {
             return;
         }
 
-        $defaults = self::getDefaults();
+        // Case 1: Upgrade v1 Navy-Cyan theme to v2 Ryans Green theme while keeping user's custom texts/slides!
+        if ($currentPreset === 'smcloud_tech_ryans_v1') {
+            $brand['theme_preset']  = self::THEME_PRESET;
+            $brand['primary_color'] = '#72BF44';
+            $brand['primary_dark']  = '#5EA632';
+            $brand['header_bg']     = '#0B1F13';
+            $brand['footer_bg']     = '#0B1F13';
+            $brand['accent_color']  = '#FFD700';
+            $this->brand_settings = $brand;
+
+            $hero = is_array($this->hero_section) ? $this->hero_section : [];
+            if (!empty($hero['promo_cards'][0]) && ($hero['promo_cards'][0]['accent'] ?? '') === '#0E94C4') {
+                $hero['promo_cards'][0]['accent'] = '#72BF44';
+                $this->hero_section = $hero;
+            }
+
+            try {
+                $this->save();
+            } catch (\Throwable $e) {
+            }
+            return;
+        }
+
+        // Case 2: Legacy Solar / TriEdge row -> full clean replacement
+        $tenantModel = $this->tenant_id ? SaasTenant::find($this->tenant_id) : null;
+        $defaults = self::getDefaults($tenantModel);
         $preserveEnabled = $this->is_website_enabled;
 
-        // If user had already customized a non-TriEdge name previously, keep it only if it's not TriEdge/Solar
-        $isLegacySolar = $currentPreset === ''
-            || stripos($companyName, 'triedge') !== false
-            || stripos($companyName, 'solar') !== false;
-
+        $this->site_slug          = $tenantModel?->domain_slug ?: $this->site_slug;
         $this->brand_settings     = $defaults['brand_settings'];
         $this->hero_section       = $defaults['hero_section'];
         $this->partners_section   = $defaults['partners_section'];
@@ -337,12 +382,11 @@ class WebContent extends Model
         $this->leadership_section = $defaults['leadership_section'];
         $this->contact_section    = $defaults['contact_section'];
         $this->footer_section     = $defaults['footer_section'];
-        $this->is_website_enabled = $isLegacySolar ? $preserveEnabled : $preserveEnabled;
+        $this->is_website_enabled = $preserveEnabled;
 
         try {
             $this->save();
         } catch (\Throwable $e) {
-            // Keep upgraded in-memory defaults even if DB is read-only
         }
     }
 

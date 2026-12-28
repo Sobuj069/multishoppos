@@ -292,39 +292,53 @@
         transition: all 0.15s ease;
     }
     .wc-channel-pill.active, .wc-channel-pill:hover {
-        background: #0f172a;
+        background: #0B1F13;
         color: #fff;
+        border-color: #0B1F13;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="container-fluid py-3">
 
     {{-- Top Command Bar --}}
-    <div class="wc-hero-bar d-flex flex-wrap align-items-center justify-content-between" style="gap: 14px; background: linear-gradient(135deg, #0B2F56 0%, #0E94C4 100%);">
+    <div class="wc-hero-bar d-flex flex-wrap align-items-center justify-content-between" style="gap: 14px; background: linear-gradient(135deg, #0B1F13 0%, #5EA632 65%, #72BF44 100%);">
         <div>
             <div class="d-flex align-items-center" style="gap: 10px;">
                 <h4 class="mb-0 font-weight-bold text-white">
-                    <i class="feather icon-globe mr-1 text-warning"></i> {{ __('SM Cloud IT — Tech Storefront CMS') }}
+                    <i class="feather icon-globe mr-1 text-warning"></i> {{ $activeTenant ? ($activeTenant->company_name . ' — Merchant Website CMS') : __('SM Cloud IT — Tech Storefront CMS') }}
                 </h4>
                 <span class="badge {{ $content->is_website_enabled ? 'badge-success' : 'badge-secondary' }} px-2 py-1" style="border-radius: 20px; font-size: 11px;">
-                    {{ $content->is_website_enabled ? '● LIVE ON HOME (/)' : '○ LOGIN ONLY MODE' }}
+                    {{ $content->is_website_enabled ? ($activeTenant ? '● STOREFRONT LIVE' : '● LIVE ON HOME (/)') : '○ LOGIN ONLY MODE' }}
                 </span>
                 <span class="badge badge-light text-dark px-2 py-1" style="border-radius: 20px; font-size: 11px;">
                     Live DB Products: {{ number_format($inventoryProductCount) }}
                 </span>
+                @if(!empty($activeTenant))
+                    <span class="badge badge-warning text-dark px-2 py-1" style="border-radius: 20px; font-size: 11px;">
+                        <i class="feather icon-shield mr-1"></i>Isolated Tenant #{{ $activeTenant->id }}: /store/{{ $activeTenant->domain_slug }}
+                    </span>
+                @else
+                    <span class="badge badge-info px-2 py-1" style="border-radius: 20px; font-size: 11px;">
+                        <i class="feather icon-layers mr-1"></i>Platform Root Store
+                    </span>
+                @endif
             </div>
             <p class="mb-0 mt-1 text-light" style="opacity: 0.9; font-size: 13px;">
-                Ryans-স্টাইল প্রিমিয়াম টেক ই-কমার্স স্টোরফ্রন্ট — আপনার SaaS/POS ডাটাবেজের আসল প্রোডাক্ট, ক্যাটাগরি, ব্র্যান্ড ও লাইভ স্টক অটোমেটিক্যালি ওয়েবসাইটে দেখাবে।
+                Ryans Green টেক ই-কমার্স স্টোরফ্রন্ট — আপনার আলাদা মার্চেন্ট স্টোর URL: <a href="{{ $liveWebsiteUrl ?? url('/website?preview=1') }}" target="_blank" class="text-warning font-weight-bold">{{ $liveWebsiteUrl ?? url('/') }}</a>। এখানে যা পরিবর্তন করবেন তা শুধু আপনার স্টোরেই দেখাবে।
             </p>
         </div>
 
         <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
-            <a href="{{ url('/website?preview=1') }}" target="_blank" class="btn btn-warning btn-sm font-weight-bold px-3 py-2" style="border-radius: 10px;">
+            <a href="{{ $liveWebsiteUrl ?? url('/website?preview=1') }}" target="_blank" class="btn btn-warning btn-sm font-weight-bold px-3 py-2" style="border-radius: 10px;">
                 <i class="feather icon-external-link mr-1"></i> {{ __('Visit Live Website ↗') }}
             </a>
             <form action="{{ route('webcontent.toggle-status') }}" method="POST" class="d-inline">
                 @csrf
                 <button type="submit" class="btn btn-sm font-weight-bold px-3 py-2 {{ $content->is_website_enabled ? 'btn-outline-light' : 'btn-success' }}" style="border-radius: 10px;">
                     <i class="feather {{ $content->is_website_enabled ? 'icon-pause-circle' : 'icon-play-circle' }} mr-1"></i>
-                    {{ $content->is_website_enabled ? 'Home (/) Login Only করুন' : 'Home (/) এ Website চালু করুন' }}
+                    {{ $content->is_website_enabled ? ($activeTenant ? 'স্টোরফ্রন্ট বন্ধ (Login Only) করুন' : 'Home (/) Login Only করুন') : ($activeTenant ? 'স্টোরফ্রন্ট চালু করুন' : 'Home (/) এ Website চালু করুন') }}
                 </button>
             </form>
             <form action="{{ route('webcontent.reset') }}" method="POST" class="d-inline" onsubmit="return confirm('সমস্ত কনটেন্ট SM Cloud IT Tech Store ডিফল্টে রিসেট করতে চান?');">
@@ -402,24 +416,24 @@
 
         <div class="wc-card">
             <div class="wc-card-title">
-                <span><i class="feather icon-droplet mr-1 text-info"></i> Ryans-Style Color Theme &amp; Delivery Settings</span>
+                <span><i class="feather icon-droplet mr-1 text-info"></i> Ryans Green Color Theme &amp; Delivery Settings</span>
             </div>
             <div class="row">
                 <div class="col-md-2 col-6 mb-3">
-                    <label class="wc-form-label">Header Navy</label>
-                    <input type="color" name="header_bg" class="form-control" style="height: 38px;" value="{{ $brand['header_bg'] ?? '#0B2F56' }}">
+                    <label class="wc-form-label">Header Dark Green</label>
+                    <input type="color" name="header_bg" class="form-control" style="height: 38px;" value="{{ $brand['header_bg'] ?? '#0B1F13' }}">
                 </div>
                 <div class="col-md-2 col-6 mb-3">
-                    <label class="wc-form-label">Footer Navy</label>
-                    <input type="color" name="footer_bg" class="form-control" style="height: 38px;" value="{{ $brand['footer_bg'] ?? '#0B2F56' }}">
+                    <label class="wc-form-label">Footer Dark Green</label>
+                    <input type="color" name="footer_bg" class="form-control" style="height: 38px;" value="{{ $brand['footer_bg'] ?? '#0B1F13' }}">
                 </div>
                 <div class="col-md-2 col-6 mb-3">
-                    <label class="wc-form-label">Primary Cyan</label>
-                    <input type="color" name="primary_color" class="form-control" style="height: 38px;" value="{{ $brand['primary_color'] ?? '#0E94C4' }}">
+                    <label class="wc-form-label">Primary Green</label>
+                    <input type="color" name="primary_color" class="form-control" style="height: 38px;" value="{{ $brand['primary_color'] ?? '#72BF44' }}">
                 </div>
                 <div class="col-md-2 col-6 mb-3">
                     <label class="wc-form-label">Hover Primary</label>
-                    <input type="color" name="primary_dark" class="form-control" style="height: 38px;" value="{{ $brand['primary_dark'] ?? '#0A78A0' }}">
+                    <input type="color" name="primary_dark" class="form-control" style="height: 38px;" value="{{ $brand['primary_dark'] ?? '#5EA632' }}">
                 </div>
                 <div class="col-md-2 col-6 mb-3">
                     <label class="wc-form-label">Gold Accent</label>

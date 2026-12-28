@@ -8,31 +8,151 @@ use App\Models\BranchProduct;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\SaasTenant;
 use App\Models\SubCategory;
 use App\Models\WebContent;
 use App\Models\WebEnquiry;
 use App\Models\WebSeoSetting;
 use App\Models\WebVisit;
+use App\Services\TenantManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class WebsiteController extends Controller
 {
-    private function resolvePublicTenantId(): ?int
+    /**
+     * All 12 studio-grade tech product images stored locally in public/images/techstore/products/.
+     */
+    private const FALLBACK_PRODUCT_IMAGES = [
+        'images/techstore/products/nt-ap-mba13m4.jpg',
+        'images/techstore/products/nt-as-zg14oled.jpg',
+        'images/techstore/products/nt-as-pa279crv.jpg',
+        'images/techstore/products/nt-sm-odg627.jpg',
+        'images/techstore/products/nt-ap-ip16p256.jpg',
+        'images/techstore/products/nt-sm-s25u512.jpg',
+        'images/techstore/products/nt-amd-9800x3d.jpg',
+        'images/techstore/products/nt-sm-990p2t.jpg',
+        'images/techstore/products/nt-lg-mxm3s.jpg',
+        'images/techstore/products/nt-lg-mxmech.jpg',
+        'images/techstore/products/nt-sn-xm5blk.jpg',
+        'images/techstore/products/nt-ap-app2usbc.jpg',
+    ];
+
+    /**
+     * Resolve which tenant's storefront is being requested.
+     * Priority:
+     * 1. Explicit /store/{slug} or ?store={slug}
+     * 2. Custom domain or subdomain matched via SaasTenant
+     * 3. Active public store session (when browsing /shop*, /shop/product/*, /shop/cart, /shop/checkout after entering /store/{slug})
+     * 4. Impersonated tenant or logged-in merchant user's tenant_id
+     * 5. null -> Global Platform Root Store (SM Cloud IT)
+     */
+    private function resolvePublicTenant(Request $request, ?string $explicitSlug = null, bool $allowSessionStore = true): array
     {
-        if (auth()->check() && !empty(auth()->user()->tenant_id)) {
-            return (int) auth()->user()->tenant_id;
-        }
-        if (class_exists(\App\Services\TenantManager::class)) {
-            try {
-                $t = \App\Services\TenantManager::getTenant();
-                if ($t && (int) $t->id !== 1) {
-                    return (int) $t->id;
+        $tenant = null;
+
+        // 1. Explicit slug (/store/{slug} or ?store={slug})
+        $slug = trim((string) ($explicitSlug ?: $request->query('store', '')));
+        if ($slug !== '') {
+            $tenant = SaasTenant::where('domain_slug', $slug)->first();
+            if ($tenant) {
+                if ($request->hasSession()) {
+                    $request->session()->put('public_store_tenant_id', (int) $tenant->id);
+                    $request->session()->put('public_store_slug', $tenant->domain_slug);
                 }
-            } catch (\Throwable $e) {
+                return ['tenant_id' => (int) $tenant->id, 'tenant' => $tenant, 'explicit_invalid' => false];
+            }
+            return ['tenant_id' => null, 'tenant' => null, 'explicit_invalid' => true];
+        }
+
+        // 2. Host / Custom Domain / Subdomain resolution
+        try {
+            $host = strtolower((string) $request->getHost());
+            $appHost = strtolower((string) (parse_url(config('app.url', 'http://localhost'), PHP_URL_HOST) ?? 'localhost'));
+            if ($host !== '' && $host !== $appHost && $host !== 'localhost' && $host !== '127.0.0.1') {
+                $hostTenant = SaasTenant::where('custom_domain', $host)->first();
+                if (!$hostTenant && str_contains($host, '.' . $appHost)) {
+                    $sub = str_replace('.' . $appHost, '', $host);
+                    $hostTenant = SaasTenant::where('domain_slug', $sub)->first();
+                }
+                if ($hostTenant) {
+                    return ['tenant_id' => (int) $hostTenant->id, 'tenant' => $hostTenant, 'explicit_invalid' => false];
+                }
+            }
+        } catch (\Throwable $e) {
+        }
+
+        // 3. Session-locked merchant storefront (while navigating /shop, /shop/cart, /shop/checkout)
+        if ($allowSessionStore && $request->hasSession() && $request->session()->has('public_store_tenant_id')) {
+            $sTid = (int) $request->session()->get('public_store_tenant_id');
+            if ($sTid > 0) {
+                $sTenant = SaasTenant::find($sTid);
+                if ($sTenant) {
+                    return ['tenant_id' => (int) $sTenant->id, 'tenant' => $sTenant, 'explicit_invalid' => false];
+                }
             }
         }
+
+        // 4. Logged-in merchant or SuperAdmin impersonating a merchant
+        if (TenantManager::isImpersonating() && session('saas_active_tenant_id')) {
+            $impTenant = SaasTenant::find((int) session('saas_active_tenant_id'));
+            if ($impTenant) {
+                return ['tenant_id' => (int) $impTenant->id, 'tenant' => $impTenant, 'explicit_invalid' => false];
+            }
+        }
+        if (auth()->check()) {
+            $u = auth()->user();
+            $uTid = !empty($u->tenant_id) ? (int) $u->tenant_id : null;
+            if (!$uTid && !($u->isSuperAdmin() || (int) $u->id === 1)) {
+                $rawBid = $u->getRawOriginal('branch_id');
+                if ($rawBid) {
+                    $bTid = DB::table('branches')->where('id', $rawBid)->value('tenant_id');
+                    if (!empty($bTid)) {
+                        $uTid = (int) $bTid;
+                    }
+                }
+            }
+            if ($uTid) {
+                $uTenant = SaasTenant::find($uTid);
+                if ($uTenant) {
+                    return ['tenant_id' => (int) $uTenant->id, 'tenant' => $uTenant, 'explicit_invalid' => false];
+                }
+            }
+        }
+
+        return ['tenant_id' => null, 'tenant' => null, 'explicit_invalid' => false];
+    }
+
+    /**
+     * Gatekeeper: verifies SuperAdmin Merchant Website Permission AND merchant's own ON/OFF website switch.
+     */
+    private function checkWebsiteAccess(Request $request, ?SaasTenant $tenant, WebContent $content)
+    {
+        // 1. If this request targets a specific SaaS Merchant, SuperAdmin MUST have granted Website Permission!
+        if ($tenant !== null) {
+            if (!$tenant->hasWebsitePermission() || in_array($tenant->status, ['suspended', 'cancelled'], true)) {
+                return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
+            }
+        }
+
+        // 2. Check the store's own ON/OFF live switch
+        if (!$content->is_website_enabled) {
+            $canPreview = false;
+            if ($request->has('preview') && auth()->check()) {
+                $u = auth()->user();
+                if ($u->isSuperAdmin() || (int) $u->id === 1) {
+                    $canPreview = true;
+                } elseif ($tenant !== null && (int) $u->tenant_id === (int) $tenant->id && (int) $u->role_id === 1) {
+                    $canPreview = true;
+                }
+            }
+            if (!$canPreview) {
+                return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
+            }
+        }
+
         return null;
     }
 
@@ -54,7 +174,7 @@ class WebsiteController extends Controller
         }
 
         $primaryBranchId = $branchIds[0] ?? 1;
-        $productIds = null; // null means global fallback only for root tenant with no BranchProduct rows
+        $productIds = null;
 
         try {
             if (!empty($branchIds)) {
@@ -68,7 +188,6 @@ class WebsiteController extends Controller
                 if (!empty($bpIds)) {
                     $productIds = $bpIds;
                 } elseif (!empty($tenantId)) {
-                    // Strict tenant isolation: a SaaS tenant with no assigned branch products must see 0 products, never another tenant's products.
                     $productIds = [0];
                 }
             } elseif (!empty($tenantId)) {
@@ -107,12 +226,12 @@ class WebsiteController extends Controller
     }
 
     /**
-     * Resolve product image URL safely across all known upload directories.
+     * Resolve product image URL ONLY if an actual valid image file exists on disk (or external URL).
      */
-    private function resolveProductImage(?string $image): ?string
+    private function resolveExistingProductImage(?string $image): ?string
     {
         $image = trim((string) $image);
-        if ($image === '') {
+        if ($image === '' || stripos($image, 'no-image') !== false || stripos($image, 'no_image') !== false || stripos($image, 'default') !== false) {
             return null;
         }
         if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://') || str_starts_with($image, 'data:')) {
@@ -123,18 +242,56 @@ class WebsiteController extends Controller
             'uploads/products/' . $clean,
             'uploads/product/' . $clean,
             'uploads/variations/' . $clean,
+            'storage/' . $clean,
             $clean,
         ];
         foreach ($candidates as $rel) {
-            if (file_exists(public_path($rel))) {
+            if (is_file(public_path($rel))) {
                 return asset($rel);
             }
         }
-        // Still return uploads/products path if file lives on CDN or symlink
-        if (!str_contains($clean, '/')) {
-            return asset('uploads/products/' . $clean);
+        return null;
+    }
+
+    /**
+     * Smart studio fallback image picker: matches product name/category/brand to crisp local tech photos
+     * so ZERO product cards ever appear blank or broken!
+     */
+    private function smartFallbackProductImage(int $productId, string $name = '', string $category = '', string $brand = ''): string
+    {
+        $hay = strtolower($name . ' ' . $category . ' ' . $brand);
+
+        if (preg_match('/macbook|thinkpad|ideapad|vivobook|zenbook|laptop|notebook|probook|elitebook|inspiron|pavilion|nitro|rog|zephyrus/', $hay)) {
+            return asset(($productId % 2 === 0) ? 'images/techstore/products/nt-ap-mba13m4.jpg' : 'images/techstore/products/nt-as-zg14oled.jpg');
         }
-        return asset($clean);
+        if (preg_match('/\btv\b|smart\s*tv|led\s*tv|oled|monitor|display|screen|32"|43"|50"|55"|24"|27"|m32|m43|m24/', $hay)) {
+            return asset(($productId % 2 === 0) ? 'images/techstore/products/nt-as-pa279crv.jpg' : 'images/techstore/products/nt-sm-odg627.jpg');
+        }
+        if (preg_match('/iphone|galaxy|redmi|xiaomi|oppo|vivo|realme|oneplus|pixel|phone|mobile|smartphone|tab|ipad/', $hay)) {
+            return asset(($productId % 2 === 0) ? 'images/techstore/products/nt-ap-ip16p256.jpg' : 'images/techstore/products/nt-sm-s25u512.jpg');
+        }
+        if (preg_match('/mouse|logitech|mx\s*master|touchpad/', $hay)) {
+            return asset('images/techstore/products/nt-lg-mxm3s.jpg');
+        }
+        if (preg_match('/keyboard|mechanical|keycap|pos|barcode|printer|scanner/', $hay)) {
+            return asset('images/techstore/products/nt-lg-mxmech.jpg');
+        }
+        if (preg_match('/headphone|headset|speaker|soundbar|sony|xm5|mic|audio/', $hay)) {
+            return asset('images/techstore/products/nt-sn-xm5blk.jpg');
+        }
+        if (preg_match('/airpod|earbud|tws|watch|smartwatch|charger|adapter|cable|powerbank/', $hay)) {
+            return asset('images/techstore/products/nt-ap-app2usbc.jpg');
+        }
+        if (preg_match('/ssd|nvme|hdd|ram|memory|storage|pendrive|router|switch|wifi|modem/', $hay)) {
+            return asset('images/techstore/products/nt-sm-990p2t.jpg');
+        }
+        if (preg_match('/ryzen|intel|core\s*i|cpu|processor|motherboard|gpu|rtx|gtx|vga|desktop|pc|casing|ups|fridge|refrigerator|ac|inverter/', $hay)) {
+            return asset('images/techstore/products/nt-amd-9800x3d.jpg');
+        }
+
+        // Deterministic spread across all 12 crisp studio photos so catalog always looks vibrant & varied
+        $idx = abs($productId) % count(self::FALLBACK_PRODUCT_IMAGES);
+        return asset(self::FALLBACK_PRODUCT_IMAGES[$idx]);
     }
 
     private function resolveAssetUrl(?string $path): string
@@ -150,7 +307,7 @@ class WebsiteController extends Controller
     }
 
     /**
-     * Hydrate a collection of Product models with O(1) batch stock, normalized pricing, badges & gallery URLs.
+     * Hydrate a collection of Product models with O(1) batch stock, normalized pricing, badges & guaranteed crisp images.
      */
     private function hydrateProducts(Collection $products, array $scope, array $productsCfg = []): Collection
     {
@@ -198,13 +355,13 @@ class WebsiteController extends Controller
                 $savings      = 0;
             }
 
-            $thumb = $this->resolveProductImage($p->images);
+            $thumb = $this->resolveExistingProductImage($p->images);
             $gallery = [];
             if ($thumb) {
                 $gallery[] = $thumb;
             }
             foreach ((array) ($p->gallery_images ?? []) as $gImg) {
-                $u = $this->resolveProductImage(is_string($gImg) ? $gImg : '');
+                $u = $this->resolveExistingProductImage(is_string($gImg) ? $gImg : '');
                 if ($u && !in_array($u, $gallery, true)) {
                     $gallery[] = $u;
                 }
@@ -212,15 +369,27 @@ class WebsiteController extends Controller
             if ($p->relationLoaded('product_variations')) {
                 foreach ($p->product_variations as $pv) {
                     if (!empty($pv->image)) {
-                        $u = $this->resolveProductImage($pv->image);
+                        $u = $this->resolveExistingProductImage($pv->image);
                         if ($u && !in_array($u, $gallery, true)) {
                             $gallery[] = $u;
                         }
                     }
                 }
             }
-            if (!$thumb && !empty($gallery)) {
-                $thumb = $gallery[0];
+
+            // Guarantee EVERY product has a crisp studio product image!
+            if (!$thumb) {
+                $thumb = !empty($gallery)
+                    ? $gallery[0]
+                    : $this->smartFallbackProductImage(
+                        (int) $p->id,
+                        (string) ($p->name ?? ''),
+                        (string) ($p->category?->name ?? ''),
+                        (string) ($p->brand?->name ?? '')
+                    );
+            }
+            if (empty($gallery)) {
+                $gallery[] = $thumb;
             }
 
             $warrantyText = 'Official Brand Warranty';
@@ -245,7 +414,7 @@ class WebsiteController extends Controller
             $p->store_gallery      = $gallery;
             $p->store_sku          = $sku;
             $p->store_warranty     = $warrantyText;
-            $p->store_excerpt      = Str::limit($descPlain ?: ($p->name . ' — authentic tech hardware backed by SM Cloud IT warranty & support.'), 160);
+            $p->store_excerpt      = Str::limit($descPlain ?: ($p->name . ' — authentic hardware with official warranty & fast nationwide delivery.'), 160);
             $p->store_url          = route('store.product', $p->id);
 
             return $p;
@@ -253,26 +422,26 @@ class WebsiteController extends Controller
     }
 
     /**
-     * Build shared storefront layout data (branding, nav mega-menu categories, cart, wishlist, compare, SEO).
+     * Build shared storefront layout data (strictly partitioned per merchant).
      */
-    private function buildSharedStoreData(Request $request, WebContent $content, array $scope): array
+    private function buildSharedStoreData(Request $request, WebContent $content, array $scope, ?SaasTenant $activeTenant = null): array
     {
-        $seo        = WebSeoSetting::getActive($content->tenant_id, $content);
-        $brand      = $content->getSection('brand_settings');
-        $hero       = $content->getSection('hero_section');
-        $partners   = $content->getSection('partners_section');
+        $seo         = WebSeoSetting::getActive($content->tenant_id, $content);
+        $brand       = $content->getSection('brand_settings');
+        $hero        = $content->getSection('hero_section');
+        $partners    = $content->getSection('partners_section');
         $productsCfg = $content->getSection('products_section');
-        $solutions  = $content->getSection('solutions_section');
-        $leadership = $content->getSection('leadership_section');
-        $contact    = $content->getSection('contact_section');
-        $footer     = $content->getSection('footer_section');
+        $solutions   = $content->getSection('solutions_section');
+        $leadership  = $content->getSection('leadership_section');
+        $contact     = $content->getSection('contact_section');
+        $footer      = $content->getSection('footer_section');
 
-        // Resolve logo URL: WebContent logo -> System Settings logo -> empty (uses SM Cloud IT crisp SVG wordmark)
+        // Resolve logo URL: Merchant's WebContent logo -> Merchant's Branch logo -> (Root only) System logo
         $logoUrl = $this->resolveAssetUrl($brand['logo_path'] ?? '');
-        if ($logoUrl === '' && function_exists('get_setting')) {
+        if ($logoUrl === '' && empty($scope['tenant_id']) && function_exists('get_setting')) {
             try {
                 $sysLogo = trim((string) get_setting('system_logo'));
-                if ($sysLogo !== '' && file_exists(public_path('uploads/logo/' . $sysLogo))) {
+                if ($sysLogo !== '' && is_file(public_path('uploads/logo/' . $sysLogo))) {
                     $logoUrl = asset('uploads/logo/' . $sysLogo);
                 }
             } catch (\Throwable $e) {
@@ -280,7 +449,10 @@ class WebsiteController extends Controller
         }
         $brand['logo_url'] = $logoUrl;
 
-        // Build real DB navigation categories with subcategories & brands for the Ryans mega-menu
+        // Store Home URL (points back to /store/{slug} for merchant stores, or / for root/custom domain)
+        $storeHomeUrl = $activeTenant ? $activeTenant->storefront_url : route('home');
+
+        // Build real DB navigation categories strictly scoped to THIS merchant's products
         $navCategories = collect();
         try {
             $scopedQuery = Product::query()
@@ -292,13 +464,13 @@ class WebsiteController extends Controller
             }
 
             $catProductRows = $scopedQuery
-                ->select('id', 'category_id', 'sub_category_id', 'brand_id', 'images')
+                ->select('id', 'name', 'category_id', 'sub_category_id', 'brand_id', 'images')
                 ->get();
 
             $catCounts = [];
             $catBrandIds = [];
-            $catSubIds = [];
             $catSampleImg = [];
+            $catSampleName = [];
             foreach ($catProductRows as $row) {
                 $cid = (int) ($row->category_id ?? 0);
                 if ($cid <= 0) {
@@ -308,11 +480,11 @@ class WebsiteController extends Controller
                 if (!empty($row->brand_id)) {
                     $catBrandIds[$cid][(int) $row->brand_id] = true;
                 }
-                if (!empty($row->sub_category_id)) {
-                    $catSubIds[$cid][(int) $row->sub_category_id] = true;
+                if (empty($catSampleName[$cid])) {
+                    $catSampleName[$cid] = (string) ($row->name ?? '');
                 }
                 if (empty($catSampleImg[$cid]) && !empty($row->images)) {
-                    $img = $this->resolveProductImage($row->images);
+                    $img = $this->resolveExistingProductImage($row->images);
                     if ($img) {
                         $catSampleImg[$cid] = $img;
                     }
@@ -335,14 +507,15 @@ class WebsiteController extends Controller
                 $navCategories = Category::whereIn('id', $activeCatIds)
                     ->orderBy('name')
                     ->get()
-                    ->map(function (Category $cat) use ($catCounts, $catBrandIds, $catSampleImg, $allSubs, $brandMap) {
+                    ->map(function (Category $cat) use ($catCounts, $catBrandIds, $catSampleImg, $catSampleName, $allSubs, $brandMap) {
                         $cat->store_count = $catCounts[$cat->id] ?? 0;
                         $cat->store_subs  = $allSubs->get($cat->id, collect());
                         $cat->store_brands = collect(array_keys($catBrandIds[$cat->id] ?? []))
                             ->map(fn ($bid) => $brandMap->get($bid))
                             ->filter()
                             ->values();
-                        $cat->store_thumb = $catSampleImg[$cat->id] ?? null;
+                        $cat->store_thumb = $catSampleImg[$cat->id]
+                            ?? $this->smartFallbackProductImage((int) $cat->id, $catSampleName[$cat->id] ?? '', (string) $cat->name);
                         return $cat;
                     })
                     ->sortByDesc('store_count')
@@ -352,7 +525,6 @@ class WebsiteController extends Controller
             $navCategories = collect();
         }
 
-        // Session cart, wishlist & compare payloads
         $cartData    = $this->buildCartPayload($request, $scope, $brand, $productsCfg);
         $wishlistIds = array_values(array_map('intval', (array) $request->session()->get($this->sessionKey($scope, 'wishlist'), [])));
         $compareIds  = array_values(array_map('intval', (array) $request->session()->get($this->sessionKey($scope, 'compare'), [])));
@@ -362,6 +534,8 @@ class WebsiteController extends Controller
 
         return compact(
             'content',
+            'activeTenant',
+            'storeHomeUrl',
             'seo',
             'ogImageUrl',
             'twitterImageUrl',
@@ -391,14 +565,14 @@ class WebsiteController extends Controller
         $rawCart = (array) $request->session()->get($this->sessionKey($scope, 'cart'), []);
         if (empty($rawCart)) {
             return [
-                'count'           => 0,
-                'subtotal'        => 0,
-                'shipping'        => 0,
-                'total'           => 0,
-                'free_threshold'  => (float) ($brand['free_shipping_threshold'] ?? 50000),
-                'shipping_dhaka'  => (float) ($brand['shipping_dhaka'] ?? 120),
-                'shipping_outside'=> (float) ($brand['shipping_outside'] ?? 250),
-                'items'           => [],
+                'count'            => 0,
+                'subtotal'         => 0,
+                'shipping'         => 0,
+                'total'            => 0,
+                'free_threshold'   => (float) ($brand['free_shipping_threshold'] ?? 50000),
+                'shipping_dhaka'   => (float) ($brand['shipping_dhaka'] ?? 120),
+                'shipping_outside' => (float) ($brand['shipping_outside'] ?? 250),
+                'items'            => [],
             ];
         }
 
@@ -457,29 +631,25 @@ class WebsiteController extends Controller
     }
 
     /**
-     * Gate helper: respects SuperAdmin Website ON/OFF toggle across all storefront pages.
-     */
-    private function checkWebsiteAccess(Request $request, WebContent $content)
-    {
-        if (!$content->is_website_enabled) {
-            if ($request->has('preview') && function_exists('can_manage_frontend_mode') && can_manage_frontend_mode()) {
-                return null;
-            }
-            return auth()->check() ? redirect()->route('dashboard') : redirect()->route('login');
-        }
-        return null;
-    }
-
-    /**
      * Root entry point (/).
      */
     public function home(Request $request)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        // On root '/', do not reuse another merchant's session store unless explicitly requested via ?store=
+        if (!$request->filled('store') && $request->hasSession()) {
+            $request->session()->forget(['public_store_tenant_id', 'public_store_slug']);
+        }
+        $resolved = $this->resolvePublicTenant($request, null, false);
+        if ($resolved['explicit_invalid']) {
+            abort(404, 'Store not found.');
+        }
+
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
 
-        if ($redirect = $this->checkWebsiteAccess($request, $content)) {
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
             return $redirect;
         }
 
@@ -487,7 +657,7 @@ class WebsiteController extends Controller
             WebVisit::recordVisit($request, $tenantId, '/');
         }
 
-        return $this->renderHome($request, $content, $tenantId);
+        return $this->renderHome($request, $content, $tenantId, $tenant);
     }
 
     /**
@@ -496,10 +666,16 @@ class WebsiteController extends Controller
     public function preview(Request $request)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        if ($resolved['explicit_invalid']) {
+            abort(404, 'Store not found.');
+        }
+
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
 
-        if ($redirect = $this->checkWebsiteAccess($request, $content)) {
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
             return $redirect;
         }
 
@@ -507,17 +683,42 @@ class WebsiteController extends Controller
             WebVisit::recordVisit($request, $tenantId, '/website');
         }
 
-        return $this->renderHome($request, $content, $tenantId);
+        return $this->renderHome($request, $content, $tenantId, $tenant);
     }
 
-    private function renderHome(Request $request, WebContent $content, ?int $tenantId)
+    /**
+     * Dedicated isolated per-merchant storefront URL (/store/{slug}).
+     */
+    public function merchantStore(Request $request, string $slug)
+    {
+        WebContent::ensureTableExists();
+        $resolved = $this->resolvePublicTenant($request, $slug, false);
+        if ($resolved['explicit_invalid'] || !$resolved['tenant']) {
+            abort(404, 'Merchant storefront not found.');
+        }
+
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
+        $content  = WebContent::getActive($tenantId);
+
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
+            return $redirect;
+        }
+
+        if (!$request->has('preview')) {
+            WebVisit::recordVisit($request, $tenantId, '/store/' . $slug);
+        }
+
+        return $this->renderHome($request, $content, $tenantId, $tenant);
+    }
+
+    private function renderHome(Request $request, WebContent $content, ?int $tenantId, ?SaasTenant $activeTenant = null)
     {
         $scope  = $this->resolveStoreScope($tenantId);
-        $shared = $this->buildSharedStoreData($request, $content, $scope);
+        $shared = $this->buildSharedStoreData($request, $content, $scope, $activeTenant);
         $productsCfg = $shared['productsCfg'];
         $perSection  = max(6, min(24, (int) ($productsCfg['products_per_section'] ?? 12)));
 
-        // Hero slides & right promo cards with resolved asset URLs
         $heroSlides = [];
         foreach (($shared['hero']['slides'] ?? []) as $slide) {
             $slide['image_url'] = $this->resolveAssetUrl($slide['image'] ?? '') ?: asset('images/techstore/banners/hero-gaming.jpg');
@@ -529,7 +730,6 @@ class WebsiteController extends Controller
             $promoCards[] = $pc;
         }
 
-        // Load real database products in one clean query batch
         $featuredProducts = collect();
         $newArrivals      = collect();
         $dealProducts     = collect();
@@ -550,43 +750,35 @@ class WebsiteController extends Controller
                 }
             }
 
-            // Featured: prioritize products with real images and stock
             $featuredProducts = $allCatalog
-                ->sortByDesc(fn ($p) => ($p->store_thumb ? 10 : 0) + ($p->store_in_stock ? 5 : 0) + ($p->store_discount_pct > 0 ? 3 : 0))
+                ->sortByDesc(fn ($p) => ($p->store_in_stock ? 5 : 0) + ($p->store_discount_pct > 0 ? 3 : 0))
                 ->take($perSection)
                 ->values();
 
-            // New arrivals: strictly newest DB products
             $newArrivals = $allCatalog->take($perSection)->values();
 
-            // Best deals: products with active discount first, else lowest price / popular items
             $discounted = $allCatalog->filter(fn ($p) => $p->store_discount_pct > 0)->sortByDesc('store_discount_pct')->values();
             $dealProducts = $discounted->isNotEmpty()
                 ? $discounted->take($perSection)
                 : $allCatalog->skip(min(6, max(0, $allCatalog->count() - 6)))->take($perSection)->values();
         } catch (\Throwable $e) {
-            // Safe empty fallback
         }
 
-        // Top Categories (up to 6 vibrant tiles on home)
         $topCategories = $shared['navCategories']->take(6);
 
-        // Brands Marquee (Real DB Brands + fallback SVG brands)
+        // Brands Marquee strictly scoped to THIS merchant's products (+ SVG fallback)
         $brandItems = [];
         if (!empty($shared['partners']['use_db_brands'])) {
             try {
                 $dbBrandIds = $allCatalog->pluck('brand_id')->filter()->unique()->values()->toArray();
                 $dbBrands = !empty($dbBrandIds)
                     ? Brand::whereIn('id', $dbBrandIds)->orderBy('name')->take(20)->get()
-                    : Brand::orderBy('name')->take(12)->get();
+                    : collect();
 
                 foreach ($dbBrands as $br) {
                     $bLogo = '';
-                    if (!empty($br->image)) {
-                        $bLogo = $this->resolveAssetUrl('uploads/brands/' . ltrim($br->image, '/'));
-                        if (!file_exists(public_path('uploads/brands/' . ltrim($br->image, '/')))) {
-                            $bLogo = '';
-                        }
+                    if (!empty($br->image) && is_file(public_path('uploads/brands/' . ltrim($br->image, '/')))) {
+                        $bLogo = asset('uploads/brands/' . ltrim($br->image, '/'));
                     }
                     $brandItems[] = [
                         'id'   => $br->id,
@@ -609,7 +801,7 @@ class WebsiteController extends Controller
             }
         }
 
-        // Showrooms: real tenant branches + CMS fallback
+        // Showrooms strictly scoped to THIS merchant's branches (+ CMS fallback)
         $showrooms = [];
         if (!empty($shared['leadership']['use_db_branches']) && !empty($scope['branch_ids'])) {
             try {
@@ -652,17 +844,22 @@ class WebsiteController extends Controller
     public function shop(Request $request)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        if ($resolved['explicit_invalid']) {
+            abort(404);
+        }
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
 
-        if ($redirect = $this->checkWebsiteAccess($request, $content)) {
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
             return $redirect;
         }
 
         WebVisit::recordVisit($request, $tenantId, '/shop');
 
         $scope  = $this->resolveStoreScope($tenantId);
-        $shared = $this->buildSharedStoreData($request, $content, $scope);
+        $shared = $this->buildSharedStoreData($request, $content, $scope, $tenant);
 
         $query = $this->baseProductQuery($scope);
 
@@ -727,7 +924,6 @@ class WebsiteController extends Controller
         }
         $paginator->setCollection($hydratedCollection);
 
-        // Available brands in scope for sidebar
         $sidebarBrands = collect();
         try {
             $bIds = Product::query()
@@ -744,37 +940,41 @@ class WebsiteController extends Controller
         }
 
         return view('website.shop', array_merge($shared, [
-            'products'        => $paginator,
-            'sidebarBrands'   => $sidebarBrands,
-            'activeCategory'  => $activeCategory,
-            'activeBrand'     => $activeBrand,
-            'search'          => $search,
-            'sort'            => $sort,
+            'products'       => $paginator,
+            'sidebarBrands'  => $sidebarBrands,
+            'activeCategory' => $activeCategory,
+            'activeBrand'    => $activeBrand,
+            'search'         => $search,
+            'sort'           => $sort,
         ]));
     }
 
     /**
-     * Ryans-style Product Detail page (/shop/product/{id}).
+     * Product Detail page (/shop/product/{id}).
      */
     public function productDetail(Request $request, $id)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        if ($resolved['explicit_invalid']) {
+            abort(404);
+        }
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
 
-        if ($redirect = $this->checkWebsiteAccess($request, $content)) {
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
             return $redirect;
         }
 
         $scope  = $this->resolveStoreScope($tenantId);
-        $shared = $this->buildSharedStoreData($request, $content, $scope);
+        $shared = $this->buildSharedStoreData($request, $content, $scope, $tenant);
 
         $rawProduct = $this->baseProductQuery($scope)->where('id', (int) $id)->firstOrFail();
         $product = $this->hydrateProducts(collect([$rawProduct]), $scope, $shared['productsCfg'])->first();
 
         WebVisit::recordVisit($request, $tenantId, '/shop/product/' . $product->id);
 
-        // Related products from same category
         $relatedRaw = $this->baseProductQuery($scope)
             ->where('id', '!=', $product->id)
             ->when($product->category_id, fn ($q) => $q->where('category_id', $product->category_id))
@@ -794,7 +994,6 @@ class WebsiteController extends Controller
 
         $relatedProducts = $this->hydrateProducts($relatedRaw, $scope, $shared['productsCfg']);
 
-        // Variations for color/size selection
         $variations = collect();
         if ($product->relationLoaded('product_variations')) {
             $variations = $product->product_variations->map(function ($pv) {
@@ -805,7 +1004,7 @@ class WebsiteController extends Controller
                 return [
                     'id'    => $pv->id,
                     'label' => !empty($parts) ? implode(' / ', $parts) : ('Variant #' . $pv->id),
-                    'image' => !empty($pv->image) ? $this->resolveProductImage($pv->image) : null,
+                    'image' => !empty($pv->image) ? $this->resolveExistingProductImage($pv->image) : null,
                 ];
             })->unique('label')->values();
         }
@@ -817,27 +1016,27 @@ class WebsiteController extends Controller
         ]));
     }
 
-    /**
-     * Shopping Cart Page (/shop/cart).
-     */
     public function cart(Request $request)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
-        if ($redirect = $this->checkWebsiteAccess($request, $content)) {
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
             return $redirect;
         }
 
         $scope  = $this->resolveStoreScope($tenantId);
-        $shared = $this->buildSharedStoreData($request, $content, $scope);
+        $shared = $this->buildSharedStoreData($request, $content, $scope, $tenant);
 
         return view('website.cart', $shared);
     }
 
     public function cartAdd(Request $request)
     {
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        $tenantId = $resolved['tenant_id'];
         $content  = WebContent::getActive($tenantId);
         $scope    = $this->resolveStoreScope($tenantId);
         $brand    = $content->getSection('brand_settings');
@@ -879,7 +1078,8 @@ class WebsiteController extends Controller
 
     public function cartUpdate(Request $request, $productId)
     {
-        $tenantId  = $this->resolvePublicTenantId();
+        $resolved  = $this->resolvePublicTenant($request, null, true);
+        $tenantId  = $resolved['tenant_id'];
         $content   = WebContent::getActive($tenantId);
         $scope     = $this->resolveStoreScope($tenantId);
         $brand     = $content->getSection('brand_settings');
@@ -907,7 +1107,8 @@ class WebsiteController extends Controller
 
     public function cartRemove(Request $request, $productId)
     {
-        $tenantId  = $this->resolvePublicTenantId();
+        $resolved  = $this->resolvePublicTenant($request, null, true);
+        $tenantId  = $resolved['tenant_id'];
         $content   = WebContent::getActive($tenantId);
         $scope     = $this->resolveStoreScope($tenantId);
         $brand     = $content->getSection('brand_settings');
@@ -929,7 +1130,8 @@ class WebsiteController extends Controller
 
     public function cartClear(Request $request)
     {
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        $tenantId = $resolved['tenant_id'];
         $content  = WebContent::getActive($tenantId);
         $scope    = $this->resolveStoreScope($tenantId);
         $brand    = $content->getSection('brand_settings');
@@ -944,20 +1146,19 @@ class WebsiteController extends Controller
         return back()->with('success', 'Cart cleared.');
     }
 
-    /**
-     * Checkout Page (/shop/checkout).
-     */
     public function checkout(Request $request)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
-        if ($redirect = $this->checkWebsiteAccess($request, $content)) {
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
             return $redirect;
         }
 
         $scope  = $this->resolveStoreScope($tenantId);
-        $shared = $this->buildSharedStoreData($request, $content, $scope);
+        $shared = $this->buildSharedStoreData($request, $content, $scope, $tenant);
 
         if (empty($shared['cartData']['items'])) {
             return redirect()->route('store.shop')->with('error', 'Your cart is empty. Please add a product first.');
@@ -966,17 +1167,19 @@ class WebsiteController extends Controller
         return view('website.checkout', $shared);
     }
 
-    /**
-     * Place an online store order (POST /shop/checkout).
-     * Stores full structured order details in WebEnquiry so it immediately appears in Admin Panel & Track Order.
-     */
     public function placeOrder(Request $request)
     {
         WebContent::ensureTableExists();
         WebEnquiry::ensureTableExists();
 
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
+            return $redirect;
+        }
+
         $scope    = $this->resolveStoreScope($tenantId);
         $brand    = $content->getSection('brand_settings');
         $prodCfg  = $content->getSection('products_section');
@@ -1050,22 +1253,19 @@ class WebsiteController extends Controller
             'utm_source'         => $attribution['utm_source'] ?? null,
         ]);
 
-        // Clear cart
         $request->session()->forget($this->sessionKey($scope, 'cart'));
 
+        $storeName = $brand['company_name'] ?? 'SM Cloud IT';
         return redirect()
             ->route('store.track', ['order_number' => $orderRef])
             ->with('order_placed', $orderRef)
-            ->with('success', "Order {$orderRef} placed successfully! Our SM Cloud IT team will call you shortly to confirm delivery.");
+            ->with('success', "Order {$orderRef} placed successfully! {$storeName} support will call you shortly to confirm delivery.");
     }
 
-    /**
-     * Toggle Favorite (AJAX POST /shop/favorites/toggle).
-     */
     public function toggleFavorite(Request $request)
     {
-        $tenantId  = $this->resolvePublicTenantId();
-        $scope     = $this->resolveStoreScope($tenantId);
+        $resolved  = $this->resolvePublicTenant($request, null, true);
+        $scope     = $this->resolveStoreScope($resolved['tenant_id']);
         $productId = (int) $request->input('product_id');
 
         $key = $this->sessionKey($scope, 'wishlist');
@@ -1087,20 +1287,19 @@ class WebsiteController extends Controller
         return back()->with('success', $msg);
     }
 
-    /**
-     * Favorites Page (/shop/favorites).
-     */
     public function favorites(Request $request)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
-        if ($redirect = $this->checkWebsiteAccess($request, $content)) {
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
             return $redirect;
         }
 
         $scope  = $this->resolveStoreScope($tenantId);
-        $shared = $this->buildSharedStoreData($request, $content, $scope);
+        $shared = $this->buildSharedStoreData($request, $content, $scope, $tenant);
 
         $ids = $shared['wishlistIds'];
         $favProducts = !empty($ids)
@@ -1110,13 +1309,10 @@ class WebsiteController extends Controller
         return view('website.favorites', array_merge($shared, ['favProducts' => $favProducts]));
     }
 
-    /**
-     * Toggle Compare (AJAX POST /shop/compare/toggle).
-     */
     public function toggleCompare(Request $request)
     {
-        $tenantId  = $this->resolvePublicTenantId();
-        $scope     = $this->resolveStoreScope($tenantId);
+        $resolved  = $this->resolvePublicTenant($request, null, true);
+        $scope     = $this->resolveStoreScope($resolved['tenant_id']);
         $productId = (int) $request->input('product_id');
 
         $key = $this->sessionKey($scope, 'compare');
@@ -1141,20 +1337,19 @@ class WebsiteController extends Controller
         return back()->with('success', $msg);
     }
 
-    /**
-     * Product Compare Page (/shop/compare).
-     */
     public function compare(Request $request)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
-        if ($redirect = $this->checkWebsiteAccess($request, $content)) {
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
             return $redirect;
         }
 
         $scope  = $this->resolveStoreScope($tenantId);
-        $shared = $this->buildSharedStoreData($request, $content, $scope);
+        $shared = $this->buildSharedStoreData($request, $content, $scope, $tenant);
 
         $ids = $shared['compareIds'];
         $compareProducts = !empty($ids)
@@ -1164,28 +1359,27 @@ class WebsiteController extends Controller
         return view('website.compare', array_merge($shared, ['compareProducts' => $compareProducts]));
     }
 
-    /**
-     * Track Order Page (/shop/track-order).
-     */
     public function trackOrder(Request $request)
     {
         WebContent::ensureTableExists();
         WebEnquiry::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, true);
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
-        if ($redirect = $this->checkWebsiteAccess($request, $content)) {
+        if ($redirect = $this->checkWebsiteAccess($request, $tenant, $content)) {
             return $redirect;
         }
 
         $scope  = $this->resolveStoreScope($tenantId);
-        $shared = $this->buildSharedStoreData($request, $content, $scope);
+        $shared = $this->buildSharedStoreData($request, $content, $scope, $tenant);
 
         $queryStr = trim((string) $request->input('order_number', ''));
         $orders = collect();
 
         if ($queryStr !== '') {
             $q = WebEnquiry::orderByDesc('id');
-            if ($tenantId) {
+            if ($tenantId !== null) {
                 $q->where('tenant_id', $tenantId);
             } else {
                 $q->whereNull('tenant_id');
@@ -1204,15 +1398,17 @@ class WebsiteController extends Controller
         ]));
     }
 
-    /**
-     * Dynamic XML Sitemap (/sitemap.xml).
-     */
     public function sitemapXml(Request $request)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, false);
+        $tenantId = $resolved['tenant_id'];
+        $tenant   = $resolved['tenant'];
         $content  = WebContent::getActive($tenantId);
-        $seo      = WebSeoSetting::getActive($tenantId, $content);
+        if ($tenant !== null && !$tenant->hasWebsitePermission()) {
+            abort(404);
+        }
+        $seo = WebSeoSetting::getActive($tenantId, $content);
 
         if (!$seo->sitemap_enabled) {
             abort(404);
@@ -1260,13 +1456,11 @@ class WebsiteController extends Controller
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
     }
 
-    /**
-     * Dynamic robots.txt endpoint.
-     */
-    public function robotsTxt()
+    public function robotsTxt(Request $request)
     {
         WebContent::ensureTableExists();
-        $tenantId = $this->resolvePublicTenantId();
+        $resolved = $this->resolvePublicTenant($request, null, false);
+        $tenantId = $resolved['tenant_id'];
         $content  = WebContent::getActive($tenantId);
         $seo      = WebSeoSetting::getActive($tenantId, $content);
 
@@ -1278,12 +1472,10 @@ class WebsiteController extends Controller
         return response($txt . "\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
     }
 
-    /**
-     * Quick Enquiry / Complaint Box AJAX or Form submission.
-     */
     public function submitEnquiry(Request $request)
     {
         WebEnquiry::ensureTableExists();
+        $resolved = $this->resolvePublicTenant($request, null, true);
 
         $validated = $request->validate([
             'interest'           => 'nullable|string|max:120',
@@ -1298,7 +1490,7 @@ class WebsiteController extends Controller
         $attribution = $request->hasSession() ? ($request->session()->get('web_visit_attribution') ?: []) : [];
 
         $enquiry = WebEnquiry::create([
-            'tenant_id'          => $this->resolvePublicTenantId(),
+            'tenant_id'          => $resolved['tenant_id'],
             'interest'           => $validated['interest'] ?? 'Store Enquiry',
             'estimated_capacity' => $validated['estimated_capacity'] ?? '',
             'name'               => $validated['name'],
@@ -1317,10 +1509,10 @@ class WebsiteController extends Controller
             return response()->json([
                 'success' => true,
                 'id'      => $enquiry->id,
-                'message' => 'Thank you! Your message has been received by SM Cloud IT support.',
+                'message' => 'Thank you! Your message has been received.',
             ]);
         }
 
-        return back()->with('success', 'Thank you! Your inquiry has been sent to SM Cloud IT support.');
+        return back()->with('success', 'Thank you! Your inquiry has been sent.');
     }
 }

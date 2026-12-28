@@ -3,12 +3,17 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
+use App\Models\BranchProduct;
 use App\Models\Product;
+use App\Models\SaasTenant;
 use App\Models\WebContent;
 use App\Models\WebEnquiry;
 use App\Models\WebSeoSetting;
 use App\Models\WebVisit;
+use App\Services\TenantManager;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class WebContentController extends Controller
@@ -17,17 +22,56 @@ class WebContentController extends Controller
     {
         $this->middleware(function ($request, $next) {
             $user = auth()->user();
-            if ($user && ((function_exists('can_manage_frontend_mode') && can_manage_frontend_mode()) || (int) $user->role_id === 1 || $user->isSuperAdmin())) {
+            if (!$user) {
+                abort(403);
+            }
+
+            $tenantId = $this->resolveTenantId();
+
+            // 1. Platform SuperAdmin on root (not impersonating any merchant) always has access
+            if ($tenantId === null && ($user->isSuperAdmin() || (int) $user->id === 1)) {
                 return $next($request);
             }
-            abort(403, __('Only administrators are authorized to manage Website Content, SEO, and Analytics.'));
+
+            // 2. Merchant / Tenant account: MUST have SuperAdmin Website Permission granted!
+            if ($tenantId !== null) {
+                $tenant = SaasTenant::find($tenantId);
+                if (!$tenant || !$tenant->hasWebsitePermission()) {
+                    abort(403, __('আপনার মার্চেন্ট অ্যাকাউন্টে Website & CMS অ্যাক্সেসের পারমিশন দেওয়া হয়নি। অনুগ্রহ করে SuperAdmin-এর সাথে যোগাযোগ করুন।'));
+                }
+
+                // Inside the authorized merchant, only merchant admin / superadmin (or frontend-mode managers) can edit CMS
+                if ((int) $user->role_id === 1 || $user->isSuperAdmin() || (function_exists('can_manage_frontend_mode') && can_manage_frontend_mode())) {
+                    return $next($request);
+                }
+            }
+
+            abort(403, __('Only authorized administrators can manage Website Content, SEO, and Analytics.'));
         });
     }
 
+    /**
+     * Resolve exact active merchant tenant ID (supports impersonation, user.tenant_id, and branch.tenant_id).
+     * Returns null ONLY for Platform SuperAdmin managing the root SM Cloud IT store.
+     */
     private function resolveTenantId(): ?int
     {
-        if (auth()->check() && !empty(auth()->user()->tenant_id)) {
-            return (int) auth()->user()->tenant_id;
+        if (TenantManager::isImpersonating() && session('saas_active_tenant_id')) {
+            return (int) session('saas_active_tenant_id');
+        }
+        $user = auth()->user();
+        if (!$user) {
+            return null;
+        }
+        if (!empty($user->tenant_id)) {
+            return (int) $user->tenant_id;
+        }
+        $rawBranchId = $user->getRawOriginal('branch_id');
+        if ($rawBranchId && !($user->isSuperAdmin() || (int) $user->id === 1)) {
+            $bTenant = DB::table('branches')->where('id', $rawBranchId)->value('tenant_id');
+            if (!empty($bTenant)) {
+                return (int) $bTenant;
+            }
         }
         return null;
     }
@@ -38,7 +82,9 @@ class WebContentController extends Controller
             return null;
         }
 
-        $dir = public_path('uploads/webcontent');
+        $tenantId = $this->resolveTenantId();
+        $subDir = $tenantId ? ('uploads/webcontent/tenant_' . $tenantId) : 'uploads/webcontent';
+        $dir = public_path($subDir);
         if (!file_exists($dir)) {
             mkdir($dir, 0755, true);
         }
@@ -55,7 +101,7 @@ class WebContentController extends Controller
         $filename = $prefix . '_' . time() . '_' . Str::random(6) . '.' . $ext;
         $file->move($dir, $filename);
 
-        return 'uploads/webcontent/' . $filename;
+        return $subDir . '/' . $filename;
     }
 
     public function index(Request $request)
@@ -65,6 +111,7 @@ class WebContentController extends Controller
         WebSeoSetting::ensureTableExists();
 
         $tenantId = $this->resolveTenantId();
+        $activeTenant = $tenantId ? SaasTenant::find($tenantId) : null;
         $content  = WebContent::getActive($tenantId);
         $seo      = WebSeoSetting::getActive($tenantId, $content);
 
@@ -77,18 +124,37 @@ class WebContentController extends Controller
         $contact    = $content->getSection('contact_section');
         $footer     = $content->getSection('footer_section');
 
+        // Strictly partitioned orders / enquiries for THIS merchant only
         $enquiryQuery = WebEnquiry::orderBy('id', 'desc');
-        if ($tenantId) {
-            $enquiryQuery->where(function ($q) use ($tenantId) {
-                $q->where('tenant_id', $tenantId)->orWhereNull('tenant_id');
-            });
+        if ($tenantId !== null) {
+            $enquiryQuery->where('tenant_id', $tenantId);
+        } else {
+            $enquiryQuery->whereNull('tenant_id');
         }
         $enquiries = $enquiryQuery->take(100)->get();
         $newEnquiriesCount = $enquiries->where('status', 'new')->count();
 
+        // Strictly partitioned product count for THIS merchant's branches only
         $inventoryProductCount = 0;
         try {
-            $inventoryProductCount = Product::where(fn ($q) => $q->where('status', 1)->orWhereNull('status'))->count();
+            $branchIds = Branch::withoutGlobalScopes()
+                ->when($tenantId !== null, fn ($q) => $q->where('tenant_id', $tenantId))
+                ->when($tenantId === null, fn ($q) => $q->where(fn ($sq) => $sq->whereNull('tenant_id')->orWhere('tenant_id', 1)))
+                ->pluck('id')
+                ->toArray();
+
+            if (!empty($branchIds)) {
+                $pIds = BranchProduct::whereIn('branch_id', $branchIds)->pluck('product_id')->unique()->toArray();
+                if (!empty($pIds)) {
+                    $inventoryProductCount = Product::whereIn('id', $pIds)
+                        ->where(fn ($q) => $q->where('status', 1)->orWhereNull('status'))
+                        ->count();
+                } elseif ($tenantId === null) {
+                    $inventoryProductCount = Product::where(fn ($q) => $q->where('status', 1)->orWhereNull('status'))->count();
+                }
+            } elseif ($tenantId === null) {
+                $inventoryProductCount = Product::where(fn ($q) => $q->where('status', 1)->orWhereNull('status'))->count();
+            }
         } catch (\Throwable $e) {
         }
 
@@ -104,8 +170,13 @@ class WebContentController extends Controller
         $filterStartDate = $analytics['range_start'];
         $filterEndDate   = $analytics['range_end'];
 
+        // Live storefront URL specific to this merchant (or root store for SuperAdmin)
+        $liveWebsiteUrl = $activeTenant ? $activeTenant->storefront_url : url('/website?preview=1');
+
         return view('backend.pages.web_content.index', compact(
             'content',
+            'activeTenant',
+            'liveWebsiteUrl',
             'seo',
             'analytics',
             'analyticsDays',
@@ -140,8 +211,8 @@ class WebContentController extends Controller
         }
 
         $msg = $content->is_website_enabled
-            ? 'লাইভ টেক ওয়েবসাইট চালু করা হয়েছে! এখন হোম URL (/) ভিজিট করলে আপনার SM Cloud IT স্টোর দেখাবে।'
-            : 'ওয়েবসাইট বন্ধ করা হয়েছে (Login Only মোড)! এখন ভিজিটররা সরাসরি Login পেজ দেখতে পাবে।';
+            ? 'আপনার লাইভ টেক ওয়েবসাইট চালু করা হয়েছে!'
+            : 'আপনার ওয়েবসাইট বন্ধ করা হয়েছে (Login Only মোড)! এখন ভিজিটররা শুধু Login পেজ দেখতে পাবে।';
 
         return back()->with('success', $msg);
     }
@@ -171,20 +242,19 @@ class WebContentController extends Controller
                     'meta_title'              => trim((string) $request->input('meta_title', $current['meta_title'] ?? '')),
                     'meta_description'        => trim((string) $request->input('meta_description', $current['meta_description'] ?? '')),
                     'logo_path'               => $logoPath,
-                    'primary_color'           => trim((string) $request->input('primary_color', '#0E94C4')),
-                    'primary_dark'            => trim((string) $request->input('primary_dark', '#0A78A0')),
-                    'header_bg'               => trim((string) $request->input('header_bg', '#0B2F56')),
-                    'footer_bg'               => trim((string) $request->input('footer_bg', '#0B2F56')),
+                    'primary_color'           => trim((string) $request->input('primary_color', '#72BF44')),
+                    'primary_dark'            => trim((string) $request->input('primary_dark', '#5EA632')),
+                    'header_bg'               => trim((string) $request->input('header_bg', '#0B1F13')),
+                    'footer_bg'               => trim((string) $request->input('footer_bg', '#0B1F13')),
                     'accent_color'            => trim((string) $request->input('accent_color', '#FFD700')),
                     'free_shipping_threshold' => max(0, (float) $request->input('free_shipping_threshold', 50000)),
                     'shipping_dhaka'          => max(0, (float) $request->input('shipping_dhaka', 120)),
                     'shipping_outside'        => max(0, (float) $request->input('shipping_outside', 250)),
                     'show_cookie_banner'      => $request->has('show_cookie_banner'),
-                    'quick_cta_label'         => trim((string) $request->input('quick_cta_label', 'All Deals')),
+                    'quick_cta_label'         => trim((string) $request->input('quick_cta_label', 'Hot Deals')),
                     'quick_cta_url'           => trim((string) $request->input('quick_cta_url', '/shop?sort=deals')),
                 ];
 
-                // Also update contact details cleanly from Brand & Theme tab
                 $content->contact_section = [
                     'enabled'       => true,
                     'hotline'       => trim((string) $request->input('hotline', '01721-551970')),
@@ -256,7 +326,7 @@ class WebContentController extends Controller
                         'title'   => $pTitle,
                         'cta'     => trim((string) ($pCtas[$i] ?? 'Shop Now ›')),
                         'url'     => trim((string) ($pUrls[$i] ?? '/shop')),
-                        'accent'  => trim((string) ($pAccents[$i] ?? '#FFD700')),
+                        'accent'  => trim((string) ($pAccents[$i] ?? '#72BF44')),
                         'image'   => $imgPath,
                     ];
                 }
@@ -277,7 +347,7 @@ class WebContentController extends Controller
                     'show_top_categories'  => $request->has('show_top_categories'),
                     'top_categories_title' => trim((string) $request->input('top_categories_title', 'Top Categories')),
                     'show_featured_row'    => $request->has('show_featured_row'),
-                    'featured_title'       => trim((string) $request->input('featured_title', 'Featured Tech Products')),
+                    'featured_title'       => trim((string) $request->input('featured_title', 'Featured Products')),
                     'show_best_deals'      => $request->has('show_best_deals'),
                     'best_deals_title'     => trim((string) $request->input('best_deals_title', 'Best Deals & Offers')),
                     'show_new_arrivals'    => $request->has('show_new_arrivals'),
@@ -415,7 +485,7 @@ class WebContentController extends Controller
                     'canonical_url'                => trim((string) $request->input('canonical_url', '')),
                     'robots_meta'                  => trim((string) $request->input('robots_meta', 'index, follow')),
                     'author'                       => trim((string) $request->input('author', '')),
-                    'theme_color'                  => trim((string) $request->input('theme_color', '#0B2F56')),
+                    'theme_color'                  => trim((string) $request->input('theme_color', '#0B1F13')),
                     'og_title'                     => trim((string) $request->input('og_title', '')),
                     'og_description'               => trim((string) $request->input('og_description', '')),
                     'og_image'                     => $ogImage,
@@ -474,20 +544,29 @@ class WebContentController extends Controller
     public function resetDefaults()
     {
         $tenantId = $this->resolveTenantId();
+        $tenant   = $tenantId ? SaasTenant::find($tenantId) : null;
         $content  = WebContent::getActive($tenantId);
-        $content->update(WebContent::getDefaults());
+        $content->update(WebContent::getDefaults($tenant));
 
         $seo = WebSeoSetting::getActive($tenantId, $content);
         $seo->update(WebSeoSetting::getDefaults($content));
 
         return redirect()->route('webcontent.index')
-            ->with('success', 'সমস্ত SM Cloud IT Tech Storefront ও SEO Settings ডিফল্ট অবস্থায় রিসেট করা হয়েছে!');
+            ->with('success', 'আপনার স্টোরের সমস্ত কনটেন্ট ও SEO Settings ডিফল্ট গ্রিন থিমে রিসেট করা হয়েছে!');
     }
 
     public function updateEnquiryStatus(Request $request, $id)
     {
         WebEnquiry::ensureTableExists();
-        $enquiry = WebEnquiry::findOrFail($id);
+        $tenantId = $this->resolveTenantId();
+        $q = WebEnquiry::where('id', $id);
+        if ($tenantId !== null) {
+            $q->where('tenant_id', $tenantId);
+        } else {
+            $q->whereNull('tenant_id');
+        }
+        $enquiry = $q->firstOrFail();
+
         $status = in_array($request->input('status'), ['new', 'contacted', 'quoted', 'closed'], true)
             ? $request->input('status')
             : 'contacted';
@@ -501,7 +580,14 @@ class WebContentController extends Controller
     public function destroyEnquiry($id)
     {
         WebEnquiry::ensureTableExists();
-        WebEnquiry::where('id', $id)->delete();
+        $tenantId = $this->resolveTenantId();
+        $q = WebEnquiry::where('id', $id);
+        if ($tenantId !== null) {
+            $q->where('tenant_id', $tenantId);
+        } else {
+            $q->whereNull('tenant_id');
+        }
+        $q->delete();
 
         return redirect()->route('webcontent.index', ['tab' => 'enquiries'])
             ->with('success', 'Order / Enquiry টি ডিলিট করা হয়েছে।');
@@ -512,8 +598,10 @@ class WebContentController extends Controller
         WebVisit::ensureTableExists();
         $tenantId = $this->resolveTenantId();
         $q = WebVisit::query();
-        if ($tenantId) {
+        if ($tenantId !== null) {
             $q->where('tenant_id', $tenantId);
+        } else {
+            $q->whereNull('tenant_id');
         }
         $q->delete();
 

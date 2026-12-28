@@ -37,7 +37,7 @@
                             </div>
 
                             <div class="flex-1 min-w-0">
-                                <a href="{{ $item['url'] }}" class="font-bold text-sm text-neutral-900 hover:text-[#0E94C4] transition line-clamp-1">
+                                <a href="{{ $item['url'] }}" class="font-bold text-sm text-neutral-900 hover:text-[#72BF44] transition line-clamp-1">
                                     {{ $item['name'] }}
                                 </a>
                                 <p class="text-xs text-neutral-500 mt-0.5">
@@ -50,7 +50,7 @@
                                     @csrf
                                     @method('PATCH')
                                     <input type="number" name="quantity" value="{{ $item['quantity'] }}" min="1" max="99" class="w-16 h-8 rounded border border-neutral-300 text-center text-xs font-bold">
-                                    <button type="submit" class="h-8 px-3 rounded bg-[#0B2F56] hover:bg-[#0E94C4] text-white text-xs font-bold transition cursor-pointer">
+                                    <button type="submit" class="h-8 px-3 rounded bg-[#0B1F13] hover:bg-[#72BF44] text-white text-xs font-bold transition cursor-pointer">
                                         Update
                                     </button>
                                 </form>
@@ -71,7 +71,7 @@
 
                 <aside class="lg:col-span-4">
                     <div class="bg-white rounded border border-neutral-200 p-5 sticky top-36">
-                        <h2 class="text-base font-extrabold text-[#0B2F56] pb-3 mb-4 border-b border-neutral-100">Order Summary</h2>
+                        <h2 class="text-base font-extrabold text-[#0B1F13] pb-3 mb-4 border-b border-neutral-100">Order Summary</h2>
                         <dl class="space-y-2.5 text-sm">
                             <div class="flex justify-between">
                                 <dt class="text-neutral-600">Subtotal</dt>
@@ -85,7 +85,7 @@
                             </div>
                             <div class="border-t border-neutral-200 pt-3 flex justify-between text-base">
                                 <dt class="font-extrabold text-neutral-950">Total</dt>
-                                <dd class="font-extrabold text-[#0B2F56]">Tk {{ number_format((float) $cartData['total'], 0) }}</dd>
+                                <dd class="font-extrabold text-[#0B1F13]">Tk {{ number_format((float) $cartData['total'], 0) }}</dd>
                             </div>
                         </dl>
                         <a href="{{ route('store.checkout') }}" class="mt-5 w-full h-11 rounded smc-btn-primary font-bold text-sm flex items-center justify-center transition">

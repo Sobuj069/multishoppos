@@ -55,26 +55,26 @@
                 {{-- Step 1: Customer Details --}}
                 <section class="bg-white rounded-md border border-neutral-200 p-5">
                     <div class="flex items-center gap-2.5 pb-3 mb-4 border-b border-neutral-100">
-                        <span class="w-6 h-6 rounded-full bg-[#0B2F56] text-[#FFD700] text-xs font-extrabold flex items-center justify-center">1</span>
-                        <h2 class="text-base font-extrabold text-[#0B2F56]">Customer &amp; Delivery Information</h2>
+                        <span class="w-6 h-6 rounded-full bg-[#0B1F13] text-[#FFD700] text-xs font-extrabold flex items-center justify-center">1</span>
+                        <h2 class="text-base font-extrabold text-[#0B1F13]">Customer &amp; Delivery Information</h2>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold text-neutral-700 mb-1">Full Name <span class="text-[#DC3545]">*</span></label>
-                            <input type="text" name="customer_name" value="{{ old('customer_name', auth()->user()->name ?? '') }}" required placeholder="Your full name" class="w-full h-10 px-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#0E94C4]">
+                            <input type="text" name="customer_name" value="{{ old('customer_name', auth()->user()->name ?? '') }}" required placeholder="Your full name" class="w-full h-10 px-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#72BF44]">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-neutral-700 mb-1">Mobile Number <span class="text-[#DC3545]">*</span></label>
-                            <input type="tel" name="customer_phone" value="{{ old('customer_phone') }}" required placeholder="01XXXXXXXXX" class="w-full h-10 px-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#0E94C4]">
+                            <input type="tel" name="customer_phone" value="{{ old('customer_phone') }}" required placeholder="01XXXXXXXXX" class="w-full h-10 px-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#72BF44]">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-neutral-700 mb-1">Email Address (optional)</label>
-                            <input type="email" name="customer_email" value="{{ old('customer_email', auth()->user()->email ?? '') }}" placeholder="you@example.com" class="w-full h-10 px-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#0E94C4]">
+                            <input type="email" name="customer_email" value="{{ old('customer_email', auth()->user()->email ?? '') }}" placeholder="you@example.com" class="w-full h-10 px-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#72BF44]">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-neutral-700 mb-1">District / City <span class="text-[#DC3545]">*</span></label>
-                            <select name="city" x-model="city" required class="w-full h-10 px-3 rounded border border-neutral-300 bg-white text-sm focus:outline-none focus:border-[#0E94C4]">
+                            <select name="city" x-model="city" required class="w-full h-10 px-3 rounded border border-neutral-300 bg-white text-sm focus:outline-none focus:border-[#72BF44]">
                                 @foreach($districts as $dist)
                                     <option value="{{ $dist }}">{{ $dist }}</option>
                                 @endforeach
@@ -82,11 +82,11 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-neutral-700 mb-1">Order Notes (optional)</label>
-                            <input type="text" name="order_notes" value="{{ old('order_notes') }}" placeholder="Delivery timing or special request" class="w-full h-10 px-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#0E94C4]">
+                            <input type="text" name="order_notes" value="{{ old('order_notes') }}" placeholder="Delivery timing or special request" class="w-full h-10 px-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#72BF44]">
                         </div>
                         <div class="sm:col-span-2">
                             <label class="block text-xs font-bold text-neutral-700 mb-1">Full Delivery Address <span class="text-[#DC3545]">*</span></label>
-                            <textarea name="shipping_address" rows="2" required placeholder="House, Road, Area / Thana" class="w-full p-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#0E94C4]">{{ old('shipping_address') }}</textarea>
+                            <textarea name="shipping_address" rows="2" required placeholder="House, Road, Area / Thana" class="w-full p-3 rounded border border-neutral-300 text-sm focus:outline-none focus:border-[#72BF44]">{{ old('shipping_address') }}</textarea>
                         </div>
                     </div>
                 </section>
@@ -94,8 +94,8 @@
                 {{-- Step 2: Payment Method --}}
                 <section class="bg-white rounded-md border border-neutral-200 p-5">
                     <div class="flex items-center gap-2.5 pb-3 mb-4 border-b border-neutral-100">
-                        <span class="w-6 h-6 rounded-full bg-[#0B2F56] text-[#FFD700] text-xs font-extrabold flex items-center justify-center">2</span>
-                        <h2 class="text-base font-extrabold text-[#0B2F56]">Payment Method</h2>
+                        <span class="w-6 h-6 rounded-full bg-[#0B1F13] text-[#FFD700] text-xs font-extrabold flex items-center justify-center">2</span>
+                        <h2 class="text-base font-extrabold text-[#0B1F13]">Payment Method</h2>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -106,10 +106,10 @@
                             ['id' => 'bank',  'title' => 'Card / Bank / EMI','sub' => 'Visa, Mastercard, Bank Transfer & 0% EMI'],
                         ] as $pm)
                             <label
-                                :class="paymentMethod === '{{ $pm['id'] }}' ? 'border-[#0E94C4] bg-sky-50/50' : 'border-neutral-200 hover:border-neutral-300'"
+                                :class="paymentMethod === '{{ $pm['id'] }}' ? 'border-[#72BF44] bg-emerald-50/60' : 'border-neutral-200 hover:border-neutral-300'"
                                 class="flex items-start gap-2.5 p-3 rounded border-2 cursor-pointer transition"
                             >
-                                <input type="radio" name="payment_method" value="{{ $pm['id'] }}" x-model="paymentMethod" class="mt-1 accent-[#0E94C4]">
+                                <input type="radio" name="payment_method" value="{{ $pm['id'] }}" x-model="paymentMethod" class="mt-1 accent-[#72BF44]">
                                 <div>
                                     <span class="block text-xs font-extrabold text-neutral-900">{{ $pm['title'] }}</span>
                                     <span class="block text-[11px] text-neutral-500 mt-0.5">{{ $pm['sub'] }}</span>
@@ -123,7 +123,7 @@
             {{-- Right Column: Order Summary --}}
             <aside class="lg:col-span-5">
                 <div class="bg-white rounded-md border border-neutral-200 p-5 sticky top-36">
-                    <h2 class="text-base font-extrabold text-[#0B2F56] pb-3 mb-4 border-b border-neutral-100">
+                    <h2 class="text-base font-extrabold text-[#0B1F13] pb-3 mb-4 border-b border-neutral-100">
                         Order Summary ({{ $cartData['count'] }} items)
                     </h2>
 
@@ -147,7 +147,7 @@
                         </div>
                         <div class="border-t border-neutral-200 pt-3 flex justify-between text-base">
                             <dt class="font-extrabold text-neutral-950">Grand Total</dt>
-                            <dd class="font-black text-[#0B2F56]" x-text="formatTk(grandTotal)"></dd>
+                            <dd class="font-black text-[#0B1F13]" x-text="formatTk(grandTotal)"></dd>
                         </div>
                     </dl>
 

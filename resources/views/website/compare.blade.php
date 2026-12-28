@@ -20,7 +20,7 @@
                 <table class="w-full text-xs sm:text-sm border-collapse min-w-[640px]">
                     <tbody class="divide-y divide-neutral-200">
                         <tr>
-                            <th class="p-4 bg-neutral-50 text-left font-extrabold text-[#0B2F56] w-40">Product</th>
+                            <th class="p-4 bg-neutral-50 text-left font-extrabold text-[#0B1F13] w-40">Product</th>
                             @foreach($compareProducts as $p)
                                 <td class="p-4 text-center align-top border-l border-neutral-200">
                                     <div class="h-32 flex items-center justify-center mb-2">
@@ -30,7 +30,7 @@
                                             <span class="text-xs font-bold text-neutral-400">TECH</span>
                                         @endif
                                     </div>
-                                    <a href="{{ $p->store_url }}" class="font-bold text-neutral-900 hover:text-[#0E94C4] line-clamp-2">{{ $p->name }}</a>
+                                    <a href="{{ $p->store_url }}" class="font-bold text-neutral-900 hover:text-[#72BF44] line-clamp-2">{{ $p->name }}</a>
                                     <div class="mt-2 flex items-center justify-center gap-2">
                                         <button type="button" @click="$store.shop.addToCart({{ $p->id }}, 1)" class="px-3 py-1.5 rounded smc-btn-primary text-xs font-bold cursor-pointer">Add to Cart</button>
                                         <form action="{{ route('store.compare.toggle') }}" method="POST">
@@ -45,7 +45,7 @@
                         <tr>
                             <th class="p-3 bg-neutral-50 text-left font-bold text-neutral-700">Price</th>
                             @foreach($compareProducts as $p)
-                                <td class="p-3 text-center font-extrabold text-[#0B2F56] border-l border-neutral-200">
+                                <td class="p-3 text-center font-extrabold text-[#0B1F13] border-l border-neutral-200">
                                     {{ $p->store_price > 0 ? 'Tk ' . number_format($p->store_price, 0) : 'Call for Price' }}
                                 </td>
                             @endforeach

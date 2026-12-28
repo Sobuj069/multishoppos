@@ -95,6 +95,9 @@ class SaasTenantController extends Controller
             'status' => $request->status,
             'trial_ends_at' => $request->status === 'trial' ? Carbon::now()->addDays(14) : null,
             'subscription_ends_at' => $request->status === 'active' ? Carbon::now()->addMonths(1) : null,
+            'settings_json' => [
+                'website_permission' => $request->has('website_permission'),
+            ],
         ]);
 
         if ($request->status === 'active') {
@@ -207,6 +210,9 @@ class SaasTenantController extends Controller
             'custom_domain.unique' => 'The custom domain "' . $customDomain . '" is already assigned to another tenant.',
         ]);
 
+        $settingsJson = is_array($tenant->settings_json) ? $tenant->settings_json : [];
+        $settingsJson['website_permission'] = $request->has('website_permission');
+
         $tenant->update([
             'name' => $request->name,
             'company_name' => $request->company_name,
@@ -216,6 +222,7 @@ class SaasTenantController extends Controller
             'custom_domain' => $customDomain,
             'plan_id' => $request->plan_id,
             'status' => $request->status,
+            'settings_json' => $settingsJson,
             'ssl_permission' => $request->has('ssl_permission') ? 1 : 0,
             'ssl_store_id' => $request->ssl_store_id,
             'ssl_store_password' => $request->ssl_store_password,
@@ -430,6 +437,17 @@ class SaasTenantController extends Controller
         return redirect()->back()->with('success', $tenant->ssl_permission
             ? "SSLCommerz enabled for merchant '{$tenant->company_name}'."
             : "SSLCommerz disabled for merchant '{$tenant->company_name}'.");
+    }
+
+    public function toggleWebsite(Request $request, SaasTenant $tenant)
+    {
+        $newState = !$tenant->hasWebsitePermission();
+        $tenant->setWebsitePermission($newState);
+        $tenant->save();
+
+        return redirect()->back()->with('success', $newState
+            ? "Website & CMS permission GRANTED for merchant '{$tenant->company_name}'. Live URL: {$tenant->storefront_url}"
+            : "Website & CMS permission REVOKED for merchant '{$tenant->company_name}'.");
     }
 
     public function impersonate(SaasTenant $tenant)

@@ -121,6 +121,33 @@
 
                 <div class="row">
                     <div class="col-md-12 mb-3">
+                        <div class="p-3 rounded border" style="background-color: #f0fdf4; border-color: #bbf7d0 !important;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label font-weight-bold mb-0 text-success">
+                                    <i class="fas fa-globe mr-1"></i> {{ __('Website & Storefront CMS Permission (SuperAdmin Only)') }}
+                                </label>
+                                @if($tenant->hasWebsitePermission())
+                                    <span class="badge badge-success px-2 py-1"><i class="fas fa-check-circle mr-1"></i> {{ __('Allowed') }}</span>
+                                @else
+                                    <span class="badge badge-secondary px-2 py-1"><i class="fas fa-lock mr-1"></i> {{ __('Restricted') }}</span>
+                                @endif
+                            </div>
+                            <div class="custom-control custom-switch mb-2">
+                                <input type="checkbox" class="custom-control-input" id="tenant_website_permission" name="website_permission" value="1" {{ $tenant->hasWebsitePermission() ? 'checked' : '' }}>
+                                <label class="custom-control-label font-weight-bold" for="tenant_website_permission">
+                                    {{ __('Allow this merchant to run their own isolated Website & Website Content CMS') }}
+                                </label>
+                            </div>
+                            <small class="text-muted d-block">
+                                {{ __('When enabled, this merchant gets their own isolated storefront, banners, SEO, analytics, orders & products at:') }}
+                                <a href="{{ $tenant->storefront_url }}" target="_blank" class="font-weight-bold text-success">{{ $tenant->storefront_url }}</a>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 mb-3">
                         <div class="p-3 rounded border" style="background-color: #f8fafc; border-color: #e2e8f0 !important;">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <label class="form-label font-weight-bold mb-0 text-primary">

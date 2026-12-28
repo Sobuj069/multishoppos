@@ -99,6 +99,22 @@
                     </div>
                 </div>
 
+                <div class="row mt-2">
+                    <div class="col-md-12 mb-3">
+                        <div class="p-3 rounded border" style="background-color: #f0fdf4; border-color: #bbf7d0 !important;">
+                            <div class="custom-control custom-switch">
+                                <input type="checkbox" class="custom-control-input" id="create_website_permission" name="website_permission" value="1">
+                                <label class="custom-control-label font-weight-bold text-success" for="create_website_permission">
+                                    <i class="fas fa-globe mr-1"></i> {{ __('Grant Website & Storefront CMS Permission to this Merchant') }}
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-1">
+                                {{ __('If unchecked, this merchant will NOT see the Website Content module or have a public storefront.') }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="d-flex justify-content-end mt-4" style="gap: 10px;">
                     <a href="{{ route('saas.tenants.index') }}" class="btn btn-outline-secondary">{{ __('Cancel') }}</a>
                     <button type="submit" class="btn btn-primary px-4" style="background: #872c00; border-color: #872c00;">{{ __('Provision Merchant Account') }}</button>

@@ -357,9 +357,9 @@ class WebVisit extends Model
 
         $baseHuman = self::where('is_bot', false);
         if ($tenantId) {
-            $baseHuman->where(function ($q) use ($tenantId) {
-                $q->where('tenant_id', $tenantId)->orWhereNull('tenant_id');
-            });
+            $baseHuman->where('tenant_id', (int) $tenantId);
+        } else {
+            $baseHuman->whereNull('tenant_id');
         }
 
         $periodHuman = (clone $baseHuman)->whereBetween('visited_date', [$sinceDate, $untilDate]);
@@ -376,9 +376,9 @@ class WebVisit extends Model
 
         $botBase = self::where('is_bot', true);
         if ($tenantId) {
-            $botBase->where(function ($q) use ($tenantId) {
-                $q->where('tenant_id', $tenantId)->orWhereNull('tenant_id');
-            });
+            $botBase->where('tenant_id', (int) $tenantId);
+        } else {
+            $botBase->whereNull('tenant_id');
         }
         $botCrawlsTotal  = (clone $botBase)->count();
         $botCrawlsPeriod = (clone $botBase)->whereBetween('visited_date', [$sinceDate, $untilDate])->count();
@@ -493,9 +493,9 @@ class WebVisit extends Model
         // Enquiry / Lead SEO Attribution (All-time + Selected Range)
         $enqQuery = WebEnquiry::query();
         if ($tenantId) {
-            $enqQuery->where(function ($q) use ($tenantId) {
-                $q->where('tenant_id', $tenantId)->orWhereNull('tenant_id');
-            });
+            $enqQuery->where('tenant_id', (int) $tenantId);
+        } else {
+            $enqQuery->whereNull('tenant_id');
         }
         $enqPeriodQuery = (clone $enqQuery)
             ->whereDate('created_at', '>=', $sinceDate)

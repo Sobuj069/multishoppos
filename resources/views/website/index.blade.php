@@ -5,12 +5,12 @@
         $siteBrand   = $brand['company_name'] ?? 'SM Cloud IT';
         $uspItems    = (array) ($solutions['usp_items'] ?? []);
         $catGradients = [
-            'linear-gradient(135deg, #0B2F56 0%, #0E94C4 100%)',
-            'linear-gradient(135deg, #1E1B4B 0%, #4F46E5 100%)',
-            'linear-gradient(135deg, #064E3B 0%, #10B981 100%)',
-            'linear-gradient(135deg, #7C2D12 0%, #EA580C 100%)',
-            'linear-gradient(135deg, #3B0764 0%, #9333EA 100%)',
-            'linear-gradient(135deg, #0F172A 0%, #334155 100%)',
+            'linear-gradient(135deg, #0B1F13 0%, #5EA632 100%)',
+            'linear-gradient(135deg, #14532D 0%, #72BF44 100%)',
+            'linear-gradient(135deg, #064E3B 0%, #16A34A 100%)',
+            'linear-gradient(135deg, #1A2E05 0%, #65A30D 100%)',
+            'linear-gradient(135deg, #052E16 0%, #22C55E 100%)',
+            'linear-gradient(135deg, #111827 0%, #15803D 100%)',
         ];
     @endphp
 
@@ -22,7 +22,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
             {{-- Main Hero Slider --}}
             <div
-                class="lg:col-span-8 relative rounded-md overflow-hidden bg-[#0B2F56] h-[250px] sm:h-[340px] lg:h-[385px] shadow-sm"
+                class="lg:col-span-8 relative rounded-md overflow-hidden bg-[#0B1F13] h-[250px] sm:h-[340px] lg:h-[385px] shadow-sm"
                 x-data="{
                     active: 0,
                     total: {{ count($heroSlides) }},
@@ -48,10 +48,10 @@
                         class="absolute inset-0"
                     >
                         <img src="{{ $slide['image_url'] }}" alt="{{ $slide['title'] ?? $siteBrand }}" class="w-full h-full object-cover">
-                        <div class="absolute inset-0 bg-gradient-to-r from-[#061A33]/92 via-[#0B2F56]/70 to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-r from-[#05140B]/92 via-[#0B1F13]/70 to-transparent"></div>
                         <div class="absolute inset-0 p-5 sm:p-8 lg:p-10 flex flex-col justify-center max-w-xl">
                             @if(!empty($slide['badge']))
-                                <span class="inline-flex w-fit px-2.5 py-1 rounded text-[10px] font-extrabold uppercase tracking-widest bg-[#0E94C4] text-white mb-2.5">
+                                <span class="inline-flex w-fit px-2.5 py-1 rounded text-[10px] font-extrabold uppercase tracking-widest bg-[#72BF44] text-white mb-2.5">
                                     {{ $slide['badge'] }}
                                 </span>
                             @endif
@@ -77,8 +77,8 @@
                 @endforeach
 
                 @if(count($heroSlides) > 1)
-                    <button type="button" @click="prev()" aria-label="Previous" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-[#0E94C4] text-white flex items-center justify-center transition cursor-pointer">&lsaquo;</button>
-                    <button type="button" @click="next()" aria-label="Next" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-[#0E94C4] text-white flex items-center justify-center transition cursor-pointer">&rsaquo;</button>
+                    <button type="button" @click="prev()" aria-label="Previous" class="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-[#72BF44] text-white flex items-center justify-center transition cursor-pointer">&lsaquo;</button>
+                    <button type="button" @click="next()" aria-label="Next" class="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 hover:bg-[#72BF44] text-white flex items-center justify-center transition cursor-pointer">&rsaquo;</button>
                     <div class="absolute bottom-3.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
                         @foreach($heroSlides as $idx => $s)
                             <button type="button" @click="active = {{ $idx }}" :class="active === {{ $idx }} ? 'w-7 bg-[#FFD700]' : 'w-2.5 bg-white/50'" class="h-1.5 rounded-full transition-all cursor-pointer"></button>
@@ -90,9 +90,9 @@
             {{-- Right 2 Stacked Promo Cards --}}
             <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3">
                 @foreach(array_slice($promoCards, 0, 2) as $pc)
-                    <a href="{{ url($pc['url'] ?? '/shop') }}" class="group relative rounded-md overflow-hidden bg-[#0B2F56] h-[140px] sm:h-[186px] block shadow-sm">
+                    <a href="{{ url($pc['url'] ?? '/shop') }}" class="group relative rounded-md overflow-hidden bg-[#0B1F13] h-[140px] sm:h-[186px] block shadow-sm">
                         <img src="{{ $pc['image_url'] }}" alt="{{ $pc['title'] ?? 'Promo' }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <div class="absolute inset-0 bg-gradient-to-t from-[#061A33]/92 via-[#0B2F56]/55 to-transparent"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#05140B]/92 via-[#0B1F13]/55 to-transparent"></div>
                         <div class="absolute inset-0 p-4 flex flex-col justify-end">
                             @if(!empty($pc['eyebrow']))
                                 <span class="text-[10px] font-extrabold uppercase tracking-widest" style="color: {{ $pc['accent'] ?? '#FFD700' }};">
@@ -102,7 +102,7 @@
                             <h2 class="text-sm sm:text-lg font-extrabold text-white leading-snug mt-0.5">
                                 {{ $pc['title'] ?? 'Special Offer' }}
                             </h2>
-                            <span class="mt-1.5 text-xs font-bold text-sky-300 group-hover:text-white transition">
+                            <span class="mt-1.5 text-xs font-bold text-[#9FE070] group-hover:text-white transition">
                                 {{ $pc['cta'] ?? 'Shop Now ›' }}
                             </span>
                         </div>
@@ -121,7 +121,7 @@
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             @foreach(array_slice($uspItems, 0, 4) as $usp)
                 <div class="bg-white rounded border border-neutral-200 px-3.5 py-3 flex items-center gap-3 shadow-2xs">
-                    <div class="w-10 h-10 rounded-lg bg-[#0B2F56] text-[#0E94C4] flex items-center justify-center shrink-0">
+                    <div class="w-10 h-10 rounded-lg bg-[#0B1F13] text-[#72BF44] flex items-center justify-center shrink-0">
                         @switch($usp['icon'] ?? 'shield')
                             @case('truck')
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
@@ -246,11 +246,11 @@
         <div class="bg-white rounded border border-neutral-200 py-4 px-3 smc-brand-marquee">
             <div class="smc-brand-track">
                 @foreach(array_merge($brandItems, $brandItems) as $br)
-                    <a href="{{ $br['url'] }}" class="h-14 min-w-[140px] px-5 rounded border border-neutral-100 bg-neutral-50 hover:border-[#0E94C4] hover:bg-white flex items-center justify-center transition shrink-0">
+                    <a href="{{ $br['url'] }}" class="h-14 min-w-[140px] px-5 rounded border border-neutral-100 bg-neutral-50 hover:border-[#72BF44] hover:bg-white flex items-center justify-center transition shrink-0">
                         @if(!empty($br['logo']))
                             <img src="{{ $br['logo'] }}" alt="{{ $br['name'] }}" class="h-7 max-w-[105px] object-contain">
                         @else
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#0B2F56]">{{ $br['name'] }}</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#0B1F13]">{{ $br['name'] }}</span>
                         @endif
                     </a>
                 @endforeach
@@ -265,7 +265,7 @@
     @if(!empty($leadership['enabled']))
     <section id="showrooms" class="max-w-[1380px] mx-auto px-3 sm:px-5 mt-9">
         <div class="bg-white rounded-md border border-neutral-200 p-5 sm:p-7">
-            <h2 class="text-lg sm:text-xl font-extrabold text-[#0B2F56]">
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#0B1F13]">
                 {{ $leadership['seo_heading'] ?? ($siteBrand . ' — Leading Tech & IT Store in Bangladesh') }}
             </h2>
             <p class="mt-2 text-xs sm:text-sm text-neutral-600 leading-relaxed">
@@ -275,8 +275,8 @@
             @if(!empty($showrooms))
                 <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     @foreach($showrooms as $sr)
-                        <div class="rounded border border-neutral-200 bg-[#F8FAFC] p-4 hover:border-[#0E94C4] transition">
-                            <h3 class="text-sm font-extrabold text-[#0B2F56]">{{ $sr['name'] ?? 'Outlet' }}</h3>
+                        <div class="rounded border border-neutral-200 bg-[#F8FAFC] p-4 hover:border-[#72BF44] transition">
+                            <h3 class="text-sm font-extrabold text-[#0B1F13]">{{ $sr['name'] ?? 'Outlet' }}</h3>
                             @if(!empty($sr['address']))
                                 <p class="text-xs text-neutral-600 mt-1.5">{{ $sr['address'] }}</p>
                             @endif

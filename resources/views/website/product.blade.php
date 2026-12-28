@@ -29,12 +29,12 @@
     >
         {{-- Breadcrumb --}}
         <nav class="text-xs text-neutral-500 mb-4 flex flex-wrap items-center gap-1.5">
-            <a href="{{ route('home') }}" class="hover:text-[#0E94C4]">Home</a>
+            <a href="{{ ($storeHomeUrl ?? route('home')) }}" class="hover:text-[#72BF44]">Home</a>
             <span>/</span>
-            <a href="{{ route('store.shop') }}" class="hover:text-[#0E94C4]">Shop</a>
+            <a href="{{ route('store.shop') }}" class="hover:text-[#72BF44]">Shop</a>
             @if($product->category)
                 <span>/</span>
-                <a href="{{ route('store.shop', ['category' => $product->category->id]) }}" class="hover:text-[#0E94C4]">{{ $product->category->name }}</a>
+                <a href="{{ route('store.shop', ['category' => $product->category->id]) }}" class="hover:text-[#72BF44]">{{ $product->category->name }}</a>
             @endif
             <span>/</span>
             <span class="text-neutral-900 font-semibold truncate max-w-xs">{{ $product->name }}</span>
@@ -51,7 +51,7 @@
                         </span>
                     @endif
                     <template x-if="activeImage">
-                        <img :src="activeImage" alt="{{ $product->name }}" class="max-h-full max-w-full object-contain transition-all duration-300">
+                        <img :src="activeImage" alt="{{ $product->name }}" x-on:error="activeImage = @js(asset('images/techstore/products/nt-ap-mba13m4.jpg'))" class="max-h-full max-w-full object-contain transition-all duration-300">
                     </template>
                     <template x-if="!activeImage">
                         <div class="flex flex-col items-center justify-center text-neutral-300 gap-2">
@@ -67,7 +67,7 @@
                             <button
                                 type="button"
                                 @click="activeImage = @js($gImg)"
-                                :class="activeImage === @js($gImg) ? 'border-[#0E94C4] ring-2 ring-sky-100' : 'border-neutral-200 hover:border-neutral-400'"
+                                :class="activeImage === @js($gImg) ? 'border-[#72BF44] ring-2 ring-emerald-100' : 'border-neutral-200 hover:border-neutral-400'"
                                 class="w-16 h-16 rounded border bg-white p-1 shrink-0 flex items-center justify-center cursor-pointer transition"
                             >
                                 <img src="{{ $gImg }}" alt="Thumbnail" class="max-h-full max-w-full object-contain">
@@ -79,7 +79,7 @@
 
             {{-- Right Column: Details, Dual Ryans Cash/EMI Pricing & Actions --}}
             <div class="lg:col-span-7 flex flex-col">
-                <h1 class="text-xl sm:text-2xl font-extrabold text-[#0B2F56] leading-snug">
+                <h1 class="text-xl sm:text-2xl font-extrabold text-[#0B1F13] leading-snug">
                     {{ $product->name }}
                 </h1>
 
@@ -94,15 +94,15 @@
                     @else
                         <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold">Pre-Order / Call to Confirm</span>
                     @endif
-                    <span class="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[#0B2F56] font-semibold">{{ $product->store_warranty }}</span>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[#0B1F13] font-semibold">{{ $product->store_warranty }}</span>
                 </div>
 
                 {{-- Dual Ryans Price Cards (Special Cash Price vs Regular / EMI Price) --}}
                 <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="rounded-md border-2 border-[#0E94C4] bg-sky-50/40 p-3.5">
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#0E94C4]">Special Cash Price</p>
+                    <div class="rounded-md border-2 border-[#72BF44] bg-emerald-50/50 p-3.5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-[#72BF44]">Special Cash Price</p>
                         <div class="mt-1 flex items-baseline gap-2">
-                            <span class="text-2xl font-black text-[#0B2F56]">
+                            <span class="text-2xl font-black text-[#0B1F13]">
                                 {{ $product->store_price > 0 ? 'Tk ' . number_format($product->store_price, 0) : 'Call for Price' }}
                             </span>
                             @if($product->store_compare)
@@ -131,14 +131,14 @@
                 @if($variations->isNotEmpty())
                     <div class="mt-5">
                         <p class="text-xs font-extrabold uppercase tracking-wider text-neutral-700 mb-2">
-                            Available Options: <span class="text-[#0E94C4]" x-text="selectedVariant"></span>
+                            Available Options: <span class="text-[#72BF44]" x-text="selectedVariant"></span>
                         </p>
                         <div class="flex flex-wrap gap-2">
                             @foreach($variations as $var)
                                 <button
                                     type="button"
                                     @click="selectVariant(@js($var['label']), @js($var['image'] ?? ''))"
-                                    :class="selectedVariant === @js($var['label']) ? 'border-[#0E94C4] bg-sky-50 text-[#0B2F56] font-bold' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-400'"
+                                    :class="selectedVariant === @js($var['label']) ? 'border-[#72BF44] bg-emerald-50 text-[#0B1F13] font-bold' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-400'"
                                     class="px-3 py-1.5 rounded border text-xs transition cursor-pointer"
                                 >
                                     {{ $var['label'] }}
@@ -150,7 +150,7 @@
 
                 {{-- Key Highlights --}}
                 <div class="mt-5 pt-4 border-t border-neutral-100">
-                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#0B2F56] mb-2">Quick Overview</h2>
+                    <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#0B1F13] mb-2">Quick Overview</h2>
                     <ul class="space-y-1.5 text-xs text-neutral-700 list-disc list-inside">
                         <li><strong>Model / SKU:</strong> {{ $product->model_no ?: $product->store_sku }}</li>
                         @if($product->category)
@@ -185,7 +185,7 @@
                         <input type="hidden" name="quantity" :value="qty">
                         <input type="hidden" name="variant" :value="selectedVariant">
                         <input type="hidden" name="buy_now" value="1">
-                        <button type="submit" class="h-11 px-6 rounded bg-[#0B2F56] hover:bg-neutral-900 text-[#FFD700] text-sm font-extrabold transition cursor-pointer">
+                        <button type="submit" class="h-11 px-6 rounded bg-[#0B1F13] hover:bg-neutral-900 text-[#FFD700] text-sm font-extrabold transition cursor-pointer">
                             Buy Now
                         </button>
                     </form>
@@ -196,7 +196,7 @@
                     <button type="button" @click="$store.shop.toggleWishlist({{ $product->id }})" class="px-3.5 py-2 rounded border border-neutral-200 hover:border-[#DC3545] text-neutral-700 font-semibold transition cursor-pointer">
                         <span x-text="$store.shop.hasWishlist({{ $product->id }}) ? '♥ Saved in Favorites' : '♡ Save to Favorites'"></span>
                     </button>
-                    <button type="button" @click="$store.shop.toggleCompare({{ $product->id }})" class="px-3.5 py-2 rounded border border-neutral-200 hover:border-[#0E94C4] text-neutral-700 font-semibold transition cursor-pointer">
+                    <button type="button" @click="$store.shop.toggleCompare({{ $product->id }})" class="px-3.5 py-2 rounded border border-neutral-200 hover:border-[#72BF44] text-neutral-700 font-semibold transition cursor-pointer">
                         <span x-text="$store.shop.hasCompare({{ $product->id }}) ? '✓ In Compare List' : '⇄ Add to Compare'"></span>
                     </button>
                     <a href="{{ $waOrderUrl }}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold transition">

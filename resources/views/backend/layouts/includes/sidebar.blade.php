@@ -462,26 +462,56 @@
             <i class="fas fa-chevron-right text-[10px] text-slate-500 group-hover:text-[#dfb76c] group-hover:translate-x-0.5 transition-transform sidebar-label flex-shrink-0"></i>
         </a>
 
-        {{-- WEBSITE CONTENT MODULE (DYNAMIC LIVE WEBSITE CMS) --}}
-        @if(!in_array('web_content', $hiddenModules))
+        {{-- WEBSITE CONTENT MODULE (MERCHANT-PERMISSIONED & STRICTLY PARTITIONED) --}}
+        @php
+            $canSeeWebsiteCms = false;
+            $merchantLiveWebsiteUrl = url('/website?preview=1');
+            try {
+                $sbUser = auth()->user();
+                $sbTenantId = null;
+                if (\App\Services\TenantManager::isImpersonating() && session('saas_active_tenant_id')) {
+                    $sbTenantId = (int) session('saas_active_tenant_id');
+                } elseif ($sbUser && !empty($sbUser->tenant_id)) {
+                    $sbTenantId = (int) $sbUser->tenant_id;
+                } elseif ($sbUser && !($sbUser->isSuperAdmin() || (int) $sbUser->id === 1)) {
+                    $sbRawBid = $sbUser->getRawOriginal('branch_id');
+                    if ($sbRawBid) {
+                        $sbTenantId = \Illuminate\Support\Facades\DB::table('branches')->where('id', $sbRawBid)->value('tenant_id');
+                    }
+                }
+
+                if ($sbTenantId) {
+                    $sbTenant = \App\Models\SaasTenant::find($sbTenantId);
+                    if ($sbTenant && $sbTenant->hasWebsitePermission()) {
+                        $canSeeWebsiteCms = true;
+                        $merchantLiveWebsiteUrl = $sbTenant->storefront_url;
+                    }
+                } elseif ($sbUser && ($sbUser->isSuperAdmin() || (int) $sbUser->id === 1)) {
+                    $canSeeWebsiteCms = true;
+                }
+            } catch (\Throwable $e) {
+                $canSeeWebsiteCms = false;
+            }
+        @endphp
+        @if($canSeeWebsiteCms && !in_array('web_content', $hiddenModules))
         <div class="has-submenu {{ $isWebContentActive ? 'open' : '' }} mb-1">
-            <a href="javascript:void(0);" onclick="toggleSubmenu(this)" class="cursor-pointer" style="border-left: 3px solid #d97706;">
+            <a href="javascript:void(0);" onclick="toggleSubmenu(this)" class="cursor-pointer" style="border-left: 3px solid #72BF44;">
                 <div class="flex items-center gap-3 overflow-hidden">
-                    <span class="sidebar-line-icon text-amber-400">
+                    <span class="sidebar-line-icon text-emerald-400">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-.778.099-1.533.284-2.253" />
                         </svg>
                     </span>
                     <span class="sidebar-label truncate font-bold text-white">{{ __('Website Content') }}</span>
                 </div>
-                <span class="sidebar-label bg-amber-500 text-slate-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-xs flex-shrink-0 mr-1.5">LIVE</span>
+                <span class="sidebar-label text-slate-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded shadow-xs flex-shrink-0 mr-1.5" style="background:#72BF44;">LIVE</span>
                 <svg xmlns="http://www.w3.org/2000/svg" class="chevron sidebar-label w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
             <div class="sidebar-submenu">
-                <a href="{{ url('/website?preview=1') }}" target="_blank" class="text-amber-300 font-bold">
-                    <i class="feather icon-external-link text-warning"></i> <span>{{ __('Visit Live Website ↗') }}</span>
+                <a href="{{ $merchantLiveWebsiteUrl }}" target="_blank" class="text-emerald-300 font-bold">
+                    <i class="feather icon-external-link text-success"></i> <span>{{ __('Visit Live Website ↗') }}</span>
                 </a>
                 <a href="{{ route('webcontent.index', ['tab' => 'brand']) }}" class="{{ $isWebContentActive && request('tab', 'brand') === 'brand' ? 'active-sub' : '' }}">
                     <i class="feather icon-sliders"></i> <span>{{ __('Brand & Theme') }}</span>

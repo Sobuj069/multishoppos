@@ -6,9 +6,9 @@
     <div class="max-w-[1380px] mx-auto px-3 sm:px-5 py-5">
         {{-- Breadcrumb --}}
         <nav class="text-xs text-neutral-500 mb-3 flex flex-wrap items-center gap-1.5">
-            <a href="{{ route('home') }}" class="hover:text-[#0E94C4] font-medium">Home</a>
+            <a href="{{ ($storeHomeUrl ?? route('home')) }}" class="hover:text-[#72BF44] font-medium">Home</a>
             <span>/</span>
-            <a href="{{ route('store.shop') }}" class="hover:text-[#0E94C4] font-medium">Shop</a>
+            <a href="{{ route('store.shop') }}" class="hover:text-[#72BF44] font-medium">Shop</a>
             @if($activeCategory)
                 <span>/</span>
                 <span class="text-neutral-900 font-bold">{{ $activeCategory->name }}</span>
@@ -25,7 +25,7 @@
                 <button
                     type="button"
                     @click="mobileOpen = !mobileOpen"
-                    class="lg:hidden w-full h-10 rounded bg-[#0B2F56] text-white text-xs font-bold flex items-center justify-between px-4 cursor-pointer"
+                    class="lg:hidden w-full h-10 rounded bg-[#0B1F13] text-white text-xs font-bold flex items-center justify-between px-4 cursor-pointer"
                 >
                     <span>Filter Products (Price, Category, Brand)</span>
                     <span x-text="mobileOpen ? '▲' : '▼'">▼</span>
@@ -40,15 +40,15 @@
                         @if(request('q')) <input type="hidden" name="q" value="{{ request('q') }}"> @endif
                         @if(request('sort')) <input type="hidden" name="sort" value="{{ request('sort') }}"> @endif
 
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0B2F56] pb-2 border-b border-neutral-100">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0B1F13] pb-2 border-b border-neutral-100">
                             Price Range (BDT)
                         </h3>
                         <div class="grid grid-cols-2 gap-2">
-                            <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="Min Tk" min="0" class="w-full h-9 px-2.5 rounded border border-neutral-300 text-xs focus:outline-none focus:border-[#0E94C4]">
-                            <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max Tk" min="0" class="w-full h-9 px-2.5 rounded border border-neutral-300 text-xs focus:outline-none focus:border-[#0E94C4]">
+                            <input type="number" name="min_price" value="{{ request('min_price') }}" placeholder="Min Tk" min="0" class="w-full h-9 px-2.5 rounded border border-neutral-300 text-xs focus:outline-none focus:border-[#72BF44]">
+                            <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="Max Tk" min="0" class="w-full h-9 px-2.5 rounded border border-neutral-300 text-xs focus:outline-none focus:border-[#72BF44]">
                         </div>
                         <label class="flex items-center gap-2 text-xs font-semibold text-neutral-700 cursor-pointer pt-1">
-                            <input type="checkbox" name="in_stock" value="1" @checked(request()->boolean('in_stock')) class="rounded border-neutral-300 accent-[#0E94C4]">
+                            <input type="checkbox" name="in_stock" value="1" @checked(request()->boolean('in_stock')) class="rounded border-neutral-300 accent-[#72BF44]">
                             <span>In Stock Only</span>
                         </label>
                         <div class="flex gap-2 pt-1">
@@ -60,27 +60,27 @@
                     {{-- Categories List --}}
                     @if($navCategories->isNotEmpty())
                     <div class="bg-white rounded border border-neutral-200 p-4">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0B2F56] pb-2 mb-2 border-b border-neutral-100">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0B1F13] pb-2 mb-2 border-b border-neutral-100">
                             Categories
                         </h3>
                         <ul class="space-y-1 text-xs max-h-72 overflow-y-auto pr-1">
                             <li>
-                                <a href="{{ route('store.shop', request()->except(['category', 'subcategory', 'page'])) }}" class="flex items-center justify-between py-1.5 px-2 rounded transition {{ !request('category') ? 'bg-[#0B2F56] text-white font-bold' : 'text-neutral-700 hover:bg-sky-50 hover:text-[#0E94C4]' }}">
+                                <a href="{{ route('store.shop', request()->except(['category', 'subcategory', 'page'])) }}" class="flex items-center justify-between py-1.5 px-2 rounded transition {{ !request('category') ? 'bg-[#0B1F13] text-white font-bold' : 'text-neutral-700 hover:bg-emerald-50 hover:text-[#72BF44]' }}">
                                     <span>All Categories</span>
                                 </a>
                             </li>
                             @foreach($navCategories as $cat)
                                 @php $isActiveCat = (int) request('category') === (int) $cat->id; @endphp
                                 <li>
-                                    <a href="{{ route('store.shop', array_merge(request()->except(['subcategory', 'page']), ['category' => $cat->id])) }}" class="flex items-center justify-between py-1.5 px-2 rounded transition {{ $isActiveCat ? 'bg-[#0E94C4] text-white font-bold' : 'text-neutral-700 hover:bg-sky-50 hover:text-[#0E94C4]' }}">
+                                    <a href="{{ route('store.shop', array_merge(request()->except(['subcategory', 'page']), ['category' => $cat->id])) }}" class="flex items-center justify-between py-1.5 px-2 rounded transition {{ $isActiveCat ? 'bg-[#72BF44] text-white font-bold' : 'text-neutral-700 hover:bg-emerald-50 hover:text-[#72BF44]' }}">
                                         <span class="truncate">{{ $cat->name }}</span>
                                         <span class="text-[10px] {{ $isActiveCat ? 'text-white/90' : 'text-neutral-400' }}">({{ $cat->store_count }})</span>
                                     </a>
                                     @if($isActiveCat && $cat->store_subs->isNotEmpty())
-                                        <ul class="ml-3 mt-1 space-y-0.5 border-l-2 border-sky-200 pl-2">
+                                        <ul class="ml-3 mt-1 space-y-0.5 border-l-2 border-emerald-200 pl-2">
                                             @foreach($cat->store_subs as $sub)
                                                 <li>
-                                                    <a href="{{ route('store.shop', array_merge(request()->except('page'), ['category' => $cat->id, 'subcategory' => $sub->id])) }}" class="block py-1 text-[11px] {{ (int) request('subcategory') === (int) $sub->id ? 'text-[#0E94C4] font-bold' : 'text-neutral-600 hover:text-[#0E94C4]' }}">
+                                                    <a href="{{ route('store.shop', array_merge(request()->except('page'), ['category' => $cat->id, 'subcategory' => $sub->id])) }}" class="block py-1 text-[11px] {{ (int) request('subcategory') === (int) $sub->id ? 'text-[#72BF44] font-bold' : 'text-neutral-600 hover:text-[#72BF44]' }}">
                                                         {{ $sub->name }}
                                                     </a>
                                                 </li>
@@ -96,13 +96,13 @@
                     {{-- Brands List --}}
                     @if($sidebarBrands->isNotEmpty())
                     <div class="bg-white rounded border border-neutral-200 p-4">
-                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0B2F56] pb-2 mb-2 border-b border-neutral-100">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0B1F13] pb-2 mb-2 border-b border-neutral-100">
                             Brands
                         </h3>
                         <div class="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto">
                             @foreach($sidebarBrands as $br)
                                 @php $isActiveBr = (int) request('brand') === (int) $br->id; @endphp
-                                <a href="{{ route('store.shop', array_merge(request()->except('page'), ['brand' => $isActiveBr ? null : $br->id])) }}" class="px-2.5 py-1 rounded text-[11px] font-semibold border transition {{ $isActiveBr ? 'bg-[#0B2F56] text-white border-[#0B2F56]' : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:border-[#0E94C4] hover:text-[#0E94C4]' }}">
+                                <a href="{{ route('store.shop', array_merge(request()->except('page'), ['brand' => $isActiveBr ? null : $br->id])) }}" class="px-2.5 py-1 rounded text-[11px] font-semibold border transition {{ $isActiveBr ? 'bg-[#0B1F13] text-white border-[#0B1F13]' : 'bg-neutral-50 text-neutral-700 border-neutral-200 hover:border-[#72BF44] hover:text-[#72BF44]' }}">
                                     {{ $br->name }}
                                 </a>
                             @endforeach
@@ -117,7 +117,7 @@
                 {{-- Top Toolbar --}}
                 <div class="bg-white rounded border border-neutral-200 px-4 py-3 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <h1 class="text-base sm:text-lg font-extrabold text-[#0B2F56]">
+                        <h1 class="text-base sm:text-lg font-extrabold text-[#0B1F13]">
                             @if($activeCategory)
                                 {{ $activeCategory->name }}
                             @elseif($activeBrand)
@@ -138,7 +138,7 @@
                             @endif
                         @endforeach
                         <label for="shopSort" class="text-xs font-semibold text-neutral-600 whitespace-nowrap">Sort by:</label>
-                        <select id="shopSort" name="sort" onchange="this.form.submit()" class="h-8 px-2.5 rounded border border-neutral-300 bg-white text-xs font-semibold text-neutral-800 focus:outline-none focus:border-[#0E94C4]">
+                        <select id="shopSort" name="sort" onchange="this.form.submit()" class="h-8 px-2.5 rounded border border-neutral-300 bg-white text-xs font-semibold text-neutral-800 focus:outline-none focus:border-[#72BF44]">
                             <option value="featured" @selected($sort === 'featured')>Featured / Latest</option>
                             <option value="deals" @selected($sort === 'deals')>Best Deals</option>
                             <option value="latest" @selected($sort === 'latest')>Newest Arrivals</option>
@@ -167,11 +167,11 @@
                                 @if($products->onFirstPage())
                                     <span class="px-3 py-1.5 rounded bg-neutral-100 text-neutral-400 font-semibold">&lsaquo; Prev</span>
                                 @else
-                                    <a href="{{ $products->previousPageUrl() }}" class="px-3 py-1.5 rounded bg-[#0B2F56] text-white font-semibold hover:bg-[#0E94C4]">&lsaquo; Prev</a>
+                                    <a href="{{ $products->previousPageUrl() }}" class="px-3 py-1.5 rounded bg-[#0B1F13] text-white font-semibold hover:bg-[#72BF44]">&lsaquo; Prev</a>
                                 @endif
                                 <span class="px-3 py-1.5 font-bold text-neutral-700">Page {{ $products->currentPage() }} of {{ $products->lastPage() }}</span>
                                 @if($products->hasMorePages())
-                                    <a href="{{ $products->nextPageUrl() }}" class="px-3 py-1.5 rounded bg-[#0B2F56] text-white font-semibold hover:bg-[#0E94C4]">Next &rsaquo;</a>
+                                    <a href="{{ $products->nextPageUrl() }}" class="px-3 py-1.5 rounded bg-[#0B1F13] text-white font-semibold hover:bg-[#72BF44]">Next &rsaquo;</a>
                                 @else
                                     <span class="px-3 py-1.5 rounded bg-neutral-100 text-neutral-400 font-semibold">Next &rsaquo;</span>
                                 @endif

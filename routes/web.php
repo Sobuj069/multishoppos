@@ -94,6 +94,7 @@ use App\Http\Controllers\Backend\FinancialStatementController;
 // =========================================================================
 Route::get('/', [\App\Http\Controllers\Frontend\WebsiteController::class, 'home'])->name('home');
 Route::get('/website', [\App\Http\Controllers\Frontend\WebsiteController::class, 'preview'])->name('website.live');
+Route::get('/store/{slug}', [\App\Http\Controllers\Frontend\WebsiteController::class, 'merchantStore'])->name('merchant.store');
 Route::get('/shop', [\App\Http\Controllers\Frontend\WebsiteController::class, 'shop'])->name('store.shop');
 Route::get('/shop/product/{id}', [\App\Http\Controllers\Frontend\WebsiteController::class, 'productDetail'])->name('store.product')->whereNumber('id');
 Route::get('/shop/cart', [\App\Http\Controllers\Frontend\WebsiteController::class, 'cart'])->name('store.cart');
@@ -902,6 +903,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
         Route::post('tenants/{tenant}/extend-trial', [\App\Http\Controllers\Saas\SaasTenantController::class, 'extendTrial'])->name('tenants.extend-trial');
         Route::post('tenants/{tenant}/toggle-status', [\App\Http\Controllers\Saas\SaasTenantController::class, 'toggleStatus'])->name('tenants.toggle-status');
         Route::post('tenants/{tenant}/toggle-ssl', [\App\Http\Controllers\Saas\SaasTenantController::class, 'toggleSsl'])->name('tenants.toggle-ssl');
+        Route::post('tenants/{tenant}/toggle-website', [\App\Http\Controllers\Saas\SaasTenantController::class, 'toggleWebsite'])->name('tenants.toggle-website');
         Route::post('tenants/{tenant}/reset-password', [\App\Http\Controllers\Saas\SaasTenantController::class, 'resetPassword'])->name('tenants.reset-password');
         Route::get('tenants/{tenant}/impersonate', [\App\Http\Controllers\Saas\SaasTenantController::class, 'impersonate'])->name('tenants.impersonate');
         Route::get('stop-impersonation', [\App\Http\Controllers\Saas\SaasTenantController::class, 'stopImpersonation'])->name('tenants.stop-impersonate');

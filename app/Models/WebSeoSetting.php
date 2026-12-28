@@ -43,7 +43,7 @@ class WebSeoSetting extends Model
                     $table->string('canonical_url')->nullable();
                     $table->string('robots_meta')->default('index, follow');
                     $table->string('author')->nullable();
-                    $table->string('theme_color', 20)->default('#0B2F56');
+                    $table->string('theme_color', 20)->default('#0B1F13');
 
                     $table->string('og_title')->nullable();
                     $table->text('og_description')->nullable();
@@ -100,7 +100,7 @@ class WebSeoSetting extends Model
             'canonical_url'                => '',
             'robots_meta'                  => 'index, follow',
             'author'                       => $companyName,
-            'theme_color'                  => '#0B2F56',
+            'theme_color'                  => '#0B1F13',
             'og_title'                     => $metaTitle,
             'og_description'               => $metaDesc,
             'og_image'                     => $heroImage,
@@ -129,31 +129,32 @@ class WebSeoSetting extends Model
     }
 
     /**
-     * Resolve or auto-create the active WebSeoSetting record.
-     * Auto-upgrades legacy TriEdge/Solar SEO defaults to SM Cloud IT Tech Storefront.
+     * Resolve or auto-create the active WebSeoSetting record with STRICT per-merchant partitioning.
      */
     public static function getActive($tenantId = null, ?WebContent $content = null): self
     {
         self::ensureTableExists();
 
+        $tenantId = !empty($tenantId) ? (int) $tenantId : ($content && !empty($content->tenant_id) ? (int) $content->tenant_id : null);
+
         $record = null;
         if ($content) {
             $record = self::where('web_content_id', $content->id)->first();
         }
-        if (!$record && $tenantId) {
-            $record = self::where('tenant_id', $tenantId)->first();
-        }
         if (!$record) {
-            $record = self::whereNull('tenant_id')->first() ?: self::first();
+            if ($tenantId !== null) {
+                $record = self::where('tenant_id', $tenantId)->first();
+            } else {
+                $record = self::whereNull('tenant_id')->first();
+            }
         }
         if (!$record) {
             $defaults = self::getDefaults($content);
             $record = self::create(array_merge([
-                'tenant_id'      => $tenantId ?: ($content?->tenant_id ?: null),
+                'tenant_id'      => $tenantId,
                 'web_content_id' => $content?->id,
             ], $defaults));
         } else {
-            // Auto-migrate legacy TriEdge/Solar SEO text to SM Cloud IT
             $title = (string) ($record->meta_title ?? '');
             $kw    = (string) ($record->meta_keywords ?? '');
             if (stripos($title, 'TriEdge') !== false || stripos($title, 'Solar EPC') !== false || stripos($kw, 'LONGi Solar') !== false) {
