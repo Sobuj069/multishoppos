@@ -90,10 +90,24 @@ use App\Http\Controllers\Backend\FinancialStatementController;
 
 
 // =========================================================================
-// LIVE DYNAMIC WEBSITE ROUTES (POWERED BY WebContent MODEL)
+// LIVE DYNAMIC WEBSITE ROUTES (SM CLOUD IT — RYANS-STYLE TECH STOREFRONT)
 // =========================================================================
 Route::get('/', [\App\Http\Controllers\Frontend\WebsiteController::class, 'home'])->name('home');
 Route::get('/website', [\App\Http\Controllers\Frontend\WebsiteController::class, 'preview'])->name('website.live');
+Route::get('/shop', [\App\Http\Controllers\Frontend\WebsiteController::class, 'shop'])->name('store.shop');
+Route::get('/shop/product/{id}', [\App\Http\Controllers\Frontend\WebsiteController::class, 'productDetail'])->name('store.product')->whereNumber('id');
+Route::get('/shop/cart', [\App\Http\Controllers\Frontend\WebsiteController::class, 'cart'])->name('store.cart');
+Route::post('/shop/cart/add', [\App\Http\Controllers\Frontend\WebsiteController::class, 'cartAdd'])->name('store.cart.add');
+Route::patch('/shop/cart/{id}', [\App\Http\Controllers\Frontend\WebsiteController::class, 'cartUpdate'])->name('store.cart.update')->whereNumber('id');
+Route::delete('/shop/cart/{id}', [\App\Http\Controllers\Frontend\WebsiteController::class, 'cartRemove'])->name('store.cart.remove')->whereNumber('id');
+Route::delete('/shop/cart', [\App\Http\Controllers\Frontend\WebsiteController::class, 'cartClear'])->name('store.cart.clear');
+Route::get('/shop/checkout', [\App\Http\Controllers\Frontend\WebsiteController::class, 'checkout'])->name('store.checkout');
+Route::post('/shop/checkout', [\App\Http\Controllers\Frontend\WebsiteController::class, 'placeOrder'])->name('store.checkout.place');
+Route::get('/shop/favorites', [\App\Http\Controllers\Frontend\WebsiteController::class, 'favorites'])->name('store.favorites');
+Route::post('/shop/favorites/toggle', [\App\Http\Controllers\Frontend\WebsiteController::class, 'toggleFavorite'])->name('store.favorites.toggle');
+Route::get('/shop/compare', [\App\Http\Controllers\Frontend\WebsiteController::class, 'compare'])->name('store.compare');
+Route::post('/shop/compare/toggle', [\App\Http\Controllers\Frontend\WebsiteController::class, 'toggleCompare'])->name('store.compare.toggle');
+Route::get('/shop/track-order', [\App\Http\Controllers\Frontend\WebsiteController::class, 'trackOrder'])->name('store.track');
 Route::post('/website/enquiry', [\App\Http\Controllers\Frontend\WebsiteController::class, 'submitEnquiry'])->name('website.enquiry');
 Route::post('/api/enquiries', [\App\Http\Controllers\Frontend\WebsiteController::class, 'submitEnquiry'])->name('api.website.enquiry');
 Route::get('/sitemap.xml', [\App\Http\Controllers\Frontend\WebsiteController::class, 'sitemapXml'])->name('website.sitemap');

@@ -23,6 +23,7 @@ class WebContentController extends Controller
             abort(403, __('Only administrators are authorized to manage Website Content, SEO, and Analytics.'));
         });
     }
+
     private function resolveTenantId(): ?int
     {
         if (auth()->check() && !empty(auth()->user()->tenant_id)) {
@@ -64,15 +65,14 @@ class WebContentController extends Controller
         WebSeoSetting::ensureTableExists();
 
         $tenantId = $this->resolveTenantId();
-        $content = WebContent::getActive($tenantId);
-        $seo     = WebSeoSetting::getActive($tenantId, $content);
+        $content  = WebContent::getActive($tenantId);
+        $seo      = WebSeoSetting::getActive($tenantId, $content);
 
         $brand      = $content->getSection('brand_settings');
         $hero       = $content->getSection('hero_section');
         $partners   = $content->getSection('partners_section');
         $products   = $content->getSection('products_section');
         $solutions  = $content->getSection('solutions_section');
-        $threeD     = $content->getSection('three_d_section');
         $leadership = $content->getSection('leadership_section');
         $contact    = $content->getSection('contact_section');
         $footer     = $content->getSection('footer_section');
@@ -88,10 +88,14 @@ class WebContentController extends Controller
 
         $inventoryProductCount = 0;
         try {
-            $inventoryProductCount = Product::where('status', 1)->count();
-        } catch (\Throwable $e) {}
+            $inventoryProductCount = Product::where(fn ($q) => $q->where('status', 1)->orWhereNull('status'))->count();
+        } catch (\Throwable $e) {
+        }
 
-        $activeTab = $request->get('tab', 'brand');
+        $allowedTabs = ['brand', 'banners', 'homepage', 'footer', 'seo', 'analytics', 'enquiries'];
+        $reqTab = (string) $request->get('tab', 'brand');
+        $activeTab = in_array($reqTab, $allowedTabs, true) ? $reqTab : 'brand';
+
         $startDate = $request->get('start_date');
         $endDate   = $request->get('end_date');
         $rawDays   = (int) $request->get('days', 30);
@@ -114,7 +118,6 @@ class WebContentController extends Controller
             'partners',
             'products',
             'solutions',
-            'threeD',
             'leadership',
             'contact',
             'footer',
@@ -137,7 +140,7 @@ class WebContentController extends Controller
         }
 
         $msg = $content->is_website_enabled
-            ? 'লাইভ ওয়েবসাইট চালু করা হয়েছে! এখন হোম URL (/) ভিজিট করলে আপনার ওয়েবসাইট দেখাবে।'
+            ? 'লাইভ টেক ওয়েবসাইট চালু করা হয়েছে! এখন হোম URL (/) ভিজিট করলে আপনার SM Cloud IT স্টোর দেখাবে।'
             : 'ওয়েবসাইট বন্ধ করা হয়েছে (Login Only মোড)! এখন ভিজিটররা সরাসরি Login পেজ দেখতে পাবে।';
 
         return back()->with('success', $msg);
@@ -146,13 +149,13 @@ class WebContentController extends Controller
     public function update(Request $request)
     {
         $tenantId = $this->resolveTenantId();
-        $content = WebContent::getActive($tenantId);
-        $section = $request->input('section');
+        $content  = WebContent::getActive($tenantId);
+        $section  = $request->input('section');
 
         switch ($section) {
             case 'brand':
                 $current = $content->getSection('brand_settings');
-                $logoPath = $request->input('logo_path', $current['logo_path'] ?? '');
+                $logoPath = trim((string) $request->input('logo_path', $current['logo_path'] ?? ''));
                 if ($request->hasFile('logo_file')) {
                     $uploaded = $this->uploadImage($request->file('logo_file'), 'logo');
                     if ($uploaded) {
@@ -160,368 +163,187 @@ class WebContentController extends Controller
                     }
                 }
 
-                $navLabels  = $request->input('nav_label', []);
-                $navAnchors = $request->input('nav_anchor', []);
-                $navItems = [];
-                foreach ($navLabels as $idx => $lbl) {
-                    $lbl = trim((string) $lbl);
-                    if ($lbl !== '') {
-                        $navItems[] = [
-                            'label'  => $lbl,
-                            'anchor' => trim((string) ($navAnchors[$idx] ?? '#hero')) ?: '#hero',
-                        ];
-                    }
-                }
-
                 $content->is_website_enabled = $request->has('is_website_enabled');
                 $content->brand_settings = [
-                    'company_name'      => trim((string) $request->input('company_name', $current['company_name'])),
-                    'tagline'           => trim((string) $request->input('tagline', $current['tagline'])),
-                    'meta_title'        => trim((string) $request->input('meta_title', $current['meta_title'])),
-                    'meta_description'  => trim((string) $request->input('meta_description', $current['meta_description'])),
-                    'logo_path'         => $logoPath,
-                    'primary_color'     => trim((string) $request->input('primary_color', '#020617')),
-                    'accent_color'      => trim((string) $request->input('accent_color', '#d97706')),
-                    'secondary_accent'  => trim((string) $request->input('secondary_accent', '#059669')),
-                    'show_preloader'    => $request->has('show_preloader'),
-                    'header_cta_label'  => trim((string) $request->input('header_cta_label', 'Get Quote')),
-                    'header_cta_anchor' => trim((string) $request->input('header_cta_anchor', '#contact')),
-                    'nav_items'         => !empty($navItems) ? $navItems : ($current['nav_items'] ?? []),
+                    'theme_preset'            => WebContent::THEME_PRESET,
+                    'company_name'            => trim((string) $request->input('company_name', 'SM Cloud IT')),
+                    'tagline'                 => trim((string) $request->input('tagline', '')),
+                    'meta_title'              => trim((string) $request->input('meta_title', $current['meta_title'] ?? '')),
+                    'meta_description'        => trim((string) $request->input('meta_description', $current['meta_description'] ?? '')),
+                    'logo_path'               => $logoPath,
+                    'primary_color'           => trim((string) $request->input('primary_color', '#0E94C4')),
+                    'primary_dark'            => trim((string) $request->input('primary_dark', '#0A78A0')),
+                    'header_bg'               => trim((string) $request->input('header_bg', '#0B2F56')),
+                    'footer_bg'               => trim((string) $request->input('footer_bg', '#0B2F56')),
+                    'accent_color'            => trim((string) $request->input('accent_color', '#FFD700')),
+                    'free_shipping_threshold' => max(0, (float) $request->input('free_shipping_threshold', 50000)),
+                    'shipping_dhaka'          => max(0, (float) $request->input('shipping_dhaka', 120)),
+                    'shipping_outside'        => max(0, (float) $request->input('shipping_outside', 250)),
+                    'show_cookie_banner'      => $request->has('show_cookie_banner'),
+                    'quick_cta_label'         => trim((string) $request->input('quick_cta_label', 'All Deals')),
+                    'quick_cta_url'           => trim((string) $request->input('quick_cta_url', '/shop?sort=deals')),
+                ];
+
+                // Also update contact details cleanly from Brand & Theme tab
+                $content->contact_section = [
+                    'enabled'       => true,
+                    'hotline'       => trim((string) $request->input('hotline', '01721-551970')),
+                    'whatsapp'      => trim((string) $request->input('whatsapp', '8801721551970')),
+                    'email'         => trim((string) $request->input('email', 'support@smcloudit.com')),
+                    'address'       => trim((string) $request->input('address', 'Dhaka, Bangladesh')),
+                    'working_hours' => trim((string) $request->input('working_hours', 'Sat – Thu • 10:00 AM – 8:30 PM')),
                 ];
                 $content->save();
+
                 return redirect()->route('webcontent.index', ['tab' => 'brand'])
-                    ->with('success', 'Brand, Header ও Website Settings সফলভাবে আপডেট হয়েছে!');
+                    ->with('success', 'Brand, Theme, Shipping ও Contact সেটিংস সফলভাবে আপডেট হয়েছে!');
 
-            case 'hero':
-                $current = $content->getSection('hero_section');
-                $heroImage = trim((string) $request->input('hero_image', $current['hero_image'] ?? ''));
-                if ($request->hasFile('hero_image_file')) {
-                    $uploaded = $this->uploadImage($request->file('hero_image_file'), 'hero');
-                    if ($uploaded) {
-                        $heroImage = $uploaded;
-                    }
-                }
+            case 'banners':
+                $sBadges   = $request->input('slide_badge', []);
+                $sTitles   = $request->input('slide_title', []);
+                $sSubs     = $request->input('slide_subtitle', []);
+                $sCtas     = $request->input('slide_cta_label', []);
+                $sUrls     = $request->input('slide_cta_url', []);
+                $sImgs     = $request->input('slide_image', []);
+                $sFiles    = $request->file('slide_image_file', []);
 
-                $phrasesRaw = (string) $request->input('typewriter_phrases', '');
-                $phrases = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $phrasesRaw))));
-
-                $content->hero_section = [
-                    'enabled'              => $request->has('hero_enabled'),
-                    'eyebrow'              => trim((string) $request->input('eyebrow', '')),
-                    'headline_prefix'      => trim((string) $request->input('headline_prefix', '')),
-                    'typewriter_phrases'   => !empty($phrases) ? $phrases : ['Built to Perform.', 'Built to Scale.'],
-                    'subtitle'             => trim((string) $request->input('subtitle', '')),
-                    'hero_image'           => $heroImage,
-                    'primary_cta_label'    => trim((string) $request->input('primary_cta_label', 'Explore Products')),
-                    'primary_cta_anchor'   => trim((string) $request->input('primary_cta_anchor', '#products')),
-                    'secondary_cta_label'  => trim((string) $request->input('secondary_cta_label', 'View 3D Model')),
-                    'secondary_cta_anchor' => trim((string) $request->input('secondary_cta_anchor', '#solar-twin')),
-                ];
-
-                // Partners Marquee
-                $pNames   = $request->input('partner_name', []);
-                $pTags    = $request->input('partner_sub_tag', []);
-                $pIcons   = $request->input('partner_icon_type', []);
-                $pColors  = $request->input('partner_accent_color', []);
-                $partnerItems = [];
-                foreach ($pNames as $i => $name) {
-                    $name = trim((string) $name);
-                    if ($name !== '') {
-                        $partnerItems[] = [
-                            'name'         => $name,
-                            'sub_tag'      => trim((string) ($pTags[$i] ?? '')),
-                            'icon_type'    => trim((string) ($pIcons[$i] ?? 'dot')),
-                            'accent_color' => trim((string) ($pColors[$i] ?? '#059669')),
-                        ];
-                    }
-                }
-
-                $content->partners_section = [
-                    'enabled' => $request->has('partners_enabled'),
-                    'items'   => $partnerItems,
-                ];
-
-                $content->save();
-                return redirect()->route('webcontent.index', ['tab' => 'hero'])
-                    ->with('success', 'Hero Section ও Partners Marquee সফলভাবে আপডেট হয়েছে!');
-
-            case 'products':
-                $catsRaw = (string) $request->input('categories_list', '');
-                $categories = array_values(array_filter(array_map('trim', explode(',', $catsRaw))));
-
-                $names    = $request->input('prod_name', []);
-                $models   = $request->input('prod_model_code', []);
-                $brands   = $request->input('prod_brand', []);
-                $tiers    = $request->input('prod_partnership_tier', []);
-                $cats     = $request->input('prod_category', []);
-                $ratings  = $request->input('prod_power_rating', []);
-                $sums     = $request->input('prod_summary', []);
-                $imgs     = $request->input('prod_image', []);
-                $qSols    = $request->input('prod_quote_solution', []);
-                $specL1   = $request->input('prod_spec1_label', []);
-                $specV1   = $request->input('prod_spec1_value', []);
-                $specL2   = $request->input('prod_spec2_label', []);
-                $specV2   = $request->input('prod_spec2_value', []);
-                $specL3   = $request->input('prod_spec3_label', []);
-                $specV3   = $request->input('prod_spec3_value', []);
-                $specL4   = $request->input('prod_spec4_label', []);
-                $specV4   = $request->input('prod_spec4_value', []);
-                $files    = $request->file('prod_image_file', []);
-
-                $items = [];
-                $counter = 1;
-                foreach ($names as $i => $name) {
-                    $name = trim((string) $name);
-                    if ($name === '') {
-                        continue;
-                    }
-                    $imgPath = trim((string) ($imgs[$i] ?? ''));
-                    if (isset($files[$i]) && $files[$i]) {
-                        $uploaded = $this->uploadImage($files[$i], 'prod');
-                        if ($uploaded) {
-                            $imgPath = $uploaded;
-                        }
-                    }
-
-                    $specs = [];
-                    $pairs = [
-                        [$specL1[$i] ?? '', $specV1[$i] ?? ''],
-                        [$specL2[$i] ?? '', $specV2[$i] ?? ''],
-                        [$specL3[$i] ?? '', $specV3[$i] ?? ''],
-                        [$specL4[$i] ?? '', $specV4[$i] ?? ''],
-                    ];
-                    foreach ($pairs as [$sl, $sv]) {
-                        $sl = trim((string) $sl);
-                        $sv = trim((string) $sv);
-                        if ($sl !== '' || $sv !== '') {
-                            $specs[] = ['label' => $sl ?: 'Spec', 'value' => $sv ?: '-'];
-                        }
-                    }
-
-                    $items[] = [
-                        'id'               => $counter++,
-                        'name'             => $name,
-                        'model_code'       => trim((string) ($models[$i] ?? '')),
-                        'brand'            => trim((string) ($brands[$i] ?? '')),
-                        'partnership_tier' => trim((string) ($tiers[$i] ?? 'Strategic Partner')),
-                        'category'         => trim((string) ($cats[$i] ?? 'General')),
-                        'power_rating'     => trim((string) ($ratings[$i] ?? '')),
-                        'summary'          => trim((string) ($sums[$i] ?? '')),
-                        'image'            => $imgPath,
-                        'quote_solution'   => trim((string) ($qSols[$i] ?? 'Solar EPC')),
-                        'specs'            => $specs,
-                    ];
-                }
-
-                $content->products_section = [
-                    'enabled'            => $request->has('products_enabled'),
-                    'eyebrow'            => trim((string) $request->input('products_eyebrow', 'Products')),
-                    'title'              => trim((string) $request->input('products_title', 'Solar Hardware')),
-                    'source_mode'        => in_array($request->input('source_mode'), ['custom', 'inventory', 'both']) ? $request->input('source_mode') : 'custom',
-                    'source_mode_locked' => true,
-                    'show_price'         => $request->has('show_price'),
-                    'show_stock_badge'   => $request->has('show_stock_badge'),
-                    'categories'         => $categories,
-                    'items'              => $items,
-                ];
-                $content->save();
-
-                return redirect()->route('webcontent.index', ['tab' => 'products'])
-                    ->with('success', 'Products ও Hardware Catalog সফলভাবে আপডেট হয়েছে!');
-
-            case 'solutions':
-                $bBadges  = $request->input('banner_badge', []);
-                $bThemes  = $request->input('banner_theme', []);
-                $bTitles  = $request->input('banner_title', []);
-                $bCtas    = $request->input('banner_cta_label', []);
-                $bAnchors = $request->input('banner_cta_anchor', []);
-                $bAligns  = $request->input('banner_alignment', []);
-                $bImgs    = $request->input('banner_image', []);
-                $bFiles   = $request->file('banner_image_file', []);
-
-                $banners = [];
-                foreach ($bTitles as $i => $title) {
+                $slides = [];
+                foreach ($sTitles as $i => $title) {
                     $title = trim((string) $title);
                     if ($title === '') {
                         continue;
                     }
-                    $imgPath = trim((string) ($bImgs[$i] ?? ''));
-                    if (isset($bFiles[$i]) && $bFiles[$i]) {
-                        $uploaded = $this->uploadImage($bFiles[$i], 'banner');
+                    $imgPath = trim((string) ($sImgs[$i] ?? 'images/techstore/banners/hero-gaming.jpg'));
+                    if (isset($sFiles[$i]) && $sFiles[$i]) {
+                        $uploaded = $this->uploadImage($sFiles[$i], 'slide');
                         if ($uploaded) {
                             $imgPath = $uploaded;
                         }
                     }
-                    $banners[] = [
-                        'badge'       => trim((string) ($bBadges[$i] ?? '')),
-                        'badge_theme' => ($bThemes[$i] ?? 'amber') === 'emerald' ? 'emerald' : 'amber',
-                        'title'       => $title,
-                        'cta_label'   => trim((string) ($bCtas[$i] ?? 'Learn More')),
-                        'cta_anchor'  => trim((string) ($bAnchors[$i] ?? '#contact')),
-                        'image'       => $imgPath,
-                        'alignment'   => ($bAligns[$i] ?? 'left') === 'right' ? 'right' : 'left',
+                    $slides[] = [
+                        'badge'     => trim((string) ($sBadges[$i] ?? '')),
+                        'title'     => $title,
+                        'subtitle'  => trim((string) ($sSubs[$i] ?? '')),
+                        'cta_label' => trim((string) ($sCtas[$i] ?? 'Shop Now')),
+                        'cta_url'   => trim((string) ($sUrls[$i] ?? '/shop')),
+                        'image'     => $imgPath,
                     ];
                 }
 
-                $pillarsBannerImg = trim((string) $request->input('pillars_banner_image', ''));
-                if ($request->hasFile('pillars_banner_file')) {
-                    $uploaded = $this->uploadImage($request->file('pillars_banner_file'), 'pillars');
-                    if ($uploaded) {
-                        $pillarsBannerImg = $uploaded;
-                    }
-                }
+                $pEyebrows = $request->input('promo_eyebrow', []);
+                $pTitles   = $request->input('promo_title', []);
+                $pCtas     = $request->input('promo_cta', []);
+                $pUrls     = $request->input('promo_url', []);
+                $pAccents  = $request->input('promo_accent', []);
+                $pImgs     = $request->input('promo_image', []);
+                $pFiles    = $request->file('promo_image_file', []);
 
-                $pNums    = $request->input('pillar_number', []);
-                $pTitles  = $request->input('pillar_title', []);
-                $pSubs    = $request->input('pillar_subtitle', []);
-                $pAnchors = $request->input('pillar_anchor', []);
-                $pillars = [];
+                $promos = [];
                 foreach ($pTitles as $i => $pTitle) {
                     $pTitle = trim((string) $pTitle);
                     if ($pTitle === '') {
                         continue;
                     }
-                    $pillars[] = [
-                        'number'   => trim((string) ($pNums[$i] ?? sprintf('%02d', $i + 1))),
-                        'title'    => $pTitle,
-                        'subtitle' => trim((string) ($pSubs[$i] ?? '')),
-                        'anchor'   => trim((string) ($pAnchors[$i] ?? '#contact')),
+                    $imgPath = trim((string) ($pImgs[$i] ?? 'images/techstore/banners/promo-monitor.jpg'));
+                    if (isset($pFiles[$i]) && $pFiles[$i]) {
+                        $uploaded = $this->uploadImage($pFiles[$i], 'promo');
+                        if ($uploaded) {
+                            $imgPath = $uploaded;
+                        }
+                    }
+                    $promos[] = [
+                        'eyebrow' => trim((string) ($pEyebrows[$i] ?? '')),
+                        'title'   => $pTitle,
+                        'cta'     => trim((string) ($pCtas[$i] ?? 'Shop Now ›')),
+                        'url'     => trim((string) ($pUrls[$i] ?? '/shop')),
+                        'accent'  => trim((string) ($pAccents[$i] ?? '#FFD700')),
+                        'image'   => $imgPath,
                     ];
                 }
 
-                $content->solutions_section = [
-                    'enabled' => $request->has('solutions_enabled'),
-                    'banners' => $banners,
-                    'pillars_banner' => [
-                        'eyebrow' => trim((string) $request->input('pillars_banner_eyebrow', 'Integrated Platform')),
-                        'title'   => trim((string) $request->input('pillars_banner_title', 'Six Industrial Pillars')),
-                        'image'   => $pillarsBannerImg,
-                    ],
-                    'pillars' => $pillars,
+                $content->hero_section = [
+                    'enabled'     => $request->has('hero_enabled'),
+                    'slides'      => $slides,
+                    'promo_cards' => $promos,
                 ];
                 $content->save();
 
-                return redirect()->route('webcontent.index', ['tab' => 'solutions'])
-                    ->with('success', 'Solutions Banners ও Industrial Pillars সফলভাবে আপডেট হয়েছে!');
+                return redirect()->route('webcontent.index', ['tab' => 'banners'])
+                    ->with('success', 'Hero Slider Banners ও Promo Cards সফলভাবে আপডেট হয়েছে!');
 
-            case 'three_d':
-                $content->three_d_section = [
-                    'enabled'   => $request->has('three_d_enabled'),
-                    'eyebrow'   => trim((string) $request->input('three_d_eyebrow', 'Interactive 3D Model')),
-                    'title'     => trim((string) $request->input('three_d_title', 'Solar Plant & Centrifugal Irrigation')),
-                    'hint_text' => trim((string) $request->input('three_d_hint_text', 'Drag to rotate 360°')),
+            case 'homepage':
+                $content->products_section = [
+                    'enabled'              => true,
+                    'show_top_categories'  => $request->has('show_top_categories'),
+                    'top_categories_title' => trim((string) $request->input('top_categories_title', 'Top Categories')),
+                    'show_featured_row'    => $request->has('show_featured_row'),
+                    'featured_title'       => trim((string) $request->input('featured_title', 'Featured Tech Products')),
+                    'show_best_deals'      => $request->has('show_best_deals'),
+                    'best_deals_title'     => trim((string) $request->input('best_deals_title', 'Best Deals & Offers')),
+                    'show_new_arrivals'    => $request->has('show_new_arrivals'),
+                    'new_arrivals_title'   => trim((string) $request->input('new_arrivals_title', 'New Arrivals')),
+                    'show_out_of_stock'    => $request->has('show_out_of_stock'),
+                    'products_per_section' => max(6, min(24, (int) $request->input('products_per_section', 12))),
+                    'emi_months'           => max(3, min(36, (int) $request->input('emi_months', 12))),
                 ];
-                $content->save();
 
-                return redirect()->route('webcontent.index', ['tab' => 'three_d'])
-                    ->with('success', 'Interactive 3D Model সেকশন সফলভাবে আপডেট হয়েছে!');
-
-            case 'leadership':
-                $sVals   = $request->input('stat_value', []);
-                $sLabels = $request->input('stat_label', []);
-                $stats = [];
-                foreach ($sVals as $i => $val) {
-                    $val = trim((string) $val);
-                    if ($val !== '') {
-                        $stats[] = [
-                            'value' => $val,
-                            'label' => trim((string) ($sLabels[$i] ?? '')),
+                $uIcons  = $request->input('usp_icon', []);
+                $uTitles = $request->input('usp_title', []);
+                $uDescs  = $request->input('usp_desc', []);
+                $usps = [];
+                foreach ($uTitles as $i => $ut) {
+                    $ut = trim((string) $ut);
+                    if ($ut !== '') {
+                        $usps[] = [
+                            'icon'        => trim((string) ($uIcons[$i] ?? 'shield')),
+                            'title'       => $ut,
+                            'description' => trim((string) ($uDescs[$i] ?? '')),
                         ];
                     }
                 }
+                $content->solutions_section = [
+                    'enabled'   => $request->has('usp_enabled'),
+                    'usp_items' => $usps,
+                ];
 
-                $lNames     = $request->input('leader_name', []);
-                $lRoles     = $request->input('leader_role', []);
-                $lPhotos    = $request->input('leader_photo', []);
-                $lEmails    = $request->input('leader_email', []);
-                $lLinkedins = $request->input('leader_linkedin', []);
-                $lEdus      = $request->input('leader_education', []);
-                $lBios      = $request->input('leader_bio', []);
-                $lHighs     = $request->input('leader_highlights', []);
-                $lFiles     = $request->file('leader_photo_file', []);
+                $currentPartners = $content->getSection('partners_section');
+                $content->partners_section = [
+                    'enabled'        => $request->has('brands_enabled'),
+                    'title'          => trim((string) $request->input('brands_title', 'Top Tech Brands')),
+                    'use_db_brands'  => $request->has('use_db_brands'),
+                    'fallback_items' => $currentPartners['fallback_items'] ?? WebContent::getDefaults()['partners_section']['fallback_items'],
+                ];
 
-                $leaders = [];
-                $lid = 1;
-                foreach ($lNames as $i => $name) {
-                    $name = trim((string) $name);
-                    if ($name === '') {
-                        continue;
+                $content->save();
+
+                return redirect()->route('webcontent.index', ['tab' => 'homepage'])
+                    ->with('success', 'Homepage Sections, USP Trust Strip ও Brand Marquee সফলভাবে আপডেট হয়েছে!');
+
+            case 'footer':
+                $srNames  = $request->input('showroom_name', []);
+                $srAddrs  = $request->input('showroom_address', []);
+                $srPhones = $request->input('showroom_phone', []);
+                $srHours  = $request->input('showroom_hours', []);
+                $showrooms = [];
+                foreach ($srNames as $i => $sn) {
+                    $sn = trim((string) $sn);
+                    if ($sn !== '') {
+                        $showrooms[] = [
+                            'name'    => $sn,
+                            'address' => trim((string) ($srAddrs[$i] ?? '')),
+                            'phone'   => trim((string) ($srPhones[$i] ?? '')),
+                            'hours'   => trim((string) ($srHours[$i] ?? '')),
+                        ];
                     }
-                    $photoPath = trim((string) ($lPhotos[$i] ?? ''));
-                    if (isset($lFiles[$i]) && $lFiles[$i]) {
-                        $uploaded = $this->uploadImage($lFiles[$i], 'leader');
-                        if ($uploaded) {
-                            $photoPath = $uploaded;
-                        }
-                    }
-                    $highlights = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($lHighs[$i] ?? '')))));
-
-                    $leaders[] = [
-                        'id'           => $lid++,
-                        'name'         => $name,
-                        'role'         => trim((string) ($lRoles[$i] ?? '')),
-                        'photo'        => $photoPath,
-                        'email'        => trim((string) ($lEmails[$i] ?? '')),
-                        'linkedin_url' => trim((string) ($lLinkedins[$i] ?? '')),
-                        'education'    => trim((string) ($lEdus[$i] ?? '')),
-                        'bio'          => trim((string) ($lBios[$i] ?? '')),
-                        'highlights'   => $highlights,
-                    ];
                 }
 
                 $content->leadership_section = [
-                    'enabled' => $request->has('leadership_enabled'),
-                    'eyebrow' => trim((string) $request->input('leadership_eyebrow', 'Leadership')),
-                    'title'   => trim((string) $request->input('leadership_title', 'Executive Team')),
-                    'stats'   => $stats,
-                    'leaders' => $leaders,
+                    'enabled'         => $request->has('showrooms_enabled'),
+                    'use_db_branches' => $request->has('use_db_branches'),
+                    'seo_heading'     => trim((string) $request->input('seo_heading', '')),
+                    'seo_body'        => trim((string) $request->input('seo_body', '')),
+                    'showrooms'       => $showrooms,
                 ];
-                $content->save();
-
-                return redirect()->route('webcontent.index', ['tab' => 'leadership'])
-                    ->with('success', 'Leadership ও Market Stats সফলভাবে আপডেট হয়েছে!');
-
-            case 'contact':
-                $solChips = array_values(array_filter(array_map('trim', explode(',', (string) $request->input('solution_chips', '')))));
-                $capTiers = array_values(array_filter(array_map('trim', explode(',', (string) $request->input('capacity_tiers', '')))));
-
-                $content->contact_section = [
-                    'enabled'             => $request->has('contact_enabled'),
-                    'hq_badge'            => trim((string) $request->input('hq_badge', '')),
-                    'title'               => trim((string) $request->input('contact_title', '')),
-                    'subtitle'            => trim((string) $request->input('contact_subtitle', '')),
-                    'sales_label'         => trim((string) $request->input('sales_label', '')),
-                    'phones'              => trim((string) $request->input('phones', '')),
-                    'email_label'         => trim((string) $request->input('email_label', 'Email')),
-                    'email'               => trim((string) $request->input('email', '')),
-                    'secondary_email'     => trim((string) $request->input('secondary_email', '')),
-                    'address_short'       => trim((string) $request->input('address_short', '')),
-                    'address_full'        => trim((string) $request->input('address_full', '')),
-                    'office_hours'        => trim((string) $request->input('office_hours', '')),
-                    'map_embed_url'       => trim((string) $request->input('map_embed_url', '')),
-                    'map_directions_url'  => trim((string) $request->input('map_directions_url', '')),
-                    'solution_chips'      => !empty($solChips) ? $solChips : ['Solar EPC', 'LONGi PV', 'Haier & BESS'],
-                    'capacity_tiers'      => !empty($capTiers) ? $capTiers : ['< 100 kW', '100–500 kW', '500 kW – 2 MW', '2 MW+ Utility'],
-                    'submit_button_label' => trim((string) $request->input('submit_button_label', 'Send Project Brief →')),
-                ];
-                $content->save();
-
-                return redirect()->route('webcontent.index', ['tab' => 'contact'])
-                    ->with('success', 'Contact, Map ও Quote Form সেটিংস সফলভাবে আপডেট হয়েছে!');
-
-            case 'footer':
-                $fBadgeTexts  = $request->input('footer_badge_text', []);
-                $fBadgeThemes = $request->input('footer_badge_theme', []);
-                $badges = [];
-                foreach ($fBadgeTexts as $i => $bt) {
-                    $bt = trim((string) $bt);
-                    if ($bt !== '') {
-                        $badges[] = [
-                            'text'  => $bt,
-                            'theme' => ($fBadgeThemes[$i] ?? 'slate') === 'amber' ? 'amber' : 'slate',
-                        ];
-                    }
-                }
 
                 $c1Labels = $request->input('col1_label', []);
                 $c1Urls   = $request->input('col1_url', []);
@@ -529,7 +351,7 @@ class WebContentController extends Controller
                 foreach ($c1Labels as $i => $lbl) {
                     $lbl = trim((string) $lbl);
                     if ($lbl !== '') {
-                        $col1Links[] = ['label' => $lbl, 'url' => trim((string) ($c1Urls[$i] ?? '#products'))];
+                        $col1Links[] = ['label' => $lbl, 'url' => trim((string) ($c1Urls[$i] ?? '/shop'))];
                     }
                 }
 
@@ -539,30 +361,30 @@ class WebContentController extends Controller
                 foreach ($c2Labels as $i => $lbl) {
                     $lbl = trim((string) $lbl);
                     if ($lbl !== '') {
-                        $col2Links[] = ['label' => $lbl, 'url' => trim((string) ($c2Urls[$i] ?? '#solutions'))];
+                        $col2Links[] = ['label' => $lbl, 'url' => trim((string) ($c2Urls[$i] ?? '/shop/track-order'))];
                     }
                 }
 
                 $content->footer_section = [
                     'summary' => trim((string) $request->input('footer_summary', '')),
-                    'badges'  => $badges,
                     'social_links' => [
-                        'facebook' => trim((string) $request->input('social_facebook', '')),
-                        'linkedin' => trim((string) $request->input('social_linkedin', '')),
-                        'whatsapp' => trim((string) $request->input('social_whatsapp', '')),
-                        'email'    => trim((string) $request->input('social_email', '')),
+                        'facebook'  => trim((string) $request->input('social_facebook', '')),
+                        'youtube'   => trim((string) $request->input('social_youtube', '')),
+                        'instagram' => trim((string) $request->input('social_instagram', '')),
+                        'linkedin'  => trim((string) $request->input('social_linkedin', '')),
+                        'whatsapp'  => trim((string) $request->input('social_whatsapp', '')),
                     ],
-                    'col1_title'     => trim((string) $request->input('col1_title', 'Solar Hardware')),
+                    'col1_title'     => trim((string) $request->input('col1_title', 'Shop Categories')),
                     'col1_links'     => $col1Links,
-                    'col2_title'     => trim((string) $request->input('col2_title', 'Platform')),
+                    'col2_title'     => trim((string) $request->input('col2_title', 'Customer Care')),
                     'col2_links'     => $col2Links,
                     'copyright_text' => trim((string) $request->input('copyright_text', '')),
-                    'vision_text'    => trim((string) $request->input('vision_text', '')),
                 ];
+
                 $content->save();
 
                 return redirect()->route('webcontent.index', ['tab' => 'footer'])
-                    ->with('success', 'Footer ও Social Links সফলভাবে আপডেট হয়েছে!');
+                    ->with('success', 'Showrooms, SEO Intro ও Footer সফলভাবে আপডেট হয়েছে!');
 
             case 'seo':
                 $seo = WebSeoSetting::getActive($tenantId, $content);
@@ -593,7 +415,7 @@ class WebContentController extends Controller
                     'canonical_url'                => trim((string) $request->input('canonical_url', '')),
                     'robots_meta'                  => trim((string) $request->input('robots_meta', 'index, follow')),
                     'author'                       => trim((string) $request->input('author', '')),
-                    'theme_color'                  => trim((string) $request->input('theme_color', '#020617')),
+                    'theme_color'                  => trim((string) $request->input('theme_color', '#0B2F56')),
                     'og_title'                     => trim((string) $request->input('og_title', '')),
                     'og_description'               => trim((string) $request->input('og_description', '')),
                     'og_image'                     => $ogImage,
@@ -611,8 +433,8 @@ class WebContentController extends Controller
                     'google_tag_manager_id'        => trim((string) $request->input('google_tag_manager_id', '')),
                     'meta_pixel_id'                => trim((string) $request->input('meta_pixel_id', '')),
                     'schema_enabled'               => $request->has('schema_enabled'),
-                    'schema_type'                  => trim((string) $request->input('schema_type', 'Organization')),
-                    'schema_price_range'           => trim((string) $request->input('schema_price_range', '$$$')),
+                    'schema_type'                  => trim((string) $request->input('schema_type', 'Store')),
+                    'schema_price_range'           => trim((string) $request->input('schema_price_range', '$$')),
                     'schema_custom_json'           => trim((string) $request->input('schema_custom_json', '')),
                     'sitemap_enabled'              => $sitemapEnabled,
                     'robots_txt'                   => $robotsTxt,
@@ -621,7 +443,6 @@ class WebContentController extends Controller
                 ]);
                 $seo->save();
 
-                // Sync core meta_title and meta_description back into brand_settings so both stay unified
                 $brandSettings = $content->getSection('brand_settings');
                 if ($seo->meta_title !== '') {
                     $brandSettings['meta_title'] = $seo->meta_title;
@@ -632,7 +453,6 @@ class WebContentController extends Controller
                 $content->brand_settings = $brandSettings;
                 $content->save();
 
-                // Sync public/robots.txt for global single-tenant root deployments
                 if ($tenantId === null && trim($robotsTxt) !== '') {
                     try {
                         $robotsContent = rtrim($robotsTxt) . "\n";
@@ -640,7 +460,8 @@ class WebContentController extends Controller
                             $robotsContent .= 'Sitemap: ' . url('/sitemap.xml') . "\n";
                         }
                         file_put_contents(public_path('robots.txt'), $robotsContent);
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) {
+                    }
                 }
 
                 return redirect()->route('webcontent.index', ['tab' => 'seo'])
@@ -653,28 +474,28 @@ class WebContentController extends Controller
     public function resetDefaults()
     {
         $tenantId = $this->resolveTenantId();
-        $content = WebContent::getActive($tenantId);
+        $content  = WebContent::getActive($tenantId);
         $content->update(WebContent::getDefaults());
 
         $seo = WebSeoSetting::getActive($tenantId, $content);
         $seo->update(WebSeoSetting::getDefaults($content));
 
         return redirect()->route('webcontent.index')
-            ->with('success', 'সমস্ত Website Content ও SEO Settings ডিফল্ট অবস্থায় রিসেট করা হয়েছে!');
+            ->with('success', 'সমস্ত SM Cloud IT Tech Storefront ও SEO Settings ডিফল্ট অবস্থায় রিসেট করা হয়েছে!');
     }
 
     public function updateEnquiryStatus(Request $request, $id)
     {
         WebEnquiry::ensureTableExists();
         $enquiry = WebEnquiry::findOrFail($id);
-        $status = in_array($request->input('status'), ['new', 'contacted', 'quoted', 'closed'])
+        $status = in_array($request->input('status'), ['new', 'contacted', 'quoted', 'closed'], true)
             ? $request->input('status')
             : 'contacted';
         $enquiry->status = $status;
         $enquiry->save();
 
         return redirect()->route('webcontent.index', ['tab' => 'enquiries'])
-            ->with('success', 'Enquiry স্ট্যাটাস আপডেট করা হয়েছে!');
+            ->with('success', 'Order / Enquiry স্ট্যাটাস আপডেট করা হয়েছে!');
     }
 
     public function destroyEnquiry($id)
@@ -683,7 +504,7 @@ class WebContentController extends Controller
         WebEnquiry::where('id', $id)->delete();
 
         return redirect()->route('webcontent.index', ['tab' => 'enquiries'])
-            ->with('success', 'Enquiry টি ডিলিট করা হয়েছে।');
+            ->with('success', 'Order / Enquiry টি ডিলিট করা হয়েছে।');
     }
 
     public function clearAnalytics()

@@ -484,28 +484,16 @@
                     <i class="feather icon-external-link text-warning"></i> <span>{{ __('Visit Live Website ↗') }}</span>
                 </a>
                 <a href="{{ route('webcontent.index', ['tab' => 'brand']) }}" class="{{ $isWebContentActive && request('tab', 'brand') === 'brand' ? 'active-sub' : '' }}">
-                    <i class="feather icon-sliders"></i> <span>{{ __('Brand & Header') }}</span>
+                    <i class="feather icon-sliders"></i> <span>{{ __('Brand & Theme') }}</span>
                 </a>
-                <a href="{{ route('webcontent.index', ['tab' => 'hero']) }}" class="{{ $isWebContentActive && request('tab') === 'hero' ? 'active-sub' : '' }}">
-                    <i class="feather icon-image"></i> <span>{{ __('Hero & Partners') }}</span>
+                <a href="{{ route('webcontent.index', ['tab' => 'banners']) }}" class="{{ $isWebContentActive && request('tab') === 'banners' ? 'active-sub' : '' }}">
+                    <i class="feather icon-image"></i> <span>{{ __('Banners & Promos') }}</span>
                 </a>
-                <a href="{{ route('webcontent.index', ['tab' => 'products']) }}" class="{{ $isWebContentActive && request('tab') === 'products' ? 'active-sub' : '' }}">
-                    <i class="feather icon-box"></i> <span>{{ __('Products Showcase') }}</span>
-                </a>
-                <a href="{{ route('webcontent.index', ['tab' => 'solutions']) }}" class="{{ $isWebContentActive && request('tab') === 'solutions' ? 'active-sub' : '' }}">
-                    <i class="feather icon-layers"></i> <span>{{ __('Solutions & Pillars') }}</span>
-                </a>
-                <a href="{{ route('webcontent.index', ['tab' => 'three_d']) }}" class="{{ $isWebContentActive && request('tab') === 'three_d' ? 'active-sub' : '' }}">
-                    <i class="feather icon-codepen"></i> <span>{{ __('3D Interactive Model') }}</span>
-                </a>
-                <a href="{{ route('webcontent.index', ['tab' => 'leadership']) }}" class="{{ $isWebContentActive && request('tab') === 'leadership' ? 'active-sub' : '' }}">
-                    <i class="feather icon-users"></i> <span>{{ __('Leadership & Stats') }}</span>
-                </a>
-                <a href="{{ route('webcontent.index', ['tab' => 'contact']) }}" class="{{ $isWebContentActive && request('tab') === 'contact' ? 'active-sub' : '' }}">
-                    <i class="feather icon-phone-call"></i> <span>{{ __('Contact & Quote Form') }}</span>
+                <a href="{{ route('webcontent.index', ['tab' => 'homepage']) }}" class="{{ $isWebContentActive && request('tab') === 'homepage' ? 'active-sub' : '' }}">
+                    <i class="feather icon-shopping-bag"></i> <span>{{ __('Homepage & USP') }}</span>
                 </a>
                 <a href="{{ route('webcontent.index', ['tab' => 'footer']) }}" class="{{ $isWebContentActive && request('tab') === 'footer' ? 'active-sub' : '' }}">
-                    <i class="feather icon-layout"></i> <span>{{ __('Footer & Socials') }}</span>
+                    <i class="feather icon-layout"></i> <span>{{ __('Showrooms & Footer') }}</span>
                 </a>
                 <a href="{{ route('webcontent.index', ['tab' => 'seo']) }}" class="{{ $isWebContentActive && request('tab') === 'seo' ? 'active-sub' : '' }}">
                     <i class="feather icon-search text-amber-300"></i> <span>{{ __('SEO Management') }}</span>
@@ -514,7 +502,7 @@
                     <i class="feather icon-bar-chart-2 text-cyan-300"></i> <span>{{ __('Website Analytics') }}</span>
                 </a>
                 <a href="{{ route('webcontent.index', ['tab' => 'enquiries']) }}" class="{{ $isWebContentActive && request('tab') === 'enquiries' ? 'active-sub' : '' }}">
-                    <i class="feather icon-inbox text-emerald-400"></i> <span>{{ __('Received Quotes') }}</span>
+                    <i class="feather icon-inbox text-emerald-400"></i> <span>{{ __('Store Orders') }}</span>
                 </a>
             </div>
         </div>

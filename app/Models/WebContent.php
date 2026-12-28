@@ -28,6 +28,8 @@ class WebContent extends Model
         'footer_section'     => 'array',
     ];
 
+    public const THEME_PRESET = 'smcloud_tech_ryans_v1';
+
     public function seoSetting()
     {
         return $this->hasOne(WebSeoSetting::class, 'web_content_id');
@@ -63,363 +65,225 @@ class WebContent extends Model
     }
 
     /**
-     * Default A-to-Z TriEdge Ventures Ltd. configuration using the exact original local images & content.
+     * Default SM Cloud IT — Ryans-Style Tech Storefront configuration.
      */
     public static function getDefaults(): array
     {
+        $sysPhone = '';
+        $sysEmail = '';
+        $sysAddress = '';
+        try {
+            if (function_exists('get_setting')) {
+                $sysPhone   = trim((string) get_setting('com_phone'));
+                $sysEmail   = trim((string) get_setting('com_email'));
+                $sysAddress = trim((string) get_setting('com_address'));
+            }
+        } catch (\Throwable $e) {
+        }
+
+        $hotline = $sysPhone !== '' ? $sysPhone : '01721-551970';
+        $email   = $sysEmail !== '' ? $sysEmail : 'support@smcloudit.com';
+        $address = $sysAddress !== '' ? $sysAddress : 'Dhaka, Bangladesh — SM Cloud IT Flagship Tech Store & Support Desk';
+        $waDigits = preg_replace('/[^0-9]/', '', $hotline);
+        if (strlen($waDigits) === 11 && str_starts_with($waDigits, '0')) {
+            $waDigits = '88' . $waDigits;
+        }
+        if ($waDigits === '') {
+            $waDigits = '8801721551970';
+        }
+
         return [
             'is_website_enabled' => true,
             'brand_settings' => [
-                'company_name'       => 'TriEdge Ventures Ltd.',
-                'tagline'            => 'Built to Perform. Built to Scale.',
-                'meta_title'         => 'TriEdge Ventures Ltd. | Solar EPC, BESS & Industrial Energy',
-                'meta_description'   => 'Integrated Energy, Solar EPC, BESS & Industrial Development Platform connecting global OEM technology with Bangladesh\'s clean energy transition.',
-                'logo_path'          => 'images/webcontent/logo.png',
-                'primary_color'      => '#020617',
-                'accent_color'       => '#d97706',
-                'secondary_accent'   => '#059669',
-                'show_preloader'     => true,
-                'header_cta_label'   => 'Get Quote',
-                'header_cta_anchor'  => '#contact',
-                'nav_items'          => [
-                    ['label' => 'Products',   'anchor' => '#products'],
-                    ['label' => 'Solutions',  'anchor' => '#solutions'],
-                    ['label' => '3D Model',   'anchor' => '#solar-twin'],
-                    ['label' => 'Leadership', 'anchor' => '#leadership'],
-                    ['label' => 'Contact',    'anchor' => '#contact'],
-                ],
+                'theme_preset'            => self::THEME_PRESET,
+                'company_name'            => 'SM Cloud IT',
+                'tagline'                 => 'Trusted Tech, Laptops, Gadgets & IT Solutions in Bangladesh',
+                'meta_title'              => 'SM Cloud IT | Trusted Tech, Laptops, Gadgets & Computer Store in Bangladesh',
+                'meta_description'        => 'Shop genuine laptops, desktops, monitors, smartphones, accessories, and IT hardware at SM Cloud IT with official warranty, 0% EMI, and fast nationwide delivery.',
+                'logo_path'               => '',
+                'primary_color'           => '#0E94C4',
+                'primary_dark'            => '#0A78A0',
+                'header_bg'               => '#0B2F56',
+                'footer_bg'               => '#0B2F56',
+                'accent_color'            => '#FFD700',
+                'free_shipping_threshold' => 50000,
+                'shipping_dhaka'          => 120,
+                'shipping_outside'        => 250,
+                'show_cookie_banner'      => true,
+                'quick_cta_label'         => 'All Deals',
+                'quick_cta_url'           => '/shop?sort=deals',
             ],
             'hero_section' => [
-                'enabled'              => true,
-                'eyebrow'              => 'SREDA & BREB Approved • Dhaka',
-                'headline_prefix'      => 'Solar Power.',
-                'typewriter_phrases'   => [
-                    'Built for Industry.',
-                    'Built to Perform.',
-                    'Built to Scale.',
+                'enabled' => true,
+                'slides' => [
+                    [
+                        'badge'     => 'OFFICIAL WARRANTY • SM CLOUD IT',
+                        'title'     => 'Next-Gen Laptops, Desktops & Pro IT Gear',
+                        'subtitle'  => '100% genuine hardware direct from our live inventory with instant invoice & warranty.',
+                        'cta_label' => 'Shop Now',
+                        'cta_url'   => '/shop',
+                        'image'     => 'images/techstore/banners/hero-gaming.jpg',
+                    ],
+                    [
+                        'badge'     => 'CREATOR & PRO DISPLAYS',
+                        'title'     => '4K UltraSharp & High-Refresh Gaming Monitors',
+                        'subtitle'  => 'Color-accurate displays and workstations ready for same-day Dhaka delivery.',
+                        'cta_label' => 'Explore Monitors',
+                        'cta_url'   => '/shop?sort=featured',
+                        'image'     => 'images/techstore/banners/promo-monitor.jpg',
+                    ],
+                    [
+                        'badge'     => 'SM CLOUD IT TECH FEST',
+                        'title'     => 'Save Extra on Cash Price & 0% EMI Deals',
+                        'subtitle'  => 'Exclusive online discount on laptops, smartphones, POS hardware & accessories.',
+                        'cta_label' => 'View Best Deals',
+                        'cta_url'   => '/shop?sort=deals',
+                        'image'     => 'images/techstore/banners/promo-sale.jpg',
+                    ],
                 ],
-                'subtitle'             => 'C&I Solar EPC, LONGi PV & Haier Energy BESS.',
-                'hero_image'           => 'images/webcontent/solar/hero-solar-plant.jpg',
-                'primary_cta_label'    => 'Explore Products',
-                'primary_cta_anchor'   => '#products',
-                'secondary_cta_label'  => 'View 3D Model',
-                'secondary_cta_anchor' => '#solar-twin',
+                'promo_cards' => [
+                    [
+                        'eyebrow' => 'PRO DISPLAYS',
+                        'title'   => '4K Monitors & Smart Gear',
+                        'cta'     => 'Explore ›',
+                        'url'     => '/shop?sort=featured',
+                        'image'   => 'images/techstore/banners/promo-monitor.jpg',
+                        'accent'  => '#0E94C4',
+                    ],
+                    [
+                        'eyebrow' => 'FLASH OFFERS',
+                        'title'   => 'Best Cash Price Deals',
+                        'cta'     => 'Shop Deals ›',
+                        'url'     => '/shop?sort=deals',
+                        'image'   => 'images/techstore/banners/promo-sale.jpg',
+                        'accent'  => '#FFD700',
+                    ],
+                ],
             ],
             'partners_section' => [
-                'enabled' => true,
-                'items'   => [
-                    ['name' => 'LONGi',     'sub_tag' => '',       'icon_type' => 'sun',    'accent_color' => '#dc2626'],
-                    ['name' => 'Haier',     'sub_tag' => 'ENERGY', 'icon_type' => 'pill',   'accent_color' => '#005aaa'],
-                    ['name' => 'HiTHIUM',   'sub_tag' => '',       'icon_type' => 'bolt',   'accent_color' => '#059669'],
-                    ['name' => 'VESTWOODS', 'sub_tag' => '',       'icon_type' => 'dot',    'accent_color' => '#10b981'],
-                    ['name' => 'SREDA',     'sub_tag' => '',       'icon_type' => 'pin',    'accent_color' => '#059669'],
-                    ['name' => 'BREB',      'sub_tag' => '',       'icon_type' => 'shield', 'accent_color' => '#d97706'],
+                'enabled'       => true,
+                'title'         => 'Top Tech Brands',
+                'use_db_brands' => true,
+                'fallback_items' => [
+                    ['name' => 'Apple',    'logo' => 'images/techstore/brands/apple.svg'],
+                    ['name' => 'ASUS',     'logo' => 'images/techstore/brands/asus.svg'],
+                    ['name' => 'Samsung',  'logo' => 'images/techstore/brands/samsung.svg'],
+                    ['name' => 'AMD',      'logo' => 'images/techstore/brands/amd.svg'],
+                    ['name' => 'Logitech', 'logo' => 'images/techstore/brands/logitech.svg'],
+                    ['name' => 'Sony',     'logo' => 'images/techstore/brands/sony.svg'],
                 ],
             ],
             'products_section' => [
-                'enabled'          => true,
-                'eyebrow'          => 'Products',
-                'title'            => 'Solar Hardware',
-                'source_mode'      => 'custom', // 'custom', 'inventory', 'both'
-                'show_price'       => true,
-                'show_stock_badge' => true,
-                'categories'       => [
-                    'Solar PV Modules',
-                    'Inverters',
-                    'Lithium BESS',
-                    'Balance of System',
-                ],
-                'items' => [
-                    [
-                        'id'               => 1,
-                        'name'             => 'LONGi Hi-MO 7 Bifacial Module',
-                        'model_code'       => 'LR8-66HGD 620W',
-                        'brand'            => 'LONGi',
-                        'partnership_tier' => 'Strategic Partner',
-                        'category'         => 'Solar PV Modules',
-                        'power_rating'     => '620W Peak Output',
-                        'summary'          => 'Next-generation HPDC bifacial monocrystalline module engineered for utility-scale, commercial, and industrial solar plants with superior low-irradiance and high-temperature yield.',
-                        'image'            => 'images/webcontent/solar/product-panel.jpg',
-                        'quote_solution'   => 'LONGi PV',
-                        'specs'            => [
-                            ['label' => 'Max Power',        'value' => '620 W'],
-                            ['label' => 'Cell Tech',        'value' => 'HPDC Bifacial'],
-                            ['label' => 'Product Warranty', 'value' => '12 Years'],
-                            ['label' => 'Power Warranty',   'value' => '30 Years Linear'],
-                        ],
-                    ],
-                    [
-                        'id'               => 2,
-                        'name'             => 'LONGi 615W High-Efficiency PV Module',
-                        'model_code'       => 'Hi-MO Series 615W',
-                        'brand'            => 'LONGi',
-                        'partnership_tier' => 'Strategic Partner',
-                        'category'         => 'Solar PV Modules',
-                        'power_rating'     => '615W • 22.8% Efficiency',
-                        'summary'          => 'High-density Tier-1 solar PV module delivering 22.8% module conversion efficiency, optimized for maximum kWp capacity on constrained commercial and residential rooftops.',
-                        'image'            => 'images/webcontent/solar/banner-solar-cells.jpg',
-                        'quote_solution'   => 'LONGi PV',
-                        'specs'            => [
-                            ['label' => 'Rated Output',      'value' => '615 W'],
-                            ['label' => 'Module Efficiency', 'value' => '22.8%'],
-                            ['label' => 'Tier Rating',       'value' => 'Tier-1 Global'],
-                            ['label' => 'Deployment',        'value' => 'C&I & Residential'],
-                        ],
-                    ],
-                    [
-                        'id'               => 3,
-                        'name'             => 'Haier Energy HS3P Three-Phase Inverter',
-                        'model_code'       => 'HS3P-15KA / 20KA / 25KA',
-                        'brand'            => 'Haier Energy',
-                        'partnership_tier' => 'Exclusive Distributor',
-                        'category'         => 'Inverters',
-                        'power_rating'     => '15kW • 20kW • 25kW',
-                        'summary'          => 'Three-phase on-grid string inverter delivering up to 98.8% efficiency, 1100V max DC input, IP66 weatherproofing, AFCI arc protection, and intelligent I-V curve string diagnostics.',
-                        'image'            => 'images/webcontent/solar/product-hs3p-inverter.jpg',
-                        'quote_solution'   => 'Haier & BESS',
-                        'specs'            => [
-                            ['label' => 'Models',         'value' => '15 / 20 / 25 kW'],
-                            ['label' => 'Max Efficiency', 'value' => '98.8%'],
-                            ['label' => 'Max DC Input',   'value' => '1100 V'],
-                            ['label' => 'Protection',     'value' => 'IP66 + AFCI + SPD'],
-                        ],
-                    ],
-                    [
-                        'id'               => 4,
-                        'name'             => 'Haier Real Inverter Smart Energy Series',
-                        'model_code'       => 'Real Inverter Series',
-                        'brand'            => 'Haier Energy',
-                        'partnership_tier' => 'Exclusive Distributor',
-                        'category'         => 'Inverters',
-                        'power_rating'     => 'Smart Commercial & Farm',
-                        'summary'          => 'Intelligent inverter platform engineered for commercial buildings, manufacturing plants, solar farms, and residential installations with cloud telemetry and comprehensive grid protection.',
-                        'image'            => 'images/webcontent/solar/product-inverter.jpg',
-                        'quote_solution'   => 'Haier & BESS',
-                        'specs'            => [
-                            ['label' => 'Monitoring', 'value' => 'Smart Cloud IoT'],
-                            ['label' => 'Safety',     'value' => 'Multi-Layer Surge'],
-                            ['label' => 'Grid Sync',  'value' => 'Auto Voltage Match'],
-                            ['label' => 'Support',    'value' => 'Local EPC Service'],
-                        ],
-                    ],
-                    [
-                        'id'               => 5,
-                        'name'             => 'Haier Energy Vestwoods L Series Battery',
-                        'model_code'       => 'VE51100L / VE51200L / VE51314L',
-                        'brand'            => 'Haier Energy',
-                        'partnership_tier' => 'Exclusive Distributor',
-                        'category'         => 'Lithium BESS',
-                        'power_rating'     => '5.12 / 10.24 / 16.07 kWh',
-                        'summary'          => 'Modular 51.2V LiFePO4 (LFP) lithium battery energy storage featuring 6,000 cycles @ 80% DOD, 15+ year design life, self-developed BMS, CAN/RS485 comms, and up to 15 parallel units.',
-                        'image'            => 'images/webcontent/solar/product-bess.jpg',
-                        'quote_solution'   => 'Haier & BESS',
-                        'specs'            => [
-                            ['label' => 'Capacities',     'value' => '100 / 200 / 314 Ah'],
-                            ['label' => 'Cycle Life',     'value' => '6,000 @ 80% DOD'],
-                            ['label' => 'Scalability',    'value' => 'Up to 15 Parallel'],
-                            ['label' => 'Certifications', 'value' => 'UN38.3, IEC62619, CE'],
-                        ],
-                    ],
-                    [
-                        'id'               => 6,
-                        'name'             => 'HiTHIUM Utility & C&I BESS Storage',
-                        'model_code'       => 'C&I Grid Constraint BESS',
-                        'brand'            => 'HiTHIUM',
-                        'partnership_tier' => 'Strategic Partner',
-                        'category'         => 'Lithium BESS',
-                        'power_rating'     => 'Commercial & Utility Scale',
-                        'summary'          => 'High-capacity Battery Energy Storage System for industrial grid constraint management — executing automated morning PV charging, midday reserve building, and peak demand support.',
-                        'image'            => 'images/webcontent/solar/banner-bess-park.jpg',
-                        'quote_solution'   => 'HiTHIUM BESS',
-                        'specs'            => [
-                            ['label' => 'Architecture', 'value' => '5-Stage Smart EMS'],
-                            ['label' => 'Use Case',     'value' => 'Peak Shaving & Backup'],
-                            ['label' => 'Chemistry',    'value' => 'Utility-Grade LFP'],
-                            ['label' => 'Integration',  'value' => 'Turnkey EPC + O&M'],
-                        ],
-                    ],
-                    [
-                        'id'               => 7,
-                        'name'             => 'VFD Drives, DC Cables & IoT Monitoring',
-                        'model_code'       => 'Complete BOS Suite',
-                        'brand'            => 'TriEdge EPC',
-                        'partnership_tier' => 'Turnkey Supply',
-                        'category'         => 'Balance of System',
-                        'power_rating'     => 'Industrial BOS Package',
-                        'summary'          => 'Complete solar balance-of-system components including Variable Frequency Drives (VFD) for industrial motors, UV-resistant solar DC & electrical cables, hybrid controllers, and IoT telemetry.',
-                        'image'            => 'images/webcontent/solar/product-bos.jpg',
-                        'quote_solution'   => 'Solar EPC',
-                        'specs'            => [
-                            ['label' => 'Cabling',      'value' => 'TÜV Solar DC & AC'],
-                            ['label' => 'Motor Drives', 'value' => 'Solar / Industrial VFD'],
-                            ['label' => 'Control',      'value' => 'Hybrid Controller'],
-                            ['label' => 'Telemetry',    'value' => 'IoT Cloud SCADA'],
-                        ],
-                    ],
-                ],
+                'enabled'              => true,
+                'show_top_categories'  => true,
+                'top_categories_title' => 'Top Categories',
+                'show_featured_row'    => true,
+                'featured_title'       => 'Featured Tech Products',
+                'show_new_arrivals'    => true,
+                'new_arrivals_title'   => 'New Arrivals',
+                'show_best_deals'      => true,
+                'best_deals_title'     => 'Best Deals & Offers',
+                'show_collections'     => true,
+                'collections_title'    => 'All Collections',
+                'show_out_of_stock'    => true,
+                'products_per_section' => 12,
+                'emi_months'           => 12,
             ],
             'solutions_section' => [
                 'enabled' => true,
-                'banners' => [
+                'usp_items' => [
                     [
-                        'badge'       => 'Turnkey EPC',
-                        'badge_theme' => 'amber',
-                        'title'       => 'Rooftop Solar EPC',
-                        'cta_label'   => 'Book Site Audit',
-                        'cta_anchor'  => '#contact',
-                        'image'       => 'images/webcontent/solar/showcase-rooftop.jpg',
-                        'alignment'   => 'left',
+                        'icon'        => 'shield',
+                        'title'       => '100% Official Warranty',
+                        'description' => 'Authentic products with verified serials & brand warranty support',
                     ],
                     [
-                        'badge'       => 'Haier Energy & HiTHIUM',
-                        'badge_theme' => 'emerald',
-                        'title'       => 'C&I Energy Storage',
-                        'cta_label'   => 'View BESS Models',
-                        'cta_anchor'  => '#products',
-                        'image'       => 'images/webcontent/solar/banner-bess-park.jpg',
-                        'alignment'   => 'right',
+                        'icon'        => 'truck',
+                        'title'       => 'Nationwide Express Delivery',
+                        'description' => 'Fast delivery across Dhaka & all 64 districts of Bangladesh',
                     ],
-                ],
-                'pillars_banner' => [
-                    'eyebrow' => 'Integrated Platform',
-                    'title'   => 'Six Industrial Pillars',
-                    'image'   => 'images/webcontent/solar/banner-solar-farm.jpg',
-                ],
-                'pillars' => [
-                    ['number' => '01', 'title' => 'Energy & Oil & Gas',                  'subtitle' => 'Crude, refined petroleum & LNG/LPG',   'anchor' => '#contact'],
-                    ['number' => '02', 'title' => 'Renewable Energy & BESS',             'subtitle' => 'Utility solar, C&I rooftops & BESS',   'anchor' => '#contact'],
-                    ['number' => '03', 'title' => 'Infrastructure & Industry',           'subtitle' => 'Industrial zones & logistics hubs',    'anchor' => '#contact'],
-                    ['number' => '04', 'title' => 'Solar EPC Solutions',                 'subtitle' => 'Turnkey engineering, grid tie & O&M',  'anchor' => '#contact'],
-                    ['number' => '05', 'title' => 'International Trade & Procurement',   'subtitle' => 'Global OEM sourcing & freight',        'anchor' => '#contact'],
-                    ['number' => '06', 'title' => 'Strategic Partnerships & Investment', 'subtitle' => 'Joint ventures & strategic alliances', 'anchor' => '#contact'],
+                    [
+                        'icon'        => 'card',
+                        'title'       => '0% EMI & Easy Payment',
+                        'description' => 'Cash on Delivery, bKash, Nagad, SSLCommerz & bank EMI options',
+                    ],
+                    [
+                        'icon'        => 'headset',
+                        'title'       => 'SM Cloud IT Support Desk',
+                        'description' => 'Dedicated technical specialists ready via Hotline & WhatsApp',
+                    ],
                 ],
             ],
             'three_d_section' => [
-                'enabled'   => true,
-                'eyebrow'   => 'Interactive 3D Model',
-                'title'     => 'Solar Plant & Centrifugal Irrigation',
-                'hint_text' => 'Drag to rotate 360°',
+                'enabled' => false,
             ],
             'leadership_section' => [
-                'enabled' => true,
-                'eyebrow' => 'Leadership',
-                'title'   => 'Executive Team',
-                'stats'   => [
-                    ['value' => '175.7M', 'label' => 'Population (2025)'],
-                    ['value' => '$50B+',  'label' => 'Merchandise Exports'],
-                    ['value' => '~41%',   'label' => 'Urban Population'],
-                    ['value' => '20%',    'label' => 'Clean Energy Target'],
-                ],
-                'leaders' => [
+                'enabled'         => true,
+                'use_db_branches' => true,
+                'seo_heading'     => 'SM Cloud IT — Leading Computer, Tech & Smart IT Store in Bangladesh',
+                'seo_body'        => 'SM Cloud IT brings you genuine laptops, gaming PCs, monitors, smartphones, networking gear, POS hardware, and original tech accessories synced directly with our live inventory. Enjoy transparent special cash pricing, easy EMI facilities, verified warranty coverage, and rapid nationwide delivery.',
+                'showrooms' => [
                     [
-                        'id'           => 1,
-                        'name'         => 'Shaikh Md. Ruhul Amin',
-                        'role'         => 'Chairman',
-                        'photo'        => 'images/webcontent/chairman.jpg',
-                        'email'        => 'ruhul.amin@triedge-ventures.com',
-                        'linkedin_url' => '',
-                        'education'    => 'B.A. & M.A. in History',
-                        'bio'          => 'Mr. Shaikh Md. Ruhul Amin serves as Chairman of TriEdge Ventures Ltd., combining academic depth, institutional governance, and diversified business leadership. Beyond TriEdge, he is Chairman of Sandton Ltd., Proprietor of RSB International (customs clearance & freight forwarding), and Director of Swift Freight International — an international multimodal logistics company operating across Asia, Europe, and North America since 1999. He also serves as President of Dhaka Women’s College and is a member of Uttara Club Limited.',
-                        'highlights'   => [
-                            'Chairman, TriEdge Ventures Ltd. & Sandton Ltd.',
-                            'Director, Swift Freight International (Global Multimodal Logistics since 1999)',
-                            'President, Dhaka Women’s College & Member, Uttara Club Limited',
-                            'Cross-border cargo & customs governance across Asia, Europe & North America',
-                        ],
+                        'name'    => 'SM Cloud IT — Flagship Outlet',
+                        'address' => $address,
+                        'phone'   => $hotline,
+                        'hours'   => 'Sat – Thu: 10:00 AM – 8:30 PM',
                     ],
                     [
-                        'id'           => 2,
-                        'name'         => 'Provas Chandra Das',
-                        'role'         => 'Managing Director',
-                        'photo'        => 'images/webcontent/md.jpg',
-                        'email'        => 'provas.das@triedge-ventures.com',
-                        'linkedin_url' => 'https://www.linkedin.com/in/provas-das/',
-                        'education'    => 'B.Sc. in Electrical & Electronics Engineering • MBA (Finance)',
-                        'bio'          => 'Mr. Provas Chandra Das is the Managing Director of TriEdge Ventures Ltd., bringing over 22 years of progressive leadership experience in multinational industrial and manufacturing environments, notably holding senior leadership and Manufacturing Director roles with British multinational Coats, leading multi-site operations of over 1,800 employees. He specializes in end-to-end manufacturing management, Lean Six Sigma productivity, Industry 4.0 digital transformation, and ESG integration — including an international strategic engineering advisory assignment in Thailand.',
-                        'highlights'   => [
-                            '22+ years senior multinational leadership (Former Manufacturing Director, Coats)',
-                            'Managed large-scale multi-site operations with 1,800+ workforce',
-                            'B.Sc. in Electrical & Electronics Engineering & MBA in Finance',
-                            'Certified in Lean Six Sigma & NEBOSH International Health & Safety',
-                            'International engineering restructuring advisory experience in Thailand',
-                        ],
+                        'name'    => 'SM Cloud IT — Corporate & IT Desk',
+                        'address' => 'Dhaka, Bangladesh (B2B Supply & Enterprise Orders)',
+                        'phone'   => $hotline,
+                        'hours'   => 'Sat – Thu: 9:30 AM – 7:00 PM',
                     ],
                     [
-                        'id'           => 3,
-                        'name'         => 'Vojon Kumar Saha',
-                        'role'         => 'Director',
-                        'photo'        => 'images/webcontent/director.jpg',
-                        'email'        => 'saha@triedge-ventures.com',
-                        'linkedin_url' => '',
-                        'education'    => 'B.S.S. & M.S.S. in Economics',
-                        'bio'          => 'Mr. Vojon Kumar Saha serves as Director of TriEdge Ventures Ltd., bringing a strong entrepreneurial foundation in apparel accessories, packaging manufacturing, and end-to-end supply chain operations. He is the Founder and Managing Director of R.B. Packaging & Printers Ltd., holds BSS and MSS degrees in Economics, and is an active member of BGAPMEA as well as Army Golf Club (Dhaka Cantonment), Uttara Club Limited, and Dhaka Boat Club Limited.',
-                        'highlights'   => [
-                            'Founder & MD, R.B. Packaging & Printers Ltd.',
-                            'BSS & MSS in Economics — strategic & financial governance',
-                            'Active Member of BGAPMEA export manufacturing ecosystem',
-                            'Member: Army Golf Club, Uttara Club Ltd. & Dhaka Boat Club Ltd.',
-                        ],
+                        'name'    => 'SM Cloud IT — Online Express Hub',
+                        'address' => '64 Districts Home Delivery & Warranty Support',
+                        'phone'   => $hotline,
+                        'hours'   => '24/7 Online Order Processing',
                     ],
                 ],
             ],
             'contact_section' => [
-                'enabled'             => true,
-                'hq_badge'            => 'Uttara HQ • Dhaka-1230',
-                'title'               => 'Get a Solar Quote.',
-                'subtitle'            => 'Share your facility capacity or equipment needs — our Dhaka engineering desk responds promptly.',
-                'sales_label'         => 'Corporate & Solar Sales',
-                'phones'              => '+880 1755 521596 • +880 1891-748859',
-                'email_label'         => 'Email',
-                'email'               => 'info@triedge-ventures.com',
-                'secondary_email'     => 'provas.das@triedge-ventures.com',
-                'address_short'       => 'House # 5, Road # 20, Sector # 03, Uttara',
-                'address_full'        => 'House # 5 (6th & 7th Floor), Road # 20, Sector # 03, Uttara, Dhaka-1230, Bangladesh',
-                'office_hours'        => 'Sun – Thu • 9:30 AM – 6:00 PM (BST)',
-                'map_embed_url'       => 'https://www.google.com/maps?q=House+5+Road+20+Sector+3+Uttara+Dhaka+1230+Bangladesh&output=embed',
-                'map_directions_url'  => 'https://www.google.com/maps/search/?api=1&query=TriEdge+Ventures+House+5+Road+No+20+Uttara+Dhaka+1230',
-                'solution_chips'      => ['Solar EPC', 'LONGi PV', 'Haier & BESS', 'HiTHIUM BESS', 'Partnerships', 'Oil & Gas'],
-                'capacity_tiers'      => ['< 100 kW', '100–500 kW', '500 kW – 2 MW', '2 MW+ Utility'],
-                'submit_button_label' => 'Send Project Brief →',
+                'enabled'       => true,
+                'hotline'       => $hotline,
+                'whatsapp'      => $waDigits,
+                'email'         => $email,
+                'address'       => $address,
+                'working_hours' => 'Sat – Thu • 10:00 AM – 8:30 PM',
             ],
             'footer_section' => [
-                'summary' => 'Integrated Energy, Solar EPC, BESS & Industrial Development Platform connecting global OEM technology with Bangladesh\'s clean energy transition.',
-                'badges'  => [
-                    ['text' => 'SREDA Approved', 'theme' => 'slate'],
-                    ['text' => 'BREB Partner',   'theme' => 'slate'],
-                    ['text' => '5.0★ Uttara HQ', 'theme' => 'amber'],
-                ],
+                'summary' => 'SM Cloud IT is your trusted destination for genuine laptops, desktops, smartphones, monitors, accessories, and business IT solutions in Bangladesh.',
                 'social_links' => [
-                    'facebook' => 'https://www.facebook.com/triedgeventuresltd',
-                    'linkedin' => 'https://www.linkedin.com/in/provas-das/',
-                    'whatsapp' => 'https://wa.me/8801755521596',
-                    'email'    => 'mailto:info@triedge-ventures.com',
+                    'facebook'  => 'https://www.facebook.com/smcloudit',
+                    'youtube'   => '',
+                    'instagram' => '',
+                    'linkedin'  => '',
+                    'whatsapp'  => 'https://wa.me/' . $waDigits,
                 ],
-                'col1_title' => 'Solar Hardware',
+                'col1_title' => 'Shop Categories',
                 'col1_links' => [
-                    ['label' => 'LONGi Hi-MO 7 (620W Bifacial)', 'url' => '#products'],
-                    ['label' => 'LONGi 615W PV Module',          'url' => '#products'],
-                    ['label' => 'Haier Energy HS3P Inverters',   'url' => '#products'],
-                    ['label' => 'Haier Vestwoods L Series BESS', 'url' => '#products'],
-                    ['label' => 'HiTHIUM C&I Energy Storage',    'url' => '#products'],
-                    ['label' => 'VFD, DC Cables & IoT SCADA',    'url' => '#products'],
+                    ['label' => 'All Products',   'url' => '/shop'],
+                    ['label' => 'New Arrivals',   'url' => '/shop?sort=latest'],
+                    ['label' => 'Best Deals',     'url' => '/shop?sort=deals'],
+                    ['label' => 'Compare Items',  'url' => '/shop/compare'],
+                    ['label' => 'My Favorites',   'url' => '/shop/favorites'],
                 ],
-                'col2_title' => 'Platform',
+                'col2_title' => 'Customer Care',
                 'col2_links' => [
-                    ['label' => 'Rooftop Solar EPC',     'url' => '#solutions'],
-                    ['label' => 'C&I Energy Storage',    'url' => '#solutions'],
-                    ['label' => '3D Solar Plant Model',  'url' => '#solar-twin'],
-                    ['label' => 'Executive Leadership',  'url' => '#leadership'],
-                    ['label' => 'Request Project Quote', 'url' => '#contact'],
+                    ['label' => 'Track Your Order',   'url' => '/shop/track-order'],
+                    ['label' => 'Shopping Cart',      'url' => '/shop/cart'],
+                    ['label' => 'Express Checkout',   'url' => '/shop/checkout'],
+                    ['label' => 'Showrooms & Pickup', 'url' => '/#showrooms'],
+                    ['label' => 'POS / Admin Login',  'url' => '/login'],
                 ],
-                'copyright_text' => '© ' . date('Y') . ' TriEdge Ventures Ltd. All rights reserved.',
-                'vision_text'    => 'Partnership Before Projects • 2035 Vision',
+                'copyright_text' => '© ' . date('Y') . ' SM Cloud IT. All rights reserved. Genuine Tech & Official Warranty.',
             ],
         ];
     }
 
     /**
      * Resolve or auto-create the WebContent record for the active tenant (or global default).
-     * Automatically upgrades any old Unsplash placeholder links or empty default photos to exact local Solersystem images.
+     * Automatically migrates any legacy Solar/TriEdge Venture row to the new SM Cloud IT Ryans Tech Storefront.
      */
     public static function getActive($tenantId = null): self
     {
@@ -437,118 +301,48 @@ class WebContent extends Model
             return self::create(array_merge(['tenant_id' => $tenantId ?: null], $defaults));
         }
 
-        $record->upgradeLegacyPlaceholderAssets();
+        $record->upgradeLegacySolarContent();
 
         return $record;
     }
 
     /**
-     * Seamlessly replace any earlier Unsplash placeholder URLs or missing default photos with the exact local original images.
+     * Automatically replaces old Solar / TriEdge Ventures CMS data with SM Cloud IT Ryans Tech Storefront defaults,
+     * preserving the existing is_website_enabled SuperAdmin switch!
      */
-    public function upgradeLegacyPlaceholderAssets(): void
+    public function upgradeLegacySolarContent(): void
     {
+        $brand = is_array($this->brand_settings) ? $this->brand_settings : [];
+        $currentPreset = (string) ($brand['theme_preset'] ?? '');
+        $companyName   = (string) ($brand['company_name'] ?? '');
+
+        if ($currentPreset === self::THEME_PRESET) {
+            return;
+        }
+
         $defaults = self::getDefaults();
-        $dirty = false;
+        $preserveEnabled = $this->is_website_enabled;
 
-        // 1. Logo
-        $brand = is_array($this->brand_settings) ? $this->brand_settings : $defaults['brand_settings'];
-        if (empty($brand['logo_path'])) {
-            $brand['logo_path'] = $defaults['brand_settings']['logo_path'];
-            $this->brand_settings = $brand;
-            $dirty = true;
-        }
+        // If user had already customized a non-TriEdge name previously, keep it only if it's not TriEdge/Solar
+        $isLegacySolar = $currentPreset === ''
+            || stripos($companyName, 'triedge') !== false
+            || stripos($companyName, 'solar') !== false;
 
-        // 2. Hero Image
-        $hero = is_array($this->hero_section) ? $this->hero_section : $defaults['hero_section'];
-        $heroImg = (string) ($hero['hero_image'] ?? '');
-        if ($heroImg === '' || str_contains($heroImg, 'unsplash.com')) {
-            $hero['hero_image'] = $defaults['hero_section']['hero_image'];
-            $this->hero_section = $hero;
-            $dirty = true;
-        }
+        $this->brand_settings     = $defaults['brand_settings'];
+        $this->hero_section       = $defaults['hero_section'];
+        $this->partners_section   = $defaults['partners_section'];
+        $this->products_section   = $defaults['products_section'];
+        $this->solutions_section  = $defaults['solutions_section'];
+        $this->three_d_section    = $defaults['three_d_section'];
+        $this->leadership_section = $defaults['leadership_section'];
+        $this->contact_section    = $defaults['contact_section'];
+        $this->footer_section     = $defaults['footer_section'];
+        $this->is_website_enabled = $isLegacySolar ? $preserveEnabled : $preserveEnabled;
 
-        // 3. Product Images & Legacy Source Mode Reset (removes blank POS inventory rows unless user explicitly enabled them)
-        $products = is_array($this->products_section) ? $this->products_section : $defaults['products_section'];
-        $defaultProducts = $defaults['products_section']['items'];
-        $changedProd = false;
-        if (empty($products['source_mode_locked']) && ($products['source_mode'] ?? 'both') !== 'custom') {
-            $products['source_mode'] = 'custom';
-            $products['source_mode_locked'] = true;
-            $changedProd = true;
-        }
-        if (!empty($products['items']) && is_array($products['items'])) {
-            foreach ($products['items'] as $idx => &$item) {
-                $pImg = (string) ($item['image'] ?? '');
-                if ($pImg === '' || str_contains($pImg, 'unsplash.com')) {
-                    $fallback = $defaultProducts[$idx]['image'] ?? 'images/webcontent/solar/hero-solar-plant.jpg';
-                    $item['image'] = $fallback;
-                    $changedProd = true;
-                }
-            }
-            unset($item);
-        } else {
-            $products['items'] = $defaultProducts;
-            $changedProd = true;
-        }
-        if ($changedProd) {
-            $this->products_section = $products;
-            $dirty = true;
-        }
-
-        // 4. Solutions Banners & Pillars Banner
-        $solutions = is_array($this->solutions_section) ? $this->solutions_section : $defaults['solutions_section'];
-        $changedSol = false;
-        if (!empty($solutions['banners']) && is_array($solutions['banners'])) {
-            foreach ($solutions['banners'] as $idx => &$b) {
-                $bImg = (string) ($b['image'] ?? '');
-                if ($bImg === '' || str_contains($bImg, 'unsplash.com')) {
-                    $b['image'] = $defaults['solutions_section']['banners'][$idx]['image'] ?? 'images/webcontent/solar/showcase-rooftop.jpg';
-                    $changedSol = true;
-                }
-            }
-            unset($b);
-        }
-        $pbImg = (string) ($solutions['pillars_banner']['image'] ?? '');
-        if ($pbImg === '' || str_contains($pbImg, 'unsplash.com')) {
-            $solutions['pillars_banner']['image'] = $defaults['solutions_section']['pillars_banner']['image'];
-            $changedSol = true;
-        }
-        if ($changedSol) {
-            $this->solutions_section = $solutions;
-            $dirty = true;
-        }
-
-        // 5. Leadership Photos & Full Original Bios
-        $leadership = is_array($this->leadership_section) ? $this->leadership_section : $defaults['leadership_section'];
-        $defaultLeaders = $defaults['leadership_section']['leaders'];
-        if (!empty($leadership['leaders']) && is_array($leadership['leaders'])) {
-            $changedLead = false;
-            foreach ($leadership['leaders'] as $idx => &$ld) {
-                $lPhoto = (string) ($ld['photo'] ?? '');
-                if ($lPhoto === '' && isset($defaultLeaders[$idx])) {
-                    $ld['photo'] = $defaultLeaders[$idx]['photo'];
-                    $ld['education'] = $defaultLeaders[$idx]['education'];
-                    $ld['bio'] = $defaultLeaders[$idx]['bio'];
-                    $ld['highlights'] = $defaultLeaders[$idx]['highlights'];
-                    if (!empty($defaultLeaders[$idx]['linkedin_url']) && (empty($ld['linkedin_url']) || $ld['linkedin_url'] === 'https://www.linkedin.com')) {
-                        $ld['linkedin_url'] = $defaultLeaders[$idx]['linkedin_url'];
-                    }
-                    $changedLead = true;
-                }
-            }
-            unset($ld);
-            if ($changedLead) {
-                $this->leadership_section = $leadership;
-                $dirty = true;
-            }
-        }
-
-        if ($dirty) {
-            try {
-                $this->save();
-            } catch (\Throwable $e) {
-                // Keep in-memory upgraded values even if DB is read-only
-            }
+        try {
+            $this->save();
+        } catch (\Throwable $e) {
+            // Keep upgraded in-memory defaults even if DB is read-only
         }
     }
 
