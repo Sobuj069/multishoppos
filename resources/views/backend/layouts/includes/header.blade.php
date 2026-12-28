@@ -1191,7 +1191,10 @@
                 <i class="fas fa-store topbar-branch-icon"></i>
                 @php
                     $availableBranches = App\Models\Branch::forCurrentTenant()->get();
-                    $activeBranchName = session('branch_name') ?? (auth()->user()->branch->name ?? __('Main Branch'));
+                    $currentFilterId = session('branch_filter_id');
+                    $matchedBranch = $currentFilterId ? $availableBranches->firstWhere('id', (int) $currentFilterId) : null;
+                    $activeBranchName = $matchedBranch?->name
+                        ?? ($availableBranches->first()?->name ?? (auth()->user()->branch->name ?? __('Main Branch')));
                 @endphp
                 @if (is_branch_switch_enabled() && check_permission('switch.branch') && $availableBranches->count() > 1)
                 <form method="POST" action="{{ route('switch.branch') }}" id="branchForm" class="m-0 d-inline-flex align-items-center">

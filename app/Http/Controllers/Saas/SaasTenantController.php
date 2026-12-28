@@ -454,12 +454,24 @@ class SaasTenantController extends Controller
     {
         TenantManager::impersonate($tenant);
 
+        $primaryBranch = Branch::withoutGlobalScopes()->where('tenant_id', $tenant->id)->first();
+        if ($primaryBranch) {
+            session([
+                'branch_id' => $primaryBranch->id,
+                'branch_name' => $primaryBranch->name,
+                'branch_filter_id' => $primaryBranch->id,
+            ]);
+        } else {
+            session()->forget(['branch_id', 'branch_name', 'branch_filter_id']);
+        }
+
         return redirect()->route('dashboard')->with('success', "You are now logged in as {$tenant->company_name} (Impersonation Mode).");
     }
 
     public function stopImpersonation()
     {
         TenantManager::stopImpersonating();
+        session()->forget(['branch_id', 'branch_name', 'branch_filter_id']);
 
         return redirect()->route('saas.tenants.index')->with('success', 'Exited tenant impersonation mode. Returned to SaaS SuperAdmin.');
     }

@@ -36,19 +36,34 @@ class Branch extends Model
         if (!$user) {
             return $query;
         }
+
+        // 1. Respect active SuperAdmin impersonation session
+        if (class_exists(\App\Services\TenantManager::class) && \App\Services\TenantManager::isImpersonating() && session('saas_active_tenant_id')) {
+            return $query->where('branches.tenant_id', (int) session('saas_active_tenant_id'));
+        }
+
         $tenantId = $user->tenant_id;
         if (empty($tenantId)) {
             $rawBranchId = $user->getRawOriginal('branch_id');
-            if ($rawBranchId) {
+            if ($rawBranchId && !($user->isSuperAdmin() || (int) $user->id === 1)) {
                 $tenantId = \Illuminate\Support\Facades\DB::table('branches')->where('id', $rawBranchId)->value('tenant_id');
             }
         }
+
+        // 2. SaaS Merchant / Tenant user: strictly their own branches
         if ($tenantId) {
-            return $query->where('branches.tenant_id', $tenantId);
+            return $query->where('branches.tenant_id', (int) $tenantId);
         }
-        if (($user->isSuperAdmin() || $user->id == 1) && empty($tenantId)) {
-            return $query;
+
+        // 3. Platform SuperAdmin (root account): ONLY platform's own branches (NEVER other merchants' branches!)
+        if (($user->isSuperAdmin() || (int) $user->id === 1) && empty($tenantId)) {
+            return $query->where(function ($q) {
+                $q->whereNull('branches.tenant_id')
+                  ->orWhere('branches.tenant_id', 1);
+            });
         }
+
+        // 4. Fallback single-branch user
         $userBranchId = $user->getRawOriginal('branch_id') ?: 1;
         return $query->where('branches.id', $userBranchId);
     }
