@@ -271,7 +271,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
 
         Route::get('/purchase/search', 'search')->name('purchase.search');
     });
-    Route::resource('purchase', PurchaseController::class);
+    Route::resource('purchase', PurchaseController::class)->except(['edit']);
     Route::get('/get-purchase-no', [PurchaseController::class, 'getPurchaseNo'])->name('get.purchase.no');
 
 
@@ -284,7 +284,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
     Route::resource('customer', CustomerController::class)->except(['show', 'edit', 'create']);
     Route::resource('discount-group', DiscountGroupController::class);
     Route::get('/customer/upcoming-wishlist', [CustomerController::class, 'upcomingWishlist'])->name('customer.upcoming-wishlist');
-    Route::get('/customer/previous-due', [CustomerController::class, 'getPreviousDue'])->name('customer.previous.due');
+    Route::get('/customer/previous-due', [CustomerController::class, 'getPreviousDue'])->name('customer.previous.due.alt');
     Route::get('/get-suppliers-by-branch', [SupplierController::class, 'getSuppliersByBranch'])->name('get.suppliers.by.branch');
     Route::get('/get-customer-by-branch', [CustomerController::class, 'getCustomersByBranch'])->name('get.customers.by.branch');
 
