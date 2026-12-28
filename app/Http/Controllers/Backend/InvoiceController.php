@@ -2420,7 +2420,11 @@ class InvoiceController extends Controller
             ->with(['unit:id,name,related_unit,related_value', 'variations:id,product_id,attribute_values,price']);
 
         // Limit to 1000 items to guarantee instant response (<50ms) and fit inside 5MB browser localStorage
-        $products = $productsQuery->orderByDesc('id')->take(1000)->get()->map(function($product) use ($branchId) {
+        $rawProducts = $productsQuery->orderByDesc('id')->take(1000)->get();
+        if (function_exists('preload_product_stock_batch') && $rawProducts->isNotEmpty()) {
+            preload_product_stock_batch($rawProducts->pluck('id')->all(), $branchId, false);
+        }
+        $products = $rawProducts->map(function($product) use ($branchId) {
             return [
                 'id' => $product->id,
                 'name' => $product->name,

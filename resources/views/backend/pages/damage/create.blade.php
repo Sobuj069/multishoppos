@@ -679,7 +679,7 @@
         });
 
         $("#checkout").on("click", function() {
-            localStorage.clear();
+            localStorage.removeItem('pos-items');
         });
     </script>
 @endpush

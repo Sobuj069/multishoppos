@@ -117,6 +117,12 @@ class ProductController extends Controller
                           ->paginate($perPage)
                           ->appends($request->all());
 
+        // Batch-preload stock & unit costs for current page (eliminates N+1 queries per product row!)
+        if (function_exists('preload_product_stock_batch') && $products->count() > 0) {
+            $activeBranchForStock = !$isGlobalSuperAdmin ? ($scopedBranchIds[0] ?? null) : $filterBranchId;
+            preload_product_stock_batch($products->pluck('id')->all(), $activeBranchForStock, false);
+        }
+
         $data['products'] = $products;
 
         if ($request->ajax() || $request->wantsJson() || $request->has('ajax_rows')) {

@@ -282,14 +282,28 @@
     $currency = get_setting('com_currency') ?: 'Tk.';
     $selectedDateStr = isset($sdate) ? date('Y-m-d', strtotime($sdate)) : date('Y-m-d');
     $formattedDate = date('d M, Y (l)', strtotime($selectedDateStr));
-    $bankAccount = App\Models\BankAccount::where('status', 1)->get();
-    $firstBank = App\Models\BankAccount::first();
+    $bankAccount = $bankAccount ?? App\Models\BankAccount::where('status', 1)->get();
+    $firstBank = $bankAccount->first();
     $prevBal = $firstBank ? previous_balance($firstBank->id, $selectedDateStr) : 0;
 
     $userBranchId = auth()->user()->branch_id;
     $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
 
-    if ($userBranchId == 1) {
+    if (!empty($dailyCashSummary)) {
+        $today_sale = $dailyCashSummary['today_sale'];
+        $today_sale_edit = $dailyCashSummary['today_sale_edit'];
+        $today_total_due = $dailyCashSummary['today_total_due'];
+        $today_due_coll = $dailyCashSummary['today_due_coll'];
+        $today_deposit = $dailyCashSummary['today_deposit'];
+        $today_expense = $dailyCashSummary['today_expense'];
+        $today_purchase = $dailyCashSummary['today_purchase'];
+        $today_pur_due_pay = $dailyCashSummary['today_pur_due_pay'];
+        $today_transfer = $dailyCashSummary['today_transfer'];
+        $today_withdraw = $dailyCashSummary['today_withdraw'];
+        $today_total_point_pay = $dailyCashSummary['today_total_point_pay'];
+        $today_rtn_pay = $dailyCashSummary['today_rtn_pay'];
+        $today_rtn_edit = $dailyCashSummary['today_rtn_edit'];
+    } elseif ($userBranchId == 1) {
         if ($filterBranchId) {
             $today_sale = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $filterBranchId)->whereIn('pay_type', ['invpay', 'invpay_edit'])->where('date', $selectedDateStr), 'amount');
             $today_sale_edit = App\Models\BankTransaction::getFakeSum(App\Models\BankTransaction::where('branch_id', $filterBranchId)->where('pay_type', 'invpay_edit')->where('date', $selectedDateStr), 'amount');
@@ -434,14 +448,18 @@
                             <div class="account-method-tags">
                                 @foreach ($bankAccount as $cash)
                                     @php
-                                        $cash_amount = App\Models\BankTransaction::getFakeSum(
-                                            App\Models\BankTransaction::whereIn('pay_type', ['invpay', 'invpay_edit'])
-                                                ->where('bank_id', $cash->id)
-                                                ->when($filterBranchId && $userBranchId == 1, fn($q) => $q->where('branch_id', $filterBranchId))
-                                                ->when($userBranchId != 1, fn($q) => $q->where('branch_id', $userBranchId))
-                                                ->where('date', $selectedDateStr), 
-                                            'amount'
-                                        );
+                                        if (!empty($dailyCashSummary)) {
+                                            $cash_amount = ($dailyCashSummary['by_type_bank']['invpay'][$cash->id] ?? 0) + ($dailyCashSummary['by_type_bank']['invpay_edit'][$cash->id] ?? 0);
+                                        } else {
+                                            $cash_amount = App\Models\BankTransaction::getFakeSum(
+                                                App\Models\BankTransaction::whereIn('pay_type', ['invpay', 'invpay_edit'])
+                                                    ->where('bank_id', $cash->id)
+                                                    ->when($filterBranchId && $userBranchId == 1, fn($q) => $q->where('branch_id', $filterBranchId))
+                                                    ->when($userBranchId != 1, fn($q) => $q->where('branch_id', $userBranchId))
+                                                    ->where('date', $selectedDateStr),
+                                                'amount'
+                                            );
+                                        }
                                     @endphp
                                     @if ($cash_amount > 0)
                                         <span class="badge badge-light border mr-1">🏷️ {{ $cash->bank_name }}: {{ number_format($cash_amount, 2) }}</span>
@@ -463,14 +481,18 @@
                             <div class="account-method-tags">
                                 @foreach ($bankAccount as $cash)
                                     @php
-                                        $due_coll_sub = App\Models\BankTransaction::getFakeSum(
-                                            App\Models\BankTransaction::where('pay_type', 'duepay')
-                                                ->where('bank_id', $cash->id)
-                                                ->when($filterBranchId && $userBranchId == 1, fn($q) => $q->where('branch_id', $filterBranchId))
-                                                ->when($userBranchId != 1, fn($q) => $q->where('branch_id', $userBranchId))
-                                                ->where('date', $selectedDateStr), 
-                                            'amount'
-                                        );
+                                        if (!empty($dailyCashSummary)) {
+                                            $due_coll_sub = $dailyCashSummary['by_type_bank']['duepay'][$cash->id] ?? 0;
+                                        } else {
+                                            $due_coll_sub = App\Models\BankTransaction::getFakeSum(
+                                                App\Models\BankTransaction::where('pay_type', 'duepay')
+                                                    ->where('bank_id', $cash->id)
+                                                    ->when($filterBranchId && $userBranchId == 1, fn($q) => $q->where('branch_id', $filterBranchId))
+                                                    ->when($userBranchId != 1, fn($q) => $q->where('branch_id', $userBranchId))
+                                                    ->where('date', $selectedDateStr),
+                                                'amount'
+                                            );
+                                        }
                                     @endphp
                                     @if ($due_coll_sub > 0)
                                         <span class="badge badge-light border mr-1">🏷️ {{ $cash->bank_name }}: {{ number_format($due_coll_sub, 2) }}</span>
@@ -524,12 +546,16 @@
                             <div class="account-method-tags">
                                 @foreach ($bankAccount as $cash)
                                     @php
-                                        $exp_sub = App\Models\BankTransaction::where('pay_type', 'expense')
-                                            ->where('bank_id', $cash->id)
-                                            ->when($filterBranchId && $userBranchId == 1, fn($q) => $q->where('branch_id', $filterBranchId))
-                                            ->when($userBranchId != 1, fn($q) => $q->where('branch_id', $userBranchId))
-                                            ->where('date', $selectedDateStr)
-                                            ->sum('amount');
+                                        if (!empty($dailyCashSummary)) {
+                                            $exp_sub = $dailyCashSummary['by_type_bank']['expense'][$cash->id] ?? 0;
+                                        } else {
+                                            $exp_sub = App\Models\BankTransaction::where('pay_type', 'expense')
+                                                ->where('bank_id', $cash->id)
+                                                ->when($filterBranchId && $userBranchId == 1, fn($q) => $q->where('branch_id', $filterBranchId))
+                                                ->when($userBranchId != 1, fn($q) => $q->where('branch_id', $userBranchId))
+                                                ->where('date', $selectedDateStr)
+                                                ->sum('amount');
+                                        }
                                     @endphp
                                     @if ($exp_sub > 0)
                                         <span class="badge badge-light border mr-1">🏷️ {{ $cash->bank_name }}: {{ number_format($exp_sub, 2) }}</span>
@@ -696,7 +722,11 @@
             <div class="d-flex flex-wrap">
                 @foreach ($bankAccount as $cash)
                     @php
-                        $bBal = function_exists('date_current_balance') ? date_current_balance($cash->id, $selectedDateStr) : (function_exists('bank_balance') ? bank_balance($cash->id) : $cash->balance);
+                        if (!empty($dailyCashSummary) && array_key_exists($cash->id, $dailyCashSummary['bank_balances'] ?? [])) {
+                            $bBal = $dailyCashSummary['bank_balances'][$cash->id];
+                        } else {
+                            $bBal = function_exists('date_current_balance') ? date_current_balance($cash->id, $selectedDateStr) : (function_exists('bank_balance') ? bank_balance($cash->id) : $cash->balance);
+                        }
                     @endphp
                     <div class="bank-pill-badge">
                         <strong class="text-dark">{{ $cash->bank_name }}:</strong>

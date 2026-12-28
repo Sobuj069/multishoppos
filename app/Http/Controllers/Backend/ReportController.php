@@ -47,7 +47,7 @@ class ReportController extends Controller
         $userBranchId = auth()->user()->branch_id;
         $filterBranchId = session('branch_filter_id', null);
 
-        $query = Product::with(['unit.related_unit', 'subCategory', 'racks'])->where('is_service', 0);
+        $query = Product::with(['category', 'unit.related_unit', 'subCategory', 'racks'])->where('is_service', 0);
 
         $targetBranchId = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId != 1 ? $userBranchId : null);
 
@@ -66,21 +66,22 @@ class ReportController extends Controller
 
             if (!empty($allBranchProductIds)) {
                 $query->whereIn('id', $allBranchProductIds);
-                $data['produc'] = Product::whereIn('id', $allBranchProductIds)->with(['unit.related_unit', 'racks'])
+                $data['produc'] = Product::whereIn('id', $allBranchProductIds)
                     ->where('is_service', 0)
                     ->orderBy('created_at', 'DESC')
-                    ->get();
+                    ->limit(200)
+                    ->get(['id', 'name']);
             } else {
-                $data['produc'] = Product::with(['unit.related_unit', 'racks'])
-                    ->where('is_service', 0)
+                $data['produc'] = Product::where('is_service', 0)
                     ->orderBy('created_at', 'DESC')
-                    ->get();
+                    ->limit(200)
+                    ->get(['id', 'name']);
             }
         } else {
-            $data['produc'] = Product::with(['unit.related_unit', 'racks'])
-                ->where('is_service', 0)
+            $data['produc'] = Product::where('is_service', 0)
                 ->orderBy('created_at', 'DESC')
-                ->get();
+                ->limit(200)
+                ->get(['id', 'name']);
             $data['categories'] = Category::orderBy('id', 'desc')->get();
             $data['brands'] = Brand::orderBy('id', 'desc')->get();
             $data['racks'] = Rack::orderBy('name', 'asc')->get();
@@ -120,7 +121,12 @@ class ReportController extends Controller
         $branchIdForStock = ($userBranchId == 1 && $filterBranchId) ? $filterBranchId : ($userBranchId == 1 ? null : $userBranchId);
 
         $allProductsQuery = clone $query;
-        $allProducts = $allProductsQuery->with(['unit.related_unit', 'subCategory', 'racks', 'product_variations'])->get();
+        $allProducts = $allProductsQuery->with(['category', 'unit.related_unit', 'subCategory', 'racks', 'product_variations'])->get();
+
+        // Batch-preload stock, unit cost, variation stock & all movement columns in ~10 SQL queries total instead of N+1!
+        if (function_exists('preload_product_stock_batch') && $allProducts->isNotEmpty()) {
+            preload_product_stock_batch($allProducts->pluck('id')->all(), $branchIdForStock, true);
+        }
 
         // Filter only products that currently have active stock > 0
         $inStockProducts = $allProducts->filter(function ($product) use ($branchIdForStock) {
@@ -576,6 +582,97 @@ class ReportController extends Controller
             $data['bankTransdue'] = BankTransaction::getFakeSum($bankTransDueQuery, 'amount');
 
             $total_expense = Expense::where('date', $sdate)->where('branch_id', $userBranchId)->get();
+        }
+
+        // Pre-aggregate daily cashflow & per-bank breakdowns in 2 grouped SQL queries (eliminates 40+ Blade DB queries!)
+        $activeBanks = BankAccount::where('status', 1)->orderBy('id', 'asc')->get();
+        $data['bankAccount'] = $activeBanks;
+        $hasFakeSale = (auth()->user()?->fake_sale_percentage ?? 0) > 0;
+
+        if (!$hasFakeSale) {
+            $btGrouped = \Illuminate\Support\Facades\DB::table('bank_transactions')
+                ->selectRaw('pay_type, bank_id, SUM(amount) as total_amt')
+                ->where('date', $sdate)
+                ->when($activeBranchId, fn ($q) => $q->where('branch_id', (int) $activeBranchId))
+                ->groupBy('pay_type', 'bank_id')
+                ->get();
+
+            $byType = [];
+            $byTypeBank = [];
+            foreach ($btGrouped as $row) {
+                $pt = (string) $row->pay_type;
+                $bid = (int) $row->bank_id;
+                $amt = (float) $row->total_amt;
+                $byType[$pt] = ($byType[$pt] ?? 0.0) + $amt;
+                $byTypeBank[$pt][$bid] = ($byTypeBank[$pt][$bid] ?? 0.0) + $amt;
+            }
+
+            $invDaySums = \Illuminate\Support\Facades\DB::table('invoices')
+                ->selectRaw('SUM(total_due) as due_sum, SUM(COALESCE(pay_point, 0)) as pt_sum')
+                ->where('date', $sdate)
+                ->when($activeBranchId, fn ($q) => $q->where('branch_id', (int) $activeBranchId))
+                ->first();
+
+            // Pre-compute closing balance on $sdate for all active banks in 2 grouped queries
+            $dayDepWit = \Illuminate\Support\Facades\DB::table('bank_transactions')
+                ->selectRaw("bank_id, SUM(CASE WHEN trans_type = 'deposit' THEN amount ELSE 0 END) as dep, SUM(CASE WHEN trans_type = 'withdraw' THEN amount ELSE 0 END) as wit")
+                ->where('date', $sdate)
+                ->when($activeBranchId, fn ($q) => $q->where('branch_id', (int) $activeBranchId))
+                ->groupBy('bank_id')
+                ->get()
+                ->keyBy('bank_id');
+
+            $dayTrFrom = \Illuminate\Support\Facades\DB::table('bank_transactions')
+                ->selectRaw('from_bank_id, SUM(amount) as amt')
+                ->where('trans_type', 'transfer')
+                ->where('date', $sdate)
+                ->when($activeBranchId, fn ($q) => $q->where('branch_id', (int) $activeBranchId))
+                ->groupBy('from_bank_id')
+                ->pluck('amt', 'from_bank_id');
+
+            $dayTrTo = \Illuminate\Support\Facades\DB::table('bank_transactions')
+                ->selectRaw('to_bank_id, SUM(amount) as amt')
+                ->where('trans_type', 'transfer')
+                ->where('date', $sdate)
+                ->when($activeBranchId, fn ($q) => $q->where('branch_id', (int) $activeBranchId))
+                ->groupBy('to_bank_id')
+                ->pluck('amt', 'to_bank_id');
+
+            $bankBalances = [];
+            foreach ($activeBanks as $acc) {
+                $bid = (int) $acc->id;
+                $openBal = 0.0;
+                if (!empty($acc->branch_id)) {
+                    if (!$activeBranchId || (int) $acc->branch_id === (int) $activeBranchId) {
+                        $openBal = (float) $acc->opening_balance;
+                    }
+                } elseif (!$activeBranchId || (int) $activeBranchId === 1) {
+                    $openBal = (float) $acc->opening_balance;
+                }
+                $dep = (float) ($dayDepWit[$bid]->dep ?? 0);
+                $wit = (float) ($dayDepWit[$bid]->wit ?? 0);
+                $trOut = (float) ($dayTrFrom[$bid] ?? 0);
+                $trIn = (float) ($dayTrTo[$bid] ?? 0);
+                $bankBalances[$bid] = ($openBal + $trIn + $dep) - ($wit + $trOut);
+            }
+
+            $data['dailyCashSummary'] = [
+                'today_sale'            => ($byType['invpay'] ?? 0.0) + ($byType['invpay_edit'] ?? 0.0),
+                'today_sale_edit'       => $byType['invpay_edit'] ?? 0.0,
+                'today_total_due'       => (float) ($invDaySums->due_sum ?? 0),
+                'today_due_coll'        => $byType['duepay'] ?? 0.0,
+                'today_deposit'         => $byType['ownpay'] ?? 0.0,
+                'today_expense'         => $byType['expense'] ?? 0.0,
+                'today_purchase'        => $byType['purchase'] ?? 0.0,
+                'today_pur_due_pay'     => $byType['purdue'] ?? 0.0,
+                'today_transfer'        => $byType['transfer'] ?? 0.0,
+                'today_withdraw'        => $byType['ownwith'] ?? 0.0,
+                'today_total_point_pay' => (float) ($invDaySums->pt_sum ?? 0),
+                'today_rtn_pay'         => ($byType['rtn_pay'] ?? 0.0) + ($byType['rtn_pay_edit'] ?? 0.0),
+                'today_rtn_edit'        => $byType['rtn_pay_edit'] ?? 0.0,
+                'by_type_bank'          => $byTypeBank,
+                'bank_balances'         => $bankBalances,
+            ];
         }
 
         return view('backend.pages.report.daily', $data, compact('today_sale_amount', 'total_expense', 'privious_sale', 'previous_total_sale'));

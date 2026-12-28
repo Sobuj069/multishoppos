@@ -291,11 +291,8 @@
 
             if (isset($invoiceItem)) {
                 foreach ($invoiceItem as $inv) {
-                    $iQuery = App\Models\InvoiceItem::where('invoice_id', $inv->id);
-                    if ($sdateStr && $edateStr) {
-                        $iQuery->whereBetween('date', [$sdateStr, $edateStr]);
-                    }
-                    $items = $iQuery->get();
+                    // Use already eager-loaded invoiceItems (eliminates N+1 query per invoice!)
+                    $items = $inv->relationLoaded('invoiceItems') ? $inv->invoiceItems : collect();
                     foreach ($items as $it) {
                         $kpi_total_qty += ($it->main_qty - $it->rtn_main);
                     }
@@ -423,11 +420,8 @@
                                 @foreach($invoiceItem as $key => $data)
                                     @php
                                         $rowNum++;
-                                        $itemsQuery = App\Models\InvoiceItem::where('invoice_id', $data->id);
-                                        if ($sdateStr && $edateStr) {
-                                            $itemsQuery->whereBetween('date', [$sdateStr, $edateStr]);
-                                        }
-                                        $items = $itemsQuery->get();
+                                        // Use already eager-loaded invoiceItems (eliminates N+1 query per row!)
+                                        $items = $data->relationLoaded('invoiceItems') ? $data->invoiceItems : collect();
                                         $isLockedOrig = (!$hasFilter && $data->original_total_amount !== null);
                                         if ($isLockedOrig) {
                                             $rowDiscount = $data->original_discount_amount !== null ? (float) $data->original_discount_amount : (float) $data->discount_amount;

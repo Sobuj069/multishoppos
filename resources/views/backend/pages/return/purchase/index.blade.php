@@ -392,7 +392,9 @@
                                         </div>
                                     </div>
                                     {{-- delete modal --}}
-                                    <form action="{{ route('return.purchase.delete', $item->id) }}" method="GET">
+                                    <form action="{{ route('return.purchase.delete', $item->id) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
                                         @csrf
                                         <x-delete-modal title="{{ __('Return') }}" id="{{ $item->id }}" />
                                         <input type="hidden" name="return_id" value="{{$item->id}}">

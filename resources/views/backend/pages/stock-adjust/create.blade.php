@@ -343,7 +343,7 @@
             console.log("Autocomplete input element found count:", $("#product_search").length);
             $("#payment_modal_btn").click(function() {
                 // $("#payment_form").submit();
-                // localStorage.clear();
+                // localStorage.removeItem('adjust-items');
             });
 
             $(document).on('change', '#to_branch_id', function() {

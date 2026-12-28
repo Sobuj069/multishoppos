@@ -6854,7 +6854,7 @@ function performCheckout() {
             const sidebarHidden = localStorage.getItem('sidebar_hidden');
             const posViewMode = localStorage.getItem('pos_view_mode');
             
-            localStorage.clear();
+            localStorage.removeItem('pos-items');
             
             // Restore theme and sidebar state
             if (theme) localStorage.setItem('theme', theme);

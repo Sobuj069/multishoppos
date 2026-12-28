@@ -90,6 +90,10 @@ class DashboardController extends Controller
                 $stockProducts = Product::where('is_service', 0)->with('unit.related_unit')->get();
             }
 
+            if (function_exists('preload_product_stock_batch') && $stockProducts->isNotEmpty()) {
+                preload_product_stock_batch($stockProducts->pluck('id')->all(), $branchIdForStock, false);
+            }
+
             $avail_stock = 0;
             $avail_stock_sale = 0;
             $lowStockList = [];
@@ -194,45 +198,50 @@ class DashboardController extends Controller
             $q->where('status', 2)->orWhereIn('order_status', ['returned']);
         })->count();
 
-        // Last 7 Days Daily Sales Velocity Trend (Option A: Locked original + date-wise adjustments)
-        $last7DaysLabels = [];
-        $last7DaysSales = [];
-        $last7DaysOrders = [];
+        // Last 7 Days Daily Sales Velocity Trend & Monthly Analytics (Cached 120s per branch scope for blazing-fast dashboard!)
         $branchScope = $isGlobalSuperAdmin ? null : $scopedBranchIds;
-        for ($i = 6; $i >= 0; $i--) {
-            $cDate = Carbon::today()->subDays($i);
-            $dayStr = $cDate->toDateString();
-            $last7DaysLabels[] = $cDate->format('D (d M)');
+        $chartCacheKey = 'dashboard_charts_optA_' . ($isGlobalSuperAdmin ? 'global' : implode('_', $scopedBranchIds)) . '_' . date('Y-m-d');
+        $chartMetrics = Cache::remember($chartCacheKey, 120, function () use ($isGlobalSuperAdmin, $scopedBranchIds, $branchScope) {
+            $last7DaysLabels = [];
+            $last7DaysSales = [];
+            $last7DaysOrders = [];
+            for ($i = 6; $i >= 0; $i--) {
+                $cDate = Carbon::today()->subDays($i);
+                $dayStr = $cDate->toDateString();
+                $last7DaysLabels[] = $cDate->format('D (d M)');
 
-            $dayMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($dayStr, $dayStr, $branchScope);
-            $dInvQ = Invoice::query()->where('date', $dayStr);
-            if (!$isGlobalSuperAdmin) {
-                $dInvQ->whereIn('branch_id', $scopedBranchIds);
+                $dayMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($dayStr, $dayStr, $branchScope);
+                $dInvQ = Invoice::query()->where('date', $dayStr);
+                if (!$isGlobalSuperAdmin) {
+                    $dInvQ->whereIn('branch_id', $scopedBranchIds);
+                }
+                $last7DaysSales[] = (float) $dayMetrics['net_sale'];
+                $last7DaysOrders[] = (int) $dInvQ->count();
             }
-            $last7DaysSales[] = (float) $dayMetrics['net_sale'];
-            $last7DaysOrders[] = (int) $dInvQ->count();
-        }
-        $data['last7_days_labels'] = $last7DaysLabels;
-        $data['last7_days_sales'] = $last7DaysSales;
-        $data['last7_days_orders'] = $last7DaysOrders;
 
-        // Monthly Statistics for Analytics Chart (Option A: Locked original + date-wise adjustments)
-        $currentYear = date('Y');
-        $monthlySales = [];
-        $monthlyPurchases = [];
-        for ($m = 1; $m <= 12; $m++) {
-            $mStart = Carbon::create($currentYear, $m, 1)->startOfMonth()->toDateString();
-            $mEnd = Carbon::create($currentYear, $m, 1)->endOfMonth()->toDateString();
-            $mMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($mStart, $mEnd, $branchScope);
-            $mPurQ = Purchase::query()->whereBetween('date', [$mStart, $mEnd]);
-            if (!$isGlobalSuperAdmin) {
-                $mPurQ->whereIn('branch_id', $scopedBranchIds);
+            $currentYear = date('Y');
+            $monthlySales = [];
+            $monthlyPurchases = [];
+            for ($m = 1; $m <= 12; $m++) {
+                $mStart = Carbon::create($currentYear, $m, 1)->startOfMonth()->toDateString();
+                $mEnd = Carbon::create($currentYear, $m, 1)->endOfMonth()->toDateString();
+                $mMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($mStart, $mEnd, $branchScope);
+                $mPurQ = Purchase::query()->whereBetween('date', [$mStart, $mEnd]);
+                if (!$isGlobalSuperAdmin) {
+                    $mPurQ->whereIn('branch_id', $scopedBranchIds);
+                }
+                $monthlySales[] = (float) $mMetrics['net_sale'];
+                $monthlyPurchases[] = (float) $mPurQ->sum('total_amount');
             }
-            $monthlySales[] = (float) $mMetrics['net_sale'];
-            $monthlyPurchases[] = (float) $mPurQ->sum('total_amount');
-        }
-        $data['monthly_sales'] = $monthlySales;
-        $data['monthly_purchases'] = $monthlyPurchases;
+
+            return compact('last7DaysLabels', 'last7DaysSales', 'last7DaysOrders', 'monthlySales', 'monthlyPurchases');
+        });
+
+        $data['last7_days_labels'] = $chartMetrics['last7DaysLabels'];
+        $data['last7_days_sales'] = $chartMetrics['last7DaysSales'];
+        $data['last7_days_orders'] = $chartMetrics['last7DaysOrders'];
+        $data['monthly_sales'] = $chartMetrics['monthlySales'];
+        $data['monthly_purchases'] = $chartMetrics['monthlyPurchases'];
 
         return view('backend.pages.dashboard.index', $data, ['data' => $items, 'filter' => 'Today']);
     }

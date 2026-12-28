@@ -832,7 +832,7 @@
 
             if (imeiError) return false;
 
-            localStorage.clear();
+            localStorage.removeItem('pos-items');
             $(this).closest('form').submit();
         });
     </script>

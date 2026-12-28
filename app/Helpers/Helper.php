@@ -654,6 +654,15 @@ if (!function_exists('get_setting')) {
 if (!function_exists('invoiced_qty')) {
     function invoiced_qty($product)
     {
+        if ($product && $product->is_service == 0) {
+            $user = auth()->user();
+            $bId = ($user && $user->branch_id == 1) ? session('branch_filter_id', null) : ($user?->branch_id ?? null);
+            $bKey = $bId ? (string) (int) $bId : 'all';
+            if ((!$user || ($user->fake_sale_percentage ?? 0) <= 0) && isset($GLOBALS['__stock_batch_cache'][$bKey]['invoiced'][(int) $product->id])) {
+                [$m, $s] = $GLOBALS['__stock_batch_cache'][$bKey]['invoiced'][(int) $product->id];
+                return format_product_qty_from_sums($product, $m, $s);
+            }
+        }
         if ($product->is_service == 0) {
             $userBranchId = auth()->user()->branch_id;
             $filterBranchId = session('branch_filter_id', null);
@@ -743,6 +752,15 @@ if (!function_exists('used_qty')) {
 if (!function_exists('returned_qty')) {
     function returned_qty($product)
     {
+        if ($product && $product->is_service == 0) {
+            $user = auth()->user();
+            $bId = ($user && $user->branch_id == 1) ? session('branch_filter_id', null) : ($user?->branch_id ?? null);
+            $bKey = $bId ? (string) (int) $bId : 'all';
+            if ((!$user || ($user->fake_sale_percentage ?? 0) <= 0) && isset($GLOBALS['__stock_batch_cache'][$bKey]['returned'][(int) $product->id])) {
+                [$m, $s] = $GLOBALS['__stock_batch_cache'][$bKey]['returned'][(int) $product->id];
+                return format_product_qty_from_sums($product, $m, $s);
+            }
+        }
         if ($product->is_service == 0) {
             $userBranchId = auth()->user()->branch_id;
             $filterBranchId = session('branch_filter_id', null);
@@ -788,6 +806,15 @@ if (!function_exists('returned_qty')) {
 if (!function_exists('return_pur_qty')) {
     function return_pur_qty($product)
     {
+        if ($product && $product->is_service == 0) {
+            $user = auth()->user();
+            $bId = ($user && $user->branch_id == 1) ? session('branch_filter_id', null) : ($user?->branch_id ?? null);
+            $bKey = $bId ? (string) (int) $bId : 'all';
+            if ((!$user || ($user->fake_sale_percentage ?? 0) <= 0) && isset($GLOBALS['__stock_batch_cache'][$bKey]['return_pur'][(int) $product->id])) {
+                [$m, $s] = $GLOBALS['__stock_batch_cache'][$bKey]['return_pur'][(int) $product->id];
+                return format_product_qty_from_sums($product, $m, $s);
+            }
+        }
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
@@ -849,6 +876,15 @@ if (!function_exists('return_pur_qty')) {
 if (!function_exists('stock_transfer_qty')) {
     function stock_transfer_qty($product)
     {
+        if ($product && $product->is_service == 0) {
+            $user = auth()->user();
+            $bId = ($user && $user->branch_id == 1) ? session('branch_filter_id', null) : ($user?->branch_id ?? null);
+            $bKey = $bId ? (string) (int) $bId : 'all';
+            if ((!$user || ($user->fake_sale_percentage ?? 0) <= 0) && isset($GLOBALS['__stock_batch_cache'][$bKey]['transfer_out'][(int) $product->id])) {
+                [$m, $s] = $GLOBALS['__stock_batch_cache'][$bKey]['transfer_out'][(int) $product->id];
+                return format_product_qty_from_sums($product, $m, $s);
+            }
+        }
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
@@ -911,6 +947,15 @@ if (!function_exists('stock_transfer_qty')) {
 if (!function_exists('stock_receive_qty')) {
     function stock_receive_qty($product)
     {
+        if ($product && $product->is_service == 0) {
+            $user = auth()->user();
+            $bId = ($user && $user->branch_id == 1) ? session('branch_filter_id', null) : ($user?->branch_id ?? null);
+            $bKey = $bId ? (string) (int) $bId : 'all';
+            if ((!$user || ($user->fake_sale_percentage ?? 0) <= 0) && isset($GLOBALS['__stock_batch_cache'][$bKey]['transfer_in'][(int) $product->id])) {
+                [$m, $s] = $GLOBALS['__stock_batch_cache'][$bKey]['transfer_in'][(int) $product->id];
+                return format_product_qty_from_sums($product, $m, $s);
+            }
+        }
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
@@ -973,6 +1018,15 @@ if (!function_exists('stock_receive_qty')) {
 if (!function_exists('damaged_qty')) {
     function damaged_qty($product)
     {
+        if ($product && $product->is_service == 0) {
+            $user = auth()->user();
+            $bId = ($user && $user->branch_id == 1) ? session('branch_filter_id', null) : ($user?->branch_id ?? null);
+            $bKey = $bId ? (string) (int) $bId : 'all';
+            if ((!$user || ($user->fake_sale_percentage ?? 0) <= 0) && isset($GLOBALS['__stock_batch_cache'][$bKey]['damaged'][(int) $product->id])) {
+                [$m, $s] = $GLOBALS['__stock_batch_cache'][$bKey]['damaged'][(int) $product->id];
+                return format_product_qty_from_sums($product, $m, $s);
+            }
+        }
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
@@ -1036,6 +1090,15 @@ if (!function_exists('damaged_qty')) {
 if (!function_exists('adjust_in')) {
     function adjust_in($product)
     {
+        if ($product && $product->is_service == 0) {
+            $user = auth()->user();
+            $bId = ($user && $user->branch_id == 1) ? session('branch_filter_id', null) : ($user?->branch_id ?? null);
+            $bKey = $bId ? (string) (int) $bId : 'all';
+            if ((!$user || ($user->fake_sale_percentage ?? 0) <= 0) && isset($GLOBALS['__stock_batch_cache'][$bKey]['adjust_in'][(int) $product->id])) {
+                [$m, $s] = $GLOBALS['__stock_batch_cache'][$bKey]['adjust_in'][(int) $product->id];
+                return format_product_qty_from_sums($product, $m, $s);
+            }
+        }
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
@@ -1083,6 +1146,15 @@ if (!function_exists('adjust_in')) {
 if (!function_exists('adjust_out')) {
     function adjust_out($product)
     {
+        if ($product && $product->is_service == 0) {
+            $user = auth()->user();
+            $bId = ($user && $user->branch_id == 1) ? session('branch_filter_id', null) : ($user?->branch_id ?? null);
+            $bKey = $bId ? (string) (int) $bId : 'all';
+            if ((!$user || ($user->fake_sale_percentage ?? 0) <= 0) && isset($GLOBALS['__stock_batch_cache'][$bKey]['adjust_out'][(int) $product->id])) {
+                [$m, $s] = $GLOBALS['__stock_batch_cache'][$bKey]['adjust_out'][(int) $product->id];
+                return format_product_qty_from_sums($product, $m, $s);
+            }
+        }
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
@@ -1129,6 +1201,15 @@ if (!function_exists('adjust_out')) {
 if (!function_exists('purchased_qty')) {
     function purchased_qty($product)
     {
+        if ($product && $product->is_service == 0) {
+            $user = auth()->user();
+            $bId = ($user && $user->branch_id == 1) ? session('branch_filter_id', null) : ($user?->branch_id ?? null);
+            $bKey = $bId ? (string) (int) $bId : 'all';
+            if ((!$user || ($user->fake_sale_percentage ?? 0) <= 0) && isset($GLOBALS['__stock_batch_cache'][$bKey]['purchase'][(int) $product->id])) {
+                $row = $GLOBALS['__stock_batch_cache'][$bKey]['purchase'][(int) $product->id];
+                return format_product_qty_from_sums($product, (float) $row->pur_main, (float) $row->pur_sub);
+            }
+        }
         if ($product->is_service == 0) {
 
             $userBranchId = auth()->user()->branch_id;
@@ -1299,6 +1380,182 @@ if (!function_exists('product_stock')) {
     }
 }
 
+if (!function_exists('format_product_qty_from_sums')) {
+    function format_product_qty_from_sums($product, float $mainSum, float $subSum): string
+    {
+        if (!$product || $product->is_service != 0) {
+            return 'Service Product';
+        }
+        $unit = $product->unit;
+        if (!$unit || $unit->related_unit == null) {
+            return (float) $mainSum . ' ' . ($unit->name ?? 'pcs');
+        }
+        $factor = ($unit->related_value && $unit->related_value > 0) ? (float) $unit->related_value : 1;
+        $totalSub = ($mainSum * $factor) + $subSum;
+        $mQty = floor($totalSub / $factor);
+        $sQty = fmod($totalSub, $factor);
+        if ($sQty == 0) {
+            return $mQty . ' ' . $unit->name;
+        }
+        return $mQty . ' ' . $unit->name . ' ' . $sQty . ' ' . $unit->related_unit->name;
+    }
+}
+
+if (!function_exists('preload_product_stock_batch')) {
+    /**
+     * Batch-preload stock, unit cost, variation stock, and optional movement stats for many products
+     * in ~4-10 grouped SQL queries total instead of N+1 queries per product row.
+     */
+    function preload_product_stock_batch(array $productIds, $branchId = null, bool $includeMovementStats = false): void
+    {
+        $productIds = array_values(array_unique(array_filter(array_map('intval', $productIds))));
+        if (empty($productIds)) {
+            return;
+        }
+
+        $user = auth()->user();
+        // When fake_sale_percentage > 0, let per-row fake-sale filtering run as designed
+        if ($user && ($user->fake_sale_percentage ?? 0) > 0) {
+            return;
+        }
+
+        if ($branchId === null) {
+            $userBranchId = $user ? $user->branch_id : null;
+            $filterBranchId = session('branch_filter_id', null);
+            $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
+        }
+        $bKey = $branchId ? (string) (int) $branchId : 'all';
+
+        if (!isset($GLOBALS['__stock_batch_cache'])) {
+            $GLOBALS['__stock_batch_cache'] = [];
+        }
+        if (!isset($GLOBALS['__stock_batch_cache'][$bKey])) {
+            $GLOBALS['__stock_batch_cache'][$bKey] = [
+                'purchase' => [],
+                'transfer_in_legacy' => [],
+                'adjust_in' => [],
+                'adjust_out' => [],
+                'variations' => [],
+                'movements_loaded' => false,
+                'invoiced' => [],
+                'returned' => [],
+                'return_pur' => [],
+                'transfer_out' => [],
+                'transfer_in' => [],
+                'damaged' => [],
+            ];
+        }
+
+        $cache = &$GLOBALS['__stock_batch_cache'][$bKey];
+
+        // 1. Purchase Items (active stock + FIFO unit cost + total purchased qty in 1 query!)
+        $purQ = \Illuminate\Support\Facades\DB::table('purchase_items')
+            ->selectRaw('product_id, SUM(stock_qty) as stock_sum, SUM(CASE WHEN stock_qty > 0 THEN stock_qty ELSE 0 END) as active_stock, SUM(CASE WHEN stock_qty > 0 THEN stock_qty * rate ELSE 0 END) as active_rate_val, SUM(main_qty) as all_main, SUM(COALESCE(sub_qty, 0)) as all_sub, SUM(COALESCE(actual_main, main_qty)) as pur_main, SUM(COALESCE(actual_sub, sub_qty, 0)) as pur_sub, SUM(subtotal) as all_subtotal')
+            ->whereIn('product_id', $productIds)
+            ->groupBy('product_id');
+        if ($branchId) {
+            $purQ->where('branch_id', (int) $branchId);
+        }
+        foreach ($productIds as $pid) {
+            if (!isset($cache['purchase'][$pid])) {
+                $cache['purchase'][$pid] = (object) ['stock_sum' => 0, 'active_stock' => 0, 'active_rate_val' => 0, 'all_main' => 0, 'all_sub' => 0, 'pur_main' => 0, 'pur_sub' => 0, 'all_subtotal' => 0];
+            }
+        }
+        foreach ($purQ->get() as $row) {
+            $cache['purchase'][(int) $row->product_id] = $row;
+        }
+
+        // 2. Legacy received transfers without Purchase row (1 query)
+        $trLegQ = \Illuminate\Support\Facades\DB::table('transfer_items')
+            ->selectRaw('product_id, SUM(main_qty) as m, SUM(COALESCE(sub_qty, 0)) as s')
+            ->whereIn('product_id', $productIds)
+            ->where('status', 1)
+            ->whereNotExists(function ($sub) {
+                $sub->select(\Illuminate\Support\Facades\DB::raw(1))
+                    ->from('purchases')
+                    ->whereColumn('purchases.transfer_id', 'transfer_items.transfer_id');
+            })
+            ->groupBy('product_id');
+        if ($branchId) {
+            $trLegQ->where('to_branch_id', (int) $branchId);
+        }
+        foreach ($productIds as $pid) {
+            if (!isset($cache['transfer_in_legacy'][$pid])) {
+                $cache['transfer_in_legacy'][$pid] = [0.0, 0.0];
+            }
+        }
+        foreach ($trLegQ->get() as $row) {
+            $cache['transfer_in_legacy'][(int) $row->product_id] = [(float) $row->m, (float) $row->s];
+        }
+
+        // 3. Adjust Stock In & Out (1 query for both!)
+        $adjQ = \Illuminate\Support\Facades\DB::table('adjust_stock_items')
+            ->selectRaw('product_id, SUM(CASE WHEN stock_status = 1 THEN main_qty ELSE 0 END) as in_m, SUM(CASE WHEN stock_status = 1 THEN COALESCE(sub_qty, 0) ELSE 0 END) as in_s, SUM(CASE WHEN stock_status = 0 THEN main_qty ELSE 0 END) as out_m, SUM(CASE WHEN stock_status = 0 THEN COALESCE(sub_qty, 0) ELSE 0 END) as out_s')
+            ->whereIn('product_id', $productIds)
+            ->groupBy('product_id');
+        if ($branchId) {
+            $adjQ->where('branch_id', (int) $branchId);
+        }
+        foreach ($productIds as $pid) {
+            if (!isset($cache['adjust_in'][$pid])) {
+                $cache['adjust_in'][$pid] = [0.0, 0.0];
+                $cache['adjust_out'][$pid] = [0.0, 0.0];
+            }
+        }
+        foreach ($adjQ->get() as $row) {
+            $cache['adjust_in'][(int) $row->product_id] = [(float) $row->in_m, (float) $row->in_s];
+            $cache['adjust_out'][(int) $row->product_id] = [(float) $row->out_m, (float) $row->out_s];
+        }
+
+        // 4. Variation stock (1 query)
+        $varQ = \Illuminate\Support\Facades\DB::table('purchase_items')
+            ->selectRaw('product_variation_id, SUM(stock_qty) as s')
+            ->whereIn('product_id', $productIds)
+            ->whereNotNull('product_variation_id')
+            ->groupBy('product_variation_id');
+        if ($branchId) {
+            $varQ->where('branch_id', (int) $branchId);
+        }
+        foreach ($varQ->get() as $row) {
+            $cache['variations'][(int) $row->product_variation_id] = (float) $row->s;
+        }
+
+        // 5. Optional Movement Stats for Stock Report (1 grouped query per table)
+        if ($includeMovementStats) {
+            $tables = [
+                'invoiced'     => ['invoice_items', 'actual_main', 'actual_sub', 'branch_id', null],
+                'returned'     => ['return_items', 'main_qty', 'sub_qty', 'branch_id', null],
+                'return_pur'   => ['return_purchase_items', 'main_qty', 'sub_qty', 'branch_id', null],
+                'damaged'      => ['damage_items', 'main_qty', 'sub_qty', 'branch_id', null],
+                'transfer_out' => ['transfer_items', 'main_qty', 'sub_qty', 'from_branch_id', null],
+                'transfer_in'  => ['transfer_items', 'main_qty', 'sub_qty', 'to_branch_id', ['status', 1]],
+            ];
+
+            foreach ($tables as $tKey => [$tbl, $mCol, $sCol, $bCol, $extraCond]) {
+                foreach ($productIds as $pid) {
+                    if (!isset($cache[$tKey][$pid])) {
+                        $cache[$tKey][$pid] = [0.0, 0.0];
+                    }
+                }
+                $q = \Illuminate\Support\Facades\DB::table($tbl)
+                    ->selectRaw("product_id, SUM(COALESCE({$mCol}, 0)) as m, SUM(COALESCE({$sCol}, 0)) as s")
+                    ->whereIn('product_id', $productIds)
+                    ->groupBy('product_id');
+                if ($branchId) {
+                    $q->where($bCol, (int) $branchId);
+                }
+                if ($extraCond) {
+                    $q->where($extraCond[0], $extraCond[1]);
+                }
+                foreach ($q->get() as $row) {
+                    $cache[$tKey][(int) $row->product_id] = [(float) $row->m, (float) $row->s];
+                }
+            }
+            $cache['movements_loaded'] = true;
+        }
+    }
+}
+
 if (!function_exists('product_fake_stock_val')) {
     function product_fake_stock_val($product, $branchId = null)
     {
@@ -1306,19 +1563,32 @@ if (!function_exists('product_fake_stock_val')) {
             return 0;
         }
 
+        $user = auth()->user();
         if ($branchId === null) {
-            $user = auth()->user();
             $userBranchId   = $user ? $user->branch_id : null;
             $filterBranchId = session('branch_filter_id', null);
-            if ($userBranchId == 1) {
-                $branchId = $filterBranchId;
-            } else {
-                $branchId = $userBranchId;
-            }
+            $branchId = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
         }
 
         $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
         if ($factor <= 0) $factor = 1;
+
+        $hasFakeSale = $user && ($user->fake_sale_percentage ?? 0) > 0;
+        $bKey = $branchId ? (string) (int) $branchId : 'all';
+        $pid = (int) $product->id;
+
+        // O(1) Fast-path from preloaded batch cache (0 SQL queries!)
+        if (!$hasFakeSale && isset($GLOBALS['__stock_batch_cache'][$bKey]['purchase'][$pid])) {
+            $c = $GLOBALS['__stock_batch_cache'][$bKey];
+            $actualStock = (float) $c['purchase'][$pid]->stock_sum;
+            [$trM, $trS] = $c['transfer_in_legacy'][$pid] ?? [0.0, 0.0];
+            [$inM, $inS] = $c['adjust_in'][$pid] ?? [0.0, 0.0];
+            [$outM, $outS] = $c['adjust_out'][$pid] ?? [0.0, 0.0];
+            $transInQty = ($trM * $factor) + $trS;
+            $adjInQty = ($inM * $factor) + $inS;
+            $adjOutQty = ($outM * $factor) + $outS;
+            return max(0, (float) ($actualStock + $transInQty + $adjInQty - $adjOutQty));
+        }
 
         // 1. Purchase Items
         $query = PurchaseItem::where('product_id', $product->id);
@@ -1343,55 +1613,37 @@ if (!function_exists('product_fake_stock_val')) {
             return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
         });
 
-        // 3. Adjust In
-        $adjInQuery = AdjustStockItem::where('product_id', $product->id)->where('stock_status', 1);
-        if ($branchId) {
-            $adjInQuery->where('branch_id', $branchId);
+        // 3. Adjust In & Out (combined in 1 SQL query instead of 2)
+        $adjRow = \Illuminate\Support\Facades\DB::table('adjust_stock_items')
+            ->selectRaw('SUM(CASE WHEN stock_status = 1 THEN main_qty ELSE 0 END) as in_m, SUM(CASE WHEN stock_status = 1 THEN COALESCE(sub_qty, 0) ELSE 0 END) as in_s, SUM(CASE WHEN stock_status = 0 THEN main_qty ELSE 0 END) as out_m, SUM(CASE WHEN stock_status = 0 THEN COALESCE(sub_qty, 0) ELSE 0 END) as out_s')
+            ->where('product_id', $product->id)
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
+            ->first();
+        $adjInQty = (((float) ($adjRow->in_m ?? 0)) * $factor) + (float) ($adjRow->in_s ?? 0);
+        $adjOutQty = (((float) ($adjRow->out_m ?? 0)) * $factor) + (float) ($adjRow->out_s ?? 0);
+
+        // 5. Invoices & Returns with Fake Sales — SKIP completely when fake_sale_percentage <= 0!
+        $fakeDelta = 0.0;
+        if ($hasFakeSale) {
+            $invQuery = InvoiceItem::with('invoice')->where('product_id', $product->id);
+            $retQuery = ReturnItem::with('return.invoice')->where('product_id', $product->id);
+            if ($branchId) {
+                $invQuery->where('branch_id', $branchId);
+                $retQuery->where('branch_id', $branchId);
+            }
+
+            $allInvoices = $invQuery->get();
+            $actualInvoiced = $allInvoices->sum(fn ($item) => ($item->main_qty * $factor) + ($item->sub_qty ?? 0));
+            $fakeInvoiced = InvoiceItem::filterByFakeSale($allInvoices)->sum(fn ($item) => ($item->main_qty * $factor) + ($item->sub_qty ?? 0));
+
+            $allReturns = $retQuery->get();
+            $actualReturned = $allReturns->sum(fn ($item) => ($item->main_qty * $factor) + ($item->sub_qty ?? 0));
+            $fakeReturned = ReturnItem::filterByFakeSale($allReturns)->sum(fn ($item) => ($item->main_qty * $factor) + ($item->sub_qty ?? 0));
+
+            $fakeDelta = ($actualInvoiced - $fakeInvoiced) - ($actualReturned - $fakeReturned);
         }
-        $adjInItems = $adjInQuery->get();
-        $adjInQty = $adjInItems->sum(function ($item) use ($factor) {
-            return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
-        });
 
-        // 4. Adjust Out
-        $adjOutQuery = AdjustStockItem::where('product_id', $product->id)->where('stock_status', 0);
-        if ($branchId) {
-            $adjOutQuery->where('branch_id', $branchId);
-        }
-        $adjOutItems = $adjOutQuery->get();
-        $adjOutQty = $adjOutItems->sum(function ($item) use ($factor) {
-            return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
-        });
-
-        // 5. Invoices & Returns with Fake Sales
-        $invQuery = InvoiceItem::with('invoice')->where('product_id', $product->id);
-        $retQuery = ReturnItem::with('return.invoice')->where('product_id', $product->id);
-        if ($branchId) {
-            $invQuery->where('branch_id', $branchId);
-            $retQuery->where('branch_id', $branchId);
-        }
-
-        $allInvoices = $invQuery->get();
-        $actualInvoiced = $allInvoices->sum(function ($item) use ($factor) {
-            return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
-        });
-
-        $fakeInvoices = InvoiceItem::filterByFakeSale($allInvoices);
-        $fakeInvoiced = $fakeInvoices->sum(function ($item) use ($factor) {
-            return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
-        });
-
-        $allReturns = $retQuery->get();
-        $actualReturned = $allReturns->sum(function ($item) use ($factor) {
-            return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
-        });
-
-        $fakeReturns = ReturnItem::filterByFakeSale($allReturns);
-        $fakeReturned = $fakeReturns->sum(function ($item) use ($factor) {
-            return ($item->main_qty * $factor) + ($item->sub_qty ?? 0);
-        });
-
-        $fakeStock = $actualStock + $transInQty + $adjInQty - $adjOutQty + ($actualInvoiced - $fakeInvoiced) - ($actualReturned - $fakeReturned);
+        $fakeStock = $actualStock + $transInQty + $adjInQty - $adjOutQty + $fakeDelta;
         return max(0, (float) $fakeStock);
     }
 }
@@ -1405,6 +1657,26 @@ if (!function_exists('product_purchase_unit_cost')) {
 
         $factor = ($product->unit && $product->unit->related_value) ? (float)$product->unit->related_value : 1;
         if ($factor <= 0) $factor = 1;
+
+        // O(1) Fast-path from preloaded batch cache (0 SQL queries!)
+        $user = auth()->user();
+        $effBranch = $branchId;
+        if ($effBranch === null && $user) {
+            $effBranch = ($user->branch_id == 1) ? session('branch_filter_id', null) : $user->branch_id;
+        }
+        $bKey = $effBranch ? (string) (int) $effBranch : 'all';
+        $pid = (int) $product->id;
+        if (isset($GLOBALS['__stock_batch_cache'][$bKey]['purchase'][$pid])) {
+            $row = $GLOBALS['__stock_batch_cache'][$bKey]['purchase'][$pid];
+            if ((float) $row->active_stock > 0) {
+                return ((float) $row->active_rate_val / $factor) / (float) $row->active_stock;
+            }
+            $totalPurQty = (float) $row->all_main + ((float) $row->all_sub / $factor);
+            if ($totalPurQty > 0 && (float) $row->all_subtotal > 0) {
+                return ((float) $row->all_subtotal / $totalPurQty) / $factor;
+            }
+            return ((float) ($product->purchase_price ?? 0)) / $factor;
+        }
 
         // 1. Check active remaining stock batches in PurchaseItem (FIFO / remaining stock batches)
         $activeBatches = \App\Models\PurchaseItem::where('product_id', $product->id)
@@ -2439,8 +2711,14 @@ function productStockUpdate($productId, $requiredQty, $variationId = null)
 
 function variation_stock($variation)
 {
-    $userBranchId = auth()->user()->branch_id;
-    $filterBranchId = session('branch_filter_id', auth()->user()->branch_id);
+    $user = auth()->user();
+    $userBranchId = $user ? $user->branch_id : 1;
+    $filterBranchId = session('branch_filter_id', $userBranchId);
+    $effBranch = ($userBranchId == 1) ? $filterBranchId : $userBranchId;
+    $bKey = $effBranch ? (string) (int) $effBranch : 'all';
+    if (isset($GLOBALS['__stock_batch_cache'][$bKey]['variations']) && array_key_exists((int) $variation, $GLOBALS['__stock_batch_cache'][$bKey]['variations'])) {
+        return (float) $GLOBALS['__stock_batch_cache'][$bKey]['variations'][(int) $variation];
+    }
 
     if ($userBranchId == 1) {
         // যদি super admin হয়

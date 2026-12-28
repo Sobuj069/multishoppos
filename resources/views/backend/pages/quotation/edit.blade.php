@@ -1011,7 +1011,7 @@
                 });
                 return false;
             }
-            localStorage.clear();
+            localStorage.removeItem('pos-items');
             $("#payment_form").submit();
         });
 

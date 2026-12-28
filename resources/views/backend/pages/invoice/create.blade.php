@@ -1581,7 +1581,7 @@
                 });
                 return false;
             }
-            localStorage.clear();
+            localStorage.removeItem('pos-items');
             $("#payment_form").submit();
             $(this).prop('disabled', true).text('Processing...');
         });
@@ -1799,6 +1799,10 @@
             $('#cameraScannerModal').on('hidden.bs.modal', function () {
                 stopScanner();
             });
+        });
+    </script>
+    @endif
+
     <script>
         $(document).ready(function() {
             // Handle Sale Type dropdown change

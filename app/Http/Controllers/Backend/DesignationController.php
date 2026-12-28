@@ -17,7 +17,7 @@ class DesignationController extends Controller
     public function store(Request $request)
     {
         $request->validate(['name' => 'required']);
-        Designation::create($request->all());
+        Designation::create($request->only(['name', 'description', 'status']));
         session()->flash('success', __('Designation created successfully'));
         return back();
     }
@@ -26,7 +26,7 @@ class DesignationController extends Controller
     {
         $request->validate(['name' => 'required']);
         $designation = Designation::findOrFail($id);
-        $designation->update($request->all());
+        $designation->update($request->only(['name', 'description', 'status']));
         session()->flash('success', __('Designation updated successfully'));
         return back();
     }

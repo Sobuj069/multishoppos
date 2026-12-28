@@ -639,7 +639,7 @@
         });
 
         $("#checkout").on("click", function() {
-            localStorage.clear();
+            localStorage.removeItem('use-items');
         });
     </script>
 @endpush

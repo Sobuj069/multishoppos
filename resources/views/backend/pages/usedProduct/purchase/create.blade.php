@@ -482,7 +482,7 @@
             } else {
                 //submit purchaseForm
                 $("#purchaseForm").submit();
-                localStorage.clear();
+                localStorage.removeItem('pur-items');
             }
         });
 

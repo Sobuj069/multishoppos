@@ -508,8 +508,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::post('/supplier/store', 'paySupplierStore')->name('pay-supplier-store');
 
         // --------------------> destroy <--------------------
-        Route::match(['get', 'post', 'delete'], '/customer/destroy/{id}', 'customerDestroy')->name('customer-destroy');
-        Route::match(['get', 'post', 'delete'], '/supplier/destroy/{id}', 'supplierDestroy')->name('supplier-destroy');
+        Route::match(['post', 'delete'], '/customer/destroy/{id}', 'customerDestroy')->name('customer-destroy');
+        Route::match(['post', 'delete'], '/supplier/destroy/{id}', 'supplierDestroy')->name('supplier-destroy');
     });
 
     // --------------------> expense <--------------------
@@ -687,11 +687,11 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
         Route::get('return/sale', 'index')->name('return.sale');
         Route::get('return/sale/{id}', 'create')->name('return.create');
         Route::post('return/sale/submit', 'insert')->name('return.insert');
-        Route::get('return/sale/delete/{id}', 'delete')->name('return.delete');
+        Route::delete('return/sale/delete/{id}', 'delete')->name('return.delete');
     });
 
     Route::controller(ReturnPurchaseController::class)->group(function () {
-        Route::get('return/purchase/delete/{id}', 'destroy')->name('return.purchase.delete');
+        Route::delete('return/purchase/delete/{id}', 'destroy')->name('return.purchase.delete');
     });
 
     Route::resource('rtnPurchase', ReturnPurchaseController::class);

@@ -23,7 +23,7 @@ class ServiceCenterController extends Controller
     {
         $request->validate(['name' => 'required']);
         
-        ServiceCenter::create($request->all() + ['created_by' => auth()->id()]);
+        ServiceCenter::create($request->only(['name', 'phone', 'email', 'address', 'status']) + ['created_by' => auth()->id()]);
 
         session()->flash('success', __('Service Center Created Successfully'));
         return redirect()->route('service-center.index');
@@ -39,7 +39,7 @@ class ServiceCenterController extends Controller
     {
         $center = ServiceCenter::findOrFail($id);
         $request->validate(['name' => 'required']);
-        $center->update($request->all());
+        $center->update($request->only(['name', 'phone', 'email', 'address', 'status']));
 
         session()->flash('success', __('Service Center Updated Successfully'));
         return redirect()->route('service-center.index');

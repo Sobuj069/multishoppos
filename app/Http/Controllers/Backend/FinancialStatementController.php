@@ -215,6 +215,9 @@ class FinancialStatementController extends Controller
         }
         $totalInventoryValue = 0;
         $products = $productsQuery->get();
+        if (function_exists('preload_product_stock_batch') && $products->isNotEmpty()) {
+            preload_product_stock_batch($products->pluck('id')->all(), $branchId, false);
+        }
         foreach ($products as $p) {
             $qty = (float) (function_exists('product_fake_stock_val') ? product_fake_stock_val($p, $branchId) : ($p->main_qty ?? 0));
             if ($qty > 0) {

@@ -17,7 +17,7 @@ class DepartmentController extends Controller
     public function store(Request $request)
     {
         $request->validate(['name' => 'required']);
-        Department::create($request->all());
+        Department::create($request->only(['name', 'description', 'status']));
         session()->flash('success', __('Department created successfully'));
         return back();
     }
@@ -26,7 +26,7 @@ class DepartmentController extends Controller
     {
         $request->validate(['name' => 'required']);
         $department = Department::findOrFail($id);
-        $department->update($request->all());
+        $department->update($request->only(['name', 'description', 'status']));
         session()->flash('success', __('Department updated successfully'));
         return back();
     }

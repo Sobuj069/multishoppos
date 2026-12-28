@@ -898,7 +898,7 @@
         });
 
         $("#checkout").on("click", function() {
-            localStorage.clear();
+            localStorage.removeItem('exchng-items');
         });
     </script>
 @endpush

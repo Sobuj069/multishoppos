@@ -17,7 +17,7 @@ class LeaveTypeController extends Controller
     public function store(Request $request)
     {
         $request->validate(['name' => 'required', 'days' => 'required|numeric']);
-        LeaveType::create($request->all());
+        LeaveType::create($request->only(['name', 'days', 'description', 'status']));
         session()->flash('success', __('Leave Type created successfully'));
         return back();
     }
@@ -25,7 +25,7 @@ class LeaveTypeController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate(['name' => 'required', 'days' => 'required|numeric']);
-        LeaveType::findOrFail($id)->update($request->all());
+        LeaveType::findOrFail($id)->update($request->only(['name', 'days', 'description', 'status']));
         session()->flash('success', __('Leave Type updated successfully'));
         return back();
     }
