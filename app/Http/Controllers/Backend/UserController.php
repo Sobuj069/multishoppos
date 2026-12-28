@@ -71,14 +71,20 @@ class UserController extends Controller
         $user->address = $request->address;
         $user->status = $request->status ?? 1;
         $user->fake_sale_percentage = $request->fake_sale_percentage;
-        $user->password = Hash::make($request->password_confirmation);
+        $user->password = Hash::make($request->password);
 
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $name = time() . '-' . rand(0, 9999999) . '-' . Str::slug($user->name ?: 'user') . '.' . $image->getClientOriginalExtension();
-            $destinationPath = public_path('uploads/users');
-            $image->move($destinationPath, $name);
-            $user->image = $name;
+            if ($image && $image->isValid()) {
+                $ext = strtolower($image->getClientOriginalExtension());
+                $mime = strtolower((string) $image->getMimeType());
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) && str_starts_with($mime, 'image/')) {
+                    $name = time() . '-' . bin2hex(random_bytes(4)) . '-' . Str::slug($user->name ?: 'user') . '.' . $ext;
+                    $destinationPath = public_path('uploads/users');
+                    $image->move($destinationPath, $name);
+                    $user->image = $name;
+                }
+            }
         }
         $user->save();
         session()->flash('success', __('User created successfully'));
@@ -147,16 +153,22 @@ class UserController extends Controller
         }
 
         if ($request->hasFile('image')) {
-            if ($user->image && $user->image != 'profile.svg') {
-                if (file_exists(public_path('uploads/users/' . $user->image))) {
-                    @unlink(public_path('uploads/users/' . $user->image));
+            $image = $request->file('image');
+            if ($image && $image->isValid()) {
+                $ext = strtolower($image->getClientOriginalExtension());
+                $mime = strtolower((string) $image->getMimeType());
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) && str_starts_with($mime, 'image/')) {
+                    if ($user->image && $user->image != 'profile.svg') {
+                        if (file_exists(public_path('uploads/users/' . $user->image))) {
+                            @unlink(public_path('uploads/users/' . $user->image));
+                        }
+                    }
+                    $name = time() . '-' . bin2hex(random_bytes(4)) . '-' . Str::slug($user->name ?: 'user') . '.' . $ext;
+                    $destinationPath = public_path('uploads/users');
+                    $image->move($destinationPath, $name);
+                    $user->image = $name;
                 }
             }
-            $image = $request->file('image');
-            $name = time() . '-' . rand(0, 9999999) . '-' . Str::slug($user->name ?: 'user') . '.' . $image->getClientOriginalExtension();
-            $destinationPath = public_path('uploads/users');
-            $image->move($destinationPath, $name);
-            $user->image = $name;
         }
         $user->save();
         session()->flash('success', __('User updated successfully'));

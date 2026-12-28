@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Security: Block execution of PHP or script files inside uploads directory
+    RewriteRule ^uploads/.*\.(php|phtml|php3|php4|php5|php7|phar|pl|py|jsp|asp|sh|cgi)$ - [F,L,NC]
+
     # LiteSpeed & CloudLinux timeout prevention for AI importer
     <IfModule Litespeed>
         RewriteRule .* - [E=noconntimeout:1]

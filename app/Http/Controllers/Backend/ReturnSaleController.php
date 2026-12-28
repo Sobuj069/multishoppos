@@ -305,6 +305,17 @@ class ReturnSaleController extends Controller
         $oldPaid = (float) $invoice->total_paid;
         $oldTotal = (float) $invoice->total_amount;
 
+        // Option A: Lock original invoice baseline BEFORE reducing invoice totals on return,
+        // preventing double-deduction when date-range reports subtract ReturnTbl.total_return on $returnDate.
+        if (\App\Models\InvoiceAdjustment::ensureTableExists() && $invoice->original_total_amount === null) {
+            $origPurCost = (float) InvoiceItem::where('invoice_id', $invoice->id)->sum('pur_subtotal');
+            $invoice->original_total_amount = $oldTotal;
+            $invoice->original_estimated_amount = (float) $invoice->estimated_amount;
+            $invoice->original_discount_amount = (float) $invoice->discount_amount;
+            $invoice->original_pur_cost = $origPurCost;
+            $invoice->save();
+        }
+
         $newEstimated = max(0, $invoice->estimated_amount - $rtnTable->estimated_amount);
         $newDiscountAmount = max(0, $invoice->discount_amount - $rtnTable->discount_amount);
         $newTotal = max(0, $oldTotal - $returnAmount);

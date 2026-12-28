@@ -13,9 +13,23 @@ class ColorController extends Controller
     /**
      * Display a listing of the resource.
      */
+    private function activeTenantId(): ?int
+    {
+        $user = auth()->user();
+        $tId = $user?->tenant_id ?? session('saas_active_tenant_id');
+        return !empty($tId) ? (int) $tId : null;
+    }
+
     public function index()
     {
-        $product_color = ProductColor::orderBy('color', 'ASC')->get();
+        $tenantId = $this->activeTenantId();
+        $query = ProductColor::orderBy('color', 'ASC');
+        if ($tenantId !== null && \Illuminate\Support\Facades\Schema::hasColumn('product_colors', 'tenant_id')) {
+            $query->where(function ($q) use ($tenantId) {
+                $q->where('tenant_id', $tenantId)->orWhereNull('tenant_id');
+            });
+        }
+        $product_color = $query->get();
         return view('backend.pages.product-variation.color', compact('product_color'));
     }
 
@@ -40,6 +54,10 @@ class ColorController extends Controller
 
         $color = new ProductColor();
         $color->color = $request->color_name;
+        $tenantId = $this->activeTenantId();
+        if ($tenantId !== null && \Illuminate\Support\Facades\Schema::hasColumn('product_colors', 'tenant_id')) {
+            $color->tenant_id = $tenantId;
+        }
         $color->save();
         $this->generateVariations();
         session()->flash('success', __('Color created successfully'));
@@ -106,7 +124,12 @@ class ColorController extends Controller
      */
     public function destroy(string $id)
     {
-        $color = ProductColor::find($id);
+        $color = ProductColor::findOrFail($id);
+        $tenantId = $this->activeTenantId();
+        if ($tenantId !== null && \Illuminate\Support\Facades\Schema::hasColumn('product_colors', 'tenant_id') && (empty($color->tenant_id) || (int) $color->tenant_id !== $tenantId)) {
+            session()->flash('error', __('System default colors or other organizations\' colors cannot be deleted.'));
+            return back();
+        }
         $color->delete();
         session()->flash('success', __('Color deleted successfully'));
         return back();

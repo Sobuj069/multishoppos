@@ -582,11 +582,48 @@ if (!function_exists('get_setting')) {
         }
 
         try {
-            $settings = Cache::remember('business_settings', 86400, function () {
-                return BusinessSetting::all();
-            });
-            $setting = $settings ? $settings->where('type', $key)->first() : null;
-            $val = $setting?->value ?? "";
+            $activeTenantId = null;
+            if (auth()->check()) {
+                $tId = auth()->user()->tenant_id ?? session('saas_active_tenant_id');
+                if (!empty($tId)) {
+                    $activeTenantId = (int) $tId;
+                }
+            }
+
+            static $bsHasTenantCol = null;
+            if ($bsHasTenantCol === null) {
+                try {
+                    $bsHasTenantCol = \Illuminate\Support\Facades\Schema::hasColumn('business_settings', 'tenant_id');
+                } catch (\Throwable $e) {
+                    $bsHasTenantCol = false;
+                }
+            }
+
+            $val = "";
+            if ($bsHasTenantCol) {
+                if ($activeTenantId !== null) {
+                    $tenantSettings = Cache::remember('business_settings_t' . $activeTenantId, 86400, function () use ($activeTenantId) {
+                        return BusinessSetting::where('tenant_id', $activeTenantId)->get();
+                    });
+                    $tSetting = $tenantSettings ? $tenantSettings->where('type', $key)->first() : null;
+                    if ($tSetting !== null && $tSetting->value !== null && $tSetting->value !== '') {
+                        $val = $tSetting->value;
+                    }
+                }
+                if ($val === "") {
+                    $globalSettings = Cache::remember('business_settings_t0', 86400, function () {
+                        return BusinessSetting::whereNull('tenant_id')->get();
+                    });
+                    $gSetting = $globalSettings ? $globalSettings->where('type', $key)->first() : null;
+                    $val = $gSetting?->value ?? "";
+                }
+            } else {
+                $settings = Cache::remember('business_settings', 86400, function () {
+                    return BusinessSetting::all();
+                });
+                $setting = $settings ? $settings->where('type', $key)->first() : null;
+                $val = $setting?->value ?? "";
+            }
         } catch (\Throwable $e) {
             $val = "";
         }

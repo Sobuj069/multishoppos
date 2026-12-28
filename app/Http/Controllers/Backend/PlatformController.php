@@ -17,7 +17,7 @@ class PlatformController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:platforms,name',
+            'name' => 'required|string|max:255',
         ]);
 
         $platform = new Platform();
@@ -33,10 +33,15 @@ class PlatformController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:platforms,name,' . $id,
+            'name' => 'required|string|max:255',
         ]);
 
-        $platform = Platform::find($id);
+        $platform = Platform::findOrFail($id);
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds) && (empty($platform->branch_id) || !in_array((int) $platform->branch_id, $scopedBranchIds, true))) {
+            abort(403, __('System default platforms or other organizations\' platforms cannot be modified.'));
+        }
+
         $platform->name = $request->name;
         $platform->slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $request->name)));
         $platform->save();
@@ -47,7 +52,12 @@ class PlatformController extends Controller
 
     public function destroy(string $id)
     {
-        $platform = Platform::find($id);
+        $platform = Platform::findOrFail($id);
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        if (!empty($scopedBranchIds) && (empty($platform->branch_id) || !in_array((int) $platform->branch_id, $scopedBranchIds, true))) {
+            abort(403, __('System default platforms or other organizations\' platforms cannot be deleted.'));
+        }
+
         $platform->delete();
         session()->flash('success', __('Platform deleted successfully'));
         return back();

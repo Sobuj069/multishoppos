@@ -129,16 +129,13 @@ class FinancialStatementController extends Controller
      */
     private function computeFinancialMetrics($branchId, $startDate, $endDate)
     {
-        // 1. REVENUE (SALES)
-        $invoiceItemQuery = InvoiceItem::whereBetween('date', [$startDate, $endDate])
-            ->when($branchId, fn($q) => $q->where('branch_id', $branchId));
-        $grossSales = (float) InvoiceItem::getFakeSum($invoiceItemQuery, 'inv_subtotal');
+        // 1. REVENUE (SALES) & 2. COST OF GOODS SOLD (COGS) — Option A Unified Formula
+        $branchScope = $branchId ? [(int) $branchId] : null;
+        $optMetrics = \App\Models\InvoiceAdjustment::getDateRangeMetrics($startDate, $endDate, $branchScope);
 
-        $returnItemQuery = ReturnItem::whereBetween('date', [$startDate, $endDate])
-            ->when($branchId, fn($q) => $q->where('branch_id', $branchId));
-        $salesReturns = (float) $returnItemQuery->sum('subtotal');
-
-        $netSales = max(0, $grossSales - $salesReturns);
+        $grossSales = (float) ($optMetrics['base_net_sale'] + $optMetrics['adj_sale_diff']);
+        $salesReturns = (float) $optMetrics['return_net_sale'];
+        $netSales = (float) $optMetrics['net_sale'];
 
         // VAT Collected
         $vatQuery = Invoice::whereBetween('date', [$startDate, $endDate])
@@ -146,21 +143,12 @@ class FinancialStatementController extends Controller
             ->when($branchId, fn($q) => $q->where('branch_id', $branchId));
         $totalVat = (float) $vatQuery->sum('vat_amount');
 
-        // 2. COST OF GOODS SOLD (COGS)
-        $costOfSalesQuery = InvoiceItem::whereBetween('date', [$startDate, $endDate])
-            ->when($branchId, fn($q) => $q->where('branch_id', $branchId));
-        $grossCogs = (float) InvoiceItem::getFakeSum($costOfSalesQuery, 'pur_subtotal');
-
-        $returnCostQuery = ReturnItem::whereBetween('date', [$startDate, $endDate])
-            ->when($branchId, fn($q) => $q->where('branch_id', $branchId));
-        $returnsCogs = (float) $returnCostQuery->sum('pur_subtotal');
-
         // Damages / Lost Stock
         $damageCost = (float) DamageItem::whereBetween('date', [$startDate, $endDate])
             ->when($branchId, fn($q) => $q->where('branch_id', $branchId))
             ->sum('subtotal');
 
-        $totalCogs = max(0, ($grossCogs - $returnsCogs) + $damageCost);
+        $totalCogs = max(0, (float) $optMetrics['net_cogs'] + $damageCost);
 
         // 3. GROSS PROFIT
         $grossProfit = $netSales - $totalCogs;
@@ -215,14 +203,25 @@ class FinancialStatementController extends Controller
         }
         $totalReceivables = (float) $customerDuesQuery->sum('due_amount');
 
-        // C. Merchandise Inventory Asset Value
-        $productsQuery = Product::where('status', 1)->where('is_service', 0);
+        // C. Merchandise Inventory Asset Value (strictly branch-scoped & unit-factor accurate)
+        $scopedBranchIds = function_exists('get_scoped_branch_ids') ? array_map('intval', get_scoped_branch_ids()) : [];
+        $productsQuery = Product::with('unit.related_unit')->where('status', 1)->where('is_service', 0);
+        if ($branchId) {
+            $validPIds = function_exists('get_valid_branch_product_ids') ? get_valid_branch_product_ids($branchId) : [];
+            $productsQuery->whereIn('id', !empty($validPIds) ? $validPIds : [0]);
+        } elseif (!empty($scopedBranchIds)) {
+            $validPIds = function_exists('get_valid_branch_product_ids') ? get_valid_branch_product_ids() : [];
+            $productsQuery->whereIn('id', !empty($validPIds) ? $validPIds : [0]);
+        }
         $totalInventoryValue = 0;
         $products = $productsQuery->get();
         foreach ($products as $p) {
-            $qty = (float) (function_exists('product_fake_stock_val') ? product_fake_stock_val($p) : ($p->main_qty ?? 0));
+            $qty = (float) (function_exists('product_fake_stock_val') ? product_fake_stock_val($p, $branchId) : ($p->main_qty ?? 0));
             if ($qty > 0) {
-                $totalInventoryValue += ($qty * ($p->purchase_price ?? 0));
+                $unitCost = function_exists('product_purchase_unit_cost')
+                    ? (float) product_purchase_unit_cost($p, $branchId)
+                    : (float) ($p->purchase_price ?? 0);
+                $totalInventoryValue += ($qty * $unitCost);
             }
         }
 

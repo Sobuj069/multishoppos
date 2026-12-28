@@ -12,7 +12,7 @@ class PathaoController extends Controller
     public function index()
  {
         $tokenResponse = getPathaoAccessToken();
-        dd($tokenResponse); // Debugging
+        return response()->json(['status' => !empty($tokenResponse)]);
         // $accessToken = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxMDE2NCIsImp0aSI6IjNiZTk2MzFkOGJiMWU1MDQwNTJkZmJjYWNlNGI2MmRlNmQzZTdkZWI1Nzk5YWNmNzU0NmYwZTYzMWViODcxYzM4OTliODk1ZmQzMTQ1N2I4IiwiaWF0IjoxNzQyMzc0MTk2LjM0NTMzOCwibmJmIjoxNzQyMzc0MTk2LjM0NTM0MSwiZXhwIjoxNzUwMTUwMTk2LjI3NDg2NSwic3ViIjoiMTA0Nzg0Iiwic2NvcGVzIjpbXX0.MyCpn7bOrnL9XDEnyIy_yDo8HnMXXdTXGM7Y6d4_6VgEM3Y6gYJUhNwR0XiYPwlPW8_6HakBa4jouT57RMI4KLxdiGkokV1d4Z6CQ4oIM3wto9pYCnfS1QVJEcwWwH09wtEnx5CrarZzHe9wMs5b6mX-UscM4dd-HmYgCu72iMaLuWRdrcADFirz2fu0eMOJqM1prqVDmDxhXU7_QbtOhV7xdyT0-274rpcM6KwJD5_jugFbLOQndSy--54-ZAo_ki8lJsz5wox1Nb4Sk89Q0R2n5Z7dL5ojXYFrsMqJHXv-FSMeuEbtJK5sSmXjtk9Ls2Yu_iUBk30ktD5J72ZdHBrXd85GDsHwOYK7nY8Vc93wNowflbWvV1OXz15qnRu9LCX7APW29Ok_XujOQxmNYrkqvcDrE6uU27NiBi1AOPOm9U93TVw1gOs8K8av-6r0rpeSstTkh9hgZob-xSm4x41kqMjln8XyV0SH5CAji1_m7Zk-1eekEpnHZSxFKhB3wUq3DLKvxYHzb0z6DFqGF6CvasTi5dYHBwMFXE58J2jYaJnVNGiFm0S7EpzsilWZEMjAEJglpzz-9rsBBtFcdIouzyXDzHh_uUy2gVcoh4kepiQeJ5GcznLLzTITS3LwQAobCypAU3VG7hXOBv1TIGvpoGdyA4M7mveVQDHXDwA';
         // $cityList = getStoreList($accessToken);
         // foreach($cityList['data'] as $shop){
@@ -52,7 +52,6 @@ class PathaoController extends Controller
         $token = env('PATHAO_SECRET_TOKEN');
         // $response =FacadesPathaoCourier::GET_ZONES($request->city_id);
         $zoneList = getZoneList($request->city_id, $token);
-        dd($zoneList);
         $response = $zoneList;
 
         return response()->json($response);

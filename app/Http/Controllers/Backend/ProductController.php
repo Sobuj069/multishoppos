@@ -272,13 +272,12 @@ class ProductController extends Controller
         $product->created_by = Auth::user()->id;
 
         if ($product->save()) {
-            // Upload color images if provided
+            // Upload color images if provided (strictly validated)
             $colorImageMap = [];
             if ($request->hasFile('color_images')) {
                 foreach ($request->file('color_images') as $cId => $cFile) {
-                    if ($cFile && $cFile->isValid()) {
-                        $cName = date('YmdHi') . '_col_' . $cId . '_' . uniqid() . '.' . $cFile->getClientOriginalExtension();
-                        $cFile->move(public_path('uploads/products/'), $cName);
+                    $cName = $this->safeMoveProductImage($cFile, 'col_' . (int) $cId);
+                    if ($cName) {
                         $colorImageMap[$cId] = $cName;
                     }
                 }
@@ -301,21 +300,21 @@ class ProductController extends Controller
             }
         }
 
-        // Primary Featured Image
+        // Primary Featured Image (strictly validated)
         $image = $request->file('images');
         if ($image && $image->isValid()) {
-            $imgName = date('YmdHi') . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('uploads/products/'), $imgName);
-            $product->images = $imgName;
+            $imgName = $this->safeMoveProductImage($image);
+            if ($imgName) {
+                $product->images = $imgName;
+            }
         }
 
-        // Multiple Gallery Images
+        // Multiple Gallery Images (strictly validated)
         if ($request->hasFile('gallery_images')) {
             $galleryList = [];
             foreach ($request->file('gallery_images') as $gFile) {
-                if ($gFile && $gFile->isValid()) {
-                    $gName = date('YmdHi') . '_gal_' . uniqid() . '.' . $gFile->getClientOriginalExtension();
-                    $gFile->move(public_path('uploads/products/'), $gName);
+                $gName = $this->safeMoveProductImage($gFile, 'gal');
+                if ($gName) {
                     $galleryList[] = $gName;
                 }
             }
@@ -413,6 +412,24 @@ class ProductController extends Controller
         session()->flash('success', __('Product created successfully!'));
         logActivity('Create Product', "Product '{$product->name}' created", $product);
         return Redirect()->route('product.index');
+    }
+
+    /**
+     * Safely validate and move uploaded product images (blocks PHP/script uploads).
+     */
+    private function safeMoveProductImage($file, string $prefix = ''): ?string
+    {
+        if (!$file || !$file->isValid()) {
+            return null;
+        }
+        $ext = strtolower($file->getClientOriginalExtension());
+        $mime = strtolower((string) $file->getMimeType());
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) || !str_starts_with($mime, 'image/')) {
+            return null;
+        }
+        $name = date('YmdHis') . ($prefix !== '' ? '_' . $prefix : '') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+        $file->move(public_path('uploads/products/'), $name);
+        return $name;
     }
 
     /**
@@ -628,9 +645,8 @@ class ProductController extends Controller
 
             if ($request->hasFile('color_images')) {
                 foreach ($request->file('color_images') as $cId => $cFile) {
-                    if ($cFile && $cFile->isValid()) {
-                        $cName = date('YmdHi') . '_col_' . $cId . '_' . uniqid() . '.' . $cFile->getClientOriginalExtension();
-                        $cFile->move(public_path('uploads/products/'), $cName);
+                    $cName = $this->safeMoveProductImage($cFile, 'col_' . (int) $cId);
+                    if ($cName) {
                         if (!empty($colorImageMap[$cId]) && file_exists(public_path('uploads/products/' . $colorImageMap[$cId]))) {
                             @unlink(public_path('uploads/products/' . $colorImageMap[$cId]));
                         }
@@ -828,15 +844,18 @@ class ProductController extends Controller
             }
         });
 
-        // Primary Image
+        // Primary Image (strictly validated)
         $image = $request->file('images');
         if ($image && $image->isValid()) {
-            $imgName = date('YmdHi') . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
-            $image->move(public_path('uploads/products/'), $imgName);
-            if (file_exists(public_path('uploads/products/' . $product->images)) && !empty($product->images)) {
-                @unlink(public_path('uploads/products/' . $product->images));
+            $imgName = $this->safeMoveProductImage($image);
+            if ($imgName) {
+                if (file_exists(public_path('uploads/products/' . $product->images)) && !empty($product->images)) {
+                    @unlink(public_path('uploads/products/' . $product->images));
+                }
+                $product->images = $imgName;
+            } else {
+                $product->images = $request->old_image;
             }
-            $product->images = $imgName;
         } else {
             $product->images = $request->old_image;
         }
@@ -855,9 +874,8 @@ class ProductController extends Controller
 
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $gFile) {
-                if ($gFile && $gFile->isValid()) {
-                    $gName = date('YmdHi') . '_gal_' . uniqid() . '.' . $gFile->getClientOriginalExtension();
-                    $gFile->move(public_path('uploads/products/'), $gName);
+                $gName = $this->safeMoveProductImage($gFile, 'gal');
+                if ($gName) {
                     $currentGallery[] = $gName;
                 }
             }

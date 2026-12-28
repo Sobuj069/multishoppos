@@ -13,9 +13,23 @@ class SizeController extends Controller
     /**
      * Display a listing of the resource.
      */
+    private function activeTenantId(): ?int
+    {
+        $user = auth()->user();
+        $tId = $user?->tenant_id ?? session('saas_active_tenant_id');
+        return !empty($tId) ? (int) $tId : null;
+    }
+
     public function index()
     {
-        $product_size = ProductSize::orderBy('id', 'DESC')->get();
+        $tenantId = $this->activeTenantId();
+        $query = ProductSize::orderBy('id', 'DESC');
+        if ($tenantId !== null && \Illuminate\Support\Facades\Schema::hasColumn('product_sizes', 'tenant_id')) {
+            $query->where(function ($q) use ($tenantId) {
+                $q->where('tenant_id', $tenantId)->orWhereNull('tenant_id');
+            });
+        }
+        $product_size = $query->get();
         return view('backend.pages.product-variation.size', compact('product_size'));
     }
 
@@ -40,6 +54,10 @@ class SizeController extends Controller
 
         $size = new ProductSize();
         $size->size = $request->size_name;
+        $tenantId = $this->activeTenantId();
+        if ($tenantId !== null && \Illuminate\Support\Facades\Schema::hasColumn('product_sizes', 'tenant_id')) {
+            $size->tenant_id = $tenantId;
+        }
         $size->save();
         $this->generateVariations();
 
@@ -104,7 +122,12 @@ class SizeController extends Controller
      */
     public function destroy(string $id)
     {
-        $size = ProductSize::find($id);
+        $size = ProductSize::findOrFail($id);
+        $tenantId = $this->activeTenantId();
+        if ($tenantId !== null && \Illuminate\Support\Facades\Schema::hasColumn('product_sizes', 'tenant_id') && (empty($size->tenant_id) || (int) $size->tenant_id !== $tenantId)) {
+            session()->flash('error', __('System default sizes or other organizations\' sizes cannot be deleted.'));
+            return back();
+        }
         $size->delete();
         session()->flash('success', __('Size deleted successfully'));
         return back();

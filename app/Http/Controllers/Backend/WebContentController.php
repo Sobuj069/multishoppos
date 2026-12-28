@@ -13,6 +13,16 @@ use Illuminate\Support\Str;
 
 class WebContentController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware(function ($request, $next) {
+            $user = auth()->user();
+            if ($user && ((function_exists('can_manage_frontend_mode') && can_manage_frontend_mode()) || (int) $user->role_id === 1 || $user->isSuperAdmin())) {
+                return $next($request);
+            }
+            abort(403, __('Only administrators are authorized to manage Website Content, SEO, and Analytics.'));
+        });
+    }
     private function resolveTenantId(): ?int
     {
         if (auth()->check() && !empty(auth()->user()->tenant_id)) {
@@ -33,7 +43,11 @@ class WebContentController extends Controller
         }
 
         $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
-        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'])) {
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)) {
+            return null;
+        }
+        $mime = strtolower((string) $file->getMimeType());
+        if (!str_starts_with($mime, 'image/')) {
             return null;
         }
 

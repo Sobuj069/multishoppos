@@ -51,11 +51,15 @@ class BranchController extends Controller
 
         $image = $request->file('logo');
         $branch->save();
-        if ($image) {
-            $imgName = date('YmdHi') . $image->getClientOriginalName();
-            $image->move('uploads/logo/', $imgName);
-            $branch->logo = $imgName;
-            $branch->save();
+        if ($image && $image->isValid()) {
+            $ext = strtolower($image->getClientOriginalExtension());
+            $mime = strtolower((string) $image->getMimeType());
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) && str_starts_with($mime, 'image/')) {
+                $imgName = date('YmdHis') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                $image->move(public_path('uploads/logo/'), $imgName);
+                $branch->logo = $imgName;
+                $branch->save();
+            }
         }
 
         Branch::ensureDefaultsForBranch($branch->id);
@@ -105,10 +109,14 @@ class BranchController extends Controller
         }
 
         $image = $request->file('logo');
-        if ($image) {
-            $imgName = date('YmdHi') . $image->getClientOriginalName();
-            $image->move('uploads/logo/', $imgName);
-            $branch->logo = $imgName;
+        if ($image && $image->isValid()) {
+            $ext = strtolower($image->getClientOriginalExtension());
+            $mime = strtolower((string) $image->getMimeType());
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true) && str_starts_with($mime, 'image/')) {
+                $imgName = date('YmdHis') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+                $image->move(public_path('uploads/logo/'), $imgName);
+                $branch->logo = $imgName;
+            }
         }
         $branch->save();
 
